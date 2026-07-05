@@ -190,7 +190,6 @@ async def catalog_item_for_po(test_db):
 async def test_director(test_db):
     """Create a director user for PO approvals."""
     director = User(
-        username="director_test",
         email="director@lsc.test",
         password_hash="hash",
         first_name="Director",

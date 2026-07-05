@@ -398,7 +398,9 @@ async def list_collections(
     if estimated_cost_max is not None:
         filters.append(LegalCollection.estimated_cost_max <= estimated_cost_max)
     if language:
-        filters.append(LegalCollection.available_languages.any(language))
+        # available_languages is JSONB (not ARRAY) — .any() AttributeErrors;
+        # JSONB containment is the correct filter for a JSON array of strings.
+        filters.append(LegalCollection.available_languages.contains([language]))
     if search_query:
         safe_q = search_query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         filters.append(

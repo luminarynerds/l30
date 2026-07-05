@@ -229,6 +229,7 @@ async def overdue_checkout_item(test_db, patron_test_user):
         user_id=patron_test_user.id,
         item_id=item.id,
         status=CheckoutStatus.overdue,
+        checked_out_at=datetime.now(timezone.utc) - timedelta(days=21),
         due_date=datetime.now(timezone.utc) - timedelta(days=7),
         renewal_count=0,
     )
@@ -424,8 +425,8 @@ class TestWaiveFines:
             headers={"Authorization": f"Bearer {token}"},
         )
 
-        assert response.status_code == 400
-        assert "already" in response.json()["detail"].lower()
+        assert response.status_code == 409
+        assert "already" in response.json()["error"]["message"].lower()
 
     async def test_bulk_waive_fines_for_amnesty(
         self,
@@ -753,7 +754,7 @@ class TestLiftBlocks:
         )
 
         assert response.status_code == 400
-        assert "reason" in response.json()["detail"].lower()
+        assert "reason" in response.json()["error"]["message"].lower()
 
 
 # =============================================================================
@@ -807,7 +808,7 @@ class TestStaffCheckoutBypass:
 
         response = await client.post(
             "/api/v1/staff/checkin-barcode",
-            json={"barcode": item.barcode},
+            params={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"},
         )
 
@@ -829,7 +830,8 @@ class TestStaffCheckoutBypass:
         assert token is not None
 
         response = await client.post(
-            f"/api/v1/staff/checkin/{checkout.id}",
+            "/api/v1/circulation/checkin",
+            params={"checkout_id": checkout.id},
             headers={"Authorization": f"Bearer {token}"},
         )
 

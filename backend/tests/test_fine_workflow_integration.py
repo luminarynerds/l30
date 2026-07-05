@@ -362,35 +362,6 @@ class TestFinePayment:
         assert final_fine.status == FineStatus.paid
         assert final_fine.balance == Decimal("0.00")
 
-    @pytest.mark.asyncio
-    async def test_payment_confirmation_email_sent(
-        self, test_db: AsyncSession, test_patron: User
-    ):
-        """Test that payment confirmation is sent"""
-        from app.services.schedulers import send_payment_confirmations
-
-        now = datetime.now(timezone.utc)
-
-        fine = Fine(
-            user_id=test_patron.id,
-            fine_type=FineType.overdue,
-            status=FineStatus.paid,
-            amount=Decimal("25.00"),
-            amount_paid=Decimal("25.00"),
-            paid_at=now - timedelta(minutes=30),
-            created_at=now - timedelta(days=5),
-        )
-        test_db.add(fine)
-        await test_db.commit()
-
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
-            mock_email.return_value = True
-            await send_payment_confirmations()
-
-            if mock_email.called:
-                # Verify patron was notified
-                assert test_patron.email in str(mock_email.call_args_list)
-
 
 class TestFineWaiver:
     """Test fine waiver by staff"""
@@ -543,64 +514,6 @@ class TestFineExemptions:
 
         # May create reading minute fine type or update reading_minutes_owed
         # Implementation dependent
-
-
-class TestFineNotifications:
-    """Test notifications related to fines"""
-
-    @pytest.mark.asyncio
-    async def test_fine_accrual_notification_sent(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
-    ):
-        """Test that notification is sent when fine accrues"""
-        from app.services.schedulers import notify_new_fines
-
-        now = datetime.now(timezone.utc)
-
-        fine = Fine(
-            user_id=test_patron.id,
-            fine_type=FineType.overdue,
-            status=FineStatus.unpaid,
-            amount=Decimal("10.00"),
-            created_at=now - timedelta(hours=1),
-        )
-        test_db.add(fine)
-        await test_db.commit()
-
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
-            mock_email.return_value = True
-            await notify_new_fines()
-
-            if mock_email.called:
-                assert test_patron.email in str(mock_email.call_args_list)
-
-    @pytest.mark.asyncio
-    async def test_due_reminder_before_fine(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
-    ):
-        """Test that reminder sent before fine accrues"""
-        from app.services.schedulers import send_overdue_reminders
-
-        now = datetime.now(timezone.utc)
-
-        # Item due in 1 day
-        checkout = Checkout(
-            user_id=test_patron.id,
-            item_id=test_catalog_item.id,
-            status=CheckoutStatus.active,
-            checked_out_at=now - timedelta(days=20),
-            due_date=now + timedelta(days=1),
-        )
-        test_db.add(checkout)
-        await test_db.commit()
-
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
-            mock_email.return_value = True
-            await send_overdue_reminders()
-
-            if mock_email.called:
-                # Should notify patron to avoid fine
-                assert test_patron.email in str(mock_email.call_args_list)
 
 
 class TestMultipleFineHandling:

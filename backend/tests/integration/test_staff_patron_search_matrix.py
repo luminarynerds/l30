@@ -19,7 +19,7 @@ from app.models.user import User, UserRole, PatronStatus
 
 @pytest.fixture
 def test_patron_data(test_user_data):
-    """Alias: the patron fixture's credentials, for get_patron_token()."""
+    """Alias onto the shared patron credentials fixture (test_patron uses these)."""
     return test_user_data
 
 
@@ -114,14 +114,14 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search?q=alice.smith@example.com",
+            "/api/v1/staff/patrons?search=alice.smith@example.com",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert len(data["results"]) >= 1
-        assert any(p["email"] == "alice.smith@example.com" for p in data["results"])
+        assert len(data["patrons"]) >= 1
+        assert any(p["email"] == "alice.smith@example.com" for p in data["patrons"])
 
     async def test_search_by_first_name(self, client, test_staff, test_staff_data, search_test_patrons):
         """Test searching patrons by first name."""
@@ -129,14 +129,14 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search?q=Alice",
+            "/api/v1/staff/patrons?search=Alice",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert len(data["results"]) >= 1
-        assert any(p["first_name"] == "Alice" for p in data["results"])
+        assert len(data["patrons"]) >= 1
+        assert any(p["first_name"] == "Alice" for p in data["patrons"])
 
     async def test_search_by_last_name(self, client, test_staff, test_staff_data, search_test_patrons):
         """Test searching patrons by last name."""
@@ -144,13 +144,13 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search?q=Smith",
+            "/api/v1/staff/patrons?search=Smith",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert len(data["results"]) >= 1
+        assert len(data["patrons"]) >= 1
 
     async def test_search_by_phone(self, client, test_staff, test_staff_data, search_test_patrons):
         """Test searching patrons by phone number."""
@@ -158,13 +158,13 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search?q=555-0001",
+            "/api/v1/staff/patrons?search=555-0001",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert len(data["results"]) >= 1
+        assert len(data["patrons"]) >= 1
 
     async def test_search_by_library_card(self, client, test_staff, test_staff_data, search_test_patrons):
         """Test searching patrons by library card number."""
@@ -172,13 +172,13 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search?q=CARD-001",
+            "/api/v1/staff/patrons?search=CARD-001",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert len(data["results"]) >= 1
+        assert len(data["patrons"]) >= 1
 
     async def test_search_filters_inactive(self, client, test_staff, test_staff_data, search_test_patrons):
         """Test that search includes inactive patrons by default."""
@@ -186,13 +186,13 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search?q=Eve",
+            "/api/v1/staff/patrons?search=Eve",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert len(data["results"]) >= 1
+        assert len(data["patrons"]) >= 1
 
     async def test_search_active_only_filter(self, client, test_staff, test_staff_data, search_test_patrons):
         """Test filtering search results to active patrons only."""
@@ -200,14 +200,14 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search?q=Miller&active_only=true",
+            "/api/v1/staff/patrons?search=Miller&is_active=true",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
         # Eve Miller is inactive, should not appear with active_only=true
-        assert not any(p.get("last_name") == "Miller" and not p.get("is_active") for p in data["results"])
+        assert not any(p.get("last_name") == "Miller" and not p.get("is_active") for p in data["patrons"])
 
     async def test_search_pagination_limit(self, client, test_staff, test_staff_data, search_test_patrons):
         """Test pagination with limit parameter."""
@@ -215,13 +215,13 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search?limit=2",
+            "/api/v1/staff/patrons?limit=2",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert len(data["results"]) <= 2
+        assert len(data["patrons"]) <= 2
 
     async def test_search_pagination_offset(self, client, test_staff, test_staff_data, search_test_patrons):
         """Test pagination with offset parameter."""
@@ -231,14 +231,14 @@ class TestStaffPatronSearchMatrix:
 
         # Get first page
         response1 = await client.get(
-            "/api/v1/staff/patrons/search?limit=2&offset=0",
+            "/api/v1/staff/patrons?limit=2&offset=0",
             headers={"Authorization": f"Bearer {token}"},
         )
         data1 = response1.json()
 
         # Get second page
         response2 = await client.get(
-            "/api/v1/staff/patrons/search?limit=2&offset=2",
+            "/api/v1/staff/patrons?limit=2&offset=2",
             headers={"Authorization": f"Bearer {token}"},
         )
         data2 = response2.json()
@@ -247,8 +247,8 @@ class TestStaffPatronSearchMatrix:
         assert response2.status_code == 200
 
         # Results should be different
-        ids1 = {p["id"] for p in data1["results"]}
-        ids2 = {p["id"] for p in data2["results"]}
+        ids1 = {p["id"] for p in data1["patrons"]}
+        ids2 = {p["id"] for p in data2["patrons"]}
         assert ids1 != ids2 or len(ids1) == 0
 
     async def test_search_partial_match(self, client, test_staff, test_staff_data, search_test_patrons):
@@ -257,13 +257,13 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search?q=Ali",  # Partial match for Alice
+            "/api/v1/staff/patrons?search=Ali",  # Partial match for Alice
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert len(data["results"]) >= 1
+        assert len(data["patrons"]) >= 1
 
     async def test_search_case_insensitive(self, client, test_staff, test_staff_data, search_test_patrons):
         """Test that search is case-insensitive."""
@@ -273,11 +273,11 @@ class TestStaffPatronSearchMatrix:
 
         # Search with different cases
         response_upper = await client.get(
-            "/api/v1/staff/patrons/search?q=ALICE",
+            "/api/v1/staff/patrons?search=ALICE",
             headers={"Authorization": f"Bearer {token}"},
         )
         response_lower = await client.get(
-            "/api/v1/staff/patrons/search?q=alice",
+            "/api/v1/staff/patrons?search=alice",
             headers={"Authorization": f"Bearer {token}"},
         )
 
@@ -287,7 +287,7 @@ class TestStaffPatronSearchMatrix:
         # Should find same results
         data_upper = response_upper.json()
         data_lower = response_lower.json()
-        assert len(data_upper["results"]) == len(data_lower["results"])
+        assert len(data_upper["patrons"]) == len(data_lower["patrons"])
 
     async def test_search_empty_query(self, client, test_staff, test_staff_data, search_test_patrons):
         """Test search with empty query returns all patrons."""
@@ -295,13 +295,13 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search",
+            "/api/v1/staff/patrons",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert len(data["results"]) > 0
+        assert len(data["patrons"]) > 0
 
     async def test_search_requires_staff_role(self, client, test_patron, test_patron_data):
         """Test that search requires staff or higher role."""
@@ -309,7 +309,7 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_patron_token(client, test_patron_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search",
+            "/api/v1/staff/patrons",
             headers={"Authorization": f"Bearer {token}"},
         )
 
@@ -321,7 +321,7 @@ class TestStaffPatronSearchMatrix:
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons/search?q=Alice",
+            "/api/v1/staff/patrons?search=Alice",
             headers={"Authorization": f"Bearer {token}"},
         )
 
@@ -329,11 +329,11 @@ class TestStaffPatronSearchMatrix:
         data = response.json()
 
         # Check structure
-        assert "results" in data
-        assert "total" in data
+        assert "patrons" in data
+        assert "total_count" in data
 
-        if data["results"]:
-            patron = data["results"][0]
+        if data["patrons"]:
+            patron = data["patrons"][0]
             # Expected fields in UserResponse
             assert "id" in patron
             assert "email" in patron

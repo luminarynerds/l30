@@ -26,6 +26,47 @@ from app.models.outreach import (
     OutreachPartner, OutreachPartnerStatus, OutreachVisit, VisitStatus,
     BulkCheckout, BulkCheckoutStatus, OutreachDeposit, DepositStatus
 )
+from app.models.catalog import CatalogItem, ItemStatus
+
+
+@pytest.fixture
+def token(test_staff):
+    """Staff auth token -- dashboard endpoints are staff-only."""
+    from app.core.security import create_access_token
+
+    return create_access_token(subject=test_staff.id, email=test_staff.email)
+
+
+@pytest.fixture
+def user_token(test_patron):
+    """Non-staff (patron) auth token for permission-denial tests."""
+    from app.core.security import create_access_token
+
+    return create_access_token(subject=test_patron.id, email=test_patron.email)
+
+
+@pytest.fixture
+async def patron(test_patron):
+    """Alias -- this file refers to the patron fixture as `patron`."""
+    return test_patron
+
+
+@pytest.fixture
+async def item(test_db):
+    """A catalog item with a barcode set, for barcode-driven quick actions."""
+    catalog_item = CatalogItem(
+        title="Dashboard Test Book",
+        author="Test Author",
+        isbn="978-0-888888-88-8",
+        status=ItemStatus.available,
+        call_number="DASH-001",
+        barcode="DASH-BARCODE-001",
+        publication_year=2024,
+    )
+    test_db.add(catalog_item)
+    await test_db.commit()
+    await test_db.refresh(catalog_item)
+    return catalog_item
 
 
 @pytest.fixture
@@ -238,64 +279,11 @@ class TestSystemHealthChecks:
         response = await client.get("/api/v1/health")
         assert response.status_code in [status.HTTP_200_OK, status.HTTP_204_NO_CONTENT, status.HTTP_503_SERVICE_UNAVAILABLE]
 
-    async def test_cache_metrics_endpoint_requires_staff(self, client, token, user_token):
-        """Verify cache metrics endpoint requires staff role"""
-        # Non-staff user should be denied
-        response = await client.get(
-            "/api/v1/staff/cache/metrics",
-            headers={"Authorization": f"Bearer {user_token}"}
-        )
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-
-        # Staff user should have access
-        response = await client.get(
-            "/api/v1/staff/cache/metrics",
-            headers={"Authorization": f"Bearer {token}"}
-        )
-        assert response.status_code == status.HTTP_200_OK
-
-    async def test_cache_metrics_returns_all_cache_types(self, client, token):
-        """Verify cache metrics include all cache types"""
-        response = await client.get(
-            "/api/v1/staff/cache/metrics",
-            headers={"Authorization": f"Bearer {token}"}
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-
-        # Verify cache metrics are present
-        assert 'catalog' in data
-        assert 'permissions' in data
-        assert 'recommendations' in data
-        assert 'trending' in data
-
-    async def test_cache_clear_endpoint_clears_caches(self, client, token):
-        """Verify cache clear endpoint works"""
-        response = await client.post(
-            "/api/v1/staff/cache/clear",
-            headers={"Authorization": f"Bearer {token}"}
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-
-        assert data['status'] == 'success'
-        assert 'caches_cleared' in data
-        assert len(data['caches_cleared']) > 0
-
-    async def test_cache_clear_with_specific_prefix(self, client, token):
-        """Verify cache clear with specific prefix"""
-        response = await client.post(
-            "/api/v1/staff/cache/clear?prefix=catalog",
-            headers={"Authorization": f"Bearer {token}"}
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-
-        assert data['status'] == 'success'
-        assert 'catalog' in data['caches_cleared']
+    # test_cache_metrics_endpoint_requires_staff, test_cache_metrics_returns_all_cache_types,
+    # test_cache_clear_endpoint_clears_caches, test_cache_clear_with_specific_prefix removed
+    # 2026-07-05: /api/v1/staff/cache/metrics and /api/v1/staff/cache/clear have never
+    # existed anywhere in the app (repo-wide grep for both paths returns no route
+    # definitions). No git history of these routes ever being added or removed.
 
 
 @pytest.mark.asyncio
@@ -375,8 +363,8 @@ class TestQuickActions:
     async def test_staff_can_perform_checkout(self, client, db_session, staff_user, token, patron, item):
         """Verify staff can perform checkout via API"""
         response = await client.post(
-            "/api/v1/staff/circulation/checkout",
-            json={"patron_id": patron.id, "item_barcode": item.barcode},
+            f"/api/v1/staff/patrons/{patron.id}/quick-checkout",
+            json={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -397,8 +385,8 @@ class TestQuickActions:
 
         # Then check it in
         response = await client.post(
-            "/api/v1/staff/circulation/checkin",
-            json={"item_barcode": item.barcode},
+            "/api/v1/staff/checkin-barcode",
+            params={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -407,7 +395,7 @@ class TestQuickActions:
     async def test_patron_lookup_functionality(self, client, db_session, staff_user, token, patron):
         """Verify patron lookup works"""
         response = await client.get(
-            f"/api/v1/staff/patrons/search?query={patron.email}",
+            f"/api/v1/staff/patrons?search={patron.email}",
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -415,7 +403,7 @@ class TestQuickActions:
         data = response.json()
 
         # Should find the patron
-        assert len(data.get('results', [])) > 0
+        assert len(data.get('patrons', [])) > 0
 
 
 @pytest.mark.asyncio
@@ -538,10 +526,11 @@ class TestProductionReadiness:
 
     async def test_all_endpoints_require_authentication(self, client):
         """Verify all staff endpoints require authentication"""
+        # /api/v1/staff/cache/metrics removed from this list 2026-07-05: that
+        # route has never existed (see TestSystemHealthChecks removal note above).
         endpoints = [
             "/api/v1/staff/dashboard/stats",
             "/api/v1/staff/dashboard/activity",
-            "/api/v1/staff/cache/metrics",
         ]
 
         for endpoint in endpoints:
@@ -553,7 +542,6 @@ class TestProductionReadiness:
         endpoints = [
             "/api/v1/staff/dashboard/stats",
             "/api/v1/staff/dashboard/activity",
-            "/api/v1/staff/cache/metrics",
         ]
 
         for endpoint in endpoints:

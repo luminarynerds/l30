@@ -43,7 +43,7 @@ class TestFoundItemService:
     """Tests for FoundItemService."""
 
     @pytest.mark.asyncio
-    async def test_create_found_item(self, test_db, test_user):
+    async def test_create_found_item(self, test_db, test_staff):
         """Test creating a found item."""
         service = FoundItemService(test_db)
 
@@ -52,8 +52,8 @@ class TestFoundItemService:
             category="jacket",
             location_found="circulation desk",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
             color="blue",
             brand_or_label="Levi's",
             size="medium",
@@ -65,10 +65,10 @@ class TestFoundItemService:
         assert found_item.category == "jacket"
         assert found_item.status == FoundItemStatus.LOGGED
         assert found_item.retention_period_days == 30
-        assert found_item.found_by_id == test_user.id
+        assert found_item.found_by_id == test_staff.id
 
     @pytest.mark.asyncio
-    async def test_get_found_item(self, test_db, test_user):
+    async def test_get_found_item(self, test_db, test_staff):
         """Test getting a found item by ID."""
         service = FoundItemService(test_db)
 
@@ -78,8 +78,8 @@ class TestFoundItemService:
             category="glasses",
             location_found="study room 3",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
 
         # Retrieve it
@@ -90,7 +90,7 @@ class TestFoundItemService:
         assert retrieved.description == "Red glasses"
 
     @pytest.mark.asyncio
-    async def test_update_found_item(self, test_db, test_user):
+    async def test_update_found_item(self, test_db, test_staff):
         """Test updating a found item."""
         service = FoundItemService(test_db)
 
@@ -100,8 +100,8 @@ class TestFoundItemService:
             category="bag",
             location_found="entrance",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
 
         # Update it
@@ -116,7 +116,7 @@ class TestFoundItemService:
         assert updated.condition == "good"
 
     @pytest.mark.asyncio
-    async def test_list_found_items(self, test_db, test_user):
+    async def test_list_found_items(self, test_db, test_staff):
         """Test listing found items."""
         service = FoundItemService(test_db)
 
@@ -127,8 +127,8 @@ class TestFoundItemService:
                 category="general",
                 location_found=f"location {i}",
                 date_found=utc_now(),
-                found_by=test_user,
-                logged_by=test_user,
+                found_by=test_staff,
+                logged_by=test_staff,
             )
 
         # List them
@@ -138,7 +138,7 @@ class TestFoundItemService:
         assert total == 5
 
     @pytest.mark.asyncio
-    async def test_search_found_items(self, test_db, test_user):
+    async def test_search_found_items(self, test_db, test_staff):
         """Test searching found items."""
         service = FoundItemService(test_db)
 
@@ -149,8 +149,8 @@ class TestFoundItemService:
             color="blue",
             location_found="desk",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
 
         await service.create_found_item(
@@ -159,8 +159,8 @@ class TestFoundItemService:
             color="red",
             location_found="shelf",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
 
         # Search by category
@@ -174,7 +174,7 @@ class TestFoundItemService:
         assert items[0].description == "Red scarf"
 
     @pytest.mark.asyncio
-    async def test_add_photo(self, test_db, test_user):
+    async def test_add_photo(self, test_db, test_staff):
         """Test adding photos to a found item."""
         service = FoundItemService(test_db)
 
@@ -184,8 +184,8 @@ class TestFoundItemService:
             category="general",
             location_found="desk",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
 
         # Add photo
@@ -193,7 +193,7 @@ class TestFoundItemService:
             found_item_id=found_item.id,
             photo_url="https://example.com/photo.jpg",
             photo_key="found-items/123/photo.jpg",
-            uploaded_by=test_user,
+            uploaded_by=test_staff,
             is_primary=True,
         )
 
@@ -202,7 +202,7 @@ class TestFoundItemService:
         assert photo.found_item_id == found_item.id
 
     @pytest.mark.asyncio
-    async def test_move_to_storage(self, test_db, test_user):
+    async def test_move_to_storage(self, test_db, test_staff):
         """Test moving item to different storage location."""
         found_service = FoundItemService(test_db)
         storage_service = StorageLocationService(test_db)
@@ -219,8 +219,8 @@ class TestFoundItemService:
             category="general",
             location_found="desk",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
 
         # Move it
@@ -231,7 +231,7 @@ class TestFoundItemService:
         assert moved.storage_moved_at is not None
 
     @pytest.mark.asyncio
-    async def test_dispose_found_item(self, test_db, test_user):
+    async def test_dispose_found_item(self, test_db, test_staff):
         """Test disposing of a found item."""
         service = FoundItemService(test_db)
 
@@ -241,8 +241,8 @@ class TestFoundItemService:
             category="general",
             location_found="desk",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
 
         # Dispose it
@@ -257,7 +257,7 @@ class TestFoundItemService:
         assert disposed.disposed_at is not None
 
     @pytest.mark.asyncio
-    async def test_retention_period_calculation(self, test_db, test_user):
+    async def test_retention_period_calculation(self, test_db, test_staff):
         """Test that retention period is correctly calculated."""
         service = FoundItemService(test_db)
 
@@ -267,8 +267,8 @@ class TestFoundItemService:
             category="general",
             location_found="desk",
             date_found=now,
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
             retention_period_days=45,
         )
 
@@ -341,7 +341,7 @@ class TestClaimVerificationService:
     """Tests for ClaimVerificationService."""
 
     @pytest.mark.asyncio
-    async def test_file_claim(self, test_db, test_user):
+    async def test_file_claim(self, test_db, test_staff):
         """Test filing a claim for a found item."""
         found_service = FoundItemService(test_db)
         claim_service = ClaimVerificationService(test_db)
@@ -352,24 +352,26 @@ class TestClaimVerificationService:
             category="jacket",
             location_found="desk",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
+        found_item.status = FoundItemStatus.WAITING_CLAIM
+        await test_db.commit()
 
         # File claim
         claim = await claim_service.file_claim(
             found_item_id=found_item.id,
-            patron=test_user,
+            patron=test_staff,
             claim_statement="This is my blue jacket, I lost it last week",
             distinctive_features={"pattern": "plaid", "size": "M"},
         )
 
         assert claim is not None
-        assert claim.patron_id == test_user.id
+        assert claim.patron_id == test_staff.id
         assert claim.status == ClaimVerificationStatus.PENDING
 
     @pytest.mark.asyncio
-    async def test_verify_identity(self, test_db, test_user):
+    async def test_verify_identity(self, test_db, test_staff):
         """Test verifying patron identity."""
         found_service = FoundItemService(test_db)
         claim_service = ClaimVerificationService(test_db)
@@ -380,13 +382,15 @@ class TestClaimVerificationService:
             category="glasses",
             location_found="desk",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
+        found_item.status = FoundItemStatus.WAITING_CLAIM
+        await test_db.commit()
 
         claim = await claim_service.file_claim(
             found_item_id=found_item.id,
-            patron=test_user,
+            patron=test_staff,
             claim_statement="My glasses",
         )
 
@@ -400,7 +404,7 @@ class TestClaimVerificationService:
         assert verified.identity_verified is True
 
     @pytest.mark.asyncio
-    async def test_review_claim_approval(self, test_db, test_user):
+    async def test_review_claim_approval(self, test_db, test_staff):
         """Test approving a claim."""
         found_service = FoundItemService(test_db)
         claim_service = ClaimVerificationService(test_db)
@@ -411,13 +415,15 @@ class TestClaimVerificationService:
             category="keys",
             location_found="desk",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
+        found_item.status = FoundItemStatus.WAITING_CLAIM
+        await test_db.commit()
 
         claim = await claim_service.file_claim(
             found_item_id=found_item.id,
-            patron=test_user,
+            patron=test_staff,
             claim_statement="My keys",
         )
 
@@ -428,7 +434,7 @@ class TestClaimVerificationService:
         reviewed = await claim_service.review_claim(
             claim_id=claim.id,
             approval_decision=True,
-            reviewer=test_user,
+            reviewer=test_staff,
         )
 
         assert reviewed is not None
@@ -436,7 +442,7 @@ class TestClaimVerificationService:
         assert reviewed.status == ClaimVerificationStatus.APPROVED
 
     @pytest.mark.asyncio
-    async def test_review_claim_rejection(self, test_db, test_user):
+    async def test_review_claim_rejection(self, test_db, test_staff):
         """Test rejecting a claim."""
         found_service = FoundItemService(test_db)
         claim_service = ClaimVerificationService(test_db)
@@ -447,13 +453,15 @@ class TestClaimVerificationService:
             category="wallet",
             location_found="desk",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
+        found_item.status = FoundItemStatus.WAITING_CLAIM
+        await test_db.commit()
 
         claim = await claim_service.file_claim(
             found_item_id=found_item.id,
-            patron=test_user,
+            patron=test_staff,
             claim_statement="My wallet",
         )
 
@@ -461,7 +469,7 @@ class TestClaimVerificationService:
         reviewed = await claim_service.review_claim(
             claim_id=claim.id,
             approval_decision=False,
-            reviewer=test_user,
+            reviewer=test_staff,
             rejection_reason="Description does not match",
         )
 
@@ -474,7 +482,7 @@ class TestAutoMatching:
     """Tests for auto-matching algorithm."""
 
     @pytest.mark.asyncio
-    async def test_auto_match_found_to_lost(self, test_db, test_user):
+    async def test_auto_match_found_to_lost(self, test_db, test_staff):
         """Test auto-matching a found item to a lost item report."""
         found_service = FoundItemService(test_db)
 
@@ -482,8 +490,8 @@ class TestAutoMatching:
         lost_item = LostItemRecord(
             status=LostItemStatus.REPORTED,
             lost_type=LostItemType.LOST_BY_PATRON,
-            patron_id=test_user.id,
-            reported_by_id=test_user.id,
+            patron_id=test_staff.id,
+            reported_by_id=test_staff.id,
             report_notes="Blue denim jacket with Levi's tag, size medium",
             last_known_location="circulation desk",
             reported_at=utc_now(),
@@ -500,8 +508,8 @@ class TestAutoMatching:
             size="medium",
             location_found="circulation desk",
             date_found=utc_now(),
-            found_by=test_user,
-            logged_by=test_user,
+            found_by=test_staff,
+            logged_by=test_staff,
         )
 
         # Check that matches were created
@@ -516,7 +524,7 @@ class TestAutoMatching:
         assert found_matches[0].lost_item_record_id == lost_item.id
 
     @pytest.mark.asyncio
-    async def test_match_score_calculation(self, test_db, test_user):
+    async def test_match_score_calculation(self, test_db, test_staff):
         """Test that match scores are calculated correctly."""
         service = FoundItemService(test_db)
 
@@ -524,8 +532,8 @@ class TestAutoMatching:
         lost_item = LostItemRecord(
             status=LostItemStatus.REPORTED,
             lost_type=LostItemType.LOST_BY_PATRON,
-            patron_id=test_user.id,
-            reported_by_id=test_user.id,
+            patron_id=test_staff.id,
+            reported_by_id=test_staff.id,
             report_notes="Red backpack, small size, leather, near front entrance",
             reported_at=utc_now(),
         )
@@ -538,8 +546,8 @@ class TestAutoMatching:
             size="small",
             location_found="entrance",
             date_found=utc_now(),
-            found_by_id=test_user.id,
-            logged_by_id=test_user.id,
+            found_by_id=test_staff.id,
+            logged_by_id=test_staff.id,
             retention_period_days=30,
             retention_end_date=utc_now() + timedelta(days=30),
         )

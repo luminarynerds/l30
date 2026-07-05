@@ -55,7 +55,7 @@ class TestHoldExpirationReminderBasics:
         hold_id = hold.id
 
         # Run reminder job
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -89,7 +89,7 @@ class TestHoldExpirationReminderBasics:
         test_db.add(hold)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -120,7 +120,7 @@ class TestNoDuplicateReminders:
         test_db.add(hold)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -146,13 +146,13 @@ class TestNoDuplicateReminders:
         await test_db.commit()
 
         # Run job first time
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
             first_call_count = mock_email.call_count
 
         # Run job again
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
             second_call_count = mock_email.call_count
@@ -184,7 +184,7 @@ class TestPendingHoldsNoReminder:
         test_db.add(hold)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -210,7 +210,7 @@ class TestPendingHoldsNoReminder:
         test_db.add(hold)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -234,7 +234,7 @@ class TestPendingHoldsNoReminder:
         test_db.add(hold)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -263,7 +263,7 @@ class TestReminderTiming:
         test_db.add(hold)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -288,7 +288,7 @@ class TestReminderTiming:
         test_db.add(hold)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -318,7 +318,7 @@ class TestEdgeCasesAndErrors:
         await test_db.commit()
 
         # Should not raise exception
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -343,7 +343,7 @@ class TestEdgeCasesAndErrors:
         test_db.add(hold)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -368,7 +368,7 @@ class TestEdgeCasesAndErrors:
         await test_db.commit()
         hold_id = hold.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = False  # Email failed
             await send_hold_expiration_reminders()
 
@@ -429,7 +429,7 @@ class TestEdgeCasesAndErrors:
         test_db.add_all([hold1, hold2])
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -458,7 +458,7 @@ class TestEmailContent:
         test_db.add(hold)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -487,7 +487,7 @@ class TestEmailContent:
         test_db.add(hold)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
@@ -515,7 +515,7 @@ class TestEmailContent:
         test_db.add(hold)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
