@@ -769,17 +769,31 @@ async def set_availability(
 # Shift Management Endpoints
 # ============================================================================
 
+class ShiftCreateRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    role_category: str
+    shift_date: date
+    start_time: str
+    end_time: str
+    duration_hours: float = Field(gt=0)
+    description: Optional[str] = None
+    location: Optional[str] = None
+    volunteers_needed: int = Field(default=1, ge=1)
+    required_skills: List[str] = []
+
+
 @router.post("/shifts", dependencies=[Depends(require_staff)])
 async def create_shift(
-    shift_data: dict,
+    shift_data: ShiftCreateRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a volunteer shift."""
     try:
+        VolunteerRoleCategory(shift_data.role_category)  # 400 on junk, not a DB error
         shift = await ShiftService.create_shift(
             db=db,
-            shift_data=shift_data,
+            shift_data=shift_data.model_dump(),
             created_by_id=current_user.id
         )
         return {

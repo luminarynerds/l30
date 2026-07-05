@@ -160,6 +160,27 @@ async def test_verify_hours_reads_notes_from_body(test_db, test_patron, test_adm
 
 
 @pytest.mark.asyncio
+async def test_staff_create_shift_visible_to_patrons(test_db, test_patron, test_admin):
+    """Staff create a shift via JSON body (was a raw-dict splat that 500'd on
+    any client key); patrons see it in the available-shifts envelope."""
+    response = await _request(
+        test_admin,
+        test_db,
+        "POST",
+        "/api/v1/volunteers/shifts",
+        {"title": "Storytime setup", "role_category": "programming",
+         "shift_date": "2026-08-02", "start_time": "09:00", "end_time": "11:00",
+         "duration_hours": 2.0, "volunteers_needed": 3, "location": "Children's room"},
+    )
+    assert response.status_code == 200, response.text
+    shift_id = response.json()["id"]
+
+    listing = await _request(test_patron, test_db, "GET", "/api/v1/volunteers/shifts")
+    shifts = listing.json()["shifts"]
+    assert any(s["id"] == shift_id for s in shifts)
+
+
+@pytest.mark.asyncio
 async def test_add_skill_json_body(test_db, test_patron):
     """The dialog's payload keys must reach the service (years_of_experience/
     description, not years_experience/notes)."""
