@@ -1327,24 +1327,26 @@ class ImportService:
 
         status = CheckoutStatus.returned if return_date else CheckoutStatus.active
 
-        # Guard the bib-level active-checkout unique index
-        # (ix_active_item_checkout on item_id WHERE status='active'). A second
-        # active checkout for the same catalog item would raise an uncaught
-        # IntegrityError and crash the whole job, so reject this row gracefully
-        # instead (mirrors checkout_service.create_checkout's live guard). The
-        # already-flushed first row of a batch is visible to this query.
+        # Guard the copy-level active-checkout unique index
+        # (ix_active_item_copy_checkout on item_copy_id WHERE status='active').
+        # A second active checkout of the same physical copy would raise an
+        # uncaught IntegrityError and crash the whole job, so reject this row
+        # gracefully instead (mirrors checkout_service.create_checkout's live
+        # guard). Uniqueness is per COPY, not per title: multiple copies of one
+        # title may each carry an active checkout (#1427). The already-flushed
+        # first row of a batch is visible to this query.
         if status == CheckoutStatus.active:
             existing_active = await db.execute(
                 select(Checkout.id).where(
-                    Checkout.item_id == item_row.catalog_item_id,
+                    Checkout.item_copy_id == item_row.id,
                     Checkout.status == CheckoutStatus.active,
                 )
             )
             if existing_active.scalar_one_or_none() is not None:
                 raise ValueError(
-                    f"Item '{item_barcode}' (catalog item "
-                    f"{item_row.catalog_item_id}) already has an active "
-                    f"checkout; only one active checkout per title is allowed"
+                    f"Item copy '{item_barcode}' already has an active "
+                    f"checkout; a physical copy can only be out to one "
+                    f"patron at a time"
                 )
 
         # due_date precedence: explicit input (preserves historical truth from

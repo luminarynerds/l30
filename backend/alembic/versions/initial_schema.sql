@@ -67348,11 +67348,11 @@ CREATE UNIQUE INDEX ix_active_equipment_reservation ON public.equipment_reservat
 
 
 --
--- Name: ix_active_item_checkout; Type: INDEX; Schema: public; Owner: -
+-- ix_active_item_checkout (title-level active-unique) intentionally absent:
+-- it wrongly capped a whole title at one active loan regardless of copy
+-- count. Dropped 2026-06-09; see drop_title_active_idx_001 and #1427.
+-- Per-copy uniqueness below is the real constraint.
 --
-
-CREATE UNIQUE INDEX ix_active_item_checkout ON public.checkouts USING btree (item_id) WHERE (status = 'active'::public.checkoutstatus);
-
 
 --
 -- Name: ix_active_item_copy_checkout; Type: INDEX; Schema: public; Owner: -
