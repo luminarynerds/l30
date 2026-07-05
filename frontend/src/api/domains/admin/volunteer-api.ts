@@ -67,18 +67,18 @@ export interface VolunteerShift {
 }
 
 export interface HourLog {
-  shift_date: string
-  hours_worked: number
-  activity_description: string
-  supervisor_name?: string
-  notes?: string
+  log_date: string
+  hours: number
+  activity_type: string
+  description?: string
+  shift_signup_id?: number
 }
 
 export interface VolunteerSkill {
   skill_name: string
   proficiency_level?: string
-  years_experience?: number
-  notes?: string
+  years_of_experience?: number
+  description?: string
 }
 
 export interface VolunteerRecognition {
@@ -270,7 +270,9 @@ export const volunteerApi = {
     const params = new URLSearchParams();
     if (roleCategory) params.append('role_category', roleCategory);
     if (fromDate) params.append('from_date', fromDate);
-    return await api.get(`${BASE_URL}/shifts?${params}`);
+    // Backend wraps the list in a pagination envelope; callers want the array.
+    const response = await api.get(`${BASE_URL}/shifts?${params}`);
+    return response?.shifts ?? [];
   },
 
   /**
