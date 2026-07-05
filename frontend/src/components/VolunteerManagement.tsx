@@ -29,7 +29,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calendar, Clock, Award, CheckCircle2, AlertCircle, TrendingUp, Gift } from 'lucide-react'
+import { Calendar, Clock, Award, CheckCircle2, AlertCircle, TrendingUp, Gift, MapPin } from 'lucide-react'
 import { volunteerApi } from '@/api/domains/admin/volunteer-api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
@@ -119,6 +119,14 @@ interface Appreciation {
 // ============================================================================
 // Volunteer Dashboard Component
 // ============================================================================
+
+// Plain-language labels for HourLogStatus enum values.
+const HOUR_LOG_STATUS_LABELS: Record<string, string> = {
+  pending: 'Draft',
+  submitted: 'Awaiting verification',
+  verified: 'Verified',
+  rejected: 'Not approved',
+}
 
 // Plain-language labels for VolunteerStatus enum values.
 const VOLUNTEER_STATUS_LABELS: Record<string, string> = {
@@ -239,7 +247,7 @@ export const VolunteerDashboard: React.FC = () => {
             <div className="flex flex-wrap gap-2">
               {milestones.map((milestone: Milestone) => (
                 <Badge key={milestone.id} className="bg-status-warning-600">
-                  🎉 {milestone.milestone_type}
+                  {milestone.milestone_type.replace(/_/g, ' ')}
                 </Badge>
               ))}
             </div>
@@ -419,10 +427,21 @@ const ShiftList: React.FC<{
               <div>
                 <h4 className="font-serif font-semibold">{shift.title}</h4>
                 <p className="text-sm text-muted-foreground">{shift.description}</p>
-                <div className="flex gap-4 mt-2 text-sm">
-                  <span>📅 {parseDate(shift.shift_date)?.toLocaleDateString() ?? '-'}</span>
-                  <span>🕐 {shift.start_time} - {shift.end_time}</span>
-                  <span>📍 {shift.location}</span>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                    {parseDate(shift.shift_date)?.toLocaleDateString() ?? '-'}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    {shift.start_time} – {shift.end_time}
+                  </span>
+                  {shift.location && (
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      {shift.location}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-2">
                   <span className="text-sm">
@@ -552,13 +571,13 @@ const HoursTab: React.FC = () => {
               {hourLogs.logs.map((log: HourLog) => (
                 <div key={log.id} className="flex justify-between items-center p-2 border rounded">
                   <div>
-                    <p className="font-medium">{log.activity_type}</p>
+                    <p className="font-medium capitalize">{log.activity_type.replace(/_/g, ' ')}</p>
                     <p className="text-sm text-muted-foreground">{log.date}</p>
                   </div>
                   <div className="text-right">
                     <p className="font-semibold">{log.hours}h</p>
                     <Badge variant={log.status === 'verified' ? 'default' : 'outline'}>
-                      {log.status}
+                      {HOUR_LOG_STATUS_LABELS[log.status] ?? log.status}
                     </Badge>
                   </div>
                 </div>

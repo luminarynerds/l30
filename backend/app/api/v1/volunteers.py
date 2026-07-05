@@ -816,7 +816,9 @@ async def list_available_shifts(
     db: AsyncSession = Depends(get_db),
 ):
     """List available volunteer shifts."""
-    query = select(VolunteerShift).where(VolunteerShift.cancelled == False)
+    # isnot(True), not == False: legacy/raw-inserted rows have NULL cancelled,
+    # and NULL == False filters them out — every seeded shift was invisible.
+    query = select(VolunteerShift).where(VolunteerShift.cancelled.isnot(True))
 
     if role_category:
         query = query.where(VolunteerShift.role_category == role_category)
