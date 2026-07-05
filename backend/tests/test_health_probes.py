@@ -80,9 +80,10 @@ class TestReadinessProbe:
         )
         # May be 200 or 503 depending on dependencies, but structure should be consistent
         data = response.json()
-        # If 503, the detail field contains the response
+        # A 503 is wrapped by the generic HTTPException handler, which nests
+        # the raised `detail` payload at error.message, not top-level "detail".
         if response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE:
-            data = data.get("detail", data)
+            data = data["error"]["message"]
         assert "checks" in data
         checks = data["checks"]
         assert "database" in checks
@@ -98,7 +99,7 @@ class TestReadinessProbe:
         )
         data = response.json()
         if response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE:
-            data = data.get("detail", data)
+            data = data["error"]["message"]
         db_check = data["checks"]["database"]
         assert "response_time_ms" in db_check
         assert "status" in db_check
@@ -178,16 +179,19 @@ class TestSchedulerCheck:
     """Tests for the internal _check_scheduler helper."""
 
     async def test_scheduler_none_returns_disabled(self):
-        """When scheduler is None, status should be disabled."""
-        with patch(
-            "app.api.v1.health._check_scheduler"
-        ) as _:  # noqa: F841
-            # Just test the function directly
-            from app.api.v1.health import _check_scheduler
+        """When scheduler is None and no lock file exists, status is unhealthy.
 
-            with patch("app.services.schedulers.main.get_scheduler", return_value=None):
-                result = _check_scheduler()
-                assert result["status"] == "disabled"
+        _check_scheduler only reports "disabled" when
+        settings.scheduler_enabled is False; the test env leaves that at its
+        default of True, so a None scheduler with no lock file at
+        /tmp/.lsc_scheduler.lock falls through to the "lock file not found"
+        branch, which reports "unhealthy".
+        """
+        from app.api.v1.health import _check_scheduler
+
+        with patch("app.services.schedulers.main.get_scheduler", return_value=None):
+            result = await _check_scheduler()
+            assert result["status"] == "unhealthy"
 
     async def test_scheduler_running_returns_healthy(self):
         """When scheduler is running with jobs, status should be healthy."""
@@ -195,7 +199,7 @@ class TestSchedulerCheck:
 
         mock_sched = _make_mock_scheduler(running=True, job_count=3)
         with patch("app.services.schedulers.main.get_scheduler", return_value=mock_sched):
-            result = _check_scheduler()
+            result = await _check_scheduler()
             assert result["status"] == "healthy"
             assert result["running"] is True
             assert result["job_count"] == 3
@@ -207,7 +211,7 @@ class TestSchedulerCheck:
 
         mock_sched = _make_mock_scheduler(running=False, job_count=0)
         with patch("app.services.schedulers.main.get_scheduler", return_value=mock_sched):
-            result = _check_scheduler()
+            result = await _check_scheduler()
             assert result["status"] == "unhealthy"
             assert result["running"] is False
 
@@ -240,14 +244,17 @@ class TestRootHealthEndpoint:
     """Tests for the root /health endpoint in main.py."""
 
     async def test_root_health_returns_healthy(self, client):
-        """Root health check returns 200 with status healthy."""
+        """Root health check returns 200 with status healthy.
+
+        This is the bare /health route defined directly in app/main.py (not
+        the fuller /api/v1/health router), and it intentionally returns a
+        minimal payload with no timestamp or version.
+        """
         response = await client.get("/health")
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["status"] == "healthy"
         assert data["service"] == "l30-library"
-        assert "timestamp" in data
-        assert "version" in data
 
 
 class TestHealthTrustedHostExempt:
@@ -295,7 +302,7 @@ class TestHealthTrustedHostExempt:
         and by sibling stacks doing service-name lookups across networks.
         """
         client = self._isolated_app()
-        r = await client.get("/health", headers={"Host": "backend:8000"})
+        r = client.get("/health", headers={"Host": "backend:8000"})
         assert r.status_code == 200, (
             f"expected 200 for Host=backend:8000, got {r.status_code}: {r.text}"
         )
@@ -304,7 +311,7 @@ class TestHealthTrustedHostExempt:
     async def test_health_accepts_arbitrary_host(self):
         """Any Host should reach /health — the endpoint is Host-agnostic."""
         client = self._isolated_app()
-        r = await client.get("/health", headers={"Host": "evil.example"})
+        r = client.get("/health", headers={"Host": "evil.example"})
         assert r.status_code == 200, (
             f"expected 200 for arbitrary Host, got {r.status_code}: {r.text}"
         )
@@ -312,7 +319,7 @@ class TestHealthTrustedHostExempt:
     async def test_api_v1_health_also_exempt(self):
         """/api/v1/health gets the same exemption."""
         client = self._isolated_app()
-        r = await client.get("/api/v1/health", headers={"Host": "backend:8000"})
+        r = client.get("/api/v1/health", headers={"Host": "backend:8000"})
         assert r.status_code == 200, (
             f"expected 200 for /api/v1/health with stray Host, got "
             f"{r.status_code}: {r.text}"
@@ -322,7 +329,7 @@ class TestHealthTrustedHostExempt:
         """Non-health paths must still reject untrusted hosts (regression guard)."""
         client = self._isolated_app()
         # /openapi.json is unauthenticated but should still be Host-gated.
-        r = await client.get("/openapi.json", headers={"Host": "evil.example"})
+        r = client.get("/openapi.json", headers={"Host": "evil.example"})
         assert r.status_code == 400, (
             f"expected 400 for non-health path with bad Host, got "
             f"{r.status_code}: {r.text}"

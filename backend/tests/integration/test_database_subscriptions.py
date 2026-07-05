@@ -19,6 +19,30 @@ from fastapi import status
 
 
 @pytest.fixture
+def admin_auth_header(test_admin):
+    from app.core.security import create_access_token
+
+    token = create_access_token(subject=test_admin.id, email=test_admin.email)
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def staff_auth_header(test_staff):
+    from app.core.security import create_access_token
+
+    token = create_access_token(subject=test_staff.id, email=test_staff.email)
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def patron_auth_header(test_patron):
+    from app.core.security import create_access_token
+
+    token = create_access_token(subject=test_patron.id, email=test_patron.email)
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
 def proxy_config_data():
     """Sample proxy configuration data."""
     return {
