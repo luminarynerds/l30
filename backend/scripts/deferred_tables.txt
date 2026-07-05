@@ -1,10 +1,20 @@
 # Deferred tables — models exist but features are unused/deferred.
 # These tables will NOT be created during schema init.
 # Remove a table from this list to re-enable it.
-# Updated: 2026-03-19
+# Updated: 2026-07-05
 # Context: Board review determined these tables have zero rows
 # and no active code paths. Keeping models for potential future use
 # but preventing table creation to reduce schema bloat.
+#
+# Convention: a line commented out with a LEADING "## " plus a trailing
+# "# reason" is a table that was un-deferred (or was never a real table) --
+# kept as a breadcrumb instead of deleted outright, so it's visible in this
+# file's history why a given table is or isn't in the active skip list below.
+# 2026-07-05 (Task 4, docs/dist-install-characterization.md §3/§4/§5/§8):
+# un-deferred 13 tables that a live feature (semantic search, cover images)
+# or a background scheduler job needed unconditionally, and pruned 27 stale
+# entries that matched no current model (renamed/removed models left behind
+# in this list as dead weight — harmless no-ops, but noise).
 ada_compliance
 advocacy_letter_templates
 aed_locations
@@ -22,9 +32,9 @@ ai_usage_logs
 alarm_system_integrations
 alert_thresholds
 allclear_announcements
-ama_question_upvotes
-ama_questions
-ama_sessions
+## ama_question_upvotes  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## ama_questions  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## ama_sessions  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 annual_report_history
 annual_report_validation_rules
 annual_reports
@@ -36,11 +46,11 @@ attendance_sessions
 attendance_trends
 audit_readiness_checklists
 audit_scans
-author_balances
-author_embeddings
+## author_balances  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## author_embeddings  # un-deferred 2026-07-05: "similar authors" recommendations (semantic_search.py) (Task 4, dist-install-characterization.md §4/§5)
 author_identity_evidence
-author_payout_history
-author_payout_settings
+## author_payout_history  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## author_payout_settings  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 auto_generated_questions
 auto_save_entries
 availability_preferences
@@ -107,7 +117,7 @@ cascade_execution_logs
 cash_drawer_sessions
 cash_drawers
 cash_transactions
-catalog_images
+## catalog_images  # un-deferred 2026-07-05: catalog item cover images (catalog.py) (Task 4, dist-install-characterization.md §4/§5)
 certificate_templates
 certificates
 check_in_exceptions
@@ -177,8 +187,8 @@ content_flags
 conversation_circle_participants
 conversation_circle_sessions
 conversation_circles
-cookie_of_week
-coppa_compliance
+## cookie_of_week  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## coppa_compliance  # un-deferred 2026-07-05: scheduler job queries this table unconditionally (Task 4, dist-install-characterization.md §4/§5)
 course_enrollments
 course_feedback
 course_views
@@ -199,7 +209,7 @@ data_sharing_logs
 data_sync_queue
 database_access_logs
 database_renewal_notifications
-database_subscriptions
+## database_subscriptions  # un-deferred 2026-07-05: scheduler job queries this table unconditionally (Task 4, dist-install-characterization.md §4/§5)
 database_usage_stats
 database_vendors
 deadline_calculations
@@ -237,13 +247,13 @@ ebook_checkout_log
 ebook_collection_items
 ebook_collections
 ebook_featured
-ebook_submission_reviews
+## ebook_submission_reviews  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 edi_invoices
 edi_order_responses
 edi_shipment_notices
 edi_transactions
 email_unsubscribe_tokens
-embedding_metadata
+## embedding_metadata  # un-deferred 2026-07-05: embedding pipeline bookkeeping (Task 4, dist-install-characterization.md §4/§5)
 emergency_contact_cascades
 emergency_contacts
 emergency_incidents
@@ -263,7 +273,7 @@ equipment_checkouts
 equipment_condition_logs
 equipment_maintenance
 equipment_reservations
-ernie_sightings
+## ernie_sightings  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 esl_classes
 esl_enrollments
 evacuation_events
@@ -338,7 +348,7 @@ gutenberg_books
 gutenberg_downloads
 gutenberg_favorites
 gutenberg_sync_status
-hidden_gem_scores
+## hidden_gem_scores  # un-deferred 2026-07-05: hidden-gems discovery (semantic_search.py) (Task 4, dist-install-characterization.md §4/§5)
 homebound_item_requests
 household_links
 hvac_controls
@@ -352,24 +362,24 @@ impact_stories
 import_jobs
 import_records
 incident_followups
-indie_analytics_reports
-indie_audience_demographics
-indie_author_dashboards
+## indie_analytics_reports  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## indie_audience_demographics  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## indie_author_dashboards  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 indie_author_follows
-indie_author_metrics
-indie_book_analytics
-indie_borrow_history
-indie_content_performance
-indie_ebook_borrows
-indie_ebook_copy_limits
-indie_ebook_review_responses
-indie_ebook_versions
+## indie_author_metrics  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## indie_book_analytics  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## indie_borrow_history  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## indie_content_performance  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## indie_ebook_borrows  # un-deferred 2026-07-05: scheduler job queries this table unconditionally (Task 4, dist-install-characterization.md §4/§5)
+## indie_ebook_copy_limits  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## indie_ebook_review_responses  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## indie_ebook_versions  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 indie_ebook_waitlist
-indie_export_jobs
-indie_genre_analysis
+## indie_export_jobs  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## indie_genre_analysis  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 indie_reading_list_items
 indie_reading_lists
-indie_recommendations
+## indie_recommendations  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 initiative_milestones
 institutional_cards
 institutional_checkouts
@@ -386,7 +396,7 @@ item_lifecycle_events
 joint_grant_opportunities
 journey_alerts
 journey_dropoffs
-journey_events
+## journey_events  # un-deferred 2026-07-05: scheduler job queries this table unconditionally (Task 4, dist-install-characterization.md §4/§5)
 journey_metrics
 joy_jar_entries
 kit_checkouts
@@ -540,7 +550,7 @@ note_templates
 notification_history
 notification_metrics
 notification_preferences
-notification_queue
+## notification_queue  # un-deferred 2026-07-05: scheduler: notification_queue_job crash-loops without it (Task 4, dist-install-characterization.md §4/§5)
 notifications
 offline_mode_sessions
 offline_modes
@@ -671,7 +681,7 @@ pto_reminders
 pto_requests
 pto_status_history
 pto_vacation_celebrations
-public_domain_hashes
+## public_domain_hashes  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 public_records_audit_logs
 public_records_redactions
 public_records_requests
@@ -725,7 +735,7 @@ risk_mitigation_strategies
 risk_reviews
 role_permissions
 role_required_skills
-role_settings
+## role_settings  # un-deferred 2026-07-05: scheduler job queries this table unconditionally (Task 4, dist-install-characterization.md §4/§5)
 room_amenities
 room_equipment
 room_occupancy_sensors
@@ -733,8 +743,8 @@ room_prep_notes
 room_queues
 room_usage_stats
 room_waitlist
-royalty_audit_logs
-royalty_disputes
+## royalty_audit_logs  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## royalty_disputes  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 royalty_transactions
 rubric_assessments
 rubric_criteria
@@ -753,7 +763,7 @@ security_integration_logs
 security_system_logs
 security_systems
 selection_list_items
-semantic_search_cache
+## semantic_search_cache  # un-deferred 2026-07-05: semantic search caching; scheduler job crash-loops without it (Task 4, dist-install-characterization.md §4/§5)
 serial_claim_logs
 serial_issues
 serial_prediction_patterns
@@ -818,8 +828,8 @@ sms_templates
 social_media_configs
 social_sharing_config
 staff_access_logs
-staff_author_list_items
-staff_author_lists
+## staff_author_list_items  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
+## staff_author_lists  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 staff_bios
 staff_board_posts
 staff_board_replies
@@ -912,7 +922,7 @@ teen_volunteers
 template_budget_items
 template_marketing_milestones
 template_supply_items
-text_embeddings
+## text_embeddings  # un-deferred 2026-07-05: semantic search (GET /api/v1/search/semantic 500s without it) (Task 4, dist-install-characterization.md §4/§5)
 thank_you_messages
 threat_alerts
 threat_response_plans
@@ -926,7 +936,7 @@ training_module_assignments
 training_modules
 training_records
 training_types
-transit_requests
+## transit_requests  # un-deferred 2026-07-05: scheduler job queries this table unconditionally (Task 4, dist-install-characterization.md §4/§5)
 transit_shipment_items
 transit_shipments
 translation_requests
