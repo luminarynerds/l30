@@ -16,13 +16,13 @@ from decimal import Decimal
 import pytest
 
 
-def get_admin_token(client, test_admin_data):
+async def get_admin_token(client, test_admin_data):
     """Helper to get admin authentication token."""
     login_data = {
         "username": test_admin_data["email"],
         "password": test_admin_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -427,17 +427,17 @@ class TestFinancialReportsServiceUnit:
 class TestFinancialReportsEndpoints:
     """Integration tests for financial reports API endpoints."""
 
-    def test_revenue_summary_requires_admin(self, client):
+    async def test_revenue_summary_requires_admin(self, client):
         """Test revenue summary endpoint requires admin authentication."""
-        response = client.get("/api/v1/financial/reports/revenue-summary")
+        response = await client.get("/api/v1/financial/reports/revenue-summary")
         assert response.status_code == 401
 
     async def test_revenue_summary_endpoint(
         self, client, test_admin, test_admin_data, test_paid_fines
     ):
         """Test revenue summary endpoint returns proper structure."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/revenue-summary",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -454,17 +454,17 @@ class TestFinancialReportsEndpoints:
         assert isinstance(data["by_type"], dict)
         assert isinstance(data["monthly_breakdown"], list)
 
-    def test_waived_fines_requires_admin(self, client):
+    async def test_waived_fines_requires_admin(self, client):
         """Test waived fines endpoint requires admin authentication."""
-        response = client.get("/api/v1/financial/reports/waived-fines")
+        response = await client.get("/api/v1/financial/reports/waived-fines")
         assert response.status_code == 401
 
     async def test_waived_fines_endpoint(
         self, client, test_admin, test_admin_data, test_waived_fines
     ):
         """Test waived fines endpoint returns proper structure."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/waived-fines",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -481,17 +481,17 @@ class TestFinancialReportsEndpoints:
         assert "total_waived_count" in data["summary"]
         assert "total_waived_amount" in data["summary"]
 
-    def test_outstanding_balances_requires_admin(self, client):
+    async def test_outstanding_balances_requires_admin(self, client):
         """Test outstanding balances endpoint requires admin authentication."""
-        response = client.get("/api/v1/financial/reports/outstanding-balances")
+        response = await client.get("/api/v1/financial/reports/outstanding-balances")
         assert response.status_code == 401
 
     async def test_outstanding_balances_endpoint(
         self, client, test_admin, test_admin_data, test_outstanding_fines
     ):
         """Test outstanding balances endpoint returns proper aging structure."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/outstanding-balances",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -521,17 +521,17 @@ class TestFinancialReportsEndpoints:
             assert "count" in aging[category]["summary"]
             assert "total" in aging[category]["summary"]
 
-    def test_payment_methods_requires_admin(self, client):
+    async def test_payment_methods_requires_admin(self, client):
         """Test payment methods endpoint requires admin authentication."""
-        response = client.get("/api/v1/financial/reports/payment-methods")
+        response = await client.get("/api/v1/financial/reports/payment-methods")
         assert response.status_code == 401
 
     async def test_payment_methods_endpoint(
         self, client, test_admin, test_admin_data, test_payment_history
     ):
         """Test payment methods endpoint returns proper structure."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/payment-methods",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -556,12 +556,12 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data, test_paid_fines
     ):
         """Test revenue summary endpoint accepts date parameters."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
 
         start_date = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
         end_date = datetime.now(timezone.utc).isoformat()
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/financial/reports/revenue-summary?start_date={start_date}&end_date={end_date}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -575,8 +575,8 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data, test_outstanding_fines
     ):
         """Test outstanding balances endpoint accepts minimum_balance parameter."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/outstanding-balances?minimum_balance=20.00",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -586,8 +586,8 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data, test_waived_fines
     ):
         """Test waived fines endpoint accepts pagination parameters."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/waived-fines?limit=2&offset=0",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -601,8 +601,8 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data, test_paid_fines
     ):
         """Test fine trends endpoint returns trend data."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/fine-trends?days=30",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -618,8 +618,8 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data, test_paid_fines
     ):
         """Test budget vs actual endpoint returns yearly data."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/budget-vs-actual",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -632,8 +632,8 @@ class TestFinancialReportsEndpoints:
 
     async def test_export_csv(self, client, test_admin, test_admin_data, test_paid_fines):
         """Test CSV export endpoint."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/export/revenue_summary?format=csv",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -646,8 +646,8 @@ class TestFinancialReportsEndpoints:
 
     async def test_export_json(self, client, test_admin, test_admin_data, test_paid_fines):
         """Test JSON export endpoint."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/export/revenue_summary?format=json",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -666,8 +666,8 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data
     ):
         """Test export endpoint rejects invalid report types."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/export/invalid_report",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -675,8 +675,8 @@ class TestFinancialReportsEndpoints:
 
     async def test_clear_cache_endpoint(self, client, test_admin, test_admin_data):
         """Test cache clear endpoint."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.post(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.post(
             "/api/v1/financial/cache/clear",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -688,8 +688,8 @@ class TestFinancialReportsEndpoints:
 
     async def test_invalid_date_format(self, client, test_admin, test_admin_data):
         """Test endpoint returns 400 for invalid date format."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/revenue-summary?start_date=invalid-date",
             headers={"Authorization": f"Bearer {token}"},
         )

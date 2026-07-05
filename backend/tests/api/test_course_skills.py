@@ -87,7 +87,7 @@ async def test_course_list_includes_empty_skills_by_default(
     await _make_course(test_db, title="Naked Course")
     await test_db.commit()
 
-    response = staff_client.get("/api/v1/learning/courses")
+    response = await staff_client.get("/api/v1/learning/courses")
     assert response.status_code == 200, response.text
     body = response.json()
     target = next((c for c in body if c["title"] == "Naked Course"), None)
@@ -106,7 +106,7 @@ async def test_course_list_includes_tagged_skills(staff_client, test_db):
     await _link(test_db, course=course, skill=s2, level=2)
     await test_db.commit()
 
-    response = staff_client.get("/api/v1/learning/courses")
+    response = await staff_client.get("/api/v1/learning/courses")
     assert response.status_code == 200, response.text
     target = next(
         (c for c in response.json() if c["title"] == "Reference Desk Basics"), None
@@ -145,7 +145,7 @@ async def test_skill_courses_returns_only_tagged_published(
     await _link(test_db, course=untagged, skill=other_skill, level=1)
     await test_db.commit()
 
-    response = staff_client.get(f"/api/v1/learning/skills/{skill.id}/courses")
+    response = await staff_client.get(f"/api/v1/learning/skills/{skill.id}/courses")
     assert response.status_code == 200, response.text
     body = response.json()
 
@@ -165,7 +165,7 @@ async def test_skill_courses_empty_when_no_associations(staff_client, test_db):
     skill = await _make_skill(test_db, name="Lonely Skill")
     await test_db.commit()
 
-    response = staff_client.get(f"/api/v1/learning/skills/{skill.id}/courses")
+    response = await staff_client.get(f"/api/v1/learning/skills/{skill.id}/courses")
     assert response.status_code == 200, response.text
     assert response.json() == []
 
@@ -178,7 +178,7 @@ async def test_skill_courses_404_on_missing_skill(staff_client, test_db):
     rows = result.all()
     missing_id = (rows[0][0] + 999) if rows else 9_999_999
 
-    response = staff_client.get(f"/api/v1/learning/skills/{missing_id}/courses")
+    response = await staff_client.get(f"/api/v1/learning/skills/{missing_id}/courses")
     assert response.status_code == 404, response.text
 
 
@@ -193,7 +193,7 @@ async def test_patron_cannot_list_courses_for_skill(patron_client, test_db):
     skill = await _make_skill(test_db, name="Behind The Gate")
     await test_db.commit()
 
-    response = patron_client.get(f"/api/v1/learning/skills/{skill.id}/courses")
+    response = await patron_client.get(f"/api/v1/learning/skills/{skill.id}/courses")
     assert response.status_code == 403
 
 
@@ -203,6 +203,6 @@ async def test_staff_can_list_courses_for_skill(staff_client, test_db):
     skill = await _make_skill(test_db, name="Staff-Visible")
     await test_db.commit()
 
-    response = staff_client.get(f"/api/v1/learning/skills/{skill.id}/courses")
+    response = await staff_client.get(f"/api/v1/learning/skills/{skill.id}/courses")
     assert response.status_code == 200
     assert response.json() == []
