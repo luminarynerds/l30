@@ -58,6 +58,11 @@ class Settings(BaseSettings):
     # Cloudflare Turnstile (bot verification on public forms)
     # If unset, verification is fail-open in dev. Production deployments MUST set this.
     turnstile_secret_key: str | None = Field(default=None, alias="CF_TURNSTILE_SECRET")
+    # Explicit self-host escape hatch: bypasses Turnstile verification entirely,
+    # even in production, when no Cloudflare account exists to issue a secret.
+    # Default False -- a hosted/production deployment that does not set this
+    # keeps the existing fail-closed behavior. Opt-in only.
+    turnstile_disabled: bool = Field(default=False, alias="TURNSTILE_DISABLED")
 
     # Public records clerk notification (public-form submissions)
     public_records_clerk_email: str | None = Field(default=None, alias="PUBLIC_RECORDS_CLERK_EMAIL")

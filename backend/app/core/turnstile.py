@@ -15,6 +15,13 @@ async def verify_turnstile(token: str | None, remote_ip: str | None) -> bool:
     settings = get_settings()
     secret = settings.turnstile_secret_key
 
+    if getattr(settings, "turnstile_disabled", False):
+        logger.warning(
+            "TURNSTILE_DISABLED is set -- bypassing bot verification (self-host "
+            "escape hatch). Unset this once a real CF_TURNSTILE_SECRET is configured."
+        )
+        return True
+
     if not secret:
         settings_env = getattr(settings, "environment", "development")
         if settings_env == "production":
