@@ -80,7 +80,7 @@ ORANGE: dict[str, Any] = {
     # #ED9205 front-door accent here, it fails both checks.
     "primary_color": "#9A4A0F",
     "accent_color": "#6F5514",
-    "logo_url": "",
+    "logo_url": "/orange-logo.jpg",
     "hero_image_url": "/orange-exterior-hero.jpg",
     "display_font": "Cormorant Garamond",
     "body_font": "",
