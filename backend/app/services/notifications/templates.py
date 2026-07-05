@@ -407,10 +407,10 @@ def render_overdue_notice_email(
     return subject, html
 
 
-def render_hold_ready_email(user, item, hold, lang: str = "en") -> tuple:
+def render_hold_ready_email(user, item, hold=None, lang: str = "en") -> tuple:
     tr = get_translator(lang)
     subject = tr("email.hold_ready.subject", item_title=item.title)
-    expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else tr("common.soon")
+    expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold and hold.expires_at else tr("common.soon")
     by_label = tr("common.by", author=escape_html(item.author)) if item.author else ""
     author_line = (
         f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">{by_label}</p>'
@@ -419,11 +419,12 @@ def render_hold_ready_email(user, item, hold, lang: str = "en") -> tuple:
     )
 
     location_section = ""
-    if item.location:
+    item_location = getattr(item, "location", None)
+    if item_location:
         location_section = f"""
         <tr>
             <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">{tr("email.hold_ready.pickup_location_label")}</td>
-            <td style="padding: 10px 0; color: {COLORS['body']};">{escape_html(item.location)}</td>
+            <td style="padding: 10px 0; color: {COLORS['body']};">{escape_html(item_location)}</td>
         </tr>
         """
 
