@@ -270,29 +270,32 @@ class TestHoldExpiredSMSNotification:
         prefs = create_mock_prefs()
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
-            mock_email.return_value = True
+        with patch('app.services.schedulers.circulation_jobs.should_send_email', new_callable=AsyncMock) as mock_gate:
+            mock_gate.return_value = True
 
-            with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
-                mock_get_prefs.return_value = prefs
+            with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
+                mock_email.return_value = True
 
-                with patch('app.services.sms_service.SMSService.get_or_create_template', new_callable=AsyncMock) as mock_template:
-                    template = MagicMock()
-                    template.template_body = "{library_name}: Your hold for '{title}' has expired."
-                    mock_template.return_value = template
+                with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
+                    mock_get_prefs.return_value = prefs
 
-                    with patch('app.services.sms_service.SMSService.queue_sms', new_callable=AsyncMock) as mock_queue_sms:
-                        mock_queue_sms.return_value = MagicMock(id=1)
+                    with patch('app.services.sms_service.SMSService.get_or_create_template', new_callable=AsyncMock) as mock_template:
+                        template = MagicMock()
+                        template.template_body = "{library_name}: Your hold for '{title}' has expired."
+                        mock_template.return_value = template
 
-                        result = await _send_hold_expired_notification(user, item, mock_db)
+                        with patch('app.services.sms_service.SMSService.queue_sms', new_callable=AsyncMock) as mock_queue_sms:
+                            mock_queue_sms.return_value = MagicMock(id=1)
 
-                        assert result is True
-                        assert mock_email.called
-                        assert mock_queue_sms.called
-                        call_kwargs = mock_queue_sms.call_args.kwargs
-                        assert call_kwargs['user_id'] == user.id
-                        assert call_kwargs['phone_number'] == "+15551234567"
-                        assert call_kwargs['notification_type'] == SMSNotificationType.HOLD_EXPIRED
+                            result = await _send_hold_expired_notification(user, item, mock_db)
+
+                            assert result is True
+                            assert mock_email.called
+                            assert mock_queue_sms.called
+                            call_kwargs = mock_queue_sms.call_args.kwargs
+                            assert call_kwargs['user_id'] == user.id
+                            assert call_kwargs['phone_number'] == "+15551234567"
+                            assert call_kwargs['notification_type'] == SMSNotificationType.HOLD_EXPIRED
 
     @pytest.mark.asyncio
     async def test_no_sms_when_hold_expired_preference_disabled(self):
@@ -326,22 +329,25 @@ class TestHoldExpiredSMSNotification:
         prefs = create_mock_prefs()
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
-            mock_email.return_value = True
+        with patch('app.services.schedulers.circulation_jobs.should_send_email', new_callable=AsyncMock) as mock_gate:
+            mock_gate.return_value = True
 
-            with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
-                mock_get_prefs.return_value = prefs
+            with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
+                mock_email.return_value = True
 
-                with patch('app.services.sms_service.SMSService.get_or_create_template', new_callable=AsyncMock) as mock_template:
-                    mock_template.return_value = create_mock_template()
+                with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
+                    mock_get_prefs.return_value = prefs
 
-                    with patch('app.services.sms_service.SMSService.queue_sms', new_callable=AsyncMock) as mock_queue_sms:
-                        mock_queue_sms.side_effect = Exception("SMS service unavailable")
+                    with patch('app.services.sms_service.SMSService.get_or_create_template', new_callable=AsyncMock) as mock_template:
+                        mock_template.return_value = create_mock_template()
 
-                        result = await _send_hold_expired_notification(user, item, mock_db)
+                        with patch('app.services.sms_service.SMSService.queue_sms', new_callable=AsyncMock) as mock_queue_sms:
+                            mock_queue_sms.side_effect = Exception("SMS service unavailable")
 
-                        assert result is True
-                        assert mock_email.called
+                            result = await _send_hold_expired_notification(user, item, mock_db)
+
+                            assert result is True
+                            assert mock_email.called
 
     @pytest.mark.asyncio
     async def test_email_failure_does_not_prevent_sms(self):
@@ -353,26 +359,29 @@ class TestHoldExpiredSMSNotification:
         prefs = create_mock_prefs()
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
-            mock_email.side_effect = Exception("Email service unavailable")
+        with patch('app.services.schedulers.circulation_jobs.should_send_email', new_callable=AsyncMock) as mock_gate:
+            mock_gate.return_value = True
 
-            with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
-                mock_get_prefs.return_value = prefs
+            with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
+                mock_email.side_effect = Exception("Email service unavailable")
 
-                with patch('app.services.sms_service.SMSService.get_or_create_template', new_callable=AsyncMock) as mock_template:
-                    template = MagicMock()
-                    template.template_body = "{library_name}: Your hold for '{title}' has expired."
-                    mock_template.return_value = template
+                with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
+                    mock_get_prefs.return_value = prefs
 
-                    with patch('app.services.sms_service.SMSService.queue_sms', new_callable=AsyncMock) as mock_queue_sms:
-                        mock_queue_sms.return_value = MagicMock(id=1)
+                    with patch('app.services.sms_service.SMSService.get_or_create_template', new_callable=AsyncMock) as mock_template:
+                        template = MagicMock()
+                        template.template_body = "{library_name}: Your hold for '{title}' has expired."
+                        mock_template.return_value = template
 
-                        result = await _send_hold_expired_notification(user, item, mock_db)
+                        with patch('app.services.sms_service.SMSService.queue_sms', new_callable=AsyncMock) as mock_queue_sms:
+                            mock_queue_sms.return_value = MagicMock(id=1)
 
-                        # Email failed
-                        assert result is False
-                        # But SMS should still be queued
-                        assert mock_queue_sms.called
+                            result = await _send_hold_expired_notification(user, item, mock_db)
+
+                            # Email failed
+                            assert result is False
+                            # But SMS should still be queued
+                            assert mock_queue_sms.called
 
     @pytest.mark.asyncio
     async def test_no_sms_when_no_db_session_for_expired(self):

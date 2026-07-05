@@ -12,7 +12,7 @@ Tests the full lifecycle of library circulation:
 - Staff operations: Staff checkout/checkin on behalf of patrons
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
@@ -111,7 +111,7 @@ class TestBasicCheckoutFlow:
             json={"item_id": available_item.id},
             headers=headers,
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
 
         # Verify checkout response
@@ -137,13 +137,13 @@ class TestBasicCheckoutFlow:
             json={"item_id": available_item.id},
             headers=headers,
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
 
         # Check item status in database (need to refresh from session)
         # The item status is changed in the API, verify through API
         response = await client.get("/api/v1/circulation/checkouts", headers=headers)
         assert response.status_code == 200
-        checkouts = response.json()
+        checkouts = response.json()["data"]
         assert len(checkouts) >= 1
 
     async def test_cannot_checkout_already_checked_out_item(
@@ -158,7 +158,7 @@ class TestBasicCheckoutFlow:
             json={"item_id": available_item.id},
             headers=headers,
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
 
         # Second checkout should fail
         response = await client.post(
@@ -166,7 +166,8 @@ class TestBasicCheckoutFlow:
             json={"item_id": available_item.id},
             headers=headers,
         )
-        assert response.status_code == 400
+        # Already-checked-out is a ConflictError (409), not a generic 400.
+        assert response.status_code == 409
         assert "already" in response.json()["detail"].lower()
 
     async def test_checkout_nonexistent_item_fails(self, client, test_patron, test_user_data):
@@ -179,7 +180,7 @@ class TestBasicCheckoutFlow:
             headers=headers,
         )
         assert response.status_code == 404
-        assert "not found" in response.json()["detail"].lower()
+        assert "could not find" in response.json()["detail"].lower()
 
     async def test_patron_can_view_active_checkouts(
         self, client, test_patron, test_user_data, available_item
@@ -197,7 +198,7 @@ class TestBasicCheckoutFlow:
         # View checkouts
         response = await client.get("/api/v1/circulation/checkouts", headers=headers)
         assert response.status_code == 200
-        checkouts = response.json()
+        checkouts = response.json()["data"]
         assert len(checkouts) >= 1
         assert any(c["item_id"] == available_item.id for c in checkouts)
 
@@ -259,7 +260,7 @@ class TestReturnFlow:
             headers=headers,
         )
         # Should be able to checkout again
-        assert response.status_code == 200
+        assert response.status_code == 201
 
     async def test_cannot_return_nonexistent_checkout(self, client, test_patron, test_user_data):
         """Test returning a non-existent checkout fails."""
@@ -289,7 +290,7 @@ class TestReturnFlow:
         # Second return should fail
         response = await client.post(f"/api/v1/circulation/return/{checkout_id}", headers=headers)
         assert response.status_code == 400
-        assert "not active" in response.json()["detail"].lower()
+        assert "already been returned" in response.json()["error"]["message"].lower()
 
 
 @pytest.mark.integration
@@ -308,14 +309,14 @@ class TestCompleteCheckoutReturnCycle:
             json={"item_id": available_item.id},
             headers=headers,
         )
-        assert checkout_response.status_code == 200
+        assert checkout_response.status_code == 201
         checkout_id = checkout_response.json()["id"]
         assert checkout_response.json()["status"] == "active"
 
         # Step 2: View active checkouts
         checkouts_response = await client.get("/api/v1/circulation/checkouts", headers=headers)
         assert checkouts_response.status_code == 200
-        assert any(c["id"] == checkout_id for c in checkouts_response.json())
+        assert any(c["id"] == checkout_id for c in checkouts_response.json()["data"])
 
         # Step 3: Return
         return_response = await client.post(
@@ -326,7 +327,7 @@ class TestCompleteCheckoutReturnCycle:
 
         # Step 4: Verify item no longer in active checkouts
         checkouts_response = await client.get("/api/v1/circulation/checkouts", headers=headers)
-        active_ids = [c["id"] for c in checkouts_response.json()]
+        active_ids = [c["id"] for c in checkouts_response.json()["data"]]
         assert checkout_id not in active_ids
 
         # Step 5: Checkout again (proves item is available)
@@ -335,7 +336,7 @@ class TestCompleteCheckoutReturnCycle:
             json={"item_id": available_item.id},
             headers=headers,
         )
-        assert new_checkout_response.status_code == 200
+        assert new_checkout_response.status_code == 201
         assert new_checkout_response.json()["id"] != checkout_id
 
     async def test_multiple_items_checkout_return(
@@ -350,17 +351,17 @@ class TestCompleteCheckoutReturnCycle:
             json={"item_id": available_item.id},
             headers=headers,
         )
-        assert checkout1.status_code == 200
+        assert checkout1.status_code == 201
 
         checkout2 = await client.post(
             "/api/v1/circulation/checkout",
             json={"item_id": second_available_item.id},
             headers=headers,
         )
-        assert checkout2.status_code == 200
+        assert checkout2.status_code == 201
 
         # Verify both in active checkouts
-        checkouts = (await client.get("/api/v1/circulation/checkouts", headers=headers)).json()
+        checkouts = (await client.get("/api/v1/circulation/checkouts", headers=headers)).json()["data"]
         assert len(checkouts) >= 2
 
         # Return first item
@@ -369,7 +370,7 @@ class TestCompleteCheckoutReturnCycle:
         )
 
         # Verify only second item remains
-        checkouts = (await client.get("/api/v1/circulation/checkouts", headers=headers)).json()
+        checkouts = (await client.get("/api/v1/circulation/checkouts", headers=headers)).json()["data"]
         active_item_ids = [c["item_id"] for c in checkouts]
         assert available_item.id not in active_item_ids
         assert second_available_item.id in active_item_ids
@@ -416,11 +417,13 @@ class TestRenewalFlow:
             headers=headers,
         )
         checkout_id = checkout_response.json()["id"]
-        original_due = datetime.fromisoformat(
-            checkout_response.json()["due_date"].replace("Z", "+00:00")
-        )
 
-        # Renew
+        # Renew: renew_checkout deliberately recalculates the due date from
+        # the moment of renewal (not from the old due date) so overdue
+        # renewals get a full fresh loan period instead of stacking on top
+        # of an overdue date (see checkout_service.renew_checkout). So the
+        # correct check is against "now", not the pre-renewal due date.
+        before_renew = datetime.now(timezone.utc)
         renew_response = await client.post(
             f"/api/v1/circulation/renew/{checkout_id}", headers=headers
         )
@@ -428,10 +431,8 @@ class TestRenewalFlow:
             renew_response.json()["due_date"].replace("Z", "+00:00")
         )
 
-        # Due date should be extended (default loan period is 21 days)
-        assert new_due > original_due
-        # The extension should be approximately 21 days
-        days_extended = (new_due - original_due).days
+        # The new due date should be approximately 21 days from renewal time
+        days_extended = (new_due - before_renew).days
         assert 20 <= days_extended <= 22  # Allow for timing variations
 
     async def test_cannot_renew_returned_checkout(
@@ -453,8 +454,9 @@ class TestRenewalFlow:
         renew_response = await client.post(
             f"/api/v1/circulation/renew/{checkout_id}", headers=headers
         )
-        assert renew_response.status_code == 400
-        assert "active" in renew_response.json()["detail"].lower()
+        # renew_checkout raises ConflictError (409) for a non-active checkout.
+        assert renew_response.status_code == 409
+        assert "not currently checked out" in renew_response.json()["detail"].lower()
 
 
 @pytest.mark.integration
@@ -495,7 +497,7 @@ class TestOverdueAndFines:
             "/api/v1/circulation/fines?include_paid=true", headers=headers
         )
         assert fines_response.status_code == 200
-        fines = fines_response.json()
+        fines = fines_response.json()["data"]
 
         # Should have at least one overdue fine
         overdue_fines = [f for f in fines if f["fine_type"] == "overdue"]
@@ -507,8 +509,8 @@ class TestOverdueAndFines:
 
         response = await client.get("/api/v1/circulation/fines", headers=headers)
         assert response.status_code == 200
-        # Response should be a list (might be empty)
-        assert isinstance(response.json(), list)
+        # Response is a PaginatedResponse envelope (might be empty)
+        assert isinstance(response.json()["data"], list)
 
     async def test_fines_summary_endpoint(self, client, test_patron, test_user_data):
         """Test that patrons can view their fines summary."""
@@ -586,7 +588,7 @@ class TestHoldQueueProcessing:
             json={"item_id": available_item.id},
             headers=headers,
         )
-        assert new_checkout.status_code == 200
+        assert new_checkout.status_code == 201
 
 
 @pytest.mark.integration
@@ -604,7 +606,7 @@ class TestHoldOperations:
             json={"item_id": available_item.id},
             headers=headers,
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         assert data["item_id"] == available_item.id
         assert data["user_id"] == test_patron.id
@@ -631,7 +633,7 @@ class TestHoldOperations:
             headers=headers,
         )
         assert response.status_code == 400
-        assert "already" in response.json()["detail"].lower()
+        assert "already" in response.json()["error"]["message"].lower()
 
     async def test_patron_can_view_holds(
         self, client, test_patron, test_user_data, available_item
@@ -649,7 +651,7 @@ class TestHoldOperations:
         # View holds
         response = await client.get("/api/v1/circulation/holds", headers=headers)
         assert response.status_code == 200
-        holds = response.json()
+        holds = response.json()["data"]
         assert len(holds) >= 1
         assert any(h["item_id"] == available_item.id for h in holds)
 
@@ -669,10 +671,10 @@ class TestHoldOperations:
 
         # Cancel the hold
         response = await client.delete(f"/api/v1/circulation/holds/{hold_id}", headers=headers)
-        assert response.status_code == 200
+        assert response.status_code == 204
 
         # Verify hold is cancelled
-        holds = (await client.get("/api/v1/circulation/holds", headers=headers)).json()
+        holds = (await client.get("/api/v1/circulation/holds", headers=headers)).json()["data"]
         active_hold_ids = [h["id"] for h in holds]
         assert hold_id not in active_hold_ids
 
@@ -709,8 +711,9 @@ class TestHoldOperations:
         renew_response = await client.post(
             f"/api/v1/circulation/renew/{checkout_id}", headers=headers
         )
-        assert renew_response.status_code == 400
-        assert "hold" in renew_response.json()["detail"].lower()
+        # renew_checkout raises ConflictError (409) when a hold is queued.
+        assert renew_response.status_code == 409
+        assert "waiting for it" in renew_response.json()["detail"].lower()
 
 
 @pytest.mark.integration
@@ -719,17 +722,21 @@ class TestStaffCirculationOperations:
 
     async def test_staff_checkin_requires_auth(self, client):
         """Test that staff checkin requires authentication."""
-        response = await client.post("/api/v1/staff/checkin/1")
+        response = await client.post("/api/v1/circulation/checkin?checkout_id=1")
         assert response.status_code == 401
 
     async def test_staff_checkin_requires_staff_role(
         self, client, test_patron, test_user_data
     ):
-        """Test that staff checkin requires staff role."""
+        """POST /circulation/checkin is not staff-only: get_current_user
+        allows any authenticated user, scoping patrons to their own
+        checkouts. checkout_id=1 doesn't belong to (or exist for) this
+        patron, so the correct outcome is 404, not 403.
+        """
         headers = await get_auth_headers(client, test_user_data["email"], test_user_data["password"])
 
-        response = await client.post("/api/v1/staff/checkin/1", headers=headers)
-        assert response.status_code == 403
+        response = await client.post("/api/v1/circulation/checkin?checkout_id=1", headers=headers)
+        assert response.status_code == 404
 
     async def test_staff_can_checkin_item(
         self, client, test_patron, test_user_data, test_staff, test_staff_data, available_item
@@ -748,7 +755,7 @@ class TestStaffCirculationOperations:
 
         # Staff checks in
         checkin_response = await client.post(
-            f"/api/v1/staff/checkin/{checkout_id}", headers=staff_headers
+            f"/api/v1/circulation/checkin?checkout_id={checkout_id}", headers=staff_headers
         )
         assert checkin_response.status_code == 200
         assert checkin_response.json()["status"] == "returned"
@@ -760,12 +767,12 @@ class TestStaffCirculationOperations:
         staff_headers = await get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
 
         response = await client.post(
-            "/api/v1/staff/checkout",
-            json={"patron_id": test_patron.id, "barcode": available_item.barcode},
+            f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",
+            json={"barcode": available_item.barcode},
             headers=staff_headers,
         )
-        assert response.status_code == 200
-        data = response.json()
+        assert response.status_code == 201
+        data = response.json()["checkout"]
         assert data["user_id"] == test_patron.id
         assert data["status"] == "active"
 
@@ -777,21 +784,26 @@ class TestStaffCirculationOperations:
 
         # Staff checkout for patron
         await client.post(
-            "/api/v1/staff/checkout",
-            json={"patron_id": test_patron.id, "barcode": available_item.barcode},
+            f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",
+            json={"barcode": available_item.barcode},
             headers=staff_headers,
         )
 
-        # Staff checkin by barcode
+        # Staff checkin by barcode (barcode is a query param, not a JSON body)
         response = await client.post(
-            "/api/v1/staff/checkin-barcode",
-            json={"barcode": available_item.barcode},
+            f"/api/v1/staff/checkin-barcode?barcode={available_item.barcode}",
             headers=staff_headers,
         )
         assert response.status_code == 200
         assert "checkout" in response.json()
         assert response.json()["checkout"]["status"] == "returned"
 
+    # NOTE: test_staff_can_view_all_checkouts / test_staff_can_filter_checkouts_by_patron
+    # targeted GET /api/v1/staff/checkouts, a flat staff-only, patron-filterable
+    # checkout listing that lived in the now-deleted app/api/v1/staff_circulation.py
+    # (removed 2026-02-15, commit b2013f01b). There is no 1:1 successor -- see the
+    # identical note on TestStaffCheckouts in test_staff_endpoints.py. Left
+    # un-fixed pending a product call (REPORT-ONLY, see rot2 report).
     async def test_staff_can_view_all_checkouts(
         self, client, test_patron, test_user_data, test_staff, test_staff_data, available_item
     ):
@@ -869,11 +881,11 @@ class TestStaffCirculationOperations:
 
         asyncio.get_event_loop().run_until_complete(create_hold())
 
-        # Normal renewal should fail
+        # Normal renewal should fail (ConflictError -> 409)
         patron_renew = await client.post(
             f"/api/v1/circulation/renew/{checkout_id}", headers=patron_headers
         )
-        assert patron_renew.status_code == 400
+        assert patron_renew.status_code == 409
 
         # Staff override should succeed
         staff_renew = await client.post(
