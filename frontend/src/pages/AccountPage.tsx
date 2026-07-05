@@ -41,7 +41,7 @@ import {
 import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 const MyBooksPage = lazy(() => import('./MyBooksPage'))
 const VolunteerDashboard = lazy(() => import('../components/VolunteerManagement').then(m => ({ default: m.VolunteerDashboard })))
@@ -504,7 +504,7 @@ export default function AccountPage(): React.ReactElement {
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
   }
 
   const isOverdue = (dueDate: string) => {

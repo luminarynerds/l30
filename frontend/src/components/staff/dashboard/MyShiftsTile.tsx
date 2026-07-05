@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Clock, ArrowLeftRight, PhoneOff, BookOpen } from 'lucide-react'
 import { fairSchedulingApi, type MyShift } from '@/api/fair-scheduling-api'
+import { getCurrentLocale } from '@/i18n'
 
 const TILE_LIMIT = 4
 
@@ -23,14 +24,14 @@ const LIBRARY_TIMEZONE = 'America/New_York'
 
 /** Current wall-clock time in the library's timezone. */
 const libraryNow = (): Date => {
-  const s = new Date().toLocaleString('en-US', { timeZone: LIBRARY_TIMEZONE })
+  const s = new Date().toLocaleString(getCurrentLocale(), { timeZone: LIBRARY_TIMEZONE })
   return new Date(s)
 }
 
 /** Parse a naive date + HH:MM:SS into a Date anchored to the library timezone. */
 const libraryDate = (isoDate: string, hms: string): Date => {
   const raw = new Date(`${isoDate}T${hms}`)
-  const s = raw.toLocaleString('en-US', { timeZone: LIBRARY_TIMEZONE })
+  const s = raw.toLocaleString(getCurrentLocale(), { timeZone: LIBRARY_TIMEZONE })
   return new Date(s)
 }
 

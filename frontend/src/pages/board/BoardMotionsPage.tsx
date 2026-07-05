@@ -22,7 +22,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import api from "../../api/api";
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
 
 interface BoardMotion {
@@ -306,7 +306,7 @@ export default function BoardMotionsPage() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       year: "numeric",
       month: "short",
       day: "numeric",

@@ -9,6 +9,7 @@ import { ClipboardList, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ArrowUpDo
 import { AdminShell } from '@/components/shells/AdminShell'
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
+import { getCurrentLocale } from '@/i18n'
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
 
@@ -88,7 +89,7 @@ async function fetchAuditLog(params: {
 // ---------------------------------------------------------------------------
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
+  return new Date(iso).toLocaleDateString(getCurrentLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -100,7 +101,7 @@ function formatDate(iso: string): string {
 function formatDateRange(start: string | null, end: string | null): string {
   if (!start && !end) return '--'
   const fmt = (s: string) =>
-    new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    new Date(s).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
   if (start && end) return `${fmt(start)} - ${fmt(end)}`
   if (start) return `${fmt(start)} - now`
   return `up to ${fmt(end!)}`

@@ -1,3 +1,4 @@
+import { getCurrentLocale } from '@/i18n'
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -24,7 +25,7 @@ export function formatDate(dateString: string | null | undefined): string {
   const parsedDate = parseDate(dateString)
   if (parsedDate === null) return "-"
 
-  return parsedDate.toLocaleDateString("en-US", {
+  return parsedDate.toLocaleDateString(getCurrentLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -35,7 +36,7 @@ export function formatDateTime(dateString: string | null | undefined): string {
   const parsedDate = parseDate(dateString)
   if (parsedDate === null) return "-"
 
-  return parsedDate.toLocaleString("en-US", {
+  return parsedDate.toLocaleString(getCurrentLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",

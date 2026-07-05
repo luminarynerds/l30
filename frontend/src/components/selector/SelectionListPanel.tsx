@@ -18,11 +18,11 @@ import {
   getFunds,
 } from '../../api/domains/admin/acquisition-api'
 import type { SelectionListItem } from '../../api/domains/admin/acquisition-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 function formatDate(iso: string | null): string {
   if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return new Date(iso).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 function formatCurrency(n: number | null | undefined): string {

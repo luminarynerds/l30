@@ -14,7 +14,7 @@ import { getCategoryColorClasses, getCategoryDisplayName } from '@/pages/events/
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { ShareButton } from '@/components/ShareButton'
 import EventImagePlaceholder from '@/pages/events/components/EventImagePlaceholder'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 
 interface HorizontalEventCarouselProps {
   events: Event[]
@@ -71,7 +71,7 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
         {/* Date badge overlay */}
         <div className="absolute top-2 left-2 w-12 h-12 bg-lsc-white dark:bg-earth-800 rounded-lg flex flex-col items-center justify-center shadow-sm">
           <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium leading-none">
-            {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
+            {new Date(event.start_time).toLocaleDateString(getCurrentLocale(), { month: 'short' })}
           </span>
           <span className="text-base font-bold text-lsc-rose dark:text-lsc-cream leading-none mt-0.5">
             {new Date(event.start_time).getDate()}

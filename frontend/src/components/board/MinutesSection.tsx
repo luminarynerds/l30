@@ -24,7 +24,7 @@ import ConfirmDialog from '../ConfirmDialog'
 import MinutesForm from './MinutesForm'
 import MinutesDetailModal from './MinutesDetailModal'
 import api from '../../api/api'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 export interface MinutesSection {
   id?: string
@@ -483,7 +483,7 @@ export default function MinutesSection({
             const grouped: Record<string, { label: string; items: MeetingMinutes[] }> = {}
             filteredMinutes.forEach((item) => {
               const monthKey = (item.meeting_date || item.created_at || '').substring(0, 7)
-              const monthLabel = new Date(item.meeting_date || item.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
+              const monthLabel = new Date(item.meeting_date || item.created_at).toLocaleDateString(getCurrentLocale(), { year: 'numeric', month: 'long' })
               if (!grouped[monthKey]) grouped[monthKey] = { label: monthLabel, items: [] }
               grouped[monthKey].items.push(item)
             })
@@ -513,7 +513,7 @@ export default function MinutesSection({
                             </div>
                             <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                               <span>
-                                {new Date(minutesItem.meeting_date || minutesItem.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                {new Date(minutesItem.meeting_date || minutesItem.created_at).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })}
                               </span>
                               {minutesItem.approved && minutesItem.approved_at && (
                                 <span className="text-status-success-600 dark:text-status-success-400">

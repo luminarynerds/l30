@@ -25,6 +25,7 @@ import {
   type CommentPeriod,
 } from '../../api/board-public-comments-api'
 import PageContainer from '@/components/layout/PageContainer'
+import { getCurrentLocale } from '@/i18n'
 
 interface BoardMeeting {
   id: number
@@ -88,7 +89,7 @@ function PublicCommentsLanding() {
   }, [])
 
   const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('en-US', {
+    new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
     })
 
@@ -393,7 +394,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
   }, [meetingId])
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -402,7 +403,7 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
   }
 
   const formatDateTime = (dateString: string) => {
-    return new Date(dateString).toLocaleString('en-US', {
+    return new Date(dateString).toLocaleString(getCurrentLocale(), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

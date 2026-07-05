@@ -41,7 +41,7 @@ import {
   createGlossaryTerm,
 } from '@/api/legal-api'
 import type { LegalClinic, LegalProvider, LegalForm, LegalGuide, CourtLocation } from '@/api/legal-api'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { clean } from '@/lib/utils'
 import { AdminShell } from '../components/shells'
 import { parseDate } from '@/utils/format-utils'
@@ -309,7 +309,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const reviewCycles = reviewCyclesData?.review_cycles || []
 
   const formatDate = (dateStr: string) => {
-    return parseDate(dateStr)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) ?? '-'
+    return parseDate(dateStr)?.toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' }) ?? '-'
   }
 
   // Fetch full record before opening edit modal to avoid blanking summary-absent fields

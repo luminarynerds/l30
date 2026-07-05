@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { AlertCircle, CheckCircle, HelpCircle, Loader2, Phone } from 'lucide-react'
 import { checkEligibility, type EligibilityResult } from '@/api/legal-api'
+import { getCurrentLocale } from '@/i18n'
 
 export default function EligibilityChecker(): React.ReactElement {
   const [householdSize, setHouseholdSize] = useState<number>(1)
@@ -29,7 +30,7 @@ export default function EligibilityChecker(): React.ReactElement {
   const formatDollars = (val: string): string => {
     const num = parseInt(val.replace(/[^\d]/g, ''), 10)
     if (isNaN(num)) return ''
-    return num.toLocaleString('en-US')
+    return num.toLocaleString(getCurrentLocale())
   }
 
   return (

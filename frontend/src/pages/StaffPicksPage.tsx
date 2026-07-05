@@ -23,7 +23,7 @@ import {
 import { searchCatalog, CatalogItem } from "../api/catalog-api"
 import { Plus, Loader2, RefreshCw } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { ListsView } from '../components/staff-picks/ListsView'
 import { ListDetailView } from '../components/staff-picks/ListDetailView'
 import { ListModal } from '../components/staff-picks/ListModal'
@@ -289,7 +289,7 @@ export default function StaffPicksPage(): React.ReactElement {
     if (!dateStr) return "—"
     const d = new Date(dateStr)
     if (isNaN(d.getTime()) || d.getFullYear() < 2000) return "—"
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    return d.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric", year: "numeric" })
   }
 
   if (authLoading || isLoading) {

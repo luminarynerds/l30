@@ -6,6 +6,7 @@ import { Link } from "react-router-dom"
 import { Calendar, Clock, Newspaper, User } from "lucide-react"
 import type { BlogPostListItem } from "@/services/blog-api"
 import { useTranslation } from "@/i18n/I18nContext"
+import { getCurrentLocale } from '@/i18n'
 
 interface BlogCardProps {
   post: BlogPostListItem
@@ -15,7 +16,7 @@ interface BlogCardProps {
 export default function BlogCard({ post, variant = "default" }: BlogCardProps): React.ReactElement {
   const { t } = useTranslation()
   const publishedDate = post.published_at
-    ? new Date(post.published_at).toLocaleDateString("en-US", {
+    ? new Date(post.published_at).toLocaleDateString(getCurrentLocale(), {
         year: "numeric",
         month: "long",
         day: "numeric",

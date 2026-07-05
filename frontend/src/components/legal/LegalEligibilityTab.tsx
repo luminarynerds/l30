@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { getCurrentLocale } from '@/i18n'
 
 import {
   createEligibilityThreshold,
@@ -34,12 +35,12 @@ const HOUSEHOLD_SIZES = [1, 2, 3, 4, 5, 6, 7, 8]
 
 function formatDollars(n: number | null | undefined): string {
   if (n == null) return '--'
-  return `$${n.toLocaleString('en-US')}`
+  return `$${n.toLocaleString(getCurrentLocale())}`
 }
 
 function formatDate(dateStr: string | null | undefined): string {
   if (!dateStr) return '--'
-  return new Date(dateStr).toLocaleDateString('en-US', {
+  return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

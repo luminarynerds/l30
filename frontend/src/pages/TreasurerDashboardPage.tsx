@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { listBillingRecords, recordPayment, type ConsortiumBilling, type BillingStatus } from '../api/consortium-api'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import PageContainer from '@/components/layout/PageContainer'
@@ -347,7 +347,7 @@ export default function TreasurerDashboardPage() {
               <DollarSign className="w-5 h-5 text-lsc-rose" />
             </div>
             <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-              ${stats.totalAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+              ${stats.totalAmount.toLocaleString(getCurrentLocale(), { maximumFractionDigits: 2 })}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{stats.total} invoices</p>
           </div>
@@ -358,7 +358,7 @@ export default function TreasurerDashboardPage() {
               <CheckCircle className="w-5 h-5 text-status-success-600" />
             </div>
             <p className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
-              ${stats.paidAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+              ${stats.paidAmount.toLocaleString(getCurrentLocale(), { maximumFractionDigits: 2 })}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{stats.paid} paid invoices</p>
           </div>
@@ -369,7 +369,7 @@ export default function TreasurerDashboardPage() {
               <Clock className="w-5 h-5 text-status-warning-600" />
             </div>
             <p className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">
-              ${stats.outstandingAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+              ${stats.outstandingAmount.toLocaleString(getCurrentLocale(), { maximumFractionDigits: 2 })}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               {stats.invoiced + stats.overdue} pending

@@ -18,7 +18,7 @@ import {
   createReply, deleteReply, getCategories,
   type BoardPost, type BoardPostDetail, type BoardReply, type CategoryOption,
 } from '../api/staff-message-board-api'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   memo: <FileText className="w-4 h-4" />,
@@ -49,7 +49,7 @@ function formatDate(dateStr: string): string {
   if (hours < 24) return `${hours}h ago`
   const days = Math.floor(hours / 24)
   if (days < 7) return `${days}d ago`
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() !== now.getFullYear() ? 'numeric' : undefined })
+  return d.toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: d.getFullYear() !== now.getFullYear() ? 'numeric' : undefined })
 }
 
 export default function StaffMessageBoardPage(): React.ReactElement {

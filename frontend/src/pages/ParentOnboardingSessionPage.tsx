@@ -26,7 +26,7 @@ import {
   type ParentOnboardingSession,
   type ParentOnboardingStatus,
 } from '@/api/parent-onboarding-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { parseDate } from '@/utils/format-utils'
 import { SessionFollowupsAndReferrals } from '@/components/staff/parent-onboarding/SessionFollowupsAndReferrals'
@@ -67,7 +67,7 @@ export function scrubPatronError(err: unknown): {
 function formatDate(d: string): string {
   const parsed = parseDate(d)
   if (!parsed) return '-'
-  return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return parsed.toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 function StatusBadge({ status }: { status: string }) {

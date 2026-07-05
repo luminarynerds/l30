@@ -4,14 +4,14 @@
  */
 import { lazy, Suspense } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { AuthProvider } from './contexts/AuthContext'
+import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { BrandingProvider } from './contexts/BrandingContext'
 import { EssentialsModeProvider } from './contexts/EssentialsModeContext'
 import { PreferencesProvider } from './contexts/PreferencesContext'
 import { OrganizationFeaturesProvider } from './contexts/OrganizationFeaturesContext'
 import { OnboardingProvider } from './contexts/OnboardingContext'
 import { UnifiedAccessibilityProvider } from './features/accessibility'
-import { I18nProvider } from './i18n/I18nContext'
+import { I18nProvider, LanguagePreferenceSync } from './i18n/I18nContext'
 import { PanicAlertProvider } from './contexts/PanicAlertContext'
 import { ToastProvider } from './hooks/useToast'
 import PanicAlertOverlay from "./components/PanicAlertOverlay"
@@ -52,12 +52,20 @@ const queryClient = new QueryClient({
   },
 })
 
+// Bridges auth state (only visible below AuthProvider) to the account-language
+// restore in I18nContext (mounted above it).
+function AuthLanguageSync(): React.ReactElement {
+  const { isAuthenticated } = useAuth()
+  return <LanguagePreferenceSync isAuthenticated={isAuthenticated} />
+}
+
 export default function App(): React.ReactElement {
   return (
     <QueryClientProvider client={queryClient}>
       <BrandingProvider>
       <I18nProvider>
         <AuthProvider>
+          <AuthLanguageSync />
           <EssentialsModeProvider>
             <PanicAlertProvider>
               <OnboardingProvider>

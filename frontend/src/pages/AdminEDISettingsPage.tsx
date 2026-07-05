@@ -27,7 +27,7 @@ import toast from "react-hot-toast"
 import ConfirmDialog from "../components/ConfirmDialog"
 import * as ediApi from "../api/edi-api"
 import { getVendors, type Vendor } from "@/api/acquisition-api"
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { StatusVariant } from '@/components/ui/StatusBadge'
 
@@ -234,7 +234,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
 
   const formatDate = (dateStr: string | null | undefined) => {
     if (!dateStr) return "N/A"
-    return new Date(dateStr).toLocaleString("en-US", {
+    return new Date(dateStr).toLocaleString(getCurrentLocale(), {
       month: "short",
       day: "numeric",
       hour: "numeric",

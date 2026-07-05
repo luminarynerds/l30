@@ -8,7 +8,7 @@ import { ArrowRight, Baby, BookOpen, Calendar, Code2, Cpu, MapPin, Users, Archiv
 import { useQuery } from '@tanstack/react-query'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useAuth } from '@/contexts/AuthContext'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { getActiveReadingPrograms, getUpcomingYouthEvents, getMyReadingProgress, type ActiveReadingProgram, type UpcomingYouthEvent } from '@/api/domains/reading/youth-reading-api'
 import { LexilePresetStrip } from '../components/LexilePresetStrip'
 
@@ -139,7 +139,7 @@ function ReadingProgramBanner({ programs }: { programs: ActiveReadingProgram[] }
 
 function formatEventDate(dateStr: string): string {
   const d = new Date(dateStr + 'T00:00:00')
-  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  return d.toLocaleDateString(getCurrentLocale(), { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
 function formatTimeRange(start: string, end: string | null): string {

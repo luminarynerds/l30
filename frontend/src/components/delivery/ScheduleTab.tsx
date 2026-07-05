@@ -5,7 +5,7 @@
 import { Truck, Clock, MapPin, Package, Eye, ChevronRight, Loader2 } from 'lucide-react';
 import type { Delivery } from '../../api/homeDeliveryApi';
 import { DeliveryStatusBadge, DeliveryProgressBar } from './DeliveryStatusBadge';
-import { useTranslation } from '@/i18n';
+import { useTranslation, getCurrentLocale } from '@/i18n';
 
 interface ScheduleTabProps {
   selectedDate: string;
@@ -63,7 +63,7 @@ export function ScheduleTab({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
         <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-            Deliveries for {new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+            Deliveries for {new Date(selectedDate + 'T00:00:00').toLocaleDateString(getCurrentLocale(), { weekday: 'long', month: 'long', day: 'numeric' })}
           </h3>
         </div>
         {loading ? (
