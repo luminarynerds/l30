@@ -30,7 +30,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from app.api.v1.parent_onboarding import (
+from app.api.v1.parent_onboarding.childcare import (
     get_childcare_roster,
     update_childcare_registration,
 )

@@ -117,6 +117,8 @@ markers = [
     "performance: Performance benchmark tests",
     "property: Property-based tests using Hypothesis",
     "smoke: Smoke tests (broad shallow happy-path across major flows)",
+    "analysis: Static/structural guardrails (e.g. repo-shape assertions, not runtime behavior)",
+    "security: Adversarial/attack-simulation tests (auth, sessions, rate limiting)",
 ]
 
 [tool.coverage.run]
