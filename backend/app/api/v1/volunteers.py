@@ -20,7 +20,7 @@ from datetime import date, datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -54,9 +54,65 @@ router = APIRouter(prefix="/volunteers", tags=["volunteers"])
 # Volunteer Application Endpoints
 # ============================================================================
 
+class VolunteerApplyRequest(BaseModel):
+    """Accepts both the model's field names and the public /volunteer/apply
+    form's names (interests/availability/skills/phone/address). The form's
+    identity fields (first_name/last_name/email) are ignored — the applicant
+    is the authenticated user. Extra keys are ignored, never splatted into
+    the ORM model (the raw-dict passthrough 500'd every real submission)."""
+
+    why_volunteer: str = Field(min_length=1)
+    background_check_consent: bool
+    preferred_roles: List[str] = []
+    interests: List[str] = []  # form alias for preferred_roles
+    preferred_days: List[str] = []
+    availability: Optional[str] = None  # form alias: "Weekday mornings; Evenings"
+    availability_hours_per_week: int = Field(default=0, ge=0)
+    previous_volunteer_experience: Optional[str] = None
+    volunteer_start_date: Optional[date] = None
+    expected_duration_months: Optional[int] = None
+    can_drive: bool = False
+    has_vehicle: bool = False
+    references_provided: bool = False
+    # Form-only fields with no model column: preserved for reviewers by
+    # appending to why_volunteer below, so nothing a patron typed is lost.
+    skills: List[str] = []
+    phone: Optional[str] = None
+    address: Optional[str] = None
+
+    def to_model_kwargs(self) -> dict:
+        why = self.why_volunteer.strip()
+        extras = []
+        if self.skills:
+            extras.append("Skills: " + ", ".join(self.skills))
+        if self.phone:
+            extras.append("Phone: " + self.phone.strip())
+        if self.address:
+            extras.append("Address: " + self.address.strip())
+        if extras:
+            why = why + "\n\n[From application form]\n" + "\n".join(extras)
+        return {
+            "why_volunteer": why,
+            "background_check_consent": self.background_check_consent,
+            "preferred_roles": self.preferred_roles or self.interests,
+            "preferred_days": self.preferred_days or [
+                part.strip()
+                for part in (self.availability or "").split(";")
+                if part.strip()
+            ],
+            "availability_hours_per_week": self.availability_hours_per_week,
+            "previous_volunteer_experience": self.previous_volunteer_experience,
+            "volunteer_start_date": self.volunteer_start_date,
+            "expected_duration_months": self.expected_duration_months,
+            "can_drive": self.can_drive,
+            "has_vehicle": self.has_vehicle,
+            "references_provided": self.references_provided,
+        }
+
+
 @router.post("/apply", status_code=status.HTTP_201_CREATED)
 async def apply_as_volunteer(
-    application_data: dict,
+    application_data: VolunteerApplyRequest,
     current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
@@ -65,7 +121,7 @@ async def apply_as_volunteer(
         application = await VolunteerApplicationService.submit_application(
             db=db,
             user_id=current_user.id,
-            application_data=application_data
+            application_data=application_data.to_model_kwargs()
         )
         return {
             "id": application.id,
