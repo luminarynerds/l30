@@ -70,12 +70,16 @@ async def test_apply_accepts_public_form_payload(test_db, test_patron):
         )
     )
     application = result.scalar_one()
-    assert application.preferred_roles == ["Shelving & Sorting", "Tech Help"]
+    # Interests are mapped to VolunteerRoleCategory values: approval feeds
+    # preferred_roles[0] into a DB enum column.
+    assert application.preferred_roles == ["shelving", "tech_support"]
     assert application.preferred_days == ["Weekday mornings", "Evenings"]
     assert application.background_check_consent is True
-    # Contact/skills have no columns; they must survive in the reviewer-visible text.
+    # Contact/skills/original labels have no columns; they must survive in
+    # the reviewer-visible text.
     assert "555-0100" in application.why_volunteer
     assert "Spanish" in application.why_volunteer
+    assert "Shelving & Sorting" in application.why_volunteer
     assert "I want to help." in application.why_volunteer
 
 
@@ -85,4 +89,66 @@ async def test_apply_rejects_missing_required_fields(test_db, test_patron):
     response = await _post_apply(test_patron, test_db, {"interests": []})
     assert response.status_code == 422, (
         f"invalid payload must 422; got {response.status_code}: {response.text}"
+    )
+
+
+async def _post_review(staff_user, db, application_id, body):
+    from httpx import AsyncClient, ASGITransport
+    from app.api.v1.auth import get_current_user
+    from app.api.v1.dependencies import require_staff
+    from app.core.database import get_db
+    from app.main import app
+
+    async def override_user():
+        return staff_user
+
+    async def override_db():
+        yield db
+
+    app.dependency_overrides[get_current_user] = override_user
+    app.dependency_overrides[require_staff] = override_user
+    app.dependency_overrides[get_db] = override_db
+    app.state.setup_complete = True
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as ac:
+            return await ac.post(
+                f"/api/v1/volunteers/applications/{application_id}/review",
+                json=body,
+            )
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
+        app.dependency_overrides.pop(require_staff, None)
+        app.dependency_overrides.pop(get_db, None)
+
+
+@pytest.mark.asyncio
+async def test_review_approve_reads_json_body(test_db, test_patron, test_admin):
+    """The staff UI sends {status} in the JSON body; approve must 200 and
+    create the volunteer profile (it 422'd when status was a query param)."""
+    apply_response = await _post_apply(test_patron, test_db, FORM_PAYLOAD)
+    assert apply_response.status_code == 201
+    application_id = apply_response.json()["id"]
+
+    response = await _post_review(
+        test_admin, test_db, application_id, {"status": "approved"}
+    )
+    assert response.status_code == 200, (
+        f"approve must accept JSON body; got {response.status_code}: {response.text}"
+    )
+    assert response.json()["volunteer_id"]
+
+
+@pytest.mark.asyncio
+async def test_review_invalid_status_is_400(test_db, test_patron, test_admin):
+    """A status outside the enum must 400 (was a 500 via shadowed fastapi.status)."""
+    apply_response = await _post_apply(test_patron, test_db, FORM_PAYLOAD)
+    assert apply_response.status_code == 201
+    application_id = apply_response.json()["id"]
+
+    response = await _post_review(
+        test_admin, test_db, application_id, {"status": "not-a-status"}
+    )
+    assert response.status_code == 400, (
+        f"invalid status must 400; got {response.status_code}: {response.text}"
     )
