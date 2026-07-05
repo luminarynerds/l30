@@ -75,11 +75,11 @@ export default function FormsTab({
       ) : (
         <div className="text-center py-16">
           <FileText aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-          <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">No forms found</h3>
+          <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">{t('components.legal.formsTab.noFormsFound', 'No forms found')}</h3>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {searchQuery
-              ? 'Try adjusting your search.'
-              : 'Legal forms will appear here once they are added to the system.'}
+              ? t('components.legal.formsTab.tryAdjustingYourSearch', 'Try adjusting your search.')
+              : t('components.legal.formsTab.legalFormsWillAppear', 'Legal forms will appear here once they are added to the system.')}
           </p>
         </div>
       )}

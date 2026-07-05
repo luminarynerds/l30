@@ -69,7 +69,7 @@ export default function LegalCollectionCard({
   // Format cost display
   const formatCost = () => {
     if (collection.estimated_cost_max === 0 || (collection.estimated_cost_min === 0 && !collection.estimated_cost_max)) {
-      return 'Free'
+      return t('components.legal.legalCollectionCard.free', 'Free')
     }
     if (collection.estimated_cost_min === 0 && collection.estimated_cost_max) {
       return `$0-${collection.estimated_cost_max}`
@@ -130,23 +130,27 @@ export default function LegalCollectionCard({
                 <DollarSign className="w-4 h-4 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0" />
                 <span className="font-semibold text-status-warning-900 dark:text-status-warning-100">{formatCost()}</span>
                 {collection.fee_waiver_available && (
-                  <span className="text-xs text-status-warning-700 dark:text-status-warning-300 ml-1">Waivable</span>
+                  <span className="text-xs text-status-warning-700 dark:text-status-warning-300 ml-1">{t('components.legal.legalCollectionCard.waivable', 'Waivable')}</span>
                 )}
               </div>
 
               <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Clock className="w-4 h-4" />
-                <span>{collection.estimated_time_minutes ? `${collection.estimated_time_minutes} min` : 'Variable'}</span>
+                <span>
+                  {collection.estimated_time_minutes
+                    ? t('components.legal.legalCollectionCard.minutes', { count: collection.estimated_time_minutes })
+                    : t('components.legal.legalCollectionCard.variable', 'Variable')}
+                </span>
               </div>
 
               <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Zap className="w-4 h-4" />
-                <span className="capitalize">{collection.complexity_level || 'intermediate'}</span>
+                <span className="capitalize">{collection.complexity_level || t('components.legal.legalCollectionCard.intermediate', 'intermediate')}</span>
               </div>
 
               <div className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/20 rounded">
                 <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
-                  {totalResourceCount} resources
+                  {t('components.legal.legalCollectionCard.resources', { count: totalResourceCount })}
                 </span>
               </div>
             </div>
@@ -155,7 +159,7 @@ export default function LegalCollectionCard({
             {lastReviewedDate && (
               <p className="text-xs text-status-success-600 dark:text-status-success-400 flex items-center gap-1">
                 <CheckCircle className="w-3 h-3" />
-                Last reviewed: {lastReviewedDate}
+                {t('components.legal.legalCollectionCard.lastReviewed', 'Last reviewed:')} {lastReviewedDate}
               </p>
             )}
           </div>
@@ -184,7 +188,7 @@ export default function LegalCollectionCard({
           {collection.cost_description && (
             <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-lsc-border dark:border-earth-700">
               <p className="text-sm text-earth-900 dark:text-earth-200">
-                <strong>Cost details:</strong> {collection.cost_description}
+                <strong>{t('components.legal.legalCollectionCard.costDetails', 'Cost details:')}</strong> {collection.cost_description}
               </p>
             </div>
           )}
@@ -193,7 +197,7 @@ export default function LegalCollectionCard({
           {collection.success_outcomes.length > 0 && (
             <div>
               <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-2 text-sm">
-                What you'll accomplish:
+                {t('components.legal.legalCollectionCard.whatYoullAccomplish', "What you'll accomplish:")}
               </h4>
               <ul className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {collection.success_outcomes.slice(0, 3).map((outcome, idx) => (
@@ -209,7 +213,7 @@ export default function LegalCollectionCard({
           {/* Resources breakdown */}
           <div>
             <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-3 text-sm">
-              Inside this collection:
+              {t('components.legal.legalCollectionCard.insideThisCollection', 'Inside this collection:')}
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               {collection.guide_ids.length > 0 && (
@@ -217,7 +221,7 @@ export default function LegalCollectionCard({
                   <div className="font-bold text-lsc-dark dark:text-earth-50">
                     {collection.guide_ids.length}
                   </div>
-                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Guides</div>
+                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.legal.legalCollectionCard.guides', 'Guides')}</div>
                 </div>
               )}
               {collection.form_ids.length > 0 && (
@@ -225,7 +229,7 @@ export default function LegalCollectionCard({
                   <div className="font-bold text-lsc-dark dark:text-earth-50">
                     {collection.form_ids.length}
                   </div>
-                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Forms</div>
+                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.legal.legalCollectionCard.forms', 'Forms')}</div>
                 </div>
               )}
               {collection.clinic_ids.length > 0 && (
@@ -233,7 +237,7 @@ export default function LegalCollectionCard({
                   <div className="font-bold text-lsc-dark dark:text-earth-50">
                     {collection.clinic_ids.length}
                   </div>
-                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Clinics</div>
+                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.legal.legalCollectionCard.clinics', 'Clinics')}</div>
                 </div>
               )}
               {collection.provider_ids.length > 0 && (
@@ -241,7 +245,7 @@ export default function LegalCollectionCard({
                   <div className="font-bold text-lsc-dark dark:text-earth-50">
                     {collection.provider_ids.length}
                   </div>
-                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Services</div>
+                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.legal.legalCollectionCard.services', 'Services')}</div>
                 </div>
               )}
             </div>
@@ -251,7 +255,7 @@ export default function LegalCollectionCard({
           {collection.reading_level && (
             <div className="pt-2 border-t border-lsc-border dark:border-earth-700">
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                <strong>Reading level:</strong> {collection.reading_level.replace('_', ' ')}
+                <strong>{t('components.legal.legalCollectionCard.readingLevel', 'Reading level:')}</strong> {collection.reading_level.replace('_', ' ')}
               </p>
             </div>
           )}
@@ -276,7 +280,7 @@ export default function LegalCollectionCard({
             title={t('components.legal.legalCollectionCard.bookAConsultationWithLibrary')}
           >
             <AlertCircle className="w-4 h-4" />
-            Ask a Librarian
+            {t('components.legal.legalCollectionCard.askALibrarian', 'Ask a Librarian')}
           </a>
           <SaveButton
             id={collection.id}
@@ -293,7 +297,7 @@ export default function LegalCollectionCard({
             {helpfulRatio !== null && (
               <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Heart className="w-3 h-3 inline mr-1" />
-                {helpfulRatio}% found helpful
+                {t('components.legal.legalCollectionCard.percentFoundHelpful', { percent: helpfulRatio })}
               </div>
             )}
           </div>
@@ -308,7 +312,7 @@ export default function LegalCollectionCard({
                   aria-pressed={false}
                 >
                   <Heart className="w-3 h-3" />
-                  Helpful
+                  {t('components.legal.legalCollectionCard.helpful', 'Helpful')}
                 </button>
                 <button
                   onClick={() => handleFeedback(false)}
@@ -317,11 +321,11 @@ export default function LegalCollectionCard({
                   aria-pressed={false}
                 >
                   <MessageCircle className="w-3 h-3" />
-                  Not helpful
+                  {t('components.legal.legalCollectionCard.notHelpful', 'Not helpful')}
                 </button>
               </>
             ) : (
-              <span className="text-xs text-status-success-600 dark:text-status-success-400 font-medium">✓ Feedback recorded</span>
+              <span className="text-xs text-status-success-600 dark:text-status-success-400 font-medium">✓ {t('components.legal.legalCollectionCard.feedbackRecorded', 'Feedback recorded')}</span>
             )}
           </div>
         </div>

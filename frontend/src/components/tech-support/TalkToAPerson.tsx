@@ -5,6 +5,7 @@
 import { Link } from 'react-router-dom'
 import { Clock, MapPin, Phone, HelpCircle, Calendar } from 'lucide-react'
 import type { TechHelpOption } from '@/api/tech-support-api'
+import { useTranslation } from '@/i18n'
 
 interface TalkToAPersonProps {
   options: TechHelpOption[]
@@ -37,6 +38,7 @@ function isAppointment(option: TechHelpOption): boolean {
 }
 
 export default function TalkToAPerson({ options }: TalkToAPersonProps): React.ReactElement | null {
+  const { t } = useTranslation()
   if (!options || options.length === 0) {
     return null
   }
@@ -53,7 +55,7 @@ export default function TalkToAPerson({ options }: TalkToAPersonProps): React.Re
           id="tech-help-people-heading"
           className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50"
         >
-          Need to talk to a person?
+          {t('techSupport.talkToAPersonHeading', 'Need to talk to a person?')}
         </h2>
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -95,20 +97,22 @@ export default function TalkToAPerson({ options }: TalkToAPersonProps): React.Re
                 {isHotline && option.phone ? (
                   <a
                     href={`tel:${option.phone.replace(/[^\d+]/g, '')}`}
-                    aria-label={`Call ${option.phone}`}
+                    aria-label={t('techSupport.callPhoneAriaLabel', 'Call {{phone}}').replace('{{phone}}', option.phone)}
                     className="inline-flex items-center justify-center w-full min-h-[44px] px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
                     data-testid="tech-help-hotline-call"
                   >
                     <Phone aria-hidden="true" className="w-4 h-4 mr-1.5" />
-                    Call Now
+                    {t('techSupport.callNowLabel', 'Call Now')}
                   </a>
                 ) : (
                   <Link
                     to={isAppointment(option) ? '/events' : '/guides'}
                     className="inline-flex items-center justify-center w-full min-h-[44px] px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
-                    aria-label={isAppointment(option) ? undefined : `Learn more about ${option.title}`}
+                    aria-label={isAppointment(option) ? undefined : t('techSupport.learnMoreAboutAriaLabel', 'Learn more about {{title}}').replace('{{title}}', option.title)}
                   >
-                    {isAppointment(option) ? 'Book Appointment' : 'Learn More'}
+                    {isAppointment(option)
+                      ? t('techSupport.bookAppointmentLabel', 'Book Appointment')
+                      : t('techSupport.learnMoreLabel', 'Learn More')}
                   </Link>
                 )}
               </div>
