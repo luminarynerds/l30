@@ -20,7 +20,20 @@ BEGIN
 END \$\$;
 "
 
-# Reload demo seed
-docker compose -f docker-compose.dist.yml exec -T database psql -U l30 -d l30 -f /app/demo/seed.sql
+# Reload demo seed -- ORM-driven (app.seeds.demo_seeder), not a raw-SQL
+# file. See docs/dist-install-characterization.md §6 for why the old
+# demo/seed.sql approach was retired.
+docker compose -f docker-compose.dist.yml exec -T l30-backend python -c "
+import asyncio
+from app.core.database import AsyncSessionLocal
+from app.seeds.demo_seeder import seed_demo
+
+async def main():
+    async with AsyncSessionLocal() as db:
+        result = await seed_demo(db)
+        print(result)
+
+asyncio.run(main())
+"
 
 echo "[$(date -Iseconds)] Demo reset complete."
