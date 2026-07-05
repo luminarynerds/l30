@@ -32,7 +32,7 @@ class TestDeletionEligibility:
     @pytest.mark.asyncio
     async def test_eligible_user_can_delete(self, test_db, test_patron):
         """User with no blockers should be eligible for deletion."""
-        from app.api.v1.privacy import check_deletion_eligibility
+        from app.api.v1.privacy.helpers import check_deletion_eligibility
 
         eligibility = await check_deletion_eligibility(test_db, test_patron)
 
@@ -45,7 +45,7 @@ class TestDeletionEligibility:
     @pytest.mark.asyncio
     async def test_unpaid_fines_block_deletion(self, test_db, test_patron, test_fine):
         """User with unpaid fines should not be eligible."""
-        from app.api.v1.privacy import check_deletion_eligibility
+        from app.api.v1.privacy.helpers import check_deletion_eligibility
 
         eligibility = await check_deletion_eligibility(test_db, test_patron)
 
@@ -57,7 +57,7 @@ class TestDeletionEligibility:
     @pytest.mark.asyncio
     async def test_active_checkouts_block_deletion(self, test_db, test_patron, test_checkout):
         """User with active checkouts should not be eligible."""
-        from app.api.v1.privacy import check_deletion_eligibility
+        from app.api.v1.privacy.helpers import check_deletion_eligibility
 
         eligibility = await check_deletion_eligibility(test_db, test_patron)
 
@@ -69,7 +69,7 @@ class TestDeletionEligibility:
     @pytest.mark.asyncio
     async def test_child_accounts_block_deletion(self, test_db, test_patron):
         """User with linked child accounts should not be eligible."""
-        from app.api.v1.privacy import check_deletion_eligibility
+        from app.api.v1.privacy.helpers import check_deletion_eligibility
 
         # Create a child account linked to the patron
         child = User(
@@ -98,7 +98,7 @@ class TestSelfServiceDeletionRequest:
     @pytest.mark.asyncio
     async def test_request_deletion_schedules_for_30_days(self, test_db, test_patron, test_user_data):
         """Deletion request should schedule deletion for 30 days."""
-        from app.api.v1.privacy import AccountDeletionRequest
+        from app.api.v1.privacy.schemas import AccountDeletionRequest
         from app.core.security import verify_password
 
         # Set up deletion request
@@ -299,7 +299,7 @@ class TestUserDeletion:
     @pytest.mark.asyncio
     async def test_user_deletion_anonymizes_checkouts(self, test_db, test_patron, test_catalog_item):
         """Checkouts should be anonymized (not deleted) on user deletion."""
-        from app.api.v1.privacy import _perform_user_deletion
+        from app.api.v1.privacy.helpers import _perform_user_deletion
 
         # Create a returned checkout
         checkout = Checkout(
@@ -318,7 +318,8 @@ class TestUserDeletion:
         await _perform_user_deletion(test_db, test_patron.id)
         await test_db.commit()
 
-        # Check checkout still exists but is anonymized
+        # Checkout row survives and keeps its user_id (NOT NULL + RESTRICT by
+        # design); anonymization = the user row itself is scrubbed of PII.
         from sqlalchemy import select
         result = await test_db.execute(
             select(Checkout).where(Checkout.id == checkout_id)
@@ -326,12 +327,22 @@ class TestUserDeletion:
         anonymized_checkout = result.scalar_one_or_none()
 
         assert anonymized_checkout is not None
-        assert anonymized_checkout.user_id is None  # Anonymized
+        assert anonymized_checkout.user_id == test_patron.id
+
+        result = await test_db.execute(
+            select(User).where(User.id == test_patron.id)
+        )
+        tombstone = result.scalar_one_or_none()
+        assert tombstone is not None
+        assert tombstone.email.startswith("deleted-")
+        assert tombstone.first_name == "Deleted"
+        assert tombstone.last_name == "User"
+        assert tombstone.is_active is False
 
     @pytest.mark.asyncio
     async def test_user_deletion_anonymizes_fines(self, test_db, test_patron):
         """Fines should be anonymized (not deleted) for legal records."""
-        from app.api.v1.privacy import _perform_user_deletion
+        from app.api.v1.privacy.helpers import _perform_user_deletion
 
         # Create a paid fine
         fine = Fine(
@@ -363,7 +374,7 @@ class TestUserDeletion:
     @pytest.mark.asyncio
     async def test_user_deletion_deletes_holds(self, test_db, test_patron, test_catalog_item):
         """Holds should be deleted on user deletion."""
-        from app.api.v1.privacy import _perform_user_deletion
+        from app.api.v1.privacy.helpers import _perform_user_deletion
 
         # Create a hold
         hold = Hold(
@@ -380,19 +391,22 @@ class TestUserDeletion:
         await _perform_user_deletion(test_db, test_patron.id)
         await test_db.commit()
 
-        # Check hold was deleted
+        # Holds are soft-cancelled (status="cancelled"), preserved for audit —
+        # matches _perform_user_deletion step 6, not hard-deleted.
         from sqlalchemy import select
         result = await test_db.execute(
             select(Hold).where(Hold.id == hold_id)
         )
-        deleted_hold = result.scalar_one_or_none()
+        cancelled_hold = result.scalar_one_or_none()
 
-        assert deleted_hold is None  # Should be deleted
+        assert cancelled_hold is not None
+        assert cancelled_hold.status == "cancelled"
 
     @pytest.mark.asyncio
     async def test_user_record_deleted(self, test_db, test_user_data):
-        """User record should be fully deleted."""
-        from app.api.v1.privacy import _perform_user_deletion
+        """User record is soft-deleted: row kept for referential integrity
+        (checkouts.user_id is NOT NULL/RESTRICT), all PII scrubbed."""
+        from app.api.v1.privacy.helpers import _perform_user_deletion
 
         # Create a test user just for deletion
         user = User(
@@ -412,14 +426,20 @@ class TestUserDeletion:
         await _perform_user_deletion(test_db, user_id)
         await test_db.commit()
 
-        # Check user was deleted
+        # Row survives as a PII-free tombstone
         from sqlalchemy import select
         result = await test_db.execute(
             select(User).where(User.id == user_id)
         )
-        deleted_user = result.scalar_one_or_none()
+        tombstone = result.scalar_one_or_none()
 
-        assert deleted_user is None
+        assert tombstone is not None
+        assert tombstone.email == f"deleted-{user_id}@deleted.local"
+        assert tombstone.first_name == "Deleted"
+        assert tombstone.last_name == "User"
+        assert tombstone.is_active is False
+        assert tombstone.password_hash != hash_password("DeleteMe123!")
+        assert tombstone.deletion_requested_at is not None
 
 
 class TestAuditLogging:
