@@ -141,13 +141,14 @@ export function ReservationList({
       </div>
 
       {/* Reservations Table */}
-      <div aria-live="polite">
+      <div>
       {isLoading ? (
-        <div className="flex items-center justify-center py-12">
+        <div role="status" aria-live="polite" className="flex items-center justify-center py-12">
           <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
+          <span className="sr-only">{t('reservationList.loadingReservations', 'Loading reservations…')}</span>
         </div>
       ) : !reservations || reservations.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div role="status" aria-live="polite" className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
           <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" aria-hidden="true" />
           <p>No reservations found</p>
           {(reservationStatus || reservationDateFrom || reservationDateTo) && (
@@ -213,7 +214,7 @@ export function ReservationList({
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+          <div role="status" aria-live="polite" className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
             Showing {reservations.length} reservation{reservations.length !== 1 ? "s" : ""}
           </div>
         </div>
