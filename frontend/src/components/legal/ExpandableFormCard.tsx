@@ -16,10 +16,19 @@ interface ExpandableFormCardProps {
   onFeedback?: (formId: number, wasHelpful: boolean) => void
 }
 
+// DB difficulty_level values: easy | moderate | complex ('simple' kept for the legacy type alias)
 const difficultyColors = {
+  easy: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300',
   simple: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300',
   moderate: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300',
   complex: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
+}
+
+const DIFFICULTY_LABEL_KEYS: Record<string, { key: string; fallback: string }> = {
+  easy: { key: 'components.legal.expandableFormCard.difficultyEasy', fallback: 'easy' },
+  simple: { key: 'components.legal.expandableFormCard.difficultySimple', fallback: 'simple' },
+  moderate: { key: 'components.legal.expandableFormCard.difficultyModerate', fallback: 'moderate' },
+  complex: { key: 'components.legal.expandableFormCard.difficultyComplex', fallback: 'complex' },
 }
 
 export default function ExpandableFormCard({
@@ -82,11 +91,14 @@ export default function ExpandableFormCard({
                 </span>
               )}
               <span className={`px-2 py-0.5 rounded text-xs font-medium ${difficultyColor}`}>
-                {form.difficulty_level}
+                {(() => {
+                  const label = DIFFICULTY_LABEL_KEYS[form.difficulty_level]
+                  return label ? t(label.key, label.fallback) : form.difficulty_level
+                })()}
               </span>
               {form.filing_fee !== null && form.filing_fee > 0 && (
                 <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded text-xs">
-                  Fee: ${form.filing_fee}
+                  {t('components.legal.expandableFormCard.fee', 'Fee:')} ${form.filing_fee}
                 </span>
               )}
             </div>
@@ -100,7 +112,7 @@ export default function ExpandableFormCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded transition-colors"
-                title="Open form"
+                title={t('components.legal.expandableFormCard.openForm', 'Open form')}
               >
                 <ExternalLink className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               </a>
@@ -129,7 +141,7 @@ export default function ExpandableFormCard({
           {form.when_to_use && (
             <CollapsibleSection
               title={t('components.legal.expandableFormCard.whenToUseThisForm')}
-              badge="Info"
+              badge={t('components.legal.expandableFormCard.info', 'Info')}
               isOpen={expandedSections['when'] || false}
               onToggle={() => toggleSection('when')}
               className="bg-lsc-cream/50 dark:bg-earth-900/30"
@@ -141,8 +153,8 @@ export default function ExpandableFormCard({
           {/* Instructions section */}
           {form.instructions_url && (
             <CollapsibleSection
-              title="Instructions"
-              badge="Guide"
+              title={t('components.legal.expandableFormCard.instructions', 'Instructions')}
+              badge={t('components.legal.expandableFormCard.guide', 'Guide')}
               isOpen={expandedSections['instructions'] || false}
               onToggle={() => toggleSection('instructions')}
               className="bg-lsc-cream/50 dark:bg-earth-900/30"
@@ -153,7 +165,7 @@ export default function ExpandableFormCard({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
               >
-                Open form instructions
+                {t('components.legal.expandableFormCard.openFormInstructions', 'Open form instructions')}
                 <ExternalLink className="w-3 h-3" />
               </a>
             </CollapsibleSection>
@@ -162,7 +174,7 @@ export default function ExpandableFormCard({
           {/* Jurisdiction section */}
           {form.jurisdiction && (
             <CollapsibleSection
-              title="Court Information"
+              title={t('components.legal.expandableFormCard.courtInformation', 'Court Information')}
               badge={form.jurisdiction}
               isOpen={expandedSections['jurisdiction'] || false}
               onToggle={() => toggleSection('jurisdiction')}
@@ -170,11 +182,11 @@ export default function ExpandableFormCard({
             >
               <div className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <p>
-                  <strong>Jurisdiction:</strong> {form.jurisdiction}
+                  <strong>{t('components.legal.expandableFormCard.jurisdiction', 'Jurisdiction:')}</strong> {form.jurisdiction}
                 </p>
                 {form.status && (
                   <p>
-                    <strong>Status:</strong> <span className="capitalize">{form.status}</span>
+                    <strong>{t('components.legal.expandableFormCard.status', 'Status:')}</strong> <span className="capitalize">{form.status}</span>
                   </p>
                 )}
               </div>
@@ -184,7 +196,7 @@ export default function ExpandableFormCard({
           {/* Languages section */}
           {form.languages_available && form.languages_available.length > 0 && (
             <CollapsibleSection
-              title="Available Languages"
+              title={t('components.legal.expandableFormCard.availableLanguages', 'Available Languages')}
               badge={form.languages_available.length.toString()}
               isOpen={expandedSections['languages'] || false}
               onToggle={() => toggleSection('languages')}
@@ -205,8 +217,8 @@ export default function ExpandableFormCard({
 
           {/* Tips section */}
           <CollapsibleSection
-            title="Common Tips"
-            badge="Help"
+            title={t('components.legal.expandableFormCard.commonTips', 'Common Tips')}
+            badge={t('components.legal.expandableFormCard.help', 'Help')}
             isOpen={expandedSections['tips'] || false}
             onToggle={() => toggleSection('tips')}
             className="bg-earth-50 dark:bg-earth-800/20 border-lsc-border dark:border-earth-700"
@@ -236,7 +248,7 @@ export default function ExpandableFormCard({
             const relevantTerms = searchTerms('court affidavit summons testimony')
             return relevantTerms.length > 0 ? (
               <CollapsibleSection
-                title="Legal Terms Explained"
+                title={t('components.legal.expandableFormCard.legalTermsExplained', 'Legal Terms Explained')}
                 badge={relevantTerms.length.toString()}
                 isOpen={expandedSections['glossary'] || false}
                 onToggle={() => toggleSection('glossary')}
@@ -265,10 +277,12 @@ export default function ExpandableFormCard({
       {/* Footer */}
       <div className="px-6 py-4 bg-lsc-cream/50 dark:bg-earth-900/50 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
         <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-0.5">
-          <span className="block">Form available in {form.languages_available?.length || 1} language(s)</span>
+          <span className="block">
+            {t('components.legal.expandableFormCard.formAvailableInLanguages', { count: form.languages_available?.length || 1 })}
+          </span>
           {form.last_reviewed_at && (
             <span className="block">
-              Last reviewed:{' '}
+              {t('components.legal.expandableFormCard.lastReviewed', 'Last reviewed:')}{' '}
               {new Date(form.last_reviewed_at).toLocaleDateString(getCurrentLocale(), { month: 'long', year: 'numeric' })}
             </span>
           )}
@@ -292,7 +306,7 @@ export default function ExpandableFormCard({
                 aria-pressed={false}
               >
                 <Heart className="w-3 h-3" />
-                Helpful
+                {t('components.legal.expandableFormCard.helpful', 'Helpful')}
               </button>
               <button
                 onClick={() => handleFeedback(false)}
@@ -301,11 +315,11 @@ export default function ExpandableFormCard({
                 aria-pressed={false}
               >
                 <MessageCircle className="w-3 h-3" />
-                Not helpful
+                {t('components.legal.expandableFormCard.notHelpful', 'Not helpful')}
               </button>
             </>
           ) : (
-            <span className="text-xs text-status-success-600 dark:text-status-success-400 font-medium">✓ Feedback recorded</span>
+            <span className="text-xs text-status-success-600 dark:text-status-success-400 font-medium">✓ {t('components.legal.expandableFormCard.feedbackRecorded', 'Feedback recorded')}</span>
           )}
         </div>
       </div>

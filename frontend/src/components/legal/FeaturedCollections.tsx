@@ -5,6 +5,7 @@
 import { BookOpen, Loader2 } from 'lucide-react'
 import type { LegalCollection } from '@/api/legal-api'
 import LegalCollectionCard from './LegalCollectionCard'
+import { useTranslation } from '@/i18n'
 
 interface FeaturedCollectionsProps {
   collections: LegalCollection[]
@@ -23,6 +24,7 @@ export default function FeaturedCollections({
   collections,
   isLoading,
 }: FeaturedCollectionsProps): React.ReactElement | null {
+  const { t } = useTranslation()
   if (collections.length === 0 && !isLoading) return null
 
   return (
@@ -30,11 +32,14 @@ export default function FeaturedCollections({
       <div className="flex items-center gap-2 mb-6">
         <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
-          Guided Legal Journeys
+          {t('components.legal.featuredCollections.guidedLegalJourneys', 'Guided Legal Journeys')}
         </h2>
       </div>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-        Curated paths through related forms, guides, and services for common legal situations.
+        {t(
+          'components.legal.featuredCollections.curatedPathsThroughRelated',
+          'Curated paths through related forms, guides, and services for common legal situations.',
+        )}
       </p>
       {isLoading ? (
         <div className="flex items-center justify-center py-8">

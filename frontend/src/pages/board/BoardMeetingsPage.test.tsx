@@ -6,11 +6,14 @@ import '@testing-library/jest-dom'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
-// Mock i18n so we don't need loadLanguage('en'); page only uses t() for
-// search input placeholders, which this test doesn't trigger.
+// Mock i18n so we don't need loadLanguage('en'). The page calls t(key, fallback)
+// for its static copy; mimic the real translator's untranslated-key behavior by
+// returning the fallback when given one so assertions can match visible English.
 vi.mock('@/i18n', () => ({
   getCurrentLocale: () => 'en-US',
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, fallback?: string) => (typeof fallback === 'string' ? fallback : key),
+  }),
 }))
 
 // BoardMeetingsPage uses useBranding(); stub to a minimal value so the
