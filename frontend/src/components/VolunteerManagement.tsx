@@ -113,6 +113,18 @@ interface Appreciation {
 // Volunteer Dashboard Component
 // ============================================================================
 
+// Plain-language labels for VolunteerStatus enum values.
+const VOLUNTEER_STATUS_LABELS: Record<string, string> = {
+  pending_background: 'Background check pending',
+  pending_training: 'Training pending',
+  pending_approval: 'Awaiting approval',
+  active: 'Active',
+  inactive: 'Inactive',
+  on_leave: 'On leave',
+  suspended: 'Suspended',
+  terminated: 'No longer volunteering',
+}
+
 export const VolunteerDashboard: React.FC = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { t: _t } = useTranslation()
@@ -195,7 +207,7 @@ export const VolunteerDashboard: React.FC = () => {
         />
         <StatCard
           title="Status"
-          value={profile?.status || 'Unknown'}
+          value={VOLUNTEER_STATUS_LABELS[profile?.status ?? ''] ?? profile?.status ?? 'Unknown'}
           icon={<CheckCircle2 className="h-4 w-4" />}
           color="category"
         />
@@ -839,15 +851,19 @@ const StatCard: React.FC<{
     orange: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300',
   };
 
+  // Numbers get stat sizing; phrases (e.g. status labels) get text sizing so
+  // they wrap inside the card instead of colliding with the neighbor.
+  const isPhrase = typeof value === 'string' && value.length > 12;
+
   return (
     <Card className={colorClasses[color as keyof typeof colorClasses]}>
       <CardContent className="pt-6">
         <div className="flex items-center justify-between">
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-medium opacity-70">{title}</p>
-            <p className="text-3xl font-bold mt-2">{value}</p>
+            <p className={`${isPhrase ? 'text-lg' : 'text-3xl'} font-bold mt-2 break-words`}>{value}</p>
           </div>
-          <div className="opacity-50">{icon}</div>
+          <div className="opacity-50 shrink-0">{icon}</div>
         </div>
       </CardContent>
     </Card>
