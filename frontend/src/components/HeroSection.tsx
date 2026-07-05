@@ -67,6 +67,21 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     <section className="relative overflow-hidden max-w-5xl mx-auto pt-2 pb-4 px-6 rounded-xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60">
       <div className="l30-grain" aria-hidden="true" />
 
+      {/* Tenant hero image (e.g. a photo of the library building), with a
+          cream scrim anchored on the text side so the editorial copy stays
+          readable while the building shows through on the right. Decorative. */}
+      {branding.hero_image_url && (
+        <div className="absolute inset-0 z-0" aria-hidden="true">
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url(${branding.hero_image_url})` }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-lsc-cream via-lsc-cream/90 to-lsc-cream/40 dark:from-lsc-dark dark:via-lsc-dark/90 dark:to-lsc-dark/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-lsc-cream/70 to-transparent dark:from-lsc-dark/70" />
+        </div>
+      )}
+
+      <div className="relative z-10">
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
         <p className="font-mono text-xs normal-case text-lsc-rose dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
@@ -195,6 +210,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </div>
       )}
+      </div>
     </section>
   )
 }

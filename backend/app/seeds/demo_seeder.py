@@ -81,6 +81,7 @@ ORANGE: dict[str, Any] = {
     "primary_color": "#9A4A0F",
     "accent_color": "#6F5514",
     "logo_url": "",
+    "hero_image_url": "/orange-exterior-hero.jpg",
     "display_font": "Cormorant Garamond",
     "body_font": "",
     "secondary_color": "#0F1F3D",
@@ -229,6 +230,7 @@ async def _seed_branding(db: AsyncSession, branding: dict) -> None:
     row.primary_color = branding["primary_color"]
     row.accent_color = branding["accent_color"]
     row.logo_url = branding["logo_url"]
+    row.hero_image_url = branding["hero_image_url"]
     row.display_font = branding["display_font"]
     row.body_font = branding["body_font"]
     row.secondary_color = branding["secondary_color"]

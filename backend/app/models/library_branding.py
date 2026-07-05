@@ -30,6 +30,7 @@ class LibraryBranding(Base):
     ink_color = Column(String(7), default="")
     card_prefix = Column(String(10), default="LIB")
     logo_url = Column(String(500), default="")
+    hero_image_url = Column(String(500), default="")
     display_font = Column(String(120), default="")
     body_font = Column(String(120), default="")
     nav_style = Column(String(30), default="default")

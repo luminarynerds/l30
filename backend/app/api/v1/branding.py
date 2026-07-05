@@ -65,6 +65,7 @@ async def get_branding_config(db: AsyncSession = Depends(get_db)):
         "hero_subtitle": "You belong here.",
         "tagline": "",
         "logo_url": "",
+        "hero_image_url": "",
         "display_font": "",
         "body_font": "",
         "secondary_color": "",
