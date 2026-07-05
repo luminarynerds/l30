@@ -11119,7 +11119,12 @@
     "patronAccount": {
       "depositAmount": "Importe del depósito",
       "paymentMethod": "Método de pago",
-      "depositNotes": "Notas del depósito"
+      "depositNotes": "Notas del depósito",
+      "loadingAccount": "Cargando cuenta…",
+      "accountLoaded": "Cuenta cargada",
+      "loadingTransactions": "Cargando transacciones…",
+      "noTransactions": "Aún no hay transacciones",
+      "transactionsLoaded": "{{count}} transacciones cargadas"
     },
     "reservationList": {
       "filterByStatus": "Filtrar por estado"
