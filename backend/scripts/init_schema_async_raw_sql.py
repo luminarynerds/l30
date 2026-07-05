@@ -149,6 +149,15 @@ def _patch_create_table_sql(sql: str, available_tables: set) -> str:
     return "\n".join(cleaned)
 
 
+async def ensure_vector_extension(conn) -> None:
+    """Create the pgvector 'vector' extension if it doesn't already exist.
+
+    Must run before any table DDL, since embedding columns (pgvector's
+    `vector` type) fail to compile/create without it.
+    """
+    await conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+
+
 async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=None):
     """Execute DDL incrementally — only creates what's missing."""
     import asyncpg
@@ -161,6 +170,8 @@ async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=No
         return False
 
     print(f"Connected to PostgreSQL ({conn_kwargs['host']}/{conn_kwargs['database']})")
+
+    await ensure_vector_extension(conn)
 
     # Get existing tables
     existing = set(await conn.fetch(

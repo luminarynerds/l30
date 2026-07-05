@@ -3,14 +3,14 @@
 # =============================================================================
 # L30 Library System - Distribution Docker Compose
 # =============================================================================
-# For libraries running L30 from pre-built GHCR images.
+# For libraries running L30 built from source (no registry access required).
 # Copy .env.dist to .env and run ./setup.sh, then:
 #   docker compose -f docker-compose.dist.yml up -d
 # =============================================================================
 
 services:
   database:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     container_name: l30-database
     environment:
       POSTGRES_USER: ${DB_USER:-l30}
@@ -57,7 +57,9 @@ services:
         max-file: "5"
 
   l30-backend:
-    image: ghcr.io/luminarynerds/l30/backend:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
     container_name: l30-backend
     env_file: .env
     environment:
@@ -116,7 +118,11 @@ services:
         max-file: "10"
 
   frontend:
-    image: ghcr.io/luminarynerds/l30/frontend:latest
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        - VITE_SENTRY_DSN=${VITE_SENTRY_DSN:-}
     container_name: l30-frontend
     environment:
       - NODE_ENV=production
@@ -138,7 +144,9 @@ services:
         max-file: "5"
 
   nginx:
-    image: ghcr.io/luminarynerds/l30/nginx:latest
+    build:
+      context: .
+      dockerfile: ./nginx/Dockerfile.prod
     container_name: l30-nginx
     ports:
       - "80:80"
