@@ -14,6 +14,8 @@
 
 import os
 import pathlib
+import shutil
+import subprocess
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -21,10 +23,40 @@ import pytest
 from cryptography.fernet import Fernet
 
 BACKEND = pathlib.Path(__file__).resolve().parents[1]
+REPO_ROOT = BACKEND.parent
 
 
 def _src(rel: str) -> str:
     return (BACKEND / rel).read_text()
+
+
+def run_setup_sh(tmp_path: pathlib.Path) -> dict:
+    """Copy setup.sh + its inputs into tmp_path, run it non-interactively
+    (feeding domain/library-name/from-email prompt answers), and parse the
+    resulting .env into a dict."""
+    for name in ("setup.sh", ".env.dist", "branding.json.example"):
+        shutil.copy(REPO_ROOT / name, tmp_path / name)
+    (tmp_path / "setup.sh").chmod(0o755)
+
+    answers = "library.example.org\nTest Library\nhello@library.example.org\n"
+    result = subprocess.run(
+        ["bash", "setup.sh"],
+        cwd=tmp_path,
+        input=answers,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, f"setup.sh failed:\n{result.stdout}\n{result.stderr}"
+
+    env = {}
+    for line in (tmp_path / ".env").read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        env[key] = value
+    return env
 
 
 # ---- #8 TOTP XOR fallback removed ----
@@ -96,3 +128,11 @@ def test_production_requires_pii_hash_key():
             Settings()
     with patch.dict(os.environ, {**base, "PII_HASH_KEY": "dedicated-hash-key"}, clear=True):
         assert Settings().pii_hash_key == "dedicated-hash-key"
+
+
+# ---- setup.sh must actually generate the PII_HASH_KEY it requires (fresh-install defect) ----
+
+def test_setup_sh_generates_pii_hash_key(tmp_path):
+    env = run_setup_sh(tmp_path)
+    assert "PII_HASH_KEY" in env
+    assert len(env["PII_HASH_KEY"]) == 64

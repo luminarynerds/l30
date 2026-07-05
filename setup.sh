@@ -65,6 +65,17 @@ if [ -z "$DOMAIN" ] || [ -z "$LIBRARY_NAME" ] || [ -z "$FROM_EMAIL" ]; then
     exit 1
 fi
 
+# --- Portable in-place sed (BSD/macOS sed requires a backup-extension arg
+# after -i; GNU sed doesn't. Avoid -i entirely: write to a temp file, then
+# move it into place, which works identically on both.) ---
+portable_sed_i() {
+    local expr="$1"
+    local file="$2"
+    local tmp
+    tmp="$(mktemp "${file}.XXXXXX")"
+    sed "$expr" "$file" > "$tmp" && mv "$tmp" "$file"
+}
+
 # --- Generate secrets ---
 echo ""
 echo "Generating secrets..."
@@ -74,6 +85,7 @@ REDIS_PASSWORD=$(openssl rand -base64 32 | tr -d '=/+' | head -c 48)
 SECRET_KEY=$(openssl rand -base64 48)
 JWT_SECRET=$(openssl rand -base64 48)
 PII_ENCRYPTION_KEY=$(openssl rand -base64 32)
+PII_HASH_KEY=$(openssl rand -hex 32)
 WATERMARK_SECRET_SALT=$(openssl rand -base64 32)
 DOWNLOAD_IP_HASH_SALT=$(openssl rand -base64 32)
 METISLIB_PATRON_HASH_SECRET=$(openssl rand -base64 32)
@@ -83,31 +95,32 @@ AUDIT_LOG_SIGNING_KEY=$(openssl rand -hex 32)
 cp .env.dist .env
 
 # Replace placeholders
-sed -i "s|DOMAIN=your-library.example.com|DOMAIN=${DOMAIN}|" .env
-sed -i "s|LIBRARY_NAME=Your Library|LIBRARY_NAME=${LIBRARY_NAME}|" .env
-sed -i "s|FROM_EMAIL=library@example.com|FROM_EMAIL=${FROM_EMAIL}|" .env
-sed -i "s|FRONTEND_URL=https://your-library.example.com|FRONTEND_URL=https://${DOMAIN}|" .env
-sed -i "s|CORS_ORIGINS=https://your-library.example.com,https://www.your-library.example.com|CORS_ORIGINS=https://${DOMAIN},https://www.${DOMAIN}|" .env
+portable_sed_i "s|DOMAIN=your-library.example.com|DOMAIN=${DOMAIN}|" .env
+portable_sed_i "s|LIBRARY_NAME=Your Library|LIBRARY_NAME=${LIBRARY_NAME}|" .env
+portable_sed_i "s|FROM_EMAIL=library@example.com|FROM_EMAIL=${FROM_EMAIL}|" .env
+portable_sed_i "s|FRONTEND_URL=https://your-library.example.com|FRONTEND_URL=https://${DOMAIN}|" .env
+portable_sed_i "s|CORS_ORIGINS=https://your-library.example.com,https://www.your-library.example.com|CORS_ORIGINS=https://${DOMAIN},https://www.${DOMAIN}|" .env
 
 # Replace secrets
-sed -i "s|DB_PASSWORD=CHANGE_ME|DB_PASSWORD=${DB_PASSWORD}|" .env
-sed -i "s|REDIS_PASSWORD=CHANGE_ME|REDIS_PASSWORD=${REDIS_PASSWORD}|" .env
-sed -i "s|SECRET_KEY=CHANGE_ME|SECRET_KEY=${SECRET_KEY}|" .env
-sed -i "s|JWT_SECRET=CHANGE_ME|JWT_SECRET=${JWT_SECRET}|" .env
-sed -i "s|PII_ENCRYPTION_KEY=CHANGE_ME|PII_ENCRYPTION_KEY=${PII_ENCRYPTION_KEY}|" .env
-sed -i "s|WATERMARK_SECRET_SALT=CHANGE_ME|WATERMARK_SECRET_SALT=${WATERMARK_SECRET_SALT}|" .env
-sed -i "s|DOWNLOAD_IP_HASH_SALT=CHANGE_ME|DOWNLOAD_IP_HASH_SALT=${DOWNLOAD_IP_HASH_SALT}|" .env
-sed -i "s|METISLIB_PATRON_HASH_SECRET=CHANGE_ME|METISLIB_PATRON_HASH_SECRET=${METISLIB_PATRON_HASH_SECRET}|" .env
-sed -i "s|AUDIT_LOG_SIGNING_KEY=CHANGE_ME|AUDIT_LOG_SIGNING_KEY=${AUDIT_LOG_SIGNING_KEY}|" .env
+portable_sed_i "s|DB_PASSWORD=CHANGE_ME|DB_PASSWORD=${DB_PASSWORD}|" .env
+portable_sed_i "s|REDIS_PASSWORD=CHANGE_ME|REDIS_PASSWORD=${REDIS_PASSWORD}|" .env
+portable_sed_i "s|SECRET_KEY=CHANGE_ME|SECRET_KEY=${SECRET_KEY}|" .env
+portable_sed_i "s|JWT_SECRET=CHANGE_ME|JWT_SECRET=${JWT_SECRET}|" .env
+portable_sed_i "s|PII_ENCRYPTION_KEY=CHANGE_ME|PII_ENCRYPTION_KEY=${PII_ENCRYPTION_KEY}|" .env
+portable_sed_i "s|PII_HASH_KEY=CHANGE_ME|PII_HASH_KEY=${PII_HASH_KEY}|" .env
+portable_sed_i "s|WATERMARK_SECRET_SALT=CHANGE_ME|WATERMARK_SECRET_SALT=${WATERMARK_SECRET_SALT}|" .env
+portable_sed_i "s|DOWNLOAD_IP_HASH_SALT=CHANGE_ME|DOWNLOAD_IP_HASH_SALT=${DOWNLOAD_IP_HASH_SALT}|" .env
+portable_sed_i "s|METISLIB_PATRON_HASH_SECRET=CHANGE_ME|METISLIB_PATRON_HASH_SECRET=${METISLIB_PATRON_HASH_SECRET}|" .env
+portable_sed_i "s|AUDIT_LOG_SIGNING_KEY=CHANGE_ME|AUDIT_LOG_SIGNING_KEY=${AUDIT_LOG_SIGNING_KEY}|" .env
 
 # --- Create branding.json ---
 if [ -f branding.json.example ]; then
     echo "Creating branding.json..."
     sed "s|Your Library Name|${LIBRARY_NAME}|g" branding.json.example > branding.json
     # Update domain
-    sed -i "s|https://yourlibrary.org|https://${DOMAIN}|g" branding.json
+    portable_sed_i "s|https://yourlibrary.org|https://${DOMAIN}|g" branding.json
     # Update contact email
-    sed -i "s|hello@yourlibrary.org|${FROM_EMAIL}|g" branding.json
+    portable_sed_i "s|hello@yourlibrary.org|${FROM_EMAIL}|g" branding.json
 else
     echo -e "${YELLOW}Warning: branding.json.example not found, skipping branding setup.${NC}"
 fi
