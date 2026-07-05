@@ -16,13 +16,16 @@ interface ExpandableFormCardProps {
   onFeedback?: (formId: number, wasHelpful: boolean) => void
 }
 
+// DB difficulty_level values: easy | moderate | complex ('simple' kept for the legacy type alias)
 const difficultyColors = {
+  easy: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300',
   simple: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300',
   moderate: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300',
   complex: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
 }
 
 const DIFFICULTY_LABEL_KEYS: Record<string, { key: string; fallback: string }> = {
+  easy: { key: 'components.legal.expandableFormCard.difficultyEasy', fallback: 'easy' },
   simple: { key: 'components.legal.expandableFormCard.difficultySimple', fallback: 'simple' },
   moderate: { key: 'components.legal.expandableFormCard.difficultyModerate', fallback: 'moderate' },
   complex: { key: 'components.legal.expandableFormCard.difficultyComplex', fallback: 'complex' },

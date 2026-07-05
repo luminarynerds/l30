@@ -11657,7 +11657,8 @@
         "notHelpful": "No útil",
         "openForm": "Abrir formulario",
         "openFormInstructions": "Abrir instrucciones del formulario",
-        "status": "Estado:"
+        "status": "Estado:",
+        "difficultyEasy": "fácil"
       },
       "expandableGuideCard": {
         "thisWasNotHelpful": "Esto no fue útil",
@@ -11704,7 +11705,10 @@
         "services": "Servicios",
         "variable": "Variable",
         "waivable": "Puede exonerarse",
-        "whatYoullAccomplish": "Lo que logrará:"
+        "whatYoullAccomplish": "Lo que logrará:",
+        "complexityEasy": "Fácil",
+        "complexityModerate": "Moderado",
+        "complexityComplex": "Complejo"
       },
       "clinicMapView": {
         "noClinicLocationsMapped": "Todavía no hay ubicaciones de clínicas en el mapa."
