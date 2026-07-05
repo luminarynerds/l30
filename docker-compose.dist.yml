@@ -123,6 +123,15 @@ services:
       dockerfile: Dockerfile.prod
       args:
         - VITE_SENTRY_DSN=${VITE_SENTRY_DSN:-}
+        # Self-host default: "disabled" -> TurnstileWidget hits its dev-bypass
+        # path so the Sign In button is not gated on a captcha token that a
+        # fork's domain can never obtain from L30's key. We cannot pass an
+        # empty value here: Docker's empty --build-arg falls back to the
+        # Dockerfile ARG default (L30's real site key), so a non-empty
+        # sentinel the widget recognizes is required.
+        # An operator who wants Turnstile sets VITE_TURNSTILE_SITE_KEY to a
+        # real key (and a matching CF_TURNSTILE_SECRET, TURNSTILE_DISABLED=false).
+        - VITE_TURNSTILE_SITE_KEY=${VITE_TURNSTILE_SITE_KEY:-disabled}
     container_name: l30-frontend
     environment:
       - NODE_ENV=production
