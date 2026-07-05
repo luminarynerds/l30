@@ -5,6 +5,7 @@
 import * as React from 'react'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { ChevronDown, Check } from 'lucide-react'
+import { DialogPortalContext } from './dialog'
 
 export const Select = SelectPrimitive.Root
 export const SelectGroup = SelectPrimitive.Group
@@ -30,8 +31,13 @@ SelectTrigger.displayName = 'SelectTrigger'
 export const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = 'popper', ...props }, ref) => (
-  <SelectPrimitive.Portal>
+>(({ className, children, position = 'popper', ...props }, ref) => {
+  // Inside a Dialog, portal into the dialog's focus-trap host so the open
+  // listbox stays keyboard-operable; outside a Dialog this is null and Radix
+  // portals to document.body as usual.
+  const portalContainer = React.useContext(DialogPortalContext)
+  return (
+  <SelectPrimitive.Portal container={portalContainer ?? undefined}>
     <SelectPrimitive.Content
       ref={ref}
       position={position}
@@ -41,7 +47,8 @@ export const SelectContent = React.forwardRef<
       <SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport>
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
-))
+  )
+})
 SelectContent.displayName = 'SelectContent'
 
 export const SelectItem = React.forwardRef<

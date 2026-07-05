@@ -14051,7 +14051,12 @@
     "patronAccount": {
       "depositAmount": "Deposit amount",
       "paymentMethod": "Payment method",
-      "depositNotes": "Deposit notes"
+      "depositNotes": "Deposit notes",
+      "loadingAccount": "Loading account…",
+      "accountLoaded": "Account loaded",
+      "loadingTransactions": "Loading transactions…",
+      "noTransactions": "No transactions yet",
+      "transactionsLoaded": "{{count}} transactions loaded"
     },
     "reservationList": {
       "filterByStatus": "Filter by status"

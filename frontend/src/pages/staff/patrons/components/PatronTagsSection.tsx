@@ -84,7 +84,7 @@ export function PatronTagsSection({ patronId }: PatronTagsSectionProps) {
         <div className="relative">
           <button
             onClick={() => setShowDropdown(!showDropdown)}
-            aria-haspopup="listbox"
+            aria-haspopup="true"
             aria-expanded={showDropdown}
             aria-controls={dropdownId}
             className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-rose hover:bg-lsc-rose/10 rounded-lg transition-colors"
