@@ -10815,7 +10815,9 @@
       "whatDidYouDo": "What did you do?",
       "trackYourTrainingCompletionAnd": "Track your training completion and renewals",
       "opportunitiesThatMatchYourSkills": "Opportunities that match your skills",
-      "noRecognitionYetKeepUp": "No recognition yet. Keep up the great work!"
+      "noRecognitionYetKeepUp": "No recognition yet. Keep up the great work!",
+      "noRecognitionYet": "No recognition yet.",
+      "keepUpGreatWork": "Keep up the great work!"
     },
     "account": {
       "accessibilitySettingsSection": {

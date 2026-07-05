@@ -814,7 +814,10 @@ const RecognitionTab: React.FC = () => {
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground">{t('components.volunteerManagement.noRecognitionYetKeepUp')}</p>
+            <div className="py-6 text-center">
+              <p className="font-medium text-foreground">{t('components.volunteerManagement.noRecognitionYet', 'No recognition yet.')}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{t('components.volunteerManagement.keepUpGreatWork', 'Keep up the great work!')}</p>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -845,7 +848,7 @@ const StatCard: React.FC<{
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-medium opacity-70">{title}</p>
-            <p className="text-3xl font-bold mt-2">{value}</p>
+            <p className="text-2xl font-bold mt-2 leading-tight break-words capitalize">{value}</p>
           </div>
           <div className="opacity-50">{icon}</div>
         </div>
