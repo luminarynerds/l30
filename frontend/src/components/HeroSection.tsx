@@ -93,7 +93,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="l30-grain" aria-hidden="true" />
       )}
 
-      <div className={hasHero ? 'relative z-10 max-w-5xl mx-auto px-6' : 'relative z-10'}>
+      <div className={hasHero ? 'relative z-10 max-w-6xl mx-auto px-6' : 'relative z-10'}>
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
         <p className="font-mono text-xs normal-case text-lsc-rose dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
