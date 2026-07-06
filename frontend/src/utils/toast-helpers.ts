@@ -39,12 +39,15 @@ import { TOAST_DURATION_MS } from '@/constants/timeouts'
 // Default Toast Options
 // ============================================================================
 
+// react-hot-toast takes concrete style values, so these mirror the tailwind
+// token values (earth-900/lsc-cream neutral, status-* families below). If the
+// token palette changes, update here too.
 const defaultOptions: ToastOptions = {
   duration: TOAST_DURATION_MS,
   position: 'top-right',
   style: {
-    background: '#2C241B',
-    color: '#F9F6F0',
+    background: '#1E1A24', // earth-900
+    color: '#F0ECF0', // lsc-cream
     borderRadius: '0.75rem',
     padding: '12px 16px',
     fontSize: '0.875rem',
@@ -57,13 +60,13 @@ const errorOptions: ToastOptions = {
   duration: 7000, // Longer for errors so users have time to read
   style: {
     ...defaultOptions.style,
-    background: '#7f1d1d', // red-900
-    color: '#fef2f2', // red-50
-    border: '1px solid #991b1b', // red-800
+    background: '#7f1d1d', // status-danger-900
+    color: '#fef2f2', // status-danger-50
+    border: '1px solid #991b1b', // status-danger-800
   },
   iconTheme: {
-    primary: '#ef4444', // red-500
-    secondary: '#fef2f2', // red-50
+    primary: '#ef4444', // status-danger-500
+    secondary: '#fef2f2', // status-danger-50
   },
 }
 
@@ -72,13 +75,13 @@ const successOptions: ToastOptions = {
   duration: 4500,
   style: {
     ...defaultOptions.style,
-    background: '#14532d', // green-900
-    color: '#f0fdf4', // green-50
-    border: '1px solid #166534', // green-800
+    background: '#14532d', // status-success-800
+    color: '#f0fdf4', // status-success-50
+    border: '1px solid #166534', // status-success-700
   },
   iconTheme: {
-    primary: '#22c55e', // green-500
-    secondary: '#f0fdf4', // green-50
+    primary: '#22c55e', // status-success-500
+    secondary: '#f0fdf4', // status-success-50
   },
 }
 
@@ -87,14 +90,14 @@ const warningOptions: ToastOptions = {
   duration: 8000,
   style: {
     ...defaultOptions.style,
-    background: '#78350f', // amber-900
-    color: '#fffbeb', // amber-50
-    border: '2px solid #f59e0b', // amber-500 for stronger prominence
+    background: '#78350f', // status-warning-900
+    color: '#fffbeb', // status-warning-50
+    border: '2px solid #f59e0b', // status-warning-500 for stronger prominence
     boxShadow: '0 0 0 1px rgba(245, 158, 11, 0.4)',
   },
   iconTheme: {
-    primary: '#f59e0b', // amber-500
-    secondary: '#fffbeb', // amber-50
+    primary: '#f59e0b', // status-warning-500
+    secondary: '#fffbeb', // status-warning-50
   },
 }
 
@@ -455,9 +458,9 @@ export const toastInfo = {
       ...defaultOptions,
       style: {
         ...defaultOptions.style,
-        background: '#1e3a8a', // blue-900
-        color: '#eff6ff', // blue-50
-        border: '1px solid #1e40af', // blue-800
+        background: '#1e3a5f', // status-info-900
+        color: '#eff6ff', // status-info-50
+        border: '1px solid #1e40af', // status-info-800
       },
       icon: 'ℹ️',
     })
@@ -473,8 +476,8 @@ export const toastInfo = {
         ...defaultOptions,
         style: {
           ...defaultOptions.style,
-          background: '#1e3a8a',
-          color: '#eff6ff',
+          background: '#1e3a5f', // status-info-900
+          color: '#eff6ff', // status-info-50
         },
         icon: 'ℹ️',
       }
