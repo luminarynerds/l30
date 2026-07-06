@@ -56,6 +56,7 @@ from app.api.v1.auth import get_current_user, get_current_user_optional
 from app.main import app
 from app.models.board.agenda import AgendaItem
 from app.models.board.meeting import BoardMeeting
+from app.models.board.minutes import BoardMinutes
 from app.models.user import User, UserRole
 
 pytestmark = pytest.mark.asyncio
@@ -289,6 +290,105 @@ async def test_staff_sees_draft_meeting_and_executive_session_unredacted(
     assert listing.status_code == 200
     ids = {m["id"] for m in listing.json()}
     assert meeting.id in ids
+
+
+# ============ Part 2b: sealed-but-approved minutes leak (board/meetings.py list) ============
+
+
+async def _make_meeting_with_minutes(
+    db_session: AsyncSession,
+    *,
+    approved: bool,
+    is_sealed: bool,
+    recording_url: str = "https://zoom.example.com/rec/exec-session-recording",
+    title: str = "Sealed Minutes Regression Meeting",
+) -> BoardMeeting:
+    meeting = BoardMeeting(
+        meeting_type="regular",
+        title=title,
+        scheduled_date=datetime.now(timezone.utc) + timedelta(days=7),
+        is_cancelled=False,
+        notice_status="posted",
+        has_executive_session=True,
+        executive_session_reason="Personnel matter — pending litigation",
+    )
+    db_session.add(meeting)
+    await db_session.commit()
+    await db_session.refresh(meeting)
+
+    minutes = BoardMinutes(
+        meeting_id=meeting.id,
+        status="approved" if approved else "under_review",
+        approved=approved,
+        is_sealed=is_sealed,
+        recording_url=recording_url,
+    )
+    db_session.add(minutes)
+    await db_session.commit()
+    await db_session.refresh(meeting)
+
+    return meeting
+
+
+async def test_unauthenticated_sealed_approved_minutes_withheld_from_list(
+    client: AsyncClient, db_session: AsyncSession
+):
+    """Approved + sealed minutes (e.g. covering executive session) must not
+    leak recording_url/minutes_url to an unauthenticated caller via the list
+    endpoint, even though `approved` is True."""
+    meeting = await _make_meeting_with_minutes(db_session, approved=True, is_sealed=True)
+
+    response = await client.get("/api/v1/board/meetings?limit=100")
+
+    assert response.status_code == 200
+    item = next(m for m in response.json() if m["id"] == meeting.id)
+    assert item["recording_url"] is None, (
+        "Unauthenticated caller must not receive recording_url for sealed minutes"
+    )
+    assert item["minutes_url"] is None, (
+        "Unauthenticated caller must not receive minutes_url for sealed minutes"
+    )
+
+
+async def test_staff_sees_sealed_approved_minutes_in_list(
+    client: AsyncClient, db_session: AsyncSession
+):
+    """Board staff (privileged) must still see recording_url/minutes_url for
+    approved+sealed minutes -- this fix must not regress staff/board workflows."""
+    meeting = await _make_meeting_with_minutes(db_session, approved=True, is_sealed=True)
+
+    staff = User(
+        id=4,
+        email="staff.sealed-minutes.authz@example.com",
+        first_name="Board",
+        last_name="Staff",
+        role=UserRole.STAFF,
+        is_active=True,
+    )
+    app.dependency_overrides[get_current_user_optional] = lambda: staff
+    try:
+        response = await client.get("/api/v1/board/meetings?limit=100")
+    finally:
+        app.dependency_overrides.pop(get_current_user_optional, None)
+
+    assert response.status_code == 200
+    item = next(m for m in response.json() if m["id"] == meeting.id)
+    assert item["recording_url"] == "https://zoom.example.com/rec/exec-session-recording"
+    assert item["minutes_url"] == f"/board/meetings/{meeting.id}#minutes"
+
+
+async def test_unauthenticated_unsealed_approved_minutes_still_visible_in_list(
+    client: AsyncClient, db_session: AsyncSession
+):
+    """Non-sealed approved minutes are unaffected by this fix -- still public."""
+    meeting = await _make_meeting_with_minutes(db_session, approved=True, is_sealed=False)
+
+    response = await client.get("/api/v1/board/meetings?limit=100")
+
+    assert response.status_code == 200
+    item = next(m for m in response.json() if m["id"] == meeting.id)
+    assert item["recording_url"] == "https://zoom.example.com/rec/exec-session-recording"
+    assert item["minutes_url"] == f"/board/meetings/{meeting.id}#minutes"
 
 
 # ============ Part 3: board/public.py now mounted ============
