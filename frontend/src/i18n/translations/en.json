@@ -2975,7 +2975,18 @@
     "visitUs": {
       "title": "Visit Us",
       "today": "Today",
-      "closedToday": "Closed today"
+      "closedToday": "Closed today",
+      "openSubline": "Come on in. Open until {time} today.",
+      "openSublineNoTime": "Come on in. We're open.",
+      "closedSubline": "We're closed now. Come back at {time}.",
+      "closedSublineDay": "We're closed now. Come back {day} at {time}.",
+      "closedGeneric": "We're closed right now.",
+      "weekHours": "This week's hours",
+      "closedDay": "Closed",
+      "findUs": "Find us",
+      "getDirections": "Get directions",
+      "callDesk": "Call the desk",
+      "allHours": "All hours & branch locations"
     },
     "whatsHappening": {
       "title": "What's Happening This Week",
