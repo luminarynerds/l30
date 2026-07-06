@@ -670,10 +670,11 @@ export default function BoardMeetingsPage() {
         <div className="flex flex-wrap gap-3 items-end" role="group" aria-label={t("boardMeetings.meetingFiltersAriaLabel", "Meeting filters")}>
           {/* Meeting type */}
           <div className="flex flex-col gap-1 min-w-[160px]">
-            <label className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
+            <label htmlFor="meeting-filter-type" className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
               <Filter className="h-3 w-3" /> {t("boardMeetings.filterTypeLabel", "Type")}
             </label>
             <select
+              id="meeting-filter-type"
               value={meetingType}
               onChange={(e) => setMeetingType(e.target.value)}
               className="rounded-lg border border-lsc-border bg-transparent px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-brown dark:bg-earth-800"
@@ -686,8 +687,9 @@ export default function BoardMeetingsPage() {
 
           {/* Status */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t("boardMeetings.filterStatusLabel", "Status")}</label>
+            <label htmlFor="meeting-filter-status" className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t("boardMeetings.filterStatusLabel", "Status")}</label>
             <select
+              id="meeting-filter-status"
               value={meetingStatus}
               onChange={(e) => setMeetingStatus(e.target.value)}
               className="rounded-lg border border-lsc-border bg-transparent px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-brown dark:bg-earth-800"
@@ -700,8 +702,9 @@ export default function BoardMeetingsPage() {
 
           {/* Date from */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t("boardMeetings.filterFromLabel", "From")}</label>
+            <label htmlFor="meeting-filter-from" className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t("boardMeetings.filterFromLabel", "From")}</label>
             <input
+              id="meeting-filter-from"
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
@@ -711,8 +714,9 @@ export default function BoardMeetingsPage() {
 
           {/* Date to */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t("boardMeetings.filterToLabel", "To")}</label>
+            <label htmlFor="meeting-filter-to" className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t("boardMeetings.filterToLabel", "To")}</label>
             <input
+              id="meeting-filter-to"
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
@@ -862,7 +866,7 @@ export default function BoardMeetingsPage() {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mb-2">
           {t(
             "boardMeetings.meetingInfoParagraph1",
-            "Regular board meetings are typically held on the third Wednesday of each month at the {{libraryName}}. See the schedule above for exact dates, times, and any cancellations or special meetings.",
+            "Regular board meetings are held monthly at the {{libraryName}}. See the schedule above for exact dates, times, and any cancellations or special meetings.",
           ).replace("{{libraryName}}", branding.library_name)}
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90">

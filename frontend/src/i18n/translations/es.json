@@ -11006,7 +11006,7 @@
     "yearMeetingCountOne": "reunión",
     "yearMeetingCountOther": "reuniones",
     "meetingInfoHeading": "Información sobre las reuniones",
-    "meetingInfoParagraph1": "Las reuniones ordinarias de la junta directiva generalmente se realizan el tercer miércoles de cada mes en {{libraryName}}. Consulte el calendario anterior para conocer las fechas y horas exactas, y cualquier cancelación o reunión especial.",
+    "meetingInfoParagraph1": "Las reuniones ordinarias de la junta directiva se realizan cada mes en {{libraryName}}. Consulte el calendario anterior para conocer las fechas y horas exactas, y cualquier cancelación o reunión especial.",
     "meetingInfoParagraph2": "Las agendas de las reuniones se publican 72 horas antes de cada reunión. Las actas están disponibles después de la aprobación de la junta directiva.",
     "statusCancelledAriaLabel": "Estado: Cancelada",
     "joinVirtualMeeting": "Unirse a la reunión virtual",
