@@ -65,7 +65,7 @@ export function FooterAddress() {
         </Link>
       </div>
       {branding.phone && (
-        <p className="text-xs text-earth-400 mt-1 font-mono">
+        <p className="text-xs text-earth-300 mt-1 font-mono">
           <a
             href={phoneHref}
             className="inline-flex items-center min-h-[44px] min-w-[44px] hover:text-white transition-colors"
@@ -76,7 +76,7 @@ export function FooterAddress() {
         </p>
       )}
       {showAddress && (
-        <p className="text-xs text-earth-400 mt-1 font-mono not-italic">
+        <p className="text-xs text-earth-300 mt-1 font-mono not-italic">
           {branding.address_line1 && <span>{branding.address_line1}</span>}
           {branding.address_line1 && (branding.address_line2 || branding.city) && <br />}
           {branding.address_line2
