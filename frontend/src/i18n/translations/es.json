@@ -1817,7 +1817,11 @@
     "na": "N/A",
     "visitor": "Visitante",
     "facilitator": "Facilitador",
-    "moreCount": "más"
+    "moreCount": "más",
+    "turnstile": {
+      "checking": "Comprobando tu navegador antes de enviar…",
+      "error": "No pudimos verificar tu navegador. Actualiza la página e inténtalo de nuevo."
+    }
   },
   "contact": {
     "address": "Dirección",

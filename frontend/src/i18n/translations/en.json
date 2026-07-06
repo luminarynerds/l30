@@ -1817,7 +1817,11 @@
     "na": "N/A",
     "visitor": "Visitor",
     "facilitator": "Facilitator",
-    "moreCount": "more"
+    "moreCount": "more",
+    "turnstile": {
+      "checking": "Checking your browser before you can send…",
+      "error": "We couldn’t verify your browser. Refresh the page and try again."
+    }
   },
   "contact": {
     "address": "Address",
