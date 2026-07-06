@@ -231,7 +231,7 @@ export default function MobileAuditPage(): React.ReactElement {
 
   if (authLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-earth-50 dark:bg-earth-900">
+      <div className="flex items-center justify-center min-h-screen bg-lsc-cream dark:bg-earth-900">
         <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
       </div>
     )
@@ -240,7 +240,7 @@ export default function MobileAuditPage(): React.ReactElement {
   if (!user || user.role === 'patron') return <></>
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex flex-col">
+    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 flex flex-col">
       {/* ── Top bar: session + status ── */}
       <header className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-2 min-w-0 flex-1">

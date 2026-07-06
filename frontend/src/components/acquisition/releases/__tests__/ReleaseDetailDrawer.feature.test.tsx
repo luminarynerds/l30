@@ -9,6 +9,7 @@ import ReleaseDetailDrawer from '../ReleaseDetailDrawer'
 import type { LibrarianRelease } from '../types'
 
 vi.mock('@/i18n', () => ({
+  getCurrentLocale: () => 'en-US',
   useTranslation: () => ({ t: (_k: string, f?: string) => f ?? _k }),
 }))
 

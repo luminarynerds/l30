@@ -94,3 +94,27 @@ def get_user_language(user: Any) -> str:
 
 def is_supported_language(lang: str) -> bool:
     return lang.split("-")[0].lower() in SUPPORTED_LANGUAGES
+
+
+async def get_patron_language(user: Any, db: Any = None) -> str:
+    if db is not None and user is not None:
+        try:
+            from sqlalchemy import select
+            from ..models.learning import UserPreferences
+
+            user_id = getattr(user, "id", None)
+            if user_id is not None:
+                result = await db.execute(
+                    select(UserPreferences.language_preference).where(
+                        UserPreferences.user_id == user_id
+                    )
+                )
+                lang = result.scalar_one_or_none()
+                if lang:
+                    lang_code = lang.split("-")[0].lower()
+                    if lang_code in SUPPORTED_LANGUAGES:
+                        return lang_code
+        except Exception:  # noqa: BLE001 -- a language lookup must never break a notification send
+            pass
+
+    return get_user_language(user)

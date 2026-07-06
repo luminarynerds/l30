@@ -6,26 +6,26 @@ import { useMemo } from 'react'
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
 import { useTranslation } from '@/i18n'
 
-const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
+const _buildSteps = (t: (key: string, fallback?: string) => string): WalkthroughStep[] => [
   {
     id: 'intro',
-    title: 'Forgot Your Password?',
-    content: `You can reset your password in a few minutes.
+    title: t('passwordResetGuide.forgotYourPassword', 'Forgot Your Password?'),
+    content: t('passwordResetGuide.introContent', `You can reset your password in a few minutes.
 
 This guide covers:
 ✓ Resetting your email password (Gmail, Outlook, Yahoo)
 ✓ Resetting your library card PIN
-✓ What to do if recovery options don't work`,
+✓ What to do if recovery options don't work`),
     tips: [
-      'You\'ll need access to your email or phone number you used when creating the account',
-      'Password resets usually take 5-10 minutes',
-      'Your account is still secure during this process',
+      t('passwordResetGuide.introTip1', "You'll need access to your email or phone number you used when creating the account"),
+      t('passwordResetGuide.introTip2', 'Password resets usually take 5-10 minutes'),
+      t('passwordResetGuide.introTip3', 'Your account is still secure during this process'),
     ],
   },
   {
     id: 'which-password',
     title: t('passwordResetGuide.whichPasswordDoYouNeed'),
-    content: `There are different passwords for different accounts:
+    content: t('passwordResetGuide.whichPasswordContent', `There are different passwords for different accounts:
 
 Email Password (Gmail, Outlook, Yahoo):
 • This is what you use to log into your email
@@ -42,17 +42,17 @@ Social Media Passwords (Facebook, Instagram, etc.):
 • Login to those websites directly
 • Each has its own password reset system
 
-Which one did you forget?`,
+Which one did you forget?`),
     tips: [
-      'Most people need help with email passwords',
-      'Library card PINs are much shorter (just numbers)',
-      'Your password and PIN are completely separate',
+      t('passwordResetGuide.whichPasswordTip1', 'Most people need help with email passwords'),
+      t('passwordResetGuide.whichPasswordTip2', 'Library card PINs are much shorter (just numbers)'),
+      t('passwordResetGuide.whichPasswordTip3', 'Your password and PIN are completely separate'),
     ],
   },
   {
     id: 'gmail-start-reset',
     title: t('passwordResetGuide.resetGmailPasswordMostCommon'),
-    content: `Let's reset your Gmail password. First, start the process:
+    content: t('passwordResetGuide.gmailStartResetContent', `Let's reset your Gmail password. First, start the process:
 
 Step 1: Go to Gmail Login
 1. Open your browser
@@ -69,16 +69,16 @@ Step 3: Enter Your Last Password
 1. Gmail asks: "Enter the last password you remember"
 2. If you remember ANY old password, enter it
 3. If you can't remember any, click "Can't remember password"
-4. Click "Next"`,
+4. Click "Next"`),
     tips: [
-      'Have your email address ready before starting',
-      'Any old password you remember helps - even a guess',
+      t('passwordResetGuide.gmailStartResetTip1', 'Have your email address ready before starting'),
+      t('passwordResetGuide.gmailStartResetTip2', 'Any old password you remember helps - even a guess'),
     ],
   },
   {
     id: 'gmail-verify-identity',
-    title: 'Gmail: Verify Your Identity',
-    content: `Google will ask you to prove it's your account. You'll get ONE of these options:
+    title: t('passwordResetGuide.gmailVerifyIdentity', 'Gmail: Verify Your Identity'),
+    content: t('passwordResetGuide.gmailVerifyIdentityContent', `Google will ask you to prove it's your account. You'll get ONE of these options:
 
 A) Text Message (Best option!)
    • Select "Send code to your phone"
@@ -98,18 +98,18 @@ C) Security Questions
    • Answer questions about yourself
    • Click "Next"
 
-Use whichever option Google shows you. If one method doesn't work, click "Try another way" for more options.`,
+Use whichever option Google shows you. If one method doesn't work, click "Try another way" for more options.`),
     tips: [
-      'Using your phone number is fastest (text verification)',
-      'Check your spam folder if you chose recovery email',
-      'If nothing works, see the "Recovery Didn\'t Work" step later',
+      t('passwordResetGuide.gmailVerifyIdentityTip1', 'Using your phone number is fastest (text verification)'),
+      t('passwordResetGuide.gmailVerifyIdentityTip2', 'Check your spam folder if you chose recovery email'),
+      t('passwordResetGuide.gmailVerifyIdentityTip3', 'If nothing works, see the "Recovery Didn\'t Work" step later'),
     ],
-    troubleshooting: `If you don't get a text or email: 1) Check your spam folder, 2) Try a different recovery method (phone vs email), 3) Ask library staff for help, 4) Try again tomorrow if accounts are locked`,
+    troubleshooting: t('passwordResetGuide.gmailVerifyIdentityTroubleshooting', `If you don't get a text or email: 1) Check your spam folder, 2) Try a different recovery method (phone vs email), 3) Ask library staff for help, 4) Try again tomorrow if accounts are locked`),
   },
   {
     id: 'gmail-new-password',
-    title: 'Gmail: Create Your New Password',
-    content: `Once verified, Google shows a "Create new password" screen:
+    title: t('passwordResetGuide.gmailCreateNewPassword', 'Gmail: Create Your New Password'),
+    content: t('passwordResetGuide.gmailNewPasswordContent', `Once verified, Google shows a "Create new password" screen:
 
 1. In the first box: Type a NEW password (not your old one!)
 2. In the second box: Type the same password again
@@ -123,18 +123,18 @@ Use whichever option Google shows you. If one method doesn't work, click "Try an
 4. Click "Change password"
 5. You'll see "Password updated"
 6. Your password is now reset!
-7. You can now log in with your new password`,
+7. You can now log in with your new password`),
     tips: [
-      'Save your new password somewhere safe',
-      'You might need to log back into other apps with new password',
-      'Write it down until you memorize it',
+      t('passwordResetGuide.gmailNewPasswordTip1', 'Save your new password somewhere safe'),
+      t('passwordResetGuide.gmailNewPasswordTip2', 'You might need to log back into other apps with new password'),
+      t('passwordResetGuide.gmailNewPasswordTip3', 'Write it down until you memorize it'),
     ],
     hasCheckpoint: true,
   },
   {
     id: 'email-password-outlook',
     title: t('passwordResetGuide.resetOutlookMicrosoftPassword'),
-    content: `For Outlook.com or Microsoft accounts:
+    content: t('passwordResetGuide.outlookContent', `For Outlook.com or Microsoft accounts:
 
 Step 1: Go to Outlook
 1. Visit: outlook.com
@@ -175,18 +175,18 @@ Step 4: Create New Password
 Step 5: Done!
 1. Your password is reset
 2. You can now log into Outlook.com
-3. You might need to update password on your phone apps`,
+3. You might need to update password on your phone apps`),
     tips: [
-      'Outlook accounts work on Outlook.com and Windows',
-      'You may also have OneDrive and other services linked',
-      'Recovery phone is fastest method',
+      t('passwordResetGuide.outlookTip1', 'Outlook accounts work on Outlook.com and Windows'),
+      t('passwordResetGuide.outlookTip2', 'You may also have OneDrive and other services linked'),
+      t('passwordResetGuide.outlookTip3', 'Recovery phone is fastest method'),
     ],
     hasCheckpoint: true,
   },
   {
     id: 'email-password-yahoo',
     title: t('passwordResetGuide.resetYahooMailPassword'),
-    content: `For Yahoo.com email accounts:
+    content: t('passwordResetGuide.yahooContent', `For Yahoo.com email accounts:
 
 Step 1: Go to Yahoo Login
 1. Visit: yahoo.com
@@ -222,18 +222,18 @@ Step 3: Create New Password
 Step 4: Log In
 1. Go to Yahoo.com
 2. Use your new password to sign in
-3. You're done!`,
+3. You're done!`),
     tips: [
-      'Yahoo has lots of security options - use whichever is easiest',
-      'Your Yahoo account may have other services attached',
-      'Keep your new password safe',
+      t('passwordResetGuide.yahooTip1', 'Yahoo has lots of security options - use whichever is easiest'),
+      t('passwordResetGuide.yahooTip2', 'Your Yahoo account may have other services attached'),
+      t('passwordResetGuide.yahooTip3', 'Keep your new password safe'),
     ],
     hasCheckpoint: true,
   },
   {
     id: 'library-pin',
     title: t('passwordResetGuide.resetYourLibraryCardPin'),
-    content: `Your library card PIN is a 4-digit number (just numbers, no letters):
+    content: t('passwordResetGuide.libraryPinContent', `Your library card PIN is a 4-digit number (just numbers, no letters):
 
 What It's Used For:
 • Checking out items at self-checkout machines
@@ -260,17 +260,17 @@ Your New PIN:
 • Will be given to you right away
 • Is temporary until you change it to something you'll remember
 • You can change it again anytime
-• Write it down until you memorize it`,
+• Write it down until you memorize it`),
     tips: [
-      'Library staff can reset this immediately - it takes 1 minute',
-      'Phone number is posted at the library desk',
-      'Easier than email password reset',
+      t('passwordResetGuide.libraryPinTip1', 'Library staff can reset this immediately - it takes 1 minute'),
+      t('passwordResetGuide.libraryPinTip2', 'Phone number is posted at the library desk'),
+      t('passwordResetGuide.libraryPinTip3', 'Easier than email password reset'),
     ],
   },
   {
     id: 'recovery-options-failed',
-    title: 'Recovery Didn\'t Work - What Now?',
-    content: `Sometimes password recovery doesn't work. Here's why and what to do:
+    title: t('passwordResetGuide.recoveryDidntWork', "Recovery Didn't Work - What Now?"),
+    content: t('passwordResetGuide.recoveryFailedContent', `Sometimes password recovery doesn't work. Here's why and what to do:
 
 Common Reasons:
 ✗ Recovery phone number is old (you got a new phone)
@@ -329,17 +329,17 @@ Come visit the library! Our staff can:
 ✓ Contact email services on your behalf
 ✓ Help you create new recovery options
 ✓ Set up a new email account if needed
-✓ Troubleshoot specific error messages`,
+✓ Troubleshoot specific error messages`),
     tips: [
-      'Email services prioritize security - resets take time sometimes',
-      'Library staff have seen this many times',
-      'Always better to ask for help than to give up',
+      t('passwordResetGuide.recoveryFailedTip1', 'Email services prioritize security - resets take time sometimes'),
+      t('passwordResetGuide.recoveryFailedTip2', 'Library staff have seen this many times'),
+      t('passwordResetGuide.recoveryFailedTip3', 'Always better to ask for help than to give up'),
     ],
   },
   {
     id: 'prevent-future',
     title: t('passwordResetGuide.preventPasswordProblemsInFuture'),
-    content: `Now that you've reset your password, let's prevent this happening again:
+    content: t('passwordResetGuide.preventFutureContent', `Now that you've reset your password, let's prevent this happening again:
 
 Save Your Password Safely:
 
@@ -406,18 +406,18 @@ Outlook:
 3. Find "Additional security options"
 4. Enable 2-Step Verification
 
-This makes your account much safer from hackers!`,
+This makes your account much safer from hackers!`),
     tips: [
-      'Password managers are worth the small cost',
-      'It takes 5 minutes to set up recovery options',
-      '2-Factor Authentication prevents most hacking',
-      'Stronger passwords = less likely to need reset',
+      t('passwordResetGuide.preventFutureTip1', 'Password managers are worth the small cost'),
+      t('passwordResetGuide.preventFutureTip2', 'It takes 5 minutes to set up recovery options'),
+      t('passwordResetGuide.preventFutureTip3', '2-Factor Authentication prevents most hacking'),
+      t('passwordResetGuide.preventFutureTip4', 'Stronger passwords = less likely to need reset'),
     ],
   },
   {
     id: 'complete',
-    title: 'You\'re All Set!',
-    content: `Great job getting your password reset!
+    title: t('passwordResetGuide.youreAllSet', "You're All Set!"),
+    content: t('passwordResetGuide.completeContent', `Great job getting your password reset!
 
 Your Next Steps:
 ✓ Write down or save your new password
@@ -436,11 +436,11 @@ Remember:
 • If someone asks for your password, it's probably a scam
 • We never ask for passwords via email or phone
 
-You're ready to use your account again!`,
+You're ready to use your account again!`),
     tips: [
-      'Check that you can actually log in before leaving',
-      'Update your password on any apps that use it',
-      'Tell staff if you need help setting up recovery options',
+      t('passwordResetGuide.completeTip1', 'Check that you can actually log in before leaving'),
+      t('passwordResetGuide.completeTip2', 'Update your password on any apps that use it'),
+      t('passwordResetGuide.completeTip3', 'Tell staff if you need help setting up recovery options'),
     ],
   },
 ]
@@ -452,7 +452,7 @@ export default function PasswordResetGuide(): React.ReactElement {
     <GuidedWalkthrough
       guideId="password-reset"
       title={t('passwordResetGuide.resetAForgottenPassword')}
-      description="Step-by-step help for resetting email or library card passwords"
+      description={t('passwordResetGuide.pageDescription', 'Step-by-step help for resetting email or library card passwords')}
       steps={steps}
       onComplete={() => {
       }}

@@ -43,6 +43,23 @@ const ROOM_TYPE_LABELS: Record<string, string> = {
   quiet_room: 'Quiet Room',
 }
 
+const ROOM_TYPE_KEYS: Record<string, string> = {
+  study_room: 'roomBooking.roomType.studyRoom',
+  meeting_room: 'roomBooking.roomType.meetingRoom',
+  computer_lab: 'roomBooking.roomType.computerLab',
+  event_space: 'roomBooking.roomType.eventSpace',
+  makerspace: 'roomBooking.roomType.makerspace',
+  workshop: 'roomBooking.roomType.workshop',
+  teen_space: 'roomBooking.roomType.teenSpace',
+  quiet_room: 'roomBooking.roomType.quietRoom',
+}
+
+function roomTypeLabel(type: string, t: (key: string, fallback?: string) => string): string {
+  const label = ROOM_TYPE_LABELS[type] || type
+  const key = ROOM_TYPE_KEYS[type]
+  return key ? t(key, label) : label
+}
+
 const AMENITY_LABELS: Record<string, string> = {
   children_furniture: "Children's furniture",
   computers: 'Computers',
@@ -59,19 +76,34 @@ const AMENITY_LABELS: Record<string, string> = {
   whiteboard: 'Whiteboard',
 }
 
-function amenityLabel(value: string): string {
-  if (AMENITY_LABELS[value]) return AMENITY_LABELS[value]
+const AMENITY_KEYS: Record<string, string> = {
+  children_furniture: 'roomBooking.amenity.childrensFurniture',
+  computers: 'roomBooking.amenity.computers',
+  craft_supplies: 'roomBooking.amenity.craftSupplies',
+  display_screen: 'roomBooking.amenity.displayScreen',
+  kitchenette: 'roomBooking.amenity.kitchenette',
+  podium: 'roomBooking.amenity.podium',
+  power_outlets: 'roomBooking.amenity.powerOutlets',
+  printer: 'roomBooking.amenity.printer',
+  projector: 'roomBooking.amenity.projector',
+  scanner: 'roomBooking.amenity.scanner',
+  screen: 'roomBooking.amenity.screen',
+  sound_system: 'roomBooking.amenity.soundSystem',
+  whiteboard: 'roomBooking.amenity.whiteboard',
+}
+
+function amenityLabel(value: string, t: (key: string, fallback?: string) => string): string {
+  if (AMENITY_LABELS[value]) return t(AMENITY_KEYS[value]!, AMENITY_LABELS[value])
   const words = value.replace(/_/g, ' ').trim()
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-function durationToPlainLanguage(minutes: number): string {
-  if (minutes < 60) return `up to ${minutes} minutes`
+function durationToPlainLanguage(minutes: number, t: (key: string, paramsOrFallback?: Record<string, unknown> | string) => string): string {
+  if (minutes < 60) return t('roomBooking.durationUpToMinutes', 'up to {{minutes}} minutes').replace('{{minutes}}', String(minutes))
   const hours = Math.floor(minutes / 60)
   const rem = minutes % 60
-  const hourLabel = hours === 1 ? '1 hour' : `${hours} hours`
-  if (rem === 0) return `up to ${hourLabel}`
-  return `up to ${hourLabel} ${rem} min`
+  if (rem === 0) return t('roomBooking.durationUpToHours', { hours })
+  return t('roomBooking.durationUpToHoursMinutes', { hours, minutes: rem })
 }
 
 function extractRate(description: string | null): string | null {
@@ -81,13 +113,13 @@ function extractRate(description: string | null): string | null {
   return match[1].trim().replace(/\.$/, '')
 }
 
-function costApprovalSummary(room: Room): string {
+function costApprovalSummary(room: Room, t: (key: string, fallback?: string) => string): string {
   const rate = extractRate(room.description)
-  const cost = rate ? rate : 'Free'
+  const cost = rate ? rate : t('roomBooking.free', 'Free')
   if (room.requires_approval) {
-    return `${cost}. Staff approves within 1 business day.`
+    return `${cost}. ${t('roomBooking.staffApprovesWithinOneBusinessDay', 'Staff approves within 1 business day.')}`
   }
-  return `${cost}. Books instantly, no approval needed.`
+  return `${cost}. ${t('roomBooking.booksInstantlyNoApprovalNeeded', 'Books instantly, no approval needed.')}`
 }
 
 function formatSlotTime(isoString: string) {
@@ -95,6 +127,7 @@ function formatSlotTime(isoString: string) {
 }
 
 function AmenitiesExpand({ amenities }: { amenities: string[] }) {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
   const visible = expanded ? amenities : amenities.slice(0, 4)
   const hiddenCount = amenities.length - 4
@@ -103,7 +136,7 @@ function AmenitiesExpand({ amenities }: { amenities: string[] }) {
     <div className="flex flex-wrap gap-1 mt-2">
       {visible.map(amenity => (
         <span key={amenity} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-          {amenityLabel(amenity)}
+          {amenityLabel(amenity, t)}
         </span>
       ))}
       {hiddenCount > 0 && (
@@ -114,9 +147,9 @@ function AmenitiesExpand({ amenities }: { amenities: string[] }) {
           className="inline-flex items-center gap-0.5 px-2 py-0.5 text-xs text-lsc-rose hover:underline focus-visible:outline-2 focus-visible:outline-lsc-rose rounded"
         >
           {expanded ? (
-            <><ChevronUp className="w-3 h-3" aria-hidden="true" />Show less</>
+            <><ChevronUp className="w-3 h-3" aria-hidden="true" />{t('roomBooking.showLess', 'Show less')}</>
           ) : (
-            <><ChevronDown className="w-3 h-3" aria-hidden="true" />+{hiddenCount} more</>
+            <><ChevronDown className="w-3 h-3" aria-hidden="true" />{t('roomBooking.moreCount', '+{{count}} more').replace('{{count}}', String(hiddenCount))}</>
           )}
         </button>
       )}
@@ -223,20 +256,20 @@ export function RoomBookingForm({
     <form onSubmit={handleSubmit} className="space-y-8">
       {/* Required fields legend */}
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-        Fields marked <span aria-hidden="true">*</span><span className="sr-only">with an asterisk</span> are required.
+        {t('roomBooking.fieldsMarkedPrefix', 'Fields marked')} <span aria-hidden="true">*</span><span className="sr-only">{t('roomBooking.fieldsMarkedSrOnly', 'with an asterisk')}</span> {t('roomBooking.fieldsMarkedSuffix', 'are required.')}
       </p>
 
       {/* When do you need a space? (time-first) */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           <Calendar className="w-5 h-5 inline mr-2 text-lsc-rose" aria-hidden="true" />
-          When do you need a space?
+          {t('roomBooking.whenDoYouNeedSpace', 'When do you need a space?')}
         </h2>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-          Pick a date first. Each room below shows whether it has open times that day.
+          {t('roomBooking.pickDateFirstHint', 'Pick a date first. Each room below shows whether it has open times that day.')}
         </p>
         <label htmlFor="room-date" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-          Date *
+          {t('roomBooking.dateLabel', 'Date *')}
         </label>
         <input
           type="date"
@@ -250,26 +283,26 @@ export function RoomBookingForm({
         {selectedDate && loadingDayAvailability && (
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 flex items-center gap-2">
             <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
-            Checking which rooms are open that day...
+            {t('roomBooking.checkingRoomsOpenToday', 'Checking which rooms are open that day...')}
           </p>
         )}
       </div>
 
       {/* Room Selection */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Choose a room *</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('roomBooking.chooseARoom', 'Choose a room *')}</h2>
         <div className="flex flex-wrap gap-3 mb-4">
-          <label htmlFor="room-type-filter" className="sr-only">Filter by room type</label>
+          <label htmlFor="room-type-filter" className="sr-only">{t('roomBooking.filterByRoomType', 'Filter by room type')}</label>
           <select
             id="room-type-filter"
             value={typeFilter}
             onChange={e => setTypeFilter(e.target.value)}
-            aria-label="Filter by room type"
+            aria-label={t('roomBooking.filterByRoomType', 'Filter by room type')}
             className="px-3 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
           >
-            <option value="">All room types</option>
+            <option value="">{t('roomBooking.allRoomTypes', 'All room types')}</option>
             {[...new Set(rooms.map(r => r.room_type))].map(type => (
-              <option key={type} value={type}>{ROOM_TYPE_LABELS[type] || type}</option>
+              <option key={type} value={type}>{roomTypeLabel(type, t)}</option>
             ))}
           </select>
           <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer">
@@ -279,7 +312,7 @@ export function RoomBookingForm({
               onChange={e => setHideApprovalRequired(e.target.checked)}
               className="rounded"
             />
-            No approval needed
+            {t('roomBooking.noApprovalNeeded', 'No approval needed')}
           </label>
         </div>
         {/* Single-column below sm, two-column above */}
@@ -315,7 +348,7 @@ export function RoomBookingForm({
               {isSelected && (
                 <span className="absolute top-3 right-3 inline-flex items-center gap-1 text-xs font-semibold text-lsc-rose">
                   <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  Selected
+                  {t('roomBooking.selectedBadge', 'Selected')}
                 </span>
               )}
               {room.image_url && (
@@ -327,7 +360,7 @@ export function RoomBookingForm({
                 <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{room.name}</span>
                 {!room.name.toLowerCase().includes((ROOM_TYPE_LABELS[room.room_type] || room.room_type).toLowerCase()) && (
                   <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
-                    {ROOM_TYPE_LABELS[room.room_type] || room.room_type}
+                    {roomTypeLabel(room.room_type, t)}
                   </span>
                 )}
               </div>
@@ -340,25 +373,25 @@ export function RoomBookingForm({
               {/* Capacity */}
               <div className="flex items-center gap-2 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Users className="w-4 h-4" aria-hidden="true" />
-                Up to {room.capacity} people
+                {t('roomBooking.upToPeople', { count: room.capacity })}
               </div>
 
               {/* Availability for the chosen date (time-first hint) */}
               {selectedDate && slotCount !== undefined && (
                 <p className={`text-sm mt-1 font-medium ${slotCount > 0 ? 'text-status-success-700 dark:text-status-success-300' : 'text-lsc-dark/60 dark:text-lsc-cream/60'}`}>
                   {slotCount > 0
-                    ? `${slotCount} time${slotCount === 1 ? '' : 's'} open on this date`
-                    : 'Fully booked on this date'}
+                    ? t('roomBooking.timesOpenOnDate', { count: slotCount })
+                    : t('roomBooking.fullyBookedOnDate', 'Fully booked on this date')}
                 </p>
               )}
 
               {/* Cost + approval — secondary weight */}
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
-                {costApprovalSummary(room)}
+                {costApprovalSummary(room, t)}
               </p>
 
               <p id={`room-${room.id}-hint`} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                Book {durationToPlainLanguage(room.max_duration_minutes)} at a time
+                {t('roomBooking.bookDurationAtATime', 'Book {{duration}} at a time').replace('{{duration}}', durationToPlainLanguage(room.max_duration_minutes, t))}
               </p>
 
               {room.amenities && room.amenities.length > 0 && (
@@ -373,14 +406,14 @@ export function RoomBookingForm({
       {/* Room Amenities */}
       {selectedRoomData?.amenities && selectedRoomData.amenities.length > 0 && (
         <div className="bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Room Amenities</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('roomBooking.roomAmenitiesHeading', 'Room Amenities')}</h3>
           <div className="flex flex-wrap gap-2">
             {selectedRoomData.amenities.map(amenity => (
               <span
                 key={amenity}
                 className="px-3 py-1 bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-full text-sm font-medium"
               >
-                ✓ {amenityLabel(amenity)}
+                ✓ {amenityLabel(amenity, t)}
               </span>
             ))}
           </div>
@@ -390,7 +423,9 @@ export function RoomBookingForm({
       {selectedRoom && (<>
       {selectedRoomData && selectedDate && (
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 -mt-4">
-          {selectedRoomData.name} can be booked up to {selectedRoomData.advance_booking_days} days in advance.
+          {t('roomBooking.canBeBookedInAdvance', '{{room}} can be booked up to {{days}} days in advance.')
+            .replace('{{room}}', selectedRoomData.name)
+            .replace('{{days}}', String(selectedRoomData.advance_booking_days))}
         </p>
       )}
 
@@ -402,13 +437,13 @@ export function RoomBookingForm({
             className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3"
           >
             <Clock className="w-4 h-4 inline mr-2" aria-hidden="true" />
-            Available Time Slots *
+            {t('roomBooking.availableTimeSlotsLabel', 'Available Time Slots *')}
           </p>
 
           {loadingAvailability && (
             <div className="text-center py-6">
               <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose mx-auto mb-2" />
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Checking availability...</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('roomBooking.checkingAvailability', 'Checking availability...')}</p>
             </div>
           )}
 
@@ -421,14 +456,14 @@ export function RoomBookingForm({
               <div className="flex gap-3">
                 <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="flex-1">
-                  <p className="text-sm text-status-danger-700 dark:text-status-danger-300 font-medium">Unable to load time slots</p>
+                  <p className="text-sm text-status-danger-700 dark:text-status-danger-300 font-medium">{t('roomBooking.unableToLoadTimeSlots', 'Unable to load time slots')}</p>
                   <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{availabilityError}</p>
                   <button
                     type="button"
                     onClick={() => { setAvailabilityError(null); setRetryAvailabilityKey(k => k + 1) }}
                     className="text-sm font-medium text-lsc-rose hover:underline mt-2"
                   >
-                    Try again
+                    {t('states.tryAgain')}
                   </button>
                 </div>
               </div>
@@ -438,7 +473,7 @@ export function RoomBookingForm({
           {!loadingAvailability && !availabilityError && availability && availability.available_slots.length > 0 && (
             <>
             {/* Start Time */}
-            <p id="time-slots-hint" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">Pick a start time</p>
+            <p id="time-slots-hint" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">{t('roomBooking.pickAStartTime', 'Pick a start time')}</p>
             <div
               className="grid gap-2 grid-cols-3 sm:grid-cols-4 md:grid-cols-6"
               role="group"
@@ -479,7 +514,7 @@ export function RoomBookingForm({
             {selectedStartTime && selectedRoomData && (
               <div className="mt-4">
                 <label htmlFor="room-duration" className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
-                  How long do you need?
+                  {t('roomBooking.howLongDoYouNeed', 'How long do you need?')}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {Array.from(
@@ -522,7 +557,7 @@ export function RoomBookingForm({
 
             {selectedSlot && (
               <div className="mt-4 p-3 bg-lsc-rose/5 border border-lsc-rose/20 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream">
-                <strong>Selected:</strong> {formatSlotTime(selectedSlot.start_time)} &mdash; {formatSlotTime(selectedSlot.end_time)} ({selectedSlot.duration_minutes} minutes)
+                <strong>{t('roomBooking.selectedSlotLabel', 'Selected:')}</strong> {formatSlotTime(selectedSlot.start_time)} &mdash; {formatSlotTime(selectedSlot.end_time)} {t('roomBooking.durationMinutesParens', '({{minutes}} minutes)').replace('{{minutes}}', String(selectedSlot.duration_minutes))}
               </div>
             )}
             </>
@@ -542,7 +577,7 @@ export function RoomBookingForm({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <label htmlFor="room-guests" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
           <Users className="w-4 h-4 inline mr-2" aria-hidden="true" />
-          Number of People *
+          {t('roomBooking.numberOfPeopleLabel', 'Number of People *')}
         </label>
         <input
           type="number"
@@ -556,13 +591,13 @@ export function RoomBookingForm({
           className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         />
         {selectedRoomData && parseInt(guestCount) > selectedRoomData.capacity && (
-          <p id="room-guests-error" role="alert" className="text-sm text-status-danger-600 mt-2">Exceeds room capacity of {selectedRoomData.capacity}</p>
+          <p id="room-guests-error" role="alert" className="text-sm text-status-danger-600 mt-2">{t('roomBooking.exceedsRoomCapacity', 'Exceeds room capacity of {{capacity}}').replace('{{capacity}}', String(selectedRoomData.capacity))}</p>
         )}
       </div>
 
       {/* Purpose */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <label htmlFor="room-purpose" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Purpose (optional)</label>
+        <label htmlFor="room-purpose" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('roomBooking.purposeOptionalLabel', 'Purpose (optional)')}</label>
         <input
           type="text"
           id="room-purpose"
@@ -576,10 +611,10 @@ export function RoomBookingForm({
 
       {/* Contact Information */}
       <div className="space-y-4">
-        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Your Information</h2>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('roomBooking.yourInformationHeading', 'Your Information')}</h2>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <label htmlFor="room-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Full Name *</label>
+          <label htmlFor="room-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('roomBooking.fullNameLabel', 'Full Name *')}</label>
           <input
             ref={nameRef}
             type="text"
@@ -597,7 +632,7 @@ export function RoomBookingForm({
         </div>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <label htmlFor="room-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Email *</label>
+          <label htmlFor="room-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('roomBooking.emailRequiredLabel', 'Email *')}</label>
           <input
             ref={emailRef}
             type="email"
@@ -615,7 +650,7 @@ export function RoomBookingForm({
         </div>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <label htmlFor="room-phone" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Phone (optional)</label>
+          <label htmlFor="room-phone" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('roomBooking.phoneOptionalLabel', 'Phone (optional)')}</label>
           <input
             type="tel"
             id="room-phone"
@@ -646,7 +681,7 @@ export function RoomBookingForm({
         <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-xl p-4 border border-status-warning-200 dark:border-status-warning-900/30 flex gap-3">
           <Info className="w-5 h-5 text-status-warning-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-sm text-status-warning-900 dark:text-status-warning-100">
-            <strong>Approval Required:</strong> This room type requires staff approval. You will be notified by email once your reservation is reviewed.
+            <strong>{t('roomBooking.approvalRequiredLabel', 'Approval Required:')}</strong> {t('roomBooking.approvalRequiredBody', 'This room type requires staff approval. You will be notified by email once your reservation is reviewed.')}
           </p>
         </div>
       )}
@@ -655,7 +690,7 @@ export function RoomBookingForm({
       <div className="bg-earth-50 dark:bg-earth-900/20 rounded-xl p-4 border border-lsc-border dark:border-earth-800/30 flex gap-3">
         <AlertCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-sm text-earth-900 dark:text-earth-200">
-          <strong>Reservation Policy:</strong> Please arrive on time. Check in within 15 minutes of your start time or the reservation may be marked as a no-show.
+          <strong>{t('roomBooking.reservationPolicyLabel', 'Reservation Policy:')}</strong> {t('roomBooking.reservationPolicyBody', 'Please arrive on time. Check in within 15 minutes of your start time or the reservation may be marked as a no-show.')}
         </p>
       </div>
 
@@ -676,10 +711,10 @@ export function RoomBookingForm({
             {submitting ? (
               <>
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                Submitting...
+                {t('roomBooking.submitting', 'Submitting...')}
               </>
             ) : (
-              selectedRoomData?.requires_approval ? 'Submit for Approval' : 'Reserve Room'
+              selectedRoomData?.requires_approval ? t('roomBooking.submitForApproval', 'Submit for Approval') : t('roomBooking.reserveRoom', 'Reserve Room')
             )}
           </button>
         )

@@ -8,6 +8,7 @@ import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { fetchApi } from '@/api/fetchApi'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { getCurrentLocale } from '@/i18n'
 
 // ============================================================================
 // Type Definitions
@@ -63,6 +64,7 @@ interface ConsultationCalendarProps {
 }
 
 function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: ConsultationCalendarProps) {
+  const { t } = useTranslation()
   const [currentMonth, setCurrentMonth] = useState(selectedDate)
 
   const daysInMonth = (date: Date) => {
@@ -109,8 +111,16 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
     }
   }
 
-  const monthName = currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })
-  const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  const monthName = currentMonth.toLocaleString(getCurrentLocale(), { month: 'long', year: 'numeric' })
+  const weekDays = [
+    t('librarianConsultation.weekdaySun', 'Sun'),
+    t('librarianConsultation.weekdayMon', 'Mon'),
+    t('librarianConsultation.weekdayTue', 'Tue'),
+    t('librarianConsultation.weekdayWed', 'Wed'),
+    t('librarianConsultation.weekdayThu', 'Thu'),
+    t('librarianConsultation.weekdayFri', 'Fri'),
+    t('librarianConsultation.weekdaySat', 'Sat'),
+  ]
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
@@ -120,18 +130,18 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
           <button
             type="button"
             onClick={handlePrevMonth}
-            aria-label="Previous month"
+            aria-label={t('librarianConsultation.previousMonth', 'Previous month')}
             className="min-h-[44px] min-w-[44px] px-3 py-2 bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2"
           >
-            Prev
+            {t('librarianConsultation.prev', 'Prev')}
           </button>
           <button
             type="button"
             onClick={handleNextMonth}
-            aria-label="Next month"
+            aria-label={t('librarianConsultation.nextMonth', 'Next month')}
             className="min-h-[44px] min-w-[44px] px-3 py-2 bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2"
           >
-            Next
+            {t('librarianConsultation.next', 'Next')}
           </button>
         </div>
       </div>
@@ -150,14 +160,14 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
             return <div key={idx} aria-hidden="true" className="min-h-[44px]" />
           }
           const dayDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day)
-          const dayLabel = dayDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+          const dayLabel = dayDate.toLocaleDateString(getCurrentLocale(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
           const highlighted = isDateHighlighted(day)
           return (
             <button
               type="button"
               key={idx}
               onClick={() => handleDayClick(day)}
-              aria-label={highlighted ? `${dayLabel} (consultations available)` : dayLabel}
+              aria-label={highlighted ? t('librarianConsultation.dayLabelConsultationsAvailable', { day: dayLabel }) : dayLabel}
               aria-pressed={selectedDate.toDateString() === dayDate.toDateString()}
               className={`min-h-[44px] min-w-[44px] p-2 rounded-lg text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                 highlighted
@@ -187,11 +197,12 @@ interface SlotCardProps {
 }
 
 function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
+  const { t } = useTranslation()
   const spotsLeft = slot.max_participants - slot.current_participants
   const isFull = spotsLeft <= 0
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
@@ -206,31 +217,31 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
 
       <div className="space-y-2 mb-6">
         <div className="flex justify-between items-start">
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Type</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('librarianConsultation.typeLabel', 'Type')}</span>
           <span className="font-semibold text-lsc-dark dark:text-lsc-cream bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded text-xs">
             {slot.consultation_type}
           </span>
         </div>
 
         <div className="flex justify-between items-start">
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Date</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('librarianConsultation.dateLabel', 'Date')}</span>
           <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{formatDate(slot.scheduled_date)}</span>
         </div>
 
         <div className="flex justify-between items-start">
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Time</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('librarianConsultation.timeLabel', 'Time')}</span>
           <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
             {slot.start_time} - {slot.end_time}
           </span>
         </div>
 
         <div className="flex justify-between items-start">
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Duration</span>
-          <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{slot.duration_minutes} min</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('librarianConsultation.durationLabel', 'Duration')}</span>
+          <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('librarianConsultation.durationMinutes', { count: slot.duration_minutes })}</span>
         </div>
 
         <div className="flex justify-between items-start">
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Availability</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('librarianConsultation.availabilityLabel', 'Availability')}</span>
           <div className="flex items-center gap-2">
             <div className="w-32 h-2 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
               <div
@@ -239,7 +250,7 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
               ></div>
             </div>
             <span className={`text-xs font-semibold ${isFull ? 'text-status-danger-600 dark:text-status-danger-400' : 'text-status-success-600 dark:text-status-success-400'}`}>
-              {spotsLeft > 0 ? `${spotsLeft} spot${spotsLeft !== 1 ? 's' : ''}` : 'Full'}
+              {spotsLeft > 0 ? t('librarianConsultation.spotsLeftCount', { count: spotsLeft }) : t('librarianConsultation.full', 'Full')}
             </span>
           </div>
         </div>
@@ -254,7 +265,7 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
             : 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
         }`}
       >
-        {isFull ? 'Slot Full' : canBook ? 'Book Consultation' : 'Sign In to Book'}
+        {isFull ? t('librarianConsultation.slotFull', 'Slot Full') : canBook ? t('librarianConsultation.bookConsultation', 'Book Consultation') : t('librarianConsultation.signInToBook', 'Sign In to Book')}
       </button>
     </div>
   )
@@ -270,10 +281,11 @@ interface RegistrationRowProps {
 }
 
 function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
+  const { t } = useTranslation()
   const [showConfirmation, setShowConfirmation] = useState(false)
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
@@ -299,25 +311,25 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
       <div className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center mb-3">
           <div>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Title</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">{t('librarianConsultation.titleLabel', 'Title')}</p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{registration.title}</p>
           </div>
 
           <div>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Date & Time</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">{t('librarianConsultation.dateAndTimeLabel', 'Date & Time')}</p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
               {formatDate(registration.scheduled_date)} @ {formatTime(registration.start_time)}
             </p>
           </div>
 
           <div>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Type</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">{t('librarianConsultation.typeLabel', 'Type')}</p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{registration.consultation_type}</p>
           </div>
 
           <div>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Duration</p>
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{registration.duration_minutes} min</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">{t('librarianConsultation.durationLabel', 'Duration')}</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('librarianConsultation.durationMinutes', { count: registration.duration_minutes })}</p>
           </div>
 
           <div className="text-right">
@@ -325,7 +337,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
               onClick={() => setShowConfirmation(true)}
               className="px-4 py-2 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded-lg transition text-sm font-medium"
             >
-              Cancel Booking
+              {t('librarianConsultation.cancelBooking', 'Cancel Booking')}
             </button>
           </div>
         </div>
@@ -336,17 +348,17 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
       </div>
 
       {showConfirmation && (
-        <ModalBackdrop onClose={() => setShowConfirmation(false)} title="Cancel Booking?">
+        <ModalBackdrop onClose={() => setShowConfirmation(false)} title={t('librarianConsultation.cancelBookingQuestion', 'Cancel Booking?')}>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-            <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Cancel Booking?</h3>
+            <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">{t('librarianConsultation.cancelBookingQuestion', 'Cancel Booking?')}</h3>
 
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-              Are you sure you want to cancel this consultation with <strong>{registration.title}</strong> on{' '}
+              {t('librarianConsultation.areYouSureYouWant', 'Are you sure you want to cancel this consultation with')} <strong>{registration.title}</strong> {t('librarianConsultation.onDatePrefix', 'on')}{' '}
               <strong>{formatDate(registration.scheduled_date)}</strong>?
             </p>
 
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 italic">
-              You can always book another consultation slot if you change your mind.
+              {t('librarianConsultation.youCanAlwaysBookAnother', 'You can always book another consultation slot if you change your mind.')}
             </p>
 
             <div className="flex gap-4">
@@ -354,13 +366,13 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
                 onClick={() => setShowConfirmation(false)}
                 className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition font-medium"
               >
-                Keep Booking
+                {t('librarianConsultation.keepBooking', 'Keep Booking')}
               </button>
               <button
                 onClick={handleConfirmCancel}
                 className="flex-1 px-4 py-2 bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition font-medium"
               >
-                Yes, Cancel
+                {t('librarianConsultation.yesCancel', 'Yes, Cancel')}
               </button>
             </div>
           </div>
@@ -388,7 +400,7 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
   const notesId = useId()
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
@@ -419,37 +431,37 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
   if (!isOpen || !slot) return null
 
   return (
-    <ModalBackdrop onClose={handleClose} title="Confirm Booking">
+    <ModalBackdrop onClose={handleClose} title={t('librarianConsultation.confirmBooking', 'Confirm Booking')}>
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">Confirm Booking</h2>
+        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('librarianConsultation.confirmBooking', 'Confirm Booking')}</h2>
 
         <div className="space-y-4 mb-6 bg-earth-50 dark:bg-earth-700/50 p-4 rounded-lg">
           <div>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Consultation</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">{t('librarianConsultation.consultationLabel', 'Consultation')}</p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{slot.title}</p>
           </div>
 
           <div>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Date & Time</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">{t('librarianConsultation.dateAndTimeLabel', 'Date & Time')}</p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-              {formatDate(slot.scheduled_date)} at {formatTime(slot.start_time)}
+              {t('librarianConsultation.dateAtTime', { date: formatDate(slot.scheduled_date), time: formatTime(slot.start_time) })}
             </p>
           </div>
 
           <div>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Type</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">{t('librarianConsultation.typeLabel', 'Type')}</p>
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{slot.consultation_type}</p>
           </div>
 
           <div>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">Duration</p>
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{slot.duration_minutes} minutes</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide">{t('librarianConsultation.durationLabel', 'Duration')}</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('librarianConsultation.durationMinutesFull', { count: slot.duration_minutes })}</p>
           </div>
         </div>
 
         <div className="mb-6">
           <label htmlFor={notesId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
-            Notes (optional)
+            {t('librarianConsultation.notesOptional', 'Notes (optional)')}
           </label>
           <textarea
             id={notesId}
@@ -467,14 +479,14 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
             disabled={isLoading}
             className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition disabled:opacity-50"
           >
-            Cancel
+            {t('librarianConsultation.cancel', 'Cancel')}
           </button>
           <button
             onClick={handleConfirm}
             disabled={isLoading}
             className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition disabled:opacity-50 font-medium"
           >
-            {isLoading ? 'Booking...' : 'Confirm Booking'}
+            {isLoading ? t('librarianConsultation.bookingEllipsis', 'Booking...') : t('librarianConsultation.confirmBooking', 'Confirm Booking')}
           </button>
         </div>
       </div>
@@ -643,13 +655,13 @@ export default function LibrarianConsultationPage() {
   }, [userRegistrations])
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Librarian Consultations</h1>
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('librarianConsultation.librarianConsultations', 'Librarian Consultations')}</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-            Schedule one-on-one consultations with our expert librarians to discuss reading programs, curriculum integration, and more.
+            {t('librarianConsultation.scheduleOneononeConsultationsWithOur', 'Schedule one-on-one consultations with our expert librarians to discuss reading programs, curriculum integration, and more.')}
           </p>
         </div>
 
@@ -657,9 +669,9 @@ export default function LibrarianConsultationPage() {
         {schools.length > 0 && (
           <fieldset className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
             <legend className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 px-1">
-              Select Your School
+              {t('librarianConsultation.selectYourSchool', 'Select Your School')}
             </legend>
-            <div role="radiogroup" aria-label="Select your school" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div role="radiogroup" aria-label={t('librarianConsultation.selectYourSchoolAria', 'Select your school')} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
               {schools.map((school) => (
                 <button
                   type="button"
@@ -686,7 +698,7 @@ export default function LibrarianConsultationPage() {
         {selectedSchool && (
           <>
             {/* View Toggle */}
-            <div role="group" aria-label="Consultation view" className="flex gap-4 mb-8">
+            <div role="group" aria-label={t('librarianConsultation.consultationView', 'Consultation view')} className="flex gap-4 mb-8">
               <button
                 type="button"
                 onClick={() => setView('available')}
@@ -697,7 +709,7 @@ export default function LibrarianConsultationPage() {
                     : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
                 }`}
               >
-                Available Slots ({filteredSlots.length})
+                {t('librarianConsultation.availableSlotsCount', { count: filteredSlots.length })}
               </button>
               <button
                 type="button"
@@ -709,9 +721,9 @@ export default function LibrarianConsultationPage() {
                     : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
                 }`}
               >
-                My Bookings
+                {t('librarianConsultation.myBookings', 'My Bookings')}
                 {userRegistrations.length > 0 && (
-                  <span aria-label={`${userRegistrations.length} bookings`} className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center">
+                  <span aria-label={t('librarianConsultation.bookingsCount', { count: userRegistrations.length })} className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center">
                     {userRegistrations.length}
                   </span>
                 )}
@@ -731,8 +743,8 @@ export default function LibrarianConsultationPage() {
 
                   {consultationTypes.length > 0 && (
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                      <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Filter by Type</h2>
-                      <div role="group" aria-label="Filter consultations by type" className="space-y-2">
+                      <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">{t('librarianConsultation.filterByType', 'Filter by Type')}</h2>
+                      <div role="group" aria-label={t('librarianConsultation.filterConsultationsByType', 'Filter consultations by type')} className="space-y-2">
                         <button
                           type="button"
                           onClick={() => setFilterType('')}
@@ -743,7 +755,7 @@ export default function LibrarianConsultationPage() {
                               : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600'
                           }`}
                         >
-                          All Types
+                          {t('librarianConsultation.allTypes', 'All Types')}
                         </button>
                         {consultationTypes.map((type) => (
                           <button
@@ -769,16 +781,16 @@ export default function LibrarianConsultationPage() {
                 <div className="lg:col-span-2">
                   {loading ? (
                     <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
-                      <div className="inline-block motion-safe:animate-spin mb-4">Loading...</div>
-                      <p>Fetching consultation slots...</p>
+                      <div className="inline-block motion-safe:animate-spin mb-4">{t('librarianConsultation.loadingEllipsis', 'Loading...')}</div>
+                      <p>{t('librarianConsultation.fetchingConsultationSlots', 'Fetching consultation slots...')}</p>
                     </div>
                   ) : filteredSlots.length === 0 ? (
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                        No available consultations on {selectedDate.toLocaleDateString()}.
+                        {t('librarianConsultation.noAvailableConsultationsOnDate', { date: selectedDate.toLocaleDateString(getCurrentLocale()) })}
                       </p>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        Try selecting a different date or consultation type.
+                        {t('librarianConsultation.trySelectingADifferentDate', 'Try selecting a different date or consultation type.')}
                       </p>
                     </div>
                   ) : (
@@ -811,7 +823,7 @@ export default function LibrarianConsultationPage() {
                       onClick={() => setView('available')}
                       className="px-6 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition"
                     >
-                      Browse Available Slots
+                      {t('librarianConsultation.browseAvailableSlots', 'Browse Available Slots')}
                     </button>
                   </div>
                 ) : (

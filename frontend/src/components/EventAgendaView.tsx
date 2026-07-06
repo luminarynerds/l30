@@ -21,7 +21,7 @@ import {
   generateGoogleCalendarUrl,
   generateOutlookCalendarUrl,
 } from '@/utils/calendarExport'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { t } from '@/i18n'
 
 interface EventAgendaViewProps {
@@ -96,13 +96,13 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
     }
   }
 
-  const startTime = new Date(event.start_time).toLocaleTimeString('en-US', {
+  const startTime = new Date(event.start_time).toLocaleTimeString(getCurrentLocale(), {
     hour: 'numeric',
     minute: '2-digit',
   })
 
   const endTime = event.end_time
-    ? new Date(event.end_time).toLocaleTimeString('en-US', {
+    ? new Date(event.end_time).toLocaleTimeString(getCurrentLocale(), {
         hour: 'numeric',
         minute: '2-digit',
       })
@@ -322,8 +322,8 @@ const DayHeader = React.memo(function DayHeader({
   isExpanded,
   onToggle,
 }: DayHeaderProps) {
-  const dayName = date.toLocaleDateString('en-US', { weekday: 'long' })
-  const dateStr = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
+  const dayName = date.toLocaleDateString(getCurrentLocale(), { weekday: 'long' })
+  const dateStr = date.toLocaleDateString(getCurrentLocale(), { month: 'long', day: 'numeric' })
 
   return (
     <button
@@ -349,7 +349,7 @@ const DayHeader = React.memo(function DayHeader({
           )}
         >
           <span className="text-xs font-medium">
-            {date.toLocaleDateString('en-US', { weekday: 'short' })}
+            {date.toLocaleDateString(getCurrentLocale(), { weekday: 'short' })}
           </span>
           <span className="text-lg font-bold leading-none">{date.getDate()}</span>
         </div>
@@ -527,7 +527,7 @@ const EventAgendaView = React.memo(function EventAgendaView({
                 <div
                   className="p-3 pt-0 space-y-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
                   role="list"
-                  aria-label={`Events for ${group.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`}
+                  aria-label={`Events for ${group.date.toLocaleDateString(getCurrentLocale(), { month: 'long', day: 'numeric' })}`}
                 >
                   {group.events.map((event) => (
                     <AgendaEventCard

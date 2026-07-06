@@ -32,7 +32,8 @@ from ...models.volunteer import (
     AppreciationRecord, AvailabilityPreference, BackgroundCheck,
     ReferenceLetter, RecognitionAward, ShiftSignup, SkillMatch,
     SkillOpportunity, TrainingRecord, TrainingType, Volunteer,
-    VolunteerApplication, VolunteerCommunication, GeneralVolunteerHourLog,
+    VolunteerApplication, VolunteerApplicationStatus,
+    VolunteerCommunication, GeneralVolunteerHourLog,
     VolunteerMilestone, VolunteerShift, VolunteerSkill, VolunteerRoleCategory
 )
 from ...services.volunteer_service import (
@@ -53,6 +54,21 @@ router = APIRouter(prefix="/volunteers", tags=["volunteers"])
 # ============================================================================
 # Volunteer Application Endpoints
 # ============================================================================
+
+# Public-form interest labels -> VolunteerRoleCategory values. preferred_roles
+# feeds Volunteer.primary_role_category on approval, which is a DB enum.
+INTEREST_TO_ROLE_CATEGORY = {
+    "Shelving & Sorting": "shelving",
+    "Event Support": "programming",
+    "Storytime Helper": "programming",
+    "Reading Buddy": "reader_advisory",
+    "Tech Help": "tech_support",
+    "Outreach & Delivery": "community_outreach",
+    "Garden & Grounds": "other",
+    "Translation": "patron_services",
+    "Special Projects": "other",
+}
+
 
 class VolunteerApplyRequest(BaseModel):
     """Accepts both the model's field names and the public /volunteer/apply
@@ -81,6 +97,15 @@ class VolunteerApplyRequest(BaseModel):
     address: Optional[str] = None
 
     def to_model_kwargs(self) -> dict:
+        # Approval feeds preferred_roles[0] into Volunteer.primary_role_category,
+        # a DB enum — translate form labels to canonical slugs, keep valid slugs.
+        valid_roles = {category.value for category in VolunteerRoleCategory}
+        raw_roles = self.preferred_roles or self.interests
+        mapped_roles = list(dict.fromkeys(
+            role if role in valid_roles
+            else INTEREST_TO_ROLE_CATEGORY.get(role, "other")
+            for role in raw_roles
+        ))
         why = self.why_volunteer.strip()
         extras = []
         if self.skills:
@@ -89,12 +114,14 @@ class VolunteerApplyRequest(BaseModel):
             extras.append("Phone: " + self.phone.strip())
         if self.address:
             extras.append("Address: " + self.address.strip())
+        if mapped_roles != raw_roles:
+            extras.append("Interests: " + ", ".join(raw_roles))
         if extras:
             why = why + "\n\n[From application form]\n" + "\n".join(extras)
         return {
             "why_volunteer": why,
             "background_check_consent": self.background_check_consent,
-            "preferred_roles": self.preferred_roles or self.interests,
+            "preferred_roles": mapped_roles,
             "preferred_days": self.preferred_days or [
                 part.strip()
                 for part in (self.availability or "").split(";")
@@ -192,11 +219,13 @@ async def get_my_volunteer_profile(
 
     return {
         "id": volunteer.id,
+        "name": f"{current_user.first_name or ''} {current_user.last_name or ''}".strip(),
         "status": volunteer.status,
         "primary_role_category": volunteer.primary_role_category,
         "total_hours": volunteer.total_hours,
         "total_shifts": volunteer.total_shifts,
         "last_active_at": volunteer.last_active_at,
+        "joined_at": volunteer.approved_at,
         "phone": volunteer.phone,
         "max_hours_per_week": volunteer.max_hours_per_week,
     }
@@ -338,6 +367,7 @@ async def get_my_training(
         return []
     result = await db.execute(
         select(TrainingRecord)
+        .options(selectinload(TrainingRecord.training_type))
         .where(TrainingRecord.volunteer_id == volunteer.id)
     )
     records = result.scalars().all()
@@ -345,6 +375,7 @@ async def get_my_training(
         {
             "id": r.id,
             "training_type_id": r.training_type_id,
+            "training_type": r.training_type.name if r.training_type else None,
             "status": r.status,
             "completed_at": r.completed_at,
             "expires_at": r.expires_at,
@@ -509,18 +540,23 @@ async def list_volunteer_applications(
     }
 
 
+class ApplicationReviewRequest(BaseModel):
+    status: str
+    review_notes: Optional[str] = None
+    approval_data: Optional[dict] = None
+
+
 @router.post("/applications/{app_id}/review", dependencies=[Depends(require_staff)])
 async def review_application(
     app_id: int,
-    status: str,
-    review_notes: Optional[str] = None,
-    approval_data: Optional[dict] = None,
+    payload: ApplicationReviewRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Review volunteer application."""
     try:
-        if status == "approved":
+        review_status = VolunteerApplicationStatus(payload.status)
+        if review_status == VolunteerApplicationStatus.approved:
             application, volunteer = await VolunteerApplicationService.approve_and_create_profile(
                 db=db,
                 application_id=app_id,
@@ -536,13 +572,13 @@ async def review_application(
                 db=db,
                 application_id=app_id,
                 reviewer_id=current_user.id,
-                status=status,
-                review_notes=review_notes
+                status=review_status,
+                review_notes=payload.review_notes
             )
             return {
                 "application_id": application.id,
                 "status": application.status,
-                "message": f"Application status updated to {status}"
+                "message": f"Application status updated to {review_status}"
             }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -733,17 +769,31 @@ async def set_availability(
 # Shift Management Endpoints
 # ============================================================================
 
+class ShiftCreateRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    role_category: str
+    shift_date: date
+    start_time: str
+    end_time: str
+    duration_hours: float = Field(gt=0)
+    description: Optional[str] = None
+    location: Optional[str] = None
+    volunteers_needed: int = Field(default=1, ge=1)
+    required_skills: List[str] = []
+
+
 @router.post("/shifts", dependencies=[Depends(require_staff)])
 async def create_shift(
-    shift_data: dict,
+    shift_data: ShiftCreateRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a volunteer shift."""
     try:
+        VolunteerRoleCategory(shift_data.role_category)  # 400 on junk, not a DB error
         shift = await ShiftService.create_shift(
             db=db,
-            shift_data=shift_data,
+            shift_data=shift_data.model_dump(),
             created_by_id=current_user.id
         )
         return {
@@ -766,7 +816,9 @@ async def list_available_shifts(
     db: AsyncSession = Depends(get_db),
 ):
     """List available volunteer shifts."""
-    query = select(VolunteerShift).where(VolunteerShift.cancelled == False)
+    # isnot(True), not == False: legacy/raw-inserted rows have NULL cancelled,
+    # and NULL == False filters them out — every seeded shift was invisible.
+    query = select(VolunteerShift).where(VolunteerShift.cancelled.isnot(True))
 
     if role_category:
         query = query.where(VolunteerShift.role_category == role_category)
@@ -815,8 +867,10 @@ async def signup_for_shift(
 ):
     """Sign up for a volunteer shift."""
     try:
-        # Get volunteer profile
-        volunteer = await get_or_404(db, Volunteer, current_user.id, "Volunteer profile not found")
+        # Get volunteer profile (by user, NOT by primary key — ids diverge)
+        volunteer = await _get_current_volunteer(current_user, db)
+        if not volunteer:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer profile not found")
 
         signup = await ShiftService.signup_for_shift(
             db=db,
@@ -858,10 +912,18 @@ async def confirm_shift_signup(
 # Hour Logging Endpoints
 # ============================================================================
 
+class HourLogRequest(BaseModel):
+    log_date: date
+    hours: float = Field(gt=0, le=24)
+    activity_type: str
+    description: Optional[str] = None
+    shift_signup_id: Optional[int] = None
+
+
 @router.post("/{volunteer_id}/hours/log")
 async def log_volunteer_hours(
     volunteer_id: int,
-    log_data: dict,
+    log_data: HourLogRequest,
     current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
@@ -875,7 +937,11 @@ async def log_volunteer_hours(
         hour_log = await HourLogService.log_hours(
             db=db,
             volunteer_id=volunteer_id,
-            **log_data
+            log_date=log_data.log_date,
+            hours=log_data.hours,
+            activity_type=log_data.activity_type,
+            description=log_data.description,
+            shift_signup_id=log_data.shift_signup_id,
         )
         return {
             "id": hour_log.id,
@@ -888,10 +954,14 @@ async def log_volunteer_hours(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
+class VerifyHoursRequest(BaseModel):
+    verification_notes: Optional[str] = None
+
+
 @router.post("/hour-logs/{log_id}/verify", dependencies=[Depends(require_staff)])
 async def verify_hours(
     log_id: int,
-    verification_notes: Optional[str] = None,
+    payload: Optional[VerifyHoursRequest] = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -901,7 +971,7 @@ async def verify_hours(
             db=db,
             log_id=log_id,
             verifier_id=current_user.id,
-            verification_notes=verification_notes
+            verification_notes=payload.verification_notes if payload else None
         )
         return {
             "id": hour_log.id,
@@ -950,10 +1020,17 @@ async def get_volunteer_hours(
 # Skill Management Endpoints
 # ============================================================================
 
+class AddSkillRequest(BaseModel):
+    skill_name: str = Field(min_length=1, max_length=255)
+    proficiency_level: str = "intermediate"
+    years_of_experience: Optional[float] = None
+    description: Optional[str] = None
+
+
 @router.post("/{volunteer_id}/skills")
 async def add_volunteer_skill(
     volunteer_id: int,
-    skill_data: dict,
+    skill_data: AddSkillRequest,
     current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
@@ -969,7 +1046,10 @@ async def add_volunteer_skill(
         skill = await SkillMatchingService.add_volunteer_skill(
             db=db,
             volunteer_id=volunteer_id,
-            **skill_data
+            skill_name=skill_data.skill_name,
+            proficiency_level=skill_data.proficiency_level,
+            years_of_experience=skill_data.years_of_experience,
+            description=skill_data.description,
         )
         return {
             "id": skill.id,

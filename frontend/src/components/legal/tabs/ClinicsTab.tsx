@@ -6,7 +6,7 @@ import { Suspense, useState } from 'react'
 import { Calendar, Clock, List, Loader2, Map as MapIcon, MapPin, Phone } from 'lucide-react'
 import type { LegalClinicSummary } from '@/api/legal-api'
 import { fetchApi } from '@/api/fetchApi'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import EligibilityChecker from '../EligibilityChecker'
 import { lazyWithRetry } from '../../../utils/lazyWithRetry'
 
@@ -18,7 +18,7 @@ interface ClinicsTabProps {
 }
 
 const formatDate = (dateStr: string): string =>
-  new Date(dateStr).toLocaleDateString('en-US', {
+  new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -53,10 +53,12 @@ function ClinicNotifyForm(): React.ReactElement {
     }
   }
 
+  const { t } = useTranslation()
+
   if (status === 'done') {
     return (
       <div className="max-w-sm mx-auto bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-4 text-sm text-status-success-800 dark:text-status-success-200" role="status">
-        You're on the list. We'll send one email when a clinic is scheduled.
+        {t('components.legal.clinicsTab.youReOnThe', "You're on the list. We'll send one email when a clinic is scheduled.")}
       </div>
     )
   }
@@ -65,14 +67,14 @@ function ClinicNotifyForm(): React.ReactElement {
     <form
       onSubmit={handleSubmit}
       className="max-w-sm mx-auto text-left space-y-3"
-      aria-label="Notify me when clinics are added"
+      aria-label={t('aria.legalResources.notifyMeWhenClinics', 'Notify me when clinics are added')}
     >
       <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 text-center">
-        Get notified when a free clinic is scheduled
+        {t('components.legal.clinicsTab.getNotifiedWhenA', 'Get notified when a free clinic is scheduled')}
       </p>
       <div>
         <label htmlFor="clinic-notify-email" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-          Email address
+          {t('components.legal.clinicsTab.emailAddress', 'Email address')}
         </label>
         <input
           id="clinic-notify-email"
@@ -95,12 +97,15 @@ function ClinicNotifyForm(): React.ReactElement {
           aria-describedby="clinic-notify-consent-desc"
         />
         <span id="clinic-notify-consent-desc" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-          I agree to receive a one-time email notification from Little Schitt Creek Library when a free legal clinic is scheduled. Your email is used only for this purpose and deleted after notification is sent.
+          {t(
+            'components.legal.clinicsTab.iAgreeToReceive',
+            'I agree to receive a one-time email notification from Little Schitt Creek Library when a free legal clinic is scheduled. Your email is used only for this purpose and deleted after notification is sent.',
+          )}
         </span>
       </label>
       {status === 'error' && (
         <p role="alert" className="text-xs text-status-danger-600 dark:text-status-danger-400">
-          Something went wrong. Please try again or call the library directly.
+          {t('components.legal.clinicsTab.somethingWentWrongPlease', 'Something went wrong. Please try again or call the library directly.')}
         </p>
       )}
       <button
@@ -108,7 +113,9 @@ function ClinicNotifyForm(): React.ReactElement {
         disabled={!email || !consented || status === 'submitting'}
         className="w-full py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
       >
-        {status === 'submitting' ? 'Submitting...' : 'Notify me'}
+        {status === 'submitting'
+          ? t('components.legal.clinicsTab.submitting', 'Submitting...')
+          : t('components.legal.clinicsTab.notifyMe', 'Notify me')}
       </button>
     </form>
   )
@@ -131,7 +138,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
           }`}
           aria-pressed={view === 'list'}
         >
-          <List aria-hidden="true" className="w-4 h-4" /> List
+          <List aria-hidden="true" className="w-4 h-4" /> {t('components.legal.clinicsTab.list', 'List')}
         </button>
         {hasGeoData && (
         <button
@@ -143,7 +150,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
           }`}
           aria-pressed={view === 'map'}
         >
-          <MapIcon aria-hidden="true" className="w-4 h-4" /> Map
+          <MapIcon aria-hidden="true" className="w-4 h-4" /> {t('components.legal.clinicsTab.map', 'Map')}
         </button>
         )}
       </div>
@@ -170,7 +177,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
                   <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50">{clinic.title}</h3>
                   {clinic.is_virtual && (
                     <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded text-xs">
-                      Virtual
+                      {t('components.legal.clinicsTab.virtual', 'Virtual')}
                     </span>
                   )}
                 </div>
@@ -200,8 +207,8 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
                   }`}
                 >
                   {clinic.spots_available > 0
-                    ? `${clinic.spots_available} spots available`
-                    : 'Full'}
+                    ? t('components.legal.clinicsTab.spotsAvailable', { count: clinic.spots_available })
+                    : t('components.legal.clinicsTab.full', 'Full')}
                 </span>
                 {clinic.topic_name && (
                   <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-rose dark:text-lsc-rose-light rounded-full text-xs font-medium">
@@ -215,9 +222,9 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
       ) : (
         <div className="text-center py-10">
           <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-          <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">No upcoming clinics</h3>
+          <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">{t('components.legal.clinicsTab.noUpcomingClinics', 'No upcoming clinics')}</h3>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-            Check back soon for scheduled legal clinics.
+            {t('components.legal.clinicsTab.checkBackSoonFor', 'Check back soon for scheduled legal clinics.')}
           </p>
           <ClinicNotifyForm />
         </div>
@@ -232,26 +239,26 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
           {t('legalResources.needImmediateLegalHelp')}
         </h3>
         <p className="text-status-danger-700 dark:text-status-danger-300 text-sm mb-4">
-          If you're facing an emergency legal situation, contact these resources:
+          {t('components.legal.clinicsTab.ifYoureFacingAn', "If you're facing an emergency legal situation, contact these resources:")}
         </p>
         <div className="flex flex-wrap gap-4">
           <a
             href="https://www.lsc.gov/about-lsc/what-legal-aid/get-legal-help"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Find Legal Aid Near You via LSC.gov (opens in a new tab)"
+            aria-label={t('aria.legalResources.findLegalAidVia', 'Find Legal Aid Near You via LSC.gov (opens in a new tab)')}
             className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-xl text-sm font-medium transition-colors"
           >
             <Phone aria-hidden="true" className="w-4 h-4" />
-            Find Legal Aid Near You (LSC)
+            {t('components.legal.clinicsTab.findLegalAidNear', 'Find Legal Aid Near You (LSC)')}
           </a>
           <a
             href="tel:211"
-            aria-label="Call 211 for local crisis and referral help"
+            aria-label={t('aria.legalResources.call211ForLocal', 'Call 211 for local crisis and referral help')}
             className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-xl text-sm font-medium transition-colors"
           >
             <Phone aria-hidden="true" className="w-4 h-4" />
-            Dial 211 for local crisis and referral help
+            {t('components.legal.clinicsTab.dial211ForLocal', 'Dial 211 for local crisis and referral help')}
           </a>
         </div>
       </div>

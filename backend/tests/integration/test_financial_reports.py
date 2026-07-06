@@ -16,13 +16,13 @@ from decimal import Decimal
 import pytest
 
 
-def get_admin_token(client, test_admin_data):
+async def get_admin_token(client, test_admin_data):
     """Helper to get admin authentication token."""
     login_data = {
         "username": test_admin_data["email"],
         "password": test_admin_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -241,37 +241,30 @@ class TestFinancialReportsServiceUnit:
         result = await service.get_outstanding_balances()
 
         # Verify response structure
-        assert "aging_report" in result
-        assert "pagination" in result
+        assert "by_age" in result
+        assert "delinquent_accounts" in result
+        assert "total_outstanding" in result
 
-        aging = result["aging_report"]
-        assert "current_0_30_days" in aging
-        assert "days_31_60" in aging
-        assert "days_61_90" in aging
-        assert "days_90_plus" in aging
+        aging = result["by_age"]
+        assert "0-30 days" in aging
+        assert "31-60 days" in aging
+        assert "61-90 days" in aging
+        assert "90+ days" in aging
 
         # Verify 0-30 days category (2 fines: 15 and 25 days old)
-        current = aging["current_0_30_days"]
-        assert current["summary"]["count"] == 2
         # Expected: (10 - 0) + (12 - 5) = 10 + 7 = 17
-        assert current["summary"]["total"] == 17.0
+        assert aging["0-30 days"] == 17.0
 
         # Verify 31-60 days category (2 fines: 45 and 55 days old)
-        days_31_60 = aging["days_31_60"]
-        assert days_31_60["summary"]["count"] == 2
         # Expected: (30 - 0) + (25 - 10) = 30 + 15 = 45
-        assert days_31_60["summary"]["total"] == 45.0
+        assert aging["31-60 days"] == 45.0
 
         # Verify 61-90 days category (1 fine: 75 days old)
-        days_61_90 = aging["days_61_90"]
-        assert days_61_90["summary"]["count"] == 1
-        assert days_61_90["summary"]["total"] == 15.0
+        assert aging["61-90 days"] == 15.0
 
         # Verify 90+ days category (2 fines: 120 and 180 days old)
-        days_90_plus = aging["days_90_plus"]
-        assert days_90_plus["summary"]["count"] == 2
         # Expected: (100 - 50) + (20 - 0) = 50 + 20 = 70
-        assert days_90_plus["summary"]["total"] == 70.0
+        assert aging["90+ days"] == 70.0
 
     async def test_get_payment_methods(self, test_db, test_payment_history):
         """Test payment method breakdown returns correct percentages."""
@@ -339,16 +332,7 @@ class TestFinancialReportsServiceUnit:
         result = await service.get_outstanding_balances(minimum_balance=Decimal("20.00"))
 
         # Count total fines returned
-        aging = result["aging_report"]
-        total_fines = sum(
-            len(cat["fines"])
-            for cat in [
-                aging["current_0_30_days"],
-                aging["days_31_60"],
-                aging["days_61_90"],
-                aging["days_90_plus"],
-            ]
-        )
+        total_fines = len(result["delinquent_accounts"])
 
         # Should exclude fines with balance < 20
         # Excluded: 10 (0-30), 7 (0-30), 15 (31-60), 15 (61-90)
@@ -427,17 +411,17 @@ class TestFinancialReportsServiceUnit:
 class TestFinancialReportsEndpoints:
     """Integration tests for financial reports API endpoints."""
 
-    def test_revenue_summary_requires_admin(self, client):
+    async def test_revenue_summary_requires_admin(self, client):
         """Test revenue summary endpoint requires admin authentication."""
-        response = client.get("/api/v1/financial/reports/revenue-summary")
+        response = await client.get("/api/v1/financial/reports/revenue-summary")
         assert response.status_code == 401
 
     async def test_revenue_summary_endpoint(
         self, client, test_admin, test_admin_data, test_paid_fines
     ):
         """Test revenue summary endpoint returns proper structure."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/revenue-summary",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -454,17 +438,17 @@ class TestFinancialReportsEndpoints:
         assert isinstance(data["by_type"], dict)
         assert isinstance(data["monthly_breakdown"], list)
 
-    def test_waived_fines_requires_admin(self, client):
+    async def test_waived_fines_requires_admin(self, client):
         """Test waived fines endpoint requires admin authentication."""
-        response = client.get("/api/v1/financial/reports/waived-fines")
+        response = await client.get("/api/v1/financial/reports/waived-fines")
         assert response.status_code == 401
 
     async def test_waived_fines_endpoint(
         self, client, test_admin, test_admin_data, test_waived_fines
     ):
         """Test waived fines endpoint returns proper structure."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/waived-fines",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -481,17 +465,17 @@ class TestFinancialReportsEndpoints:
         assert "total_waived_count" in data["summary"]
         assert "total_waived_amount" in data["summary"]
 
-    def test_outstanding_balances_requires_admin(self, client):
+    async def test_outstanding_balances_requires_admin(self, client):
         """Test outstanding balances endpoint requires admin authentication."""
-        response = client.get("/api/v1/financial/reports/outstanding-balances")
+        response = await client.get("/api/v1/financial/reports/outstanding-balances")
         assert response.status_code == 401
 
     async def test_outstanding_balances_endpoint(
         self, client, test_admin, test_admin_data, test_outstanding_fines
     ):
         """Test outstanding balances endpoint returns proper aging structure."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/outstanding-balances",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -499,39 +483,36 @@ class TestFinancialReportsEndpoints:
         data = response.json()
 
         # Verify response structure
-        assert "aging_report" in data
-        assert "pagination" in data
+        assert "by_age" in data
+        assert "delinquent_accounts" in data
+        assert "total_outstanding" in data
 
-        aging = data["aging_report"]
-        assert "current_0_30_days" in aging
-        assert "days_31_60" in aging
-        assert "days_61_90" in aging
-        assert "days_90_plus" in aging
+        aging = data["by_age"]
+        assert "0-30 days" in aging
+        assert "31-60 days" in aging
+        assert "61-90 days" in aging
+        assert "90+ days" in aging
 
-        # Verify each category has fines and summary
-        for category in [
-            "current_0_30_days",
-            "days_31_60",
-            "days_61_90",
-            "days_90_plus",
-        ]:
-            assert "fines" in aging[category]
-            assert "summary" in aging[category]
-            assert isinstance(aging[category]["fines"], list)
-            assert "count" in aging[category]["summary"]
-            assert "total" in aging[category]["summary"]
+        # Verify each category is a numeric total
+        for category in ["0-30 days", "31-60 days", "61-90 days", "90+ days"]:
+            assert isinstance(aging[category], (int, float))
 
-    def test_payment_methods_requires_admin(self, client):
+        assert isinstance(data["delinquent_accounts"], list)
+        for account in data["delinquent_accounts"]:
+            assert "patron_id" in account
+            assert "balance" in account
+
+    async def test_payment_methods_requires_admin(self, client):
         """Test payment methods endpoint requires admin authentication."""
-        response = client.get("/api/v1/financial/reports/payment-methods")
+        response = await client.get("/api/v1/financial/reports/payment-methods")
         assert response.status_code == 401
 
     async def test_payment_methods_endpoint(
         self, client, test_admin, test_admin_data, test_payment_history
     ):
         """Test payment methods endpoint returns proper structure."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/payment-methods",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -556,13 +537,14 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data, test_paid_fines
     ):
         """Test revenue summary endpoint accepts date parameters."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
 
         start_date = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
         end_date = datetime.now(timezone.utc).isoformat()
 
-        response = client.get(
-            f"/api/v1/financial/reports/revenue-summary?start_date={start_date}&end_date={end_date}",
+        response = await client.get(
+            "/api/v1/financial/reports/revenue-summary",
+            params={"start_date": start_date, "end_date": end_date},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
@@ -575,8 +557,8 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data, test_outstanding_fines
     ):
         """Test outstanding balances endpoint accepts minimum_balance parameter."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/outstanding-balances?minimum_balance=20.00",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -586,8 +568,8 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data, test_waived_fines
     ):
         """Test waived fines endpoint accepts pagination parameters."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/waived-fines?limit=2&offset=0",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -601,16 +583,16 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data, test_paid_fines
     ):
         """Test fine trends endpoint returns trend data."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/fine-trends?days=30",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
         data = response.json()
 
-        assert "daily_collection" in data
-        assert "outstanding_balance" in data
+        assert "daily_data" in data
+        assert "total_outstanding" in data
         assert "period_days" in data
         assert data["period_days"] == 30
 
@@ -618,8 +600,8 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data, test_paid_fines
     ):
         """Test budget vs actual endpoint returns yearly data."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/budget-vs-actual",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -632,8 +614,8 @@ class TestFinancialReportsEndpoints:
 
     async def test_export_csv(self, client, test_admin, test_admin_data, test_paid_fines):
         """Test CSV export endpoint."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/export/revenue_summary?format=csv",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -646,8 +628,8 @@ class TestFinancialReportsEndpoints:
 
     async def test_export_json(self, client, test_admin, test_admin_data, test_paid_fines):
         """Test JSON export endpoint."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/export/revenue_summary?format=json",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -666,8 +648,8 @@ class TestFinancialReportsEndpoints:
         self, client, test_admin, test_admin_data
     ):
         """Test export endpoint rejects invalid report types."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/export/invalid_report",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -675,8 +657,8 @@ class TestFinancialReportsEndpoints:
 
     async def test_clear_cache_endpoint(self, client, test_admin, test_admin_data):
         """Test cache clear endpoint."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.post(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.post(
             "/api/v1/financial/cache/clear",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -688,8 +670,8 @@ class TestFinancialReportsEndpoints:
 
     async def test_invalid_date_format(self, client, test_admin, test_admin_data):
         """Test endpoint returns 400 for invalid date format."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/revenue-summary?start_date=invalid-date",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -721,15 +703,10 @@ class TestFinancialReportsEdgeCases:
         service = FinancialReportsService(test_db)
         result = await service.get_outstanding_balances()
 
-        aging = result["aging_report"]
-        for category in [
-            "current_0_30_days",
-            "days_31_60",
-            "days_61_90",
-            "days_90_plus",
-        ]:
-            assert aging[category]["summary"]["count"] == 0
-            assert aging[category]["summary"]["total"] == 0.0
+        aging = result["by_age"]
+        for category in ["0-30 days", "31-60 days", "61-90 days", "90+ days"]:
+            assert aging[category] == 0.0
+        assert result["delinquent_accounts"] == []
 
     async def test_empty_waived_fines(self, test_db):
         """Test waived fines with no waivers."""
@@ -774,12 +751,13 @@ class TestFinancialReportsEdgeCases:
         result = await service.get_outstanding_balances()
 
         # Find the fine in the 0-30 days category
-        current = result["aging_report"]["current_0_30_days"]
-        assert current["summary"]["count"] >= 1
-        assert current["summary"]["total"] >= 30.0
+        assert result["by_age"]["0-30 days"] >= 30.0
 
-        # Verify balance calculation is correct
-        for fine_data in current["fines"]:
-            if fine_data["original_amount"] == 50.0:
-                assert fine_data["amount_paid"] == 20.0
-                assert fine_data["balance"] == 30.0
+        # Verify balance calculation is correct (amount - amount_paid = 30)
+        matching = [
+            account
+            for account in result["delinquent_accounts"]
+            if account["patron_id"] == test_patron.id
+        ]
+        assert matching
+        assert matching[0]["balance"] == 30.0

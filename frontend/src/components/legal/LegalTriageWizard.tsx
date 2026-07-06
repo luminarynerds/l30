@@ -5,6 +5,7 @@
 import { useState, useCallback } from 'react'
 import { ArrowLeft, HelpCircle, MessageCircle, Scale } from 'lucide-react'
 import type { LegalTopic, LegalProviderSummary } from '@/api/legal-api'
+import { useTranslation } from '@/i18n'
 
 type Step = 'topic' | 'urgency' | 'result'
 type Urgency = 'today' | 'this_week' | 'researching'
@@ -21,6 +22,12 @@ interface LegalTriageWizardProps {
    */
   onJumpToSection: (section: string) => void
 }
+
+const STEP_OF_KEYS = [
+  { key: 'components.legal.legalTriageWizard.stepOf1', fallback: 'Step 1 of 3' },
+  { key: 'components.legal.legalTriageWizard.stepOf2', fallback: 'Step 2 of 3' },
+  { key: 'components.legal.legalTriageWizard.stepOf3', fallback: 'Step 3 of 3' },
+] as const
 
 const STORAGE_KEY = 'legal-triage-dismissed'
 const EXPIRY_MS = 30 * 24 * 60 * 60 * 1000 // 30 days
@@ -50,6 +57,7 @@ export default function LegalTriageWizard({
   onSelectTopic,
   onJumpToSection,
 }: LegalTriageWizardProps): React.ReactElement | null {
+  const { t } = useTranslation()
   const [visible, setVisible] = useState(!isDismissed())
   const [step, setStep] = useState<Step>('topic')
   const [selectedTopicId, setSelectedTopicId] = useState<number | null>(null)
@@ -90,6 +98,7 @@ export default function LegalTriageWizard({
   if (!visible) return null
 
   const stepNumber = step === 'topic' ? 1 : step === 'urgency' ? 2 : 3
+  const stepOf = STEP_OF_KEYS[stepNumber - 1] ?? STEP_OF_KEYS[0]
   const filteredProviders = selectedTopicId
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ? providers.filter((p) => (p as any).topic_ids?.includes(selectedTopicId))
@@ -101,18 +110,18 @@ export default function LegalTriageWizard({
         <div className="flex items-center gap-2">
           <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
-            What kind of help do you need?
+            {t('components.legal.legalTriageWizard.whatKindOfHelpDo', 'What kind of help do you need?')}
           </h2>
         </div>
         <div className="flex items-center gap-3">
           <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-            Step {stepNumber} of 3
+            {t(stepOf.key, stepOf.fallback)}
           </span>
           <button
             onClick={handleDismiss}
             className="inline-flex items-center min-h-[44px] px-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
           >
-            Skip
+            {t('components.legal.legalTriageWizard.skip', 'Skip')}
           </button>
         </div>
       </div>
@@ -123,7 +132,7 @@ export default function LegalTriageWizard({
           className="flex items-center gap-1 min-h-[44px] px-2 text-sm text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light mb-4 transition-colors"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
-          Back
+          {t('components.legal.legalTriageWizard.back', 'Back')}
         </button>
       )}
 
@@ -142,7 +151,7 @@ export default function LegalTriageWizard({
             onClick={() => handleTopicSelect(null)}
             className="p-3 min-h-[44px] text-left rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors bg-lsc-cream/50 dark:bg-earth-900/30"
           >
-            <span className="text-sm font-medium text-lsc-dark dark:text-earth-50">I'm not sure</span>
+            <span className="text-sm font-medium text-lsc-dark dark:text-earth-50">{t('components.legal.legalTriageWizard.imNotSure', "I'm not sure")}</span>
           </button>
         </div>
       )}
@@ -150,9 +159,21 @@ export default function LegalTriageWizard({
       {step === 'urgency' && (
         <div className="grid gap-3">
           {([
-            { value: 'today' as Urgency, label: 'I need help today', sublabel: 'Emergency or urgent situation' },
-            { value: 'this_week' as Urgency, label: 'Within the next week', sublabel: 'I have an upcoming deadline' },
-            { value: 'researching' as Urgency, label: "I'm researching", sublabel: 'No immediate deadline' },
+            {
+              value: 'today' as Urgency,
+              label: t('components.legal.legalTriageWizard.iNeedHelpToday', 'I need help today'),
+              sublabel: t('components.legal.legalTriageWizard.emergencyOrUrgentSituation', 'Emergency or urgent situation'),
+            },
+            {
+              value: 'this_week' as Urgency,
+              label: t('components.legal.legalTriageWizard.withinTheNextWeek', 'Within the next week'),
+              sublabel: t('components.legal.legalTriageWizard.iHaveAnUpcoming', 'I have an upcoming deadline'),
+            },
+            {
+              value: 'researching' as Urgency,
+              label: t('components.legal.legalTriageWizard.imResearching', "I'm researching"),
+              sublabel: t('components.legal.legalTriageWizard.noImmediateDeadline', 'No immediate deadline'),
+            },
           ]).map((option) => (
             <button
               key={option.value}
@@ -170,7 +191,9 @@ export default function LegalTriageWizard({
         <div className="space-y-4">
           {selectedUrgency === 'today' && (
             <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4">
-              <h3 className="font-medium text-status-danger-800 dark:text-status-danger-200 mb-2">Contact these resources now:</h3>
+              <h3 className="font-medium text-status-danger-800 dark:text-status-danger-200 mb-2">
+                {t('components.legal.legalTriageWizard.contactTheseResourcesNow', 'Contact these resources now:')}
+              </h3>
               <ul className="space-y-2">
                 {(filteredProviders.length > 0 ? filteredProviders : providers).map((p) => (
                   <li key={p.id} className="flex items-center gap-2 text-sm text-status-danger-700 dark:text-status-danger-300">
@@ -192,7 +215,7 @@ export default function LegalTriageWizard({
                 onClick={handleGoToClinics}
                 className="mt-3 inline-flex items-center min-h-[44px] text-sm text-status-danger-700 dark:text-status-danger-300 underline hover:no-underline"
               >
-                See upcoming free legal clinics
+                {t('components.legal.legalTriageWizard.seeUpcomingFreeLegal', 'See upcoming free legal clinics')}
               </button>
             </div>
           )}
@@ -201,28 +224,30 @@ export default function LegalTriageWizard({
             <div className="space-y-3">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {selectedTopicId
-                  ? "Here's what we have for your topic:"
-                  : "Not sure what you need? Start here:"}
+                  ? t('components.legal.legalTriageWizard.heresWhatWeHave', "Here's what we have for your topic:")
+                  : t('components.legal.legalTriageWizard.notSureWhatYou', 'Not sure what you need? Start here:')}
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={handleGoToResources}
                   className="inline-flex items-center min-h-[44px] px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors"
                 >
-                  {selectedTopicId ? 'Browse guides & resources' : 'Browse all resources'}
+                  {selectedTopicId
+                    ? t('components.legal.legalTriageWizard.browseGuidesResources', 'Browse guides & resources')
+                    : t('components.legal.legalTriageWizard.browseAllResources', 'Browse all resources')}
                 </button>
                 <button
                   onClick={handleGoToClinics}
                   className="inline-flex items-center min-h-[44px] px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl text-sm font-medium text-lsc-dark dark:text-earth-50 hover:border-lsc-rose transition-colors"
                 >
-                  Find a free legal clinic
+                  {t('components.legal.legalTriageWizard.findAFreeLegal', 'Find a free legal clinic')}
                 </button>
                 <a
                   href="/ask-librarian"
                   className="inline-flex items-center min-h-[44px] gap-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl text-sm font-medium text-lsc-dark dark:text-earth-50 hover:border-lsc-rose transition-colors"
                 >
                   <MessageCircle aria-hidden="true" className="w-4 h-4" />
-                  Ask a Librarian
+                  {t('components.legal.legalTriageWizard.askALibrarian', 'Ask a Librarian')}
                 </a>
               </div>
             </div>
@@ -232,7 +257,7 @@ export default function LegalTriageWizard({
             onClick={handleRestart}
             className="inline-flex items-center min-h-[44px] px-2 text-xs text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
           >
-            Start over
+            {t('components.legal.legalTriageWizard.startOver', 'Start over')}
           </button>
         </div>
       )}
@@ -241,12 +266,13 @@ export default function LegalTriageWizard({
 }
 
 export function RestartTriageLink({ onRestart }: { onRestart: () => void }): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <button
       onClick={onRestart}
       className="inline-flex items-center min-h-[44px] text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline transition-colors"
     >
-      Need help finding the right resource? Restart guided help
+      {t('components.legal.legalTriageWizard.needHelpFindingThe', 'Need help finding the right resource? Restart guided help')}
     </button>
   )
 }

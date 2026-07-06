@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import '@testing-library/jest-dom'
 import { axe } from 'jest-axe'
 import { render, screen, userEvent } from '../__tests__/utils/test-utils'
@@ -46,11 +46,19 @@ describe('LibraryPulse — Visit Us card', () => {
     expect(screen.getByText(/come on in\. open until 8 PM today/i)).toBeInTheDocument()
   })
 
-  it('shows closed status and the return time when closed', () => {
-    render(<LibraryPulse {...baseProps} openStatus={{ is_open: false, opens_at: '09:00', closes_at: null }} />)
-    expect(screen.getByText(/come back at/i)).toBeInTheDocument()
-    // Saturday's closed row plus the closed status word both read "Closed".
-    expect(screen.getAllByText(/^closed$/i).length).toBeGreaterThanOrEqual(1)
+  it('names the next open day when closed for the rest of today', () => {
+    // Saturday (dow 6) is closed in the fixture, so a Saturday-evening close
+    // should point the patron to Sunday's 1 PM opening.
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-07-11T20:00:00'))
+    render(<LibraryPulse {...baseProps} openStatus={{ is_open: false, opens_at: '13:00', closes_at: null }} />)
+    expect(screen.getByText(/come back sunday at 1 PM/i)).toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('falls back to a plain closed line when the schedule is unavailable', () => {
+    render(<LibraryPulse {...baseProps} weekly={[]} openStatus={{ is_open: false, opens_at: '09:00', closes_at: null }} />)
+    expect(screen.getByText(/come back at 9 AM/i)).toBeInTheDocument()
   })
 
   it('renders the week as a table with row headers', () => {

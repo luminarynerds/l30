@@ -1,6 +1,5 @@
 {
-  "$comment": "Auto-generated from app.schemas.common.BulkOperationResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
-  "description": "Response for bulk operations (batch create, delete, update).\n\nIncludes counts of successful and failed operations.\n\nExample:\n    {\n        \"message\": \"Bulk operation completed\",\n        \"total\": 100,\n        \"succeeded\": 95,\n        \"failed\": 5,\n        \"status_code\": 200,\n        \"errors\": [\n            { \"item_id\": 10, \"error\": \"Item not found\" },\n            ...\n        ]\n    }",
+  "$comment": "Auto-generated from app.schemas.common.BulkOperationResponse. Do not edit manually - run: python scripts/generate_snapshots.py",
   "example": {
     "errors": [
       {

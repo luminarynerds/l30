@@ -4,15 +4,16 @@
  */
 import { useEffect, useState } from "react"
 import { CalendarDays } from "lucide-react"
+import { getCurrentLocale } from '@/i18n'
 
 const LIBRARY_TIMEZONE = "America/New_York"
 
 function getParts(): { weekday: string; month: string; day: string; year: string } {
   const now = new Date()
-  const weekday = now.toLocaleDateString("en-US", { weekday: "long", timeZone: LIBRARY_TIMEZONE })
-  const month = now.toLocaleDateString("en-US", { month: "short", timeZone: LIBRARY_TIMEZONE })
-  const day = now.toLocaleDateString("en-US", { day: "numeric", timeZone: LIBRARY_TIMEZONE })
-  const year = now.toLocaleDateString("en-US", { year: "numeric", timeZone: LIBRARY_TIMEZONE })
+  const weekday = now.toLocaleDateString(getCurrentLocale(), { weekday: "long", timeZone: LIBRARY_TIMEZONE })
+  const month = now.toLocaleDateString(getCurrentLocale(), { month: "short", timeZone: LIBRARY_TIMEZONE })
+  const day = now.toLocaleDateString(getCurrentLocale(), { day: "numeric", timeZone: LIBRARY_TIMEZONE })
+  const year = now.toLocaleDateString(getCurrentLocale(), { year: "numeric", timeZone: LIBRARY_TIMEZONE })
   return { weekday, month, day, year }
 }
 

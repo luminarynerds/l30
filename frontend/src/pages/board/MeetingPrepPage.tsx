@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import api from '../../api/api'
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
 
 interface PrepAgendaItem {
@@ -102,7 +102,7 @@ function CollapsibleSection({ title, icon: Icon, count, children, defaultOpen = 
 }
 
 function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('en-US', {
+  return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -111,7 +111,7 @@ function formatDate(dateStr: string): string {
 }
 
 function formatShortDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('en-US', {
+  return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

@@ -1,8 +1,7 @@
 {
-  "$comment": "Auto-generated from app.schemas.fine.PaymentPlanResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$comment": "Auto-generated from app.schemas.fine.PaymentPlanResponse. Do not edit manually - run: python scripts/generate_snapshots.py",
   "$defs": {
     "PaymentPlanFrequency": {
-      "description": "Frequency of payment plan installments.",
       "enum": [
         "weekly",
         "biweekly",
@@ -12,7 +11,6 @@
       "type": "string"
     },
     "PaymentPlanStatus": {
-      "description": "Status of payment plans.",
       "enum": [
         "active",
         "completed",
@@ -23,7 +21,6 @@
       "type": "string"
     }
   },
-  "description": "Response schema for payment plans.",
   "properties": {
     "amount_paid": {
       "anyOf": [
@@ -50,9 +47,17 @@
       "title": "Completed At"
     },
     "created_at": {
-      "format": "date-time",
-      "title": "Created At",
-      "type": "string"
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Created At"
     },
     "created_by_id": {
       "anyOf": [
@@ -215,7 +220,6 @@
     "last_reminder_sent",
     "notes",
     "created_by_id",
-    "created_at",
     "updated_at"
   ],
   "title": "PaymentPlanResponse",

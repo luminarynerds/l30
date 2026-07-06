@@ -6,7 +6,7 @@ import { useState, useMemo } from "react"
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react"
 import type { StaffReservation } from "../../../../api/staff-rooms-api"
 import { getStatusColor, formatStatus } from "../constants"
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 interface ReservationCalendarProps {
   reservations?: StaffReservation[]
@@ -196,7 +196,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
       {selectedDate && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
           <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">
-            {new Date(selectedDate + "T12:00:00").toLocaleDateString("en-US", {
+            {new Date(selectedDate + "T12:00:00").toLocaleDateString(getCurrentLocale(), {
               weekday: "long",
               month: "long",
               day: "numeric",
@@ -220,12 +220,12 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
                       {res.room_name || `Room #${res.room_id}`}
                     </p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
-                      {new Date(res.start_time).toLocaleTimeString("en-US", {
+                      {new Date(res.start_time).toLocaleTimeString(getCurrentLocale(), {
                         hour: "numeric",
                         minute: "2-digit",
                       })}{" "}
                       -{" "}
-                      {new Date(res.end_time).toLocaleTimeString("en-US", {
+                      {new Date(res.end_time).toLocaleTimeString(getCurrentLocale(), {
                         hour: "numeric",
                         minute: "2-digit",
                       })}

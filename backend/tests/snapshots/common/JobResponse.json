@@ -1,6 +1,5 @@
 {
-  "$comment": "Auto-generated from app.schemas.common.JobResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
-  "description": "Response from background job endpoints.\n\nUsed for asynchronous or background task endpoints.\n\nExample:\n    {\n        \"job_id\": \"job_550e8400...\",\n        \"status\": \"completed\",\n        \"message\": \"Job completed successfully\",\n        \"result\": {\n            \"processed\": 100,\n            \"succeeded\": 95,\n            \"failed\": 5\n        },\n        \"status_code\": 200,\n        \"timestamp\": \"2026-01-28T10:30:45.123000+00:00\"\n    }",
+  "$comment": "Auto-generated from app.schemas.common.JobResponse. Do not edit manually - run: python scripts/generate_snapshots.py",
   "example": {
     "job_id": "job_550e8400_e29b_41d4_a716",
     "message": "Hold expiry processing completed",

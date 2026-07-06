@@ -121,13 +121,13 @@ async def enrolled_user_with_progress(test_db, test_user, test_course):
     return test_user
 
 
-def get_user_token(client, email, password):
+async def get_user_token(client, email, password):
     """Helper to get user authentication token."""
     login_data = {
         "username": email,
         "password": password,
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     if response.status_code != 200:
         raise Exception(f"Login failed: {response.json()}")
     return response.json()["access_token"]
@@ -144,9 +144,9 @@ class TestCertificateGeneration:
         self, client, enrolled_user_with_progress, test_course
     ):
         """Test that certificate is generated when all lessons are completed."""
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -163,9 +163,9 @@ class TestCertificateGeneration:
         self, client, enrolled_user_with_progress, test_course
     ):
         """Test that certificate number follows format LSC-XXXXXXXX."""
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -180,17 +180,17 @@ class TestCertificateGeneration:
         self, client, enrolled_user_with_progress, test_course
     ):
         """Test that duplicate certificates cannot be generated."""
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
         # First certificate generation
-        response1 = client.post(
+        response1 = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response1.status_code == 200
 
         # Second attempt should fail
-        response2 = client.post(
+        response2 = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -201,9 +201,9 @@ class TestCertificateGeneration:
         self, client, test_user, test_course
     ):
         """Test that certificate cannot be generated without enrollment."""
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -224,9 +224,9 @@ class TestCertificateGeneration:
         test_db.add(enrollment)
         await test_db.commit()
 
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -235,7 +235,7 @@ class TestCertificateGeneration:
 
     async def test_certificate_requires_authentication(self, client, test_course):
         """Test that certificate generation requires authentication."""
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
         )
         assert response.status_code == 401
@@ -267,9 +267,9 @@ class TestUniqueCertificateIds:
 
         from app.models.learning import Certificate
 
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -297,17 +297,17 @@ class TestCertificateVerification:
         self, client, enrolled_user_with_progress, test_course
     ):
         """Test verifying a valid certificate."""
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
         # Generate certificate
-        gen_response = client.post(
+        gen_response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
         cert_number = gen_response.json()["certificate_number"]
 
         # Verify certificate (public endpoint - no auth required)
-        verify_response = client.get(
+        verify_response = await client.get(
             f"/api/v1/learning/certificates/{cert_number}/verify",
         )
         assert verify_response.status_code == 200
@@ -321,7 +321,7 @@ class TestCertificateVerification:
 
     async def test_verify_invalid_certificate(self, client):
         """Test verifying an invalid certificate number."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/learning/certificates/LSC-INVALID1/verify",
         )
         assert response.status_code == 404
@@ -331,17 +331,17 @@ class TestCertificateVerification:
         self, client, enrolled_user_with_progress, test_course
     ):
         """Test that verification endpoint is publicly accessible."""
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
         # Generate certificate
-        gen_response = client.post(
+        gen_response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
         cert_number = gen_response.json()["certificate_number"]
 
         # Verify without authentication
-        response = client.get(
+        response = await client.get(
             f"/api/v1/learning/certificates/{cert_number}/verify",
         )
         assert response.status_code == 200
@@ -358,16 +358,16 @@ class TestCertificateListing:
         self, client, enrolled_user_with_progress, test_course
     ):
         """Test listing certificates for authenticated user."""
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
         # Generate certificate first
-        client.post(
+        await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         # List certificates
-        response = client.get(
+        response = await client.get(
             "/api/v1/learning/certificates",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -379,7 +379,7 @@ class TestCertificateListing:
 
     async def test_list_certificates_requires_auth(self, client):
         """Test that listing certificates requires authentication."""
-        response = client.get("/api/v1/learning/certificates")
+        response = await client.get("/api/v1/learning/certificates")
         assert response.status_code == 401
 
     async def test_user_only_sees_own_certificates(
@@ -390,8 +390,8 @@ class TestCertificateListing:
         from app.models.user import User, UserRole
 
         # Generate certificate for first user
-        token1 = get_user_token(client, "certuser@example.com", "CertPassword123!")
-        client.post(
+        token1 = await get_user_token(client, "certuser@example.com", "CertPassword123!")
+        await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token1}"},
         )
@@ -410,8 +410,8 @@ class TestCertificateListing:
         await test_db.commit()
 
         # Second user's certificate list should be empty
-        token2 = get_user_token(client, "certuser2@example.com", "CertPassword123!")
-        response = client.get(
+        token2 = await get_user_token(client, "certuser2@example.com", "CertPassword123!")
+        response = await client.get(
             "/api/v1/learning/certificates",
             headers={"Authorization": f"Bearer {token2}"},
         )
@@ -430,16 +430,16 @@ class TestCertificatePdfDownload:
         self, client, enrolled_user_with_progress, test_course
     ):
         """Test downloading certificate as PDF."""
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
         # Generate certificate first
-        client.post(
+        await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         # Download PDF
-        response = client.get(
+        response = await client.get(
             f"/api/v1/learning/certificates/{test_course.id}/download",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -452,7 +452,7 @@ class TestCertificatePdfDownload:
 
     async def test_download_pdf_requires_auth(self, client, test_course):
         """Test that PDF download requires authentication."""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/learning/certificates/{test_course.id}/download",
         )
         assert response.status_code == 401
@@ -461,9 +461,9 @@ class TestCertificatePdfDownload:
         self, client, test_user, test_course
     ):
         """Test that PDF download fails without certificate."""
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/learning/certificates/{test_course.id}/download",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -473,17 +473,17 @@ class TestCertificatePdfDownload:
         self, client, enrolled_user_with_progress, test_course
     ):
         """Test that PDF contains verification URL."""
-        token = get_user_token(client, "certuser@example.com", "CertPassword123!")
+        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
         # Generate certificate
-        gen_response = client.post(
+        gen_response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/certificate",
             headers={"Authorization": f"Bearer {token}"},
         )
         cert_number = gen_response.json()["certificate_number"]
 
         # Download PDF
-        response = client.get(
+        response = await client.get(
             f"/api/v1/learning/certificates/{test_course.id}/download",
             headers={"Authorization": f"Bearer {token}"},
         )

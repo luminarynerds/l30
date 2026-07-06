@@ -15,7 +15,7 @@ import { API_BASE } from '@/api/types'
 import api from '@/lib/api-client'
 import { logger } from '@/utils/logger'
 import type { Announcement } from '@/api/domains/notifications/announcements-api'
-import type { DayHours } from '@/api/domains/content/homepage-content-api'
+import type { DayHours, HoursOverride } from '@/api/domains/content/homepage-content-api'
 
 
 
@@ -31,6 +31,33 @@ interface LibraryPulseProps {
   announcements: Announcement[] | null
   upcomingEvent?: { id: number; title: string; start_time: string } | null
   weekly?: DayHours[] | null
+  overrides?: HoursOverride[] | null
+}
+
+// Next day (including later today) the library opens, honoring date overrides.
+// Returns null when nothing in the next week is open or hours are unknown.
+export function nextOpening(
+  weekly: DayHours[] | null | undefined,
+  overrides: HoursOverride[] | null | undefined,
+  now: Date,
+): { isToday: boolean; dayOfWeek: number; time: string } | null {
+  if (!weekly || weekly.length === 0) return null
+  const pad = (n: number): string => String(n).padStart(2, '0')
+  const nowHM = `${pad(now.getHours())}:${pad(now.getMinutes())}`
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(now.getTime() + i * 86_400_000)
+    const dow = d.getDay()
+    const dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+    const eff = overrides?.find((o) => o.date === dateStr) ?? weekly.find((w) => w.day_of_week === dow)
+    if (!eff || eff.is_closed || !eff.open_time) continue
+    // Today only counts if it hasn't opened yet; otherwise we're past close.
+    if (i === 0) {
+      if (nowHM < eff.open_time) return { isToday: true, dayOfWeek: dow, time: eff.open_time }
+      continue
+    }
+    return { isToday: false, dayOfWeek: dow, time: eff.open_time }
+  }
+  return null
 }
 
 // day_of_week is 0=Sunday .. 6=Saturday (matches JS Date.getDay()).
@@ -65,6 +92,7 @@ export default function LibraryPulse({
   announcements,
   upcomingEvent,
   weekly,
+  overrides,
 }: LibraryPulseProps) {
   const { t } = useTranslation()
   const { isAuthenticated } = useAuth()
@@ -105,14 +133,23 @@ export default function LibraryPulse({
   const open = openStatus?.is_open ?? false
   const todayIndex = new Date().getDay()
 
-  // Warm status sub-line, in the home hero's voice.
+  // Warm status sub-line, in the home hero's voice. When closed, name the next
+  // opening (day + time) from the schedule; fall back to openStatus, then generic.
+  const upcoming = open ? null : nextOpening(weekly, overrides, new Date())
   const subline = open
     ? (openStatus?.closes_at
         ? t('home.visitUs.openSubline', { time: formatTo12Hour(openStatus.closes_at) })
         : t('home.visitUs.openSublineNoTime'))
-    : (openStatus?.opens_at
-        ? t('home.visitUs.closedSubline', { time: formatTo12Hour(openStatus.opens_at) })
-        : t('home.visitUs.closedGeneric'))
+    : upcoming
+        ? (upcoming.isToday
+            ? t('home.visitUs.closedSubline', { time: formatTo12Hour(upcoming.time) })
+            : t('home.visitUs.closedSublineDay', {
+                day: t(`footer.days.${WEEKDAY_KEYS[upcoming.dayOfWeek]}`),
+                time: formatTo12Hour(upcoming.time),
+              }))
+        : (openStatus?.opens_at
+            ? t('home.visitUs.closedSubline', { time: formatTo12Hour(openStatus.opens_at) })
+            : t('home.visitUs.closedGeneric'))
 
   // `label` holds the day's display name (e.g. "Monday"), not an hours string,
   // so the value column is always the open/close range (or closed).

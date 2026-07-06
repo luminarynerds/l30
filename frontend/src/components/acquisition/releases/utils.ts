@@ -1,3 +1,4 @@
+import { getCurrentLocale } from '@/i18n'
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -6,7 +7,7 @@ export const formatReleaseDate = (d: string | null, isExact: boolean): string =>
   if (!d) return "TBA"
   const date = new Date(d)
   if (!isExact) return date.getFullYear().toString()
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+  return date.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric", year: "numeric" })
 }
 
 export const getStatusBadgeClass = (status: string): string => {

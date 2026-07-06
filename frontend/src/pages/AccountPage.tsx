@@ -41,7 +41,7 @@ import {
 import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 const MyBooksPage = lazy(() => import('./MyBooksPage'))
 const VolunteerDashboard = lazy(() => import('../components/VolunteerManagement').then(m => ({ default: m.VolunteerDashboard })))
@@ -504,7 +504,7 @@ export default function AccountPage(): React.ReactElement {
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
   }
 
   const isOverdue = (dueDate: string) => {
@@ -555,7 +555,7 @@ export default function AccountPage(): React.ReactElement {
     {
       label: t('account.navAccount'),
       items: [
-        { id: 'my-data' as const, label: 'My Data', icon: Database },
+        { id: 'my-data' as const, label: t('account.tabMyData', 'My Data'), icon: Database },
         { id: 'settings' as const, label: t('account.tabSettings'), icon: Settings },
         { id: 'notifications' as const, label: t('account.tabNotifications'), icon: Bell, flag: TAB_FLAGS['notifications'] },
         { id: 'security' as const, label: t('account.tabSecurity'), icon: Shield },
@@ -790,7 +790,7 @@ export default function AccountPage(): React.ReactElement {
                 <Suspense fallback={
                   <div className="flex justify-center py-12" role="status" aria-live="polite">
                     <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
-                    <span className="sr-only">Loading eBooks…</span>
+                    <span className="sr-only">{t('account.loadingEbooks', 'Loading eBooks…')}</span>
                   </div>
                 }>
                   <MyBooksPage embedded />
@@ -825,7 +825,7 @@ export default function AccountPage(): React.ReactElement {
                 favoritesLoading && favorites.length === 0 ? (
                   <div className="flex justify-center py-12" role="status" aria-live="polite">
                     <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
-                    <span className="sr-only">Loading favorites...</span>
+                    <span className="sr-only">{t('account.loadingFavorites', 'Loading favorites...')}</span>
                   </div>
                 ) : (
                   <FavoritesTab
@@ -858,7 +858,7 @@ export default function AccountPage(): React.ReactElement {
                 historyLoading && history.length === 0 ? (
                   <div className="flex justify-center py-12" role="status" aria-live="polite">
                     <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
-                    <span className="sr-only">Loading history...</span>
+                    <span className="sr-only">{t('account.loadingHistory', 'Loading history...')}</span>
                   </div>
                 ) : (
                   <HistoryTab
@@ -904,7 +904,7 @@ export default function AccountPage(): React.ReactElement {
                 <Suspense fallback={
                   <div className="flex justify-center py-12" role="status" aria-live="polite">
                     <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
-                    <span className="sr-only">Loading volunteer dashboard…</span>
+                    <span className="sr-only">{t('account.loadingVolunteerDashboard', 'Loading volunteer dashboard…')}</span>
                   </div>
                 }>
                   <VolunteerDashboard />

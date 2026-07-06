@@ -187,7 +187,7 @@ class TestPatronMergeAudit:
             "secondary_patron_id": secondary_patron.id,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -220,7 +220,7 @@ class TestPatronMergeAudit:
             "secondary_patron_id": secondary_patron.id,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -263,7 +263,7 @@ class TestPatronMergeAudit:
             "merge_checkouts": True,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -300,7 +300,7 @@ class TestPatronMergeAudit:
             "merge_reading_lists": True,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -347,7 +347,7 @@ class TestPatronMergeAudit:
             "merge_favorites": True,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -387,7 +387,7 @@ class TestPatronMergeAudit:
             "secondary_patron_id": secondary_patron.id,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/patrons/merge/preview",
             json=merge_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -420,7 +420,7 @@ class TestPatronMergeAudit:
             "secondary_patron_id": secondary_patron.id,
         }
 
-        merge_response = client.post(
+        merge_response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -429,7 +429,7 @@ class TestPatronMergeAudit:
 
         # Now check merge history for primary patron
         staff_token = await get_staff_token(client, test_staff_data)
-        history_response = client.get(
+        history_response = await client.get(
             f"/api/v1/staff/patrons/{test_patron.id}/merge-history",
             headers={"Authorization": f"Bearer {staff_token}"},
         )
@@ -465,7 +465,7 @@ class TestPatronMergeAudit:
             "secondary_patron_id": secondary_patron.id,
         }
 
-        merge_response = client.post(
+        merge_response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -474,7 +474,7 @@ class TestPatronMergeAudit:
         audit_id = merge_response.json()["audit_log_id"]
 
         # Get audit details
-        details_response = client.get(
+        details_response = await client.get(
             f"/api/v1/staff/patrons/merge-audit/{audit_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -509,7 +509,7 @@ class TestPatronMergeAudit:
             "secondary_patron_id": secondary_id,
         }
 
-        merge_response = client.post(
+        merge_response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -518,7 +518,7 @@ class TestPatronMergeAudit:
 
         # Now check merge history for the deleted patron
         staff_token = await get_staff_token(client, test_staff_data)
-        history_response = client.get(
+        history_response = await client.get(
             f"/api/v1/staff/patrons/{secondary_id}/merge-history",
             headers={"Authorization": f"Bearer {staff_token}"},
         )
@@ -545,7 +545,7 @@ class TestPatronMergeAudit:
             "secondary_patron_id": secondary_patron.id,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -571,7 +571,7 @@ class TestPatronMergeAudit:
             "secondary_patron_id": secondary_patron.id,
         }
 
-        merge_response = client.post(
+        merge_response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -581,7 +581,7 @@ class TestPatronMergeAudit:
 
         # Try to get audit details as staff (should fail)
         staff_token = await get_staff_token(client, test_staff_data)
-        details_response = client.get(
+        details_response = await client.get(
             f"/api/v1/staff/patrons/merge-audit/{audit_id}",
             headers={"Authorization": f"Bearer {staff_token}"},
         )
@@ -602,7 +602,7 @@ class TestPatronMergeAudit:
             "secondary_patron_id": test_patron.id,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -625,7 +625,7 @@ class TestPatronMergeAudit:
             "secondary_patron_id": 99999,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/patrons/merge",
             json=merge_data,
             headers={"Authorization": f"Bearer {token}"},

@@ -9,7 +9,7 @@ import api from "../../api/api";
 import BoardMemberGallery from "../../components/board/BoardMemberGallery";
 import { API_BASE } from '@/api/types'
 import { useBranding } from '@/contexts/BrandingContext'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
 
 interface BoardMember {
@@ -54,7 +54,7 @@ const positionLabels: Record<string, string> = {
 };
 
 function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString("en-US", {
+  return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
     year: "numeric",
     month: "long",
   });

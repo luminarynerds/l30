@@ -168,7 +168,7 @@ export function formatBranchAddress(branch: Branch): string {
   return parts.join(', ')
 }
 
-export function getBranchTypeLabel(type: BranchType): string {
+export function getBranchTypeLabel(type: BranchType, t?: (key: string, fallback?: string) => string): string {
   const labels: Record<BranchType, string> = {
     main: 'Main Library',
     branch: 'Branch',
@@ -177,7 +177,17 @@ export function getBranchTypeLabel(type: BranchType): string {
     digital_only: 'Digital Only',
     outreach: 'Outreach',
   }
-  return labels[type] || type
+  const keys: Record<BranchType, string> = {
+    main: 'branches.type.main',
+    branch: 'branches.type.branch',
+    bookmobile: 'branches.type.bookmobile',
+    kiosk: 'branches.type.kiosk',
+    digital_only: 'branches.type.digitalOnly',
+    outreach: 'branches.type.outreach',
+  }
+  const label = labels[type] || type
+  if (!t || !keys[type]) return label
+  return t(keys[type], label)
 }
 
 export function isBranchOpen(hours: BranchHours[]): boolean {

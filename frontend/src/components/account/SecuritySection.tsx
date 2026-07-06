@@ -49,7 +49,7 @@ interface SecuritySectionProps {
 }
 
 // Password strength calculation
-function calculatePasswordStrength(password: string): { score: number; label: string; color: string } {
+function calculatePasswordStrength(password: string, t: (key: string, paramsOrFallback?: Record<string, unknown> | string) => string): { score: number; label: string; color: string } {
   let score = 0
 
   // Length checks
@@ -67,11 +67,11 @@ function calculatePasswordStrength(password: string): { score: number; label: st
   const normalizedScore = Math.min(4, Math.floor(score / 2))
 
   const levels = [
-    { label: 'Very Weak', color: 'bg-status-danger-500' },
-    { label: 'Weak', color: 'bg-status-warning-500' },
-    { label: 'Fair', color: 'bg-status-warning-500' },
-    { label: 'Good', color: 'bg-lime-500' },
-    { label: 'Strong', color: 'bg-status-success-500' },
+    { label: t('auth.strengthVeryWeak', 'Very Weak'), color: 'bg-status-danger-500' },
+    { label: t('auth.strengthWeak', 'Weak'), color: 'bg-status-warning-500' },
+    { label: t('auth.strengthFair', 'Fair'), color: 'bg-status-warning-500' },
+    { label: t('auth.strengthGood', 'Good'), color: 'bg-lime-500' },
+    { label: t('auth.strengthStrong', 'Strong'), color: 'bg-status-success-500' },
   ]
 
   const level = levels[normalizedScore] || levels[0]!
@@ -97,15 +97,20 @@ const statusBorder = {
   info: '',
 }
 
-const statusBadge = {
-  active: <span className="text-xs px-2 py-0.5 rounded-full bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-300">Active</span>,
-  attention: <span className="text-xs px-2 py-0.5 rounded-full bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-300">Not set up</span>,
-  info: null,
+function getStatusBadge(t: (key: string, paramsOrFallback?: Record<string, unknown> | string) => string) {
+  return {
+    active: <span className="text-xs px-2 py-0.5 rounded-full bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-300">{t('components.account.securitySection.badgeActive', 'Active')}</span>,
+    attention: <span className="text-xs px-2 py-0.5 rounded-full bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-300">{t('components.account.securitySection.badgeNotSetUp', 'Not set up')}</span>,
+    info: null,
+  }
 }
 
 const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   id, title, icon, status, collapsed, onToggle, children,
-}) => (
+}) => {
+  const { t } = useTranslation()
+  const statusBadge = getStatusBadge(t)
+  return (
   <div className={`bg-cream dark:bg-earth-800 rounded-xl overflow-hidden ${statusBorder[status]}`}>
     <button
       type="button"
@@ -132,7 +137,8 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
       </div>
     </div>
   </div>
-)
+  )
+}
 
 export const SecuritySection: React.FC<SecuritySectionProps> = ({
   sessions,
@@ -223,15 +229,15 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
     }, 50)
   }
 
-  const strength = useMemo(() => calculatePasswordStrength(passwordData.newPassword), [passwordData.newPassword])
+  const strength = useMemo(() => calculatePasswordStrength(passwordData.newPassword, t), [passwordData.newPassword, t])
 
   const requirements = useMemo(() => [
-    { met: passwordData.newPassword.length >= 8, label: 'At least 8 characters' },
-    { met: /[a-z]/.test(passwordData.newPassword), label: 'One lowercase letter' },
-    { met: /[A-Z]/.test(passwordData.newPassword), label: 'One uppercase letter' },
-    { met: /[0-9]/.test(passwordData.newPassword), label: 'One number' },
-    { met: /[^a-zA-Z0-9]/.test(passwordData.newPassword), label: 'One special character' },
-  ], [passwordData.newPassword])
+    { met: passwordData.newPassword.length >= 8, label: t('components.account.securitySection.reqAtLeast8', 'At least 8 characters') },
+    { met: /[a-z]/.test(passwordData.newPassword), label: t('components.account.securitySection.reqLowercase', 'One lowercase letter') },
+    { met: /[A-Z]/.test(passwordData.newPassword), label: t('components.account.securitySection.reqUppercase', 'One uppercase letter') },
+    { met: /[0-9]/.test(passwordData.newPassword), label: t('components.account.securitySection.reqNumber', 'One number') },
+    { met: /[^a-zA-Z0-9]/.test(passwordData.newPassword), label: t('components.account.securitySection.reqSpecialChar', 'One special character') },
+  ], [passwordData.newPassword, t])
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -251,10 +257,10 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
   return (
     <div>
       <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
-        Security Settings
+        {t('account.securitySettings', 'Security Settings')}
       </h2>
       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-        Manage your password and account security.
+        {t('account.securitySettingsDesc', 'Manage your password and account security.')}
       </p>
 
       <div className="space-y-6">
@@ -264,8 +270,8 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         {/* Error state */}
         {overviewError && !overview && (
           <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl text-sm text-status-danger-700 dark:text-status-danger-300 flex items-center justify-between">
-            <span>Unable to load security status.</span>
-            <button onClick={() => { setOverviewError(false); fetchOverview() }} className="underline">Retry</button>
+            <span>{t('components.account.securitySection.unableToLoadStatus', 'Unable to load security status.')}</span>
+            <button onClick={() => { setOverviewError(false); fetchOverview() }} className="underline">{t('common.retry', 'Retry')}</button>
           </div>
         )}
 
@@ -287,7 +293,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         <div ref={el => { sectionRefs.current['2fa'] = el }}>
           <CollapsibleSection
             id="2fa"
-            title="Two-Factor Authentication"
+            title={t('accountSecurity.twoFactor.title', 'Two-Factor Authentication')}
             icon={<Shield className="w-5 h-5" aria-hidden="true" />}
             status={sectionStatuses['2fa'] || 'attention'}
             collapsed={collapsedSections['2fa'] ?? false}
@@ -306,7 +312,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         <div ref={el => { sectionRefs.current['password'] = el }}>
         <CollapsibleSection
           id="password"
-          title="Change Password"
+          title={t('account.changePassword', 'Change Password')}
           icon={<Key className="w-5 h-5" aria-hidden="true" />}
           status={sectionStatuses['password'] || 'active'}
           collapsed={collapsedSections['password'] ?? true}
@@ -315,7 +321,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
           <form onSubmit={handlePasswordSubmit} className="space-y-4">
             <div>
               <label htmlFor="security-current-password" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Current Password
+                {t('account.currentPassword', 'Current Password')}
               </label>
               <div className="relative">
                 <input
@@ -331,7 +337,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 />
                 <button
                   type="button"
-                  aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
+                  aria-label={showCurrentPassword ? t('auth.hideCurrentPassword', 'Hide current password') : t('auth.showCurrentPassword', 'Show current password')}
                   onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 >
@@ -342,7 +348,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
             <div>
               <label htmlFor="security-new-password" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                New Password
+                {t('account.newPassword', 'New Password')}
               </label>
               <div className="relative">
                 <input
@@ -358,7 +364,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 />
                 <button
                   type="button"
-                  aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                  aria-label={showNewPassword ? t('auth.hideNewPassword', 'Hide new password') : t('auth.showNewPassword', 'Show new password')}
                   onClick={() => setShowNewPassword(!showNewPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 >
@@ -391,14 +397,14 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               )}
               {!passwordData.newPassword && (
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  Password must be at least 8 characters long
+                  {t('account.passwordRequirements', 'Password must be at least 8 characters long')}
                 </p>
               )}
             </div>
 
             <div>
               <label htmlFor="security-confirm-password" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Confirm New Password
+                {t('account.confirmNewPassword', 'Confirm New Password')}
               </label>
               <div className="relative">
                 <input
@@ -414,7 +420,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 />
                 <button
                   type="button"
-                  aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                  aria-label={showConfirmPassword ? t('auth.hideConfirmPassword', 'Hide confirm password') : t('auth.showConfirmPassword', 'Show confirm password')}
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 >
@@ -422,7 +428,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 </button>
               </div>
               {passwordData.confirmPassword && passwordData.newPassword !== passwordData.confirmPassword && (
-                <p className="text-xs text-status-danger-600 dark:text-status-danger-400 mt-1" role="alert">Passwords do not match</p>
+                <p className="text-xs text-status-danger-600 dark:text-status-danger-400 mt-1" role="alert">{t('components.account.securitySection.passwordsDoNotMatch', 'Passwords do not match')}</p>
               )}
             </div>
 
@@ -434,12 +440,12 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               {isChangingPassword ? (
                 <>
                   <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                  Changing Password...
+                  {t('account.changingPassword', 'Changing Password...')}
                 </>
               ) : (
                 <>
                   <Key className="w-5 h-5" />
-                  Change Password
+                  {t('account.changePassword', 'Change Password')}
                 </>
               )}
             </button>
@@ -451,7 +457,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         <div ref={el => { sectionRefs.current['recovery'] = el }}>
           <CollapsibleSection
             id="recovery"
-            title="Recovery Options"
+            title={t('accountSecurity.recovery.title', 'Recovery Options')}
             icon={<LifeBuoy className="w-5 h-5" aria-hidden="true" />}
             status={sectionStatuses['recovery'] || 'attention'}
             collapsed={collapsedSections['recovery'] ?? false}
@@ -471,7 +477,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         <div ref={el => { sectionRefs.current['alerts'] = el }}>
           <CollapsibleSection
             id="alerts"
-            title="Security Alerts"
+            title={t('accountSecurity.alerts.title', 'Security Alerts')}
             icon={<Bell className="w-5 h-5" aria-hidden="true" />}
             status={sectionStatuses['alerts'] || 'attention'}
             collapsed={collapsedSections['alerts'] ?? false}
@@ -488,7 +494,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         {/* 6. Recent Activity */}
         <CollapsibleSection
           id="activity"
-          title="Recent Activity"
+          title={t('accountSecurity.activity.title', 'Recent Activity')}
           icon={<History className="w-5 h-5" aria-hidden="true" />}
           status="info"
           collapsed={collapsedSections['activity'] ?? true}
@@ -501,7 +507,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         <div ref={el => { sectionRefs.current['sessions'] = el }}>
         <CollapsibleSection
           id="sessions"
-          title="Active Sessions"
+          title={t('account.activeSessions', 'Active Sessions')}
           icon={<Smartphone className="w-5 h-5" aria-hidden="true" />}
           status="info"
           collapsed={collapsedSections['sessions'] ?? true}
@@ -515,13 +521,12 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 className="flex items-center gap-2 px-3 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${sessionsLoading ? 'motion-safe:animate-spin' : ''}`} />
-                Refresh
+                {t('account.refresh', 'Refresh')}
               </button>
             </div>
           </div>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-            These are the devices currently logged into your account. If you see a session you
-            don't recognize, revoke it immediately and change your password.
+            {t('components.account.securitySection.sessionsDesc', "These are the devices currently logged into your account. If you see a session you don't recognize, revoke it immediately and change your password.")}
           </p>
 
           {/* Revoke All Other Sessions Button */}
@@ -531,7 +536,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 <div className="flex items-center gap-2">
                   <LogOut className="w-5 h-5 text-status-danger-600" />
                   <span className="text-sm text-lsc-dark dark:text-lsc-cream">
-                    {sessions.filter(s => !s.is_current).length} other active session{sessions.filter(s => !s.is_current).length !== 1 ? 's' : ''}
+                    {t('components.account.securitySection.otherActiveSessionsCount', { count: sessions.filter(s => !s.is_current).length })}
                   </span>
                 </div>
                 <button
@@ -544,7 +549,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   ) : (
                     <LogOut className="w-4 h-4" />
                   )}
-                  Sign Out Everywhere Else
+                  {t('components.account.securitySection.signOutEverywhereButton', 'Sign Out Everywhere Else')}
                 </button>
               </div>
             </div>
@@ -557,7 +562,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
           ) : sessions.length === 0 ? (
             <div className="text-center py-8">
               <Monitor className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active sessions</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noActiveSessions', 'No active sessions')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -575,19 +580,19 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                       <div className="flex items-center gap-2 mb-1">
                         <Monitor className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-                          {session.device_info || 'Unknown Device'}
+                          {session.device_info || t('account.unknownDevice', 'Unknown Device')}
                         </p>
                         {session.is_current && (
                           <span className="px-2 py-0.5 text-xs bg-lsc-rose text-white rounded-full">
-                            Current
+                            {t('account.current', 'Current')}
                           </span>
                         )}
                       </div>
                       <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
-                        {session.ip_address && <p>IP: {session.ip_address}</p>}
-                        <p>Signed in: {new Date(session.created_at).toLocaleString()}</p>
+                        {session.ip_address && <p>{t('components.account.securitySection.ipLabel', { ip: session.ip_address })}</p>}
+                        <p>{t('components.account.securitySection.signedInLabel', { date: new Date(session.created_at).toLocaleString() })}</p>
                         {session.last_active_at && (
-                          <p>Last active: {new Date(session.last_active_at).toLocaleString()}</p>
+                          <p>{t('components.account.securitySection.lastActiveLabel', { date: new Date(session.last_active_at).toLocaleString() })}</p>
                         )}
                       </div>
                     </div>
@@ -595,13 +600,13 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                       <button
                         onClick={() => setConfirmRevokeSessionId(session.id)}
                         disabled={revokingSessionId === session.id}
-                        aria-label={revokingSessionId === session.id ? 'Revoking session...' : 'Revoke session'}
+                        aria-label={revokingSessionId === session.id ? t('aria.account.revokingSession', 'Revoking session...') : t('aria.account.revokeSession', 'Revoke session')}
                         className="ml-4 px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors disabled:opacity-50 text-sm"
                       >
                         {revokingSessionId === session.id ? (
                           <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                         ) : (
-                          'Revoke'
+                          t('account.revoke', 'Revoke')
                         )}
                       </button>
                     )}
@@ -616,16 +621,16 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
       <ConfirmDialog
         isOpen={confirmRevokeSessionId !== null}
-        title="Revoke this session?"
+        title={t('account.revokeSessionTitle', 'Revoke this session?')}
         message={
           sessionToRevoke
-            ? `Sign out the session on "${sessionToRevoke.device_info || 'Unknown Device'}"${
-                sessionToRevoke.ip_address ? ` (IP: ${sessionToRevoke.ip_address})` : ''
-              }? That device will need to sign in again.`
-            : 'Sign out this session? That device will need to sign in again.'
+            ? (sessionToRevoke.ip_address
+                ? t('components.account.securitySection.revokeMessageWithDeviceAndIp', { device: sessionToRevoke.device_info || t('account.unknownDevice', 'Unknown Device'), ip: sessionToRevoke.ip_address })
+                : t('components.account.securitySection.revokeMessageWithDevice', { device: sessionToRevoke.device_info || t('account.unknownDevice', 'Unknown Device') }))
+            : t('components.account.securitySection.revokeMessageGeneric', 'Sign out this session? That device will need to sign in again.')
         }
-        confirmText="Yes, revoke"
-        cancelText="Go back"
+        confirmText={t('account.yesRevoke', 'Yes, revoke')}
+        cancelText={t('common.goBack', 'Go back')}
         confirmVariant="danger"
         onConfirm={() => {
           if (confirmRevokeSessionId !== null) {
@@ -638,10 +643,10 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
       <ConfirmDialog
         isOpen={confirmRevokeAll}
-        title={t('components.account.securitySection.signOutAllOtherSessions')}
-        message={`This will sign out ${sessions.filter(s => !s.is_current).length} other session${sessions.filter(s => !s.is_current).length !== 1 ? 's' : ''}. Those devices will need to sign in again.`}
-        confirmText="Yes, sign out all"
-        cancelText="Go back"
+        title={t('components.account.securitySection.signOutAllOtherSessions', 'Sign out all other sessions?')}
+        message={t('components.account.securitySection.signOutAllOtherMessage', { count: sessions.filter(s => !s.is_current).length })}
+        confirmText={t('account.yesSignOutAll', 'Yes, sign out all')}
+        cancelText={t('common.goBack', 'Go back')}
         confirmVariant="danger"
         onConfirm={() => {
           if (onRevokeAllOtherSessions) {

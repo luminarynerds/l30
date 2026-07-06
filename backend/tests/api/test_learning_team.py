@@ -138,7 +138,7 @@ async def test_manager_gets_their_reports_progress(
     await _enroll(test_db, user_id=report_a.id, course_id=course2.id, overdue=True)
     await test_db.commit()
 
-    response = staff_client.get("/api/v1/learning/team/progress")
+    response = await staff_client.get("/api/v1/learning/team/progress")
     assert response.status_code == 200
     payload = response.json()
     assert isinstance(payload, list)
@@ -157,7 +157,7 @@ async def test_manager_gets_their_reports_progress(
 @pytest.mark.asyncio
 async def test_staff_with_no_reports_gets_empty_list(staff_client):
     """Staff who manage nobody get [] — the frontend hides the Team tab."""
-    response = staff_client.get("/api/v1/learning/team/progress")
+    response = await staff_client.get("/api/v1/learning/team/progress")
     assert response.status_code == 200
     assert response.json() == []
 
@@ -165,5 +165,5 @@ async def test_staff_with_no_reports_gets_empty_list(staff_client):
 @pytest.mark.asyncio
 async def test_patron_is_forbidden(patron_client):
     """Patrons cannot reach the team-progress endpoint at all."""
-    response = patron_client.get("/api/v1/learning/team/progress")
+    response = await patron_client.get("/api/v1/learning/team/progress")
     assert response.status_code == 403

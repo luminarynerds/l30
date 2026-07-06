@@ -77,7 +77,7 @@ export default function StreamingPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
+      <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
           <Play className="w-16 h-16 mx-auto mb-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('streaming.signInToAccessStreaming')}</h2>

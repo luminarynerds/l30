@@ -5,6 +5,7 @@
 import { Link } from 'react-router-dom'
 import { Users, Calendar, Clock, MapPin, ArrowRight } from 'lucide-react'
 import type { TechClass } from '@/api/tech-support-api'
+import { useTranslation } from '@/i18n'
 
 interface ClassesSectionProps {
   classes: TechClass[]
@@ -13,6 +14,7 @@ interface ClassesSectionProps {
 const TEASER_COUNT = 2
 
 export default function ClassesSection({ classes }: ClassesSectionProps): React.ReactElement {
+  const { t } = useTranslation()
   const teaser = classes.slice(0, TEASER_COUNT)
 
   return (
@@ -23,12 +25,12 @@ export default function ClassesSection({ classes }: ClassesSectionProps): React.
           id="tech-classes-heading"
           className="font-serif text-xl font-semibold text-lsc-dark dark:text-earth-50"
         >
-          Tech Classes & Workshops
+          {t('techSupport.classesHeading', 'Tech Classes & Workshops')}
         </h2>
       </div>
       <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          Free classes for beginners and beyond. Drop-ins welcome if space allows.
+          {t('techSupport.classesIntro', 'Free classes for beginners and beyond. Drop-ins welcome if space allows.')}
         </p>
         {teaser.length > 0 && (
           <ul className="space-y-3 mb-4">
@@ -63,7 +65,7 @@ export default function ClassesSection({ classes }: ClassesSectionProps): React.
           data-testid="tech-classes-see-all"
           className="inline-flex items-center gap-1 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded"
         >
-          See all classes
+          {t('techSupport.seeAllClasses', 'See all classes')}
           <ArrowRight aria-hidden="true" className="w-4 h-4" />
         </Link>
       </div>

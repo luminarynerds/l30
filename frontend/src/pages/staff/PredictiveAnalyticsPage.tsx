@@ -6,6 +6,7 @@ import React, { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { TrendingDown, TrendingUp, AlertTriangle, Users, Clock, Calendar, Activity } from 'lucide-react'
 import { AdminShell } from '../../components/shells/AdminShell'
+import { getCurrentLocale } from '@/i18n'
 import {
   getCirculationTrends,
   getCirculationAnalytics,
@@ -140,7 +141,7 @@ function bucketUpcomingDues(items: Array<{ due_date: string | null }>): OverdueB
 
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr)
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return d.toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric' })
 }
 
 // ---------------------------------------------------------------------------

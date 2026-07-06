@@ -1,6 +1,5 @@
 {
-  "$comment": "Auto-generated from app.schemas.circulation.PullListItem. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
-  "description": "Individual item in the pull list for staff to retrieve from shelves.",
+  "$comment": "Auto-generated from app.schemas.circulation.PullListItem. Do not edit manually - run: python scripts/generate_snapshots.py",
   "properties": {
     "barcode": {
       "anyOf": [
@@ -80,6 +79,11 @@
       "title": "Item Title",
       "type": "string"
     },
+    "no_show_count": {
+      "default": 0,
+      "title": "No Show Count",
+      "type": "integer"
+    },
     "patron_initials": {
       "title": "Patron Initials",
       "type": "string"
@@ -100,6 +104,23 @@
       "title": "Patron Name",
       "type": "string"
     },
+    "patron_on_way": {
+      "default": false,
+      "title": "Patron On Way",
+      "type": "boolean"
+    },
+    "qr_pickup_code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Qr Pickup Code"
+    },
     "shelf_location": {
       "anyOf": [
         {
@@ -111,6 +132,18 @@
       ],
       "default": null,
       "title": "Shelf Location"
+    },
+    "shelf_slot": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Shelf Slot"
     }
   },
   "required": [

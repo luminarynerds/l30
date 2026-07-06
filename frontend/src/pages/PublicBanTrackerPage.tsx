@@ -46,14 +46,15 @@ import { TurnstileWidget } from '@/components/TurnstileWidget'
 import { api } from '@/lib/api-client'
 
 const BAN_TYPE_OPTIONS = [
-  { value: 'challenged', label: 'Challenged' },
-  { value: 'restricted', label: 'Restricted' },
-  { value: 'banned', label: 'Banned' },
+  { value: 'challenged', labelKey: 'publicBanTracker.challenged', label: 'Challenged' },
+  { value: 'restricted', labelKey: 'publicBanTracker.restricted', label: 'Restricted' },
+  { value: 'banned', labelKey: 'publicBanTracker.banned', label: 'Banned' },
 ] as const
 
 type BanTypeValue = typeof BAN_TYPE_OPTIONS[number]['value']
 
 function BanReportSubmissionForm(): React.ReactElement {
+  const { t } = useTranslation()
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [stateCode, setStateCode] = useState('')
@@ -100,7 +101,7 @@ function BanReportSubmissionForm(): React.ReactElement {
       setSourceUrl('')
       setNotes('')
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Submission failed. Please try again.'
+      const msg = err instanceof Error ? err.message : t('publicBanTracker.submissionFailedPleaseTry', 'Submission failed. Please try again.')
       setErrorMsg(msg)
     } finally {
       setSubmitting(false)
@@ -118,14 +119,14 @@ function BanReportSubmissionForm(): React.ReactElement {
         className="bg-earth-50 dark:bg-earth-700/50 rounded-xl p-5 text-center"
       >
         <p className="text-sm text-lsc-dark dark:text-lsc-cream mb-3">
-          Thanks -- your submission is queued for staff review.
+          {t('publicBanTracker.thanksYourSubmissionIsQueued', 'Thanks -- your submission is queued for staff review.')}
         </p>
         <button
           type="button"
           onClick={() => setSuccess(false)}
           className="text-sm font-semibold text-lsc-rose dark:text-lsc-rose-light hover:underline"
         >
-          Submit another report
+          {t('publicBanTracker.submitAnotherReport', 'Submit another report')}
         </button>
       </div>
     )
@@ -135,7 +136,7 @@ function BanReportSubmissionForm(): React.ReactElement {
     <form onSubmit={handleSubmit} className="space-y-3" noValidate>
       <div>
         <label htmlFor="ban-form-title" className={labelClass}>
-          Title <span className="text-lsc-rose">*</span>
+          {t('publicBanTracker.formTitle', 'Title')} <span className="text-lsc-rose">*</span>
         </label>
         <input
           id="ban-form-title"
@@ -149,7 +150,7 @@ function BanReportSubmissionForm(): React.ReactElement {
       </div>
       <div>
         <label htmlFor="ban-form-author" className={labelClass}>
-          Author <span className="text-lsc-rose">*</span>
+          {t('publicBanTracker.formAuthor', 'Author')} <span className="text-lsc-rose">*</span>
         </label>
         <input
           id="ban-form-author"
@@ -164,7 +165,7 @@ function BanReportSubmissionForm(): React.ReactElement {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="ban-form-state" className={labelClass}>
-            State <span className="text-lsc-rose">*</span>
+            {t('publicBanTracker.formState', 'State')} <span className="text-lsc-rose">*</span>
           </label>
           <select
             id="ban-form-state"
@@ -173,7 +174,7 @@ function BanReportSubmissionForm(): React.ReactElement {
             onChange={(e) => setStateCode(e.target.value)}
             className={inputClass}
           >
-            <option value="">Select...</option>
+            <option value="">{t('publicBanTracker.selectEllipsis', 'Select...')}</option>
             {Object.entries(US_STATES_MAP).map(([code, name]) => (
               <option key={code} value={code}>
                 {code} -- {name}
@@ -183,7 +184,7 @@ function BanReportSubmissionForm(): React.ReactElement {
         </div>
         <div>
           <label htmlFor="ban-form-bantype" className={labelClass}>
-            Ban type <span className="text-lsc-rose">*</span>
+            {t('publicBanTracker.formBanType', 'Ban type')} <span className="text-lsc-rose">*</span>
           </label>
           <select
             id="ban-form-bantype"
@@ -192,10 +193,10 @@ function BanReportSubmissionForm(): React.ReactElement {
             onChange={(e) => setBanType(e.target.value as BanTypeValue | '')}
             className={inputClass}
           >
-            <option value="">Select...</option>
+            <option value="">{t('publicBanTracker.selectEllipsis', 'Select...')}</option>
             {BAN_TYPE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                {t(opt.labelKey, opt.label)}
               </option>
             ))}
           </select>
@@ -203,7 +204,7 @@ function BanReportSubmissionForm(): React.ReactElement {
       </div>
       <div>
         <label htmlFor="ban-form-district" className={labelClass}>
-          District
+          {t('publicBanTracker.formDistrict', 'District')}
         </label>
         <input
           id="ban-form-district"
@@ -216,7 +217,7 @@ function BanReportSubmissionForm(): React.ReactElement {
       </div>
       <div>
         <label htmlFor="ban-form-institution" className={labelClass}>
-          Institution
+          {t('publicBanTracker.formInstitution', 'Institution')}
         </label>
         <input
           id="ban-form-institution"
@@ -229,7 +230,7 @@ function BanReportSubmissionForm(): React.ReactElement {
       </div>
       <div>
         <label htmlFor="ban-form-reason" className={labelClass}>
-          Reason
+          {t('publicBanTracker.formReason', 'Reason')}
         </label>
         <select
           id="ban-form-reason"
@@ -237,7 +238,7 @@ function BanReportSubmissionForm(): React.ReactElement {
           onChange={(e) => setReasonCategory(e.target.value)}
           className={inputClass}
         >
-          <option value="">Select...</option>
+          <option value="">{t('publicBanTracker.selectEllipsis', 'Select...')}</option>
           {Object.entries(REASON_LABELS).map(([key, label]) => (
             <option key={key} value={key}>
               {label}
@@ -247,7 +248,7 @@ function BanReportSubmissionForm(): React.ReactElement {
       </div>
       <div>
         <label htmlFor="ban-form-source" className={labelClass}>
-          Source URL
+          {t('publicBanTracker.formSourceUrl', 'Source URL')}
         </label>
         <input
           id="ban-form-source"
@@ -260,7 +261,7 @@ function BanReportSubmissionForm(): React.ReactElement {
       </div>
       <div>
         <label htmlFor="ban-form-notes" className={labelClass}>
-          Notes
+          {t('publicBanTracker.formNotes', 'Notes')}
         </label>
         <textarea
           id="ban-form-notes"
@@ -288,11 +289,11 @@ function BanReportSubmissionForm(): React.ReactElement {
         {submitting ? (
           <>
             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-            Submitting...
+            {t('publicBanTracker.submittingEllipsis', 'Submitting...')}
           </>
         ) : (
           <>
-            Submit report
+            {t('publicBanTracker.submitReport', 'Submit report')}
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </>
         )}
@@ -368,7 +369,7 @@ function Pagination({
       aria-label={t('aria.publicBanTracker.pagination')}
     >
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
-        Showing page {page} of {totalPages} ({formatNumber(total)} total reports)
+        {t('publicBanTracker.showingPageXOfY', { page, totalPages, total: formatNumber(total) })}
       </p>
 
       <div className="flex items-center gap-1">
@@ -399,7 +400,7 @@ function Pagination({
                   ? 'bg-lsc-rose text-white'
                   : 'border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700'
               }`}
-              aria-label={`Page ${p}`}
+              aria-label={t('publicBanTracker.pageX', { page: p })}
               aria-current={p === page ? 'page' : undefined}
             >
               {p}
@@ -462,7 +463,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
 
   return (
     <StandardPageLayout
-      title="Book Ban Tracker"
+      title={t('publicBanTracker.bookBanTracker', 'Book Ban Tracker')}
       subtitle={t('publicBanTracker.trackingBookBansChallengesAnd')}
       icon={ShieldAlert}
       isLoading={statsLoading && reportsLoading}
@@ -474,17 +475,14 @@ export default function PublicBanTrackerPage(): React.ReactElement {
           <div>
             <h2 className="text-2xl font-serif font-bold mb-2">{t('publicBanTracker.theFreedomToReadIs')}</h2>
             <p className="text-white/85 text-base leading-relaxed max-w-2xl mb-4">
-              Book bans are accelerating across the country. School boards, legislatures, and
-              library committees are removing or restricting access to books at unprecedented
-              rates. This tracker aggregates publicly reported bans, challenges, and restrictions
-              so communities can stay informed and take action.
+              {t('publicBanTracker.bookBansAreAccelerating', 'Book bans are accelerating across the country. School boards, legislatures, and library committees are removing or restricting access to books at unprecedented rates. This tracker aggregates publicly reported bans, challenges, and restrictions so communities can stay informed and take action.')}
             </p>
             <Link
               to="/advocacy"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white/20 hover:bg-lsc-white/30 rounded-xl text-white font-semibold text-sm transition-colors"
             >
               <Megaphone className="w-4 h-4" aria-hidden="true" />
-              Take Action
+              {t('bannedBooks.takeAction')}
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
@@ -500,23 +498,23 @@ export default function PublicBanTrackerPage(): React.ReactElement {
 
       {stats && !statsError && !isEmpty && (
         <section aria-labelledby="stats-heading">
-          <h2 id="stats-heading" className="sr-only">Ban Statistics</h2>
+          <h2 id="stats-heading" className="sr-only">{t('publicBanTracker.banStatistics', 'Ban Statistics')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <StatCard
               value={stats.total_reports}
-              label="Total Ban Reports"
+              label={t('publicBanTracker.totalBanReports', 'Total Ban Reports')}
               icon={Ban}
               colorClass="bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400"
             />
             <StatCard
               value={stats.total_states}
-              label="States Affected"
+              label={t('publicBanTracker.statesAffected', 'States Affected')}
               icon={MapPin}
               colorClass="bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600 dark:text-status-warning-400"
             />
             <StatCard
               value={stats.total_has_in_cataloges}
-              label="Banned Books in Our Catalog"
+              label={t('publicBanTracker.bannedBooksInOurCatalog', 'Banned Books in Our Catalog')}
               icon={Library}
               colorClass="bg-status-success-100 dark:bg-status-success-900/30 text-status-success-600 dark:text-status-success-400"
             />
@@ -532,7 +530,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       {/* State Breakdown Grid */}
       {stats && stats.by_state.length > 0 && (
         <section aria-labelledby="state-breakdown-heading">
-          <h2 id="state-breakdown-heading" className="sr-only">State Breakdown</h2>
+          <h2 id="state-breakdown-heading" className="sr-only">{t('publicBanTracker.stateBreakdown', 'State Breakdown')}</h2>
           <StateMap stateData={stats.by_state} selectedState={selectedState} onStateClick={setSelectedState} />
         </section>
       )}
@@ -540,7 +538,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       {/* Monthly trend timeline */}
       {!isEmpty && (
         <section aria-labelledby="timeline-heading">
-          <h2 id="timeline-heading" className="sr-only">Monthly Trend</h2>
+          <h2 id="timeline-heading" className="sr-only">{t('publicBanTracker.monthlyTrend', 'Monthly Trend')}</h2>
           <TimelineChart buckets={timelineBuckets} />
         </section>
       )}
@@ -563,30 +561,25 @@ export default function PublicBanTrackerPage(): React.ReactElement {
                 id="empty-state-heading"
                 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
               >
-                We're still gathering reports.
+                {t('publicBanTracker.wereStillGatheringReports', "We're still gathering reports.")}
               </h2>
             </div>
             <div className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed space-y-3 max-w-3xl">
               <p>
-                This tracker aggregates ban and challenge reports from PEN America's Index of School
-                Book Bans, the American Library Association's Office for Intellectual Freedom, and
-                verified entries from library staff. Each report is reviewed before it appears here.
+                {t('publicBanTracker.thisTrackerAggregatesBanAnd', "This tracker aggregates ban and challenge reports from PEN America's Index of School Book Bans, the American Library Association's Office for Intellectual Freedom, and verified entries from library staff. Each report is reviewed before it appears here.")}
               </p>
               <p>
-                We publish this page even when our database is empty because transparency about what
-                we know — and don't yet know — is part of defending the freedom to read. Censorship
-                rarely announces itself, and a quiet page is not the same as a quiet problem.
+                {t('publicBanTracker.wePublishThisPageEven', "We publish this page even when our database is empty because transparency about what we know — and don't yet know — is part of defending the freedom to read. Censorship rarely announces itself, and a quiet page is not the same as a quiet problem.")}
               </p>
               <p>
-                While we build out our data, the{' '}
+                {t('publicBanTracker.whileWeBuildOutOur', 'While we build out our data, the')}{' '}
                 <Link
                   to="/advocacy"
                   className="text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
                 >
-                  Advocacy Hub
+                  {t('publicBanTracker.advocacyHub', 'Advocacy Hub')}
                 </Link>{' '}
-                has tools to contact your representatives, and the source links further down this
-                page lead to up-to-date national tracking from PEN America and the ALA.
+                {t('publicBanTracker.hasToolsToContactYour', 'has tools to contact your representatives, and the source links further down this page lead to up-to-date national tracking from PEN America and the ALA.')}
               </p>
             </div>
           </div>
@@ -602,11 +595,11 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             id="book-list-heading"
             className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
           >
-            Ban Reports
+            {t('publicBanTracker.banReports', 'Ban Reports')}
           </h2>
           {!reportsLoading && (
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
-              ({formatNumber(totalReports)} total)
+              {t('publicBanTracker.xTotal', { count: formatNumber(totalReports) })}
             </span>
           )}
         </div>
@@ -636,7 +629,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         {reportsLoading && (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
-            <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/60">Loading reports...</span>
+            <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/60">{t('publicBanTracker.loadingReportsEllipsis', 'Loading reports...')}</span>
           </div>
         )}
 
@@ -649,7 +642,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               onClick={loadReports}
               className="mt-3 px-4 py-2 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-lg text-sm font-medium hover:bg-status-danger-200 dark:hover:bg-status-danger-900/50 transition-colors"
             >
-              Try again
+              {t('publicBanTracker.tryAgain', 'Try again')}
             </button>
           </div>
         )}
@@ -665,19 +658,18 @@ export default function PublicBanTrackerPage(): React.ReactElement {
                   onClick={clearFilters}
                   className="mt-3 text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
                 >
-                  Clear filters
+                  {t('publicBanTracker.clearFilters', 'Clear filters')}
                 </button>
               </>
             ) : (
               <>
                 <p className="text-lg font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
-                  This tracker is growing
+                  {t('publicBanTracker.thisTrackerIsGrowing', 'This tracker is growing')}
                 </p>
                 <p className="text-sm max-w-md mx-auto">
-                  We're actively gathering reports from PEN America, the ALA, and community sources.
-                  Check back soon, or visit our{' '}
-                  <Link to="/advocacy" className="text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium">Advocacy Hub</Link>{' '}
-                  to get involved.
+                  {t('publicBanTracker.wereActivelyGatheringReportsFrom', "We're actively gathering reports from PEN America, the ALA, and community sources. Check back soon, or visit our")}{' '}
+                  <Link to="/advocacy" className="text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium">{t('publicBanTracker.advocacyHub', 'Advocacy Hub')}</Link>{' '}
+                  {t('publicBanTracker.toGetInvolved', 'to get involved.')}
                 </p>
               </>
             )}
@@ -713,7 +705,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               id="type-breakdown-heading"
               className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream"
             >
-              By Action Type
+              {t('publicBanTracker.byActionType', 'By Action Type')}
             </h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -733,7 +725,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
                       : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
                   }`}
                   aria-pressed={selectedBanType === item.ban_type}
-                  aria-label={`Filter by ${badge.label}: ${item.count} reports`}
+                  aria-label={t('publicBanTracker.filterByXYReports', { label: badge.label, count: item.count })}
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-full ${badge.className}`}>
@@ -760,37 +752,35 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               id="report-ban-heading"
               className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
             >
-              Report a Book Ban
+              {t('publicBanTracker.reportABookBan', 'Report a Book Ban')}
             </h2>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed mb-4">
-                Know about a book that's been banned, challenged, or restricted in your community?
-                Help us track censorship by reporting it. Staff members verify all submissions before
-                they appear in the tracker.
+                {t('publicBanTracker.knowAboutABookThats', "Know about a book that's been banned, challenged, or restricted in your community? Help us track censorship by reporting it. Staff members verify all submissions before they appear in the tracker.")}
               </p>
-              <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">What to include:</h3>
+              <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('publicBanTracker.whatToInclude', 'What to include:')}</h3>
               <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1.5">
                 <li className="flex items-start gap-2">
                   <span className="text-lsc-rose mt-0.5">&#8226;</span>
-                  Book title and author
+                  {t('publicBanTracker.bookTitleAndAuthor', 'Book title and author')}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-lsc-rose mt-0.5">&#8226;</span>
-                  Location (state, district, or institution)
+                  {t('publicBanTracker.locationStateDistrictOrInstitution', 'Location (state, district, or institution)')}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-lsc-rose mt-0.5">&#8226;</span>
-                  Type of action (banned, challenged, restricted)
+                  {t('publicBanTracker.typeOfActionBannedChallenged', 'Type of action (banned, challenged, restricted)')}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-lsc-rose mt-0.5">&#8226;</span>
-                  Reason given for the challenge
+                  {t('publicBanTracker.reasonGivenForTheChallenge', 'Reason given for the challenge')}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-lsc-rose mt-0.5">&#8226;</span>
-                  News article or source link, if available
+                  {t('publicBanTracker.newsArticleOrSourceLink', 'News article or source link, if available')}
                 </li>
               </ul>
             </div>
@@ -810,36 +800,30 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               id="about-data-heading"
               className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
             >
-              About This Data
+              {t('publicBanTracker.aboutThisData', 'About This Data')}
             </h2>
           </div>
           <div className="grid md:grid-cols-2 gap-6 text-sm text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed">
             <div>
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Sources</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('publicBanTracker.sources', 'Sources')}</h3>
               <p className="mb-3">
-                Ban reports are aggregated from multiple sources including PEN America's Index of
-                School Book Bans, the American Library Association's Office for Intellectual Freedom,
-                news reports, and verified staff entries. Each report includes its source for transparency.
+                {t('publicBanTracker.banReportsAreAggregatedFrom', "Ban reports are aggregated from multiple sources including PEN America's Index of School Book Bans, the American Library Association's Office for Intellectual Freedom, news reports, and verified staff entries. Each report includes its source for transparency.")}
               </p>
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Definitions</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('publicBanTracker.definitions', 'Definitions')}</h3>
               <ul className="space-y-1.5">
-                <li><span className="font-medium">Banned:</span> Removed entirely from a library or school</li>
-                <li><span className="font-medium">Restricted:</span> Access limited (e.g., parental permission required, moved to a different section)</li>
-                <li><span className="font-medium">Challenged:</span> Formal complaint filed requesting removal, regardless of outcome</li>
+                <li><span className="font-medium">{t('publicBanTracker.bannedColon', 'Banned:')}</span> {t('publicBanTracker.removedEntirelyFromALibrary', 'Removed entirely from a library or school')}</li>
+                <li><span className="font-medium">{t('publicBanTracker.restrictedColon', 'Restricted:')}</span> {t('publicBanTracker.accessLimitedEgParentalPermission', 'Access limited (e.g., parental permission required, moved to a different section)')}</li>
+                <li><span className="font-medium">{t('publicBanTracker.challengedColon', 'Challenged:')}</span> {t('publicBanTracker.formalComplaintFiledRequestingRemoval', 'Formal complaint filed requesting removal, regardless of outcome')}</li>
               </ul>
             </div>
             <div>
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Limitations</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('publicBanTracker.limitations', 'Limitations')}</h3>
               <p className="mb-3">
-                This tracker reflects publicly documented cases and may not capture every ban
-                or challenge. Many removals happen quietly without formal reporting. Data may lag
-                behind real-time events as reports are verified before publication.
+                {t('publicBanTracker.thisTrackerReflectsPubliclyDocumented', 'This tracker reflects publicly documented cases and may not capture every ban or challenge. Many removals happen quietly without formal reporting. Data may lag behind real-time events as reports are verified before publication.')}
               </p>
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Catalog Matches</h3>
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('publicBanTracker.catalogMatches', 'Catalog Matches')}</h3>
               <p>
-                Books marked "In Our Catalog" are titles we carry at {branding.library_short_name}.
-                We believe access to challenged books is fundamental to intellectual freedom, and
-                we are committed to keeping these titles available to our community.
+                {t('publicBanTracker.booksMarkedInOurCatalog', { libraryShortName: branding.library_short_name })}
               </p>
             </div>
           </div>
@@ -855,7 +839,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               id="resources-heading"
               className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
             >
-              Learn More
+              {t('publicBanTracker.learnMore', 'Learn More')}
             </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -868,7 +852,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
               <Scale className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
                 <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">PEN America</div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Index of School Book Bans, research, and advocacy resources</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('publicBanTracker.indexOfSchoolBookBans', 'Index of School Book Bans, research, and advocacy resources')}</div>
               </div>
             </a>
             <a
@@ -879,8 +863,8 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             >
               <BookOpen className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
-                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">ALA Banned Books</div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Frequently challenged books, Banned Books Week, and freedom to read</div>
+                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">{t('bannedBooks.alaBannedBooks')}</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('publicBanTracker.frequentlyChallengedBooksBannedBooks', 'Frequently challenged books, Banned Books Week, and freedom to read')}</div>
               </div>
             </a>
             <a
@@ -891,8 +875,8 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             >
               <ShieldAlert className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
-                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">Office for Intellectual Freedom</div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Reporting tools, support for librarians, and intellectual freedom resources</div>
+                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">{t('publicBanTracker.officeForIntellectualFreedom', 'Office for Intellectual Freedom')}</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('publicBanTracker.reportingToolsSupportForLibrarians', 'Reporting tools, support for librarians, and intellectual freedom resources')}</div>
               </div>
             </a>
             <Link
@@ -901,8 +885,8 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             >
               <Library className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
-                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">Our Intellectual Freedom Page</div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Local challenge history, reconsideration requests, and our collection policy</div>
+                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">{t('publicBanTracker.ourIntellectualFreedomPage', 'Our Intellectual Freedom Page')}</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('publicBanTracker.localChallengeHistoryReconsiderationRequests', 'Local challenge history, reconsideration requests, and our collection policy')}</div>
               </div>
             </Link>
             <Link
@@ -911,8 +895,8 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             >
               <Megaphone className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
-                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">Advocacy Hub</div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Find your representatives, draft letters, and take action against censorship</div>
+                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">{t('publicBanTracker.advocacyHub', 'Advocacy Hub')}</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('publicBanTracker.findYourRepresentativesDraftLetters', 'Find your representatives, draft letters, and take action against censorship')}</div>
               </div>
             </Link>
             <a
@@ -923,8 +907,8 @@ export default function PublicBanTrackerPage(): React.ReactElement {
             >
               <Users className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/40 group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light flex-shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
               <div>
-                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">National Coalition Against Censorship</div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Anti-censorship advocacy, legal support, and educational materials</div>
+                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose dark:group-hover:text-lsc-rose-light transition-colors">{t('publicBanTracker.nationalCoalitionAgainstCensorship', 'National Coalition Against Censorship')}</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('publicBanTracker.anticensorshipAdvocacyLegalSupport', 'Anti-censorship advocacy, legal support, and educational materials')}</div>
               </div>
             </a>
           </div>
@@ -937,19 +921,17 @@ export default function PublicBanTrackerPage(): React.ReactElement {
           <Megaphone className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-              Make Your Voice Heard
+              {t('publicBanTracker.makeYourVoiceHeard', 'Make Your Voice Heard')}
             </h2>
             <p className="text-lsc-dark/80 dark:text-lsc-cream/80 text-sm leading-relaxed mb-4 max-w-2xl">
-              The freedom to read depends on people willing to stand up. Find your elected
-              officials, write a letter, and join the fight against censorship. Our Advocacy Hub
-              gives you the tools to take action.
+              {t('publicBanTracker.theFreedomToReadDepends', 'The freedom to read depends on people willing to stand up. Find your elected officials, write a letter, and join the fight against censorship. Our Advocacy Hub gives you the tools to take action.')}
             </p>
             <Link
               to="/advocacy"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose text-white font-semibold rounded-xl hover:bg-lsc-rose/90 transition-colors text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose dark:focus:ring-offset-earth-800"
             >
               <Megaphone className="w-4 h-4" aria-hidden="true" />
-              Visit Advocacy Hub
+              {t('publicBanTracker.visitAdvocacyHub', 'Visit Advocacy Hub')}
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>

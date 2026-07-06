@@ -4,6 +4,7 @@
  */
 import { useState, useEffect } from "react"
 import { Clock } from "lucide-react"
+import { getCurrentLocale } from '@/i18n'
 import {
   getTimesheetToday,
   getTimesheetSummary,
@@ -33,7 +34,7 @@ export function getWeekBounds(today: Date): { monday: string; sunday: string } {
 
 function fmtTime(iso: string | null): string {
   if (!iso) return "--"
-  return new Date(iso).toLocaleTimeString("en-US", {
+  return new Date(iso).toLocaleTimeString(getCurrentLocale(), {
     hour: "numeric",
     minute: "2-digit",
   })

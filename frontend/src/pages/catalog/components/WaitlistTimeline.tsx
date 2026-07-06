@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { clsx } from '@/utils/helpers'
+import { getCurrentLocale } from '@/i18n'
 
 interface WaitlistTimelineProps {
   position: number
@@ -40,7 +41,7 @@ export function WaitlistTimeline({
     },
     {
       label: estimatedReadyDate
-        ? `~${estimatedReadyDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+        ? `~${estimatedReadyDate.toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric' })}`
         : 'Soon',
       sublabel: 'Estimated',
       state: isReady ? 'completed' : 'future',

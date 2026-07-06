@@ -1580,3 +1580,10 @@ from .waitlist import WaitlistSignup  # noqa: F401
 
 # Legal clinic email opt-ins (PII: encrypted at rest, row deleted after send).
 from .legal_clinic_notify import LegalClinicNotify  # noqa: F401
+
+# Singleton library identity/branding row (GET /branding, demo seeder). Was
+# never imported here, so Base.metadata never saw it and no fresh install
+# ever created the table -- app/api/v1/branding.py's GET /branding 500'd on
+# every fresh install with "relation library_branding does not exist"
+# (found while verifying Task 5's demo seeder end-to-end).
+from .library_branding import LibraryBranding  # noqa: F401

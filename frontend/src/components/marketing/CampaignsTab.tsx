@@ -34,7 +34,7 @@ import {
   getCampaignStatusColor,
   getCampaignTypeLabel,
 } from '@/api/marketing-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { clean } from '@/lib/utils'
 import { CampaignForm } from './CampaignForm'
 import { CampaignViewModal } from './CampaignViewModal'
@@ -227,7 +227,7 @@ export function CampaignsTab({ token }: { token: string }): React.ReactElement {
                       </td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {campaign.scheduled_at
-                          ? new Date(campaign.scheduled_at).toLocaleDateString('en-US', {
+                          ? new Date(campaign.scheduled_at).toLocaleDateString(getCurrentLocale(), {
                               month: 'short',
                               day: 'numeric',
                               year: 'numeric',

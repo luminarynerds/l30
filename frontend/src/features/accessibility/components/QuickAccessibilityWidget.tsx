@@ -340,7 +340,8 @@ export function QuickAccessibilityWidget({
 
   // "Reset to defaults": turn every visual/sensory accommodation back to its
   // default so a patron who can't undo a change by hand can get the page back
-  // to normal in one tap. resetSettings keeps their saved profiles + language.
+  // to normal in one tap. resetSettings keeps their saved profiles (language
+  // lives in I18nContext, so reset never touches it).
   // announce() is called inline in the onClick (it's declared below), matching
   // the Calm work session pattern.
   const handleReset = useCallback(() => {

@@ -20,7 +20,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from '@/api/fetchApi'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 
 const FOCUS_MODE_STORAGE_KEY = 'l30:acq-dashboard:focus-mode'
@@ -227,7 +227,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
     if (diffMins < 60) return `${diffMins}m ago`
     if (diffHours < 24) return `${diffHours}h ago`
     if (diffDays < 7) return `${diffDays}d ago`
-    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    return date.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric" })
   }
 
   const getStatusColor = (status: string) => {

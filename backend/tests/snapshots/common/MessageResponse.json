@@ -1,6 +1,5 @@
 {
-  "$comment": "Auto-generated from app.schemas.common.MessageResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
-  "description": "Simple message-only response for operations that don't return data.\n\nUsed for DELETE operations and simple acknowledgments.\n\nExample:\n    {\n        \"message\": \"Item deleted successfully\",\n        \"status_code\": 200,\n        \"request_id\": \"req_550e8400...\"\n    }",
+  "$comment": "Auto-generated from app.schemas.common.MessageResponse. Do not edit manually - run: python scripts/generate_snapshots.py",
   "example": {
     "message": "Item deleted successfully",
     "request_id": "req_550e8400_e29b_41d4_a716",

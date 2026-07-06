@@ -59,7 +59,7 @@ class TestJoinReadingProgram:
     async def test_join_program_success(self, client, test_patron, reading_program):
         """Test successfully joining a reading program."""
         # Login
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -70,7 +70,7 @@ class TestJoinReadingProgram:
         token = login_response.json()["access_token"]
 
         # Join program
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/join",
             json={"program_id": reading_program.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -97,7 +97,7 @@ class TestJoinReadingProgram:
         await test_db.commit()
 
         # Login
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -107,7 +107,7 @@ class TestJoinReadingProgram:
         token = login_response.json()["access_token"]
 
         # Try to join again
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/join",
             json={"program_id": reading_program.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -118,7 +118,7 @@ class TestJoinReadingProgram:
 
     async def test_join_nonexistent_program(self, client, test_patron):
         """Test joining a program that doesn't exist."""
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -127,7 +127,7 @@ class TestJoinReadingProgram:
         )
         token = login_response.json()["access_token"]
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/join",
             json={"program_id": 99999},
             headers={"Authorization": f"Bearer {token}"},
@@ -138,7 +138,7 @@ class TestJoinReadingProgram:
 
     async def test_join_inactive_program(self, client, test_patron, reading_program_inactive):
         """Test attempting to join an inactive program."""
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -147,7 +147,7 @@ class TestJoinReadingProgram:
         )
         token = login_response.json()["access_token"]
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/join",
             json={"program_id": reading_program_inactive.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -158,7 +158,7 @@ class TestJoinReadingProgram:
 
     async def test_join_requires_authentication(self, client, reading_program):
         """Test that join endpoint requires authentication."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/join",
             json={"program_id": reading_program.id},
         )
@@ -172,7 +172,7 @@ class TestGetMyPrograms:
 
     async def test_get_my_programs_empty(self, client, test_patron):
         """Test getting programs when user has none."""
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -181,7 +181,7 @@ class TestGetMyPrograms:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/reading-programs/my-programs",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -202,7 +202,7 @@ class TestGetMyPrograms:
         await test_db.refresh(registration)
 
         # Login
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -211,7 +211,7 @@ class TestGetMyPrograms:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/reading-programs/my-programs",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -228,7 +228,7 @@ class TestGetMyPrograms:
 
     async def test_get_my_programs_requires_authentication(self, client):
         """Test that endpoint requires authentication."""
-        response = client.get("/api/v1/reading-programs/my-programs")
+        response = await client.get("/api/v1/reading-programs/my-programs")
         assert response.status_code == 401
 
 
@@ -238,7 +238,7 @@ class TestGetProgress:
 
     async def test_get_progress_empty(self, client, test_patron):
         """Test getting progress when user has no programs."""
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -247,7 +247,7 @@ class TestGetProgress:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/reading-programs/progress",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -280,7 +280,7 @@ class TestGetProgress:
         await test_db.commit()
 
         # Login
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -289,7 +289,7 @@ class TestGetProgress:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/reading-programs/progress",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -305,7 +305,7 @@ class TestGetProgress:
 
     async def test_get_progress_requires_authentication(self, client):
         """Test that endpoint requires authentication."""
-        response = client.get("/api/v1/reading-programs/progress")
+        response = await client.get("/api/v1/reading-programs/progress")
         assert response.status_code == 401
 
 
@@ -325,7 +325,7 @@ class TestLogReading:
         await test_db.commit()
 
         # Login
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -335,7 +335,7 @@ class TestLogReading:
         token = login_response.json()["access_token"]
 
         # Log reading
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/log-reading",
             json={
                 "program_id": reading_program.id,
@@ -358,7 +358,7 @@ class TestLogReading:
 
     async def test_log_reading_without_registration(self, client, test_patron, reading_program):
         """Test logging reading when user isn't registered."""
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -367,7 +367,7 @@ class TestLogReading:
         )
         token = login_response.json()["access_token"]
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/log-reading",
             json={
                 "program_id": reading_program.id,
@@ -392,7 +392,7 @@ class TestLogReading:
         await test_db.commit()
 
         # Login
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -401,7 +401,7 @@ class TestLogReading:
         )
         token = login_response.json()["access_token"]
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/log-reading",
             json={
                 "program_id": reading_program.id,
@@ -426,7 +426,7 @@ class TestLogReading:
         await test_db.commit()
 
         # Login
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -435,7 +435,7 @@ class TestLogReading:
         )
         token = login_response.json()["access_token"]
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/log-reading",
             json={
                 "program_id": reading_program.id,
@@ -451,7 +451,7 @@ class TestLogReading:
 
     async def test_log_reading_requires_authentication(self, client, reading_program):
         """Test that endpoint requires authentication."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/log-reading",
             json={
                 "program_id": reading_program.id,
@@ -474,7 +474,7 @@ class TestLogReading:
         await test_db.commit()
 
         # Login
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -483,7 +483,7 @@ class TestLogReading:
         )
         token = login_response.json()["access_token"]
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/log-reading",
             json={
                 "program_id": reading_program.id,
@@ -506,7 +506,7 @@ class TestEndpointIntegration:
 
     async def test_complete_workflow(self, client, test_patron, reading_program, test_db):
         """Test complete workflow: join -> log -> check progress."""
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -516,7 +516,7 @@ class TestEndpointIntegration:
         token = login_response.json()["access_token"]
 
         # Join program
-        join_response = client.post(
+        join_response = await client.post(
             "/api/v1/reading-programs/join",
             json={"program_id": reading_program.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -526,7 +526,7 @@ class TestEndpointIntegration:
 
         # Log multiple reading sessions
         for i in range(3):
-            log_response = client.post(
+            log_response = await client.post(
                 "/api/v1/reading-programs/log-reading",
                 json={
                     "program_id": reading_program.id,
@@ -540,7 +540,7 @@ class TestEndpointIntegration:
             assert log_response.status_code == 201
 
         # Check progress
-        progress_response = client.get(
+        progress_response = await client.get(
             "/api/v1/reading-programs/progress",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -564,13 +564,13 @@ class TestSimplifiedGetCompanionEndpoints:
     """Test GET companion endpoints for simplified reading program flows."""
 
     async def test_get_join_lists_active_programs(self, client, reading_program):
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={"email": "testuser@example.com", "password": "TestPassword123!"},
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/reading-programs/join",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -596,13 +596,13 @@ class TestSimplifiedGetCompanionEndpoints:
         test_db.add(entry)
         await test_db.commit()
 
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={"email": "testuser@example.com", "password": "TestPassword123!"},
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/reading-programs/log-entries",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -613,13 +613,13 @@ class TestSimplifiedGetCompanionEndpoints:
         assert any(e["registration_id"] == registration.id for e in data["entries"])
 
     async def test_get_log_reading_metadata(self, client):
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={"email": "testuser@example.com", "password": "TestPassword123!"},
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/reading-programs/log-reading",
             headers={"Authorization": f"Bearer {token}"},
         )

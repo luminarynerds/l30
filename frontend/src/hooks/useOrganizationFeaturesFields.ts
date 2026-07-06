@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
@@ -23,23 +23,38 @@ export function useOrganizationFeaturesFields<T extends Record<string, unknown>>
   options?: { successMessage?: string; errorMessage?: string; defaultReason?: string },
 ): UseOrganizationFeaturesFieldsResult<T> {
   const { features, loading, refetch } = useOrganizationFeatures()
-  const [value, setValue] = useState<T>(defaults)
+  const [value, setValueRaw] = useState<T>(defaults)
   const [saving, setSaving] = useState(false)
+  // The features context re-polls every 30s (live demo responsiveness). Each
+  // poll produces a new `features` object, which used to re-run the hydration
+  // effect below and silently wipe the user's unsaved edits mid-form (and the
+  // poll's loading flip unmounted consumers gating on `loading`). Track
+  // whether the user has edited anything; only hydrate from server state when
+  // the form is pristine. save() and refresh() reset the flag so post-save
+  // and Discard rehydration still work.
+  const dirtyRef = useRef(false)
 
   useEffect(() => {
     if (!features) return
+    if (dirtyRef.current) return
     const picked = {} as T
     ;(Object.keys(defaults) as Array<keyof T>).forEach((key) => {
       const fromFeatures = (features as unknown as Record<string, unknown>)[key as string]
       picked[key] = (fromFeatures !== undefined ? (fromFeatures as T[keyof T]) : defaults[key])
     })
-    setValue(picked)
+    setValueRaw(picked)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [features])
 
+  const setValue = useCallback<React.Dispatch<React.SetStateAction<T>>>((update) => {
+    dirtyRef.current = true
+    setValueRaw(update)
+  }, [])
+
   const setField = useCallback(
     <K extends keyof T>(field: K, fieldValue: T[K]) => {
-      setValue((prev) => ({ ...prev, [field]: fieldValue }))
+      dirtyRef.current = true
+      setValueRaw((prev) => ({ ...prev, [field]: fieldValue }))
     },
     [],
   )
@@ -75,6 +90,7 @@ export function useOrganizationFeaturesFields<T extends Record<string, unknown>>
           return
         }
         await api.patch(`${API_BASE}/organization-features`, payload)
+        dirtyRef.current = false
         await refetch()
         toast.success(options?.successMessage || 'Settings updated')
       } catch (error: unknown) {
@@ -91,5 +107,13 @@ export function useOrganizationFeaturesFields<T extends Record<string, unknown>>
     [value, features, refetch, options],
   )
 
-  return { value, setValue, setField, loading, saving, save, refresh: refetch }
+  const refresh = useCallback(async () => {
+    // Discard: drop local edits and rehydrate from the next fetch.
+    dirtyRef.current = false
+    await refetch()
+  }, [refetch])
+
+  // Initial load only: once features exist, background polls must not flip
+  // consumers (which gate on `loading`) back into their unmounted state.
+  return { value, setValue, setField, loading: loading && features === null, saving, save, refresh }
 }

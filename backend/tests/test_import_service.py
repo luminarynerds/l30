@@ -282,7 +282,7 @@ class TestImportPipeline:
     """Full pipeline integration tests."""
 
     @pytest.mark.asyncio
-    async def test_upload_and_validate_patrons(self, test_db):
+    async def test_upload_and_validate_patrons(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import (
             ImportJobType, ImportJobStatus, DuplicateAction,
@@ -296,7 +296,7 @@ class TestImportPipeline:
             job_type=ImportJobType.PATRONS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=10.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         assert job.id is not None
         assert job.status == ImportJobStatus.PENDING
@@ -309,7 +309,7 @@ class TestImportPipeline:
         assert job.error_rows == 0
 
     @pytest.mark.asyncio
-    async def test_validate_invalid_patrons(self, test_db):
+    async def test_validate_invalid_patrons(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import ImportJobType, ImportJobStatus, DuplicateAction
 
@@ -321,7 +321,7 @@ class TestImportPipeline:
             job_type=ImportJobType.PATRONS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=10.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         job = await ImportService.validate(test_db, job)
         assert job.status == ImportJobStatus.VALIDATED
@@ -330,7 +330,7 @@ class TestImportPipeline:
         assert len(job.validation_report["errors"]) > 0
 
     @pytest.mark.asyncio
-    async def test_preview_returns_rows(self, test_db):
+    async def test_preview_returns_rows(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import ImportJobType, DuplicateAction
 
@@ -342,7 +342,7 @@ class TestImportPipeline:
             job_type=ImportJobType.PATRONS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=10.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         job = await ImportService.validate(test_db, job)
         records = await ImportService.preview(test_db, job, limit=10)
@@ -351,7 +351,7 @@ class TestImportPipeline:
         assert records[0].source_data["name"] == "Alice Johnson"
 
     @pytest.mark.asyncio
-    async def test_dry_run_patrons(self, test_db):
+    async def test_dry_run_patrons(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import ImportJobType, DuplicateAction
 
@@ -363,7 +363,7 @@ class TestImportPipeline:
             job_type=ImportJobType.PATRONS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=10.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         job = await ImportService.validate(test_db, job)
         report = await ImportService.dry_run(test_db, job)
@@ -372,7 +372,7 @@ class TestImportPipeline:
         assert len(report["sample_records"]) > 0
 
     @pytest.mark.asyncio
-    async def test_execute_patrons(self, test_db):
+    async def test_execute_patrons(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import (
             ImportJobType, ImportJobStatus, DuplicateAction,
@@ -388,7 +388,7 @@ class TestImportPipeline:
             job_type=ImportJobType.PATRONS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=10.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         job = await ImportService.validate(test_db, job)
         job = await ImportService.execute(test_db, job)
@@ -405,7 +405,7 @@ class TestImportPipeline:
         assert alice.first_name == "Alice"
 
     @pytest.mark.asyncio
-    async def test_execute_catalog_items(self, test_db):
+    async def test_execute_catalog_items(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import (
             ImportJobType, ImportJobStatus, DuplicateAction,
@@ -421,7 +421,7 @@ class TestImportPipeline:
             job_type=ImportJobType.CATALOG_ITEMS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=10.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         job = await ImportService.validate(test_db, job)
         job = await ImportService.execute(test_db, job)
@@ -437,7 +437,7 @@ class TestImportPipeline:
         assert gatsby.publication_year == 1925
 
     @pytest.mark.asyncio
-    async def test_rollback_patrons(self, test_db):
+    async def test_rollback_patrons(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import (
             ImportJobType, ImportJobStatus, DuplicateAction,
@@ -453,7 +453,7 @@ class TestImportPipeline:
             job_type=ImportJobType.PATRONS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=10.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         job = await ImportService.validate(test_db, job)
         job = await ImportService.execute(test_db, job)
@@ -475,7 +475,7 @@ class TestImportPipeline:
         assert after == before - 3
 
     @pytest.mark.asyncio
-    async def test_duplicate_detection_skip(self, test_db):
+    async def test_duplicate_detection_skip(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import ImportJobType, DuplicateAction
         from app.models.user import User, UserRole
@@ -502,7 +502,7 @@ class TestImportPipeline:
             job_type=ImportJobType.PATRONS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=50.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         job = await ImportService.validate(test_db, job)
         report = await ImportService.dry_run(test_db, job)
@@ -510,7 +510,7 @@ class TestImportPipeline:
         assert report["would_skip"] >= 1
 
     @pytest.mark.asyncio
-    async def test_column_mapping_revalidate(self, test_db):
+    async def test_column_mapping_revalidate(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import ImportJobType, ImportJobStatus, DuplicateAction
 
@@ -525,7 +525,7 @@ class TestImportPipeline:
             job_type=ImportJobType.PATRONS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=10.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         job = await ImportService.validate(test_db, job)
         # Will have errors because "name" and "email" are not found
@@ -542,7 +542,7 @@ class TestImportPipeline:
         assert job.error_rows == 0  # Now valid
 
     @pytest.mark.asyncio
-    async def test_error_threshold_auto_rollback(self, test_db):
+    async def test_error_threshold_auto_rollback(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import (
             ImportJobType, ImportJobStatus, DuplicateAction,
@@ -557,7 +557,7 @@ class TestImportPipeline:
             job_type=ImportJobType.HOLDINGS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=5.0,  # Very low threshold
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         job = await ImportService.validate(test_db, job)
         job = await ImportService.execute(test_db, job)
@@ -565,7 +565,7 @@ class TestImportPipeline:
         assert job.status in (ImportJobStatus.ROLLED_BACK, ImportJobStatus.COMPLETED)
 
     @pytest.mark.asyncio
-    async def test_list_jobs(self, test_db):
+    async def test_list_jobs(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import ImportJobType, DuplicateAction
 
@@ -577,7 +577,7 @@ class TestImportPipeline:
             job_type=ImportJobType.PATRONS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=10.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         await ImportService.upload(
             db=test_db,
@@ -586,7 +586,7 @@ class TestImportPipeline:
             job_type=ImportJobType.PATRONS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=10.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         await test_db.flush()
 
@@ -595,7 +595,7 @@ class TestImportPipeline:
         assert len(jobs) >= 2
 
     @pytest.mark.asyncio
-    async def test_get_job(self, test_db):
+    async def test_get_job(self, test_db, test_admin):
         from app.services.import_service import ImportService
         from app.models.import_job import ImportJobType, DuplicateAction
 
@@ -607,7 +607,7 @@ class TestImportPipeline:
             job_type=ImportJobType.PATRONS,
             duplicate_action=DuplicateAction.SKIP,
             error_threshold=10.0,
-            created_by_id=1,
+            created_by_id=test_admin.id,
         )
         await test_db.flush()
 
