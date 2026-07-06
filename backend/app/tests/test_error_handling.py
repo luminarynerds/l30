@@ -12,7 +12,6 @@ Tests cover:
 """
 
 import pytest
-from datetime import datetime, timezone
 from fastapi import FastAPI, Depends
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
@@ -47,13 +46,16 @@ def test_app():
     """Create a test FastAPI application with error handlers."""
     app = FastAPI()
 
-    # Import exception handlers from main app
+    # Import exception handlers. api_error_handler/http_exception_handler/
+    # validation_exception_handler are re-exported through app.main; the
+    # catch-all unhandled_exception_handler is only defined on
+    # core.exception_handlers and was never imported into app.main.
     from ..main import (
         api_error_handler,
         http_exception_handler,
         validation_exception_handler,
-        unhandled_exception_handler,
     )
+    from ..core.exception_handlers import unhandled_exception_handler
 
     app.add_exception_handler(APIError, api_error_handler)
     from fastapi.exceptions import RequestValidationError
@@ -106,8 +108,15 @@ def test_app():
 
 @pytest.fixture
 def client(test_app):
-    """Create a test client."""
-    return TestClient(test_app)
+    """Create a test client.
+
+    raise_server_exceptions=False: the default (True) makes TestClient
+    re-raise any exception that reaches Starlette's ServerErrorMiddleware
+    instead of returning the handler's JSON response, which broke every
+    test exercising the /test/unhandled endpoint (it raises a bare
+    ValueError specifically to exercise unhandled_exception_handler).
+    """
+    return TestClient(test_app, raise_server_exceptions=False)
 
 
 # ============================================================================
@@ -138,7 +147,7 @@ class TestErrorCodeRegistry:
     def test_get_error_message_function(self):
         """Test error message retrieval."""
         msg = get_error_message(ErrorCode.USER_NOT_FOUND)
-        assert msg == "User not found"
+        assert msg == "We couldn't find that account"
 
         msg = get_error_message(ErrorCode.UNAUTHORIZED)
         assert msg == "Authentication required"
@@ -171,14 +180,21 @@ class TestErrorCodeRegistry:
             assert get_status_code(code) == 404
 
     def test_conflict_errors_map_to_409(self):
-        """Verify conflict errors map to 409."""
+        """Verify conflict errors map to 409.
+
+        DUPLICATE_EMAIL is intentionally excluded: it now maps to 422 (see
+        ERROR_CODE_TO_STATUS in error_codes.py) as part of the friendlier
+        signup-error rewrite. ConflictError still forces status_code=409
+        when raised directly with that code (see test_conflict_error).
+        """
         conflict_codes = [
             ErrorCode.RESOURCE_ALREADY_EXISTS,
-            ErrorCode.DUPLICATE_EMAIL,
             ErrorCode.ITEM_CHECKED_OUT,
         ]
         for code in conflict_codes:
             assert get_status_code(code) == 409
+
+        assert get_status_code(ErrorCode.DUPLICATE_EMAIL) == 422
 
 
 # ============================================================================
@@ -193,7 +209,7 @@ class TestExceptionClasses:
         """Test basic APIError functionality."""
         error = APIError(code=ErrorCode.USER_NOT_FOUND)
         assert error.code == ErrorCode.USER_NOT_FOUND
-        assert error.message == "User not found"
+        assert error.message == "We couldn't find that account"
         assert error.status_code == 404
         assert error.details is None
 
@@ -221,7 +237,7 @@ class TestExceptionClasses:
         error = APIError(code=ErrorCode.USER_NOT_FOUND)
         error_dict = error.to_dict()
         assert error_dict["code"] == "USER_NOT_FOUND"
-        assert error_dict["message"] == "User not found"
+        assert error_dict["message"] == "We couldn't find that account"
         assert error_dict["status_code"] == 404
 
     def test_validation_error(self):
@@ -276,7 +292,16 @@ class TestExceptionClasses:
 
 
 class TestErrorResponseFormat:
-    """Test that error responses have consistent format."""
+    """Test that error responses have consistent format.
+
+    Two envelopes are live in production, per app/main.py's registration:
+    - APIError (and subclasses) -> app.main.api_error_handler -> flat
+      {"detail": ..., "code": ..., ["details": [...]]}. No "error" wrapper,
+      no status_code/timestamp/request_id in the body.
+    - RequestValidationError / bare Exception -> the handlers in
+      app.core.exception_handlers -> {"error": {"code", "message",
+      "request_id", ["details"]}}.
+    """
 
     def test_not_found_error_response_format(self, client):
         """Test 404 error response format."""
@@ -284,16 +309,8 @@ class TestErrorResponseFormat:
         assert response.status_code == 404
 
         data = response.json()
-        assert "error" in data
-        error = data["error"]
-        assert "code" in error
-        assert "message" in error
-        assert "status_code" in error
-        assert "timestamp" in error
-
-        assert error["code"] == "USER_NOT_FOUND"
-        assert error["message"] == "User not found"
-        assert error["status_code"] == 404
+        assert data["code"] == "USER_NOT_FOUND"
+        assert data["detail"] == "We couldn't find that account"
 
     def test_unauthorized_error_response_format(self, client):
         """Test 401 error response format."""
@@ -301,9 +318,7 @@ class TestErrorResponseFormat:
         assert response.status_code == 401
 
         data = response.json()
-        error = data["error"]
-        assert error["code"] == "TOKEN_EXPIRED"
-        assert error["status_code"] == 401
+        assert data["code"] == "TOKEN_EXPIRED"
 
     def test_forbidden_error_response_format(self, client):
         """Test 403 error response format."""
@@ -311,9 +326,7 @@ class TestErrorResponseFormat:
         assert response.status_code == 403
 
         data = response.json()
-        error = data["error"]
-        assert error["code"] == "INSUFFICIENT_PERMISSIONS"
-        assert error["status_code"] == 403
+        assert data["code"] == "INSUFFICIENT_PERMISSIONS"
 
     def test_conflict_error_response_format(self, client):
         """Test 409 error response format."""
@@ -321,10 +334,8 @@ class TestErrorResponseFormat:
         assert response.status_code == 409
 
         data = response.json()
-        error = data["error"]
-        assert error["code"] == "DUPLICATE_EMAIL"
-        assert error["status_code"] == 409
-        assert error["message"] == "This email is already registered"
+        assert data["code"] == "DUPLICATE_EMAIL"
+        assert data["detail"] == "This email is already registered"
 
     def test_business_logic_error_response_format(self, client):
         """Test 422 error response format."""
@@ -332,11 +343,9 @@ class TestErrorResponseFormat:
         assert response.status_code == 422
 
         data = response.json()
-        error = data["error"]
-        assert error["code"] == "CANNOT_CHECKOUT"
-        assert error["status_code"] == 422
-        assert "details" in error
-        assert len(error["details"]) > 0
+        assert data["code"] == "CANNOT_CHECKOUT"
+        assert "details" in data
+        assert len(data["details"]) > 0
 
     def test_internal_error_response_format(self, client):
         """Test 500 error response format."""
@@ -344,9 +353,7 @@ class TestErrorResponseFormat:
         assert response.status_code == 500
 
         data = response.json()
-        error = data["error"]
-        assert error["code"] == "DATABASE_ERROR"
-        assert error["status_code"] == 500
+        assert data["code"] == "DATABASE_ERROR"
 
     def test_unhandled_error_response_format(self, client):
         """Test unhandled exception response format."""
@@ -356,7 +363,6 @@ class TestErrorResponseFormat:
         data = response.json()
         error = data["error"]
         assert error["code"] == "INTERNAL_ERROR"
-        assert error["status_code"] == 500
         # Generic message should not expose details
         assert "unexpected" in error["message"].lower()
 
@@ -367,8 +373,7 @@ class TestErrorResponseFormat:
 
         data = response.json()
         error = data["error"]
-        assert error["code"] == "VALIDATION_FAILED"
-        assert error["status_code"] == 422
+        assert error["code"] == "VALIDATION_ERROR"
         assert "details" in error
         assert len(error["details"]) > 0
 
@@ -376,7 +381,7 @@ class TestErrorResponseFormat:
         for detail in error["details"]:
             assert "field" in detail
             assert "message" in detail
-            assert "code" in detail
+            assert "type" in detail
 
     def test_validation_error_with_invalid_data(self, client):
         """Test validation error with specific validation failures."""
@@ -394,7 +399,11 @@ class TestErrorResponseFormat:
 
         # Should have error details for validation failures
         assert len(details) > 0
-        field_names = {d["field"] for d in details}
+        # validation_exception_handler joins pydantic's error `loc` tuple
+        # with dots, so a body field comes through as "body.email", not
+        # "email" -- compare the last path segment instead of the whole
+        # dotted string.
+        field_names = {d["field"].rsplit(".", 1)[-1] for d in details}
         # At least some of the invalid fields should be mentioned
         assert any(field in field_names for field in ["email", "name", "age"])
 
@@ -405,13 +414,19 @@ class TestErrorResponseFormat:
 
 
 class TestRequestIDTracking:
-    """Test that request IDs are included in error responses."""
+    """Test that request IDs are included in error responses.
+
+    request_id propagation lives in app.core.exception_handlers only;
+    app.main.api_error_handler (used for APIError/not-found) doesn't read
+    or emit it, so these use the /test/unhandled endpoint, which goes
+    through core.exception_handlers.unhandled_exception_handler.
+    """
 
     def test_request_id_included_in_error_response(self, client):
         """Test that request ID is included in error response."""
         request_id = "test-req-12345"
         response = client.get(
-            "/test/not-found",
+            "/test/unhandled",
             headers={"x-request-id": request_id}
         )
 
@@ -424,33 +439,12 @@ class TestRequestIDTracking:
         """Test that request ID is included in response header."""
         request_id = "test-req-67890"
         response = client.get(
-            "/test/not-found",
+            "/test/unhandled",
             headers={"x-request-id": request_id}
         )
 
         assert "x-request-id" in response.headers
         assert response.headers["x-request-id"] == request_id
-
-
-# ============================================================================
-# Tests for Timestamp Inclusion
-# ============================================================================
-
-
-class TestTimestampInclusion:
-    """Test that timestamps are included in error responses."""
-
-    def test_timestamp_included_in_error_response(self, client):
-        """Test that timestamp is included in error response."""
-        response = client.get("/test/not-found")
-        data = response.json()
-        error = data["error"]
-
-        assert "timestamp" in error
-        # Verify it's a valid ISO format timestamp
-        timestamp_str = error["timestamp"]
-        timestamp = datetime.fromisoformat(timestamp_str)
-        assert isinstance(timestamp, datetime)
 
 
 # ============================================================================

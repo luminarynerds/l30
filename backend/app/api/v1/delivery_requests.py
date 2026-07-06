@@ -108,7 +108,7 @@ async def create_delivery_request(
 async def get_my_delivery_requests(
     request: Request,
     patron: User = Depends(require_patron),
-    status_filter: Optional[DeliveryRequestStatus] = Query(None),
+    status_filter: Optional[DeliveryRequestStatus] = Query(None, alias="status"),
     db: AsyncSession = Depends(get_db),
 ) -> list[DeliveryRequestResponse]:
     """
@@ -200,7 +200,7 @@ async def cancel_delivery_request(
 async def list_delivery_requests(
     request: Request,
     staff_user: User = Depends(require_staff),
-    status_filter: Optional[DeliveryRequestStatus] = Query(None),
+    status_filter: Optional[DeliveryRequestStatus] = Query(None, alias="status"),
     frequency_filter: Optional[DeliveryFrequency] = Query(None),
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),

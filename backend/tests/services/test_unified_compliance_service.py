@@ -646,7 +646,7 @@ class TestComplianceRequirementModel:
     """Tests for the ComplianceRequirement model structure."""
 
     def test_requirement_tablename(self):
-        assert ComplianceRequirement.__tablename__ == "compliance_requirements"
+        assert ComplianceRequirement.__tablename__ == "unified_compliance_requirements"
 
     def test_violation_tablename(self):
         assert ComplianceViolation.__tablename__ == "compliance_violations"

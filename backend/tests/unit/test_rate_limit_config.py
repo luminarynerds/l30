@@ -207,8 +207,13 @@ class TestGetRateLimit:
 
     def test_auth_has_tightest_write_limits(self):
         auth_write = CATEGORY_LIMITS[EndpointCategory.AUTH].write_per_minute
+        # PUBLIC_FORM (anonymous, Turnstile-gated patron submission forms)
+        # is deliberately tighter than AUTH (write=3 vs 10, see its comment
+        # in rate_limit_config.py) -- it's a later, intentional addition for
+        # a higher-risk unauthenticated surface, not a regression of auth's
+        # own limit.
         for cat, limits in CATEGORY_LIMITS.items():
-            if cat != EndpointCategory.AUTH:
+            if cat not in (EndpointCategory.AUTH, EndpointCategory.PUBLIC_FORM):
                 # Auth should be among the tightest (10/min for write)
                 assert auth_write <= limits.write_per_minute
 

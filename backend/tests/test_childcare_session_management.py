@@ -228,6 +228,8 @@ async def test_update_session_cancel_allowed_with_active_registrations(test_db):
 @pytest.mark.asyncio
 async def test_update_session_persists_field_changes(test_db):
     """Smoke check: every mutable field actually round-trips through update."""
+    from app.models.room import Room
+
     session = await _mk_session(
         test_db,
         day=date(2026, 8, 3),
@@ -236,11 +238,18 @@ async def test_update_session_persists_field_changes(test_db):
         max_children=6,
     )
 
+    # room_id has a real FK to rooms.id -- a made-up id would fail the
+    # constraint, so create a real room to point at.
+    room = Room(name="Storytime Room")
+    test_db.add(room)
+    await test_db.commit()
+    await test_db.refresh(room)
+
     updates = {
         "start_time": "10:30",
         "end_time": "13:15",
         "max_children": 8,
-        "room_id": 42,
+        "room_id": room.id,
         "staff_id": None,  # explicit clear
         "status": ChildcareSessionStatus.in_progress,
     }
@@ -249,7 +258,7 @@ async def test_update_session_persists_field_changes(test_db):
     assert updated.start_time == "10:30"
     assert updated.end_time == "13:15"
     assert updated.max_children == 8
-    assert updated.room_id == 42
+    assert updated.room_id == room.id
     assert updated.staff_id is None
     assert updated.status == ChildcareSessionStatus.in_progress
 

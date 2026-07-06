@@ -47,7 +47,15 @@ class JapaneseName:
         current_order: NameOrder = NameOrder.FAMILY_GIVEN,
     ) -> 'JapaneseName':
         instance = cls()
-        parts = display_name.strip().split()
+        display_name = display_name.strip()
+
+        # Handle inverted "Family, Given" format (see parse_japanese_name for
+        # the same handling): a plain whitespace split would otherwise leave
+        # the comma stuck to the family name ("Tezuka,").
+        if "," in display_name:
+            parts = [p.strip() for p in display_name.split(",")]
+        else:
+            parts = display_name.split()
 
         if len(parts) >= 2:
             if current_order == NameOrder.FAMILY_GIVEN:

@@ -5,12 +5,21 @@ TDD Tests for Circulation Pagination
 
 Tests pagination for circulation endpoints (checkouts, holds, fines).
 These tests follow TDD principles - write tests first, implement pagination second.
+
+Contract notes (see app/core/pagination.py + app/schemas/common.py):
+  - Query param is ``page_size`` (not ``per_page``); FastAPI silently drops
+    unrecognized query params, so passing ``per_page`` is a no-op and the
+    endpoint falls back to its default.
+  - Default page size is 20 (PaginationDefaults.DEFAULT_PAGE_SIZE); max is
+    100 (PaginationDefaults.MAX_PAGE_SIZE).
+  - Response envelope is ``{"data": [...], "pagination": {...}}``, and the
+    pagination block uses ``per_page``/``total``/``total_pages`` (not a flat
+    ``items``/``pages`` at the top level).
 """
 
 import pytest
 from datetime import datetime, timedelta
 from decimal import Decimal
-from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User, UserRole
@@ -24,11 +33,9 @@ class TestCheckoutsPagination:
 
     @pytest.mark.asyncio
     async def test_get_checkouts_returns_paginated_results(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, client
     ):
         """Test that GET /checkouts returns paginated results"""
-        from app.main import app
-
         # Create multiple checkouts
         items = []
         for i in range(15):
@@ -53,40 +60,35 @@ class TestCheckoutsPagination:
             checkouts.append(checkout)
         await test_db.commit()
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-            # Get checkouts with pagination
-            response = await client.get(
-                "/api/v1/checkouts",
-                params={"page": 1, "per_page": 10},
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        # Get checkouts with pagination
+        response = await client.get(
+            "/api/v1/circulation/checkouts",
+            params={"page": 1, "page_size": 10},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert "items" in data
-            assert "total" in data
-            assert "page" in data
-            assert "per_page" in data
-            assert "pages" in data
-            assert len(data["items"]) == 10
-            assert data["total"] == 15
-            assert data["page"] == 1
-            assert data["pages"] == 2
+        assert response.status_code == 200
+        data = response.json()
+        assert "data" in data
+        assert "pagination" in data
+        pagination = data["pagination"]
+        assert len(data["data"]) == 10
+        assert pagination["total"] == 15
+        assert pagination["page"] == 1
+        assert pagination["total_pages"] == 2
 
     @pytest.mark.asyncio
-    async def test_checkouts_default_page_1_per_page_50(
-        self, test_db: AsyncSession, test_patron: User
+    async def test_checkouts_default_page_1_per_page_20(
+        self, test_db: AsyncSession, test_patron: User, client
     ):
-        """Test that checkouts default to page=1, per_page=50"""
-        from app.main import app
-
+        """Test that checkouts default to page=1, page_size=20"""
         # Create some checkouts
         for i in range(5):
             item = CatalogItem(title=f"Book {i+1}", status=ItemStatus.checked_out)
@@ -103,60 +105,54 @@ class TestCheckoutsPagination:
             test_db.add(checkout)
         await test_db.commit()
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-            # Get checkouts without pagination params
-            response = await client.get(
-                "/api/v1/checkouts",
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        # Get checkouts without pagination params
+        response = await client.get(
+            "/api/v1/circulation/checkouts",
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["page"] == 1
-            assert data["per_page"] == 50
-            assert len(data["items"]) == 5
+        assert response.status_code == 200
+        data = response.json()
+        pagination = data["pagination"]
+        assert pagination["page"] == 1
+        assert pagination["per_page"] == 20
+        assert len(data["data"]) == 5
 
     @pytest.mark.asyncio
     async def test_checkouts_max_per_page_is_100(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, client
     ):
-        """Test that checkouts max per_page is 100"""
-        from app.main import app
+        """Test that checkouts max page_size is 100"""
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Try to request more than 100 per page -- page_size is validated
+        # (ge=1, le=100) by PaginationParams, so exceeding it is a 422,
+        # not a silent clamp.
+        response = await client.get(
+            "/api/v1/circulation/checkouts",
+            params={"page_size": 200},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            # Try to request more than 100 per page
-            response = await client.get(
-                "/api/v1/checkouts",
-                params={"per_page": 200},
-                headers={"Authorization": f"Bearer {token}"}
-            )
-
-            assert response.status_code == 200
-            data = response.json()
-            # Should be capped at 100
-            assert data["per_page"] == 100
+        assert response.status_code == 422
 
     @pytest.mark.asyncio
     async def test_checkouts_handles_page_beyond_total_pages(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, client
     ):
         """Test that requesting page beyond total returns empty results"""
-        from app.main import app
-
         # Create 5 checkouts
         for i in range(5):
             item = CatalogItem(title=f"Book {i+1}", status=ItemStatus.checked_out)
@@ -173,26 +169,25 @@ class TestCheckoutsPagination:
             test_db.add(checkout)
         await test_db.commit()
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-            # Request page 10 when there's only 1 page
-            response = await client.get(
-                "/api/v1/checkouts",
-                params={"page": 10, "per_page": 10},
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        # Request page 10 when there's only 1 page
+        response = await client.get(
+            "/api/v1/circulation/checkouts",
+            params={"page": 10, "page_size": 10},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["items"] == []
-            assert data["total"] == 5
-            assert data["page"] == 10
+        assert response.status_code == 200
+        data = response.json()
+        assert data["data"] == []
+        assert data["pagination"]["total"] == 5
+        assert data["pagination"]["page"] == 10
 
 
 class TestHoldsPagination:
@@ -200,11 +195,9 @@ class TestHoldsPagination:
 
     @pytest.mark.asyncio
     async def test_get_holds_returns_paginated_results(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, client
     ):
         """Test that GET /holds returns paginated results"""
-        from app.main import app
-
         # Create multiple holds
         items = []
         for i in range(20):
@@ -229,47 +222,44 @@ class TestHoldsPagination:
             holds.append(hold)
         await test_db.commit()
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-            # Get first page
-            response = await client.get(
-                "/api/v1/holds",
-                params={"page": 1, "per_page": 10},
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        # Get first page
+        response = await client.get(
+            "/api/v1/circulation/holds",
+            params={"page": 1, "page_size": 10},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert len(data["items"]) == 10
-            assert data["total"] == 20
-            assert data["page"] == 1
-            assert data["pages"] == 2
+        assert response.status_code == 200
+        data = response.json()
+        assert len(data["data"]) == 10
+        assert data["pagination"]["total"] == 20
+        assert data["pagination"]["page"] == 1
+        assert data["pagination"]["total_pages"] == 2
 
-            # Get second page
-            response = await client.get(
-                "/api/v1/holds",
-                params={"page": 2, "per_page": 10},
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        # Get second page
+        response = await client.get(
+            "/api/v1/circulation/holds",
+            params={"page": 2, "page_size": 10},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert len(data["items"]) == 10
-            assert data["page"] == 2
+        assert response.status_code == 200
+        data = response.json()
+        assert len(data["data"]) == 10
+        assert data["pagination"]["page"] == 2
 
     @pytest.mark.asyncio
     async def test_holds_returns_total_count(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, client
     ):
         """Test that holds endpoint returns correct total count"""
-        from app.main import app
-
         # Create 7 holds
         for i in range(7):
             item = CatalogItem(title=f"Book {i+1}", status=ItemStatus.on_hold)
@@ -285,23 +275,22 @@ class TestHoldsPagination:
             test_db.add(hold)
         await test_db.commit()
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-            # Get holds
-            response = await client.get(
-                "/api/v1/holds",
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        # Get holds
+        response = await client.get(
+            "/api/v1/circulation/holds",
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["total"] == 7
+        assert response.status_code == 200
+        data = response.json()
+        assert data["pagination"]["total"] == 7
 
 
 class TestFinesPagination:
@@ -309,11 +298,9 @@ class TestFinesPagination:
 
     @pytest.mark.asyncio
     async def test_get_fines_returns_paginated_results(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, client
     ):
         """Test that GET /fines returns paginated results"""
-        from app.main import app
-
         # Create multiple fines
         fines = []
         for i in range(12):
@@ -330,35 +317,32 @@ class TestFinesPagination:
             fines.append(fine)
         await test_db.commit()
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-            # Get fines with pagination
-            response = await client.get(
-                "/api/v1/fines",
-                params={"page": 1, "per_page": 5},
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        # Get fines with pagination
+        response = await client.get(
+            "/api/v1/circulation/fines",
+            params={"page": 1, "page_size": 5},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert len(data["items"]) == 5
-            assert data["total"] == 12
-            assert data["page"] == 1
-            assert data["pages"] == 3
+        assert response.status_code == 200
+        data = response.json()
+        assert len(data["data"]) == 5
+        assert data["pagination"]["total"] == 12
+        assert data["pagination"]["page"] == 1
+        assert data["pagination"]["total_pages"] == 3
 
     @pytest.mark.asyncio
     async def test_fines_default_pagination(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, client
     ):
         """Test fines default pagination parameters"""
-        from app.main import app
-
         # Create some fines
         for i in range(3):
             fine = Fine(
@@ -372,24 +356,23 @@ class TestFinesPagination:
             test_db.add(fine)
         await test_db.commit()
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-            # Get fines without pagination params
-            response = await client.get(
-                "/api/v1/fines",
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        # Get fines without pagination params
+        response = await client.get(
+            "/api/v1/circulation/fines",
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["page"] == 1
-            assert data["per_page"] == 50
+        assert response.status_code == 200
+        data = response.json()
+        assert data["pagination"]["page"] == 1
+        assert data["pagination"]["per_page"] == 20
 
 
 class TestPaginationMetadata:
@@ -397,11 +380,9 @@ class TestPaginationMetadata:
 
     @pytest.mark.asyncio
     async def test_returns_correct_page_metadata(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, client
     ):
         """Test that correct pagination metadata is returned"""
-        from app.main import app
-
         # Create 25 checkouts
         for i in range(25):
             item = CatalogItem(title=f"Book {i+1}", status=ItemStatus.checked_out)
@@ -418,38 +399,36 @@ class TestPaginationMetadata:
             test_db.add(checkout)
         await test_db.commit()
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-            # Get page 2 with 10 per page
-            response = await client.get(
-                "/api/v1/checkouts",
-                params={"page": 2, "per_page": 10},
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        # Get page 2 with 10 per page
+        response = await client.get(
+            "/api/v1/circulation/checkouts",
+            params={"page": 2, "page_size": 10},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            assert response.status_code == 200
-            data = response.json()
+        assert response.status_code == 200
+        data = response.json()
+        pagination = data["pagination"]
 
-            # Verify metadata
-            assert data["total"] == 25
-            assert data["page"] == 2
-            assert data["per_page"] == 10
-            assert data["pages"] == 3  # ceil(25/10)
-            assert len(data["items"]) == 10
+        # Verify metadata
+        assert pagination["total"] == 25
+        assert pagination["page"] == 2
+        assert pagination["per_page"] == 10
+        assert pagination["total_pages"] == 3  # ceil(25/10)
+        assert len(data["data"]) == 10
 
     @pytest.mark.asyncio
     async def test_last_page_has_remaining_items(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, client
     ):
         """Test that last page has correct number of remaining items"""
-        from app.main import app
-
         # Create 23 holds
         for i in range(23):
             item = CatalogItem(title=f"Book {i+1}", status=ItemStatus.on_hold)
@@ -465,29 +444,28 @@ class TestPaginationMetadata:
             test_db.add(hold)
         await test_db.commit()
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-            # Get last page (page 3, 10 per page)
-            response = await client.get(
-                "/api/v1/holds",
-                params={"page": 3, "per_page": 10},
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        # Get last page (page 3, 10 per page)
+        response = await client.get(
+            "/api/v1/circulation/holds",
+            params={"page": 3, "page_size": 10},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            assert response.status_code == 200
-            data = response.json()
+        assert response.status_code == 200
+        data = response.json()
 
-            # Last page should have 3 items (23 % 10)
-            assert len(data["items"]) == 3
-            assert data["total"] == 23
-            assert data["page"] == 3
-            assert data["pages"] == 3
+        # Last page should have 3 items (23 % 10)
+        assert len(data["data"]) == 3
+        assert data["pagination"]["total"] == 23
+        assert data["pagination"]["page"] == 3
+        assert data["pagination"]["total_pages"] == 3
 
 
 class TestPaginationValidation:
@@ -495,66 +473,60 @@ class TestPaginationValidation:
 
     @pytest.mark.asyncio
     async def test_rejects_invalid_page_number(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, client
     ):
         """Test that invalid page numbers are rejected"""
-        from app.main import app
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Try page 0
+        response = await client.get(
+            "/api/v1/circulation/checkouts",
+            params={"page": 0},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            # Try page 0
-            response = await client.get(
-                "/api/v1/checkouts",
-                params={"page": 0},
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        assert response.status_code == 422
 
-            assert response.status_code == 422
+        # Try negative page
+        response = await client.get(
+            "/api/v1/circulation/checkouts",
+            params={"page": -1},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            # Try negative page
-            response = await client.get(
-                "/api/v1/checkouts",
-                params={"page": -1},
-                headers={"Authorization": f"Bearer {token}"}
-            )
-
-            assert response.status_code == 422
+        assert response.status_code == 422
 
     @pytest.mark.asyncio
     async def test_rejects_invalid_per_page(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, client
     ):
-        """Test that invalid per_page values are rejected"""
-        from app.main import app
+        """Test that invalid page_size values are rejected"""
+        # Login
+        login_response = await client.post(
+            "/api/v1/auth/login",
+            json={"email": test_patron.email, "password": "TestPassword123!"}
+        )
+        token = login_response.json()["access_token"]
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Login
-            login_response = await client.post(
-                "/api/v1/auth/login",
-                json={"email": test_patron.email, "password": "TestPassword123!"}
-            )
-            token = login_response.json()["access_token"]
+        # Try page_size 0
+        response = await client.get(
+            "/api/v1/circulation/checkouts",
+            params={"page_size": 0},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            # Try per_page 0
-            response = await client.get(
-                "/api/v1/checkouts",
-                params={"per_page": 0},
-                headers={"Authorization": f"Bearer {token}"}
-            )
+        assert response.status_code == 422
 
-            assert response.status_code == 422
+        # Try negative page_size
+        response = await client.get(
+            "/api/v1/circulation/checkouts",
+            params={"page_size": -10},
+            headers={"Authorization": f"Bearer {token}"}
+        )
 
-            # Try negative per_page
-            response = await client.get(
-                "/api/v1/checkouts",
-                params={"per_page": -10},
-                headers={"Authorization": f"Bearer {token}"}
-            )
-
-            assert response.status_code == 422
+        assert response.status_code == 422

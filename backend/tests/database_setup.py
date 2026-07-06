@@ -132,6 +132,72 @@ def _ensure_enum_types(base, engine) -> None:
                     print(f"   ⚠️  enum {ct.name}: {e}")
 
 
+def _ensure_enum_values(base, engine) -> None:
+    """Heal drift between a long-lived test DB's native enum labels and the
+    current Python StrEnum members (Postgres only, additive, idempotent).
+
+    ``_ensure_enum_types`` only *creates* a type if it's entirely missing
+    (``checkfirst=True``); it no-ops for a type that already exists, even if
+    that existing type predates later ``ALTER TYPE ... ADD VALUE`` migrations
+    or later members added straight to the Python enum. On a shared,
+    long-lived ``l30_test`` database this leaves native enums (confirmed for
+    ``notificationtype`` and ``importjobtype``) stuck with a stale label set
+    from whenever the type was first created, silently breaking any test that
+    inserts a currently-valid-in-Python value the DB type has never heard of
+    (``InvalidTextRepresentationError``). ``alembic/versions/initial_schema.sql``
+    -- a pg_dump of a real, fully-migrated database -- confirms the full
+    label sets used here are the actual current production shape, not a
+    hypothetical/new migration. Diff DB labels vs. Python enum members per
+    type and ``ALTER TYPE ... ADD VALUE IF NOT EXISTS`` for the gap. Additive
+    only (never removes a label); fail-soft per type/value.
+    """
+    from sqlalchemy import Enum as SAEnum
+
+    # More than one *distinct* Python enum class can map to the same native
+    # Postgres type name (e.g. NotificationType in app/models/notification.py
+    # and the unrelated ShiftSwapNotificationType in app/models/shift_swap.py
+    # both declare name="notificationtype") -- they genuinely share one
+    # physical DB type, so "want" must be the union of every Python enum's
+    # values across all columns using that type name, not just the first
+    # column encountered.
+    want_by_type: dict = {}
+    for table in base.metadata.tables.values():
+        for col in table.columns:
+            ct = col.type
+            if isinstance(ct, SAEnum) and ct.name:
+                want_by_type.setdefault(ct.name, set()).update(ct.enums)
+
+    with engine.connect() as conn:
+        conn = conn.execution_options(isolation_level="AUTOCOMMIT")
+        for type_name, want in want_by_type.items():
+            try:
+                have = {
+                    row[0]
+                    for row in conn.execute(
+                        text(
+                            "SELECT e.enumlabel FROM pg_enum e "
+                            "JOIN pg_type t ON e.enumtypid = t.oid "
+                            "WHERE t.typname = :name"
+                        ),
+                        {"name": type_name},
+                    )
+                }
+                if not have:
+                    continue  # type doesn't exist yet -- _ensure_enum_types handles it
+                missing = want - have
+                for value in sorted(missing):
+                    # ALTER TYPE ... ADD VALUE doesn't support bind params in
+                    # all drivers; `value` comes only from our own trusted
+                    # Python StrEnum definitions, never external input.
+                    conn.execute(
+                        text(f"ALTER TYPE \"{type_name}\" ADD VALUE IF NOT EXISTS '{value}'")
+                    )
+                if missing:
+                    print(f"   + enum {type_name}: added {sorted(missing)}")
+            except Exception as e:  # noqa: BLE001 -- best-effort per type
+                print(f"   [warn] enum value reconcile {type_name}: {e}")
+
+
 def _reconcile_missing_columns(base, engine) -> None:
     """Additive-only heal: ``ADD COLUMN IF NOT EXISTS`` for model columns missing
     from existing tables (Postgres). Never drops or alters existing columns.
@@ -179,6 +245,46 @@ def _reconcile_missing_columns(base, engine) -> None:
                     print(f"   ⚠️  {table.name}.{col.name}: {e}")
         if added:
             print(f"✅ additive reconcile added {added} missing column(s)")
+
+
+def _ensure_search_tsv_trigger(engine) -> None:
+    """Recreate the catalog_items.search_tsv trigger that powers FTS.
+
+    ``search_tsv`` is a plain nullable Column in the SQLAlchemy model (see
+    app/models/catalog.py) -- it is populated by a Postgres trigger defined
+    only in a migration (alembic/versions/20260510_schema_sync_007_restore_search_tsv.py),
+    not by any ORM-level default/Computed(). ``create_all()`` therefore
+    creates the column but never the trigger that fills it in, so every
+    catalog_items row inserted through the test harness gets search_tsv=NULL
+    and full-text search (websearch_to_tsquery/@@) silently matches nothing.
+    Recreate the same function + trigger here (idempotent: CREATE OR REPLACE
+    + DROP TRIGGER IF EXISTS) so tests can exercise real FTS behavior.
+    """
+    from sqlalchemy import text as _text
+
+    with engine.begin() as conn:
+        conn.execute(_text("""
+            CREATE OR REPLACE FUNCTION catalog_items_search_tsv_update() RETURNS trigger AS $$
+            BEGIN
+              NEW.search_tsv :=
+                setweight(to_tsvector('english', COALESCE(NEW.title, '')), 'A') ||
+                setweight(to_tsvector('english', COALESCE(NEW.author, '')), 'B') ||
+                setweight(to_tsvector('english', COALESCE(NEW.subjects, '')), 'C') ||
+                setweight(to_tsvector('english', COALESCE(NEW.description, '')), 'D');
+              RETURN NEW;
+            END;
+            $$ LANGUAGE plpgsql;
+        """))
+        conn.execute(_text(
+            "DROP TRIGGER IF EXISTS catalog_items_search_tsv_trigger ON catalog_items"
+        ))
+        conn.execute(_text("""
+            CREATE TRIGGER catalog_items_search_tsv_trigger
+              BEFORE INSERT OR UPDATE OF title, author, subjects, description
+              ON catalog_items
+              FOR EACH ROW
+              EXECUTE FUNCTION catalog_items_search_tsv_update()
+        """))
 
 
 async def create_tables_from_models(database_url: str = DATABASE_URL):
@@ -296,9 +402,15 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
             # the manual scripts/rebuild_test_db.py full rebuild.
             try:
                 _ensure_enum_types(Base, engine)
+                _ensure_enum_values(Base, engine)
                 _reconcile_missing_columns(Base, engine)
             except Exception as e:  # noqa: BLE001 — heal is best-effort, never fatal
                 print(f"⚠️  additive schema reconcile skipped: {e}")
+
+            try:
+                _ensure_search_tsv_trigger(engine)
+            except Exception as e:  # noqa: BLE001 — best-effort, never fatal
+                print(f"⚠️  search_tsv trigger reconcile skipped: {e}")
 
             return True
         except Exception as e:

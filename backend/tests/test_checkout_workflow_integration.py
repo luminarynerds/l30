@@ -333,7 +333,28 @@ class TestCheckoutReturn:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that late return creates fine"""
+        from app.models.fine import FinePolicy, FinePolicyType
         from app.services.schedulers import calculate_daily_overdue_fines
+
+        # apply_fine_policy (called by calculate_daily_overdue_fines) looks
+        # up an active FinePolicy for the checkout; with none in the DB it
+        # logs a warning and silently skips fine creation.
+        policy = FinePolicy(
+            name="Test Daily Rate Policy",
+            policy_type=FinePolicyType.daily_rate,
+            applies_to_item_types="all",
+            applies_to_user_roles="all",
+            fine_per_day=Decimal("0.25"),
+            grace_period_hours=0,
+            minimum_fine_amount=Decimal("0.00"),
+            maximum_daily_fine=Decimal("50.00"),
+            maximum_cap=Decimal("50.00"),
+            is_active=True,
+            applies_on_weekends=True,
+            applies_on_holidays=True,
+        )
+        test_db.add(policy)
+        await test_db.commit()
 
         now = datetime.now(timezone.utc)
 
@@ -349,15 +370,21 @@ class TestCheckoutReturn:
 
         checkout_id = checkout.id
 
-        # Mark as overdue and calculate fine
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        # Mark as overdue and calculate fine. `app.services.scheduler_service`
+        # doesn't exist anymore -- the scheduled jobs live under
+        # app.services.schedulers/, and send_email is defined in
+        # app.core.email (imported directly into circulation_jobs.py, not
+        # re-exported), so that's the patch target to prevent a real send if
+        # anything downstream ever triggers a notification.
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # Fine should exist
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout_id))
         fine = result.scalar_one()
         assert fine is not None
-        assert fine.status == FineStatus.pending
+        # FineStatus has no "pending" member; new fines are created "unpaid".
+        assert fine.status == FineStatus.unpaid
 
     @pytest.mark.asyncio
     async def test_return_advances_hold_queue(

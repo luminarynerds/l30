@@ -108,9 +108,9 @@ def test_seed_quote_counts():
     import importlib.util
     import pathlib
 
-    mig = pathlib.Path(
-        "/opt/l30-quotes-admin/backend/alembic/versions/"
-        "homepage_quotes_001_add_homepage_quotes.py"
+    mig = (
+        pathlib.Path(__file__).resolve().parents[1]
+        / "alembic" / "versions" / "homepage_quotes_001_add_homepage_quotes.py"
     )
     spec = importlib.util.spec_from_file_location("hq_mig", mig)
     mod = importlib.util.module_from_spec(spec)

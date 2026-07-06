@@ -41,7 +41,7 @@ from app.models.unified_compliance_audit import (
 async def compliance_requirement(test_db, test_admin):
     """Create a test compliance requirement."""
     req = ComplianceRequirement(
-        organization_id=test_admin.organization_id or 1,
+        organization_id=1,  # User has no organization_id -- single-tenant app
         regulation_type=RegulationType.CIPA,
         requirement_code="CIPA-001",
         requirement_title="Internet content filtering for minors",
@@ -89,7 +89,7 @@ async def compliance_violation(test_db, compliance_requirement):
 async def compliance_incident(test_db, test_admin):
     """Create a test compliance incident."""
     incident = ComplianceIncident(
-        organization_id=test_admin.organization_id or 1,
+        organization_id=1,  # User has no organization_id -- single-tenant app
         incident_number="INC-20260207-TEST01",
         category=IncidentCategory.unauthorized_access,
         severity=ComplianceIncidentSeverity.major,
@@ -112,7 +112,7 @@ async def audit_entries(test_db, test_admin):
     """Create a chain of test audit entries."""
     from app.services.unified_compliance_service import UnifiedComplianceService
 
-    org_id = test_admin.organization_id or 1
+    org_id = 1  # User has no organization_id -- single-tenant app
     entries = []
     for i in range(3):
         entry = await UnifiedComplianceService.create_audit_entry(
@@ -135,7 +135,7 @@ async def audit_entries(test_db, test_admin):
 async def retention_rule(test_db, test_admin):
     """Create a test retention policy rule."""
     rule = RetentionPolicyRule(
-        organization_id=test_admin.organization_id or 1,
+        organization_id=1,  # User has no organization_id -- single-tenant app
         rule_name="Delete old checkout history",
         rule_description="Remove checkout records older than 3 years",
         data_category=DataCategory.checkout_history,
@@ -161,7 +161,7 @@ async def staff_access_entries(test_db, test_staff, test_patron):
     entries = []
     for i in range(3):
         entry = StaffAccessLog(
-            organization_id=test_staff.organization_id or 1,
+            organization_id=1,  # User has no organization_id -- single-tenant app
             staff_id=test_staff.id,
             staff_role="STAFF",
             access_type=AccessType.view,

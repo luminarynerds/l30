@@ -179,6 +179,14 @@ class TestRecalculateGemScores:
         mock_emb.embedding = None
         service._get_popular_embeddings = AsyncMock(return_value=[mock_emb])
 
+        # recalculate_gem_scores queries all_embeddings before checking
+        # whether the popular set has any usable vectors, so db.execute
+        # must be wired up even though this test's focus is the
+        # "no valid popular embeddings" short-circuit.
+        mock_result = MagicMock()
+        mock_result.scalars.return_value.all.return_value = []
+        mock_db.execute = AsyncMock(return_value=mock_result)
+
         result = await service.recalculate_gem_scores()
 
         assert result["processed"] == 0

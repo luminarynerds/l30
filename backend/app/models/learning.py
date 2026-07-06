@@ -435,8 +435,13 @@ class UserPreferences(Base):
     enable_focus_timer = Column(Boolean, default=False)
     enable_break_reminders = Column(Boolean, default=False)
 
-    # Generic UI state (catch-all for client-side preferences synced to DB)
-    ui_state = Column(JSONB, default=dict, server_default=text("'{}'::jsonb"))
+    # Generic UI state (catch-all for client-side preferences synced to DB).
+    # Unadorned '{}' rather than '{}'::jsonb: Postgres coerces the untyped
+    # literal to the column type in a DEFAULT clause (verified: identical
+    # stored value/type), and the explicit ::jsonb cast is invalid DDL
+    # syntax outside Postgres, which broke Base.metadata.create_all against
+    # SQLite in app/tests fixtures that build a from-scratch schema.
+    ui_state = Column(JSONB, default=dict, server_default=text("'{}'"))
     language_preference = Column(String(10), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())

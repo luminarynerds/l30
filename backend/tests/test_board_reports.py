@@ -184,7 +184,7 @@ class TestBoardReportService:
         assert len(prompts["general"]) > 0
 
     @pytest.mark.asyncio
-    async def test_save_report_to_db(self, db_session: AsyncSession, sample_dates):
+    async def test_save_report_to_db(self, db_session: AsyncSession, sample_dates, admin_user):
         """Test saving report to database."""
         start_date, end_date = sample_dates
         service = BoardReportService(db_session)
@@ -205,12 +205,12 @@ class TestBoardReportService:
         db_report = await service.save_report_to_db(
             report_data=report_data,
             recipient_emails=["board@library.org"],
-            created_by_id=1,
+            created_by_id=admin_user.id,
         )
 
         # Verify report was saved
         assert db_report.id is not None
-        assert db_report.status == "draft"
+        assert db_report.status == "generated"
         assert db_report.stats_snapshot == report_data
 
 
@@ -343,14 +343,14 @@ class TestBoardReportTemplate:
     """Tests for BoardReportTemplate."""
 
     @pytest.mark.asyncio
-    async def test_create_template(self, db_session: AsyncSession):
+    async def test_create_template(self, db_session: AsyncSession, admin_user):
         """Test creating a report template."""
         template = BoardReportTemplate(
             name="Executive Summary",
             is_default=True,
             is_active=True,
             include_sections={"circulation": True, "financial": True},
-            created_by=1,
+            created_by=admin_user.id,
         )
 
         db_session.add(template)
@@ -365,7 +365,7 @@ class TestBoardReportSchedule:
     """Tests for BoardReportSchedule."""
 
     @pytest.mark.asyncio
-    async def test_create_schedule(self, db_session: AsyncSession):
+    async def test_create_schedule(self, db_session: AsyncSession, admin_user):
         """Test creating a report schedule."""
         schedule = BoardReportSchedule(
             name="Monthly Board Report",
@@ -375,7 +375,7 @@ class TestBoardReportSchedule:
             time_of_day="09:00",
             report_format="both",
             include_comparison=True,
-            created_by=1,
+            created_by=admin_user.id,
         )
 
         db_session.add(schedule)
