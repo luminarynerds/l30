@@ -24,8 +24,15 @@ from app.schemas.user import ForgotPasswordRequest
 
 
 def _make_request():
-    """Build a minimal Request stand-in for the handler."""
-    return SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"))
+    """Build a minimal Request stand-in for the handler.
+
+    app/core/rate_limit.py's client_ip() (used by the handler to log/rate
+    -limit) now checks request.headers for CF-Connecting-IP / X-Real-IP
+    before falling back to request.client.host -- this stub predates that
+    and had no .headers at all, so client_ip() raised AttributeError before
+    the handler ever got to the behavior these tests actually cover.
+    """
+    return SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"), headers={})
 
 
 def _make_db_with(user):

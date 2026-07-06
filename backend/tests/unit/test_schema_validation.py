@@ -60,10 +60,18 @@ class TestEmailValidation:
             assert email.lower() == result
 
     def test_validate_email_normalizes_to_lowercase(self):
-        """Test that emails are normalized to lowercase."""
+        """Test that emails are normalized to lowercase.
+
+        Only for the domain, not the local part: validate_email_allow_test
+        delegates non-reserved-TLD addresses to the `email_validator`
+        library's `.normalized`, which (correctly, per RFC 5321 local-part
+        case sensitivity) lowercases the domain only. This email's TLD
+        (.com) isn't in _RFC2606_RESERVED_TLDS, so it takes that path, not
+        the local regex fallback that fully lowercases everything.
+        """
         email = "Test.User@EXAMPLE.COM"
         result = validate_email_allow_test(email)
-        assert result == email.lower()
+        assert result == "Test.User@example.com"
 
     def test_validate_email_invalid_format(self):
         """Test rejection of invalid email formats."""

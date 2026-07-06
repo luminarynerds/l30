@@ -285,7 +285,14 @@ class BibliographicDescription:
 @dataclass
 class NCIPMessage:
 
-    message_type: NCIPMessageType
+    # init=False: every concrete subclass sets this itself in
+    # __post_init__ (e.g. LookupItemRequest sets NCIPMessageType.LOOKUP_ITEM)
+    # immediately after construction. Leaving it a required, no-default
+    # dataclass field forced every caller to pass a message_type that would
+    # just get overwritten -- e.g. `LookupItemRequest(item_id=...)` raised
+    # "missing 1 required positional argument: 'message_type'" even though
+    # nothing anywhere in the codebase ever supplies one.
+    message_type: NCIPMessageType = field(init=False, default=None)
     from_agency: Optional[NCIPAgencyId] = None
     to_agency: Optional[NCIPAgencyId] = None
 

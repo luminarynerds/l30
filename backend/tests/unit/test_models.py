@@ -4,7 +4,7 @@
 Unit tests for database models.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
@@ -57,7 +57,10 @@ class TestCheckoutModel:
 
     async def test_checkout_due_date(self, test_db, test_checkout):
         """Test checkout has valid due date."""
-        assert test_checkout.due_date > datetime.now()
+        # due_date is a DateTime(timezone=True) column -- comparing to a
+        # naive datetime.now() raises TypeError once it's loaded back
+        # tz-aware from the DB.
+        assert test_checkout.due_date > datetime.now(timezone.utc)
 
     async def test_checkout_returned_at_nullable(self, test_db, test_checkout):
         """Test checkout returned_at is initially null."""

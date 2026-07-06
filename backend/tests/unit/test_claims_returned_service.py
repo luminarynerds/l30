@@ -248,7 +248,12 @@ class TestFileClaim:
             send_notification=False,
         )
 
-        # Check lost item record was created
+        # Check lost item record was created. file_claim() doesn't
+        # selectinload dispute.lost_item_record (it's created after the
+        # dispute in the same call), so a bare attribute access lazy-loads
+        # it -- and outside the session's own greenlet that raises
+        # MissingGreenlet. Refresh explicitly first.
+        await test_db.refresh(result.dispute, attribute_names=["lost_item_record"])
         lost_record = result.dispute.lost_item_record
         assert lost_record is not None
         assert lost_record.lost_type == LostItemType.CLAIMS_RETURNED
@@ -712,6 +717,9 @@ class TestResolutionWorkflow:
         await test_db.flush()
 
         # Update lost item record with fine
+        # See test_file_claim_creates_lost_item_record: lost_item_record
+        # isn't eager-loaded by file_claim(), so refresh before touching it.
+        await test_db.refresh(file_result.dispute, attribute_names=["lost_item_record"])
         file_result.dispute.lost_item_record.fine_id = fine.id
         await test_db.commit()
 
@@ -756,6 +764,9 @@ class TestResolutionWorkflow:
         test_db.add(fine)
         await test_db.flush()
 
+        # See test_file_claim_creates_lost_item_record: lost_item_record
+        # isn't eager-loaded by file_claim(), so refresh before touching it.
+        await test_db.refresh(file_result.dispute, attribute_names=["lost_item_record"])
         file_result.dispute.lost_item_record.fine_id = fine.id
         await test_db.commit()
 

@@ -139,7 +139,10 @@ class TestNavigationGeneration:
         )
         nav = get_navigation_for_user(user)
 
-        assert nav.role == "STAFF"
+        # nav.role is str(user.role); StrEnum's str() returns the lowercase
+        # wire value ("staff"), not the member name -- same convention as
+        # UserRole.STAFF.value everywhere else in this codebase.
+        assert nav.role == "staff"
         assert nav.canAccessStaff is True
         assert nav.canAccessAdmin is False
         assert len(nav.sections) > 0
@@ -161,7 +164,7 @@ class TestNavigationGeneration:
         )
         nav = get_navigation_for_user(user)
 
-        assert nav.role == "ADMIN"
+        assert nav.role == "admin"
         assert nav.canAccessStaff is True
         assert nav.canAccessAdmin is True
         assert len(nav.sections) > 0
@@ -184,7 +187,7 @@ class TestNavigationGeneration:
         )
         nav = get_navigation_for_user(user)
 
-        assert nav.role == "SUPER_ADMIN"
+        assert nav.role == "super_admin"
         assert nav.canAccessStaff is True
         assert nav.canAccessAdmin is True
         assert len(nav.sections) > 0
@@ -208,7 +211,7 @@ class TestNavigationGeneration:
         )
         nav = get_navigation_for_user(user)
 
-        assert nav.role == "PATRON"
+        assert nav.role == "patron"
         assert nav.canAccessStaff is False
         assert nav.canAccessAdmin is False
         assert nav.sections == []

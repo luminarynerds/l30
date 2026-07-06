@@ -114,6 +114,22 @@ class FakeRedis:
 class TestCategoryRateLimitMiddleware:
     """Tests for the middleware behaviour."""
 
+    @pytest.fixture(autouse=True)
+    def _force_enforcing_mode(self):
+        """RATE_LIMIT_OBSERVE_ONLY defaults to True (a deliberate rollout
+        safety valve -- see app/core/config.py), so without overriding it
+        the middleware only logs "would_block" and always calls through,
+        which is what was producing 200s where every test in this class
+        expects a real 429. Nothing here tests observe-only mode itself,
+        so force enforcement for the whole class rather than each test.
+        """
+        from app.middleware import rate_limit_middleware as rlm
+
+        original = rlm._settings.rate_limit_observe_only
+        rlm._settings.rate_limit_observe_only = False
+        yield
+        rlm._settings.rate_limit_observe_only = original
+
     def test_allows_requests_under_limit(self):
         redis = FakeRedis(current_count=5)  # Well under any limit
         app = _build_app(redis_mock=redis)
@@ -225,8 +241,12 @@ class TestCategoryRateLimitMiddleware:
 
         response = client.get("/api/v1/catalog/search")
         assert response.status_code == 200
-        # No rate limit headers when Redis is down
-        assert "X-RateLimit-Limit" not in response.headers
+        # The middleware now degrades to an in-memory fallback limiter
+        # (InMemoryRateLimiter) instead of skipping rate-limit headers
+        # entirely when Redis errors -- it still reports limit/remaining,
+        # just tagged with X-RateLimit-Backend: memory so it's visible
+        # this is a degraded read, not silently absent.
+        assert response.headers.get("X-RateLimit-Backend") == "memory"
 
     def test_staff_gets_higher_read_limit(self):
         """Staff endpoints should have 120/min read limit."""
