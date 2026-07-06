@@ -108,6 +108,9 @@ export function useBreadcrumbs(): Breadcrumb[] {
         case 'donate':
           label = t('breadcrumbs.donate', 'Donate')
           break
+        case 'discover':
+          label = t('breadcrumbs.discover', 'Discover')
+          break
         case 'privacy':
           label = t('breadcrumbs.privacy', 'Privacy Policy')
           break
