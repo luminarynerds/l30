@@ -151,7 +151,11 @@ class TestPasswordValidation:
 
     def test_password_length_requirement(self):
         """Test that passwords must meet minimum length."""
-        short_password = "Short1!aB"
+        # "Short1!aB" is 9 chars, which actually clears
+        # settings.password_min_length (default 8) -- it never tripped the
+        # length check this test is named for. Use something genuinely
+        # under the minimum.
+        short_password = "Sh1!aB"
         with pytest.raises(PasswordValidationError):
             validate_password(short_password)
 

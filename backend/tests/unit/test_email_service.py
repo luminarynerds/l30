@@ -97,7 +97,7 @@ class TestSendEmail:
         with patch("app.core.email.settings") as mock_settings:
             mock_settings.resend_api_key = None
             result = await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>"
             )
@@ -115,7 +115,7 @@ class TestSendEmail:
             mock_post.return_value.status_code = 202
 
             await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test Subject",
                 html_content="<p>Test Content</p>"
             )
@@ -125,7 +125,7 @@ class TestSendEmail:
             call_args = mock_post.call_args
             payload = call_args.kwargs["json"]
 
-            assert payload["to"][0] == "test@example.com"
+            assert payload["to"][0] == "test@mockmail.dev"
             assert payload["subject"] == "Test Subject"
             assert payload["html"] == "<p>Test Content</p>"
 
@@ -141,7 +141,7 @@ class TestSendEmail:
             mock_post.return_value.status_code = 202
 
             await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>"
             )
@@ -163,7 +163,7 @@ class TestSendEmail:
             mock_post.side_effect = httpx.TimeoutException("Timeout")
 
             result = await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>"
             )
@@ -182,7 +182,7 @@ class TestSendEmail:
             mock_post.side_effect = httpx.RequestError("Network error")
 
             result = await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>"
             )
@@ -203,7 +203,7 @@ class TestSendEmail:
             attachment_data = b"PDF_CONTENT_HERE"
 
             await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>",
                 attachment_data=attachment_data,
@@ -232,7 +232,7 @@ class TestSendEmail:
             unsubscribe_url = "https://example.com/unsubscribe"
 
             await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>",
                 unsubscribe_url=unsubscribe_url
@@ -260,7 +260,7 @@ class TestSendEmail:
             categories = ["newsletter", "weekly-digest"]
 
             await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>",
                 categories=categories
@@ -284,7 +284,7 @@ class TestSendEmail:
                 mock_post.return_value.status_code = status_code
 
                 result = await send_email(
-                    to_email="test@example.com",
+                    to_email="test@mockmail.dev",
                     subject="Test",
                     html_content="<p>Test</p>"
                 )
@@ -304,7 +304,7 @@ class TestSendEmail:
                 mock_post.return_value.status_code = status_code
 
                 result = await send_email(
-                    to_email="test@example.com",
+                    to_email="test@mockmail.dev",
                     subject="Test",
                     html_content="<p>Test</p>"
                 )
@@ -326,7 +326,7 @@ class TestPasswordResetEmail:
 
             reset_token = "test-reset-token-12345"
             await send_password_reset_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 reset_token=reset_token,
                 first_name="John"
             )
@@ -348,7 +348,7 @@ class TestPasswordResetEmail:
             mock_settings.frontend_url = "https://library.local"
 
             await send_password_reset_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 reset_token="token",
                 first_name="John"
             )
@@ -366,7 +366,7 @@ class TestPasswordResetEmail:
             mock_settings.frontend_url = "https://library.local"
 
             await send_password_reset_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 reset_token="token",
                 first_name="John"
             )
@@ -384,7 +384,7 @@ class TestPasswordResetEmail:
             mock_settings.frontend_url = "https://library.local"
 
             await send_password_reset_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 reset_token="token",
                 first_name="John"
             )
@@ -408,7 +408,7 @@ class TestVerificationEmail:
 
             verify_token = "test-verify-token-12345"
             await send_verification_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 verification_token=verify_token,
                 first_name="John"
             )
@@ -429,7 +429,7 @@ class TestVerificationEmail:
             mock_settings.frontend_url = "https://library.local"
 
             await send_verification_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 verification_token="token",
                 first_name="John"
             )
@@ -447,7 +447,7 @@ class TestVerificationEmail:
             mock_settings.frontend_url = "https://library.local"
 
             await send_verification_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 verification_token="token",
                 first_name="John"
             )
@@ -470,7 +470,7 @@ class TestHoldReadyNotification:
             mock_settings.frontend_url = "https://library.local"
 
             await send_hold_ready_notification(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 first_name="John",
                 book_title="The Great Gatsby",
                 book_author="F. Scott Fitzgerald",
@@ -493,7 +493,7 @@ class TestHoldReadyNotification:
             mock_settings.frontend_url = "https://library.local"
 
             await send_hold_ready_notification(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 first_name="John",
                 book_title="The Great Gatsby",
                 book_author="F. Scott Fitzgerald",
@@ -514,7 +514,7 @@ class TestHoldReadyNotification:
             mock_settings.frontend_url = "https://library.local"
 
             await send_hold_ready_notification(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 first_name="John",
                 book_title="The Great Gatsby",
                 book_author=None,
@@ -533,7 +533,7 @@ class TestHoldReadyNotification:
             mock_settings.frontend_url = "https://library.local"
 
             await send_hold_ready_notification(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 first_name="John",
                 book_title="The Great Gatsby",
                 book_author="F. Scott Fitzgerald",
@@ -555,7 +555,7 @@ class TestHoldReadyNotification:
 
             expiry_date = "2026-03-17"
             await send_hold_ready_notification(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 first_name="John",
                 book_title="The Great Gatsby",
                 book_author="F. Scott Fitzgerald",
@@ -601,7 +601,7 @@ class TestEmailSecurityAndCompliance:
             mock_post.side_effect = ValueError("Encoding error")
 
             result = await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>"
             )
@@ -619,7 +619,7 @@ class TestEmailSecurityAndCompliance:
             mock_settings.app_name = "Test Library"
             mock_post.return_value.status_code = 202
 
-            recipient = "test+tag@example.com"
+            recipient = "test+tag@mockmail.dev"
 
             await send_email(
                 to_email=recipient,
@@ -660,7 +660,7 @@ class TestSendEmailBodyInspection:
             mock_post.return_value.text = '{"errors":[{"message":"Invalid sender domain"}]}'
 
             result = await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>",
             )
@@ -690,7 +690,7 @@ class TestSendEmailBodyInspection:
             )
 
             result = await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>",
             )
@@ -714,7 +714,7 @@ class TestSendEmailBodyInspection:
             mock_post.return_value.text = '{"id":"550e8400-e29b-41d4-a716-446655440000"}'
 
             result = await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>",
             )
@@ -737,7 +737,7 @@ class TestSendEmailBodyInspection:
             mock_post.return_value.text = ""
 
             result = await send_email(
-                to_email="test@example.com",
+                to_email="test@mockmail.dev",
                 subject="Test",
                 html_content="<p>Test</p>",
             )

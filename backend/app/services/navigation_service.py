@@ -19,7 +19,13 @@ class RoleHierarchy(Enum):
 
 def get_role_level(role: UserRole) -> int:
     try:
-        return RoleHierarchy[role.value].value
+        # RoleHierarchy members are named STAFF/ADMIN/... (uppercase);
+        # role.value is the lowercase wire value ("staff"). Enum.__getitem__
+        # looks up by member name, so role.value never matched anything
+        # except by accident, and every non-PATRON role silently fell back
+        # to PATRON's level (0) via the except below. role.name is the
+        # member name itself and matches directly.
+        return RoleHierarchy[role.name].value
     except KeyError:
         return RoleHierarchy.PATRON.value
 

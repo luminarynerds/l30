@@ -24,6 +24,7 @@ from app.models.outreach import (
     PartnerType, OutreachPartnerStatus, PartnershipTier, SchoolLevel,
     BulkCheckoutStatus,
 )
+from app.models.user import User, UserRole
 
 
 @pytest.mark.asyncio
@@ -31,7 +32,27 @@ class TestBulkCheckoutElementaryWorkflow:
     """Test the complete bulk checkout workflow for Somewhere Up North Elementary 3rd grade."""
 
     @pytest.fixture
-    async def partner(self, db: AsyncSession):
+    async def staff_user(self, db: AsyncSession) -> User:
+        """Create the staff user who registers the partner.
+
+        outreach_partners.created_by_id is a real FK to users.id; this used
+        to hardcode created_by_id=1, which only worked when a seed user
+        happened to occupy that row. The shared app/tests/conftest.py `db`
+        fixture starts from an empty database, so that FK now fails.
+        """
+        user = User(
+            email="staff@example.com",
+            password_hash="hashed_password",
+            first_name="Library",
+            last_name="Staff",
+            role=UserRole.STAFF,
+        )
+        db.add(user)
+        await db.flush()
+        return user
+
+    @pytest.fixture
+    async def partner(self, db: AsyncSession, staff_user: User):
         """Create the Somewhere Up North Elementary partner."""
         partner = OutreachPartner(
             name="Somewhere Up North Elementary",
@@ -46,7 +67,7 @@ class TestBulkCheckoutElementaryWorkflow:
             allows_bulk_checkout=True,
             checkout_limit=100,
             loan_period_days=42,
-            created_by_id=1,
+            created_by_id=staff_user.id,
         )
         db.add(partner)
         await db.flush()
@@ -144,7 +165,12 @@ class TestBulkCheckoutElementaryWorkflow:
             delivery_method="pickup",
             pickup_location="Main Branch - Children's Desk",
             notes="Spring semester classroom library. 30 books for 25 students.",
-            processed_by_id=1,
+            # bulk_checkouts.processed_by_id is a real FK to users.id; this
+            # (and the other 5 occurrences below) used to hardcode 1, which
+            # only worked when a seed user happened to occupy that row.
+            # Reuse the same staff user that created `partner` (also a real
+            # FK) rather than adding a redundant fixture dependency.
+            processed_by_id=partner.created_by_id,
         )
         db.add(bulk_checkout)
         await db.flush()
@@ -181,7 +207,7 @@ class TestBulkCheckoutElementaryWorkflow:
             items_returned=0,
             items_lost=0,
             items_damaged=0,
-            processed_by_id=1,
+            processed_by_id=partner.created_by_id,
         )
         db.add(bulk_checkout)
         await db.flush()
@@ -201,7 +227,16 @@ class TestBulkCheckoutElementaryWorkflow:
                 barcode=copy.barcode,
                 title=copy.catalog_item.title if copy.catalog_item else None,
                 call_number=copy.catalog_item.call_number if copy.catalog_item else None,
-                condition_out=condition_map.get(copy.condition, str(copy.condition.value)),
+                # dict.get() evaluates its default arg eagerly even when the
+                # key is found, so `.value` must be safe for every branch.
+                # ItemCondition is a StrEnum, so `copy.condition` sometimes
+                # comes back as the enum member and sometimes as a plain
+                # str depending on whether it was reloaded from the DB
+                # (String(50) column, not a mapped SQLEnum, so there's no
+                # ORM-level coercion back to the enum type on refresh).
+                # str() on either gives the same wire value; .value doesn't
+                # exist on a plain str.
+                condition_out=condition_map.get(copy.condition, str(copy.condition)),
                 replacement_cost=float(copy.replacement_cost) if copy.replacement_cost else None,
                 status="checked_out",
             )
@@ -242,7 +277,7 @@ class TestBulkCheckoutElementaryWorkflow:
             items_returned=0,
             items_lost=0,
             items_damaged=0,
-            processed_by_id=1,
+            processed_by_id=partner.created_by_id,
         )
         db.add(bulk_checkout)
         await db.flush()
@@ -305,7 +340,7 @@ class TestBulkCheckoutElementaryWorkflow:
             items_returned=0,
             items_lost=0,
             items_damaged=0,
-            processed_by_id=1,
+            processed_by_id=partner.created_by_id,
         )
         db.add(bulk_checkout)
         await db.flush()
@@ -437,7 +472,7 @@ class TestBulkCheckoutElementaryWorkflow:
             items_returned=0,
             items_lost=0,
             items_damaged=0,
-            processed_by_id=1,
+            processed_by_id=partner.created_by_id,
         )
         db.add(bulk_checkout)
         await db.flush()
@@ -540,7 +575,7 @@ class TestBulkCheckoutElementaryWorkflow:
             topic_requests=["fiction", "adventure"],
             delivery_method="pickup",
             pickup_location="Main Branch",
-            processed_by_id=1,
+            processed_by_id=partner.created_by_id,
         )
         db.add(bulk_checkout)
         await db.flush()

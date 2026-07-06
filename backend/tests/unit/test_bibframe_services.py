@@ -135,16 +135,25 @@ class TestBibframeItemModel:
         assert item.library_branch == "Main"
 
     def test_item_defaults(self):
-        """Test item default values."""
-        item = BibframeItem(
-            instance_id=1,
-            library_branch="Main",
-        )
-        assert item.copy_number == 1
-        assert item.circulation_status == "available"
-        assert item.is_holdable is True
-        assert item.is_loanable is True
-        assert item.condition == "good"
+        """Test item default values.
+
+        Column(default=...) is a SQLAlchemy INSERT-time default, not an
+        __init__-time one -- a bare, unflushed BibframeItem() has None for
+        every one of these attributes regardless of what the Column
+        declares (this test never persisted anything, nor does anything
+        else in this no-DB test class). Check the configured defaults on
+        the table metadata instead of instance attributes.
+        """
+        defaults = {
+            col.name: col.default.arg
+            for col in BibframeItem.__table__.columns
+            if col.default is not None
+        }
+        assert defaults["copy_number"] == 1
+        assert defaults["circulation_status"] == "available"
+        assert defaults["is_holdable"] is True
+        assert defaults["is_loanable"] is True
+        assert defaults["condition"] == "good"
 
 
 @pytest.mark.unit

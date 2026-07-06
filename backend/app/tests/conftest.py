@@ -24,6 +24,12 @@ os.environ.setdefault("LOG_LEVEL", "WARNING")
 os.environ.setdefault("LOG_FORMAT", "text")
 os.environ.setdefault("SENTRY_DSN", "")
 os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
+# TrustedHostMiddleware rejects the Host header TestClient/httpx send
+# ("testserver") unless it's allow-listed here, producing a blanket
+# "Invalid host header" 400 on every route for any test in this directory
+# that drives a real client through the app. tests/conftest.py already
+# sets this; app/tests/conftest.py never did.
+os.environ.setdefault("TRUSTED_HOSTS", "localhost,test,testserver")
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -88,3 +94,33 @@ async def db():
                 await session.rollback()
         with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort session close
             await session.close()
+
+
+# ---------------------------------------------------------------------------
+# Reset the loop-bound async redis singleton between tests.
+#
+# app/core/cache.py caches `redis_client` at module level; the first test that
+# touches it binds the client (and its connection pool) to that test's event
+# loop. pytest-asyncio gives every test a fresh loop, so any later test that
+# hits redis crosses loops: "got Future attached to a different loop" /
+# "Event loop is closed", and some redis reads block until timeout. Mirrors
+# tests/conftest.py's fixture of the same name/purpose -- this directory has
+# its own conftest.py and never inherited it.
+# ---------------------------------------------------------------------------
+@pytest.fixture(autouse=True)
+async def _reset_async_redis_singleton():
+    yield
+    import app.core.cache as _cache
+
+    client = _cache.redis_client
+    if client is not None:
+        try:
+            await client.aclose()
+        except AttributeError:
+            try:
+                await client.close()
+            except Exception:
+                pass
+        except Exception:
+            pass
+        _cache.redis_client = None
