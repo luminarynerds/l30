@@ -53,9 +53,9 @@ from sqlalchemy.exc import IntegrityError
 from app.core.database import AsyncSessionLocal
 from app.core.security import hash_password
 from app.models.user import User, UserRole, PatronStatus, NoticePreference
-from app.models.learning import Course, Enrollment, UserPreferences
+from app.models.learning import Course, CourseLifecycleStage, Enrollment, UserPreferences
 from app.models.event import Event
-from app.models.event_registration import EventRegistration, RegistrationStatus
+from app.models.event_registration import EventRegistration, EventRegistrationStatus as RegistrationStatus
 from app.models.circulation import Checkout, Hold, HoldStatus, CheckoutStatus
 from app.models.reading_list import ReadingList, ListItem
 from app.models.catalog import CatalogItem
@@ -179,7 +179,9 @@ async def get_or_create_course(db, course_name: str, course_type: str = "digital
             title=course_name,
             description=f"Course: {course_name}",
             difficulty="beginner",
-            is_published=True,
+            # PR-C4 dropped the legacy is_published boolean column in favor
+            # of lifecycle_stage (app/models/learning.py:80-93).
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
         )
         db.add(course)
