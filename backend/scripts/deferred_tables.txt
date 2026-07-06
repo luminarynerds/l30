@@ -39,7 +39,6 @@ annual_report_history
 annual_report_validation_rules
 annual_reports
 anonymous_incident_patterns
-appreciation_records
 article_bookmarks
 attendance_check_ins
 ## attendance_sessions  # un-deferred 2026-07-05: POST /events/{id}/registrations/{id}/check-in queries this table unconditionally, no try/except -- core event check-in flow (Task 4b static sweep)
@@ -53,8 +52,6 @@ author_identity_evidence
 ## author_payout_settings  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 auto_generated_questions
 auto_save_entries
-availability_preferences
-background_checks
 ban_alert_notifications
 ban_reports
 batch_processing_sessions
@@ -340,7 +337,6 @@ genealogy_research_notes
 genealogy_research_projects
 genealogy_timeline_events
 genealogy_training_courses
-general_volunteer_hour_logs
 generated_marketing_content
 group_holds
 guest_passes
@@ -711,8 +707,6 @@ reading_stats
 ## reading_statuses  # un-deferred 2026-07-05: GET /catalog/{id}/my-activity queries this table unconditionally for the logged-in patron, no try/except -- core patron catalog-item page (Task 4b static sweep)
 recent_searches
 reciprocal_borrowing_settings
-recognition_awards
-reference_letters
 reference_questions
 reference_statistics
 regulation_alerts
@@ -791,7 +785,6 @@ shelf_reading_sessions
 shift_checklist_sessions
 shift_constraint_violations
 shift_preferences
-shift_signups
 shift_swap_audits
 shift_swap_claims
 shift_swap_listings
@@ -817,8 +810,6 @@ sip2_devices
 sip2_terminals
 sip2_transactions
 skill_assessment_questions
-skill_matches
-skill_opportunities
 skills
 sms_cost_records
 sms_delivery_log
@@ -934,8 +925,6 @@ training_completions
 training_examples
 training_module_assignments
 training_modules
-training_records
-training_types
 ## transit_requests  # un-deferred 2026-07-05: scheduler job queries this table unconditionally (Task 4, dist-install-characterization.md §4/§5)
 transit_shipment_items
 transit_shipments
@@ -955,15 +944,8 @@ version_history
 visit_counts
 visit_statistics
 visitor_management_systems
-volunteer_applications
-volunteer_communications
 volunteer_hour_logs
-volunteer_milestones
-volunteer_references
 volunteer_schedules
-volunteer_shifts
-volunteer_skills
-volunteers
 vpat_criteria
 vpat_reports
 watermark_records
