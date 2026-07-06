@@ -2648,7 +2648,7 @@
     "subscribeSuccess": "Thanks for subscribing! Check your email to confirm.",
     "subscribing": "Subscribing...",
     "supportLibrary": "Support the Library",
-    "tagline": "Serving our community.",
+    "tagline": "Serving our community since 1952",
     "terms": "Terms of Service",
     "termsOfService": "Terms of Service",
     "timesFriSat": "10 AM – 6 PM",
@@ -2782,9 +2782,10 @@
       "searchLabel": "Search catalog",
       "searchPlaceholder": "Search for a book, author, or movie...",
       "subtitle": {
-        "closing": "Where librarians know your name and the catalog knows your vibe."
+        "closing": "Where librarians know your name and the catalog knows your vibe.",
+        "opening": "Come in. Stay as long as you want."
       },
-      "tagline": "Free for all. Open to all.",
+      "tagline": "Serving the Creek since 1952",
       "title": "Every mind. Every body.<br/>Every <em>chapter</em>.",
       "tryLabel": "Quick Links:",
       "readingProgram": {
@@ -18041,8 +18042,11 @@
     "newArrivals": "New Arrivals",
     "shelves": {
       "heading": "Reader shelves",
-      "open": "Open shelf"
-    }
+      "open": "Open shelf",
+      "titleCount": "{count, plural, =1 {1 title} other {# titles}}",
+      "shelfAria": "{title} shelf, {count, plural, =1 {1 title} other {# titles}}"
+    },
+    "pageTitle": "Discover"
   },
   "seriesRegistration": {
     "title": {
@@ -18209,7 +18213,8 @@
     "reports": "Reports",
     "courseDetails": "Course Details",
     "pathDetails": "Path Details",
-    "details": "Details"
+    "details": "Details",
+    "discover": "Discover"
   },
   "accessibilityPage": {
     "accessibilityFeedbackHeading": "Accessibility Feedback",
