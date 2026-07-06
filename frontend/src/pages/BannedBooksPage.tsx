@@ -118,13 +118,11 @@ export default function BannedBooksPage() {
         <div className="flex items-center gap-3 mb-4">
           <Shield className="w-10 h-10 text-lsc-rose dark:text-lsc-rose-light" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Intellectual Freedom & Banned Books
+            {t('bannedBooks.intellectualFreedomAmpBannedBooks', 'Intellectual Freedom & Banned Books')}
           </h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg max-w-3xl">
-          Libraries are bastions of intellectual freedom. We believe in the right to read,
-          the freedom of thought, and access to diverse perspectives. Here you can learn
-          about our commitment to these values and how we handle challenges to library materials.
+          {t('bannedBooks.librariesAreBastionsOfIntellectual', 'Libraries are bastions of intellectual freedom. We believe in the right to read, the freedom of thought, and access to diverse perspectives. Here you can learn about our commitment to these values and how we handle challenges to library materials.')}
         </p>
       </div>
 
@@ -134,13 +132,10 @@ export default function BannedBooksPage() {
           <Scale className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-1" />
           <div>
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              Our Commitment
+              {t('bannedBooks.ourCommitment', 'Our Commitment')}
             </h2>
             <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
-              L30 Community Library is committed to providing materials that represent
-              diverse viewpoints on a wide range of topics. We support the freedom to read and
-              oppose censorship. When materials are challenged, we follow a fair and transparent
-              review process guided by the American Library Association's Library Bill of Rights.
+              {t('bannedBooks.l30CommunityLibraryIsCommitted', "L30 Community Library is committed to providing materials that represent diverse viewpoints on a wide range of topics. We support the freedom to read and oppose censorship. When materials are challenged, we follow a fair and transparent review process guided by the American Library Association's Library Bill of Rights.")}
             </p>
           </div>
         </div>
@@ -152,13 +147,11 @@ export default function BannedBooksPage() {
           <div className="flex items-center gap-3 mb-3">
             <BookOpen className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
             <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-              Read a Banned Book
+              {t('bannedBooks.readABannedBook', 'Read a Banned Book')}
             </h2>
           </div>
           <p className="text-lsc-dark/80 dark:text-lsc-cream/90 mb-4 max-w-3xl">
-            Explore the books our community and others have challenged. Every banned book is a
-            story someone tried to silence — and every checkout is a quiet act of support for
-            the freedom to read.
+            {t('bannedBooks.exploreTheBooksOurCommunity', 'Explore the books our community and others have challenged. Every banned book is a story someone tried to silence — and every checkout is a quiet act of support for the freedom to read.')}
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
@@ -166,7 +159,7 @@ export default function BannedBooksPage() {
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
             >
               <BookOpen className="w-4 h-4" />
-              Browse Banned Books in Our Catalog
+              {t('bannedBooks.browseBannedBooksInOur', 'Browse Banned Books in Our Catalog')}
             </Link>
             <a
               href="https://www.ala.org/advocacy/bbooks/frequentlychallengedbooks"
@@ -174,14 +167,14 @@ export default function BannedBooksPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 rounded-lg hover:shadow-md transition-shadow font-medium"
             >
-              View Frequently Challenged Books (ALA)
+              {t('bannedBooks.viewFrequentlyChallengedBooksAla', 'View Frequently Challenged Books (ALA)')}
               <ExternalLink className="w-4 h-4" />
             </a>
             <a
               href="#banned-books-week"
               className="inline-flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
             >
-              Sign Up for Banned Books Week
+              {t('bannedBooks.signUpForBannedBooksWeek', 'Sign Up for Banned Books Week')}
               <ChevronRight className="w-4 h-4" />
             </a>
           </div>
@@ -193,9 +186,9 @@ export default function BannedBooksPage() {
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-            Challenge Statistics
+            {t('bannedBooks.challengeStatistics', 'Challenge Statistics')}
           </h2>
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 ml-1">All Time</span>
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 ml-1">{t('bannedBooks.allTime', 'All Time')}</span>
         </div>
         {statsLoading ? (
           <div className="motion-safe:animate-pulse grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -210,7 +203,7 @@ export default function BannedBooksPage() {
                 {stats.total_challenges}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Total Challenges
+                {t('bannedBooks.totalChallenges', 'Total Challenges')}
               </div>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
@@ -218,7 +211,7 @@ export default function BannedBooksPage() {
                 {stats.pending_challenges}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Open
+                {t('bannedBooks.open', 'Open')}
               </div>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
@@ -226,7 +219,7 @@ export default function BannedBooksPage() {
                 {stats.resolved_this_year}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Resolved This Year
+                {t('bannedBooks.resolvedThisYear', 'Resolved This Year')}
               </div>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
@@ -234,7 +227,7 @@ export default function BannedBooksPage() {
                 {stats.outcomes?.retained || 0}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Books Retained
+                {t('bannedBooks.booksRetained', 'Books Retained')}
               </div>
             </div>
           </div>
@@ -242,10 +235,10 @@ export default function BannedBooksPage() {
           <div className="bg-lsc-cream dark:bg-earth-800 rounded-lg p-6 border border-lsc-border dark:border-earth-700 text-center">
             <TrendingUp className="w-12 h-12 text-lsc-rose/50 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Statistics Not Available
+              {t('bannedBooks.statisticsNotAvailable', 'Statistics Not Available')}
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-              Challenge statistics will be displayed here as data becomes available.
+              {t('bannedBooks.challengeStatisticsWillBeDisplayed', 'Challenge statistics will be displayed here as data becomes available.')}
             </p>
           </div>
         )}
@@ -256,7 +249,7 @@ export default function BannedBooksPage() {
         <div className="flex items-center gap-2 mb-4">
           <BookOpen className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-            Learn About Intellectual Freedom
+            {t('bannedBooks.learnAboutIntellectualFreedom', 'Learn About Intellectual Freedom')}
           </h2>
         </div>
 
@@ -298,9 +291,9 @@ export default function BannedBooksPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-sm text-lsc-rose hover:underline inline-flex items-center gap-1"
-                        aria-label={`Learn more about ${resource.title}`}
+                        aria-label={t('aria.bannedBooks.learnMoreAboutX', { title: resource.title })}
                       >
-                        Learn more <ExternalLink className="w-3 h-3" />
+                        {t('bannedBooks.learnMore', 'Learn more')} <ExternalLink className="w-3 h-3" />
                       </a>
                     )}
                   </div>
@@ -319,9 +312,9 @@ export default function BannedBooksPage() {
               >
                 <ExternalLink className="w-5 h-5 text-lsc-rose" />
                 <div>
-                  <div className="font-medium text-lsc-dark dark:text-lsc-cream">ALA Banned Books</div>
+                  <div className="font-medium text-lsc-dark dark:text-lsc-cream">{t('bannedBooks.alaBannedBooks', 'ALA Banned Books')}</div>
                   <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    American Library Association resources
+                    {t('bannedBooks.americanLibraryAssociationResources', 'American Library Association resources')}
                   </div>
                 </div>
               </a>
@@ -333,9 +326,9 @@ export default function BannedBooksPage() {
               >
                 <ExternalLink className="w-5 h-5 text-lsc-rose" />
                 <div>
-                  <div className="font-medium text-lsc-dark dark:text-lsc-cream">{t('bannedBooks.libraryBillOfRights')}</div>
+                  <div className="font-medium text-lsc-dark dark:text-lsc-cream">{t('bannedBooks.libraryBillOfRights', 'Library Bill of Rights')}</div>
                   <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Core principles of intellectual freedom
+                    {t('bannedBooks.corePrinciplesOfIntellectual', 'Core principles of intellectual freedom')}
                   </div>
                 </div>
               </a>
@@ -349,13 +342,11 @@ export default function BannedBooksPage() {
         <div className="flex items-center gap-2 mb-4">
           <AlertTriangle className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-            Our Challenge Stories
+            {t('bannedBooks.ourChallengeStories', 'Our Challenge Stories')}
           </h2>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-          Transparency is important to us. Here are some of the challenges our library has faced
-          and how we responded. We share these stories to help our community understand our
-          commitment to intellectual freedom.
+          {t('bannedBooks.transparencyIsImportantToUs', 'Transparency is important to us. Here are some of the challenges our library has faced and how we responded. We share these stories to help our community understand our commitment to intellectual freedom.')}
         </p>
 
         <TransparencyLog />
@@ -366,22 +357,19 @@ export default function BannedBooksPage() {
         <div className="flex items-center gap-2 mb-4">
           <FileText className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
           <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-            Request for Reconsideration
+            {t('bannedBooks.requestForReconsideration', 'Request for Reconsideration')}
           </h2>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-6 border border-lsc-border dark:border-earth-700">
           <p className="text-lsc-dark/80 dark:text-lsc-cream/90 mb-4">
-            If you have concerns about a library material, we encourage you to speak with a
-            librarian first. If you would like to submit a formal request for reconsideration,
-            you may use the form below or pick up a paper form at the circulation desk.
+            {t('bannedBooks.ifYouHaveConcernsAbout', 'If you have concerns about a library material, we encourage you to speak with a librarian first. If you would like to submit a formal request for reconsideration, you may use the form below or pick up a paper form at the circulation desk.')}
           </p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-            During the review process, the challenged material will remain available to all patrons.
-            You will receive a written response within 30 days.
+            {t('bannedBooks.duringTheReviewProcessThe', 'During the review process, the challenged material will remain available to all patrons. You will receive a written response within 30 days.')}
           </p>
 
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-            You'll need the title of the material and a description of your concern. Takes about 5 minutes.
+            {t('bannedBooks.youllNeedTheTitle', "You'll need the title of the material and a description of your concern. Takes about 5 minutes.")}
           </p>
           <button
             type="button"
@@ -389,7 +377,7 @@ export default function BannedBooksPage() {
             className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
           >
             <FileText className="w-4 h-4" />
-            Submit a Request Online
+            {t('bannedBooks.submitRequestOnline', 'Submit a Request Online')}
             {showForm ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
 
@@ -408,7 +396,7 @@ export default function BannedBooksPage() {
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="rc-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Title of Material <span className="text-status-danger-500" aria-hidden="true">*</span>
+                    {t('bannedBooks.titleOfMaterial', 'Title of Material')} <span className="text-status-danger-500" aria-hidden="true">*</span>
                   </label>
                   <input
                     ref={titleRef}
@@ -425,7 +413,7 @@ export default function BannedBooksPage() {
                 </div>
                 <div>
                   <label htmlFor="rc-author" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Author
+                    {t('bannedBooks.author', 'Author')}
                   </label>
                   <input
                     id="rc-author"
@@ -442,7 +430,7 @@ export default function BannedBooksPage() {
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="rc-isbn" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    ISBN (if known)
+                    {t('bannedBooks.isbnIfKnown', 'ISBN (if known)')}
                   </label>
                   <input
                     id="rc-isbn"
@@ -456,7 +444,7 @@ export default function BannedBooksPage() {
                 </div>
                 <div>
                   <label htmlFor="rc-reason" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Primary Reason for Concern <span className="text-status-danger-500" aria-hidden="true">*</span>
+                    {t('bannedBooks.primaryReasonForConcern', 'Primary Reason for Concern')} <span className="text-status-danger-500" aria-hidden="true">*</span>
                   </label>
                   <select
                     ref={reasonRef}
@@ -479,7 +467,7 @@ export default function BannedBooksPage() {
 
               <div>
                 <label htmlFor="rc-complaint" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Describe Your Concern <span className="text-status-danger-500" aria-hidden="true">*</span>
+                  {t('bannedBooks.describeYourConcern', 'Describe Your Concern')} <span className="text-status-danger-500" aria-hidden="true">*</span>
                 </label>
                 <textarea
                   ref={complaintRef}
@@ -491,14 +479,14 @@ export default function BannedBooksPage() {
                   value={form.challenger_complaint}
                   onChange={e => setForm(f => ({ ...f, challenger_complaint: e.target.value }))}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose"
-                  placeholder={t('bannedBooks.pleaseDescribeYourSpecificConcerns')}
+                  placeholder={t('bannedBooks.pleaseDescribeYourSpecificConcerns', 'Please describe your specific concerns about this material...')}
                 />
               </div>
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="rc-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Your Name <span className="text-status-danger-500" aria-hidden="true">*</span>
+                    {t('bannedBooks.yourName', 'Your Name')} <span className="text-status-danger-500" aria-hidden="true">*</span>
                   </label>
                   <input
                     ref={nameRef}
@@ -515,7 +503,7 @@ export default function BannedBooksPage() {
                 </div>
                 <div>
                   <label htmlFor="rc-contact" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Email for Follow-up
+                    {t('bannedBooks.emailForFollowup', 'Email for Follow-up')}
                   </label>
                   <input
                     id="rc-contact"
@@ -526,7 +514,7 @@ export default function BannedBooksPage() {
                     value={form.challenger_contact || ''}
                     onChange={e => setForm(f => ({ ...f, challenger_contact: e.target.value || null }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose"
-                    placeholder={t('bannedBooks.howCanWeReachYou')}
+                    placeholder={t('bannedBooks.howCanWeReachYou', 'How can we reach you with our response?')}
                   />
                 </div>
               </div>
@@ -543,7 +531,7 @@ export default function BannedBooksPage() {
                   className="mt-1 h-4 w-4 text-lsc-rose border-lsc-border rounded focus:ring-lsc-rose"
                 />
                 <label htmlFor="rc-read" className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-                  I confirm that I have read or viewed the material in its entirety. <span className="text-status-danger-500" aria-hidden="true">*</span>
+                  {t('bannedBooks.iConfirmThatIHave', 'I confirm that I have read or viewed the material in its entirety.')} <span className="text-status-danger-500" aria-hidden="true">*</span>
                 </label>
               </div>
 
@@ -564,14 +552,14 @@ export default function BannedBooksPage() {
                   ) : (
                     <Send className="w-4 h-4" />
                   )}
-                  {submitMutation.isPending ? 'Submitting...' : 'Submit Request'}
+                  {submitMutation.isPending ? t('bannedBooks.submitting', 'Submitting...') : t('bannedBooks.submitRequest', 'Submit Request')}
                 </button>
                 <button
                   type="button"
                   onClick={() => { setShowForm(false); setForm({ ...INITIAL_FORM }); setFormError(null) }}
                   className="px-4 py-2.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
                 >
-                  Cancel
+                  {t('common.cancel', 'Cancel')}
                 </button>
               </div>
             </form>
@@ -585,16 +573,14 @@ export default function BannedBooksPage() {
           <div className="flex items-center gap-3 mb-4">
             <BookOpen className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              Banned Books Week
+              {t('bannedBooks.bannedBooksWeek', 'Banned Books Week')}
             </h2>
           </div>
           <p className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light mb-2">
-            Next: {bannedBooksWeek.formatted}
+            {t('bannedBooks.nextX', { date: bannedBooksWeek.formatted })}
           </p>
           <p className="text-lsc-dark/80 dark:text-lsc-cream/90 mb-4">
-            Every year during the last week of September, libraries across the country celebrate
-            Banned Books Week - an annual event celebrating the freedom to read. Join us for
-            special displays, discussions, and events highlighting challenged and banned books.
+            {t('bannedBooks.everyYearDuringTheLast', 'Every year during the last week of September, libraries across the country celebrate Banned Books Week - an annual event celebrating the freedom to read. Join us for special displays, discussions, and events highlighting challenged and banned books.')}
           </p>
           <div className="flex flex-wrap gap-3 items-center">
             <Link
@@ -602,7 +588,7 @@ export default function BannedBooksPage() {
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
             >
               <BookOpen className="w-4 h-4" />
-              Join Banned Books Week
+              {t('bannedBooks.joinBannedBooksWeek', 'Join Banned Books Week')}
             </Link>
             <a
               href="https://bannedbooksweek.org"
@@ -610,7 +596,7 @@ export default function BannedBooksPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-lsc-rose hover:text-lsc-rose/80 font-medium"
             >
-              Learn more about Banned Books Week <ExternalLink className="w-4 h-4" />
+              {t('bannedBooks.learnMoreAboutBannedBooksWeek', 'Learn more about Banned Books Week')} <ExternalLink className="w-4 h-4" />
             </a>
           </div>
         </div>
@@ -619,7 +605,7 @@ export default function BannedBooksPage() {
       {/* Related Pages */}
       <section>
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-          Explore More
+          {t('bannedBooks.exploreMore', 'Explore More')}
         </h2>
         <div className="grid md:grid-cols-2 gap-4">
           <Link
@@ -631,10 +617,10 @@ export default function BannedBooksPage() {
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
-                National Ban Tracker
+                {t('bannedBooks.nationalBanTracker', 'National Ban Tracker')}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
-                Track book bans and challenges happening across the country in real time.
+                {t('bannedBooks.nationalBanTrackerDesc', 'Track book bans and challenges happening across the country in real time.')}
               </p>
             </div>
             <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" />
@@ -648,10 +634,10 @@ export default function BannedBooksPage() {
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
-                Take Action
+                {t('bannedBooks.takeAction', 'Take Action')}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
-                Find your representatives and use letter templates to advocate against book bans.
+                {t('bannedBooks.takeActionDesc', 'Find your representatives and use letter templates to advocate against book bans.')}
               </p>
             </div>
             <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" />

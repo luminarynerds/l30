@@ -6,29 +6,29 @@ import { useMemo } from 'react'
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
 import { useTranslation } from '@/i18n'
 
-const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
+const _buildSteps = (t: (key: string, fallback?: string) => string): WalkthroughStep[] => [
   {
     id: 'intro',
     title: t('scamRecognitionGuide.recognizingAvoidingScamsOnline'),
-    content: `Scammers are clever and try to trick millions of people every day.
+    content: t('scamRecognitionGuide.introContent', `Scammers are clever and try to trick millions of people every day.
 You can protect yourself by knowing what to look for.
 
 This guide teaches you:
 • How to recognize common scams
 • What to do if you see one
 • How to report scams
-• How to stay safe online`,
+• How to stay safe online`),
     tips: [
-      'Scams target everyone - young and old',
-      'If something feels wrong, it probably is',
-      'Never feel embarrassed if you almost fell for one',
-      'Telling others helps protect them too',
+      t('scamRecognitionGuide.introTip1', 'Scams target everyone - young and old'),
+      t('scamRecognitionGuide.introTip2', 'If something feels wrong, it probably is'),
+      t('scamRecognitionGuide.introTip3', 'Never feel embarrassed if you almost fell for one'),
+      t('scamRecognitionGuide.introTip4', 'Telling others helps protect them too'),
     ],
   },
   {
     id: 'email-scams',
-    title: 'Email Scams: Phishing',
-    content: `Phishing emails try to trick you into revealing passwords or personal info.
+    title: t('scamRecognitionGuide.emailScamsPhishing', 'Email Scams: Phishing'),
+    content: t('scamRecognitionGuide.emailScamsPhishingContent', `Phishing emails try to trick you into revealing passwords or personal info.
 
 What They Look Like:
 [WARNING] "Confirm your password"
@@ -66,19 +66,19 @@ What to Do:
 How to Report:
 Gmail: Click "Report phishing"
 Outlook: Click "Junk" → "Phishing"
-Other: Forward to phishing@company.com`,
+Other: Forward to phishing@company.com`),
     tips: [
-      'Real companies never ask for passwords in emails',
-      'Go directly to the official website, never click email links',
-      'Hover over links to see the real address (don\'t click)',
-      'When in doubt, call the company directly',
+      t('scamRecognitionGuide.emailScamsPhishingTip1', 'Real companies never ask for passwords in emails'),
+      t('scamRecognitionGuide.emailScamsPhishingTip2', 'Go directly to the official website, never click email links'),
+      t('scamRecognitionGuide.emailScamsPhishingTip3', 'Hover over links to see the real address (don\'t click)'),
+      t('scamRecognitionGuide.emailScamsPhishingTip4', 'When in doubt, call the company directly'),
     ],
-    troubleshooting: `If you clicked a link: Change your password immediately and monitor your account for fraud.`,
+    troubleshooting: t('scamRecognitionGuide.emailScamsPhishingTroubleshooting', `If you clicked a link: Change your password immediately and monitor your account for fraud.`),
   },
   {
     id: 'tech-support-scams',
-    title: 'Tech Support Scams',
-    content: `These scammers pretend to be tech support and trick you into giving access to your computer.
+    title: t('scamRecognitionGuide.techSupportScams', 'Tech Support Scams'),
+    content: t('scamRecognitionGuide.techSupportScamsContent', `These scammers pretend to be tech support and trick you into giving access to your computer.
 
 What They Look Like:
 [WARNING] "Your computer has a virus - call now!"
@@ -121,18 +121,18 @@ If You Already Did:
 • Check your credit card for fraud
 • Run a real antivirus scan (Windows Defender, Malwarebytes)
 • Tell your bank about any credit card activity
-• Consider calling a real tech expert`,
+• Consider calling a real tech expert`),
     tips: [
-      'Real tech support never calls you first',
-      'If your computer acts up, call YOUR provider directly',
-      'Close pop-ups without clicking anything inside',
-      'Library staff can help check your computer',
+      t('scamRecognitionGuide.techSupportScamsTip1', 'Real tech support never calls you first'),
+      t('scamRecognitionGuide.techSupportScamsTip2', 'If your computer acts up, call YOUR provider directly'),
+      t('scamRecognitionGuide.techSupportScamsTip3', 'Close pop-ups without clicking anything inside'),
+      t('scamRecognitionGuide.techSupportScamsTip4', 'Library staff can help check your computer'),
     ],
   },
   {
     id: 'romance-scams',
-    title: 'Romance & Dating Scams',
-    content: `Scammers create fake profiles to build relationships and then ask for money.
+    title: t('scamRecognitionGuide.romanceDatingScams', 'Romance & Dating Scams'),
+    content: t('scamRecognitionGuide.romanceDatingScamsContent', `Scammers create fake profiles to build relationships and then ask for money.
 
 What They Look Like:
 [WARNING] Too-good-to-be-true profile pictures
@@ -169,18 +169,18 @@ If You've Been Scammed:
 • Report to the dating app
 • Report to FBI (ic3.gov)
 • Tell someone you trust
-• Don't feel ashamed - it happens to thousands`,
+• Don't feel ashamed - it happens to thousands`),
     tips: [
-      'Real relationships don\'t require money from strangers',
-      'Video chat early if it\'s getting serious',
-      'Google image search photos to verify identity',
-      'Trust your gut - if weird, it probably is',
+      t('scamRecognitionGuide.romanceDatingScamsTip1', 'Real relationships don\'t require money from strangers'),
+      t('scamRecognitionGuide.romanceDatingScamsTip2', 'Video chat early if it\'s getting serious'),
+      t('scamRecognitionGuide.romanceDatingScamsTip3', 'Google image search photos to verify identity'),
+      t('scamRecognitionGuide.romanceDatingScamsTip4', 'Trust your gut - if weird, it probably is'),
     ],
   },
   {
     id: 'money-transfer-scams',
     title: t('scamRecognitionGuide.moneyTransferPrizeScams'),
-    content: `These scammers claim you won something or have money waiting, but need to send money first.
+    content: t('scamRecognitionGuide.moneyTransferPrizeScamsContent', `These scammers claim you won something or have money waiting, but need to send money first.
 
 "You Won!" Scams:
 [WARNING] "You won a prize!" (you never entered)
@@ -220,18 +220,18 @@ Example Scams:
    → From someone you've never heard of
 
 4. "Free government grant for small business"
-   → Legitimate grants don't work this way`,
+   → Legitimate grants don't work this way`),
     tips: [
-      'If it sounds too good to be true, it is',
-      'Real organizations have websites you can verify',
-      'Never send money for "free" money',
-      'Call organizations directly using phone book number',
+      t('scamRecognitionGuide.moneyTransferPrizeScamsTip1', 'If it sounds too good to be true, it is'),
+      t('scamRecognitionGuide.moneyTransferPrizeScamsTip2', 'Real organizations have websites you can verify'),
+      t('scamRecognitionGuide.moneyTransferPrizeScamsTip3', 'Never send money for "free" money'),
+      t('scamRecognitionGuide.moneyTransferPrizeScamsTip4', 'Call organizations directly using phone book number'),
     ],
   },
   {
     id: 'social-media-scams',
-    title: 'Social Media Scams',
-    content: `Scammers use Facebook, Instagram, and other social media to target people.
+    title: t('scamRecognitionGuide.socialMediaScams', 'Social Media Scams'),
+    content: t('scamRecognitionGuide.socialMediaScamsContent', `Scammers use Facebook, Instagram, and other social media to target people.
 
 Common Social Media Scams:
 
@@ -272,18 +272,18 @@ Red Flags on Social Media:
 [FLAG] Few or stolen photos
 [FLAG] Messages with poor grammar
 [FLAG] Quick trust-building
-[FLAG] Requests to move to private messaging`,
+[FLAG] Requests to move to private messaging`),
     tips: [
-      'Don\'t click suspicious links on social media',
-      'Verify friend requests from people you know',
-      'Never send money through social media',
-      'Report suspicious accounts and messages',
+      t('scamRecognitionGuide.socialMediaScamsTip1', 'Don\'t click suspicious links on social media'),
+      t('scamRecognitionGuide.socialMediaScamsTip2', 'Verify friend requests from people you know'),
+      t('scamRecognitionGuide.socialMediaScamsTip3', 'Never send money through social media'),
+      t('scamRecognitionGuide.socialMediaScamsTip4', 'Report suspicious accounts and messages'),
     ],
   },
   {
     id: 'what-to-do',
     title: t('scamRecognitionGuide.ifYouSuspectAScam'),
-    content: `Follow these steps if you think something is a scam:
+    content: t('scamRecognitionGuide.ifYouSuspectAScamContent', `Follow these steps if you think something is a scam:
 
 Step 1: STOP
 [WARNING] Don't send money
@@ -335,18 +335,18 @@ The important thing is:
 • Recognize it as fraud
 • Stop engaging
 • Tell authorities
-• Help protect others by sharing`,
+• Help protect others by sharing`),
     tips: [
-      'Money rarely can be recovered once sent',
-      'Act fast if money was already sent',
-      'Keep all emails and messages as evidence',
-      'Follow up on your reports',
+      t('scamRecognitionGuide.ifYouSuspectAScamTip1', 'Money rarely can be recovered once sent'),
+      t('scamRecognitionGuide.ifYouSuspectAScamTip2', 'Act fast if money was already sent'),
+      t('scamRecognitionGuide.ifYouSuspectAScamTip3', 'Keep all emails and messages as evidence'),
+      t('scamRecognitionGuide.ifYouSuspectAScamTip4', 'Follow up on your reports'),
     ],
   },
   {
     id: 'protect-yourself',
     title: t('scamRecognitionGuide.howToProtectYourself'),
-    content: `Best Practices:
+    content: t('scamRecognitionGuide.howToProtectYourselfContent', `Best Practices:
 
 Passwords:
 • Use strong passwords (8+ characters, mix of letters/numbers/symbols)
@@ -391,18 +391,18 @@ What NOT to Do:
 [WARNING] Don't ignore security warnings
 [WARNING] Don't trust caller ID (easily spoofed)
 [WARNING] Don't click links in unexpected emails
-[WARNING] Don't enable remote access for strangers`,
+[WARNING] Don't enable remote access for strangers`),
     tips: [
-      'Most scams are preventable with caution',
-      'Your library staff can help with online safety',
-      'Teaching others helps protect your community',
-      'Stay curious but cautious online',
+      t('scamRecognitionGuide.howToProtectYourselfTip1', 'Most scams are preventable with caution'),
+      t('scamRecognitionGuide.howToProtectYourselfTip2', 'Your library staff can help with online safety'),
+      t('scamRecognitionGuide.howToProtectYourselfTip3', 'Teaching others helps protect your community'),
+      t('scamRecognitionGuide.howToProtectYourselfTip4', 'Stay curious but cautious online'),
     ],
   },
   {
     id: 'complete',
-    title: 'You\'re Now More Aware!',
-    content: `You now know how to recognize and avoid common scams!
+    title: t('scamRecognitionGuide.youreNowMoreAware', 'You\'re Now More Aware!'),
+    content: t('scamRecognitionGuide.youreNowMoreAwareContent', `You now know how to recognize and avoid common scams!
 
 Remember:
 • If it feels wrong, it probably is
@@ -432,12 +432,12 @@ Resources:
 • Your library staff - we can help!
 • Trusted friends and family
 
-Stay safe online!`,
+Stay safe online!`),
     tips: [
-      'Awareness is your best defense',
-      'Share this knowledge with friends and family',
-      'If you spot a scam, help others avoid it',
-      'Library staff can help answer safety questions',
+      t('scamRecognitionGuide.youreNowMoreAwareTip1', 'Awareness is your best defense'),
+      t('scamRecognitionGuide.youreNowMoreAwareTip2', 'Share this knowledge with friends and family'),
+      t('scamRecognitionGuide.youreNowMoreAwareTip3', 'If you spot a scam, help others avoid it'),
+      t('scamRecognitionGuide.youreNowMoreAwareTip4', 'Library staff can help answer safety questions'),
     ],
   },
 ]
@@ -449,7 +449,7 @@ export default function ScamRecognitionGuide(): React.ReactElement {
     <GuidedWalkthrough
       guideId="scam-recognition"
       title={t('scamRecognitionGuide.recognizingAvoidingScamsOnline2')}
-      description="Learn how to spot common scams and protect yourself online"
+      description={t('scamRecognitionGuide.description', 'Learn how to spot common scams and protect yourself online')}
       steps={steps}
       onComplete={() => {
       }}

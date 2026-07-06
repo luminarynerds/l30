@@ -53,7 +53,7 @@ interface ChatSession {
 }
 
 export default function AskLibrarianPage() {
-  usePageTitle('Ask a Librarian')
+  usePageTitle(t('navigation.askALibrarian', 'Ask a Librarian'))
   const [agents, setAgents] = useState<LibraryAgent[]>([]);
   const [chatSession, setChatSession] = useState<ChatSession | null>(null);
   const [inputMessage, setInputMessage] = useState("");
@@ -75,7 +75,7 @@ export default function AskLibrarianPage() {
       setAgents(data);
     } catch (err) {
       setAgentsError("Unable to load librarians right now");
-      toast.error(getUserMessage(err, "Unable to load librarians right now"));
+      toast.error(getUserMessage(err, t('askLibrarian.unableToLoadLibrarians', 'Unable to load librarians right now')));
     } finally {
       setIsLoadingAgents(false);
     }
@@ -91,7 +91,7 @@ export default function AskLibrarianPage() {
       sender: "agent",
       text:
         agent.greeting_message ||
-        `Hi! I'm the library's AI assistant for ${agent.role}. How can I help you today?`,
+        t('askLibrarian.defaultGreeting', { role: agent.role }),
       timestamp: new Date(),
     };
 
@@ -142,7 +142,7 @@ export default function AskLibrarianPage() {
         };
       });
     } catch (err) {
-      toast.error(getUserMessage(err, "Failed to send message"));
+      toast.error(getUserMessage(err, t('askLibrarian.failedToSendMessage', 'Failed to send message')));
     } finally {
       setIsTyping(false);
     }
@@ -176,11 +176,10 @@ export default function AskLibrarianPage() {
       {/* Header — flat warm-neutral, Nordic editorial */}
       <header className="bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl px-8 py-10 text-center">
         <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          Ask a Librarian
+          {t('navigation.askALibrarian', 'Ask a Librarian')}
         </h1>
         <p className="mt-3 text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
-          Reach a real person at the desk, or chat with our AI assistant for
-          recommendations, research help, and everyday library questions.
+          {t('askLibrarian.headerIntro', "Reach a real person at the desk, or chat with our AI assistant for recommendations, research help, and everyday library questions.")}
         </p>
       </header>
 
@@ -196,13 +195,13 @@ export default function AskLibrarianPage() {
                     onClick={() => {
                       setChatSession(null);
                     }}
-                    aria-label="Back to librarian list"
+                    aria-label={t('aria.askLibrarian.backToLibrarianList', 'Back to librarian list')}
                     className="hover:bg-lsc-white/20 dark:hover:bg-earth-800/40 p-2 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-lsc-white"
                   >
                     <ArrowLeft className="h-6 w-6" />
                   </button>
                   <div>
-                    <h2 className="font-serif text-xl font-bold">AI Assistant</h2>
+                    <h2 className="font-serif text-xl font-bold">{t('askLibrarian.aiAssistantLabel', 'AI Assistant')}</h2>
                     <p className="text-white/90 text-sm">{chatSession.agent.role}</p>
                   </div>
                 </div>
@@ -211,7 +210,7 @@ export default function AskLibrarianPage() {
               {/* AI Disclosure Banner */}
               <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border-b border-status-warning-200 dark:border-status-warning-800 px-4 py-3">
                 <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
-                  You&apos;re chatting with an <strong>AI library assistant</strong>, not a real person. Responses are AI-generated and may not always be accurate. For a real answer, call, email, or visit the desk.
+                  {t('askLibrarian.aiDisclosurePre', "You're chatting with an ")}<strong>{t('askLibrarian.aiDisclosureStrong', 'AI library assistant')}</strong>{t('askLibrarian.aiDisclosurePost', ', not a real person. Responses are AI-generated and may not always be accurate. For a real answer, call, email, or visit the desk.')}
                 </p>
               </div>
 
@@ -242,16 +241,16 @@ export default function AskLibrarianPage() {
                         message.feedbackGiven ? (
                           <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1 px-1">
                             {message.feedbackGiven === "helpful"
-                              ? "Thanks for the feedback"
-                              : "Thanks, we'll use this to improve"}
+                              ? t('askLibrarian.thanksHelpful', 'Thanks for the feedback')
+                              : t('askLibrarian.thanksNotHelpful', "Thanks, we'll use this to improve")}
                           </span>
                         ) : (
                           <div className="flex items-center gap-1 mt-1 px-1">
                             <button
                               type="button"
                               onClick={() => handleFeedback(message.id, message.conversationId!, true)}
-                              aria-label="Mark this response as helpful"
-                              title="Helpful"
+                              aria-label={t('aria.askLibrarian.markHelpful', 'Mark this response as helpful')}
+                              title={t('askLibrarian.helpfulTooltip', 'Helpful')}
                               className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-status-success-600 dark:hover:text-status-success-400 p-1 rounded focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                             >
                               <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -259,8 +258,8 @@ export default function AskLibrarianPage() {
                             <button
                               type="button"
                               onClick={() => handleFeedback(message.id, message.conversationId!, false)}
-                              aria-label="Mark this response as not helpful"
-                              title="Not helpful"
+                              aria-label={t('aria.askLibrarian.markNotHelpful', 'Mark this response as not helpful')}
+                              title={t('askLibrarian.notHelpfulTooltip', 'Not helpful')}
                               className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-status-danger-600 dark:hover:text-status-danger-400 p-1 rounded focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                             >
                               <ThumbsDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -280,7 +279,7 @@ export default function AskLibrarianPage() {
                           <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full motion-safe:animate-bounce" style={{ animationDelay: "0.1s" }}></div>
                           <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full motion-safe:animate-bounce" style={{ animationDelay: "0.2s" }}></div>
                         </div>
-                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">is thinking... (usually under 10 seconds)</span>
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{t('askLibrarian.aiThinking', 'is thinking... (usually under 10 seconds)')}</span>
                       </div>
                     </div>
                   </div>
@@ -290,7 +289,7 @@ export default function AskLibrarianPage() {
               {/* Input */}
               <div className="border-t border-lsc-border dark:border-earth-700 p-4 flex gap-2">
                 <label htmlFor="ask-librarian-input" className="sr-only">
-                  Message the AI assistant
+                  {t('askLibrarian.messageInputLabel', 'Message the AI assistant')}
                 </label>
                 <input
                   id="ask-librarian-input"
@@ -299,14 +298,14 @@ export default function AskLibrarianPage() {
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && sendMessage()}
                   placeholder={t('placeholder.askLibrarian.typeYourMessage')}
-                  aria-label="Message the AI assistant"
+                  aria-label={t('askLibrarian.messageInputLabel', 'Message the AI assistant')}
                   className="flex-1 px-4 py-2 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   disabled={isTyping}
                 />
                 <button
                   onClick={sendMessage}
                   disabled={isTyping || !inputMessage.trim()}
-                  aria-label="Send message"
+                  aria-label={t('aria.askLibrarian.sendMessage', 'Send message')}
                   className="bg-lsc-rose hover:bg-lsc-rose-dark disabled:opacity-50 text-white p-2 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
                 >
                   <Send className="h-6 w-6" aria-hidden="true" />
@@ -326,11 +325,10 @@ export default function AskLibrarianPage() {
                 id="talk-to-a-person-heading"
                 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream"
               >
-                Talk to a real person
+                {t('askLibrarian.talkToRealPerson', 'Talk to a real person')}
               </h2>
               <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl">
-                A library worker can help you by phone, email, or in person at the desk.
-                This is the best way to get a real answer.
+                {t('askLibrarian.talkToRealPersonBody', 'A library worker can help you by phone, email, or in person at the desk. This is the best way to get a real answer.')}
               </p>
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <a
@@ -339,7 +337,7 @@ export default function AskLibrarianPage() {
                 >
                   <Phone className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light shrink-0" aria-hidden="true" />
                   <span className="flex flex-col">
-                    <span className="font-semibold">Call us</span>
+                    <span className="font-semibold">{t('askLibrarian.callUs', 'Call us')}</span>
                     <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{LIBRARY_PHONE}</span>
                   </span>
                 </a>
@@ -349,7 +347,7 @@ export default function AskLibrarianPage() {
                 >
                   <Mail className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light shrink-0" aria-hidden="true" />
                   <span className="flex flex-col">
-                    <span className="font-semibold">Email us</span>
+                    <span className="font-semibold">{t('askLibrarian.emailUs', 'Email us')}</span>
                     <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 break-all">{CONTACT_EMAIL}</span>
                   </span>
                 </a>
@@ -359,8 +357,8 @@ export default function AskLibrarianPage() {
                 >
                   <MapPin className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light shrink-0" aria-hidden="true" />
                   <span className="flex flex-col">
-                    <span className="font-semibold">Visit the desk</span>
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Hours &amp; locations</span>
+                    <span className="font-semibold">{t('askLibrarian.visitTheDesk', 'Visit the desk')}</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('askLibrarian.hoursAndLocations', 'Hours & locations')}</span>
                   </span>
                 </a>
               </div>
@@ -369,18 +367,16 @@ export default function AskLibrarianPage() {
             <div className="flex items-center gap-2 mb-3">
               <Users className="h-6 w-6 text-lsc-rose dark:text-lsc-rose-light" />
               <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-                Or chat with our AI assistant now
+                {t('askLibrarian.chatWithAiNow', 'Or chat with our AI assistant now')}
               </h2>
             </div>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 max-w-2xl">
-              Our AI assistant can help right away. Pick the kind of help you need.
-              It is not a real person, and it can be wrong, so check anything important
-              with library staff.
+              {t('askLibrarian.chatWithAiNowBody', 'Our AI assistant can help right away. Pick the kind of help you need. It is not a real person, and it can be wrong, so check anything important with library staff.')}
             </p>
 
             {isLoadingAgents ? (
               <div className="motion-safe:animate-pulse" aria-busy="true" aria-live="polite">
-                <span className="sr-only">Loading librarians&hellip;</span>
+                <span className="sr-only">{t('askLibrarian.loadingLibrarians', 'Loading librarians…')}</span>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   {[1, 2, 3, 4].map((i) => (
                     <div
@@ -400,33 +396,33 @@ export default function AskLibrarianPage() {
             ) : agentsError ? (
               <div className="max-w-2xl bg-lsc-white dark:bg-earth-800 border border-status-danger-200 dark:border-status-danger-900/40 rounded-xl p-6 shadow-sm">
                 <h3 className="font-serif text-lg font-semibold text-status-danger-700 dark:text-status-danger-400 mb-2">
-                  Unable to load librarians right now
+                  {t('askLibrarian.unableToLoadLibrarians', 'Unable to load librarians right now')}
                 </h3>
                 <p className="text-lsc-dark/80 dark:text-lsc-cream/80 mb-4">
-                  Please try again in a moment, or reach out to us directly if this keeps happening.
+                  {t('askLibrarian.unableToLoadLibrariansBody', 'Please try again in a moment, or reach out to us directly if this keeps happening.')}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <button
                     onClick={fetchAgentsData}
                     className="bg-lsc-rose hover:bg-lsc-rose-dark text-white px-4 py-2 rounded-lg transition"
                   >
-                    Retry
+                    {t('common.retry', 'Retry')}
                   </button>
                   <a
                     href="/contact"
                     className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border/30 dark:hover:bg-earth-700 transition"
                   >
-                    Contact the library
+                    {t('askLibrarian.contactTheLibrary', 'Contact the library')}
                   </a>
                 </div>
               </div>
             ) : agents.length === 0 ? (
               <div className="max-w-2xl bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                  No librarians are available right now
+                  {t('askLibrarian.noLibrariansAvailable', 'No librarians are available right now')}
                 </h3>
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Please check back soon, or visit our contact page for other ways to get help.
+                  {t('askLibrarian.noLibrariansAvailableBody', 'Please check back soon, or visit our contact page for other ways to get help.')}
                 </p>
               </div>
             ) : (
@@ -454,17 +450,17 @@ export default function AskLibrarianPage() {
                       <div className="flex-1 flex flex-col">
                         <span className="inline-flex w-fit items-center gap-1 text-xs font-medium text-status-warning-700 dark:text-status-warning-300 bg-status-warning-100 dark:bg-status-warning-900/30 px-2 py-0.5 rounded-full mb-3">
                           <Sparkles className="w-3 h-3" aria-hidden="true" />
-                          AI Assistant
+                          {t('askLibrarian.aiAssistantLabel', 'AI Assistant')}
                         </span>
                         <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                           {needLabel}
                         </h3>
                         <button
                           onClick={() => startChat(agent)}
-                          aria-label={`Start AI chat: ${needLabel}`}
+                          aria-label={`${t('askLibrarian.startAiChatPrefix', 'Start AI chat: ')}${needLabel}`}
                           className="mt-auto self-start text-lsc-rose-dark dark:text-status-warning-300 hover:underline underline-offset-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
                         >
-                          Start Chat &rarr;
+                          {t('askLibrarian.startChat', 'Start Chat →')}
                         </button>
                       </div>
                     </article>
