@@ -156,33 +156,33 @@ async def test_lesson(test_db, test_module):
     return lesson
 
 
-def get_admin_token(client, admin_email="courseadmin@example.com"):
+async def get_admin_token(client, admin_email="courseadmin@example.com"):
     """Helper to get admin authentication token."""
     login_data = {
         "username": admin_email,
         "password": "AdminPassword123!",
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
-def get_staff_token(client):
+async def get_staff_token(client):
     """Helper to get staff authentication token."""
     login_data = {
         "username": "staffuser@example.com",
         "password": "StaffPassword123!",
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
-def get_user_token(client, email, password):
+async def get_user_token(client, email, password):
     """Helper to get user authentication token."""
     login_data = {
         "username": email,
         "password": password,
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -195,7 +195,7 @@ class TestCourseCreate:
 
     async def test_create_course_as_admin(self, client, test_admin_user):
         """Test admin can create a course."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         course_data = {
             "title": "New Admin Course",
             "description": "A course created by admin",
@@ -203,7 +203,7 @@ class TestCourseCreate:
             "difficulty": "beginner",
             "estimated_minutes": 30,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/learning/courses",
             json=course_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -217,12 +217,12 @@ class TestCourseCreate:
 
     async def test_create_course_as_patron_forbidden(self, client, test_regular_user):
         """Test that patrons cannot create courses."""
-        token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
         course_data = {
             "title": "Unauthorized Course",
             "description": "Should fail",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/learning/courses",
             json=course_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -232,14 +232,14 @@ class TestCourseCreate:
 
     async def test_create_course_as_staff(self, client, test_staff_user):
         """Test that staff can create courses."""
-        token = get_user_token(client, "staffuser@example.com", "StaffPassword123!")
+        token = await get_user_token(client, "staffuser@example.com", "StaffPassword123!")
         course_data = {
             "title": "Staff Course",
             "description": "Created by staff",
             "access_level": "patron",
             "difficulty": "beginner",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/learning/courses",
             json=course_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -255,12 +255,12 @@ class TestCourseCreate:
             "title": "No Auth Course",
             "description": "Should fail",
         }
-        response = client.post("/api/v1/learning/courses", json=course_data)
+        response = await client.post("/api/v1/learning/courses", json=course_data)
         assert response.status_code == 401
 
     async def test_create_course_with_all_fields(self, client, test_admin_user):
         """Test creating a course with all available fields."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         course_data = {
             "title": "Complete Course",
             "description": "A fully specified course",
@@ -271,7 +271,7 @@ class TestCourseCreate:
             "quiz_passing_threshold": 80,
             "prerequisite_course_ids": [],
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/learning/courses",
             json=course_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -285,11 +285,11 @@ class TestCourseCreate:
 
     async def test_create_course_title_required(self, client, test_admin_user):
         """Test that course title is required."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         course_data = {
             "description": "Missing title",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/learning/courses",
             json=course_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -303,7 +303,7 @@ class TestCourseRead:
 
     async def test_list_published_courses_public(self, client, test_published_course):
         """Test that published courses are publicly accessible."""
-        response = client.get("/api/v1/learning/courses")
+        response = await client.get("/api/v1/learning/courses")
         assert response.status_code == 200
         courses = response.json()
         assert len(courses) >= 1
@@ -315,7 +315,7 @@ class TestCourseRead:
         self, client, test_course, test_published_course
     ):
         """Test that unpublished courses are not in public list."""
-        response = client.get("/api/v1/learning/courses")
+        response = await client.get("/api/v1/learning/courses")
         assert response.status_code == 200
         courses = response.json()
         titles = [c["title"] for c in courses]
@@ -325,8 +325,8 @@ class TestCourseRead:
         self, client, test_admin_user, test_course, test_published_course
     ):
         """Test admin can see all courses including unpublished."""
-        token = get_admin_token(client)
-        response = client.get(
+        token = await get_admin_token(client)
+        response = await client.get(
             "/api/v1/learning/admin/courses",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -338,7 +338,7 @@ class TestCourseRead:
 
     async def test_get_course_details(self, client, test_published_course):
         """Test getting course details."""
-        response = client.get(f"/api/v1/learning/courses/{test_published_course.id}")
+        response = await client.get(f"/api/v1/learning/courses/{test_published_course.id}")
         assert response.status_code == 200
         data = response.json()
         assert data["title"] == "Published Course"
@@ -348,8 +348,8 @@ class TestCourseRead:
         self, client, test_admin_user, test_course
     ):
         """Test admin can access unpublished course details."""
-        token = get_admin_token(client)
-        response = client.get(
+        token = await get_admin_token(client)
+        response = await client.get(
             f"/api/v1/learning/courses/{test_course.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -360,8 +360,8 @@ class TestCourseRead:
         self, client, test_regular_user, test_course
     ):
         """Test patron cannot access unpublished course."""
-        token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.get(
+        token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.get(
             f"/api/v1/learning/courses/{test_course.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -369,7 +369,7 @@ class TestCourseRead:
 
     async def test_get_nonexistent_course(self, client):
         """Test getting nonexistent course returns 404."""
-        response = client.get("/api/v1/learning/courses/99999")
+        response = await client.get("/api/v1/learning/courses/99999")
         assert response.status_code == 404
 
 
@@ -381,12 +381,12 @@ class TestCourseUpdate:
         self, client, test_admin_user, test_course
     ):
         """Test admin can update a course."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         update_data = {
             "title": "Updated Course Title",
             "description": "Updated description",
         }
-        response = client.put(
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json=update_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -400,12 +400,12 @@ class TestCourseUpdate:
         self, client, test_admin_user, test_course
     ):
         """Test partial course update (only some fields)."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         original_description = test_course.description
         update_data = {
             "title": "Only Title Changed",
         }
-        response = client.put(
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json=update_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -419,8 +419,8 @@ class TestCourseUpdate:
         self, client, test_regular_user, test_course
     ):
         """Test patron cannot update courses."""
-        token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.put(
+        token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json={"title": "Hacked Title"},
             headers={"Authorization": f"Bearer {token}"},
@@ -429,8 +429,8 @@ class TestCourseUpdate:
 
     async def test_update_nonexistent_course(self, client, test_admin_user):
         """Test updating nonexistent course returns 404."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             "/api/v1/learning/courses/99999",
             json={"title": "Ghost Course"},
             headers={"Authorization": f"Bearer {token}"},
@@ -459,15 +459,15 @@ class TestCourseDelete:
         await test_db.refresh(course)
         course_id = course.id
 
-        token = get_admin_token(client)
-        response = client.delete(
+        token = await get_admin_token(client)
+        response = await client.delete(
             f"/api/v1/learning/courses/{course_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 204
 
         # Verify course is gone
-        response = client.get(
+        response = await client.get(
             f"/api/v1/learning/courses/{course_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -477,8 +477,8 @@ class TestCourseDelete:
         self, client, test_regular_user, test_course
     ):
         """Test patron cannot delete courses."""
-        token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.delete(
+        token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.delete(
             f"/api/v1/learning/courses/{test_course.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -486,8 +486,8 @@ class TestCourseDelete:
 
     async def test_delete_nonexistent_course(self, client, test_admin_user):
         """Test deleting nonexistent course returns 404."""
-        token = get_admin_token(client)
-        response = client.delete(
+        token = await get_admin_token(client)
+        response = await client.delete(
             "/api/v1/learning/courses/99999",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -505,13 +505,13 @@ class TestModuleCreate:
         self, client, test_admin_user, test_course
     ):
         """Test admin can create a module in a course."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         module_data = {
             "title": "New Module",
             "description": "A new module for the course",
             "sort_order": 1,
         }
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/modules",
             json=module_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -526,8 +526,8 @@ class TestModuleCreate:
         self, client, test_regular_user, test_course
     ):
         """Test patron cannot create modules."""
-        token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.post(
+        token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/modules",
             json={"title": "Unauthorized Module"},
             headers={"Authorization": f"Bearer {token}"},
@@ -538,8 +538,8 @@ class TestModuleCreate:
         self, client, test_admin_user
     ):
         """Test creating module in nonexistent course fails."""
-        token = get_admin_token(client)
-        response = client.post(
+        token = await get_admin_token(client)
+        response = await client.post(
             "/api/v1/learning/courses/99999/modules",
             json={"title": "Orphan Module"},
             headers={"Authorization": f"Bearer {token}"},
@@ -555,12 +555,12 @@ class TestModuleUpdate:
         self, client, test_admin_user, test_module
     ):
         """Test admin can update a module."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         update_data = {
             "title": "Updated Module Title",
             "description": "Updated module description",
         }
-        response = client.put(
+        response = await client.put(
             f"/api/v1/learning/modules/{test_module.id}",
             json=update_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -573,8 +573,8 @@ class TestModuleUpdate:
         self, client, test_admin_user, test_module
     ):
         """Test updating module sort order."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             f"/api/v1/learning/modules/{test_module.id}",
             json={"sort_order": 5},
             headers={"Authorization": f"Bearer {token}"},
@@ -584,8 +584,8 @@ class TestModuleUpdate:
 
     async def test_update_nonexistent_module(self, client, test_admin_user):
         """Test updating nonexistent module returns 404."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             "/api/v1/learning/modules/99999",
             json={"title": "Ghost Module"},
             headers={"Authorization": f"Bearer {token}"},
@@ -614,8 +614,8 @@ class TestModuleDelete:
         await test_db.refresh(module)
         module_id = module.id
 
-        token = get_admin_token(client)
-        response = client.delete(
+        token = await get_admin_token(client)
+        response = await client.delete(
             f"/api/v1/learning/modules/{module_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -631,8 +631,8 @@ class TestModuleDelete:
         lesson_id = test_lesson.id
         module_id = test_module.id
 
-        token = get_admin_token(client)
-        response = client.delete(
+        token = await get_admin_token(client)
+        response = await client.delete(
             f"/api/v1/learning/modules/{module_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -656,7 +656,7 @@ class TestLessonCreate:
         self, client, test_admin_user, test_module
     ):
         """Test admin can create a lesson in a module."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         lesson_data = {
             "title": "New Lesson",
             "lesson_type": "article",
@@ -664,7 +664,7 @@ class TestLessonCreate:
             "estimated_minutes": 10,
             "sort_order": 1,
         }
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json=lesson_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -679,7 +679,7 @@ class TestLessonCreate:
         self, client, test_admin_user, test_module
     ):
         """Test creating a video lesson."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         lesson_data = {
             "title": "Video Lesson",
             "lesson_type": "video",
@@ -689,7 +689,7 @@ class TestLessonCreate:
             },
             "estimated_minutes": 15,
         }
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json=lesson_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -701,14 +701,14 @@ class TestLessonCreate:
         self, client, test_admin_user, test_module
     ):
         """Test creating a quiz lesson."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         lesson_data = {
             "title": "Quiz Lesson",
             "lesson_type": "quiz",
             "content": {"instructions": "Answer the following questions"},
             "estimated_minutes": 20,
         }
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json=lesson_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -720,8 +720,8 @@ class TestLessonCreate:
         self, client, test_regular_user, test_module
     ):
         """Test patron cannot create lessons."""
-        token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.post(
+        token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Unauthorized Lesson",
@@ -736,8 +736,8 @@ class TestLessonCreate:
         self, client, test_admin_user
     ):
         """Test creating lesson in nonexistent module fails."""
-        token = get_admin_token(client)
-        response = client.post(
+        token = await get_admin_token(client)
+        response = await client.post(
             "/api/v1/learning/modules/99999/lessons",
             json={
                 "title": "Orphan Lesson",
@@ -757,12 +757,12 @@ class TestLessonUpdate:
         self, client, test_admin_user, test_lesson
     ):
         """Test admin can update a lesson."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         update_data = {
             "title": "Updated Lesson Title",
             "content": {"text": "Updated content"},
         }
-        response = client.put(
+        response = await client.put(
             f"/api/v1/learning/lessons/{test_lesson.id}",
             json=update_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -775,8 +775,8 @@ class TestLessonUpdate:
         self, client, test_admin_user, test_lesson
     ):
         """Test changing lesson type."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             f"/api/v1/learning/lessons/{test_lesson.id}",
             json={
                 "lesson_type": "video",
@@ -791,8 +791,8 @@ class TestLessonUpdate:
         self, client, test_admin_user, test_lesson
     ):
         """Test updating lesson accessibility fields."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             f"/api/v1/learning/lessons/{test_lesson.id}",
             json={
                 "sensory_notes": "Contains audio content",
@@ -826,8 +826,8 @@ class TestLessonDelete:
         await test_db.refresh(lesson)
         lesson_id = lesson.id
 
-        token = get_admin_token(client)
-        response = client.delete(
+        token = await get_admin_token(client)
+        response = await client.delete(
             f"/api/v1/learning/lessons/{lesson_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -835,8 +835,8 @@ class TestLessonDelete:
 
     async def test_delete_nonexistent_lesson(self, client, test_admin_user):
         """Test deleting nonexistent lesson returns 404."""
-        token = get_admin_token(client)
-        response = client.delete(
+        token = await get_admin_token(client)
+        response = await client.delete(
             "/api/v1/learning/lessons/99999",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -878,10 +878,10 @@ class TestModuleReordering:
         await test_db.refresh(module2)
         await test_db.refresh(module3)
 
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
 
         # Move module 3 to the front
-        response = client.put(
+        response = await client.put(
             f"/api/v1/learning/modules/{module3.id}",
             json={"sort_order": 0},
             headers={"Authorization": f"Bearer {token}"},
@@ -890,7 +890,7 @@ class TestModuleReordering:
         assert response.json()["sort_order"] == 0
 
         # Verify new order via course details
-        course_response = client.get(
+        course_response = await client.get(
             f"/api/v1/learning/courses/{test_course.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -935,10 +935,10 @@ class TestLessonReordering:
         await test_db.refresh(lesson2)
         await test_db.refresh(lesson3)
 
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
 
         # Move lesson 3 to position 1
-        response = client.put(
+        response = await client.put(
             f"/api/v1/learning/lessons/{lesson3.id}",
             json={"sort_order": 1},
             headers={"Authorization": f"Bearer {token}"},
@@ -959,7 +959,7 @@ class TestPublishingWorkflow:
     ):
         """A published course (lifecycle_stage=published) appears in the
         public listing."""
-        response = client.get("/api/v1/learning/courses")
+        response = await client.get("/api/v1/learning/courses")
         assert response.status_code == 200
         titles = [c["title"] for c in response.json()]
         assert test_published_course.title in titles
@@ -969,7 +969,7 @@ class TestPublishingWorkflow:
     ):
         """A non-published course (lifecycle_stage=draft) is hidden from
         the public listing."""
-        response = client.get("/api/v1/learning/courses")
+        response = await client.get("/api/v1/learning/courses")
         assert response.status_code == 200
         course_ids = [c["id"] for c in response.json()]
         assert test_course.id not in course_ids
@@ -979,8 +979,8 @@ class TestPublishingWorkflow:
     ):
         """A patron cannot mutate a course (require_staff -> 403). Auth
         is enforced at the dependency layer, before body validation."""
-        token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.put(
+        token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json={"title": "Patron Edit Attempt"},
             headers={"Authorization": f"Bearer {token}"},
@@ -999,14 +999,14 @@ class TestPrerequisiteManagement:
         self, client, test_db, test_admin_user, test_published_course
     ):
         """Test creating a course with prerequisites."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         course_data = {
             "title": "Advanced Course",
             "description": "Requires completing another course first",
             "access_level": "patron",
             "prerequisite_course_ids": [test_published_course.id],
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/learning/courses",
             json=course_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -1018,8 +1018,8 @@ class TestPrerequisiteManagement:
         self, client, test_admin_user, test_course, test_published_course
     ):
         """Test updating course prerequisites."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json={"prerequisite_course_ids": [test_published_course.id]},
             headers={"Authorization": f"Bearer {token}"},
@@ -1031,17 +1031,17 @@ class TestPrerequisiteManagement:
         self, client, test_admin_user, test_course, test_published_course
     ):
         """Test removing course prerequisites."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
 
         # First add prerequisites
-        client.put(
+        await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json={"prerequisite_course_ids": [test_published_course.id]},
             headers={"Authorization": f"Bearer {token}"},
         )
 
         # Then remove them
-        response = client.put(
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json={"prerequisite_course_ids": []},
             headers={"Authorization": f"Bearer {token}"},
@@ -1053,8 +1053,8 @@ class TestPrerequisiteManagement:
         self, client, test_admin_user, test_course
     ):
         """Test course cannot require itself as prerequisite."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json={"prerequisite_course_ids": [test_course.id]},
             headers={"Authorization": f"Bearer {token}"},
@@ -1091,10 +1091,10 @@ class TestPrerequisiteManagement:
         await test_db.commit()
         await test_db.refresh(course_b)
 
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
 
         # Try to make A require B (creates cycle A->B->A)
-        response = client.put(
+        response = await client.put(
             f"/api/v1/learning/courses/{course_a.id}",
             json={"prerequisite_course_ids": [course_b.id]},
             headers={"Authorization": f"Bearer {token}"},
@@ -1106,8 +1106,8 @@ class TestPrerequisiteManagement:
         self, client, test_admin_user, test_course
     ):
         """Test setting nonexistent course as prerequisite fails."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json={"prerequisite_course_ids": [99999]},
             headers={"Authorization": f"Bearer {token}"},
@@ -1127,13 +1127,13 @@ class TestAccessLevelManagement:
         self, client, test_admin_user
     ):
         """Test creating a staff-only course."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         course_data = {
             "title": "Staff Training Course",
             "description": "Only for staff",
             "access_level": "staff",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/learning/courses",
             json=course_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -1145,13 +1145,13 @@ class TestAccessLevelManagement:
         self, client, test_admin_user
     ):
         """Test creating an admin-only course."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         course_data = {
             "title": "Admin Training Course",
             "description": "Only for admins",
             "access_level": "admin",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/learning/courses",
             json=course_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -1176,8 +1176,8 @@ class TestAccessLevelManagement:
         await test_db.commit()
         await test_db.refresh(staff_course)
 
-        token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.get(
+        token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.get(
             f"/api/v1/learning/courses/{staff_course.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1200,8 +1200,8 @@ class TestAccessLevelManagement:
         await test_db.commit()
         await test_db.refresh(staff_course)
 
-        token = get_user_token(client, "staffuser@example.com", "StaffPassword123!")
-        response = client.get(
+        token = await get_user_token(client, "staffuser@example.com", "StaffPassword123!")
+        response = await client.get(
             f"/api/v1/learning/courses/{staff_course.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1219,10 +1219,10 @@ class TestFullCourseWorkflow:
         self, client, test_admin_user
     ):
         """Test creating a complete course with modules and lessons."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
 
         # 1. Create course
-        course_response = client.post(
+        course_response = await client.post(
             "/api/v1/learning/courses",
             json={
                 "title": "Complete Workflow Course",
@@ -1236,7 +1236,7 @@ class TestFullCourseWorkflow:
         course_id = course_response.json()["id"]
 
         # 2. Add first module
-        module1_response = client.post(
+        module1_response = await client.post(
             f"/api/v1/learning/courses/{course_id}/modules",
             json={
                 "title": "Introduction Module",
@@ -1249,7 +1249,7 @@ class TestFullCourseWorkflow:
         module1_id = module1_response.json()["id"]
 
         # 3. Add lesson to first module
-        lesson1_response = client.post(
+        lesson1_response = await client.post(
             f"/api/v1/learning/modules/{module1_id}/lessons",
             json={
                 "title": "Welcome Lesson",
@@ -1263,7 +1263,7 @@ class TestFullCourseWorkflow:
         assert lesson1_response.status_code == 201
 
         # 4. Add second module
-        module2_response = client.post(
+        module2_response = await client.post(
             f"/api/v1/learning/courses/{course_id}/modules",
             json={
                 "title": "Core Content Module",
@@ -1276,7 +1276,7 @@ class TestFullCourseWorkflow:
         module2_id = module2_response.json()["id"]
 
         # 5. Add quiz to second module
-        quiz_response = client.post(
+        quiz_response = await client.post(
             f"/api/v1/learning/modules/{module2_id}/lessons",
             json={
                 "title": "Knowledge Check",
@@ -1292,7 +1292,7 @@ class TestFullCourseWorkflow:
         # 6. Publish the course via the lifecycle transition endpoint
         #    (draft -> published directly; is_published is no longer a
         #    writable field — lifecycle_stage is the source of truth).
-        publish_response = client.post(
+        publish_response = await client.post(
             f"/api/v1/learning/admin/courses/{course_id}/transition",
             json={"to_stage": "published"},
             headers={"Authorization": f"Bearer {token}"},
@@ -1302,13 +1302,13 @@ class TestFullCourseWorkflow:
         assert publish_response.json()["lifecycle_stage"] == "published"
 
         # 7. Verify course is in public listing
-        list_response = client.get("/api/v1/learning/courses")
+        list_response = await client.get("/api/v1/learning/courses")
         assert list_response.status_code == 200
         titles = [c["title"] for c in list_response.json()]
         assert "Complete Workflow Course" in titles
 
         # 8. Get full course details with structure
-        detail_response = client.get(f"/api/v1/learning/courses/{course_id}")
+        detail_response = await client.get(f"/api/v1/learning/courses/{course_id}")
         assert detail_response.status_code == 200
         course_data = detail_response.json()
         assert len(course_data["modules"]) == 2
@@ -1326,7 +1326,7 @@ class TestLessonTypes:
         self, client, test_admin_user, test_module
     ):
         """Test creating a sandbox lesson for interactive practice."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         lesson_data = {
             "title": "Practice Environment",
             "lesson_type": "sandbox",
@@ -1339,7 +1339,7 @@ class TestLessonTypes:
             "estimated_minutes": 30,
             "sort_order": 0,
         }
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json=lesson_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -1354,7 +1354,7 @@ class TestLessonTypes:
         self, client, test_admin_user, test_module
     ):
         """Test creating a lab lesson for guided exercises."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
         lesson_data = {
             "title": "Hands-on Lab",
             "lesson_type": "lab",
@@ -1370,7 +1370,7 @@ class TestLessonTypes:
             "estimated_minutes": 45,
             "sort_order": 1,
         }
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json=lesson_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -1384,8 +1384,8 @@ class TestLessonTypes:
         self, client, test_admin_user, test_lesson
     ):
         """Test converting an article lesson to a quiz."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             f"/api/v1/learning/lessons/{test_lesson.id}",
             json={
                 "lesson_type": "quiz",
@@ -1431,33 +1431,33 @@ class TestBatchReordering:
         for m in modules:
             await test_db.refresh(m)
 
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
 
         # Reorder: Move module 4 to position 0, module 2 to position 1
         # New order should be: Module 4, Module 2, Module 1, Module 3
-        client.put(
+        await client.put(
             f"/api/v1/learning/modules/{modules[3].id}",
             json={"sort_order": 0},
             headers={"Authorization": f"Bearer {token}"},
         )
-        client.put(
+        await client.put(
             f"/api/v1/learning/modules/{modules[1].id}",
             json={"sort_order": 1},
             headers={"Authorization": f"Bearer {token}"},
         )
-        client.put(
+        await client.put(
             f"/api/v1/learning/modules/{modules[0].id}",
             json={"sort_order": 2},
             headers={"Authorization": f"Bearer {token}"},
         )
-        client.put(
+        await client.put(
             f"/api/v1/learning/modules/{modules[2].id}",
             json={"sort_order": 3},
             headers={"Authorization": f"Bearer {token}"},
         )
 
         # Verify order via course details
-        course_response = client.get(
+        course_response = await client.get(
             f"/api/v1/learning/courses/{test_course.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1492,10 +1492,10 @@ class TestBatchReordering:
         for lsn in lessons:
             await test_db.refresh(lsn)
 
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
 
         # Move last lesson to first position
-        response = client.put(
+        response = await client.put(
             f"/api/v1/learning/lessons/{lessons[4].id}",
             json={"sort_order": 0},
             headers={"Authorization": f"Bearer {token}"},
@@ -1507,14 +1507,14 @@ class TestBatchReordering:
         self, client, test_admin_user, test_module
     ):
         """Test that reordering preserves lesson content and metadata."""
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
 
         # Create a lesson with detailed content
         original_content = {
             "text": "Important lesson content",
             "key_points": ["Point 1", "Point 2"],
         }
-        lesson_response = client.post(
+        lesson_response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Detailed Lesson",
@@ -1529,7 +1529,7 @@ class TestBatchReordering:
         lesson_id = lesson_response.json()["id"]
 
         # Reorder the lesson
-        reorder_response = client.put(
+        reorder_response = await client.put(
             f"/api/v1/learning/lessons/{lesson_id}",
             json={"sort_order": 0},
             headers={"Authorization": f"Bearer {token}"},
@@ -1600,10 +1600,10 @@ class TestDeletionCascades:
         module_id = module.id
         lesson_ids = [lsn.id for lsn in lessons]
 
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
 
         # Delete the course
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/learning/courses/{course_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1646,10 +1646,10 @@ class TestDeletionCascades:
         await test_db.refresh(module)
         module_id = module.id
 
-        token = get_admin_token(client)
+        token = await get_admin_token(client)
 
         # Delete the module
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/learning/modules/{module_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1673,8 +1673,8 @@ class TestXPRewardConfiguration:
         self, client, test_admin_user
     ):
         """Test creating a course with custom XP reward."""
-        token = get_admin_token(client)
-        response = client.post(
+        token = await get_admin_token(client)
+        response = await client.post(
             "/api/v1/learning/courses",
             json={
                 "title": "High XP Course",
@@ -1690,8 +1690,8 @@ class TestXPRewardConfiguration:
         self, client, test_admin_user
     ):
         """Test that course has default XP reward when not specified."""
-        token = get_admin_token(client)
-        response = client.post(
+        token = await get_admin_token(client)
+        response = await client.post(
             "/api/v1/learning/courses",
             json={
                 "title": "Default XP Course",
@@ -1707,8 +1707,8 @@ class TestXPRewardConfiguration:
         self, client, test_admin_user, test_course
     ):
         """Test updating course XP reward."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json={"xp_reward": 250},
             headers={"Authorization": f"Bearer {token}"},
@@ -1720,8 +1720,8 @@ class TestXPRewardConfiguration:
         self, client, test_admin_user, test_module
     ):
         """Test creating a lesson with custom XP reward."""
-        token = get_admin_token(client)
-        response = client.post(
+        token = await get_admin_token(client)
+        response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Bonus XP Lesson",
@@ -1738,8 +1738,8 @@ class TestXPRewardConfiguration:
         self, client, test_admin_user, test_module
     ):
         """Test that lesson has default XP reward when not specified."""
-        token = get_admin_token(client)
-        response = client.post(
+        token = await get_admin_token(client)
+        response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Default XP Lesson",
@@ -1778,16 +1778,16 @@ class TestPublishingEdgeCases:
         await test_db.refresh(staff_course)
 
         # Patron cannot access staff course
-        patron_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        patron_response = client.get(
+        patron_token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        patron_response = await client.get(
             f"/api/v1/learning/courses/{staff_course.id}",
             headers={"Authorization": f"Bearer {patron_token}"},
         )
         assert patron_response.status_code == 403
 
         # Staff can access
-        staff_token = get_user_token(client, "staffuser@example.com", "StaffPassword123!")
-        staff_response = client.get(
+        staff_token = await get_user_token(client, "staffuser@example.com", "StaffPassword123!")
+        staff_response = await client.get(
             f"/api/v1/learning/courses/{staff_course.id}",
             headers={"Authorization": f"Bearer {staff_token}"},
         )
@@ -1810,7 +1810,7 @@ class TestPublishingEdgeCases:
         await test_db.commit()
 
         # Public list should not show unpublished course
-        response = client.get("/api/v1/learning/courses")
+        response = await client.get("/api/v1/learning/courses")
         assert response.status_code == 200
         titles = [c["title"] for c in response.json()]
         assert "Secret Unpublished Course XYZ" not in titles
@@ -1826,8 +1826,8 @@ class TestQuizPassingThreshold:
         self, client, test_admin_user
     ):
         """Test creating course with custom quiz passing threshold."""
-        token = get_admin_token(client)
-        response = client.post(
+        token = await get_admin_token(client)
+        response = await client.post(
             "/api/v1/learning/courses",
             json={
                 "title": "High Standards Course",
@@ -1843,8 +1843,8 @@ class TestQuizPassingThreshold:
         self, client, test_admin_user, test_course
     ):
         """Test updating quiz passing threshold."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json={"quiz_passing_threshold": 80},
             headers={"Authorization": f"Bearer {token}"},
@@ -1856,8 +1856,8 @@ class TestQuizPassingThreshold:
         self, client, test_admin_user
     ):
         """Test default quiz passing threshold is 70."""
-        token = get_admin_token(client)
-        response = client.post(
+        token = await get_admin_token(client)
+        response = await client.post(
             "/api/v1/learning/courses",
             json={
                 "title": "Standard Threshold Course",
@@ -1880,8 +1880,8 @@ class TestCourseEstimatedTime:
         self, client, test_admin_user
     ):
         """Test creating course with estimated completion time."""
-        token = get_admin_token(client)
-        response = client.post(
+        token = await get_admin_token(client)
+        response = await client.post(
             "/api/v1/learning/courses",
             json={
                 "title": "Timed Course",
@@ -1897,8 +1897,8 @@ class TestCourseEstimatedTime:
         self, client, test_admin_user, test_lesson
     ):
         """Test updating lesson estimated time."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             f"/api/v1/learning/lessons/{test_lesson.id}",
             json={"estimated_minutes": 25},
             headers={"Authorization": f"Bearer {token}"},
@@ -1918,8 +1918,8 @@ class TestSensoryWarnings:
         self, client, test_admin_user
     ):
         """Test creating course with sensory warning for accessibility."""
-        token = get_admin_token(client)
-        response = client.post(
+        token = await get_admin_token(client)
+        response = await client.post(
             "/api/v1/learning/courses",
             json={
                 "title": "Visual Course",
@@ -1936,8 +1936,8 @@ class TestSensoryWarnings:
         self, client, test_admin_user, test_module
     ):
         """Test creating lesson with sensory notes."""
-        token = get_admin_token(client)
-        response = client.post(
+        token = await get_admin_token(client)
+        response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Audio Lesson",
@@ -1954,8 +1954,8 @@ class TestSensoryWarnings:
         self, client, test_admin_user, test_course
     ):
         """Test updating course sensory warning."""
-        token = get_admin_token(client)
-        response = client.put(
+        token = await get_admin_token(client)
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json={
                 "sensory_warning": "Updated: Now includes audio narration",
@@ -1980,8 +1980,8 @@ class TestQuizQuestions:
         from app.models.learning import Lesson, QuizQuestion
 
         # Create quiz lesson
-        token = get_admin_token(client)
-        lesson_response = client.post(
+        token = await get_admin_token(client)
+        lesson_response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Knowledge Check Quiz",
@@ -2041,8 +2041,8 @@ class TestQuizQuestions:
         from app.models.learning import Lesson, QuizQuestion
 
         # Create quiz lesson
-        token = get_admin_token(client)
-        lesson_response = client.post(
+        token = await get_admin_token(client)
+        lesson_response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Options Test Quiz",
@@ -2081,8 +2081,8 @@ class TestQuizQuestions:
         from sqlalchemy import select
 
         # Create quiz lesson
-        token = get_admin_token(client)
-        lesson_response = client.post(
+        token = await get_admin_token(client)
+        lesson_response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Ordered Quiz",
@@ -2124,8 +2124,8 @@ class TestQuizQuestions:
         from sqlalchemy import select
 
         # Create quiz lesson with questions
-        token = get_admin_token(client)
-        lesson_response = client.post(
+        token = await get_admin_token(client)
+        lesson_response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Deletable Quiz",
@@ -2146,7 +2146,7 @@ class TestQuizQuestions:
         question_id = question.id
 
         # Delete the lesson
-        delete_response = client.delete(
+        delete_response = await client.delete(
             f"/api/v1/learning/lessons/{lesson_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2173,8 +2173,8 @@ class TestLessonResources:
         from app.models.learning import LessonResource
 
         # Create lesson
-        token = get_admin_token(client)
-        lesson_response = client.post(
+        token = await get_admin_token(client)
+        lesson_response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Lesson with Resources",
@@ -2224,8 +2224,8 @@ class TestLessonResources:
         from app.models.learning import LessonResource
 
         # Create lesson
-        token = get_admin_token(client)
-        lesson_response = client.post(
+        token = await get_admin_token(client)
+        lesson_response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Multi-Resource Lesson",
@@ -2267,8 +2267,8 @@ class TestLessonResources:
         from sqlalchemy import select
 
         # Create lesson with resource
-        token = get_admin_token(client)
-        lesson_response = client.post(
+        token = await get_admin_token(client)
+        lesson_response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Lesson to Delete",
@@ -2290,7 +2290,7 @@ class TestLessonResources:
         resource_id = resource.id
 
         # Delete the lesson
-        client.delete(
+        await client.delete(
             f"/api/v1/learning/lessons/{lesson_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2316,8 +2316,8 @@ class TestLessonVariants:
         from app.models.learning import LessonVariant
 
         # Create lesson
-        token = get_admin_token(client)
-        lesson_response = client.post(
+        token = await get_admin_token(client)
+        lesson_response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Lesson with Variants",
@@ -2368,8 +2368,8 @@ class TestLessonVariants:
         from app.models.learning import LessonVariant
 
         # Create lesson
-        token = get_admin_token(client)
-        lesson_response = client.post(
+        token = await get_admin_token(client)
+        lesson_response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Full Variants Lesson",
@@ -2417,8 +2417,8 @@ class TestLessonVariants:
         from sqlalchemy import select
 
         # Create lesson with variant
-        token = get_admin_token(client)
-        lesson_response = client.post(
+        token = await get_admin_token(client)
+        lesson_response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Variant Cascade Test",
@@ -2439,7 +2439,7 @@ class TestLessonVariants:
         variant_id = variant.id
 
         # Delete the lesson
-        client.delete(
+        await client.delete(
             f"/api/v1/learning/lessons/{lesson_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2476,8 +2476,8 @@ class TestEnrollmentPrerequisiteEnforcement:
         await test_db.refresh(course)
 
         # Enroll as regular user
-        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.post(
+        user_token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.post(
             f"/api/v1/learning/courses/{course.id}/enroll",
             headers={"Authorization": f"Bearer {user_token}"},
         )
@@ -2513,8 +2513,8 @@ class TestEnrollmentPrerequisiteEnforcement:
         await test_db.refresh(main_course)
 
         # Try to enroll without completing prerequisite
-        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.post(
+        user_token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.post(
             f"/api/v1/learning/courses/{main_course.id}/enroll",
             headers={"Authorization": f"Bearer {user_token}"},
         )
@@ -2561,8 +2561,8 @@ class TestEnrollmentPrerequisiteEnforcement:
         await test_db.refresh(main_course)
 
         # Enroll should succeed
-        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.post(
+        user_token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.post(
             f"/api/v1/learning/courses/{main_course.id}/enroll",
             headers={"Authorization": f"Bearer {user_token}"},
         )
@@ -2613,8 +2613,8 @@ class TestEnrollmentPrerequisiteEnforcement:
         await test_db.refresh(main_course)
 
         # Enrollment should fail - only one prereq completed
-        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.post(
+        user_token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.post(
             f"/api/v1/learning/courses/{main_course.id}/enroll",
             headers={"Authorization": f"Bearer {user_token}"},
         )
@@ -2665,8 +2665,8 @@ class TestEnrollmentPrerequisiteEnforcement:
         await test_db.refresh(main_course)
 
         # Check prerequisites status
-        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.get(
+        user_token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.get(
             f"/api/v1/learning/courses/{main_course.id}/prerequisites",
             headers={"Authorization": f"Bearer {user_token}"},
         )
@@ -2713,8 +2713,8 @@ class TestEnrollmentPrerequisiteEnforcement:
         await test_db.refresh(main_course)
 
         # Enrollment should fail
-        user_token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
-        response = client.post(
+        user_token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
+        response = await client.post(
             f"/api/v1/learning/courses/{main_course.id}/enroll",
             headers={"Authorization": f"Bearer {user_token}"},
         )
@@ -2732,8 +2732,8 @@ class TestStaffCourseManagement:
         self, client, test_staff_user, test_course, test_published_course
     ):
         """Test staff can see all courses including unpublished via admin endpoint."""
-        token = get_staff_token(client)
-        response = client.get(
+        token = await get_staff_token(client)
+        response = await client.get(
             "/api/v1/learning/admin/courses",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2745,7 +2745,7 @@ class TestStaffCourseManagement:
 
     async def test_staff_can_create_course(self, client, test_staff_user):
         """Test staff can create a course."""
-        token = get_staff_token(client)
+        token = await get_staff_token(client)
         course_data = {
             "title": "Staff Created Course",
             "description": "Created by a staff member",
@@ -2753,7 +2753,7 @@ class TestStaffCourseManagement:
             "difficulty": "intermediate",
             "estimated_minutes": 45,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/learning/courses",
             json=course_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -2768,8 +2768,8 @@ class TestStaffCourseManagement:
         self, client, test_staff_user, test_course
     ):
         """Test staff can update a course."""
-        token = get_staff_token(client)
-        response = client.put(
+        token = await get_staff_token(client)
+        response = await client.put(
             f"/api/v1/learning/courses/{test_course.id}",
             json={
                 "title": "Staff Updated Title",
@@ -2797,8 +2797,8 @@ class TestStaffCourseManagement:
         await test_db.commit()
         await test_db.refresh(course)
 
-        token = get_staff_token(client)
-        response = client.delete(
+        token = await get_staff_token(client)
+        response = await client.delete(
             f"/api/v1/learning/courses/{course.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2808,8 +2808,8 @@ class TestStaffCourseManagement:
         self, client, test_staff_user, test_course
     ):
         """Test staff can create a module in a course."""
-        token = get_staff_token(client)
-        response = client.post(
+        token = await get_staff_token(client)
+        response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/modules",
             json={
                 "title": "Staff Module",
@@ -2825,8 +2825,8 @@ class TestStaffCourseManagement:
         self, client, test_staff_user, test_module
     ):
         """Test staff can update a module."""
-        token = get_staff_token(client)
-        response = client.put(
+        token = await get_staff_token(client)
+        response = await client.put(
             f"/api/v1/learning/modules/{test_module.id}",
             json={"title": "Staff Updated Module"},
             headers={"Authorization": f"Bearer {token}"},
@@ -2849,8 +2849,8 @@ class TestStaffCourseManagement:
         await test_db.commit()
         await test_db.refresh(module)
 
-        token = get_staff_token(client)
-        response = client.delete(
+        token = await get_staff_token(client)
+        response = await client.delete(
             f"/api/v1/learning/modules/{module.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2860,8 +2860,8 @@ class TestStaffCourseManagement:
         self, client, test_staff_user, test_module
     ):
         """Test staff can create a lesson in a module."""
-        token = get_staff_token(client)
-        response = client.post(
+        token = await get_staff_token(client)
+        response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
             json={
                 "title": "Staff Lesson",
@@ -2878,8 +2878,8 @@ class TestStaffCourseManagement:
         self, client, test_staff_user, test_lesson
     ):
         """Test staff can update a lesson."""
-        token = get_staff_token(client)
-        response = client.put(
+        token = await get_staff_token(client)
+        response = await client.put(
             f"/api/v1/learning/lessons/{test_lesson.id}",
             json={
                 "title": "Staff Updated Lesson",
@@ -2907,8 +2907,8 @@ class TestStaffCourseManagement:
         await test_db.commit()
         await test_db.refresh(lesson)
 
-        token = get_staff_token(client)
-        response = client.delete(
+        token = await get_staff_token(client)
+        response = await client.delete(
             f"/api/v1/learning/lessons/{lesson.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2918,8 +2918,8 @@ class TestStaffCourseManagement:
         self, client, test_staff_user, test_course
     ):
         """Test staff can access unpublished course details."""
-        token = get_staff_token(client)
-        response = client.get(
+        token = await get_staff_token(client)
+        response = await client.get(
             f"/api/v1/learning/courses/{test_course.id}",
             headers={"Authorization": f"Bearer {token}"},
         )

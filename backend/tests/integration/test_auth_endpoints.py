@@ -15,9 +15,9 @@ from fastapi.testclient import TestClient
 class TestAuthEndpoints:
     """Test authentication API endpoints."""
 
-    def test_register_new_user(self, client, test_user_data):
+    async def test_register_new_user(self, client, test_user_data):
         """Test user registration."""
-        response = client.post("/api/v1/auth/register", json=test_user_data)
+        response = await client.post("/api/v1/auth/register", json=test_user_data)
         assert response.status_code == 201
         data = response.json()
         assert "access_token" in data
@@ -25,14 +25,14 @@ class TestAuthEndpoints:
         assert data["user"]["email"] == test_user_data["email"]
         assert data["user"]["role"] == "patron"
 
-    def test_register_duplicate_email(self, client, test_user_data, test_patron):
+    async def test_register_duplicate_email(self, client, test_user_data, test_patron):
         """Test that registering with duplicate email fails."""
-        response = client.post("/api/v1/auth/register", json=test_user_data)
+        response = await client.post("/api/v1/auth/register", json=test_user_data)
         assert response.status_code == 400
         data = response.json()
         assert "already" in data["detail"].lower() or "exists" in data["detail"].lower()
 
-    def test_register_weak_password(self, client):
+    async def test_register_weak_password(self, client):
         """Test that weak passwords are rejected."""
         weak_password_data = {
             "email": "test@example.com",
@@ -40,11 +40,11 @@ class TestAuthEndpoints:
             "first_name": "Test",
             "last_name": "User",
         }
-        response = client.post("/api/v1/auth/register", json=weak_password_data)
+        response = await client.post("/api/v1/auth/register", json=weak_password_data)
         assert response.status_code == 400
         assert "password" in response.json()["detail"].lower()
 
-    def test_register_invalid_email(self, client):
+    async def test_register_invalid_email(self, client):
         """Test that invalid emails are rejected."""
         invalid_email_data = {
             "email": "not-an-email",
@@ -52,41 +52,41 @@ class TestAuthEndpoints:
             "first_name": "Test",
             "last_name": "User",
         }
-        response = client.post("/api/v1/auth/register", json=invalid_email_data)
+        response = await client.post("/api/v1/auth/register", json=invalid_email_data)
         assert response.status_code == 400
 
-    def test_login_success(self, client, test_patron, test_user_data):
+    async def test_login_success(self, client, test_patron, test_user_data):
         """Test successful login."""
         login_data = {
             "username": test_user_data["email"],  # OAuth2 spec uses username
             "password": test_user_data["password"],
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 200
         data = response.json()
         assert "access_token" in data
         assert data["token_type"] == "bearer"
 
-    def test_login_wrong_password(self, client, test_patron, test_user_data):
+    async def test_login_wrong_password(self, client, test_patron, test_user_data):
         """Test login with wrong password."""
         login_data = {
             "username": test_user_data["email"],
             "password": "WrongPassword123!",
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 401
         assert "credentials" in response.json()["detail"].lower()
 
-    def test_login_nonexistent_user(self, client):
+    async def test_login_nonexistent_user(self, client):
         """Test login with non-existent user."""
         login_data = {
             "username": "nonexistent@example.com",
             "password": "ValidPassword123!",
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 401
 
-    def test_login_account_lockout(self, client, test_patron, test_user_data):
+    async def test_login_account_lockout(self, client, test_patron, test_user_data):
         """Test account lockout after failed login attempts."""
         login_data = {
             "username": test_user_data["email"],
@@ -95,55 +95,55 @@ class TestAuthEndpoints:
 
         # Make 5 failed attempts
         for _ in range(5):
-            response = client.post("/api/v1/auth/login", data=login_data)
+            response = await client.post("/api/v1/auth/login", json=login_data)
             assert response.status_code == 401
 
         # 6th attempt should be locked
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 423  # Locked
         assert "locked" in response.json()["detail"].lower()
 
-    def test_refresh_token(self, client, test_patron, test_user_data):
+    async def test_refresh_token(self, client, test_patron, test_user_data):
         """Test token refresh endpoint."""
         # Login to get tokens
         login_data = {
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         refresh_token = login_response.json()["refresh_token"]
 
         # Use refresh token to get new access token
         refresh_data = {"refresh_token": refresh_token}
-        response = client.post("/api/v1/auth/refresh", json=refresh_data)
+        response = await client.post("/api/v1/auth/refresh", json=refresh_data)
         assert response.status_code == 200
         data = response.json()
         assert "access_token" in data
         assert data["token_type"] == "bearer"
 
-    def test_refresh_invalid_token(self, client):
+    async def test_refresh_invalid_token(self, client):
         """Test refresh with invalid token."""
         refresh_data = {"refresh_token": "invalid.token.here"}
-        response = client.post("/api/v1/auth/refresh", json=refresh_data)
+        response = await client.post("/api/v1/auth/refresh", json=refresh_data)
         assert response.status_code == 401
 
-    def test_logout(self, client, test_patron, test_user_data):
+    async def test_logout(self, client, test_patron, test_user_data):
         """Test logout endpoint."""
         # Login first
         login_data = {
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         access_token = login_response.json()["access_token"]
 
         # Logout
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/logout", headers={"Authorization": f"Bearer {access_token}"}
         )
         assert response.status_code == 200
 
-    def test_forgot_password_verified_email(
+    async def test_forgot_password_verified_email(
         self, client, test_patron, test_user_data, db
     ):
         """Test forgot password endpoint with verified email."""
@@ -158,7 +158,7 @@ class TestAuthEndpoints:
         db.commit()
 
         # Request password reset
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/forgot-password", json={"email": test_user_data["email"]}
         )
         assert response.status_code == 200
@@ -172,18 +172,18 @@ class TestAuthEndpoints:
         assert user.reset_token is not None
         assert user.reset_token_expires is not None
 
-    def test_forgot_password_unverified_email(self, client, test_user_data, db):
+    async def test_forgot_password_unverified_email(self, client, test_user_data, db):
         """Test forgot password endpoint with unverified email."""
         from sqlalchemy import select
 
         from ...models.user import User
 
         # Create user with unverified email
-        user_response = client.post("/api/v1/auth/register", json=test_user_data)
+        user_response = await client.post("/api/v1/auth/register", json=test_user_data)
         assert user_response.status_code == 201
 
         # Request password reset on unverified account
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/forgot-password", json={"email": test_user_data["email"]}
         )
 
@@ -196,15 +196,15 @@ class TestAuthEndpoints:
         assert user.reset_token is None
         assert user.reset_token_expires is None
 
-    def test_forgot_password_nonexistent_email(self, client):
+    async def test_forgot_password_nonexistent_email(self, client):
         """Test forgot password with non-existent email."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/forgot-password", json={"email": "nonexistent@example.com"}
         )
         # Should return 200 for security (don't leak email existence)
         assert response.status_code == 200
 
-    def test_reset_password_valid_token(self, client, test_patron, test_user_data, db):
+    async def test_reset_password_valid_token(self, client, test_patron, test_user_data, db):
         """Test reset password with valid token."""
         from sqlalchemy import select
 
@@ -225,7 +225,7 @@ class TestAuthEndpoints:
         new_password = "NewPassword123!"
 
         # Reset password
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/reset-password",
             json={"token": reset_token, "new_password": new_password},
         )
@@ -238,14 +238,14 @@ class TestAuthEndpoints:
         assert user.reset_token_expires is None
 
         # Verify new password works on login
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             data={"username": test_user_data["email"], "password": new_password},
         )
         assert login_response.status_code == 200
         assert "access_token" in login_response.json()
 
-    def test_reset_password_expired_token(
+    async def test_reset_password_expired_token(
         self, client, test_patron, test_user_data, db
     ):
         """Test reset password with expired token."""
@@ -272,23 +272,23 @@ class TestAuthEndpoints:
         new_password = "NewPassword123!"
 
         # Try to reset password with expired token
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/reset-password",
             json={"token": reset_token, "new_password": new_password},
         )
         assert response.status_code == 400
         assert "expired" in response.json()["detail"].lower()
 
-    def test_reset_password_invalid_token(self, client):
+    async def test_reset_password_invalid_token(self, client):
         """Test reset password with invalid token."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/reset-password",
             json={"token": "invalid-token-xyz", "new_password": "NewPassword123!"},
         )
         assert response.status_code == 400
         assert "invalid" in response.json()["detail"].lower()
 
-    def test_reset_password_weak_password(
+    async def test_reset_password_weak_password(
         self, client, test_patron, test_user_data, db
     ):
         """Test reset password with weak password."""
@@ -310,14 +310,14 @@ class TestAuthEndpoints:
         reset_token = user.reset_token
 
         # Try to reset with weak password (no number)
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/reset-password",
             json={"token": reset_token, "new_password": "WeakPassword"},
         )
         assert response.status_code == 400
         assert "password" in response.json()["detail"].lower()
 
-    def test_reset_password_clears_lockout(
+    async def test_reset_password_clears_lockout(
         self, client, test_patron, test_user_data, db
     ):
         """Test that password reset clears account lockout."""
@@ -346,7 +346,7 @@ class TestAuthEndpoints:
         new_password = "NewPassword123!"
 
         # Reset password
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/reset-password",
             json={"token": reset_token, "new_password": new_password},
         )
@@ -357,12 +357,12 @@ class TestAuthEndpoints:
         assert user.failed_login_attempts == 0
         assert user.locked_until is None
 
-    def test_protected_endpoint_without_token(self, client):
+    async def test_protected_endpoint_without_token(self, client):
         """Test accessing protected endpoint without token."""
-        response = client.get("/api/v1/profile")
+        response = await client.get("/api/v1/profile")
         assert response.status_code == 401
 
-    def test_protected_endpoint_with_valid_token(
+    async def test_protected_endpoint_with_valid_token(
         self, client, test_patron, test_user_data
     ):
         """Test accessing protected endpoint with valid token."""
@@ -371,19 +371,19 @@ class TestAuthEndpoints:
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         access_token = login_response.json()["access_token"]
 
         # Access protected endpoint
-        response = client.get(
+        response = await client.get(
             "/api/v1/profile", headers={"Authorization": f"Bearer {access_token}"}
         )
         assert response.status_code == 200
         assert response.json()["email"] == test_user_data["email"]
 
-    def test_protected_endpoint_with_invalid_token(self, client):
+    async def test_protected_endpoint_with_invalid_token(self, client):
         """Test accessing protected endpoint with invalid token."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/profile", headers={"Authorization": "Bearer invalid.token.here"}
         )
         assert response.status_code == 401

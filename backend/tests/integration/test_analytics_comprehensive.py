@@ -23,23 +23,23 @@ import json
 import pytest
 
 
-def get_staff_token(client, test_staff_data):
+async def get_staff_token(client, test_staff_data):
     """Helper to get staff authentication token."""
     login_data = {
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
-def get_admin_token(client, test_admin_data):
+async def get_admin_token(client, test_admin_data):
     """Helper to get admin authentication token."""
     login_data = {
         "username": test_admin_data["email"],
         "password": test_admin_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -84,7 +84,6 @@ async def test_comprehensive_checkouts(test_db, test_patron, test_catalog_item):
             checked_out_at=checkout_date,
             due_date=due_date,
             returned_at=return_date,
-            description=desc,
         )
         test_db.add(checkout)
         checkouts.append(checkout)
@@ -117,7 +116,6 @@ async def test_holds_data(test_db, test_patron, test_catalog_item):
             status=status,
             position=position,
             created_at=now - timedelta(days=5),
-            description=desc,
         )
         test_db.add(hold)
         holds.append(hold)
@@ -221,8 +219,8 @@ class TestExecutiveDashboardKPIs:
 
     async def test_dashboard_stats_endpoint_exists(self, client, test_staff, test_staff_data):
         """Test that dashboard stats endpoint responds correctly."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -238,8 +236,8 @@ class TestExecutiveDashboardKPIs:
 
     async def test_dashboard_activity_feed(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
         """Test dashboard activity feed for recent transactions."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/dashboard/activity",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -251,8 +249,8 @@ class TestExecutiveDashboardKPIs:
 
     async def test_kpi_values_are_numeric(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
         """Test that KPI values are properly typed as numbers."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -266,8 +264,8 @@ class TestExecutiveDashboardKPIs:
 
     async def test_kpi_values_are_non_negative(self, client, test_staff, test_staff_data):
         """Test that KPI values are non-negative."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -288,8 +286,8 @@ class TestCirculationStatistics:
 
     async def test_daily_circulation_stats(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
         """Test daily circulation statistics endpoint."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/daily",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -303,8 +301,8 @@ class TestCirculationStatistics:
 
     async def test_overdue_items_report(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
         """Test overdue items report accuracy."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -316,8 +314,8 @@ class TestCirculationStatistics:
 
     async def test_popular_items_report(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
         """Test popular items report ranking."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/popular?days=30",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -329,8 +327,8 @@ class TestCirculationStatistics:
 
     async def test_holds_queue_statistics(self, client, test_staff, test_staff_data, test_holds_data):
         """Test hold queue statistics."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/holds",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -342,8 +340,8 @@ class TestCirculationStatistics:
 
     async def test_circulation_trends_report(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
         """Test circulation trends over time."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/analytics/circulation-trends?days=30",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -376,8 +374,8 @@ class TestFinancialReports:
 
     async def test_revenue_summary_endpoint(self, client, test_admin, test_admin_data, test_comprehensive_fines):
         """Test revenue summary report."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/revenue-summary",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -403,8 +401,8 @@ class TestFinancialReports:
 
     async def test_fine_trends_endpoint(self, client, test_admin, test_admin_data, test_comprehensive_fines):
         """Test fine collection trends."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/fine-trends?days=30",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -415,8 +413,8 @@ class TestFinancialReports:
 
     async def test_payment_methods_breakdown(self, client, test_admin, test_admin_data, test_comprehensive_fines):
         """Test payment method breakdown report."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/payment-methods",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -428,8 +426,8 @@ class TestFinancialReports:
 
     async def test_waived_fines_report(self, client, test_admin, test_admin_data, test_comprehensive_fines):
         """Test waived fines report."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/waived-fines",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -441,8 +439,8 @@ class TestFinancialReports:
 
     async def test_outstanding_balances_report(self, client, test_admin, test_admin_data, test_comprehensive_fines):
         """Test outstanding balances aging report."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/outstanding-balances",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -453,8 +451,8 @@ class TestFinancialReports:
 
     async def test_budget_vs_actual_report(self, client, test_admin, test_admin_data):
         """Test budget vs actual report."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/budget-vs-actual",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -473,8 +471,8 @@ class TestLearningAnalytics:
 
     async def test_reading_analytics_endpoint(self, client, test_staff, test_staff_data, test_reading_activities):
         """Test reading activity analytics."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/analytics/reading",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -485,8 +483,8 @@ class TestLearningAnalytics:
 
     async def test_patron_engagement_metrics(self, client, test_staff, test_staff_data, test_reading_activities):
         """Test patron engagement metrics."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/analytics/patron-engagement",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -498,8 +496,8 @@ class TestLearningAnalytics:
 
     async def test_collection_health_analytics(self, client, test_staff, test_staff_data):
         """Test collection health analysis."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/analytics/collection-health",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -518,8 +516,8 @@ class TestStaffPerformanceMetrics:
 
     async def test_staff_dashboard_statistics(self, client, test_staff, test_staff_data):
         """Test staff dashboard metrics."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -531,8 +529,8 @@ class TestStaffPerformanceMetrics:
 
     async def test_admin_analytics_dashboard(self, client, test_admin, test_admin_data):
         """Test admin analytics dashboard."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/admin/analytics/sharing-dashboard",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -548,8 +546,8 @@ class TestExportFunctionality:
 
     async def test_financial_export_csv(self, client, test_admin, test_admin_data, test_comprehensive_fines):
         """Test CSV export for financial reports."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/export/revenue_summary?format=csv",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -565,8 +563,8 @@ class TestExportFunctionality:
 
     async def test_financial_export_json(self, client, test_admin, test_admin_data, test_comprehensive_fines):
         """Test JSON export for financial reports."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/export/revenue_summary?format=json",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -578,8 +576,8 @@ class TestExportFunctionality:
 
     async def test_export_invalid_format(self, client, test_admin, test_admin_data):
         """Test export with invalid format returns error."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/export/revenue_summary?format=invalid",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -587,8 +585,8 @@ class TestExportFunctionality:
 
     async def test_export_invalid_report_type(self, client, test_admin, test_admin_data):
         """Test export with invalid report type returns error."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/export/invalid_type",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -596,7 +594,7 @@ class TestExportFunctionality:
 
     async def test_export_requires_authentication(self, client):
         """Test that exports require authentication."""
-        response = client.get("/api/v1/financial/reports/export/revenue_summary?format=csv")
+        response = await client.get("/api/v1/financial/reports/export/revenue_summary?format=csv")
         assert response.status_code == 401
 
 
@@ -609,10 +607,10 @@ class TestDateRangeFiltering:
 
     async def test_circulation_filtering_by_days(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
         """Test circulation filtering by preset days."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         for days in [7, 30, 90, 365]:
-            response = client.get(
+            response = await client.get(
                 f"/api/v1/reports/circulation/popular?days={days}",
                 headers={"Authorization": f"Bearer {token}"},
             )
@@ -620,12 +618,12 @@ class TestDateRangeFiltering:
 
     async def test_financial_filtering_by_date_range(self, client, test_admin, test_admin_data, test_comprehensive_fines):
         """Test financial reports with date range filtering."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
 
         start_date = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
         end_date = datetime.now(timezone.utc).isoformat()
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/financial/reports/revenue-summary?start_date={start_date}&end_date={end_date}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -636,10 +634,10 @@ class TestDateRangeFiltering:
 
     async def test_fine_trends_by_days_parameter(self, client, test_admin, test_admin_data, test_comprehensive_fines):
         """Test fine trends with days parameter."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
 
         for days in [7, 30, 90]:
-            response = client.get(
+            response = await client.get(
                 f"/api/v1/financial/reports/fine-trends?days={days}",
                 headers={"Authorization": f"Bearer {token}"},
             )
@@ -647,8 +645,8 @@ class TestDateRangeFiltering:
 
     async def test_invalid_date_format(self, client, test_admin, test_admin_data):
         """Test that invalid date format returns error."""
-        token = get_admin_token(client, test_admin_data)
-        response = client.get(
+        token = await get_admin_token(client, test_admin_data)
+        response = await client.get(
             "/api/v1/financial/reports/revenue-summary?start_date=invalid-date",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -656,12 +654,12 @@ class TestDateRangeFiltering:
 
     async def test_date_range_ordering(self, client, test_admin, test_admin_data):
         """Test that end_date must be after start_date."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
 
         end_date = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
         start_date = datetime.now(timezone.utc).isoformat()
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/financial/reports/revenue-summary?start_date={start_date}&end_date={end_date}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -678,14 +676,14 @@ class TestReportingEndpointsVerification:
 
     async def test_all_dashboard_endpoints_respond(self, client, test_staff, test_staff_data):
         """Test that all dashboard endpoints respond successfully."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         endpoints = [
             "/api/v1/staff/dashboard/stats",
             "/api/v1/staff/dashboard/activity",
         ]
 
         for endpoint in endpoints:
-            response = client.get(
+            response = await client.get(
                 endpoint,
                 headers={"Authorization": f"Bearer {token}"},
             )
@@ -693,7 +691,7 @@ class TestReportingEndpointsVerification:
 
     async def test_all_circulation_endpoints_respond(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
         """Test that all circulation endpoints respond successfully."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         endpoints = [
             "/api/v1/reports/circulation/daily",
             "/api/v1/reports/circulation/overdue",
@@ -704,7 +702,7 @@ class TestReportingEndpointsVerification:
         ]
 
         for endpoint in endpoints:
-            response = client.get(
+            response = await client.get(
                 endpoint,
                 headers={"Authorization": f"Bearer {token}"},
             )
@@ -712,7 +710,7 @@ class TestReportingEndpointsVerification:
 
     async def test_all_financial_endpoints_respond(self, client, test_admin, test_admin_data, test_comprehensive_fines):
         """Test that all financial endpoints respond successfully."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         endpoints = [
             "/api/v1/financial/reports/revenue-summary",
             "/api/v1/financial/reports/fine-trends?days=30",
@@ -723,7 +721,7 @@ class TestReportingEndpointsVerification:
         ]
 
         for endpoint in endpoints:
-            response = client.get(
+            response = await client.get(
                 endpoint,
                 headers={"Authorization": f"Bearer {token}"},
             )
@@ -731,7 +729,7 @@ class TestReportingEndpointsVerification:
 
     async def test_all_analytics_endpoints_respond(self, client, test_staff, test_staff_data, test_reading_activities):
         """Test that all analytics endpoints respond successfully."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         endpoints = [
             "/api/v1/reports/analytics/circulation",
             "/api/v1/reports/analytics/reading",
@@ -741,7 +739,7 @@ class TestReportingEndpointsVerification:
         ]
 
         for endpoint in endpoints:
-            response = client.get(
+            response = await client.get(
                 endpoint,
                 headers={"Authorization": f"Bearer {token}"},
             )
@@ -751,11 +749,11 @@ class TestReportingEndpointsVerification:
         """Test that endpoint response times are acceptable."""
         import time
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         endpoint = "/api/v1/staff/dashboard/stats"
 
         start_time = time.time()
-        response = client.get(
+        response = await client.get(
             endpoint,
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -767,8 +765,8 @@ class TestReportingEndpointsVerification:
 
     async def test_endpoint_response_structure_validity(self, client, test_staff, test_staff_data):
         """Test that endpoint responses have valid JSON structure."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -780,10 +778,10 @@ class TestReportingEndpointsVerification:
 
     async def test_endpoint_error_handling(self, client, test_staff, test_staff_data):
         """Test that endpoints handle errors gracefully."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         # Invalid pagination parameters
-        response = client.get(
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?page=invalid",
             headers={"Authorization": f"Bearer {token}"},
         )

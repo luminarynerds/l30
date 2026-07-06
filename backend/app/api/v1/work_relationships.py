@@ -205,7 +205,10 @@ async def get_all_formats(
     return {
         "work_id": work_id,
         "formats": {
-            rel_type.value: [
+            # relationship_type comes back from the DB as a plain str in some
+            # driver/enum configurations (RelationshipType is a StrEnum), not
+            # always the enum member -- normalize instead of assuming .value.
+            getattr(rel_type, "value", rel_type): [
                 {
                     "id": work.id,
                     "title": work.title,

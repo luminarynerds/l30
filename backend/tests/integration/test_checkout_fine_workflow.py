@@ -25,10 +25,10 @@ from app.models.inventory import ItemCopy, AcquisitionSource, ItemCondition
 from app.models.user import User, UserRole
 
 
-def get_auth_headers(client, email: str, password: str) -> dict:
+async def get_auth_headers(client, email: str, password: str) -> dict:
     """Helper to get authentication headers for a user."""
     login_data = {"username": email, "password": password}
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     assert response.status_code == 200, f"Login failed: {response.json()}"
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
