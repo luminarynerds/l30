@@ -514,7 +514,9 @@ async def create_support_ticket(  # noqa: role-check -- public contact-page tick
 
     return SupportTicketResponseSchema(
         ticket_id=str(new_ticket.id),
-        status=new_ticket.status.value,
+        # After commit the ORM reloads ``status`` as a plain str (StrEnum-backed
+        # column), so ``.value`` would raise; handle both str and enum.
+        status=getattr(new_ticket.status, "value", new_ticket.status),
         reference_number=new_ticket.ticket_number,
         message=(
             f"Your support request has been received. Reference number: "
