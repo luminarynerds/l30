@@ -419,7 +419,7 @@ export default function CashDrawerPage() {
 
   return (
     <AdminShell title="Cash Drawer">
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
