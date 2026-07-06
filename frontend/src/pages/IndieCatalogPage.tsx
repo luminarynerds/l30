@@ -82,35 +82,39 @@ function formatGenre(genre: string): string {
   }
 }
 
-const GENRES = [
-  'Fiction',
-  'Literary Fiction',
-  'Non-Fiction',
-  'Mystery',
-  'Romance',
-  'Science Fiction',
-  'Fantasy',
-  'LitRPG',
-  'Thriller',
-  'Horror',
-  'Historical',
-  'Biography',
-  'Self-Help',
-  'Poetry',
-  'Local History',
-  'Other',
-]
+function getGenres(t: (key: string, fallback?: string) => string): { value: string; label: string }[] {
+  return [
+    { value: 'Fiction', label: t('indieCatalog.genreFiction', 'Fiction') },
+    { value: 'Literary Fiction', label: t('indieCatalog.genreLiteraryFiction', 'Literary Fiction') },
+    { value: 'Non-Fiction', label: t('indieCatalog.genreNonfiction', 'Non-Fiction') },
+    { value: 'Mystery', label: t('indieCatalog.genreMystery', 'Mystery') },
+    { value: 'Romance', label: t('indieCatalog.genreRomance', 'Romance') },
+    { value: 'Science Fiction', label: t('indieCatalog.genreScienceFiction', 'Science Fiction') },
+    { value: 'Fantasy', label: t('indieCatalog.genreFantasy', 'Fantasy') },
+    { value: 'LitRPG', label: t('indieCatalog.genreLitrpg', 'LitRPG') },
+    { value: 'Thriller', label: t('indieCatalog.genreThriller', 'Thriller') },
+    { value: 'Horror', label: t('indieCatalog.genreHorror', 'Horror') },
+    { value: 'Historical', label: t('indieCatalog.genreHistorical', 'Historical') },
+    { value: 'Biography', label: t('indieCatalog.genreBiography', 'Biography') },
+    { value: 'Self-Help', label: t('indieCatalog.genreSelfhelp', 'Self-Help') },
+    { value: 'Poetry', label: t('indieCatalog.genrePoetry', 'Poetry') },
+    { value: 'Local History', label: t('indieCatalog.genreLocalHistory', 'Local History') },
+    { value: 'Other', label: t('indieCatalog.genreOther', 'Other') },
+  ]
+}
 
-const GENRE_CHIPS: { label: string; value: string }[] = [
-  { label: 'All', value: '' },
-  { label: 'Romance', value: 'Romance' },
-  { label: 'Sci-Fi', value: 'Science Fiction' },
-  { label: 'Fantasy', value: 'Fantasy' },
-  { label: 'LitRPG', value: 'LitRPG' },
-  { label: 'Horror', value: 'Horror' },
-  { label: 'Poetry', value: 'Poetry' },
-  { label: 'Literary Fiction', value: 'Literary Fiction' },
-]
+function getGenreChips(t: (key: string, fallback?: string) => string): { label: string; value: string }[] {
+  return [
+    { label: t('indieCatalog.genreChipAll', 'All'), value: '' },
+    { label: t('indieCatalog.genreRomance', 'Romance'), value: 'Romance' },
+    { label: t('indieCatalog.genreChipSciFi', 'Sci-Fi'), value: 'Science Fiction' },
+    { label: t('indieCatalog.genreFantasy', 'Fantasy'), value: 'Fantasy' },
+    { label: t('indieCatalog.genreLitrpg', 'LitRPG'), value: 'LitRPG' },
+    { label: t('indieCatalog.genreHorror', 'Horror'), value: 'Horror' },
+    { label: t('indieCatalog.genrePoetry', 'Poetry'), value: 'Poetry' },
+    { label: t('indieCatalog.genreLiteraryFiction', 'Literary Fiction'), value: 'Literary Fiction' },
+  ]
+}
 
 // Subtle per-genre tint for the UNSELECTED filter pills (selected stays brand rose).
 // Deterministic by genre name so API-driven genres get a stable color too.
@@ -156,7 +160,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
           {ebook.cover_url ? (
             <img
               src={ebook.cover_url}
-              alt={`Cover of ${ebook.title}`}
+              alt={t('indieCatalog.coverOfTitle', { title: ebook.title })}
               className="w-full h-full object-cover"
               loading="lazy"
               decoding="async"
@@ -180,7 +184,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
                 to={`/indie/author/${penNameToSlug(ebook.author_pen_name)}`}
                 className="text-sm text-lsc-rose underline hover:text-lsc-rose/80"
               >
-                by {ebook.author_pen_name}
+                {t('indieCatalog.byAuthor', { author: ebook.author_pen_name })}
               </Link>
             </div>
           </div>
@@ -253,7 +257,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
               <Star aria-hidden="true" className={clsx('w-3 h-3', ebook.average_rating ? 'text-lsc-gold dark:text-status-warning-400 fill-lsc-gold dark:fill-status-warning-400' : 'text-lsc-dark/30 dark:text-lsc-cream/60')} />
               {ebook.average_rating
                 ? <>{ebook.average_rating.toFixed(1)} ({ebook.rating_count})</>
-                : <span className="text-lsc-dark/70 dark:text-lsc-cream/50">No ratings yet</span>
+                : <span className="text-lsc-dark/70 dark:text-lsc-cream/50">{t('indie.noRatings')}</span>
               }
             </span>
             {!settings.noFOMO && ebook.total_borrows > 0 && (
@@ -265,12 +269,12 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
             {ebook.is_preorder && ebook.preorder_release_date ? (
               <span className="flex items-center gap-1">
                 <CalendarClock className="w-3 h-3" />
-                Expected {parseDate(ebook.preorder_release_date)?.toLocaleDateString() ?? '-'}
+                {t('indieCatalog.expectedDate', { date: parseDate(ebook.preorder_release_date)?.toLocaleDateString() ?? '-' })}
               </span>
             ) : (
               <span className="flex items-center gap-1">
                 <Clock className="w-3 h-3" />
-                {ebook.borrow_duration_days} days
+                {t('indieCatalog.borrowDurationDays', { count: ebook.borrow_duration_days })}
               </span>
             )}
           </div>
@@ -285,7 +289,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
             <Link
               to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
               className="text-sm text-lsc-rose underline hover:text-lsc-rose/80"
-              aria-label={`View details for ${ebook.title}`}
+              aria-label={t('indieCatalog.viewDetailsForTitle', { title: ebook.title })}
               onMouseEnter={() => {
                 const slug = generateSlug(ebook.title, ebook.id)
                 queryClient.prefetchQuery({
@@ -295,7 +299,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
                 })
               }}
             >
-              View Details
+              {t('indie.viewDetails')}
             </Link>
             <ShareButton
               resourceType="book"
@@ -309,10 +313,10 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
             <button
               onClick={() => setShowPreview(true)}
               className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose flex items-center gap-1"
-              aria-label={`Read sample of ${ebook.title}`}
+              aria-label={t('indieCatalog.readSampleOfTitle', { title: ebook.title })}
             >
               <BookOpen className="w-3 h-3" />
-              Preview
+              {t('indie.preview')}
             </button>
             {user && <BookmarkButton ebookId={ebook.id} title={ebook.title} />}
             {user && (
@@ -321,7 +325,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
                   <button
                     onClick={() => onPlaceHold(ebook.id)}
                     disabled={isBorrowing}
-                    aria-label={`Place hold on ${ebook.title}`}
+                    aria-label={t('indieCatalog.placeHoldOnTitle', { title: ebook.title })}
                     className="ml-auto px-3 py-1.5 text-sm bg-category-600 text-white rounded-lg hover:bg-category-700 disabled:opacity-50 flex items-center gap-1"
                   >
                     {isBorrowing ? (
@@ -335,7 +339,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
                   <button
                     onClick={() => onBorrow(ebook.id)}
                     disabled={isBorrowing}
-                    aria-label={`Borrow ${ebook.title}`}
+                    aria-label={t('indieCatalog.borrowTitle', { title: ebook.title })}
                     className="ml-auto px-3 py-1.5 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-1"
                   >
                     {isBorrowing ? (
@@ -350,14 +354,14 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
                     <button
                       onClick={() => onJoinWaitlist(ebook.id)}
                       disabled={isBorrowing}
-                      aria-label={`Join waitlist for ${ebook.title}`}
+                      aria-label={t('indieCatalog.joinWaitlistForTitle', { title: ebook.title })}
                       className="px-3 py-1.5 text-sm border border-lsc-rose text-lsc-rose rounded-lg hover:bg-lsc-rose/10 disabled:opacity-50"
                     >
                       {t('indie.joinWaitlist')}
                     </button>
                     <Link
                       to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
-                      aria-label={`Buy options for ${ebook.title}`}
+                      aria-label={t('indieCatalog.buyOptionsForTitle', { title: ebook.title })}
                       className="px-3 py-1.5 text-sm border border-lsc-blue text-lsc-blue dark:border-lsc-blue-light dark:text-lsc-blue-light rounded-lg hover:bg-lsc-blue/10 dark:hover:bg-lsc-blue-light/10 flex items-center gap-1"
                     >
                       <ShoppingCart className="w-3 h-3" />
@@ -380,7 +384,7 @@ export default function IndieCatalogPage(): React.ReactElement {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { quietMode } = useNeurodivergentUX()
-  usePageTitle('Indie eBooks', 'Browse and borrow indie ebooks from local authors.')
+  usePageTitle(t('indieCatalog.pageTitle', 'Indie eBooks'), t('indieCatalog.pageDescription', 'Browse and borrow indie ebooks from local authors.'))
   const { settings } = useAccessibility()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -437,16 +441,16 @@ export default function IndieCatalogPage(): React.ReactElement {
   const hasApiGenres = !!apiGenres && apiGenres.length > 0
   const genreOptions = hasApiGenres
     ? apiGenres.map((g) => ({ label: `${formatGenre(g.name)} (${g.count})`, value: g.name }))
-    : GENRES.map((g) => ({ label: g, value: g }))
+    : getGenres(t)
   const genreChips = hasApiGenres
     ? [
-        { label: 'All', value: '' },
+        { label: t('indieCatalog.genreChipAll', 'All'), value: '' },
         ...[...apiGenres]
           .sort((a, b) => b.count - a.count)
           .slice(0, 8)
           .map((g) => ({ label: `${formatGenre(g.name)} (${g.count})`, value: g.name })),
       ]
-    : GENRE_CHIPS
+    : getGenreChips(t)
   const staffPicks = discoveryData?.staff_picks || []
   const newArrivals = discoveryData?.new_arrivals || []
 
@@ -586,8 +590,8 @@ export default function IndieCatalogPage(): React.ReactElement {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search indie ebooks..."
-              aria-label="Search indie ebooks"
+              placeholder={t('indieCatalog.searchIndieEbooksEllipsis', 'Search indie ebooks...')}
+              aria-label={t('indieCatalog.searchIndieEbooksLabel', 'Search indie ebooks')}
               tabIndex={showStickySearch ? 0 : -1}
               className="w-full pl-9 pr-4 py-2 rounded-full border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
             />
@@ -597,7 +601,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             tabIndex={showStickySearch ? 0 : -1}
             className="px-4 py-2 text-sm bg-lsc-rose text-white rounded-full hover:bg-lsc-rose/90"
           >
-            Search
+            {t('indieCatalog.searchBtn', 'Search')}
           </button>
         </form>
       </div>
@@ -607,21 +611,20 @@ export default function IndieCatalogPage(): React.ReactElement {
         <div className="flex items-center justify-center gap-2 mb-2">
           <Heart className="w-6 h-6 text-lsc-rose" />
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Indie Authors, Independent Voices
+            {t('indieCatalog.indieAuthorsIndependentVoices', 'Indie Authors, Independent Voices')}
           </h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
-          Independently published eBooks available to borrow for free through the library.
-          Real authors, real stories. No waitlists on most titles.
+          {t('indieCatalog.independentlyPublishedEbooksAvailableToBorrow', 'Independently published eBooks available to borrow for free through the library. Real authors, real stories. No waitlists on most titles.')}
         </p>
         {discoveryData && (discoveryData.total_books > 0 || discoveryData.total_authors > 0) && (
-          <p className="mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60" aria-label="Catalog size">
+          <p className="mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60" aria-label={t('indieCatalog.catalogSize', 'Catalog size')}>
             {discoveryData.total_books > 0 && (
-              <span>{discoveryData.total_books} {discoveryData.total_books === 1 ? 'title' : 'titles'}</span>
+              <span>{t('indieCatalog.titleCount', { count: discoveryData.total_books })}</span>
             )}
             {discoveryData.total_books > 0 && discoveryData.total_authors > 0 && <span> &middot; </span>}
             {discoveryData.total_authors > 0 && (
-              <span>{discoveryData.total_authors} {discoveryData.total_authors === 1 ? 'author' : 'authors'}</span>
+              <span>{t('indieCatalog.authorCount', { count: discoveryData.total_authors })}</span>
             )}
             {' '}&middot;{' '}
             <a
@@ -629,30 +632,30 @@ export default function IndieCatalogPage(): React.ReactElement {
               className="inline-flex items-center gap-1 underline hover:text-lsc-rose"
             >
               <Rss className="w-3 h-3" aria-hidden="true" />
-              RSS feed of new indie titles
+              {t('indieCatalog.rssFeedOfNewIndie', 'RSS feed of new indie titles')}
             </a>
           </p>
         )}
         {!user && (
           <p className="mt-2 text-sm text-lsc-rose">
-            <Link to="/login" className="underline">Sign in</Link> to borrow - it's free, always has been
+            <Link to="/login" className="underline">{t('indieCatalog.signIn', 'Sign in')}</Link> {t('indieCatalog.toBorrowItsFreeAlwaysHas', "to borrow - it's free, always has been")}
           </p>
         )}
         <div className="mt-3 flex items-center justify-center gap-4 text-sm flex-wrap">
           {user && (
             <>
               <Link to="/indie/my-borrows" className="text-lsc-rose underline hover:text-lsc-rose/80">
-                My Borrows
+                {t('indieCatalog.myBorrows', 'My Borrows')}
               </Link>
               <Link to="/indie/saved" className="text-lsc-rose underline hover:text-lsc-rose/80 flex items-center gap-1">
                 <Bookmark className="w-3.5 h-3.5" />
-                My Saved Books
+                {t('indieCatalog.mySavedBooks', 'My Saved Books')}
               </Link>
             </>
           )}
           <Link to="/indie/author/browse" className="text-lsc-rose underline hover:text-lsc-rose/80 flex items-center gap-1">
             <Users className="w-3.5 h-3.5" />
-            Browse authors
+            {t('indieCatalog.browseAuthors', 'Browse authors')}
           </Link>
         </div>
       </div>
@@ -668,15 +671,15 @@ export default function IndieCatalogPage(): React.ReactElement {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by title, author, or genre..."
-            aria-label="Quick search indie ebooks"
+            placeholder={t('indieCatalog.searchByTitleAuthorOrGenre', 'Search by title, author, or genre...')}
+            aria-label={t('indieCatalog.quickSearchIndieEbooks', 'Quick search indie ebooks')}
             className="w-full pl-9 pr-20 py-2.5 rounded-full border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
           />
           <button
             type="submit"
             className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1.5 text-sm bg-lsc-rose text-white rounded-full hover:bg-lsc-rose/90"
           >
-            Search
+            {t('indieCatalog.searchBtn', 'Search')}
           </button>
         </form>
       </div>
@@ -684,23 +687,23 @@ export default function IndieCatalogPage(): React.ReactElement {
       {/* How indie works -- explainer strip */}
       <section aria-labelledby="why-indie-heading" className="max-w-4xl mx-auto mt-2 mb-10">
         <h2 id="why-indie-heading" className="text-center text-xs font-semibold uppercase tracking-wide text-lsc-rose mb-4">
-          How indie works
+          {t('indieCatalog.howIndieWorks', 'How indie works')}
         </h2>
         <ul className="grid gap-4 sm:grid-cols-3 list-none p-0 m-0">
           <li className="rounded-xl bg-lsc-cream/60 dark:bg-earth-800 p-4 text-center">
             <Heart aria-hidden="true" className="w-6 h-6 mx-auto mb-2 text-lsc-rose" />
-            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">Authors get paid</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">When we buy an indie author&apos;s book, a fair share goes straight to them.</p>
+            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('indieCatalog.authorsGetPaid', 'Authors get paid')}</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('indieCatalog.whenWeBuyAnIndie', "When we buy an indie author's book, a fair share goes straight to them.")}</p>
           </li>
           <li className="rounded-xl bg-lsc-cream/60 dark:bg-earth-800 p-4 text-center">
             <BookMarked aria-hidden="true" className="w-6 h-6 mx-auto mb-2 text-lsc-rose" />
-            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">We own our copy</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">It&apos;s ours to lend for good, not a license that expires when a contract ends.</p>
+            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('indieCatalog.weOwnOurCopy', 'We own our copy')}</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('indieCatalog.itsOursToLendForGood', "It's ours to lend for good, not a license that expires when a contract ends.")}</p>
           </li>
           <li className="rounded-xl bg-lsc-cream/60 dark:bg-earth-800 p-4 text-center">
             <CheckCircle aria-hidden="true" className="w-6 h-6 mx-auto mb-2 text-lsc-rose" />
-            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">You borrow free</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">No fees, no waitlist on most titles. Borrow it and start reading.</p>
+            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('indieCatalog.youBorrowFree', 'You borrow free')}</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('indieCatalog.noFeesNoWaitlistOnMost', 'No fees, no waitlist on most titles. Borrow it and start reading.')}</p>
           </li>
         </ul>
       </section>
@@ -784,10 +787,10 @@ export default function IndieCatalogPage(): React.ReactElement {
           <div className="flex items-center gap-2">
             <CalendarClock className="w-5 h-5 text-category-600 dark:text-category-400" />
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Coming Soon
+              {t('indieCatalog.comingSoon', 'Coming Soon')}
             </h2>
             <span className="text-xs px-2 py-0.5 bg-category-100 text-category-700 dark:bg-category-900 dark:text-category-200 rounded-full">
-              Place a hold now
+              {t('indieCatalog.placeAHoldNow', 'Place a hold now')}
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -801,7 +804,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                     {preorder.cover_url ? (
                       <img
                         src={preorder.cover_url}
-                        alt={`Cover of ${preorder.title}`}
+                        alt={t('indieCatalog.coverOfTitle', { title: preorder.title })}
                         className="w-full h-full object-cover"
                         loading="lazy"
                         decoding="async"
@@ -818,7 +821,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                       {preorder.title}
                     </h3>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                      by {preorder.author_pen_name}
+                      {t('indieCatalog.byAuthor', { author: preorder.author_pen_name })}
                     </p>
                     {preorder.release_date && (
                       <p className="text-xs text-category-600 dark:text-category-400 mt-1 flex items-center gap-1">
@@ -828,7 +831,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                     )}
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">
                       <Users className="w-3 h-3" aria-hidden="true" />
-                      {preorder.hold_count} holds
+                      {t('indieCatalog.holdCount', { count: preorder.hold_count })}
                     </p>
                   </div>
                 </div>
@@ -852,10 +855,10 @@ export default function IndieCatalogPage(): React.ReactElement {
                   <Link
                     to={`/login?next=${encodeURIComponent('/indie')}`}
                     className="mt-3 w-full px-3 py-1.5 text-sm border border-category-600 text-category-700 dark:text-category-200 rounded-lg hover:bg-category-50 dark:hover:bg-category-900/30 flex items-center justify-center gap-1"
-                    aria-label={`Sign in to place a hold on ${preorder.title}`}
+                    aria-label={t('indieCatalog.signInToPlaceAHoldOnTitle', { title: preorder.title })}
                   >
                     <Bell className="w-3 h-3" />
-                    Sign in to place a hold
+                    {t('indieCatalog.signInToPlaceAHold', 'Sign in to place a hold')}
                   </Link>
                 )}
               </div>
@@ -883,14 +886,14 @@ export default function IndieCatalogPage(): React.ReactElement {
             type="submit"
             className="px-3 sm:px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 shrink-0"
           >
-            Search
+            {t('indieCatalog.searchBtn', 'Search')}
           </button>
           {user && (
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setShowCWPrefs(!showCWPrefs)}
-                aria-label="Content warning preferences"
+                aria-label={t('indieCatalog.contentWarningPreferences', 'Content warning preferences')}
                 className="px-3 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800 flex items-center gap-1"
               >
                 <Settings className="w-5 h-5" />
@@ -911,7 +914,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             type="button"
             onClick={() => setShowFilters(!showFilters)}
             aria-expanded={showFilters}
-            aria-label={showFilters ? 'Hide filters' : 'Show filters'}
+            aria-label={showFilters ? t('indieCatalog.hideFilters', 'Hide filters') : t('indieCatalog.showFilters', 'Show filters')}
             className={clsx(
               'px-4 py-3 rounded-xl border flex items-center gap-2',
               showFilters
@@ -931,7 +934,7 @@ export default function IndieCatalogPage(): React.ReactElement {
 
 
       {/* Genre Quick Filters */}
-      <div className="flex gap-2 overflow-x-auto pb-2 max-w-2xl mx-auto scrollbar-thin" role="group" aria-label="Filter by genre">
+      <div className="flex gap-2 overflow-x-auto pb-2 max-w-2xl mx-auto scrollbar-thin" role="group" aria-label={t('indieCatalog.filterByGenre', 'Filter by genre')}>
         {genreChips.map((chip) => (
           <button
             key={chip.label}
@@ -958,7 +961,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           aria-pressed={availableOnly}
         >
           <CheckCircle className="w-3.5 h-3.5" aria-hidden="true" />
-          Available now
+          {t('indieCatalog.availableNow', 'Available now')}
         </button>
       </div>
 
@@ -966,27 +969,27 @@ export default function IndieCatalogPage(): React.ReactElement {
       {showFilters && (
         <div className="max-w-2xl mx-auto bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Filters</h3>
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('indieCatalog.filters', 'Filters')}</h3>
             {hasFilters && (
               <button
                 onClick={handleClearFilters}
                 className="text-sm text-lsc-rose hover:underline flex items-center gap-1"
               >
-                <X className="w-4 h-4" /> Clear
+                <X className="w-4 h-4" /> {t('indieCatalog.clear', 'Clear')}
               </button>
             )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium mb-2 text-lsc-dark dark:text-lsc-cream">
-                Genre
+                {t('indieCatalog.genreLabel', 'Genre')}
               </label>
               <select
                 value={selectedGenre}
                 onChange={(e) => updateParams({ genre: e.target.value, page: '' })}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
               >
-                <option value="">All Genres</option>
+                <option value="">{t('indieCatalog.allGenres', 'All Genres')}</option>
                 {genreOptions.map((genre) => (
                   <option key={genre.value} value={genre.value}>{genre.label}</option>
                 ))}
@@ -994,18 +997,18 @@ export default function IndieCatalogPage(): React.ReactElement {
             </div>
             <div>
               <label className="block text-sm font-medium mb-2 text-lsc-dark dark:text-lsc-cream">
-                Content Rating
+                {t('indieCatalog.contentRatingLabel', 'Content Rating')}
               </label>
               <select
                 value={selectedRating}
                 onChange={(e) => updateParams({ rating: e.target.value, page: '' })}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
               >
-                <option value="">All Ratings</option>
-                <option value="e">All Ages (E)</option>
-                <option value="pg">Parental Guidance (PG)</option>
-                <option value="pg13">Teen (PG-13)</option>
-                <option value="r">Mature (R)</option>
+                <option value="">{t('indieCatalog.allRatings', 'All Ratings')}</option>
+                <option value="e">{t('indieCatalog.ratingAllAgesE', 'All Ages (E)')}</option>
+                <option value="pg">{t('indieCatalog.ratingParentalGuidancePg', 'Parental Guidance (PG)')}</option>
+                <option value="pg13">{t('indieCatalog.ratingTeenPg13', 'Teen (PG-13)')}</option>
+                <option value="r">{t('indieCatalog.ratingMatureR', 'Mature (R)')}</option>
               </select>
             </div>
           </div>
@@ -1023,10 +1026,10 @@ export default function IndieCatalogPage(): React.ReactElement {
         <div className="text-center py-8">
           <AlertCircle className="w-12 h-12 mx-auto mb-4 text-status-danger-500" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
-            Unable to load eBooks right now.
+            {t('indieCatalog.unableToLoadEbooks', 'Unable to load eBooks right now.')}
           </p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            Please refresh the page or try again in a few minutes.
+            {t('indieCatalog.pleaseRefreshThePage', 'Please refresh the page or try again in a few minutes.')}
           </p>
         </div>
       )}
@@ -1039,28 +1042,28 @@ export default function IndieCatalogPage(): React.ReactElement {
         return (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="sr-only">Browse eBooks</h2>
+            <h2 className="sr-only">{t('indieCatalog.browseEbooks', 'Browse eBooks')}</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70" aria-live="polite">
               {data.total === 0
-                ? 'No eBooks found'
-                : `Showing ${visibleItems.length} of ${data.total} eBooks`}
+                ? t('indieCatalog.noEbooksFound', 'No eBooks found')
+                : t('indieCatalog.showingCountOfTotal', { count: visibleItems.length, total: data.total })}
               {availableOnly && (
-                <span className="ml-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Available now only</span>
+                <span className="ml-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{t('indieCatalog.availableNowOnly', 'Available now only')}</span>
               )}
               {(contentPrefs?.hidden_warnings?.length || 0) > 0 && (
-                <span className="ml-2 text-xs text-status-warning-600 dark:text-status-warning-400">Filtering active</span>
+                <span className="ml-2 text-xs text-status-warning-600 dark:text-status-warning-400">{t('indieCatalog.filteringActive', 'Filtering active')}</span>
               )}
             </p>
             <select
               value={selectedSort}
               onChange={(e) => updateParams({ sort: e.target.value, page: '' })}
-              aria-label="Sort books by"
+              aria-label={t('indieCatalog.sortBooksBy', 'Sort books by')}
               className="px-3 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
-              <option value="newest">Newest</option>
-              <option value="popular">Most Popular</option>
-              <option value="rating">Highest Rated</option>
-              <option value="title">Title A-Z</option>
+              <option value="newest">{t('indieCatalog.sortNewest', 'Newest')}</option>
+              <option value="popular">{t('indieCatalog.sortMostPopular', 'Most Popular')}</option>
+              <option value="rating">{t('indieCatalog.sortHighestRated', 'Highest Rated')}</option>
+              <option value="title">{t('indieCatalog.sortTitleAz', 'Title A-Z')}</option>
             </select>
           </div>
 
@@ -1088,7 +1091,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             <div className="text-center py-12">
               <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                No indie eBooks found. Try adjusting your filters.
+                {t('indieCatalog.noIndieEbooksFound', 'No indie eBooks found. Try adjusting your filters.')}
               </p>
             </div>
           )}
@@ -1101,17 +1104,17 @@ export default function IndieCatalogPage(): React.ReactElement {
                 disabled={page === 1}
                 className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50"
               >
-                Previous
+                {t('indieCatalog.previous', 'Previous')}
               </button>
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Page {page} of {data.pages}
+                {t('indieCatalog.pageOfTotal', { page, total: data.pages })}
               </span>
               <button
                 onClick={() => updateParams({ page: String(Math.min(data.pages, page + 1)) })}
                 disabled={page === data.pages}
                 className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50"
               >
-                Next
+                {t('indieCatalog.next', 'Next')}
               </button>
             </div>
           )}

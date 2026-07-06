@@ -79,7 +79,7 @@ export function RoomList({
           ? t('status.rooms.loading', 'Loading rooms…')
           : !rooms || rooms.length === 0
           ? t('status.rooms.empty', 'No rooms found')
-          : t('status.rooms.count', `${rooms.length} room${rooms.length === 1 ? '' : 's'}`)}
+          : t('status.rooms.count', { count: rooms.length })}
       </div>
       <div>
       {isLoading ? (

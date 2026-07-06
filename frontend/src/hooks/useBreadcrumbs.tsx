@@ -4,6 +4,7 @@
  */
 import { useLocation, useParams } from 'react-router-dom'
 import { useMemo } from 'react'
+import { useTranslation } from '@/i18n'
 
 export interface Breadcrumb {
   label: string
@@ -14,12 +15,13 @@ export interface Breadcrumb {
 export function useBreadcrumbs(): Breadcrumb[] {
   const location = useLocation()
   const params = useParams()
+  const { t } = useTranslation()
 
   // eslint-disable-next-line complexity
   return useMemo(() => {
     const pathSegments = location.pathname.split('/').filter(Boolean)
     const breadcrumbs: Breadcrumb[] = [
-      { label: 'Home', path: '/' }
+      { label: t('navigation.home', 'Home'), path: '/' }
     ]
 
     // Build breadcrumbs based on route structure
@@ -41,101 +43,101 @@ export function useBreadcrumbs(): Breadcrumb[] {
       // Special cases for common routes
       switch (segment) {
         case 'catalog':
-          label = 'Catalog'
+          label = t('navigation.catalog', 'Catalog')
           break
         case 'events':
-          label = 'Events'
+          label = t('navigation.events', 'Events')
           break
         case 'programs':
-          label = 'Reading Programs'
+          label = t('navigation.readingPrograms', 'Reading Programs')
           break
         case 'digital':
-          label = 'Digital Resources'
+          label = t('navigation.digitalResources', 'Digital Resources')
           break
         case 'ai':
-          label = 'AI Tools'
+          label = t('navigation.aiTools', 'AI Tools')
           break
         case 'indie':
-          label = 'Indie eBooks'
+          label = t('breadcrumbs.indie', 'Indie eBooks')
           break
         case 'learn':
-          label = 'Learn'
+          label = t('navigation.learn', 'Learn')
           break
         case 'account':
-          label = 'My Account'
+          label = t('navigation.myAccount', 'My Account')
           break
         case 'staff':
-          label = 'Staff Portal'
+          label = t('breadcrumbs.staff', 'Staff Portal')
           break
         case 'admin':
-          label = 'Admin Panel'
+          label = t('breadcrumbs.admin', 'Admin Panel')
           break
         case 'board':
-          label = 'Board Portal'
+          label = t('breadcrumbs.board', 'Board Portal')
           break
         case 'accessibility':
-          label = 'Accessibility'
+          label = t('breadcrumbs.accessibility', 'Accessibility')
           break
         case 'faq':
-          label = 'FAQ'
+          label = t('navigation.faq', 'FAQ')
           break
         case 'blog':
-          label = 'Field Notes'
+          label = t('navigation.blog', 'Field Notes')
           break
         case 'ask-librarian':
-          label = 'Ask a Librarian'
+          label = t('navigation.askALibrarian', 'Ask a Librarian')
           break
         case 'public-reading-lists':
-          label = 'Public Reading Lists'
+          label = t('navigation.publicReadingLists', 'Public Reading Lists')
           break
         case 'banned-books':
-          label = 'Intellectual Freedom'
+          label = t('navigation.intellectualFreedom', 'Intellectual Freedom')
           break
         case 'ban-tracker':
-          label = 'Ban Tracker'
+          label = t('breadcrumbs.banTracker', 'Ban Tracker')
           break
         case 'advocacy':
-          label = 'Advocacy Hub'
+          label = t('breadcrumbs.advocacy', 'Advocacy Hub')
           break
         case 'about-us':
-          label = 'About Us'
+          label = t('breadcrumbs.aboutUs', 'About Us')
           break
         case 'our-story':
-          label = 'Our Story'
+          label = t('breadcrumbs.ourStory', 'Our Story')
           break
         case 'donate':
-          label = 'Donate'
+          label = t('breadcrumbs.donate', 'Donate')
           break
         case 'privacy':
-          label = 'Privacy Policy'
+          label = t('breadcrumbs.privacy', 'Privacy Policy')
           break
         case 'terms':
-          label = 'Terms of Service'
+          label = t('breadcrumbs.terms', 'Terms of Service')
           break
         case 'dmca':
-          label = 'DMCA Notice'
+          label = t('breadcrumbs.dmca', 'DMCA Notice')
           break
         case 'tech-support':
-          label = 'Tech Support'
+          label = t('navigation.techSupport', 'Tech Support')
           break
         case 'my-books':
-          label = 'My Books'
+          label = t('navigation.myBooks', 'My Books')
           break
         case 'my-shelf':
-          label = 'My Shelf'
+          label = t('navigation.myShelf', 'My Shelf')
           break
         case 'book-clubs':
-          label = 'Book Clubs'
+          label = t('navigation.bookClubs', 'Book Clubs')
           break
         case 'learning-paths':
-          label = 'Learning Paths'
+          label = t('breadcrumbs.learningPaths', 'Learning Paths')
           break
         case 'interlibrary-loan':
-          label = 'Interlibrary Loan'
+          label = t('breadcrumbs.interlibraryLoan', 'Interlibrary Loan')
           break
         case 'card-application':
         case 'apply-for-card':
-          label = 'Library Card Application'
+          label = t('breadcrumbs.cardApplication', 'Library Card Application')
           break
         case 'course':
           // 'course' is an intermediate path segment (/learn/course/:id) with no
@@ -144,52 +146,52 @@ export function useBreadcrumbs(): Breadcrumb[] {
           if (!isLast) {
             continue
           }
-          label = 'Courses'
+          label = t('breadcrumbs.courses', 'Courses')
           break
         case 'lesson':
-          label = 'Lesson'
+          label = t('breadcrumbs.lesson', 'Lesson')
           break
         case 'item':
-          label = 'Item Details'
+          label = t('breadcrumbs.itemDetails', 'Item Details')
           break
         case 'event':
-          label = 'Event Details'
+          label = t('breadcrumbs.eventDetails', 'Event Details')
           break
         case 'reading-review':
-          label = 'Reading Review'
+          label = t('breadcrumbs.readingReview', 'Reading Review')
           break
         case 'indie-review':
-          label = 'Indie Authors'
+          label = t('breadcrumbs.indieAuthors', 'Indie Authors')
           break
         case 'strategic':
-          label = 'My Goals'
+          label = t('breadcrumbs.myGoals', 'My Goals')
           break
         case 'positivity':
-          label = 'Positivity Hub'
+          label = t('breadcrumbs.positivityHub', 'Positivity Hub')
           break
         case 'program-planning':
-          label = 'Program Planning'
+          label = t('breadcrumbs.programPlanning', 'Program Planning')
           break
         case 'cataloging':
-          label = 'Cataloging'
+          label = t('breadcrumbs.cataloging', 'Cataloging')
           break
         case 'acquisition':
-          label = 'Acquisitions'
+          label = t('navigation.acquisitions', 'Acquisitions')
           break
         case 'inventory':
-          label = 'Inventory'
+          label = t('breadcrumbs.inventory', 'Inventory')
           break
         case 'training':
-          label = 'Training'
+          label = t('breadcrumbs.training', 'Training')
           break
         case 'circulation':
-          label = 'Circulation'
+          label = t('navigation.circulation', 'Circulation')
           break
         case 'patrons':
-          label = 'Patrons'
+          label = t('breadcrumbs.patrons', 'Patrons')
           break
         case 'reports':
-          label = 'Reports'
+          label = t('breadcrumbs.reports', 'Reports')
           break
       }
 
@@ -221,10 +223,10 @@ export function useBreadcrumbs(): Breadcrumb[] {
       if (!isNaN(Number(segment)) && isLast) {
         label =
           prevSegment === 'course'
-            ? 'Course Details'
+            ? t('breadcrumbs.courseDetails', 'Course Details')
             : prevSegment === 'learning-paths'
-              ? 'Path Details'
-              : 'Details'
+              ? t('breadcrumbs.pathDetails', 'Path Details')
+              : t('breadcrumbs.details', 'Details')
       }
 
       breadcrumbs.push({
@@ -235,5 +237,5 @@ export function useBreadcrumbs(): Breadcrumb[] {
     }
 
     return breadcrumbs
-  }, [location.pathname, params])
+  }, [location.pathname, params, t])
 }

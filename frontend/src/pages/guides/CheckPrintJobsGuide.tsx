@@ -2,14 +2,15 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useMemo } from 'react'
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
 import { useTranslation } from '@/i18n'
 
-const steps: WalkthroughStep[] = [
+const _buildSteps = (t: (key: string, fallback?: string) => string): WalkthroughStep[] => [
   {
     id: 'intro',
-    title: 'Check Your Print Job Status',
-    content: `Need to know if your print job is printing, waiting, or ready to pick up?
+    title: t('checkPrintJobsGuide.checkYourPrintJobStatus', 'Check Your Print Job Status'),
+    content: t('checkPrintJobsGuide.introContent', `Need to know if your print job is printing, waiting, or ready to pick up?
 
 Before you start, you will need:
 • Your library card number
@@ -20,17 +21,17 @@ This guide covers:
 ✓ Where to check if your job is queued (waiting to print)
 ✓ How to see if your job is currently printing
 ✓ Where to pick up your printed documents
-✓ What to do if your job didn't print`,
+✓ What to do if your job didn't print`),
     tips: [
-      'Most print jobs start within a few minutes',
-      'Jobs are typically printed in order received',
-      'If you just sent the job, it may still be processing',
+      t('checkPrintJobsGuide.introTip1', 'Most print jobs start within a few minutes'),
+      t('checkPrintJobsGuide.introTip2', 'Jobs are typically printed in order received'),
+      t('checkPrintJobsGuide.introTip3', 'If you just sent the job, it may still be processing'),
     ],
   },
   {
     id: 'check-library-account',
-    title: 'Check Status in Your Library Account',
-    content: `The quickest way to check your print job status:
+    title: t('checkPrintJobsGuide.checkStatusInYourLibrary', 'Check Status in Your Library Account'),
+    content: t('checkPrintJobsGuide.checkLibraryAccountContent', `The quickest way to check your print job status:
 
 Step 1: Log Into Your Account
 1. Go to the library website
@@ -74,18 +75,18 @@ Step 4: Find Your Documents
 2. Go to the print station in the library
 3. Tell staff: "I have a print job ready"
 4. They'll get your documents
-5. Pay if needed ($0.10/page B&W)`,
+5. Pay if needed ($0.10/page B&W)`),
     tips: [
-      'Check your account first - quickest way to get status',
-      'Print jobs usually start within 5 minutes of sending',
-      'If your job says FAILED, try printing again',
-      'Staff can help locate your documents if unsure',
+      t('checkPrintJobsGuide.checkLibraryAccountTip1', 'Check your account first - quickest way to get status'),
+      t('checkPrintJobsGuide.checkLibraryAccountTip2', 'Print jobs usually start within 5 minutes of sending'),
+      t('checkPrintJobsGuide.checkLibraryAccountTip3', 'If your job says FAILED, try printing again'),
+      t('checkPrintJobsGuide.checkLibraryAccountTip4', 'Staff can help locate your documents if unsure'),
     ],
   },
   {
     id: 'check-at-desk',
-    title: 'Check Status In Person at the Library',
-    content: `If you can't check online, ask library staff:
+    title: t('checkPrintJobsGuide.checkStatusInPersonAt', 'Check Status In Person at the Library'),
+    content: t('checkPrintJobsGuide.checkAtDeskContent', `If you can't check online, ask library staff:
 
 What to Do:
 1. Go to the main circulation desk
@@ -112,18 +113,18 @@ What If It's Still Printing?
    • Wait and check back
    • Ask them to hold it
    • Check online later
-   • Come back another time (they'll keep it safe)`,
+   • Come back another time (they'll keep it safe)`),
     tips: [
-      'Staff usually have your job found within 2 minutes',
-      'Bring your library card for fastest service',
-      'Staff are used to this question - ask anytime.',
-      'Your documents are kept safely at the desk',
+      t('checkPrintJobsGuide.checkAtDeskTip1', 'Staff usually have your job found within 2 minutes'),
+      t('checkPrintJobsGuide.checkAtDeskTip2', 'Bring your library card for fastest service'),
+      t('checkPrintJobsGuide.checkAtDeskTip3', 'Staff are used to this question - ask anytime.'),
+      t('checkPrintJobsGuide.checkAtDeskTip4', 'Your documents are kept safely at the desk'),
     ],
   },
   {
     id: 'troubleshooting-failed',
-    title: 'Problem: Job Shows FAILED',
-    content: `If your status shows FAILED or your job doesn't appear:
+    title: t('checkPrintJobsGuide.problemJobShowsFailed', 'Problem: Job Shows FAILED'),
+    content: t('checkPrintJobsGuide.troubleshootingFailedContent', `If your status shows FAILED or your job doesn't appear:
 
 Status Shows "FAILED":
 What happened:
@@ -152,17 +153,17 @@ Solution:
    • Your name
    • Library card number
    • Time you sent the job
-4. Staff can see all recent jobs in the system`,
+4. Staff can see all recent jobs in the system`),
     tips: [
-      'FAILED just means retry - not a big deal',
-      'Printer problems are usually fixed within minutes',
-      'Staff can see all recent jobs in the system',
+      t('checkPrintJobsGuide.troubleshootingFailedTip1', 'FAILED just means retry - not a big deal'),
+      t('checkPrintJobsGuide.troubleshootingFailedTip2', 'Printer problems are usually fixed within minutes'),
+      t('checkPrintJobsGuide.troubleshootingFailedTip3', 'Staff can see all recent jobs in the system'),
     ],
   },
   {
     id: 'troubleshooting-wrong',
-    title: 'Problem: Job Printed Wrong',
-    content: `If your job printed but the documents are missing or wrong:
+    title: t('checkPrintJobsGuide.problemJobPrintedWrong', 'Problem: Job Printed Wrong'),
+    content: t('checkPrintJobsGuide.troubleshootingWrongContent', `If your job printed but the documents are missing or wrong:
 
 What happened:
 • You picked up wrong job (similar name?)
@@ -174,16 +175,16 @@ Solution:
 2. Staff will check their lost & found
 3. Describe what the job was (how many pages, what topic)
 4. They may find it or be able to reprint
-5. If over 30 days old, it has been removed for privacy`,
+5. If over 30 days old, it has been removed for privacy`),
     tips: [
-      'Staff have seen every issue - never embarrassing to ask',
-      'Preview your document before sending 10-page jobs',
+      t('checkPrintJobsGuide.troubleshootingWrongTip1', 'Staff have seen every issue - never embarrassing to ask'),
+      t('checkPrintJobsGuide.troubleshootingWrongTip2', 'Preview your document before sending 10-page jobs'),
     ],
   },
   {
     id: 'troubleshooting-cost',
-    title: 'Problem: Cost Was Higher Than Expected',
-    content: `If your print job cost more than you expected:
+    title: t('checkPrintJobsGuide.problemCostWasHigher', 'Problem: Cost Was Higher Than Expected'),
+    content: t('checkPrintJobsGuide.troubleshootingCostContent', `If your print job cost more than you expected:
 
 What happened:
 • Color pages cost more than B&W
@@ -195,16 +196,16 @@ Solution:
 2. They can show what printed
 3. Clarify pricing if different than expected
 4. For future: preview your document before printing
-5. Ask staff about volume discounts if regular user`,
+5. Ask staff about volume discounts if regular user`),
     tips: [
-      'If unsure about cost, ask staff BEFORE printing',
-      'B&W is usually $0.10/page - color costs more',
+      t('checkPrintJobsGuide.troubleshootingCostTip1', 'If unsure about cost, ask staff BEFORE printing'),
+      t('checkPrintJobsGuide.troubleshootingCostTip2', 'B&W is usually $0.10/page - color costs more'),
     ],
   },
   {
     id: 'before-you-print',
-    title: 'Before You Print',
-    content: `A few checks before you hit "Print" can save time and money:
+    title: t('checkPrintJobsGuide.beforeYouPrint', 'Before You Print'),
+    content: t('checkPrintJobsGuide.beforeYouPrintContent', `A few checks before you hit "Print" can save time and money:
 
 1. Preview Your Document
    • Open the file you want to print
@@ -241,17 +242,17 @@ Solution:
    • PDFs print best (most reliable)
    • Word documents (.docx) usually fine
    • Google Docs might print differently than expected
-   • Images may come out different sizes`,
+   • Images may come out different sizes`),
     tips: [
-      'Preview = fewer problems and happier printing',
-      'Ask questions BEFORE printing if worried about cost',
-      'Staff can help you preview if unsure how',
+      t('checkPrintJobsGuide.beforeYouPrintTip1', 'Preview = fewer problems and happier printing'),
+      t('checkPrintJobsGuide.beforeYouPrintTip2', 'Ask questions BEFORE printing if worried about cost'),
+      t('checkPrintJobsGuide.beforeYouPrintTip3', 'Staff can help you preview if unsure how'),
     ],
   },
   {
     id: 'while-printing',
-    title: 'While Printing',
-    content: `What to do at the library computer when you're ready to print:
+    title: t('checkPrintJobsGuide.whilePrinting', 'While Printing'),
+    content: t('checkPrintJobsGuide.whilePrintingContent', `What to do at the library computer when you're ready to print:
 
 1. Look at "Print Preview"
    • On Windows: Ctrl+P usually shows preview
@@ -269,16 +270,16 @@ Solution:
    • Look for a message: "Print job sent"
    • Or on library computer: "Document printing"
    • Don't close the dialog right away
-   • Wait for the job to process`,
+   • Wait for the job to process`),
     tips: [
-      'Double-check the printer name before clicking Print',
-      'Most printing issues are fixed before you leave',
+      t('checkPrintJobsGuide.whilePrintingTip1', 'Double-check the printer name before clicking Print'),
+      t('checkPrintJobsGuide.whilePrintingTip2', 'Most printing issues are fixed before you leave'),
     ],
   },
   {
     id: 'after-printing',
-    title: 'After Printing',
-    content: `Once you've sent the job, here's what to do:
+    title: t('checkPrintJobsGuide.afterPrinting', 'After Printing'),
+    content: t('checkPrintJobsGuide.afterPrintingContent', `Once you've sent the job, here's what to do:
 
 1. Check Your Account Immediately
    • Log into library account right away
@@ -294,16 +295,16 @@ Solution:
 3. Pick Up Promptly
    • Once "READY", go get it soon
    • Documents are kept for about 30 days
-   • Going right away ensures you get correct job`,
+   • Going right away ensures you get correct job`),
     tips: [
-      'Check status right away so you know if something failed',
-      'Documents are kept for about 30 days',
+      t('checkPrintJobsGuide.afterPrintingTip1', 'Check status right away so you know if something failed'),
+      t('checkPrintJobsGuide.afterPrintingTip2', 'Documents are kept for about 30 days'),
     ],
   },
   {
     id: 'complete',
-    title: 'You\'re Ready to Print!',
-    content: `You now know how to check your print status!
+    title: t('checkPrintJobsGuide.readyToPrint', "You're Ready to Print!"),
+    content: t('checkPrintJobsGuide.completeContent', `You now know how to check your print status!
 
 Quick Summary:
 ✓ Log into your account to check status online (fastest)
@@ -329,22 +330,23 @@ Questions?
 • Visit the print station
 • Call the library
 • Chat with staff at the desk
-• We're here to help!`,
+• We're here to help!`),
     tips: [
-      'Staff would rather help than have you wait unsure',
-      'Printing is one of the most common help requests - very normal',
-      'Come back to this guide anytime you\'re unsure',
+      t('checkPrintJobsGuide.completeTip1', 'Staff would rather help than have you wait unsure'),
+      t('checkPrintJobsGuide.completeTip2', 'Printing is one of the most common help requests - very normal'),
+      t('checkPrintJobsGuide.completeTip3', "Come back to this guide anytime you're unsure"),
     ],
   },
 ]
 
 export default function CheckPrintJobsGuide(): React.ReactElement {
   const { t } = useTranslation()
+  const steps = useMemo(() => _buildSteps(t), [t])
   return (
     <GuidedWalkthrough
       guideId="check-print-jobs"
       title={t('checkPrintJobsGuide.checkYourPrintJobStatus2')}
-      description="Find out if your print job is queued, printing, or ready to pick up"
+      description={t('checkPrintJobsGuide.pageDescription', 'Find out if your print job is queued, printing, or ready to pick up')}
       steps={steps}
       onComplete={() => {
       }}
