@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useEffect } from 'react'
-import { Building2, Save, RefreshCw, Mail, MapPin, Palette, Globe, Accessibility } from 'lucide-react'
+import { Building2, Save, RefreshCw, Mail, MapPin, Palette, Globe, Accessibility, BookOpen, Plus, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
-import { useBrandingContext, type Branding } from '../contexts/BrandingContext'
+import { useBrandingContext, type Branding, type AboutStoryEvent } from '../contexts/BrandingContext'
 import api from '@/lib/api-client'
 
 type EditableKey =
@@ -82,18 +82,40 @@ function Section({
 export default function AdminBrandingPage() {
   const { branding, loading: contextLoading, refetch } = useBrandingContext()
   const [form, setForm] = useState<FormState>(() => pickEditable(branding))
+  const [timeline, setTimeline] = useState<AboutStoryEvent[]>(
+    () => branding.about_story?.timeline ?? []
+  )
+  const [storyIntro, setStoryIntro] = useState(
+    () => (branding.about_story?.intro ?? []).join('\n\n')
+  )
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    if (!contextLoading) setForm(pickEditable(branding))
+    if (!contextLoading) {
+      setForm(pickEditable(branding))
+      setTimeline(branding.about_story?.timeline ?? [])
+      setStoryIntro((branding.about_story?.intro ?? []).join('\n\n'))
+    }
   }, [contextLoading, branding])
 
   const update = (k: EditableKey) => (v: string) => setForm((prev) => ({ ...prev, [k]: v }))
 
+  const updateEvent = (i: number, k: keyof AboutStoryEvent) => (v: string) =>
+    setTimeline((prev) => prev.map((e, idx) => (idx === i ? { ...e, [k]: v } : e)))
+  const addEvent = () => setTimeline((prev) => [...prev, { year: '', title: '', description: '' }])
+  const removeEvent = (i: number) => setTimeline((prev) => prev.filter((_, idx) => idx !== i))
+
   const handleSave = async () => {
     setSaving(true)
     try {
-      await api.put('/branding', form)
+      const kept = timeline.filter((e) => e.year.trim() || e.title.trim() || e.description.trim())
+      const intro = storyIntro.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+      await api.put('/branding', {
+        ...form,
+        about_story: kept.length > 0 || intro.length > 0
+          ? { intro, timeline: kept }
+          : null,
+      })
       await refetch()
       toast.success('Branding updated')
     } catch (err) {
@@ -193,6 +215,61 @@ export default function AdminBrandingPage() {
               onChange={update('low_stim_seating')}
               helper="Where patrons can find a quieter spot. Example: Quiet reading nook, NE corner past the stacks"
             />
+          </div>
+        </Section>
+
+        <Section title="Our Story timeline (About page)" icon={BookOpen}>
+          <div className="md:col-span-2 space-y-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+              Shown as "How We Got Here" on the About page. Leave empty to keep the
+              stock timeline until you write your library's own history.
+            </p>
+            <label className="block">
+              <span className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Story introduction</span>
+              <textarea
+                value={storyIntro}
+                onChange={(e) => setStoryIntro(e.target.value)}
+                rows={5}
+                placeholder="The paragraphs shown beside the timeline. Separate paragraphs with a blank line."
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
+              />
+              <span className="block mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">Separate paragraphs with a blank line.</span>
+            </label>
+            {timeline.map((event, i) => (
+              <div
+                key={i}
+                className="grid grid-cols-1 md:grid-cols-[7rem_1fr_auto] gap-3 items-start p-3 rounded-lg border border-lsc-border dark:border-earth-700"
+              >
+                <Field label="Year" value={event.year} onChange={updateEvent(i, 'year')} placeholder="1883" />
+                <div className="space-y-3">
+                  <Field label="Title" value={event.title} onChange={updateEvent(i, 'title')} placeholder="A library for Orange" />
+                  <label className="block">
+                    <span className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Description</span>
+                    <textarea
+                      value={event.description}
+                      onChange={(e) => updateEvent(i, 'description')(e.target.value)}
+                      rows={2}
+                      className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
+                    />
+                  </label>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeEvent(i)}
+                  aria-label={`Remove timeline entry ${event.year || i + 1}`}
+                  className="mt-7 p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={addEvent}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
+            >
+              <Plus className="w-4 h-4" /> Add timeline entry
+            </button>
           </div>
         </Section>
 

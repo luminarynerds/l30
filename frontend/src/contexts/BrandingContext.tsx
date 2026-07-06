@@ -92,9 +92,21 @@ export interface Branding {
   mastodon_url: string
   seasonal_callout_active: boolean
   donate_config?: DonateConfig
+  about_story?: AboutStory | null
   quiet_hours?: string | null
   sensory_friendly_times?: string | null
   low_stim_seating?: string | null
+}
+
+export interface AboutStoryEvent {
+  year: string
+  title: string
+  description: string
+}
+
+export interface AboutStory {
+  intro?: string[]
+  timeline?: AboutStoryEvent[]
 }
 
 interface BrandingContextType {
@@ -229,8 +241,20 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement
     if (branding.surface_color) {
       root.style.setProperty('--brand-surface-rgb', hexToRgb(branding.surface_color))
+      // Light-mode border tone: surface nudged ~15% toward ink, so borders
+      // share the brand's temperature instead of the stock cool gray. The
+      // .light block in index.css consumes this with a stock fallback;
+      // dark/high-contrast define their own --border-light and are unaffected.
+      const ink = branding.ink_color || '#1E1A24'
+      const mix = (a: string, b: string, t: number): string => {
+        const pa = hexToRgb(a).split(' ').map(Number)
+        const pb = hexToRgb(b).split(' ').map(Number)
+        return pa.map((v, i) => Math.round(v + ((pb[i] ?? 0) - v) * t)).join(' ')
+      }
+      root.style.setProperty('--brand-border-rgb', mix(branding.surface_color, ink, 0.15))
     } else {
       root.style.removeProperty('--brand-surface-rgb')
+      root.style.removeProperty('--brand-border-rgb')
     }
     if (branding.secondary_color) {
       root.style.setProperty('--brand-secondary-rgb', hexToRgb(branding.secondary_color))
