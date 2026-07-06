@@ -292,3 +292,20 @@ def test_allowlist_rejects_obvious_internal_hosts():
         "mongodb.l30.svc",
     ):
         assert bad not in covers_module._ALLOWED_UPSTREAM_HOSTS
+        assert covers_module._host_allowed(bad) is False
+
+
+def test_host_allowed_accepts_numbered_internet_archive_nodes():
+    """Open Library ``/b/id/...`` covers 302 through archive.org to a numbered
+    Internet Archive CDN node (e.g. ia600703.us.archive.org); the literal
+    ``ia.us.archive.org`` set entry can never match those, so the proxy must
+    accept the ``*.us.archive.org`` suffix or every OL cover 502s."""
+    from app.api.v1.catalog import covers as covers_module
+
+    assert covers_module._host_allowed("ia600703.us.archive.org") is True
+    assert covers_module._host_allowed("ia801506.us.archive.org") is True
+    # exact-match entries still work
+    assert covers_module._host_allowed("covers.openlibrary.org") is True
+    # suffix must be anchored to a dot -- no lookalike bypass
+    assert covers_module._host_allowed("evil-us.archive.org.attacker.com") is False
+    assert covers_module._host_allowed(None) is False
