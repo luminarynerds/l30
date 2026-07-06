@@ -299,6 +299,7 @@ async def _seed_catalog(db: AsyncSession, branch: Branch) -> list[CatalogItem]:
                 else None,
                 total_checkouts=(work["work_id"] * 3 + copy_n) % 40,
                 status=ItemStatus.available,
+                cover_url=work.get("cover_url"),
             )
             if item_type == ItemType.dvd:
                 item.director = work["author"]
