@@ -259,7 +259,7 @@
 [data-dyslexia-mode="true"] textarea:focus {
   border-width: 3px;
   outline: none;
-  box-shadow: 0 0 0 2px var(--accent-rose, #7C6545);
+  box-shadow: 0 0 0 2px var(--accent-rose, #8B5E5E);
 }
 
 [data-dyslexia-mode="true"] input::placeholder,

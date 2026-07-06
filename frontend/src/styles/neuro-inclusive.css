@@ -422,7 +422,7 @@
 
 /* Enhanced focus indicator only (no dimming) */
 .enhanced-focus-indicator-only *:focus-visible {
-  outline: 3px solid var(--accent-rose, #7C6545) !important;
+  outline: 3px solid var(--accent-rose, #8B5E5E) !important;
   outline-offset: 3px !important;
   box-shadow: 0 0 0 6px rgba(124, 101, 69, 0.25) !important;
 }
