@@ -50,6 +50,17 @@ from app.models.library_branding import LibraryBranding
 from app.models.multi_branch import Branch, BranchStatus, BranchType, LibrarySystem, SystemSettings
 from app.models.user import PatronStatus, User, UserRole
 
+# --- "lived-in" community signal models (home shelves, reviews, staff picks,
+# event turnout, announcements, blog). Same deterministic/ORM discipline as
+# everything above: no random, no datetime.now(), all math off SEED_DATE.
+from app.models.announcements import Announcement, AnnouncementPriority, AnnouncementStatus
+from app.models.blog import BlogPost, BlogPostStatus
+from app.models.event_registration import EventRegistration, EventRegistrationStatus
+from app.models.event_waitlist import EventWaitlistEntry, WaitlistStatus
+from app.models.home import HomeShelf, HomeShelfQueryKind
+from app.models.review import Review
+from app.models.staff_picks import StaffPicksItem, StaffPicksList
+
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "orange_catalog.json"
 
 # Fixed anchor for all synthetic date math (checkouts, holds, events) so the
@@ -421,6 +432,263 @@ async def _seed_circulation(
     return checkouts, holds
 
 
+# Written staff reviews (shown publicly on the item page). (title_substr,
+# rating, review_title, body) -- matched to a catalog work by title substring.
+STAFF_REVIEWS = [
+    ("Dune", 5, "A towering classic",
+     "Herbert built a whole world -- politics, ecology, religion -- and it still "
+     "feels urgent. A staff favorite we hand to anyone who wants to get lost in a book."),
+    ("Where the Crawdads Sing", 4, "Atmospheric and moving",
+     "The marsh is practically a character. A tender coming-of-age wrapped in a mystery."),
+    ("The Handmaid's Tale", 5, "As sharp as ever",
+     "A book that rewards a second read. We keep multiple copies and they never sit still."),
+    ("And Then There Were None", 5, "The blueprint for the genre",
+     "Christie at her most ruthless. Perfect for a reader new to classic mysteries."),
+    ("Braiding Sweetgrass", 5, "Generous and wise",
+     "Part science, part memoir, part love letter to the living world. We recommend it constantly."),
+    ("The Very Hungry Caterpillar", 5, "A storytime staple",
+     "Forty years on, it still lands with the toddler crowd. Bright, simple, joyful."),
+]
+
+# Patron rating spread per reviewed title (deterministic, mostly-positive with
+# some threes) -- these feed the aggregate star rating, no written text.
+_PATRON_RATINGS = [5, 4, 5, 3, 4, 5, 4, 3, 5, 4]
+
+STAFF_PICK_LISTS = [
+    ("Staff Favorites", "Books our librarians can't stop pressing into people's hands.",
+     None, 0),
+    ("Cozy Reads for Fall", "Warm, comforting stories for shorter days and longer evenings.",
+     None, 1),
+    ("Great Books for Kids", "Storytime hits and first chapter books, chosen by our youth desk.",
+     "children", 2),
+]
+STAFF_PICK_NOTES = [
+    "A patron favorite all year.", "We can't keep this one on the shelf.",
+    "Great for a book club.", "Ask us about the sequel.", "A quiet stunner.",
+    "Perfect for a rainy afternoon.", "One of our desk's most-recommended.",
+    "Stayed with us long after the last page.",
+]
+
+# (title, content, summary, category, priority, homepage_banner, day_offset)
+ANNOUNCEMENTS = [
+    ("Summer Reading is here",
+     "Sign up at any desk or online. Read, log your books, and earn prizes all "
+     "summer -- every age welcome, no library card required to start.",
+     "Read, log, and win prizes all summer.", "programs",
+     AnnouncementPriority.IMPORTANT, True, -20),
+    ("New: free online tutoring",
+     "Every card now unlocks live homework help and test prep from 2-10pm daily. "
+     "Ask a librarian how to log in.",
+     "Live homework help, free with your card.", "services",
+     AnnouncementPriority.NORMAL, False, -12),
+    ("Saturday hours are back",
+     "Starting this month we're open 10am-2pm on Saturdays again. Come see us.",
+     "Open Saturdays 10-2 again.", "general",
+     AnnouncementPriority.NORMAL, False, -6),
+]
+
+# (title, slug, body, tldr, author_first_last_or_name, role, read_time, views, day_offset)
+BLOG_POSTS = [
+    ("Welcome to our new library website", "welcome-new-website",
+     "We're thrilled to unveil the new Orange Public Library website. It's faster, "
+     "easier to search, and works beautifully on your phone.\n\nBrowse the catalog, "
+     "sign up for programs, and see what's new -- all in one place. Have feedback? "
+     "Tell us at the front desk. This is your library, and your website.",
+     "A faster, friendlier home for everything the library offers.",
+     "Orange Public Library", "Staff", 4, 142, -10),
+    ("Five great reads for a cozy weekend", "five-cozy-reads",
+     "The evenings are getting cooler, which means it's the perfect time to curl up "
+     "with a good book.\n\nOur staff pulled together a handful of favorites -- from a "
+     "quiet family drama to a page-turning mystery. Stop by the Staff Picks shelf near "
+     "the entrance, or ask any of us for a recommendation. We love talking books.",
+     "Staff-picked comfort reads for the season.",
+     "Grace Ibeh", "Youth Services", 3, 89, -6),
+    ("What's happening this summer at Orange", "summer-programs-roundup",
+     "From bilingual storytimes to job-search help, this summer is packed.\n\n"
+     "Highlights include our ESL Conversation Circle on Tuesdays, the Local Voices "
+     "author series, and a brand-new Maker Monday for teens. Registration is open now "
+     "for programs that fill up fast. See the full calendar on our Events page -- we "
+     "hope to see you here.",
+     "Storytimes, author talks, ESL, and maker programs all summer.",
+     "Naomi Fischer", "Programs", 3, 64, -3),
+]
+
+
+def _distinct_ids_by_title(items, *, where=None, limit=12):
+    """First N item ids with distinct titles, most-circulated first. Deterministic."""
+    pool = [it for it in items if where is None or where(it)]
+    pool.sort(key=lambda it: (-(it.total_checkouts or 0), it.title, it.id))
+    seen, out = set(), []
+    for it in pool:
+        key = (it.title or "").strip().lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(it.id)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _subj(sub):
+    s = sub.lower()
+    return lambda it: s in (it.subjects or "").lower()
+
+
+async def _seed_home_shelves(db: AsyncSession, items: list[CatalogItem]) -> int:
+    # Distinct-title curated shelves: the seed catalog carries ~6 copies per
+    # title, and shelf resolvers list per-copy, so a raw new_arrivals/subject
+    # shelf would repeat the same title. manual_list of distinct-title ids keeps
+    # every slot unique. Staff Picks resolves live from the seeded lists.
+    shelves = [
+        ("popular-reads", "Popular Reads", "A sampler from across the collection",
+         HomeShelfQueryKind.manual_list, _distinct_ids_by_title(items), 0, "/catalog"),
+        ("staff-picks", "Staff Picks", "What our librarians are loving right now",
+         HomeShelfQueryKind.staff_picks, None, 1, "/picks"),
+        ("mysteries", "Mysteries & Thrillers", "Whodunits, cozies, and page-turners",
+         HomeShelfQueryKind.manual_list,
+         _distinct_ids_by_title(items, where=_subj("Mystery")), 2, "/catalog?q=Mystery"),
+        ("young-readers", "For Young Readers", "Picture books and chapter books for kids",
+         HomeShelfQueryKind.manual_list,
+         _distinct_ids_by_title(items, where=_subj("Children")), 3, "/catalog?q=Children"),
+        ("science", "Science & Discovery", "How the world works",
+         HomeShelfQueryKind.manual_list,
+         _distinct_ids_by_title(items, where=_subj("Science")), 4, "/catalog?q=Science"),
+    ]
+    for slug, heading, desc, kind, ids, order, href in shelves:
+        db.add(HomeShelf(
+            slug=slug, heading=heading, description=desc, query_kind=kind,
+            query_params={"item_ids": ids} if ids is not None else {},
+            sort_order=order, is_active=True, max_items=12, view_all_href=href,
+        ))
+    await db.flush()
+    return len(shelves)
+
+
+async def _seed_reviews(
+    db: AsyncSession, items: list[CatalogItem], patrons: list[User], staff: list[User]
+) -> int:
+    by_title: dict[str, CatalogItem] = {}
+    for it in items:  # first copy per title
+        by_title.setdefault((it.title or "").strip().lower(), it)
+
+    count = 0
+    # Patron ratings (no text) across the most-circulated distinct titles -- these
+    # drive the star aggregate shown on each item page.
+    rated_ids = _distinct_ids_by_title(items, limit=18)
+    for i, item_id in enumerate(rated_ids):
+        for j in range(3):  # three ratings per title
+            patron = patrons[(i * 3 + j) % len(patrons)]
+            db.add(Review(
+                user_id=patron.id, catalog_item_id=item_id,
+                rating=_PATRON_RATINGS[(i + j) % len(_PATRON_RATINGS)],
+                is_staff_review=False, is_published=True,
+            ))
+            count += 1
+    # A handful of written staff reviews (title + body display publicly).
+    for k, (substr, rating, rtitle, body) in enumerate(STAFF_REVIEWS):
+        item = by_title.get(substr.strip().lower())
+        if item is None:
+            continue
+        db.add(Review(
+            user_id=staff[k % len(staff)].id, catalog_item_id=item.id,
+            rating=rating, title=rtitle, body=body,
+            is_staff_review=True, is_published=True,
+        ))
+        count += 1
+    await db.flush()
+    return count
+
+
+async def _seed_staff_picks(
+    db: AsyncSession, items: list[CatalogItem], staff: list[User]
+) -> int:
+    count = 0
+    for title, desc, kids, order in STAFF_PICK_LISTS:
+        creator = staff[order % len(staff)]
+        lst = StaffPicksList(
+            title=title, description=desc, created_by_id=creator.id,
+            is_active=True, display_order=order,
+        )
+        db.add(lst)
+        await db.flush()  # need lst.id
+        where = _subj("Children") if kids else _subj("Fiction")
+        for pos, item_id in enumerate(_distinct_ids_by_title(items, where=where, limit=9)):
+            db.add(StaffPicksItem(
+                list_id=lst.id, catalog_item_id=item_id,
+                staff_notes=STAFF_PICK_NOTES[(order + pos) % len(STAFF_PICK_NOTES)],
+                display_order=pos, added_by_id=creator.id,
+            ))
+            count += 1
+    await db.flush()
+    return count
+
+
+async def _seed_event_registrations(db: AsyncSession, events: list[Event]) -> tuple[int, int]:
+    regs = 0
+    for i, ev in enumerate(events):
+        cap = ev.max_attendees or 20
+        n = min(cap * 6 // 10, 18)
+        for j in range(n):
+            first = FIRST_NAMES[(i * 3 + j) % len(FIRST_NAMES)]
+            last = LAST_NAMES[(i * 7 + j) % len(LAST_NAMES)]
+            db.add(EventRegistration(
+                event_id=ev.id,
+                patron_name=f"{first} {last}",
+                patron_email=f"{first.lower()}.{last.lower()}.{i}{j}@example.org",
+                registered_at=SEED_DATE - timedelta(days=(i % 10) + 1, hours=j),
+                status=EventRegistrationStatus.CONFIRMED.value,
+                accommodation_requested=False,
+                photo_release_granted=True,
+            ))
+            regs += 1
+    # Waitlists on a few community-favourite events (every 7th, offset).
+    waits = 0
+    for i, ev in enumerate(events):
+        if i % 7 != 5:
+            continue
+        for j in range(4):
+            first = FIRST_NAMES[(i * 5 + j) % len(FIRST_NAMES)]
+            last = LAST_NAMES[(i * 11 + j) % len(LAST_NAMES)]
+            db.add(EventWaitlistEntry(
+                event_id=ev.id,
+                email=f"{first.lower()}.{last.lower()}.wl{i}{j}@example.org",
+                name=f"{first} {last}", registrant_count=1,
+                status=WaitlistStatus.WAITING.value,
+                created_at=SEED_DATE - timedelta(days=j + 1),
+            ))
+            waits += 1
+    await db.flush()
+    return regs, waits
+
+
+async def _seed_announcements(db: AsyncSession) -> int:
+    for title, content, summary, category, priority, banner, off in ANNOUNCEMENTS:
+        db.add(Announcement(
+            title=title, content=content, summary=summary, category=category,
+            priority=priority, status=AnnouncementStatus.PUBLISHED,
+            active=True, pinned=(off == -20), show_on_homepage=True,
+            show_banner=banner, dismissible=True,
+            published_at=SEED_DATE + timedelta(days=off),
+            created_by_name="Orange Public Library",
+        ))
+    await db.flush()
+    return len(ANNOUNCEMENTS)
+
+
+async def _seed_blog(db: AsyncSession) -> int:
+    for title, slug, body, tldr, author, role, rt, views, off in BLOG_POSTS:
+        db.add(BlogPost(
+            title=title, slug=slug, body=body, tldr=tldr,
+            author_name=author, author_role=role,
+            status=BlogPostStatus.published,
+            published_at=SEED_DATE + timedelta(days=off),
+            read_time_minutes=rt, view_count=views,
+        ))
+    await db.flush()
+    return len(BLOG_POSTS)
+
+
 async def seed_demo(db: AsyncSession, *, branding: dict = ORANGE) -> dict:
     """Populate a fresh install with a realistic demo dataset.
 
@@ -437,6 +705,16 @@ async def seed_demo(db: AsyncSession, *, branding: dict = ORANGE) -> dict:
     events = await _seed_events(db, branch)
     checkouts, holds = await _seed_circulation(db, items, patrons, branch)
 
+    # "Lived-in" community signals -- run after catalog/patrons/staff/events so
+    # foreign keys resolve. These are what make the demo read as a working
+    # library rather than an empty shell.
+    shelves = await _seed_home_shelves(db, items)
+    reviews = await _seed_reviews(db, items, patrons, staff)
+    staff_picks = await _seed_staff_picks(db, items, staff)
+    registrations, waitlists = await _seed_event_registrations(db, events)
+    announcements = await _seed_announcements(db)
+    blog_posts = await _seed_blog(db)
+
     await db.commit()
     return {
         "skipped": False,
@@ -446,4 +724,11 @@ async def seed_demo(db: AsyncSession, *, branding: dict = ORANGE) -> dict:
         "events": len(events),
         "checkouts": checkouts,
         "holds": holds,
+        "home_shelves": shelves,
+        "reviews": reviews,
+        "staff_picks": staff_picks,
+        "event_registrations": registrations,
+        "waitlists": waitlists,
+        "announcements": announcements,
+        "blog_posts": blog_posts,
     }
