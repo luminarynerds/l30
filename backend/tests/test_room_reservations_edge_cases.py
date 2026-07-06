@@ -11,6 +11,7 @@ import os
 
 import pytest
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from app.models.room import (
     Room, RoomReservation, RoomType, ReservationStatus
@@ -151,8 +152,19 @@ async def second_patron(test_db):
 
 
 def _next_weekday(weekday: int) -> datetime:
-    """Get the next occurrence of a weekday (0=Monday). Always future."""
-    now = datetime.now(timezone.utc)
+    """Get the next occurrence of a weekday (0=Monday). Always future.
+
+    Returned in America/New_York, not UTC: room_service.validate_reservation_rules
+    and get_room_availability_slots compare against Room.operating_hours by
+    converting to the library's local timezone (default America/New_York
+    when no LibrarySystem row is configured), and operating_hours are
+    wall-clock local times (e.g. "09:00"-"21:00"). Callers do
+    `.replace(hour=..., minute=...)` on the result, which must therefore
+    already be in local time or the hour comparison is off by the UTC
+    offset.
+    """
+    eastern = ZoneInfo("America/New_York")
+    now = datetime.now(eastern)
     target = now + timedelta(days=1)
     while target.weekday() != weekday:
         target += timedelta(days=1)

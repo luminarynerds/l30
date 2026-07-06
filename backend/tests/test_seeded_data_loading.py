@@ -7,18 +7,26 @@ Tests that all seed scripts successfully load their data and that data
 is accessible through API endpoints and via the database.
 """
 
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.database import AsyncSessionLocal
 from app.models import (
     User,
     CatalogItem,
     Event,
     ReadingProgram,
     Room,
+    RoomAmenity,
     StaffBio,
     BoardMember,
+    Collection,
     DatabaseSubscription,
     Checkout,
     Hold,
@@ -26,6 +34,69 @@ from app.models import (
     Announcement,
 )
 from app.core.datetime_utils import utc_now
+
+
+BACKEND_PATH = Path(__file__).parent.parent
+SCRIPTS_PATH = BACKEND_PATH / "scripts"
+
+# (script filename, human label) -- run in dependency order. A script
+# failing (missing/renamed/broken) is reported via print rather than
+# failing the whole fixture, so the tests that don't depend on it can still
+# run; the tests that do will fail with a clear "0 rows" assertion instead
+# of a mysterious NameError or empty DB.
+_SEED_SCRIPTS = [
+    "seed_comprehensive.py",       # catalog items, events, announcements
+    "seed_reading_programs.py",
+    "seed_rooms.py",
+    "seed_lsc_features.py",        # staff bios (among other LSC features)
+    "seed_board_members.py",
+    "seed_collections.py",
+    "seed_databases_new.py",
+    "seed_test_accounts.py",
+]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _seed_all_the_things():
+    """Actually run the seed scripts this file's tests assume already ran.
+
+    tests/conftest.py's `test_db` fixture truncates every table in its
+    teardown, so nothing seeded by an earlier test file survives into this
+    module. Run each seed script for real (same subprocess pattern as
+    tests/test_seed_idempotency.py) against the same DATABASE_URL so the
+    counts/lookups below have real rows to find.
+
+    module-scoped, not function-scoped: none of this file's own tests use
+    test_db to mutate/truncate data (they only read), so seeding once for
+    the whole module is both correct and ~30x cheaper than reseeding via
+    8 subprocesses before every one of the ~25 tests here.
+    """
+    env = {**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+    for script in _SEED_SCRIPTS:
+        result = subprocess.run(
+            [sys.executable, str(SCRIPTS_PATH / script)],
+            cwd=str(BACKEND_PATH),
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        if result.returncode != 0:
+            print(f"[_seed_all_the_things] {script} failed (rc={result.returncode}): {result.stderr[-2000:]}")
+
+
+@pytest.fixture
+async def test_db():
+    """Local override of the conftest.py `test_db` fixture.
+
+    The conftest.py version unconditionally truncates every table in its
+    teardown -- fine for tests that create their own fixtures, but fatal
+    here: with a module-scoped seed fixture, the first test's teardown
+    would wipe the seeded data out from under every test that runs after
+    it. Use a bare, non-truncating session instead so the module-level
+    seed data survives across this file's tests.
+    """
+    async with AsyncSessionLocal() as session:
+        yield session
 
 
 @pytest.mark.asyncio
@@ -114,7 +185,7 @@ class TestSeedDataLoading:
 
     async def test_announcements_loaded(self, test_db: AsyncSession):
         """Verify seed_comprehensive.py creates announcement banners."""
-        count_result = await test_db.execute(select(func.count(AnnouncementBanner.id)))
+        count_result = await test_db.execute(select(func.count(Announcement.id)))
         count = count_result.scalar() or 0
         assert count >= 1, f"Expected at least 1 announcement, got {count}"
 
@@ -261,7 +332,7 @@ class TestEdgeCaseDataLoading:
         """Verify items with multiple holds exist for testing."""
         items_with_holds = await test_db.execute(
             select(CatalogItem.id, func.count(Hold.id)).join(
-                Hold, CatalogItem.id == Hold.catalog_item_id
+                Hold, CatalogItem.id == Hold.item_id
             ).group_by(CatalogItem.id).having(func.count(Hold.id) > 0)
         )
         count = len(items_with_holds.all())

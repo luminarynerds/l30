@@ -6,6 +6,7 @@ Tests for the room reservation system.
 
 import pytest
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from app.models.room import (
     Room, RoomReservation, RoomEquipment, RoomType, ReservationStatus
@@ -215,8 +216,21 @@ class TestReservationValidation:
 
     async def test_validate_rules_valid(self, test_db, test_study_room, test_patron):
         """Test validation with valid reservation."""
-        now = datetime.now(timezone.utc)
-        start_time = now + timedelta(days=1, hours=10)
+        # room_service.validate_reservation_rules converts start/end to the
+        # library's local timezone (default America/New_York when no
+        # LibrarySystem row is configured) before comparing against
+        # operating_hours, which are wall-clock local times. A UTC "now +
+        # 10h" can land outside 09:00-21:00 local depending on both the
+        # local UTC offset and the day of week it lands on. Anchor to a
+        # guaranteed weekday (Monday) at a fixed local mid-morning time
+        # instead.
+        eastern = ZoneInfo("America/New_York")
+        now_local = datetime.now(eastern)
+        days_ahead = (7 - now_local.weekday()) or 7  # next Monday, always future
+        next_monday = (now_local + timedelta(days=days_ahead)).replace(
+            hour=10, minute=0, second=0, microsecond=0
+        )
+        start_time = next_monday
         end_time = start_time + timedelta(hours=1)
 
         errors = await room_service.validate_reservation_rules(
@@ -836,8 +850,11 @@ class TestDateRangeAvailability:
         # Check that the reservation appears in the reservations list
         assert len(booked_day_data["reservations"]) > 0
         booked_res = booked_day_data["reservations"][0]
-        assert booked_res["start_time"] == start_time.isoformat()
-        assert booked_res["end_time"] == end_time.isoformat()
+        # Compare as datetimes, not raw strings: the API serializes UTC with
+        # a "Z" suffix (e.g. Pydantic v2's default), while start_time.isoformat()
+        # produces "+00:00" -- both are the same instant.
+        assert datetime.fromisoformat(booked_res["start_time"]) == start_time
+        assert datetime.fromisoformat(booked_res["end_time"]) == end_time
         assert booked_res["status"] == "confirmed"
 
         # Check that available slots don't overlap with the reservation

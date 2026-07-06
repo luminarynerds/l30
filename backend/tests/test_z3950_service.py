@@ -312,13 +312,24 @@ class TestZ3950ErrorHandling:
 
     @pytest.mark.asyncio
     async def test_handles_connection_errors(self):
-        """Test that connection errors raise Z3950Error."""
+        """Test that connection errors raise Z3950Error when there's no
+        stale cache to fall back on.
+
+        z3950_service now serves a cached response (Redis, keyed by URL)
+        when the SRU source is unreachable rather than raising -- see
+        `_sru_cache_get`/`served_from_cache` in app/services/z3950_service.py.
+        This test's ISBN can pick up a real cache entry left behind by an
+        earlier test in the same run (shared Redis), which would silently
+        swallow the connection error instead of raising it. Force a cache
+        miss so this test genuinely exercises the no-fallback-available path.
+        """
         from app.services.z3950_service import Z3950Service, Z3950Error
         import httpx
 
         service = Z3950Service()
 
-        with patch("app.services.z3950_service.httpx.AsyncClient") as mock_client_cls:
+        with patch("app.services.z3950_service.httpx.AsyncClient") as mock_client_cls, \
+             patch("app.services.z3950_service._sru_cache_get", new=AsyncMock(return_value=None)):
             mock_client = AsyncMock()
             mock_client.get.side_effect = httpx.ConnectError("Connection failed")
             mock_client.__aenter__ = AsyncMock(return_value=mock_client)

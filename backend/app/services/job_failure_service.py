@@ -9,7 +9,7 @@ from decimal import Decimal
 from functools import wraps
 from typing import Any, Callable, Optional, TypeVar, ParamSpec
 
-from sqlalchemy import and_, func, select, update
+from sqlalchemy import and_, case, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
@@ -355,7 +355,7 @@ class JobExecutionContext:
         stats_stmt = select(
             func.count(JobExecutionLog.id).label("total"),
             func.sum(
-                func.case(
+                case(
                     (JobExecutionLog.success == False, 1),  # noqa: E712
                     else_=0
                 )
@@ -627,8 +627,8 @@ async def get_job_health_summary(
         stats_stmt = select(
             JobExecutionLog.job_id,
             func.count(JobExecutionLog.id).label("total_runs"),
-            func.sum(func.case((JobExecutionLog.success == True, 1), else_=0)).label("successful"),  # noqa: E712
-            func.sum(func.case((JobExecutionLog.success == False, 1), else_=0)).label("failed"),  # noqa: E712
+            func.sum(case((JobExecutionLog.success == True, 1), else_=0)).label("successful"),  # noqa: E712
+            func.sum(case((JobExecutionLog.success == False, 1), else_=0)).label("failed"),  # noqa: E712
             func.avg(JobExecutionLog.duration_seconds).label("avg_duration"),
             func.sum(JobExecutionLog.items_processed).label("total_items"),
             func.sum(JobExecutionLog.items_failed).label("total_item_failures"),

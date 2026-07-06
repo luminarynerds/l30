@@ -114,7 +114,7 @@ class TestJoinReadingProgram:
         )
 
         assert response.status_code == 400
-        assert "Already registered" in response.json()["detail"]
+        assert "Already registered" in response.json()["error"]["message"]
 
     async def test_join_nonexistent_program(self, client, test_patron):
         """Test joining a program that doesn't exist."""
@@ -134,7 +134,7 @@ class TestJoinReadingProgram:
         )
 
         assert response.status_code == 404
-        assert "not found" in response.json()["detail"].lower()
+        assert "not found" in response.json()["error"]["message"].lower()
 
     async def test_join_inactive_program(self, client, test_patron, reading_program_inactive):
         """Test attempting to join an inactive program."""
@@ -154,7 +154,7 @@ class TestJoinReadingProgram:
         )
 
         assert response.status_code == 400
-        assert "not active" in response.json()["detail"].lower()
+        assert "not active" in response.json()["error"]["message"].lower()
 
     async def test_join_requires_authentication(self, client, reading_program):
         """Test that join endpoint requires authentication."""
@@ -379,7 +379,7 @@ class TestLogReading:
         )
 
         assert response.status_code == 404
-        assert "not registered" in response.json()["detail"].lower()
+        assert "not registered" in response.json()["error"]["message"].lower()
 
     async def test_log_reading_invalid_pages(self, client, test_patron, reading_program, test_db):
         """Test logging with invalid pages count."""
@@ -413,7 +413,7 @@ class TestLogReading:
         )
 
         assert response.status_code == 400
-        assert "pages_read" in response.json()["detail"].lower()
+        assert "pages_read" in response.json()["error"]["message"].lower()
 
     async def test_log_reading_invalid_minutes(self, client, test_patron, reading_program, test_db):
         """Test logging with invalid minutes count."""
@@ -447,7 +447,7 @@ class TestLogReading:
         )
 
         assert response.status_code == 400
-        assert "reading_minutes" in response.json()["detail"].lower()
+        assert "reading_minutes" in response.json()["error"]["message"].lower()
 
     async def test_log_reading_requires_authentication(self, client, reading_program):
         """Test that endpoint requires authentication."""
@@ -563,7 +563,10 @@ class TestEndpointIntegration:
 class TestSimplifiedGetCompanionEndpoints:
     """Test GET companion endpoints for simplified reading program flows."""
 
-    async def test_get_join_lists_active_programs(self, client, reading_program):
+    async def test_get_join_lists_active_programs(self, client, test_patron, reading_program):
+        # test_patron fixture is required (not referenced directly) -- it's
+        # what creates the "testuser@example.com" user the login below
+        # authenticates as; without it the login legitimately 401s.
         login_response = await client.post(
             "/api/v1/auth/login",
             json={"email": "testuser@example.com", "password": "TestPassword123!"},
@@ -612,7 +615,9 @@ class TestSimplifiedGetCompanionEndpoints:
         assert data["total"] >= 1
         assert any(e["registration_id"] == registration.id for e in data["entries"])
 
-    async def test_get_log_reading_metadata(self, client):
+    async def test_get_log_reading_metadata(self, client, test_patron):
+        # test_patron fixture required for the same reason as
+        # test_get_join_lists_active_programs above.
         login_response = await client.post(
             "/api/v1/auth/login",
             json={"email": "testuser@example.com", "password": "TestPassword123!"},

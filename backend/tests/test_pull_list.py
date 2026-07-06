@@ -54,12 +54,19 @@ class TestPullListAccess:
 
         app.dependency_overrides[get_db] = override_get_db
         app.dependency_overrides[get_current_user] = override_get_current_user
+        # Bypass FirstBootMiddleware (app/core/first_boot.py): the per-test
+        # DB has no admin user, which would otherwise trip the
+        # setup-required check and return 503 before auth is even checked.
+        # Same workaround as the `client` fixture in tests/conftest.py.
+        app.state.setup_complete = True
 
         try:
             with TestClient(app) as client:
                 response = client.get("/api/v1/circulation/holds/pull-list")
                 assert response.status_code == 403
-                assert "Staff or admin role required" in response.json()["detail"]
+                # Global HTTPException handler (app/core/exception_handlers.py)
+                # wraps errors as {"error": {"message": ...}}, not {"detail": ...}.
+                assert "Staff or admin role required" in response.json()["error"]["message"]
         finally:
             app.dependency_overrides.clear()
 
@@ -95,6 +102,9 @@ class TestPullListAccess:
 
         app.dependency_overrides[get_db] = override_get_db
         app.dependency_overrides[get_current_user] = override_get_current_user
+        # Bypass FirstBootMiddleware -- see comment in
+        # test_patron_cannot_access_pull_list above.
+        app.state.setup_complete = True
 
         try:
             with TestClient(app) as client:
@@ -139,6 +149,9 @@ class TestPullListAccess:
 
         app.dependency_overrides[get_db] = override_get_db
         app.dependency_overrides[get_current_user] = override_get_current_user
+        # Bypass FirstBootMiddleware -- see comment in
+        # test_patron_cannot_access_pull_list above.
+        app.state.setup_complete = True
 
         try:
             with TestClient(app) as client:
@@ -342,10 +355,18 @@ class TestPullListSorting:
     """Test sorting of items in the pull list."""
 
     @pytest.mark.asyncio
-    async def test_items_sorted_by_location_then_call_number(
+    async def test_items_sorted_by_location_then_expiration(
         self, test_db: AsyncSession, test_staff: User
     ):
-        """Test that items are sorted by shelf location then call number."""
+        """Test that items are sorted by shelf location, then by pickup
+        urgency (soonest-expiring hold first).
+
+        app/api/v1/circulation/hold_shelf.py:get_holds_pull_list groups by
+        CatalogItem.location, then orders by Hold.expires_at (most urgent
+        first) -- not by call_number. This was previously asserted as a
+        call-number sort, which the endpoint has never implemented; the
+        docstring and order_by() have always documented "most urgent first".
+        """
         from app.core.security import hash_password
 
         # Create patron
@@ -390,7 +411,11 @@ class TestPullListSorting:
         await test_db.refresh(item_a)
         await test_db.refresh(item_m)
 
-        # Create ready holds for all items
+        # Create ready holds with distinct expiration dates, most urgent
+        # first: item_z expires soonest, item_m latest. created_at is
+        # deliberately given the OPPOSITE order (m earliest, z latest) so a
+        # regression that sorts by created_at instead of expires_at would
+        # fail this test.
         now = datetime.now(timezone.utc)
         holds = [
             Hold(
@@ -398,11 +423,13 @@ class TestPullListSorting:
                 item_id=item.id,
                 status=HoldStatus.ready,
                 position=1,
-                created_at=now + timedelta(minutes=i),
+                created_at=now - timedelta(minutes=i),
                 notified_at=now,
-                expires_at=now + timedelta(days=7),
+                expires_at=now + timedelta(days=expires_in_days),
             )
-            for i, item in enumerate([item_z, item_a, item_m])
+            for i, (item, expires_in_days) in enumerate(
+                [(item_z, 1), (item_a, 5), (item_m, 10)]
+            )
         ]
         test_db.add_all(holds)
         await test_db.commit()
@@ -420,6 +447,9 @@ class TestPullListSorting:
 
         app.dependency_overrides[get_db] = override_get_db
         app.dependency_overrides[get_current_user] = override_get_current_user
+        # Bypass FirstBootMiddleware -- see comment in
+        # TestPullListAccess.test_patron_cannot_access_pull_list.
+        app.state.setup_complete = True
 
         try:
             with TestClient(app) as client:
@@ -437,9 +467,10 @@ class TestPullListSorting:
                 assert fiction_loc is not None
                 items = fiction_loc["items"]
 
-                # Items should be sorted by call number
+                # Items should be sorted by pickup urgency (soonest-expiring
+                # hold first), matching get_holds_pull_list's order_by.
                 call_numbers = [item["call_number"] for item in items]
-                assert call_numbers == sorted(call_numbers)
+                assert call_numbers == ["FIC ZZZ", "FIC AAA", "FIC MMM"]
         finally:
             app.dependency_overrides.clear()
 

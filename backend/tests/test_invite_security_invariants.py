@@ -11,7 +11,11 @@ from app.schemas.user import ForgotPasswordRequest
 
 
 def _make_request():
-    return SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"))
+    # app/core/rate_limit.py:client_ip (used by forgot_password to log/rate
+    # -limit by real client IP behind Cloudflare) reads request.headers
+    # before falling back to request.client.host, so the fake Request needs
+    # a headers mapping too.
+    return SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"), headers={})
 
 
 def _make_db_with(user):
