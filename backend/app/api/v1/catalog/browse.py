@@ -165,108 +165,29 @@ async def list_books(
     page: int = Query(1, ge=1),
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """
     List books from the catalog.
 
     Convenience endpoint that filters to item_type=book.
-    Supports the same search and filtering options as /search.
+    Delegates to the shared search path so role-based visibility rules
+    (sensitivity_level, cataloging_status) apply exactly as on /items.
     """
-    # Build cache key
-    cache_key = make_cache_key(
-        "catalog:books",
-        query=q,
-        status=status.value if status else None,
+    return await _execute_catalog_search(
+        db=db,
+        q=q,
+        status=status,
         year_min=year_min,
         year_max=year_max,
         location=location,
         is_new=is_new,
         is_large_print=is_large_print,
+        item_type=ItemType.book,
         page=page,
         per_page=per_page,
+        current_user=current_user,
     )
-
-    # Check cache first
-    cached_result = await get_cached(cache_key)
-    if cached_result:
-        return cached_result
-
-    # NOTE: checkouts and holds tables don't exist in current schema
-    query = select(CatalogItem).options(selectinload(CatalogItem.images))
-    count_query = select(func.count(CatalogItem.id))
-
-    # Always filter to books
-    query = query.where(CatalogItem.item_type == ItemType.book)
-    count_query = count_query.where(CatalogItem.item_type == ItemType.book)
-
-    # Search filter
-    if q:
-        # SECURITY: Escape SQL ILIKE special characters to prevent injection
-        q_escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        search = f"%{q_escaped}%"
-        search_filter = or_(
-            CatalogItem.title.ilike(search),
-            CatalogItem.author.ilike(search),
-            CatalogItem.subjects.ilike(search),
-        )
-        query = query.where(search_filter)
-        count_query = count_query.where(search_filter)
-
-    # Status filter
-    if status:
-        query = query.where(CatalogItem.status == status)
-        count_query = count_query.where(CatalogItem.status == status)
-
-    # Publication year range filter
-    if year_min is not None:
-        query = query.where(CatalogItem.publication_year >= year_min)
-        count_query = count_query.where(CatalogItem.publication_year >= year_min)
-    if year_max is not None:
-        query = query.where(CatalogItem.publication_year <= year_max)
-        count_query = count_query.where(CatalogItem.publication_year <= year_max)
-
-    # Location filter
-    if location:
-        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-        count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-
-    # Large print filter
-    if is_large_print is not None:
-        query = query.where(CatalogItem.is_large_print == is_large_print)
-        count_query = count_query.where(CatalogItem.is_large_print == is_large_print)
-
-    # New arrivals filter (last 30 days)
-    if is_new:
-        from datetime import datetime, timedelta, timezone
-
-        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
-        query = query.where(CatalogItem.created_at >= thirty_days_ago)
-        count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
-
-    # Get total count
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    # Pagination
-    offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title.collate("und-x-icu"))
-
-    result = await db.execute(query)
-    items = result.scalars().all()
-
-    response_data = {
-        "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page,
-    }
-
-    # Cache the result for 5 minutes
-    await set_cached(cache_key, response_data, ttl_seconds=300)
-
-    return response_data
 
 
 @router.get("/materials", response_model=CatalogPaginatedResponse)
@@ -282,12 +203,15 @@ async def list_materials(
     page: int = Query(1, ge=1),
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
 ):
     """
     List non-book materials (DVDs, Blu-rays, CDs, vinyl records, etc.).
 
     Query parameter 'type' allows filtering by specific material type.
     If no type is specified, returns all non-book items.
+    Delegates to the shared search path so role-based visibility rules
+    (sensitivity_level, cataloging_status) apply exactly as on /items.
     """
     # Validate type if provided
     material_types = [
@@ -311,93 +235,21 @@ async def list_materials(
                 detail=f"Invalid material type: {type}. Use one of: {', '.join([t.value for t in material_types])}"
             ) from None
 
-    # Build cache key
-    cache_key = make_cache_key(
-        "catalog:materials",
-        type=type,
-        query=q,
-        status=status.value if status else None,
+    return await _execute_catalog_search(
+        db=db,
+        q=q,
+        status=status,
         year_min=year_min,
         year_max=year_max,
         location=location,
+        item_type=selected_type,
+        # No type selected -> all non-book items (incl. tool/other), matching
+        # the endpoint's original contract.
+        item_types=None if selected_type else [t for t in ItemType if t != ItemType.book],
         page=page,
         per_page=per_page,
+        current_user=current_user,
     )
-
-    # Check cache first
-    cached_result = await get_cached(cache_key)
-    if cached_result:
-        return cached_result
-
-    # NOTE: checkouts and holds tables don't exist in current schema
-    query = select(CatalogItem).options(selectinload(CatalogItem.images))
-    count_query = select(func.count(CatalogItem.id))
-
-    # Filter by material type if specified
-    if selected_type:
-        query = query.where(CatalogItem.item_type == selected_type)
-        count_query = count_query.where(CatalogItem.item_type == selected_type)
-    else:
-        # If no type specified, exclude books
-        query = query.where(CatalogItem.item_type != ItemType.book)
-        count_query = count_query.where(CatalogItem.item_type != ItemType.book)
-
-    # Search filter
-    if q:
-        q_escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        search = f"%{q_escaped}%"
-        search_filter = or_(
-            CatalogItem.title.ilike(search),
-            CatalogItem.artist.ilike(search),
-            CatalogItem.director.ilike(search),
-            CatalogItem.subjects.ilike(search),
-            CatalogItem.brand.ilike(search),
-        )
-        query = query.where(search_filter)
-        count_query = count_query.where(search_filter)
-
-    # Status filter
-    if status:
-        query = query.where(CatalogItem.status == status)
-        count_query = count_query.where(CatalogItem.status == status)
-
-    # Publication year range filter
-    if year_min is not None:
-        query = query.where(CatalogItem.publication_year >= year_min)
-        count_query = count_query.where(CatalogItem.publication_year >= year_min)
-    if year_max is not None:
-        query = query.where(CatalogItem.publication_year <= year_max)
-        count_query = count_query.where(CatalogItem.publication_year <= year_max)
-
-    # Location filter
-    if location:
-        location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-        count_query = count_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-
-    # Get total count
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    # Pagination
-    offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title.collate("und-x-icu"))
-
-    result = await db.execute(query)
-    items = result.scalars().all()
-
-    response_data = {
-        "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
-        "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page,
-    }
-
-    # Cache the result for 5 minutes
-    await set_cached(cache_key, response_data, ttl_seconds=300)
-
-    return response_data
 
 
 @router.get("/search", response_model=CatalogPaginatedResponse)
