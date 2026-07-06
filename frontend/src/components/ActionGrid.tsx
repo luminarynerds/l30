@@ -52,9 +52,9 @@ const ActionGrid: React.FC = () => {
             <Link
               key={action.titleKey}
               to={action.link}
-              className="flex items-center gap-4 p-5 md:p-6 rounded-xl bg-lsc-white dark:bg-earth-800/40 border border-lsc-border dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-lsc-rose/40 hover:bg-earth-50 dark:hover:bg-earth-800/70 transition-colors duration-300 group"
+              className="flex items-center gap-4 p-5 md:p-6 rounded-xl bg-lsc-white dark:bg-earth-800/40 border border-lsc-border dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-lsc-rose/40 hover:bg-lsc-cream dark:hover:bg-earth-800/70 transition-colors duration-300 group"
             >
-              <div className="w-12 h-12 rounded-xl bg-earth-50 dark:bg-earth-900/30 flex items-center justify-center group-hover:bg-sage-50 dark:group-hover:bg-lsc-rose/10 transition-colors duration-500">
+              <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-900/30 flex items-center justify-center group-hover:bg-sage-50 dark:group-hover:bg-lsc-rose/10 transition-colors duration-500">
                 <Icon className="w-6 h-6 text-sage-700 dark:text-lsc-rose motion-safe:group-hover:scale-110 motion-safe:transition-transform duration-500" aria-hidden={true} />
               </div>
               <span className="text-sm md:text-base font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:group-hover:text-lsc-rose transition-colors duration-500">

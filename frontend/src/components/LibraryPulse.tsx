@@ -329,7 +329,7 @@ export default function LibraryPulse({
               {event && countdown && (
                 <Link
                   to={`/events/detail/${event.id}`}
-                  className={`flex items-center justify-between p-4 rounded-xl bg-earth-50 dark:bg-earth-900/40 border border-earth-100 dark:border-earth-700/50 group hover:border-sage-400 transition-all duration-300 ${normalAnnouncements.length > 0 ? 'mt-1' : ''}`}
+                  className={`flex items-center justify-between p-4 rounded-xl bg-lsc-white dark:bg-earth-900/40 border border-earth-100 dark:border-earth-700/50 group hover:border-sage-400 transition-all duration-300 ${normalAnnouncements.length > 0 ? 'mt-1' : ''}`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Calendar className="w-4 h-4 text-sage-600 flex-shrink-0" aria-hidden="true" />

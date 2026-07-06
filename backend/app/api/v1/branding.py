@@ -73,6 +73,7 @@ async def get_branding_config(db: AsyncSession = Depends(get_db)):
         "ink_color": "",
         "nav_style": "default",
         "donate_config": branding.donate_config,
+        "about_story": None,
         # ND access fields -- None by default, overridden from DB row below
         "quiet_hours": None,
         "sensory_friendly_times": None,
