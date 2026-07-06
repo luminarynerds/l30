@@ -34,15 +34,20 @@ export interface ChartColorPalette {
 }
 
 export function getColor(colors: readonly string[], index: number): string {
-  return colors[index % colors.length] ?? colors[0] ?? '#7C6545'
+  return colors[index % colors.length] ?? colors[0] ?? '#7A4040'
 }
 
 // Light mode colors
+// Series ramp note (colorblind check 2026-07-06): adjacent entries alternate
+// lightness and warm/cool so series stay distinguishable without hue vision.
+// The old ramp had two near-black entries (#3A3835 / #2D2D2A) and a stale
+// mislabeled "lsc-rose" (#7C6545, a brown); the rose entries now use the
+// real light-mode accent values.
 const LIGHT_COLORS: ChartColorPalette = {
   primary: [
-    '#7C6545', // lsc-rose
-    '#3A3835', // lsc-brown
-    '#2D2D2A', // lsc-dark
+    '#7A4040', // brand rose (light-mode accent)
+    '#3A3835', // dark warm brown
+    '#B88080', // pale rose (brand 300, light-mode value)
     '#6E8A80', // muted teal
     '#A88B50', // amber-600
     '#C97B5A', // kids default
@@ -71,9 +76,11 @@ const LIGHT_COLORS: ChartColorPalette = {
 }
 
 // Dark mode colors - adjusted for better visibility
+// (Same colorblind note as LIGHT_COLORS: the old first two entries were two
+// near-identical warm browns; entry 0 is now the dark-mode rose accent.)
 const DARK_COLORS: ChartColorPalette = {
   primary: [
-    '#BFA67D', // dark-mode accent orange
+    '#E0ADAD', // brand rose (dark-mode accent text tone)
     '#A08A60', // warm muted brown
     '#F8F7F6', // light cream
     '#8AA79E', // softened teal
