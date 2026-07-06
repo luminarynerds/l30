@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { getCurrentLocale } from '@/i18n'
+import { getCurrentLocale, useTranslation } from '@/i18n'
 
 import {
   createEligibilityThreshold,
@@ -66,6 +66,7 @@ function defaultDraft(): ThresholdRowDraft {
 }
 
 export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [filterProviderId, setFilterProviderId] = useState<number | 'all'>('all')
   const [includeExpired, setIncludeExpired] = useState(false)
@@ -101,43 +102,43 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
   const createMutation = useMutation({
     mutationFn: createEligibilityThreshold,
     onSuccess: () => {
-      toast.success('Threshold added')
+      toast.success(t('legalEligibilityTab.thresholdAdded', 'Threshold added'))
       setCreating(false)
       setCreateDraft(defaultDraft())
       setCreateProviderId('')
       invalidate()
     },
-    onError: () => toast.error('Failed to add threshold'),
+    onError: () => toast.error(t('legalEligibilityTab.failedToAddThreshold', 'Failed to add threshold')),
   })
 
   const updateMutation = useMutation({
     mutationFn: ({ id, body }: { id: number; body: Parameters<typeof updateEligibilityThreshold>[1] }) =>
       updateEligibilityThreshold(id, body),
     onSuccess: () => {
-      toast.success('Threshold updated')
+      toast.success(t('legalEligibilityTab.thresholdUpdated', 'Threshold updated'))
       setEditingId(null)
       invalidate()
     },
-    onError: () => toast.error('Failed to update threshold'),
+    onError: () => toast.error(t('legalEligibilityTab.failedToUpdateThreshold', 'Failed to update threshold')),
   })
 
   const deleteMutation = useMutation({
     mutationFn: deleteEligibilityThreshold,
     onSuccess: () => {
-      toast.success('Threshold removed')
+      toast.success(t('legalEligibilityTab.thresholdRemoved', 'Threshold removed'))
       invalidate()
     },
-    onError: () => toast.error('Failed to remove threshold'),
+    onError: () => toast.error(t('legalEligibilityTab.failedToRemoveThreshold', 'Failed to remove threshold')),
   })
 
   const importMutation = useMutation({
     mutationFn: importFPG2026,
     onSuccess: (res) => {
-      toast.success(`Imported ${res.count} thresholds`)
+      toast.success(t('legalEligibilityTab.importedXThresholds', { count: res.count }))
       setImporting(false)
       invalidate()
     },
-    onError: () => toast.error('Failed to import FPG table'),
+    onError: () => toast.error(t('legalEligibilityTab.failedToImportFpgTable', 'Failed to import FPG table')),
   })
 
   const thresholds = data?.thresholds ?? []
@@ -178,17 +179,17 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
 
   const handleCreate = () => {
     if (!createProviderId) {
-      toast.error('Select a provider')
+      toast.error(t('legalEligibilityTab.selectAProvider', 'Select a provider'))
       return
     }
     const income = parseIntField(createDraft.income_limit)
     const percent = parseIntField(createDraft.percentage_of_fpl)
     if (income == null || percent == null) {
-      toast.error('Enter income limit and percentage')
+      toast.error(t('legalEligibilityTab.enterIncomeLimitAnd', 'Enter income limit and percentage'))
       return
     }
     if (!createDraft.effective_date) {
-      toast.error('Enter effective date')
+      toast.error(t('legalEligibilityTab.enterEffectiveDate', 'Enter effective date'))
       return
     }
     createMutation.mutate({
@@ -217,7 +218,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
     const income = parseIntField(editDraft.income_limit)
     const percent = parseIntField(editDraft.percentage_of_fpl)
     if (income == null || percent == null) {
-      toast.error('Enter income limit and percentage')
+      toast.error(t('legalEligibilityTab.enterIncomeLimitAnd', 'Enter income limit and percentage'))
       return
     }
     updateMutation.mutate({
@@ -233,22 +234,22 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
   }
 
   const handleDelete = (id: number) => {
-    if (!confirm('Remove this threshold? This cannot be undone.')) return
+    if (!confirm(t('legalEligibilityTab.removeThisThresholdThis', 'Remove this threshold? This cannot be undone.'))) return
     deleteMutation.mutate(id)
   }
 
   const handleImport = () => {
     if (!importProviderId) {
-      toast.error('Select a provider')
+      toast.error(t('legalEligibilityTab.selectAProvider', 'Select a provider'))
       return
     }
     const percent = parseIntField(importPercent)
     if (percent == null) {
-      toast.error('Enter percentage of FPL')
+      toast.error(t('legalEligibilityTab.enterPercentageOfFpl', 'Enter percentage of FPL'))
       return
     }
     if (!importEffectiveDate) {
-      toast.error('Enter effective date')
+      toast.error(t('legalEligibilityTab.enterEffectiveDate', 'Enter effective date'))
       return
     }
     importMutation.mutate({
@@ -263,7 +264,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
-          Income Eligibility Thresholds ({data?.total ?? 0})
+          {t('legalEligibilityTab.incomeEligibilityThresholdsX', { count: data?.total ?? 0 })}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -271,21 +272,21 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
             className="flex items-center gap-2 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm"
           >
             <Download className="w-4 h-4" />
-            Import 2026 FPG
+            {t('legalEligibilityTab.import2026Fpg', 'Import 2026 FPG')}
           </button>
           <button
             onClick={() => setCreating((v) => !v)}
             className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
-            Add Threshold
+            {t('legalEligibilityTab.addThreshold', 'Add Threshold')}
           </button>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <label className="flex items-center gap-2 text-lsc-dark dark:text-earth-50">
-          <span>Provider</span>
+          <span>{t('legalEligibilityTab.provider', 'Provider')}</span>
           <select
             value={filterProviderId}
             onChange={(e) =>
@@ -293,7 +294,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
             }
             className="px-2 py-1 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
           >
-            <option value="all">All providers</option>
+            <option value="all">{t('legalEligibilityTab.allProviders', 'All providers')}</option>
             {providers.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
@@ -305,7 +306,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
             checked={includeExpired}
             onChange={(e) => setIncludeExpired(e.target.checked)}
           />
-          <span>Include expired</span>
+          <span>{t('legalEligibilityTab.includeExpired', 'Include expired')}</span>
         </label>
       </div>
 
@@ -314,13 +315,12 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
           <div className="flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-lsc-rose mt-0.5 flex-shrink-0" />
             <p className="text-sm text-lsc-dark dark:text-earth-50">
-              Bulk-insert the 2026 Federal Poverty Guidelines for one provider, household sizes 1 to 8.
-              Existing active rows at the same percentage will be expired the day before the effective date.
+              {t('legalEligibilityTab.bulkinsertThe2026Federal', 'Bulk-insert the 2026 Federal Poverty Guidelines for one provider, household sizes 1 to 8. Existing active rows at the same percentage will be expired the day before the effective date.')}
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <label className="flex flex-col gap-1 text-xs text-lsc-dark dark:text-earth-50">
-              <span className="font-medium">Provider</span>
+              <span className="font-medium">{t('legalEligibilityTab.provider', 'Provider')}</span>
               <select
                 value={importProviderId}
                 onChange={(e) =>
@@ -328,14 +328,14 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
                 }
                 className="px-2 py-1.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
               >
-                <option value="">Select provider</option>
+                <option value="">{t('legalEligibilityTab.selectProvider', 'Select provider')}</option>
                 {providers.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
               </select>
             </label>
             <label className="flex flex-col gap-1 text-xs text-lsc-dark dark:text-earth-50">
-              <span className="font-medium">% of FPL</span>
+              <span className="font-medium">{t('legalEligibilityTab.percentOfFpl', '% of FPL')}</span>
               <input
                 type="number"
                 min="0"
@@ -346,7 +346,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
               />
             </label>
             <label className="flex flex-col gap-1 text-xs text-lsc-dark dark:text-earth-50">
-              <span className="font-medium">Effective date</span>
+              <span className="font-medium">{t('legalEligibilityTab.effectiveDate', 'Effective date')}</span>
               <input
                 type="date"
                 value={importEffectiveDate}
@@ -365,13 +365,13 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
                 ) : (
                   <Download className="w-4 h-4" />
                 )}
-                Import
+                {t('legalEligibilityTab.importAction', 'Import')}
               </button>
               <button
                 onClick={() => setImporting(false)}
                 className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
             </div>
           </div>
@@ -380,10 +380,10 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
 
       {creating && (
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4 space-y-3">
-          <h3 className="font-medium text-sm text-lsc-dark dark:text-earth-50">New threshold</h3>
+          <h3 className="font-medium text-sm text-lsc-dark dark:text-earth-50">{t('legalEligibilityTab.newThreshold', 'New threshold')}</h3>
           <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
             <label className="flex flex-col gap-1 text-xs text-lsc-dark dark:text-earth-50 col-span-2">
-              <span className="font-medium">Provider</span>
+              <span className="font-medium">{t('legalEligibilityTab.provider', 'Provider')}</span>
               <select
                 value={createProviderId}
                 onChange={(e) =>
@@ -391,14 +391,14 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
                 }
                 className="px-2 py-1.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
               >
-                <option value="">Select provider</option>
+                <option value="">{t('legalEligibilityTab.selectProvider', 'Select provider')}</option>
                 {providers.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
               </select>
             </label>
             <label className="flex flex-col gap-1 text-xs text-lsc-dark dark:text-earth-50">
-              <span className="font-medium">Household</span>
+              <span className="font-medium">{t('legalEligibilityTab.household', 'Household')}</span>
               <select
                 value={createDraft.household_size}
                 onChange={(e) =>
@@ -412,7 +412,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
               </select>
             </label>
             <label className="flex flex-col gap-1 text-xs text-lsc-dark dark:text-earth-50">
-              <span className="font-medium">Income limit ($)</span>
+              <span className="font-medium">{t('legalEligibilityTab.incomeLimit', 'Income limit ($)')}</span>
               <input
                 type="text"
                 inputMode="numeric"
@@ -424,7 +424,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
               />
             </label>
             <label className="flex flex-col gap-1 text-xs text-lsc-dark dark:text-earth-50">
-              <span className="font-medium">% of FPL</span>
+              <span className="font-medium">{t('legalEligibilityTab.percentOfFpl', '% of FPL')}</span>
               <input
                 type="number"
                 min="0"
@@ -437,7 +437,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
               />
             </label>
             <label className="flex flex-col gap-1 text-xs text-lsc-dark dark:text-earth-50">
-              <span className="font-medium">Effective</span>
+              <span className="font-medium">{t('legalEligibilityTab.effective', 'Effective')}</span>
               <input
                 type="date"
                 value={createDraft.effective_date}
@@ -448,7 +448,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
               />
             </label>
             <label className="flex flex-col gap-1 text-xs text-lsc-dark dark:text-earth-50">
-              <span className="font-medium">Expires (optional)</span>
+              <span className="font-medium">{t('legalEligibilityTab.expiresOptional', 'Expires (optional)')}</span>
               <input
                 type="date"
                 value={createDraft.expires_date}
@@ -470,7 +470,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
               ) : (
                 <Check className="w-4 h-4" />
               )}
-              Save
+              {t('common.save')}
             </button>
             <button
               onClick={() => {
@@ -480,7 +480,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
               }}
               className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </div>
@@ -492,9 +492,9 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
         </div>
       ) : grouped.length === 0 ? (
         <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl">
-          <p className="text-lsc-dark dark:text-earth-50 font-medium">No thresholds configured</p>
+          <p className="text-lsc-dark dark:text-earth-50 font-medium">{t('legalEligibilityTab.noThresholdsConfigured', 'No thresholds configured')}</p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-            Add thresholds manually, or use Import 2026 FPG to seed standard LSC limits.
+            {t('legalEligibilityTab.addThresholdsManuallyOrUse', 'Add thresholds manually, or use Import 2026 FPG to seed standard LSC limits.')}
           </p>
         </div>
       ) : (
@@ -510,19 +510,19 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
                     {group.provider_name}
                   </h3>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                    {group.percentage_of_fpl}% of Federal Poverty Level
+                    {t('legalEligibilityTab.percentOfFederalPovertyLevel', { percent: group.percentage_of_fpl })}
                   </p>
                 </div>
               </div>
               <table className="w-full text-sm">
                 <thead className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 border-b border-lsc-border dark:border-earth-700">
                   <tr>
-                    <th className="px-4 py-2 text-left font-medium">Household</th>
-                    <th className="px-4 py-2 text-left font-medium">Income limit</th>
-                    <th className="px-4 py-2 text-left font-medium">% FPL</th>
-                    <th className="px-4 py-2 text-left font-medium">Effective</th>
-                    <th className="px-4 py-2 text-left font-medium">Expires</th>
-                    <th className="px-4 py-2 text-right font-medium">Actions</th>
+                    <th className="px-4 py-2 text-left font-medium">{t('legalEligibilityTab.household', 'Household')}</th>
+                    <th className="px-4 py-2 text-left font-medium">{t('legalEligibilityTab.incomeLimitColumn', 'Income limit')}</th>
+                    <th className="px-4 py-2 text-left font-medium">{t('legalEligibilityTab.percentFpl', '% FPL')}</th>
+                    <th className="px-4 py-2 text-left font-medium">{t('legalEligibilityTab.effective', 'Effective')}</th>
+                    <th className="px-4 py-2 text-left font-medium">{t('legalEligibilityTab.expires', 'Expires')}</th>
+                    <th className="px-4 py-2 text-right font-medium">{t('legalEligibilityTab.actions', 'Actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="text-lsc-dark dark:text-earth-50">
@@ -610,7 +610,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
                                   onClick={handleSaveEdit}
                                   disabled={updateMutation.isPending}
                                   className="p-1.5 text-status-success-700 dark:text-status-success-300 hover:bg-status-success-100 dark:hover:bg-status-success-900/30 rounded disabled:opacity-50"
-                                  aria-label="Save changes"
+                                  aria-label={t('legalEligibilityTab.saveChanges', 'Save changes')}
                                 >
                                   {updateMutation.isPending ? (
                                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -621,7 +621,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
                                 <button
                                   onClick={() => setEditingId(null)}
                                   className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded"
-                                  aria-label="Cancel edit"
+                                  aria-label={t('legalEligibilityTab.cancelEdit', 'Cancel edit')}
                                 >
                                   <X className="w-4 h-4" />
                                 </button>
@@ -637,14 +637,14 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
                             <td className="px-4 py-2">{row.percentage_of_fpl}%</td>
                             <td className="px-4 py-2">{formatDate(row.effective_date)}</td>
                             <td className="px-4 py-2">
-                              {row.expires_date ? formatDate(row.expires_date) : 'Current'}
+                              {row.expires_date ? formatDate(row.expires_date) : t('legalEligibilityTab.current', 'Current')}
                             </td>
                             <td className="px-4 py-2 text-right">
                               <div className="inline-flex items-center gap-1">
                                 <button
                                   onClick={() => handleStartEdit(row)}
                                   className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded"
-                                  aria-label="Edit threshold"
+                                  aria-label={t('legalEligibilityTab.editThreshold', 'Edit threshold')}
                                 >
                                   <Edit className="w-4 h-4" />
                                 </button>
@@ -652,7 +652,7 @@ export function LegalEligibilityTab({ providers }: LegalEligibilityTabProps) {
                                   onClick={() => handleDelete(row.id)}
                                   disabled={deleteMutation.isPending}
                                   className="p-1.5 text-status-danger-700 dark:text-status-danger-300 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30 rounded disabled:opacity-50"
-                                  aria-label="Delete threshold"
+                                  aria-label={t('legalEligibilityTab.deleteThreshold', 'Delete threshold')}
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>

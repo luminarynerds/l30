@@ -26,35 +26,39 @@ import { t } from '@/i18n'
 // Status badge helper
 // ============================================================================
 
-const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ReactNode; description: string }> = {
-  new: {
-    label: 'Submitted',
-    color: 'bg-earth-50 text-lsc-rose border-lsc-border dark:bg-earth-800/20 dark:text-lsc-rose-light dark:border-earth-700',
-    icon: <Send className="w-3.5 h-3.5" />,
-    description: 'Your inquiry has been received and is waiting for a genealogist.',
-  },
-  in_progress: {
-    label: 'In Progress',
-    color: 'bg-status-warning-50 text-status-warning-700 border-status-warning-200 dark:bg-status-warning-900/20 dark:text-status-warning-300 dark:border-status-warning-800',
-    icon: <Search className="w-3.5 h-3.5" />,
-    description: 'A genealogist is actively researching your question.',
-  },
-  responded: {
-    label: 'Responded',
-    color: 'bg-status-success-50 text-status-success-700 border-status-success-200 dark:bg-status-success-900/20 dark:text-status-success-300 dark:border-status-success-800',
-    icon: <CheckCircle2 className="w-3.5 h-3.5" />,
-    description: 'A genealogist has responded to your inquiry. Check your email!',
-  },
-  closed: {
-    label: 'Closed',
-    color: 'bg-earth-100 text-earth-600 border-lsc-border dark:bg-earth-700 dark:text-earth-300 dark:border-earth-700',
-    icon: <FileText className="w-3.5 h-3.5" />,
-    description: 'This inquiry has been resolved and closed.',
-  },
+function getStatusConfig(t: (key: string, paramsOrFallback?: string) => string): Record<string, { label: string; color: string; icon: React.ReactNode; description: string }> {
+  return {
+    new: {
+      label: t('genealogyInquiry.statusSubmitted', 'Submitted'),
+      color: 'bg-earth-50 text-lsc-rose border-lsc-border dark:bg-earth-800/20 dark:text-lsc-rose-light dark:border-earth-700',
+      icon: <Send className="w-3.5 h-3.5" />,
+      description: t('genealogyInquiry.yourInquiryHasBeenReceived'),
+    },
+    in_progress: {
+      label: t('genealogyInquiry.statusInProgress', 'In Progress'),
+      color: 'bg-status-warning-50 text-status-warning-700 border-status-warning-200 dark:bg-status-warning-900/20 dark:text-status-warning-300 dark:border-status-warning-800',
+      icon: <Search className="w-3.5 h-3.5" />,
+      description: t('genealogyInquiry.aGenealogistIsActivelyResearching'),
+    },
+    responded: {
+      label: t('genealogyInquiry.statusResponded', 'Responded'),
+      color: 'bg-status-success-50 text-status-success-700 border-status-success-200 dark:bg-status-success-900/20 dark:text-status-success-300 dark:border-status-success-800',
+      icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+      description: t('genealogyInquiry.aGenealogistHasRespondedToYourInquiry', 'A genealogist has responded to your inquiry. Check your email!'),
+    },
+    closed: {
+      label: t('genealogyInquiry.statusClosed', 'Closed'),
+      color: 'bg-earth-100 text-earth-600 border-lsc-border dark:bg-earth-700 dark:text-earth-300 dark:border-earth-700',
+      icon: <FileText className="w-3.5 h-3.5" />,
+      description: t('genealogyInquiry.thisInquiryHasBeenResolved'),
+    },
+  }
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const config = (STATUS_CONFIG[status] ?? STATUS_CONFIG.new)!
+  const { t } = useTranslation()
+  const statusConfig = getStatusConfig(t)
+  const config = (statusConfig[status] ?? statusConfig.new)!
   return (
     <span className={clsx('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium', config.color)}>
       {config.icon}
@@ -70,6 +74,8 @@ function StatusBadge({ status }: { status: string }) {
 const STATUS_STEPS = ['new', 'in_progress', 'responded', 'closed']
 
 function InquiryProgressBar({ status }: { status: string }) {
+  const { t } = useTranslation()
+  const statusConfig = getStatusConfig(t)
   const currentIdx = STATUS_STEPS.indexOf(status)
 
   return (
@@ -77,7 +83,7 @@ function InquiryProgressBar({ status }: { status: string }) {
       {STATUS_STEPS.slice(0, 3).map((step, idx) => {
         const isPast = idx < currentIdx
         const isCurrent = idx === currentIdx
-        const config = STATUS_CONFIG[step]!
+        const config = statusConfig[step]!
 
         return (
           <div key={step} className="flex items-center flex-1 last:flex-none">
@@ -118,8 +124,10 @@ function InquiryProgressBar({ status }: { status: string }) {
 // ============================================================================
 
 function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
-  const config = (STATUS_CONFIG[inquiry.status] ?? STATUS_CONFIG.new)!
+  const statusConfig = getStatusConfig(t)
+  const config = (statusConfig[inquiry.status] ?? statusConfig.new)!
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
@@ -143,7 +151,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
           </p>
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">
             <Clock className="w-3 h-3" />
-            Submitted {new Date(inquiry.created_at).toLocaleDateString()}
+            {t('genealogyInquiry.submittedOn', { date: new Date(inquiry.created_at).toLocaleDateString() })}
           </p>
         </div>
         <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -156,7 +164,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
           {/* Progress bar */}
           <div>
             <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider mb-2">
-              Status Progress
+              {t('genealogyInquiry.statusProgress', 'Status Progress')}
             </p>
             <InquiryProgressBar status={inquiry.status} />
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
@@ -167,7 +175,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
           {/* Description */}
           <div>
             <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">
-              Your Question
+              {t('genealogyInquiry.yourQuestion', 'Your Question')}
             </p>
             <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
               {inquiry.description}
@@ -177,7 +185,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
           {inquiry.current_challenges && (
             <div>
               <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">
-                Challenges Mentioned
+                {t('genealogyInquiry.challengesMentioned', 'Challenges Mentioned')}
               </p>
               <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
                 {inquiry.current_challenges}
@@ -190,14 +198,14 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
             <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-lg p-4">
               <p className="text-xs font-semibold text-status-success-800 dark:text-status-success-200 uppercase tracking-wider mb-2 flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                Response from the Genealogy Desk
+                {t('genealogyInquiry.responseFromTheGenealogyDesk', 'Response from the Genealogy Desk')}
               </p>
               <p className="text-sm text-status-success-900 dark:text-status-success-100 whitespace-pre-wrap">
                 {inquiry.response_from_genealogist}
               </p>
               {inquiry.responded_at && (
                 <p className="text-xs text-status-success-700 dark:text-status-success-300 mt-2">
-                  Responded on {new Date(inquiry.responded_at).toLocaleDateString()}
+                  {t('genealogyInquiry.respondedOn', { date: new Date(inquiry.responded_at).toLocaleDateString() })}
                 </p>
               )}
             </div>
@@ -207,7 +215,9 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-3 flex gap-2">
               <Clock className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
               <p className="text-xs text-earth-900 dark:text-earth-200">
-                Our staff typically responds within <strong>2 business days</strong> using your preferred contact method ({inquiry.preferred_contact}).
+                {t('genealogyInquiry.staffRespondsWithinPrefix', 'Our staff typically responds within')}{' '}
+                <strong>{t('genealogyInquiry.twoBusinessDays', '2 business days')}</strong>{' '}
+                {t('genealogyInquiry.usingPreferredContactMethod', { contact: inquiry.preferred_contact })}
               </p>
             </div>
           )}
@@ -221,19 +231,21 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
 // Submission Form
 // ============================================================================
 
-const RESEARCH_TOPICS = [
-  { value: 'getting-started', label: 'Getting Started with Genealogy' },
-  { value: 'vital-records', label: 'Vital Records (Birth, Marriage, Death)' },
-  { value: 'census', label: 'Census Records' },
-  { value: 'immigration', label: 'Immigration & Naturalization' },
-  { value: 'military', label: 'Military Records' },
-  { value: 'land-records', label: 'Land & Property Records' },
-  { value: 'dna', label: 'DNA Testing & Interpretation' },
-  { value: 'local-resources', label: 'Local & Regional Resources' },
-  { value: 'using-databases', label: 'Using Ancestry or FamilySearch' },
-  { value: 'roadblock', label: "I'm Stuck (Genealogy Roadblock)" },
-  { value: 'other', label: 'Other' },
-]
+function getResearchTopics(t: (key: string, fallback?: string) => string) {
+  return [
+    { value: 'getting-started', label: t('genealogyInquiry.gettingStartedWithGenealogy') },
+    { value: 'vital-records', label: t('genealogyInquiry.vitalRecordsBirthMarriageDeath') },
+    { value: 'census', label: t('genealogyInquiry.censusRecords', 'Census Records') },
+    { value: 'immigration', label: t('genealogyInquiry.immigrationAndNaturalization', 'Immigration & Naturalization') },
+    { value: 'military', label: t('genealogyInquiry.militaryRecords', 'Military Records') },
+    { value: 'land-records', label: t('genealogyInquiry.landAndPropertyRecords', 'Land & Property Records') },
+    { value: 'dna', label: t('genealogyInquiry.dnaTestingAndInterpretation', 'DNA Testing & Interpretation') },
+    { value: 'local-resources', label: t('genealogyInquiry.localAndRegionalResources', 'Local & Regional Resources') },
+    { value: 'using-databases', label: t('genealogyInquiry.usingAncestryOrFamilysearch') },
+    { value: 'roadblock', label: t('genealogyInquiry.imStuckGenealogyRoadblock', "I'm Stuck (Genealogy Roadblock)") },
+    { value: 'other', label: t('genealogyInquiry.other', 'Other') },
+  ]
+}
 
 function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) => void }) {
   const branding = useBranding()
@@ -272,7 +284,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
         description: formData.description,
         current_challenges: formData.currentChallenges || null,
       })
-      toast.success('Inquiry submitted! Our staff will respond within 2 business days.')
+      toast.success(t('toast.genealogyInquiry.inquirySubmittedStaffWillRespond', 'Inquiry submitted! Our staff will respond within 2 business days.'))
       onSuccess(inquiry)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -290,13 +302,13 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
       <div>
         <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <User className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
-          Your Information
+          {t('genealogyInquiry.yourInformation', 'Your Information')}
         </h3>
         <div className="space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="firstName" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-                First Name <span className="text-status-danger-500">*</span>
+                {t('genealogyInquiry.firstNameLabel', 'First Name')} <span className="text-status-danger-500">*</span>
               </label>
               <input
                 type="text"
@@ -311,7 +323,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
             </div>
             <div>
               <label htmlFor="lastName" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-                Last Name <span className="text-status-danger-500">*</span>
+                {t('genealogyInquiry.lastNameLabel', 'Last Name')} <span className="text-status-danger-500">*</span>
               </label>
               <input
                 type="text"
@@ -330,7 +342,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
                 <span className="flex items-center gap-1">
                   <Mail className="w-4 h-4" />
-                  Email <span className="text-status-danger-500">*</span>
+                  {t('genealogyInquiry.emailLabel', 'Email')} <span className="text-status-danger-500">*</span>
                 </span>
               </label>
               <input
@@ -348,7 +360,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               <label htmlFor="phone" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
                 <span className="flex items-center gap-1">
                   <Phone className="w-4 h-4" />
-                  Phone (Optional)
+                  {t('genealogyInquiry.phoneOptional', 'Phone (Optional)')}
                 </span>
               </label>
               <input
@@ -363,7 +375,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
           </div>
           <div>
             <label htmlFor="preferredContact" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-              Preferred Contact Method
+              {t('genealogyInquiry.preferredContactMethod', 'Preferred Contact Method')}
             </label>
             <select
               id="preferredContact"
@@ -372,9 +384,9 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               onChange={handleChange}
               className={inputClass}
             >
-              <option value="email">Email</option>
-              <option value="phone">Phone</option>
-              <option value="either">Either works</option>
+              <option value="email">{t('genealogyInquiry.emailLabel', 'Email')}</option>
+              <option value="phone">{t('genealogyInquiry.phoneLabel', 'Phone')}</option>
+              <option value="either">{t('genealogyInquiry.eitherWorks', 'Either works')}</option>
             </select>
           </div>
         </div>
@@ -384,12 +396,12 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
       <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
         <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <FileText className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
-          Your Research Question
+          {t('genealogyInquiry.yourResearchQuestion', 'Your Research Question')}
         </h3>
         <div className="space-y-4">
           <div>
             <label htmlFor="researchTopic" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-              Topic Area <span className="text-status-danger-500">*</span>
+              {t('genealogyInquiry.topicArea', 'Topic Area')} <span className="text-status-danger-500">*</span>
             </label>
             <select
               id="researchTopic"
@@ -399,15 +411,15 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               required
               className={inputClass}
             >
-              <option value="">-- Select a topic --</option>
-              {RESEARCH_TOPICS.map(t => (
-                <option key={t.value} value={t.value}>{t.label}</option>
+              <option value="">{t('genealogyInquiry.selectATopic', '-- Select a topic --')}</option>
+              {getResearchTopics(t).map(topic => (
+                <option key={topic.value} value={topic.value}>{topic.label}</option>
               ))}
             </select>
           </div>
           <div>
             <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-              Describe Your Question or Research Goal <span className="text-status-danger-500">*</span>
+              {t('genealogyInquiry.describeYourQuestionOrResearch', 'Describe Your Question or Research Goal')} <span className="text-status-danger-500">*</span>
             </label>
             <textarea
               id="description"
@@ -417,15 +429,15 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               required
               rows={5}
               className={clsx(inputClass, 'resize-none')}
-              placeholder={'Tell us about your research. What are you trying to find? What have you already tried? Include names, dates, and locations if you know them.'}
+              placeholder={t('genealogyInquiry.tellUsAboutYourResearch', 'Tell us about your research. What are you trying to find? What have you already tried? Include names, dates, and locations if you know them.')}
             />
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              The more detail you provide, the better our staff can help you.
+              {t('genealogyInquiry.theMoreDetailYouProvide', 'The more detail you provide, the better our staff can help you.')}
             </p>
           </div>
           <div>
             <label htmlFor="currentChallenges" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
-              What Has Been Your Biggest Challenge? (Optional)
+              {t('genealogyInquiry.whatHasBeenYourBiggest', 'What Has Been Your Biggest Challenge? (Optional)')}
             </label>
             <textarea
               id="currentChallenges"
@@ -444,20 +456,20 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-4 flex gap-3">
         <HelpCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
         <div className="text-sm text-earth-900 dark:text-earth-200">
-          <strong>{'Need help with the form?'}</strong>
+          <strong>{t('genealogyInquiry.needHelpWithTheForm')}</strong>
           {branding.phone ? (
             <>
-              {' '}Call the library at{' '}
+              {' '}{t('genealogyInquiry.callTheLibraryAtPrefix', 'Call the library at')}{' '}
               <a
                 href={`tel:${branding.phone.replace(/\D/g, '')}`}
                 className="text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 {branding.phone}
               </a>
-              {' '}and ask for the genealogy desk. We're happy to take your inquiry by phone.
+              {' '}{t('genealogyInquiry.andAskForTheGenealogyDesk', "and ask for the genealogy desk. We're happy to take your inquiry by phone.")}
             </>
           ) : (
-            " Call the library and ask for the genealogy desk. We're happy to take your inquiry by phone."
+            <>{' '}{t('genealogyInquiry.callTheLibraryAndAskForGenealogy', "Call the library and ask for the genealogy desk. We're happy to take your inquiry by phone.")}</>
           )}
         </div>
       </div>
@@ -477,10 +489,10 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
         >
           {isSubmitting && <Loader className="w-4 h-4 motion-safe:animate-spin" />}
           <Send className="w-4 h-4" />
-          {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}
+          {isSubmitting ? t('genealogyInquiry.submitting', 'Submitting...') : t('genealogyInquiry.submitInquiry', 'Submit Inquiry')}
         </button>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          Response within 2 business days
+          {t('genealogyInquiry.responseWithinTwoBusinessDays', 'Response within 2 business days')}
         </p>
       </div>
     </form>
@@ -535,10 +547,10 @@ export default function GenealogyInquiryPage(): React.ReactElement {
           </div>
         </div>
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          Genealogy Research Inquiry
+          {t('genealogyInquiry.genealogyResearchInquiry', 'Genealogy Research Inquiry')}
         </h1>
         <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-xl mx-auto">
-          Submit a research question and get personalized help from our local history desk.
+          {t('genealogyInquiry.submitAResearchQuestionAndGetHelp', 'Submit a research question and get personalized help from our local history desk.')}
         </p>
       </div>
 
@@ -549,11 +561,10 @@ export default function GenealogyInquiryPage(): React.ReactElement {
         </div>
         <div>
           <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-            Local History & Genealogy Desk
+            {t('genealogyInquiry.localHistoryAndGenealogyDesk', 'Local History & Genealogy Desk')}
           </h2>
           <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">
-            Our staff specializes in vital records, census research, immigration records,
-            and breaking through research "brick walls."
+            {t('genealogyInquiry.ourStaffSpecializesIn', 'Our staff specializes in vital records, census research, immigration records, and breaking through research "brick walls."')}
           </p>
         </div>
       </div>
@@ -565,10 +576,12 @@ export default function GenealogyInquiryPage(): React.ReactElement {
             <CheckCircle2 className="w-6 h-6 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <h3 className="font-serif font-semibold text-status-success-900 dark:text-status-success-100 text-lg mb-1">
-                Inquiry Submitted Successfully!
+                {t('genealogyInquiry.inquirySubmittedSuccessfully', 'Inquiry Submitted Successfully!')}
               </h3>
               <p className="text-status-success-800 dark:text-status-success-200 text-sm">
-                Our staff will respond to your question within <strong>2 business days</strong> via {submittedInquiry.preferred_contact}.
+                {t('genealogyInquiry.staffWillRespondToYourQuestionPrefix', 'Our staff will respond to your question within')}{' '}
+                <strong>{t('genealogyInquiry.twoBusinessDays', '2 business days')}</strong>{' '}
+                {t('genealogyInquiry.viaContactMethod', { contact: submittedInquiry.preferred_contact })}
               </p>
               <div className="mt-3">
                 <InquiryProgressBar status={submittedInquiry.status} />
@@ -577,7 +590,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 onClick={() => setSubmittedInquiry(null)}
                 className="mt-4 text-sm text-status-success-700 dark:text-status-success-300 underline hover:no-underline"
               >
-                Submit another inquiry
+                {t('genealogyInquiry.submitAnotherInquiry', 'Submit another inquiry')}
               </button>
             </div>
           </div>
@@ -589,8 +602,8 @@ export default function GenealogyInquiryPage(): React.ReactElement {
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
           <nav className="flex gap-1" role="tablist">
             {[
-              { id: 'submit' as ActiveTab, label: 'Submit New Inquiry', icon: <Send className="w-4 h-4" /> },
-              { id: 'track' as ActiveTab, label: 'My History', icon: <Clock className="w-4 h-4" /> },
+              { id: 'submit' as ActiveTab, label: t('genealogyInquiry.submitNewInquiry', 'Submit New Inquiry'), icon: <Send className="w-4 h-4" /> },
+              { id: 'track' as ActiveTab, label: t('genealogyInquiry.myHistory', 'My History'), icon: <Clock className="w-4 h-4" /> },
             ].map(tab => (
               <button
                 key={tab.id}
@@ -630,22 +643,22 @@ export default function GenealogyInquiryPage(): React.ReactElement {
               <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-6 text-center">
                 <AlertCircle className="w-10 h-10 text-status-warning-600 dark:text-status-warning-400 mx-auto mb-3" />
                 <h3 className="font-serif font-semibold text-status-warning-900 dark:text-status-warning-100 mb-2">
-                  Sign In to Track Inquiries
+                  {t('genealogyInquiry.signInToTrackInquiries', 'Sign In to Track Inquiries')}
                 </h3>
                 <p className="text-sm text-status-warning-800 dark:text-status-warning-200 mb-4">
-                  Log in with your library account to see the status of your genealogy inquiries and course enrollments.
+                  {t('genealogyInquiry.logInWithYourLibraryAccount', 'Log in with your library account to see the status of your genealogy inquiries and course enrollments.')}
                 </p>
                 <a
                   href="/login"
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
                 >
-                  Sign In
+                  {t('genealogyInquiry.signIn', 'Sign In')}
                 </a>
               </div>
             ) : isLoadingHistory ? (
               <div className="flex items-center justify-center py-12">
                 <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
-                <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading your history...</span>
+                <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyInquiry.loadingYourHistory', 'Loading your history...')}</span>
               </div>
             ) : (
               <>
@@ -653,7 +666,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 {myInquiries.length > 0 && (
                   <div className="space-y-3">
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-                      Recent Inquiries This Session
+                      {t('genealogyInquiry.recentInquiriesThisSession', 'Recent Inquiries This Session')}
                     </h3>
                     {myInquiries.map(inquiry => (
                       <InquiryCard key={inquiry.id} inquiry={inquiry} />
@@ -665,16 +678,16 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 {myEnrollments.length > 0 && (
                   <div className="space-y-3">
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-                      My Course Enrollments
+                      {t('genealogyInquiry.myCourseEnrollments', 'My Course Enrollments')}
                     </h3>
                     {myEnrollments.map(enrollment => (
                       <div key={enrollment.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between">
                         <div>
                           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                            Course #{enrollment.course_id}
+                            {t('genealogyInquiry.courseHashId', { courseId: enrollment.course_id })}
                           </p>
                           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                            Enrolled {new Date(enrollment.enrolled_at).toLocaleDateString()}
+                            {t('genealogyInquiry.enrolledOn', { date: new Date(enrollment.enrolled_at).toLocaleDateString() })}
                           </p>
                         </div>
                         <span className={clsx(
@@ -694,17 +707,17 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                   <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
                     <MessageCircle className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                      No History Yet
+                      {t('genealogyInquiry.noHistoryYet', 'No History Yet')}
                     </h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                      Submit your first genealogy inquiry to get started.
+                      {t('genealogyInquiry.submitYourFirstInquiry', 'Submit your first genealogy inquiry to get started.')}
                     </p>
                     <button
                       onClick={() => setActiveTab('submit')}
                       className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
                     >
                       <Send className="w-4 h-4" />
-                      Submit an Inquiry
+                      {t('genealogyInquiry.submitAnInquiry', 'Submit an Inquiry')}
                     </button>
                   </div>
                 )}
@@ -724,7 +737,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
             <FileText className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div>
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Genealogy Training Courses</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">{t('genealogyInquiry.genealogyTrainingCourses', 'Genealogy Training Courses')}</p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyInquiry.learnResearchSkillsWithFree')}</p>
           </div>
           <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-rose transition-colors" />
@@ -737,7 +750,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
             <Search className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <div>
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Community Archives</p>
+            <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">{t('genealogyInquiry.communityArchives', 'Community Archives')}</p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('genealogyInquiry.browseHistoricalRecordsContributedBy')}</p>
           </div>
           <ArrowRight className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-rose transition-colors" />
