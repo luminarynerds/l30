@@ -77,7 +77,16 @@ def evaluate_condition(expression: str, context: Dict[str, Any]) -> bool:
         return False
 
     field, op_str, raw_value = match.groups()
-    expected = _coerce_value(raw_value)
+    # An unquoted RHS that names another context key is a field-to-field
+    # comparison (e.g. the built-in HOLD_FULFILLMENT template's
+    # "item_branch != pickup_branch"), not a literal string. Quoted
+    # strings and numeric/boolean literals always win over a same-named
+    # context key.
+    is_quoted = raw_value[:1] in ("'", '"')
+    if not is_quoted and raw_value in context:
+        expected = context.get(raw_value)
+    else:
+        expected = _coerce_value(raw_value)
     actual = context.get(field)
 
     if actual is None:

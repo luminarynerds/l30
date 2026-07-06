@@ -191,7 +191,9 @@ class BookChallengeService:
             base = base.where(BookChallenge.primary_reason == reason)
             count_base = count_base.where(BookChallenge.primary_reason == reason)
 
-        base = base.order_by(BookChallenge.date_resolved.desc().nullslast())
+        base = base.order_by(
+            func.coalesce(BookChallenge.date_resolved, BookChallenge.date_received).desc()
+        )
 
         paginated = page is not None or per_page is not None
         if not paginated:

@@ -17,7 +17,10 @@ from app.services.task_batching_service import TaskBatchingService
 
 @pytest.mark.asyncio
 async def test_daily_priority_snapshot_handles_wait_and_conflicts(db_session):
-    now = utc_now()
+    # can_wait_until/deadline_at are naive (UTC-implied) DateTime columns;
+    # the service itself stores naive values (see task_batching_service.py),
+    # so fixtures must match.
+    now = utc_now().replace(tzinfo=None)
 
     wait_item = TaskBatchSuggestion(
         organization_id=1,

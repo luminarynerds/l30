@@ -103,7 +103,7 @@ async def test_waive_fine_nonexistent():
     db = AsyncMock()
 
     # Mock SELECT FOR UPDATE to return None
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = None
     db.execute = AsyncMock(return_value=mock_result)
 
@@ -116,7 +116,10 @@ async def test_check_overdue_block_delegates():
     """Test that check_overdue_block delegates to suspension service."""
     db = AsyncMock()
 
-    with patch("app.services.fine_service.check_and_auto_suspend_for_overdue") as mock_suspend:
+    # check_overdue_block does a local `from .suspension_service import
+    # check_and_auto_suspend_for_overdue` inside the function body, so the
+    # name must be patched at its definition site, not on fine_service.
+    with patch("app.services.suspension_service.check_and_auto_suspend_for_overdue") as mock_suspend:
         mock_suspend.return_value = (True, 0)
 
         result = await check_overdue_block(1, db)
@@ -129,7 +132,7 @@ async def test_get_long_overdue_items_returns_list():
     """Test that get_long_overdue_items returns a list."""
     db = AsyncMock()
 
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalars.return_value.all.return_value = []
     db.execute = AsyncMock(return_value=mock_result)
 
@@ -145,11 +148,25 @@ async def test_fine_operations_complete_without_timeout():
     # Test that basic operations work
     fine = MagicMock(spec=Fine)
     fine.id = 1
+    fine.user_id = 5
     fine.status = FineStatus.unpaid
+    fine.notes = None
+
+    fine_result = MagicMock()
+    fine_result.scalar_one_or_none.return_value = fine
+    # staff/patron lookups: return None so the audit-log branch (which
+    # needs a fully modeled User) is skipped -- not under test here.
+    staff_result = MagicMock()
+    staff_result.scalar_one_or_none.return_value = None
+    patron_result = MagicMock()
+    patron_result.scalar_one_or_none.return_value = None
+    db.execute = AsyncMock(side_effect=[fine_result, staff_result, patron_result])
 
     # Should complete quickly
-    result = await waive_fine(1, db, waived_by_id=1)
+    with patch("app.services.fine_service.invalidate_financial_reports", new=AsyncMock()):
+        result = await waive_fine(1, db, waived_by_id=1)
     assert result is not None
+    assert result.status == FineStatus.waived
 
 
 @pytest.mark.asyncio
@@ -157,7 +174,7 @@ async def test_get_user_fines_with_filters():
     """Test get_user_fines with various filters."""
     db = AsyncMock()
 
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalars.return_value.all.return_value = []
     db.execute = AsyncMock(return_value=mock_result)
 

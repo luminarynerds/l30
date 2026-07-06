@@ -76,11 +76,11 @@ class TaskBatchingService:
                 timing_hint="Best during a quiet window (before open, mid-afternoon lull, or just after rush)",
                 prerequisites={"printer_access": True, "hold_list_updated": True},
                 priority_level=TaskPriorityLevel.HIGH,
-                deadline_at=utc_now() + timedelta(hours=6),
+                deadline_at=(utc_now() + timedelta(hours=6)).replace(tzinfo=None),  # naive column
                 protected_time_recommended=True,
                 distraction_deflection_script="I'm in a priority print batch right now; I can help after this block ends.",
                 created_by_id=staff_id,
-                expires_at=utc_now() + timedelta(hours=4),
+                expires_at=(utc_now() + timedelta(hours=4)).replace(tzinfo=None),  # naive column
             )
             db.add(suggestion)
             suggestions.append(suggestion)
@@ -104,10 +104,10 @@ class TaskBatchingService:
                 priority_level=TaskPriorityLevel.CRITICAL,
                 drop_everything=True,
                 conflict_resolution_note="Returns with patron waits outrank all other active batches.",
-                deadline_at=utc_now() + timedelta(hours=2),
+                deadline_at=(utc_now() + timedelta(hours=2)).replace(tzinfo=None),  # naive column
                 created_by_id=staff_id,
                 extra_data={"mode": "batch_checkin", "goal": "fewer interruptions"},
-                expires_at=utc_now() + timedelta(hours=3),
+                expires_at=(utc_now() + timedelta(hours=3)).replace(tzinfo=None),  # naive column
             )
             db.add(suggestion)
             suggestions.append(suggestion)
@@ -132,9 +132,9 @@ class TaskBatchingService:
                 timing_hint="Best during scheduled admin time when interruptions are lower",
                 prerequisites={"id_scanner_available": True, "card_stock_sufficient": True},
                 priority_level=TaskPriorityLevel.MEDIUM,
-                can_wait_until=utc_now() + timedelta(hours=8),
+                can_wait_until=(utc_now() + timedelta(hours=8)).replace(tzinfo=None),  # naive column
                 created_by_id=staff_id,
-                expires_at=utc_now() + timedelta(hours=6),
+                expires_at=(utc_now() + timedelta(hours=6)).replace(tzinfo=None),  # naive column
             )
             db.add(suggestion)
             suggestions.append(suggestion)
@@ -158,7 +158,7 @@ class TaskBatchingService:
                 timing_hint="Best at the top of each hour instead of constant interruption",
                 prerequisites={"notification_filters_enabled": True},
                 created_by_id=staff_id,
-                expires_at=utc_now() + timedelta(hours=2),
+                expires_at=(utc_now() + timedelta(hours=2)).replace(tzinfo=None),  # naive column
             )
             db.add(suggestion)
             suggestions.append(suggestion)
@@ -180,7 +180,7 @@ class TaskBatchingService:
                 timing_hint="Best in late morning or early evening when patrons are easier to reach",
                 prerequisites={"callback_list_ready": True},
                 created_by_id=staff_id,
-                expires_at=utc_now() + timedelta(hours=3),
+                expires_at=(utc_now() + timedelta(hours=3)).replace(tzinfo=None),  # naive column
             )
             db.add(suggestion)
             suggestions.append(suggestion)
@@ -204,7 +204,7 @@ class TaskBatchingService:
                 timing_hint="Best after lunch when message volume stabilizes",
                 prerequisites={"saved_replies_available": True},
                 created_by_id=staff_id,
-                expires_at=utc_now() + timedelta(hours=4),
+                expires_at=(utc_now() + timedelta(hours=4)).replace(tzinfo=None),  # naive column
             )
             db.add(suggestion)
             suggestions.append(suggestion)
@@ -224,9 +224,12 @@ class TaskBatchingService:
         )
 
         now = utc_now()
+        # can_wait_until/deadline_at are naive (UTC-implied) columns; compare
+        # against a naive "now" to avoid aware-vs-naive TypeError.
+        now_naive = now.replace(tzinfo=None)
         actionable = [
             s for s in suggestions
-            if not s.can_wait_until or s.can_wait_until <= now
+            if not s.can_wait_until or s.can_wait_until <= now_naive
         ]
         top_items = actionable[:limit]
 
@@ -265,7 +268,7 @@ class TaskBatchingService:
             raise ValueError("Suggestion not found")
 
         suggestion.is_accepted = True
-        suggestion.accepted_at = utc_now()
+        suggestion.accepted_at = utc_now().replace(tzinfo=None)  # naive column
         suggestion.accepted_by_id = staff_id
 
         await db.commit()
@@ -288,7 +291,7 @@ class TaskBatchingService:
 
         suggestion.is_active = False
         suggestion.is_dismissed = True
-        suggestion.dismissed_at = utc_now()
+        suggestion.dismissed_at = utc_now().replace(tzinfo=None)  # naive column
         suggestion.dismissed_reason = reason
 
         await db.commit()
@@ -346,7 +349,7 @@ class TaskBatchingService:
             raise ValueError("Session not found")
 
         # Calculate metrics
-        session.completed_at = utc_now()
+        session.completed_at = utc_now().replace(tzinfo=None)  # naive column
         session.is_complete = True
         session.tasks_completed = tasks_completed
 
@@ -379,7 +382,7 @@ class TaskBatchingService:
         if suggestion:
             suggestion.completed_tasks_count = (suggestion.completed_tasks_count or 0) + tasks_completed
             if suggestion.completed_tasks_count >= suggestion.task_count:
-                suggestion.priority_completed_at = utc_now()
+                suggestion.priority_completed_at = utc_now().replace(tzinfo=None)  # naive column
 
         await db.commit()
         await db.refresh(session)
