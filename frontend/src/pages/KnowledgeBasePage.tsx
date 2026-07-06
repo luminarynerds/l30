@@ -193,7 +193,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       <PageContainer className="py-8">
         {/* Header */}
         <div className="text-center mb-8">
