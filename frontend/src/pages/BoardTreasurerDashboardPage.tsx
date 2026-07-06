@@ -745,7 +745,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
     !['admin', 'super_admin'].includes(user.role)
   ) {
     return (
-      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
+      <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
           <Lock className="w-16 h-16 text-status-danger-600 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Staff-Only Area</h1>

@@ -218,7 +218,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
 
   if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
-      <div className="min-h-screen bg-earth-50 dark:bg-earth-950 py-20">
+      <div className="min-h-screen bg-lsc-cream dark:bg-earth-950 py-20">
         <PageContainer className="text-center">
           <p className="text-lsc-dark dark:text-lsc-cream">Staff access required</p>
         </PageContainer>
@@ -228,7 +228,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
 
   return (
     <AdminShell title="Acquisition Management" subtitle={t('acquisitionManagement.manageVendorsPurchaseOrdersAnd')}>
-      <div className="min-h-screen bg-earth-50 dark:bg-earth-950 py-8 transition-colors duration-500">
+      <div className="min-h-screen bg-lsc-cream dark:bg-earth-950 py-8 transition-colors duration-500">
         <PageContainer>
           <div className="flex items-center justify-between mb-10">
             <div className="flex gap-1">
