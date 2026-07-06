@@ -153,6 +153,18 @@ export default {
           800: '#4B7068',
           900: '#3B6058',
         },
+        // Mood-browse pastel tints (catalog MoodBrowseRow): six cycling
+        // light-mode card tones, each with a slightly deeper hover shade.
+        // Deliberate exception to the earth/rose system; named so they stay
+        // one palette instead of arbitrary per-file hex.
+        mood: {
+          'rose': '#ffe3e7', 'rose-hover': '#ffd1d8',
+          'lime': '#f1f6c5', 'lime-hover': '#e7efaa',
+          'lilac': '#ece1ff', 'lilac-hover': '#dccaff',
+          'gold': '#feeac1', 'gold-hover': '#fcdba0',
+          'mint': '#d6f0df', 'mint-hover': '#bee5cd',
+          'sky': '#d6e8ff', 'sky-hover': '#bcd8ff',
+        },
         education: {
           primary: '#7BA098',
           secondary: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
