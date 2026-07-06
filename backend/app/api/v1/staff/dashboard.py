@@ -264,7 +264,7 @@ async def get_dashboard_stats(
                 AND DATE(returned_at) = :today) AS returns_today,
             (SELECT COUNT(*) FROM holds WHERE status = 'pending') AS pending_holds,
             (SELECT COUNT(*) FROM holds WHERE status = 'ready') AS ready_holds,
-            (SELECT COUNT(*) FROM users WHERE role = 'PATRON') AS total_patrons,
+            (SELECT COUNT(*) FROM users WHERE role = 'patron') AS total_patrons,
             (SELECT COUNT(DISTINCT user_id) FROM checkouts
                 WHERE checked_out_at >= :thirty_days_ago) AS active_patrons_30d,
             (SELECT COALESCE(SUM(amount), 0) FROM fines

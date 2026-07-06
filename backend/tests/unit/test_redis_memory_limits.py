@@ -14,6 +14,7 @@ import asyncio
 import json
 import logging
 import os
+from pathlib import Path
 from typing import Optional
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -410,7 +411,9 @@ class TestDockerComposeConfiguration:
         """Verify docker-compose.prod.yml has maxmemory configured."""
         import yaml
 
-        compose_path = "/home/user/lsc/docker-compose.prod.yml"
+        compose_path = str(
+            Path(__file__).resolve().parents[3] / "docker-compose.prod.yml"
+        )
 
         with open(compose_path, "r") as f:
             compose = yaml.safe_load(f)
@@ -427,7 +430,9 @@ class TestDockerComposeConfiguration:
         """Verify docker-compose.prod.yml has eviction policy configured."""
         import yaml
 
-        compose_path = "/home/user/lsc/docker-compose.prod.yml"
+        compose_path = str(
+            Path(__file__).resolve().parents[3] / "docker-compose.prod.yml"
+        )
 
         with open(compose_path, "r") as f:
             compose = yaml.safe_load(f)
@@ -444,7 +449,9 @@ class TestDockerComposeConfiguration:
         """Verify container memory limits are >= Redis maxmemory."""
         import yaml
 
-        compose_path = "/home/user/lsc/docker-compose.prod.yml"
+        compose_path = str(
+            Path(__file__).resolve().parents[3] / "docker-compose.prod.yml"
+        )
 
         with open(compose_path, "r") as f:
             compose = yaml.safe_load(f)

@@ -1,10 +1,18 @@
 {
-  "$comment": "Auto-generated from app.schemas.user.SessionInfo. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$comment": "Auto-generated from app.schemas.user.SessionInfo. Do not edit manually - run: python scripts/generate_snapshots.py",
   "properties": {
     "created_at": {
-      "format": "date-time",
-      "title": "Created At",
-      "type": "string"
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Created At"
     },
     "device_info": {
       "anyOf": [
@@ -54,8 +62,7 @@
   "required": [
     "id",
     "device_info",
-    "ip_address",
-    "created_at"
+    "ip_address"
   ],
   "title": "SessionInfo",
   "type": "object"

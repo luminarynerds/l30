@@ -566,7 +566,7 @@ async def get_admin_token(client, test_admin_data):
         "username": test_admin_data["email"],
         "password": test_admin_data["password"],
     }
-    response = client.post("/api/v1/auth/login", json=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -576,7 +576,7 @@ async def get_staff_token(client, test_staff_data):
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = client.post("/api/v1/auth/login", json=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -586,7 +586,7 @@ async def get_patron_token(client, test_patron_data):
         "username": test_patron_data["email"],
         "password": test_patron_data["password"],
     }
-    response = client.post("/api/v1/auth/login", json=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -732,3 +732,32 @@ async def books_with_isbns(test_db):
     for item in items:
         await test_db.refresh(item)
     return items
+
+
+# ---------------------------------------------------------------------------
+# Reset the loop-bound async redis singleton between tests.
+#
+# app/core/cache.py caches `redis_client` at module level; the first test that
+# touches it binds the client (and its connection pool) to that test's event
+# loop. pytest-asyncio gives every test a fresh loop, so any later test that
+# hits redis crosses loops: "got Future attached to a different loop" /
+# "Event loop is closed", and some redis reads block until timeout. Closing
+# and clearing the singleton in teardown keeps client and loop aligned.
+# ---------------------------------------------------------------------------
+@pytest.fixture(autouse=True)
+async def _reset_async_redis_singleton():
+    yield
+    import app.core.cache as _cache
+
+    client = _cache.redis_client
+    if client is not None:
+        try:
+            await client.aclose()
+        except AttributeError:
+            try:
+                await client.close()
+            except Exception:
+                pass
+        except Exception:
+            pass
+        _cache.redis_client = None

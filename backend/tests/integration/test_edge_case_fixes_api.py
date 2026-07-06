@@ -32,7 +32,7 @@ class TestHoldExpirationFixes:
     @pytest.mark.asyncio
     async def test_process_expired_holds_endpoint(self, test_db, test_catalog_item):
         """Test the new endpoint that processes expired holds."""
-        from app.api.v1.circulation import process_expired_holds
+        from app.services.hold_service import process_expired_holds
 
         # Create a staff user
         staff = User(
@@ -92,7 +92,7 @@ class TestHoldExpirationFixes:
     @pytest.mark.asyncio
     async def test_hold_queue_advances_on_expiration(self, test_db, test_catalog_item):
         """Test that the hold queue advances when a ready hold expires."""
-        from app.api.v1.circulation import process_expired_holds
+        from app.services.hold_service import process_expired_holds
 
         # Create two patrons
         patron1 = User(
@@ -170,7 +170,7 @@ class TestConcurrentCheckoutFixes:
         """Test that checkout now uses SELECT FOR UPDATE."""
         # This test verifies the fix is in place - actual concurrent testing
         # requires multiple database connections
-        from app.api.v1.circulation import checkout_item
+        from app.services.unified_circulation_service import checkout_item
         from app.schemas.circulation import CheckoutCreate
 
         # Ensure item is available
@@ -424,7 +424,7 @@ class TestFiscalYearRolloverFixes:
     @pytest.mark.asyncio
     async def test_po_creation_validates_fund_status(self, test_db):
         """Test that PO creation is blocked for closed funds."""
-        from app.api.v1.acquisition_po import create_purchase_order
+        from app.api.v1.acquisition.po import create_purchase_order
         from app.schemas.acquisition import PurchaseOrderCreate
         from fastapi import HTTPException
 
@@ -476,7 +476,7 @@ class TestFiscalYearRolloverFixes:
     @pytest.mark.asyncio
     async def test_po_creation_validates_fiscal_year_match(self, test_db):
         """Test that PO order date must match fund fiscal year."""
-        from app.api.v1.acquisition_po import create_purchase_order
+        from app.api.v1.acquisition.po import create_purchase_order
         from app.schemas.acquisition import PurchaseOrderCreate
         from fastapi import HTTPException
 
@@ -611,7 +611,7 @@ class TestCombinedEdgeCaseFixes:
     @pytest.mark.asyncio
     async def test_inline_expiration_check_on_get_holds(self, test_db, test_catalog_item):
         """Test that get_user_holds now processes expired holds inline."""
-        from app.api.v1.circulation import check_and_expire_hold
+        from app.services.hold_service import check_and_expire_hold
 
         # Create patron with expired hold
         patron = User(

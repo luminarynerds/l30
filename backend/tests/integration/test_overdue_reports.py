@@ -15,23 +15,23 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 
-def get_staff_token(client, test_staff_data):
+async def get_staff_token(client, test_staff_data):
     """Helper to get staff authentication token."""
     login_data = {
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
-def get_patron_token(client, test_user_data):
+async def get_patron_token(client, test_user_data):
     """Helper to get patron authentication token."""
     login_data = {
         "username": test_user_data["email"],
         "password": test_user_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -234,8 +234,8 @@ class TestOverdueReportsPatronContactInfo:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that overdue report includes basic patron name and email."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -256,8 +256,8 @@ class TestOverdueReportsPatronContactInfo:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that overdue report includes patron phone number."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -276,8 +276,8 @@ class TestOverdueReportsPatronContactInfo:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that overdue report includes patron address information."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -291,8 +291,8 @@ class TestOverdueReportsPatronContactInfo:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that overdue report includes patron library card number."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -311,8 +311,8 @@ class TestOverdueReportsDaysOverdue:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that days_overdue is calculated correctly."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -329,8 +329,8 @@ class TestOverdueReportsDaysOverdue:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that days_overdue values match expected ranges from fixtures."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -353,8 +353,8 @@ class TestOverdueReportsFilterOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test filtering by minimum days overdue."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?min_days_overdue=7",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -369,8 +369,8 @@ class TestOverdueReportsFilterOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test filtering by maximum days overdue."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?max_days_overdue=10",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -385,8 +385,8 @@ class TestOverdueReportsFilterOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test filtering by days overdue range (min and max)."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?min_days_overdue=5&max_days_overdue=20",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -401,8 +401,8 @@ class TestOverdueReportsFilterOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied, patron_with_contact_info
     ):
         """Test filtering by patron type (adult)."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?patron_type=adult",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -419,8 +419,8 @@ class TestOverdueReportsFilterOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied, patron_teen
     ):
         """Test filtering by patron type (teen)."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?patron_type=teen",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -436,8 +436,8 @@ class TestOverdueReportsFilterOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied, patron_child
     ):
         """Test filtering by patron type (child)."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?patron_type=child",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -453,8 +453,8 @@ class TestOverdueReportsFilterOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied, patron_with_contact_info
     ):
         """Test filtering by specific patron ID."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             f"/api/v1/reports/circulation/overdue?patron_id={patron_with_contact_info.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -469,8 +469,8 @@ class TestOverdueReportsFilterOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test combining multiple filters."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?min_days_overdue=5&patron_type=child",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -490,8 +490,8 @@ class TestOverdueReportsSortOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test sorting by days overdue in ascending order."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?sort_by=days_overdue&sort_order=asc",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -507,8 +507,8 @@ class TestOverdueReportsSortOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test sorting by days overdue in descending order."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?sort_by=days_overdue&sort_order=desc",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -524,8 +524,8 @@ class TestOverdueReportsSortOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test sorting by patron name in ascending order."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?sort_by=patron_name&sort_order=asc",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -541,8 +541,8 @@ class TestOverdueReportsSortOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test sorting by patron name in descending order."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?sort_by=patron_name&sort_order=desc",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -558,8 +558,8 @@ class TestOverdueReportsSortOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test sorting by due date in ascending order (oldest first)."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?sort_by=due_date&sort_order=asc",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -575,8 +575,8 @@ class TestOverdueReportsSortOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test sorting by due date in descending order (most recent first)."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?sort_by=due_date&sort_order=desc",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -592,8 +592,8 @@ class TestOverdueReportsSortOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test sorting by item title."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?sort_by=item_title&sort_order=asc",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -608,8 +608,8 @@ class TestOverdueReportsSortOptions:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that default sort is by due date (oldest first)."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -630,8 +630,8 @@ class TestOverdueReportsPagination:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test default pagination values."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -647,8 +647,8 @@ class TestOverdueReportsPagination:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test pagination with custom page number."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?page=1&per_page=2",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -662,10 +662,10 @@ class TestOverdueReportsPagination:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test getting second page of results."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         # First get page 1
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/reports/circulation/overdue?page=1&per_page=2",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -673,7 +673,7 @@ class TestOverdueReportsPagination:
         data1 = response1.json()
 
         # Then get page 2
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/reports/circulation/overdue?page=2&per_page=2",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -692,8 +692,8 @@ class TestOverdueReportsPagination:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test pagination works correctly with filters applied."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?min_days_overdue=5&page=1&per_page=10",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -708,8 +708,8 @@ class TestOverdueReportsPagination:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that total count accurately reflects all overdue items."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?per_page=100",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -726,17 +726,17 @@ class TestOverdueReportsPagination:
 class TestOverdueReportsAccessControl:
     """Test access control for overdue reports."""
 
-    def test_requires_authentication(self, client, overdue_checkouts_varied):
+    async def test_requires_authentication(self, client, overdue_checkouts_varied):
         """Test that overdue report requires authentication."""
-        response = client.get("/api/v1/reports/circulation/overdue")
+        response = await client.get("/api/v1/reports/circulation/overdue")
         assert response.status_code == 401
 
     async def test_requires_staff_role(
         self, client, test_patron, test_user_data, overdue_checkouts_varied
     ):
         """Test that overdue report requires staff role."""
-        token = get_patron_token(client, test_user_data)
-        response = client.get(
+        token = await get_patron_token(client, test_user_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -747,8 +747,8 @@ class TestOverdueReportsAccessControl:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that staff can access overdue report."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -762,10 +762,10 @@ class TestOverdueReportsAccessControl:
             "username": test_admin_data["email"],
             "password": test_admin_data["password"],
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
         token = response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -780,8 +780,8 @@ class TestOverdueReportsResponseStructure:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that response includes all required fields."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -800,8 +800,8 @@ class TestOverdueReportsResponseStructure:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that each item has all required fields."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -827,8 +827,8 @@ class TestOverdueReportsResponseStructure:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that dates are in ISO format."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -853,8 +853,8 @@ class TestOverdueReportsEdgeCases:
         self, client, test_staff, test_staff_data
     ):
         """Test response when there are no overdue items."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -869,8 +869,8 @@ class TestOverdueReportsEdgeCases:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test that filter returns empty list when no items match."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?min_days_overdue=1000",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -884,8 +884,8 @@ class TestOverdueReportsEdgeCases:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test handling of invalid sort field."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?sort_by=invalid_field",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -896,8 +896,8 @@ class TestOverdueReportsEdgeCases:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test handling of invalid page number."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?page=0",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -908,8 +908,8 @@ class TestOverdueReportsEdgeCases:
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
         """Test handling of negative days overdue filter."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue?min_days_overdue=-5",
             headers={"Authorization": f"Bearer {token}"},
         )

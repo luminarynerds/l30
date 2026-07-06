@@ -18,13 +18,13 @@ from decimal import Decimal
 import pytest
 
 
-def get_patron_token(client, email, password):
+async def get_patron_token(client, email, password):
     """Helper to get patron authentication token."""
     login_data = {
         "username": email,
         "password": password,
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -101,7 +101,7 @@ class TestCirculationWorkflowEnd2End:
 
     async def test_search_catalog_by_title(self, client, multiple_catalog_items):
         """Test searching catalog by title."""
-        response = client.get("/api/v1/catalog/search?q=Gatsby")
+        response = await client.get("/api/v1/catalog/search?q=Gatsby")
         assert response.status_code == 200
         data = response.json()
         assert len(data) > 0
@@ -109,7 +109,7 @@ class TestCirculationWorkflowEnd2End:
 
     async def test_search_catalog_by_author(self, client, multiple_catalog_items):
         """Test searching catalog by author."""
-        response = client.get("/api/v1/catalog/search?q=Austen")
+        response = await client.get("/api/v1/catalog/search?q=Austen")
         assert response.status_code == 200
         data = response.json()
         assert len(data) > 0
@@ -117,7 +117,7 @@ class TestCirculationWorkflowEnd2End:
 
     async def test_browse_catalog_list(self, client, multiple_catalog_items):
         """Test browsing catalog with pagination."""
-        response = client.get("/api/v1/catalog?skip=0&limit=10")
+        response = await client.get("/api/v1/catalog?skip=0&limit=10")
         assert response.status_code == 200
         data = response.json()
         assert len(data) > 0
@@ -125,7 +125,7 @@ class TestCirculationWorkflowEnd2End:
 
     async def test_get_catalog_item_details(self, client, test_catalog_item):
         """Test retrieving detailed information about a catalog item."""
-        response = client.get(f"/api/v1/catalog/{test_catalog_item.id}")
+        response = await client.get(f"/api/v1/catalog/{test_catalog_item.id}")
         assert response.status_code == 200
         data = response.json()
         assert data["id"] == test_catalog_item.id
@@ -155,10 +155,10 @@ class TestCirculationWorkflowEnd2End:
         await test_db.commit()
 
         # Get token for first patron to place hold
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
         # Now place hold on checked out item
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -174,8 +174,8 @@ class TestCirculationWorkflowEnd2End:
         self, client, test_patron, test_user_data, test_available_item
     ):
         """Test that hold on available item becomes ready immediately."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = client.post(
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": test_available_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -189,17 +189,17 @@ class TestCirculationWorkflowEnd2End:
         self, client, test_patron, test_user_data, multiple_catalog_items
     ):
         """Test complete checkout workflow: browse, select, and checkout items."""
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
         # Search for item
-        response = client.get("/api/v1/catalog/search?q=Gatsby")
+        response = await client.get("/api/v1/catalog/search?q=Gatsby")
         assert response.status_code == 200
         search_results = response.json()
         assert len(search_results) > 0
         item_id = search_results[0]["id"]
 
         # Checkout the item
-        checkout_response = client.post(
+        checkout_response = await client.post(
             "/api/v1/circulation/checkout",
             json={"item_id": item_id},
             headers={"Authorization": f"Bearer {token}"},
@@ -217,7 +217,7 @@ class TestCirculationWorkflowEnd2End:
         from app.models.circulation import Checkout, CheckoutStatus
 
         # Create 10 available items and checkout all
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
         for i in range(10):
             item = CatalogItem(
@@ -250,7 +250,7 @@ class TestCirculationWorkflowEnd2End:
         await test_db.refresh(extra_item)
 
         # Try to checkout 11th item - should fail
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/checkout",
             json={"item_id": extra_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -263,9 +263,9 @@ class TestCirculationWorkflowEnd2End:
     ):
         """Test patron can renew a checked out item."""
         original_due_date = test_active_checkout.due_date
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/circulation/renew/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -292,10 +292,10 @@ class TestCirculationWorkflowEnd2End:
         test_db.add(hold)
         await test_db.commit()
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
         # Try to renew - should fail
-        response = client.post(
+        response = await client.post(
             f"/api/v1/circulation/renew/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -308,9 +308,9 @@ class TestCirculationWorkflowEnd2End:
         """Test patron can return a checked out item."""
         from app.models.catalog import ItemStatus
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/circulation/return/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -339,10 +339,10 @@ class TestCirculationWorkflowEnd2End:
         test_db.add(hold)
         await test_db.commit()
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
         # Return the item
-        response = client.post(
+        response = await client.post(
             f"/api/v1/circulation/return/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -383,10 +383,10 @@ class TestCirculationWorkflowEnd2End:
         await test_db.commit()
         await test_db.refresh(overdue_checkout)
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
         # Return the overdue item
-        response = client.post(
+        response = await client.post(
             f"/api/v1/circulation/return/{overdue_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -415,7 +415,7 @@ class TestCirculationWorkflowEnd2End:
         from app.models.fine import Fine
 
         # Create 3 overdue checkouts
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         _ = Decimal("0")
 
         for i in range(3):
@@ -451,14 +451,14 @@ class TestCirculationWorkflowEnd2End:
         checkouts = checkouts_result.scalars().all()
 
         for checkout in checkouts:
-            response = client.post(
+            response = await client.post(
                 f"/api/v1/circulation/return/{checkout.id}",
                 headers={"Authorization": f"Bearer {token}"},
             )
             assert response.status_code == 200
 
         # Get patron fines
-        response = client.get(
+        response = await client.get(
             "/api/v1/circulation/fines",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -490,7 +490,7 @@ class TestCirculationWorkflowEnd2End:
 
         # Try to checkout - may fail if suspended
         # This depends on whether suspension is enforced on checkout
-        _ = client.get(
+        _ = await client.get(
             "/api/v1/circulation/fines/summary",
         )
         # Summary endpoint should be accessible to understand fine state
@@ -506,10 +506,10 @@ class TestCirculationWorkflowEnd2End:
         test_patron.suspension_reason = "Fine threshold exceeded"
         await test_db.commit()
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
         # Try to checkout - should fail
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/checkout",
             json={"item_id": test_catalog_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -528,10 +528,10 @@ class TestCirculationWorkflowEnd2End:
         test_patron.suspension_reason = "Overdue items"
         await test_db.commit()
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
 
         # Try to place hold - should fail
-        response = client.post(
+        response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": test_checked_out_item.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -546,16 +546,16 @@ class TestCirculationWorkflowEnd2End:
         from app.models.catalog import ItemStatus
         from app.models.circulation import Hold, HoldStatus, Checkout, CheckoutStatus
 
-        token = get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        second_token = get_patron_token(client, "patron2@example.com", "Patron2Password123!")
+        token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
+        second_token = await get_patron_token(client, "patron2@example.com", "Patron2Password123!")
 
         # Step 1: First patron searches for and checkouts book
-        search_response = client.get("/api/v1/catalog/search?q=Gatsby")
+        search_response = await client.get("/api/v1/catalog/search?q=Gatsby")
         assert search_response.status_code == 200
         items = search_response.json()
         item_id = items[0]["id"]
 
-        checkout_response = client.post(
+        checkout_response = await client.post(
             "/api/v1/circulation/checkout",
             json={"item_id": item_id},
             headers={"Authorization": f"Bearer {token}"},
@@ -564,7 +564,7 @@ class TestCirculationWorkflowEnd2End:
         checkout_id = checkout_response.json()["id"]
 
         # Step 2: Second patron places hold on same item
-        hold_response = client.post(
+        hold_response = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": item_id},
             headers={"Authorization": f"Bearer {second_token}"},
@@ -575,7 +575,7 @@ class TestCirculationWorkflowEnd2End:
         assert hold_data["position"] == 1
 
         # Step 3: First patron renews (but should fail due to hold)
-        renew_response = client.post(
+        renew_response = await client.post(
             f"/api/v1/circulation/renew/{checkout_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -584,14 +584,14 @@ class TestCirculationWorkflowEnd2End:
             assert "hold" in renew_response.json()["detail"].lower()
 
         # Step 4: First patron returns item
-        return_response = client.post(
+        return_response = await client.post(
             f"/api/v1/circulation/return/{checkout_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert return_response.status_code == 200
 
         # Step 5: Verify second patron's hold is now ready
-        holds_response = client.get(
+        holds_response = await client.get(
             "/api/v1/circulation/holds",
             headers={"Authorization": f"Bearer {second_token}"},
         )

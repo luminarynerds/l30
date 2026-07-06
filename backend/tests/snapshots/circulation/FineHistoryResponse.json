@@ -1,5 +1,5 @@
 {
-  "$comment": "Auto-generated from app.schemas.fine.FineHistoryResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$comment": "Auto-generated from app.schemas.fine.FineHistoryResponse. Do not edit manually - run: python scripts/generate_snapshots.py",
   "$defs": {
     "FineResponse": {
       "properties": {
@@ -51,9 +51,17 @@
           "title": "Checkout Id"
         },
         "created_at": {
-          "format": "date-time",
-          "title": "Created At",
-          "type": "string"
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
         },
         "description": {
           "anyOf": [
@@ -133,7 +141,8 @@
           "title": "Patron Name"
         },
         "status": {
-          "$ref": "#/$defs/FineStatus"
+          "title": "Status",
+          "type": "string"
         },
         "user_id": {
           "title": "User Id",
@@ -174,23 +183,12 @@
         "balance",
         "description",
         "notes",
-        "created_at",
         "paid_at",
         "waived_at",
         "waived_by_id"
       ],
       "title": "FineResponse",
       "type": "object"
-    },
-    "FineStatus": {
-      "enum": [
-        "unpaid",
-        "paid",
-        "waived",
-        "partial"
-      ],
-      "title": "FineStatus",
-      "type": "string"
     },
     "FineType": {
       "enum": [
@@ -203,7 +201,6 @@
       "type": "string"
     },
     "PaymentHistoryResponse": {
-      "description": "Response schema for payment history records.",
       "properties": {
         "amount": {
           "anyOf": [
@@ -218,9 +215,17 @@
           "title": "Amount"
         },
         "created_at": {
-          "format": "date-time",
-          "title": "Created At",
-          "type": "string"
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
         },
         "fine_id": {
           "title": "Fine Id",
@@ -298,26 +303,31 @@
         "payment_method",
         "notes",
         "receipt_number",
-        "processed_by_id",
-        "created_at"
+        "processed_by_id"
       ],
       "title": "PaymentHistoryResponse",
       "type": "object"
     },
     "PaymentMethod": {
-      "description": "Payment methods for fine payments.",
       "enum": [
         "cash",
         "card",
         "check",
         "online",
-        "other"
+        "waiver",
+        "reading_minutes",
+        "other",
+        "cash",
+        "card",
+        "check",
+        "online",
+        "waiver",
+        "reading_minutes"
       ],
       "title": "PaymentMethod",
       "type": "string"
     }
   },
-  "description": "Full fine history for a patron.",
   "properties": {
     "current_balance": {
       "anyOf": [

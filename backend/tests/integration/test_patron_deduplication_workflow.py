@@ -13,10 +13,10 @@ from app.models.patron_communication import PatronNote
 from app.models.user import PatronStatus, User, UserRole
 
 
-def get_token(client, user_data):
-    response = client.post(
+async def get_token(client, user_data):
+    response = await client.post(
         "/api/v1/auth/login",
-        data={"username": user_data["email"], "password": user_data["password"]},
+        json={"username": user_data["email"], "password": user_data["password"]},
     )
     return response.json()["access_token"]
 
@@ -86,8 +86,8 @@ class TestPatronDeduplicationWorkflow:
         test_db.add_all([same_name_address, same_email, same_phone])
         await test_db.commit()
 
-        token = get_token(client, test_staff_data)
-        response = client.get(
+        token = await get_token(client, test_staff_data)
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_patron.id}/duplicates",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -152,8 +152,8 @@ class TestPatronDeduplicationWorkflow:
         test_db.add_all([secondary_checkout, secondary_hold, secondary_fine, secondary_note])
         await test_db.commit()
 
-        token = get_token(client, test_admin_data)
-        merge_response = client.post(
+        token = await get_token(client, test_admin_data)
+        merge_response = await client.post(
             "/api/v1/staff/patrons/merge",
             json={"primary_patron_id": test_patron.id, "secondary_patron_id": secondary.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -179,8 +179,8 @@ class TestPatronDeduplicationWorkflow:
         assert moved_note.patron_id == test_patron.id
 
     async def test_merge_preview_is_confirmation_step(self, client, test_admin_data, test_patron, secondary_patron):
-        token = get_token(client, test_admin_data)
-        response = client.post(
+        token = await get_token(client, test_admin_data)
+        response = await client.post(
             "/api/v1/staff/patrons/merge/preview",
             json={"primary_patron_id": test_patron.id, "secondary_patron_id": secondary_patron.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -194,8 +194,8 @@ class TestPatronDeduplicationWorkflow:
     async def test_merge_is_reversible_via_audit_trail(
         self, client, test_db, test_admin_data, test_patron, secondary_patron
     ):
-        token = get_token(client, test_admin_data)
-        merge_response = client.post(
+        token = await get_token(client, test_admin_data)
+        merge_response = await client.post(
             "/api/v1/staff/patrons/merge",
             json={"primary_patron_id": test_patron.id, "secondary_patron_id": secondary_patron.id},
             headers={"Authorization": f"Bearer {token}"},
@@ -210,14 +210,14 @@ class TestPatronDeduplicationWorkflow:
             )
         ).scalar_one()
 
-        reversible_response = client.get(
+        reversible_response = await client.get(
             f"/api/v1/admin/audit/{audit_log.id}/reversible",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert reversible_response.status_code == 200
         assert reversible_response.json()["is_reversible"] is True
 
-        revert_response = client.post(
+        revert_response = await client.post(
             f"/api/v1/admin/audit/{audit_log.id}/revert",
             headers={"Authorization": f"Bearer {token}"},
         )

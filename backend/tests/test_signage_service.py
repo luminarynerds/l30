@@ -13,8 +13,7 @@ Tests core signage functionality:
 
 import pytest
 from datetime import datetime, timedelta
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
     SignageDisplay,
@@ -31,54 +30,21 @@ from app.services.signage_service import (
     SignageEmergencyService,
     SignageAnalyticsService,
 )
-from app.core.database import Base
 
 
 # Test Fixtures
 @pytest.fixture
-async def db():
-    """Create in-memory SQLite database for testing.
+async def db(test_db):
+    """Use the standard Postgres test database.
 
-    Creates only the tables this file touches. The full Base.metadata
-    create_all fails on sqlite because unrelated models use Postgres-only
-    column types (e.g. ARRAY in acquisition_rationale, comic_cataloging).
+    This file used to spin up its own in-memory sqlite engine with a curated
+    table subset to dodge Postgres-only column types elsewhere in the schema.
+    That workaround broke once `users` itself gained a JSONB column
+    (last_name_prefix_hash) -- sqlite can't render JSONB even for a table
+    this file only needs for FKs. Riding the shared postgres test_db fixture
+    sidesteps dialect-compatibility entirely.
     """
-    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
-
-    # Import here so the table objects are registered on Base.metadata.
-    from app.models.signage import (
-        SignageDisplay as _Display,
-        SignageContent as _Content,
-        SignageTemplate as _Template,
-        SignageSchedule as _Schedule,
-        SignageEmergencyMessage as _Emergency,
-        SignageAnalytics as _Analytics,
-        signage_content_display,
-        signage_display_branch,
-    )
-    from app.models.user import User as _User
-
-    tables = [
-        _User.__table__,
-        _Template.__table__,
-        _Display.__table__,
-        _Content.__table__,
-        signage_content_display,
-        signage_display_branch,
-        _Schedule.__table__,
-        _Emergency.__table__,
-        _Analytics.__table__,
-    ]
-
-    async with engine.begin() as conn:
-        await conn.run_sync(lambda sync_conn: Base.metadata.create_all(sync_conn, tables=tables))
-
-    async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
-
-    async with async_session() as session:
-        yield session
-
-    await engine.dispose()
+    return test_db
 
 
 class TestSignageService:
@@ -174,7 +140,7 @@ class TestSignageContentService:
         assert content.approval_status == "draft"
 
     @pytest.mark.asyncio
-    async def test_approval_workflow(self, db: AsyncSession):
+    async def test_approval_workflow(self, db: AsyncSession, test_staff):
         """Test content approval workflow."""
         service = SignageContentService(db)
 
@@ -189,12 +155,12 @@ class TestSignageContentService:
         assert submitted.approval_status == "pending_review"
 
         # Approve
-        approved = await service.approve_content(content.id, reviewer_id=1)
+        approved = await service.approve_content(content.id, reviewer_id=test_staff.id)
         assert approved.approval_status == "approved"
-        assert approved.reviewed_by_user_id == 1
+        assert approved.reviewed_by_user_id == test_staff.id
 
     @pytest.mark.asyncio
-    async def test_reject_content(self, db: AsyncSession):
+    async def test_reject_content(self, db: AsyncSession, test_staff):
         """Test rejecting content with reason."""
         service = SignageContentService(db)
 
@@ -206,14 +172,14 @@ class TestSignageContentService:
         await service.submit_for_approval(content.id)
 
         rejected = await service.reject_content(
-            content.id, reviewer_id=1, reason="Spelling errors"
+            content.id, reviewer_id=test_staff.id, reason="Spelling errors"
         )
 
         assert rejected.approval_status == "rejected"
         assert rejected.rejection_reason == "Spelling errors"
 
     @pytest.mark.asyncio
-    async def test_cannot_delete_scheduled_content(self, db: AsyncSession):
+    async def test_cannot_delete_scheduled_content(self, db: AsyncSession, test_staff):
         """Test that scheduled content cannot be deleted."""
         content_service = SignageContentService(db)
         display_service = SignageService(db)
@@ -230,7 +196,7 @@ class TestSignageContentService:
         )
 
         # Approve and schedule
-        await content_service.approve_content(content.id, reviewer_id=1)
+        await content_service.approve_content(content.id, reviewer_id=test_staff.id)
         await schedule_service.schedule_content(
             display_id=display.id,
             content_id=content.id,
@@ -275,7 +241,7 @@ class TestSignageScheduleService:
         assert schedule.is_active == True
 
     @pytest.mark.asyncio
-    async def test_get_active_content(self, db: AsyncSession):
+    async def test_get_active_content(self, db: AsyncSession, test_staff):
         """Test getting currently active content for display."""
         service = SignageScheduleService(db)
         content_service = SignageContentService(db)
@@ -292,7 +258,7 @@ class TestSignageScheduleService:
         )
 
         # Approve before scheduling: resolver only returns approved content.
-        await content_service.approve_content(content.id, reviewer_id=1)
+        await content_service.approve_content(content.id, reviewer_id=test_staff.id)
 
         await service.schedule_content(
             display_id=display.id,
@@ -307,7 +273,7 @@ class TestSignageScheduleService:
         assert active.id == content.id
 
     @pytest.mark.asyncio
-    async def test_emergency_overrides_scheduled_content(self, db: AsyncSession):
+    async def test_emergency_overrides_scheduled_content(self, db: AsyncSession, test_staff):
         """An active emergency message wins over any scheduled content."""
         schedule_service = SignageScheduleService(db)
         content_service = SignageContentService(db)
@@ -320,7 +286,7 @@ class TestSignageScheduleService:
         content = await content_service.create_content(
             title="Regular Hours", content_type="hours", html_content="<p>9-5</p>"
         )
-        await content_service.approve_content(content.id, reviewer_id=1)
+        await content_service.approve_content(content.id, reviewer_id=test_staff.id)
         await schedule_service.schedule_content(
             display_id=display.id,
             content_id=content.id,
@@ -453,9 +419,18 @@ class TestSignageAnalyticsService:
     async def test_record_event(self, db: AsyncSession):
         """Test recording analytics event."""
         service = SignageAnalyticsService(db)
+        display_service = SignageService(db)
+        content_service = SignageContentService(db)
+
+        display = await display_service.create_display(
+            name="Analytics Display", location_description="Lobby", display_type="wall_mounted"
+        )
+        content = await content_service.create_content(
+            title="Analytics Content", content_type="announcement"
+        )
 
         event = await service.record_event(
-            display_id=1, content_id=1, event_type="view_start"
+            display_id=display.id, content_id=content.id, event_type="view_start"
         )
 
         assert event.id is not None
@@ -465,14 +440,23 @@ class TestSignageAnalyticsService:
     async def test_get_display_analytics(self, db: AsyncSession):
         """Test getting display analytics summary."""
         service = SignageAnalyticsService(db)
+        display_service = SignageService(db)
+        content_service = SignageContentService(db)
+
+        display = await display_service.create_display(
+            name="Analytics Display", location_description="Lobby", display_type="wall_mounted"
+        )
+        content = await content_service.create_content(
+            title="Analytics Content", content_type="announcement"
+        )
 
         # Record events
-        await service.record_event(display_id=1, content_id=1, event_type="view_start")
-        await service.record_event(display_id=1, content_id=1, event_type="view_end")
+        await service.record_event(display_id=display.id, content_id=content.id, event_type="view_start")
+        await service.record_event(display_id=display.id, content_id=content.id, event_type="view_end")
 
-        analytics = await service.get_display_analytics(display_id=1)
+        analytics = await service.get_display_analytics(display_id=display.id)
 
-        assert analytics["display_id"] == 1
+        assert analytics["display_id"] == display.id
         assert analytics["total_views"] == 2
 
 
