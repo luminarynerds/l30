@@ -50,7 +50,7 @@ export function FooterNewsletterForm() {
             disabled={status === 'submitting'}
             aria-invalid={status === 'invalid'}
             aria-describedby="footer-newsletter-status"
-            className="flex-1 min-w-0 bg-earth-900 text-white text-sm px-3 py-2 rounded-lg border border-earth-800 placeholder:text-earth-400 focus:outline-none focus:border-lsc-rose disabled:opacity-50"
+            className="flex-1 min-w-0 bg-earth-900 text-white text-sm px-3 py-2 rounded-lg border border-earth-800 placeholder:text-earth-300 focus:outline-none focus:border-lsc-rose disabled:opacity-50"
           />
           <button
             type="submit"
