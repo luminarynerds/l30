@@ -10,18 +10,17 @@ import { EASE_OUT_EXPO, MAGNETIC_HOVER } from '../motion'
 
 /*
  * WCAG 2.2 AA contrast + 1.4.1 non-color-cue redundancy for status pills.
- * Light-mode `text-lsc-rose` (#8B5E5E) on `bg-lsc-cream` (#F0ECF0) measured
- * 4.27:1 — below 4.5:1 for normal text. Darken light-mode text to #6B4242
- * (~7:1 on cream) without touching the brand `--accent-rose` token used
- * elsewhere. "Available now" bumped from success-700 to success-800 for a
- * comfortable margin (was a borderline 4.83:1). Each status also gets an
- * icon so the cue is not color-only.
+ * `text-lsc-rose` routes through the lifted --accent-rose-text-rgb var
+ * (light mode #7A4040), which measures 6.82:1 on lsc-cream. The old
+ * hand-darkened #6B4242 predates that var split and is no longer needed.
+ * "Available now" uses success-800 for a comfortable margin. Each status
+ * also gets an icon so the cue is not color-only.
  */
 function StatusBadge({ status }: { status: AITool['status'] }): React.ReactElement {
   const styles = {
     'available': 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
-    'in-library': 'bg-lsc-cream text-[#6B4242] dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
-    'coming-soon': 'bg-lsc-cream text-[#6B4242] dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
+    'in-library': 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
+    'coming-soon': 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
   }
   const labels = {
     'available': 'Available now',

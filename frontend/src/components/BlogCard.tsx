@@ -54,7 +54,7 @@ export default function BlogCard({ post, variant = "default" }: BlogCardProps): 
   return (
     <article className="relative overflow-hidden bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-[0_1px_2px_rgba(43,35,48,.05),0_12px_24px_-14px_rgba(43,35,48,.30)] hover:shadow-[0_4px_10px_rgba(43,35,48,.10),0_20px_36px_-12px_rgba(43,35,48,.34)] hover:-translate-y-[3px] transition-all before:absolute before:left-0 before:inset-y-0 before:w-1 before:bg-lsc-rose before:content-['']">
       <Link to={`/blog/${post.slug}`} className="block">
-        <div className="aspect-[16/10] overflow-hidden bg-[#f3edf1] dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
+        <div className="aspect-[16/10] overflow-hidden bg-cream-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
           {post.featured_image ? (
             <img
               src={post.featured_image}

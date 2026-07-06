@@ -433,6 +433,19 @@ h1, h2, h3, h4, h5, h6 {
   color: #CCCCFF !important;
 }
 
+/* The footer's earth-* text/border utilities would be forced dark by the
+   global light-HC rules above; pin them light on the forced-black footer. */
+.high-contrast footer .text-earth-300,
+.high-contrast footer .text-earth-400 {
+  color: #FFFFFF !important;
+}
+.high-contrast footer .border-earth-100,
+.high-contrast footer .border-earth-500,
+.high-contrast footer .border-earth-700,
+.high-contrast footer .border-earth-800 {
+  border-color: #FFFFFF !important;
+}
+
 /* Status badges */
 .high-contrast .bg-status-success-100 { background-color: #CCFFCC !important; }
 .high-contrast .bg-status-danger-100 { background-color: #FFCCCC !important; }

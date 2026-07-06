@@ -108,8 +108,8 @@ export function CheckoutsTab({
                     <div className="flex items-center gap-2 mb-1">
                       <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full ${
                         isLibrary
-                          ? 'bg-[#e0f2fe] text-[#075985] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd]'
-                          : 'bg-[#ede9fe] text-[#5b21b6] dark:bg-[#4c1d95]/50 dark:text-[#c4b5fd]'
+                          ? 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/50 dark:text-status-info-300'
+                          : 'bg-category-100 text-category-800 dark:bg-category-900/50 dark:text-category-300'
                       }`}>
                         {isLibrary ? t('account.book') : t('account.ebook')}
                       </span>
