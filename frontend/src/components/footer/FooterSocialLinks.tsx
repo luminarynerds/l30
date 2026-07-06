@@ -41,7 +41,7 @@ export function FooterSocialLinks() {
           <a
             key={href}
             href={href}
-            className="p-2 text-earth-400 hover:text-white transition-colors min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
+            className="p-2 text-earth-300 hover:text-white transition-colors min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
             aria-label={label}
             target={isMail ? undefined : '_blank'}
             rel={isMail ? undefined : (verify ? 'me noopener noreferrer' : 'noopener noreferrer')}

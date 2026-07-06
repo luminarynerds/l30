@@ -18,7 +18,7 @@ export function FooterDemoNotice() {
 
   return (
     <div className="border-t border-earth-800 pt-4 pb-4">
-      <p className="text-xs text-earth-400">
+      <p className="text-xs text-earth-300">
         {t('footer.demoNotice')}{' '}
         {showPatronLink && (
           <Link to="/catalog" className="text-earth-300 hover:text-white transition-colors underline">
