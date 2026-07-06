@@ -1,0 +1,20 @@
+# Shared-host overlay for the Orange demo on stacks.
+# The dist compose assumes a dedicated host: it pins container_name l30-*
+# and binds 80/443, both of which collide with the real /opt/l30 prod stack
+# on this machine. This overlay renames the containers orange-* and moves
+# nginx to loopback :8085 (access via ssh -L tunnel, same as the old demo).
+services:
+  l30-backend:
+    container_name: orange-backend
+    environment:
+      - TRUSTED_HOSTS=127.0.0.1,localhost,orange-demo.l30.org,l30-nginx
+  database:
+    container_name: orange-database
+  redis:
+    container_name: orange-redis
+  frontend:
+    container_name: orange-frontend
+  nginx:
+    container_name: orange-nginx
+    ports: !override
+      - "127.0.0.1:8085:80"
