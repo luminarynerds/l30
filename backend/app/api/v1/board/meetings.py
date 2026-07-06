@@ -260,7 +260,7 @@ async def get_public_meetings(
             for ai in sorted_items
         ]
         minutes = meeting.minutes  # eager-loaded above
-        if minutes is not None and minutes.approved:
+        if minutes is not None and minutes.approved and (not minutes.is_sealed or privileged):
             list_item.minutes_url = f"/board/meetings/{meeting.id}#minutes"
             list_item.recording_url = minutes.recording_url or None
         # agenda_packet_url: no direct FK on BoardMeeting today; see PR notes.
