@@ -63,7 +63,7 @@ export default function Footer() {
     <>
       <footer
         id="footer"
-        className="bg-[#111111] text-[#A8A8A2] border-t border-[#E2E2DE] dark:border-[#333330]"
+        className="bg-earth-950 text-earth-300 border-t border-earth-100 dark:border-earth-700"
         role="contentinfo"
         aria-label={t('footer.footerNavigation')}
       >
@@ -78,7 +78,7 @@ export default function Footer() {
             <ul className="flex flex-wrap gap-x-6 gap-y-1">
               {[...mainLinks, ...aboutLinks, ...legalLinks, { to: '/donate', label: t('footer.donate') }].map(({ to, label }) => (
                 <li key={to}>
-                  <Link to={to} className="text-sm text-[#A8A8A2] hover:text-white transition-colors min-h-[44px] inline-flex items-center">
+                  <Link to={to} className="text-sm text-earth-300 hover:text-white transition-colors min-h-[44px] inline-flex items-center">
                     {label}
                   </Link>
                 </li>
@@ -88,8 +88,8 @@ export default function Footer() {
 
           {/* Inline display toggles for screen-reader users navigating by landmark.
                These write to the same UnifiedAccessibilityContext as the FAB widget. */}
-          <div className="border-t border-[#2A2A28] pt-5 pb-1 mb-1" aria-label={t('a11y.footerToggles.label', 'Quick display settings')}>
-            <p className="text-xs text-[#A8A8A2] mb-3 font-medium uppercase tracking-wide">
+          <div className="border-t border-earth-800 pt-5 pb-1 mb-1" aria-label={t('a11y.footerToggles.label', 'Quick display settings')}>
+            <p className="text-xs text-earth-300 mb-3 font-medium uppercase tracking-wide">
               {t('a11y.footerToggles.label', 'Quick display settings')}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -99,10 +99,10 @@ export default function Footer() {
                 aria-pressed={a11ySettings.dyslexiaFont}
                 className={[
                   'px-3 py-1.5 rounded-lg text-sm border transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111]',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-1 focus-visible:ring-offset-earth-950',
                   a11ySettings.dyslexiaFont
                     ? 'bg-lsc-rose/20 border-lsc-rose text-white'
-                    : 'bg-transparent border-[#3A3A38] text-[#A8A8A2] hover:border-[#6B6B66]',
+                    : 'bg-transparent border-earth-700 text-earth-300 hover:border-earth-500',
                 ].join(' ')}
               >
                 {t('a11y.footerToggles.dyslexiaFont', 'Dyslexia font')}
@@ -113,10 +113,10 @@ export default function Footer() {
                 aria-pressed={a11ySettings.reduceMotion}
                 className={[
                   'px-3 py-1.5 rounded-lg text-sm border transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111]',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-1 focus-visible:ring-offset-earth-950',
                   a11ySettings.reduceMotion
                     ? 'bg-lsc-rose/20 border-lsc-rose text-white'
-                    : 'bg-transparent border-[#3A3A38] text-[#A8A8A2] hover:border-[#6B6B66]',
+                    : 'bg-transparent border-earth-700 text-earth-300 hover:border-earth-500',
                 ].join(' ')}
               >
                 {t('a11y.footerToggles.reduceMotion', 'Reduce motion')}
@@ -127,10 +127,10 @@ export default function Footer() {
                 aria-pressed={a11ySettings.highContrast}
                 className={[
                   'px-3 py-1.5 rounded-lg text-sm border transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111]',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-1 focus-visible:ring-offset-earth-950',
                   a11ySettings.highContrast
                     ? 'bg-lsc-rose/20 border-lsc-rose text-white'
-                    : 'bg-transparent border-[#3A3A38] text-[#A8A8A2] hover:border-[#6B6B66]',
+                    : 'bg-transparent border-earth-700 text-earth-300 hover:border-earth-500',
                 ].join(' ')}
               >
                 {t('a11y.footerToggles.highContrast', 'High contrast')}
@@ -141,8 +141,8 @@ export default function Footer() {
 
           <FooterDemoNotice />
 
-          <div className="border-t border-[#2A2A28] pt-6 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-[#908F89] font-mono">{t('footer.copyright')}</p>
+          <div className="border-t border-earth-800 pt-6 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-earth-400 font-mono">{t('footer.copyright')}</p>
             <div className="dark flex items-center gap-3">
               <LanguageSwitcher />
               <FooterCarbonBadge />

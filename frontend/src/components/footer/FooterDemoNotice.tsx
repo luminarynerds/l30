@@ -17,16 +17,16 @@ export function FooterDemoNotice() {
   const showPatronLink = isFeatureEnabled('collection_management_enabled')
 
   return (
-    <div className="border-t border-[#2A2A28] pt-4 pb-4">
-      <p className="text-xs text-[#908F89]">
+    <div className="border-t border-earth-800 pt-4 pb-4">
+      <p className="text-xs text-earth-400">
         {t('footer.demoNotice')}{' '}
         {showPatronLink && (
-          <Link to="/catalog" className="text-[#A8A8A2] hover:text-white transition-colors underline">
+          <Link to="/catalog" className="text-earth-300 hover:text-white transition-colors underline">
             {t('footer.exploreAsPatron')}
           </Link>
         )}
         {showPatronLink && ' · '}
-        <Link to="/demo/dashboard" className="text-[#A8A8A2] hover:text-white transition-colors underline">
+        <Link to="/demo/dashboard" className="text-earth-300 hover:text-white transition-colors underline">
           {t('footer.imADirector')}
         </Link>
       </p>
