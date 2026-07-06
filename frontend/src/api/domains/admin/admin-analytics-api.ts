@@ -14,6 +14,7 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../../../utils/tokenStore'
 import type { components } from '@/api/generated/schema';
+import { getCurrentLocale } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -118,7 +119,7 @@ export async function getSharingDashboard(
 export function formatAnalyticsDate(dateStr: string): string {
   try {
     const date = new Date(dateStr)
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(getCurrentLocale(), {
       month: 'short',
       day: 'numeric',
     })

@@ -15,6 +15,7 @@ import {
   type CollectionDetailsData,
 } from '../../api/analytics-api'
 import { formatNumber, formatCurrency } from '../../components/analytics/analytics-utils'
+import { getCurrentLocale } from '@/i18n'
 
 // --- Date range presets ---
 
@@ -392,7 +393,7 @@ function CirculationTable({ items }: { items: CollectionDetailsData['topCirculat
               </td>
               <td className="p-2 text-right text-lsc-dark/70 dark:text-lsc-cream/70">
                 {item.lastCheckout
-                  ? new Date(item.lastCheckout).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' })
+                  ? new Date(item.lastCheckout).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: '2-digit' })
                   : '--'}
               </td>
             </tr>

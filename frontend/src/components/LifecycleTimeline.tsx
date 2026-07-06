@@ -31,7 +31,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { LifecycleEvent, LifecycleEventType } from '../api/api'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 interface LifecycleTimelineProps {
   events: LifecycleEvent[]
@@ -152,7 +152,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
-    return date.toLocaleString('en-US', {
+    return date.toLocaleString(getCurrentLocale(), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

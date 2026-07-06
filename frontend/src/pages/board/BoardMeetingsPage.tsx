@@ -10,7 +10,7 @@ import api from "../../api/api";
 import { searchMeetings } from "../../api/board-api";
 import type { MeetingSearchParams } from "../../api/board-api";
 import { API_BASE } from '@/api/types'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import ActiveCommentPeriodBanner from '../../components/board/ActiveCommentPeriodBanner'
 import { useBranding } from '@/contexts/BrandingContext'
 import PageContainer from '@/components/layout/PageContainer'
@@ -72,21 +72,30 @@ const meetingTypeLabels: Record<string, string> = {
   public_hearing: "Public Hearing",
 };
 
+const meetingTypeKeys: Record<string, string> = {
+  regular: "boardMeetings.meetingType.regular",
+  special: "boardMeetings.meetingType.special",
+  emergency: "boardMeetings.meetingType.emergency",
+  committee: "boardMeetings.meetingType.committee",
+  workshop: "boardMeetings.meetingType.workshop",
+  public_hearing: "boardMeetings.meetingType.publicHearing",
+};
+
 const MEETING_TYPES = [
-  { value: "", label: "All Types" },
-  { value: "regular", label: "Regular Meeting" },
-  { value: "special", label: "Special Meeting" },
-  { value: "emergency", label: "Emergency Meeting" },
-  { value: "committee", label: "Committee Meeting" },
-  { value: "workshop", label: "Workshop" },
-  { value: "public_hearing", label: "Public Hearing" },
+  { value: "", labelKey: "boardMeetings.filterAllTypes", label: "All Types" },
+  { value: "regular", labelKey: "boardMeetings.meetingType.regular", label: "Regular Meeting" },
+  { value: "special", labelKey: "boardMeetings.meetingType.special", label: "Special Meeting" },
+  { value: "emergency", labelKey: "boardMeetings.meetingType.emergency", label: "Emergency Meeting" },
+  { value: "committee", labelKey: "boardMeetings.meetingType.committee", label: "Committee Meeting" },
+  { value: "workshop", labelKey: "boardMeetings.meetingType.workshop", label: "Workshop" },
+  { value: "public_hearing", labelKey: "boardMeetings.meetingType.publicHearing", label: "Public Hearing" },
 ];
 
 const MEETING_STATUSES = [
-  { value: "", label: "All Statuses" },
-  { value: "scheduled", label: "Scheduled" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
+  { value: "", labelKey: "boardMeetings.filterAllStatuses", label: "All Statuses" },
+  { value: "scheduled", labelKey: "boardMeetings.status.scheduled", label: "Scheduled" },
+  { value: "completed", labelKey: "boardMeetings.status.completed", label: "Completed" },
+  { value: "cancelled", labelKey: "boardMeetings.status.cancelled", label: "Cancelled" },
 ];
 
 const DEBOUNCE_MS = 300;
@@ -174,7 +183,7 @@ export default function BoardMeetingsPage() {
         // Year-grouping below handles arbitrary depth; no longer cap at 10.
         setPastMeetings(past);
       } catch (_err) {
-        setError("Unable to load meetings");
+        setError(t("boardMeetings.unableToLoadMeetingsError", "Unable to load meetings"));
         Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       } finally {
         setLoading(false);
@@ -225,6 +234,12 @@ export default function BoardMeetingsPage() {
     };
   }, [query, meetingType, meetingStatus, dateFrom, dateTo, hasRecording, isSearchActive, runSearch]);
 
+  const translateMeetingType = (type: string): string => {
+    const key = meetingTypeKeys[type];
+    const fallback = meetingTypeLabels[type] ?? type;
+    return key ? t(key, fallback) : fallback;
+  };
+
   const clearFilters = () => {
     setQuery("");
     setMeetingType("");
@@ -235,7 +250,7 @@ export default function BoardMeetingsPage() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       weekday: "long",
       year: "numeric",
       month: "long",
@@ -245,7 +260,7 @@ export default function BoardMeetingsPage() {
 
   const formatTime = (dateString?: string) => {
     if (!dateString) return null;
-    return new Date(dateString).toLocaleTimeString("en-US", {
+    return new Date(dateString).toLocaleTimeString(getCurrentLocale(), {
       hour: "numeric",
       minute: "2-digit",
     });
@@ -253,7 +268,7 @@ export default function BoardMeetingsPage() {
 
   // Compact "Mon Day" for badge faces.
   const formatShortDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       month: "short",
       day: "numeric",
     });
@@ -261,8 +276,8 @@ export default function BoardMeetingsPage() {
 
   const formatShortDateTime = (dateString: string) => {
     const d = new Date(dateString);
-    const date = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    const date = d.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric" });
+    const time = d.toLocaleTimeString(getCurrentLocale(), { hour: "numeric", minute: "2-digit" });
     return `${date}, ${time}`;
   };
 
@@ -310,14 +325,14 @@ export default function BoardMeetingsPage() {
         <div className="flex justify-between items-start">
           <h3 className={"font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream" + (meeting.is_cancelled ? " line-through decoration-red-400/60" : "")}>{meeting.title}</h3>
           {meeting.is_cancelled && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300" aria-label="Status: Cancelled">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300" aria-label={t("boardMeetings.statusCancelledAriaLabel", "Status: Cancelled")}>
               <XCircle className="h-3 w-3" aria-hidden="true" />
-              Cancelled
+              {t("boardMeetings.status.cancelled", "Cancelled")}
             </span>
           )}
         </div>
         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-100 text-sage-800 dark:bg-sage-900/30 dark:text-sage-300 border border-sage-200 dark:border-sage-700 mt-2">
-          {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
+          {translateMeetingType(meeting.meeting_type)}
         </span>
       </div>
       <div className={`text-sm ${density === "spacious" ? "space-y-3 mt-6" : "space-y-2 mt-4"}`}>
@@ -349,7 +364,7 @@ export default function BoardMeetingsPage() {
               rel="noopener noreferrer"
               className="hover:underline"
             >
-              Join Virtual Meeting
+              {t("boardMeetings.joinVirtualMeeting", "Join Virtual Meeting")}
             </a>
           </div>
         )}
@@ -375,11 +390,11 @@ export default function BoardMeetingsPage() {
           <div className="mt-3 flex items-start gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
             <Megaphone className="h-3.5 w-3.5 mt-0.5 shrink-0" aria-hidden="true" />
             <p>
-              Public notice posted
+              {t("boardMeetings.publicNoticePostedPrefix", "Public notice posted")}
               {meeting.notice_posted_at && ` ${formatShortDateTime(meeting.notice_posted_at)}`}
               {locations.length > 0 && (
                 <>
-                  {" "}at: <span className="italic">{locations.map((l) => l.location).join(" · ")}</span>
+                  {" "}{t("boardMeetings.publicNoticeAtPrefix", "at:")} <span className="italic">{locations.map((l) => l.location).join(" · ")}</span>
                 </>
               )}.
             </p>
@@ -389,10 +404,10 @@ export default function BoardMeetingsPage() {
           <div className="mt-3">
             <span
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 border border-status-danger-200 dark:border-status-danger-800"
-              aria-label="Public notice not yet posted"
+              aria-label={t("boardMeetings.noticeNotYetPostedAriaLabel", "Public notice not yet posted")}
             >
               <AlertCircle className="h-3 w-3" aria-hidden="true" />
-              Notice not yet posted
+              {t("boardMeetings.noticeNotYetPosted", "Notice not yet posted")}
             </span>
           </div>
         )}
@@ -400,7 +415,7 @@ export default function BoardMeetingsPage() {
           <div className="mt-3 flex items-start gap-2">
             <MessageSquare className="h-4 w-4 mt-0.5 text-lsc-dark/70 dark:text-lsc-cream/70 shrink-0" aria-hidden="true" />
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/90">
-              <span className="font-medium text-lsc-dark dark:text-lsc-cream">How to comment:</span>{" "}
+              <span className="font-medium text-lsc-dark dark:text-lsc-cream">{t("boardMeetings.howToCommentPrefix", "How to comment:")}</span>{" "}
               {meeting.public_comment_instructions || DEFAULT_PUBLIC_COMMENT_INSTRUCTIONS}
             </p>
           </div>
@@ -414,19 +429,19 @@ export default function BoardMeetingsPage() {
             <a
               href={"/board/meetings/" + meeting.id}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-sage-50 dark:bg-sage-900/20 text-sage-800 dark:text-sage-200 border border-sage-200 dark:border-sage-700 hover:bg-sage-100 dark:hover:bg-sage-900/40"
-              aria-label={`View agenda for ${meeting.title}`}
+              aria-label={t("boardMeetings.viewAgendaForAriaLabel", "View agenda for {{title}}").replace("{{title}}", meeting.title)}
             >
               <FileText className="h-3 w-3" aria-hidden="true" />
-              Agenda posted {formatShortDate(meeting.agenda_published_at)}
+              {t("boardMeetings.agendaPostedPrefix", "Agenda posted")} {formatShortDate(meeting.agenda_published_at)}
             </a>
           ) : isUpcoming ? (
             <span
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-cream/60 dark:bg-earth-700/40 text-lsc-dark/60 dark:text-lsc-cream/60 border border-lsc-border/60 dark:border-earth-700/60 cursor-help"
-              title="Agenda typically posted 72 hours before the meeting."
-              aria-label="Agenda pending; typically posted 72 hours before the meeting"
+              title={t("boardMeetings.agendaTypicallyPostedTooltip", "Agenda typically posted 72 hours before the meeting.")}
+              aria-label={t("boardMeetings.agendaPendingAriaLabel", "Agenda pending; typically posted 72 hours before the meeting")}
             >
               <FileText className="h-3 w-3" aria-hidden="true" />
-              Agenda pending
+              {t("boardMeetings.agendaPending", "Agenda pending")}
             </span>
           ) : null}
           {/* Minutes artifact badge.
@@ -437,23 +452,23 @@ export default function BoardMeetingsPage() {
             <a
               href={"/board/meetings/" + meeting.id}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-sage-50 dark:bg-sage-900/20 text-sage-800 dark:text-sage-200 border border-sage-200 dark:border-sage-700 hover:bg-sage-100 dark:hover:bg-sage-900/40"
-              aria-label={`View minutes for ${meeting.title}`}
+              aria-label={t("boardMeetings.viewMinutesForAriaLabel", "View minutes for {{title}}").replace("{{title}}", meeting.title)}
             >
               <FileText className="h-3 w-3" aria-hidden="true" />
-              View Minutes
+              {t("boardMeetings.viewMinutesLabel", "View Minutes")}
             </a>
           )}
           {meeting.minutes_approved === false && (
             <span
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-cream/60 dark:bg-earth-700/40 text-lsc-dark/60 dark:text-lsc-cream/60 border border-lsc-border/60 dark:border-earth-700/60 cursor-not-allowed"
-              title="Minutes pending board approval"
-              aria-label="Minutes pending board approval"
+              title={t("boardMeetings.minutesPendingApprovalTooltip", "Minutes pending board approval")}
+              aria-label={t("boardMeetings.minutesPendingApprovalTooltip", "Minutes pending board approval")}
             >
               <FileText className="h-3 w-3" aria-hidden="true" />
-              Minutes pending approval
+              {t("boardMeetings.minutesPendingApprovalBadge", "Minutes pending approval")}
             </span>
           )}
-          <a href={"/board/meetings/" + meeting.id} aria-label={`View details for ${meeting.title}`} className="inline-block px-4 py-2 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown">View Details</a>
+          <a href={"/board/meetings/" + meeting.id} aria-label={t("boardMeetings.viewDetailsForAriaLabel", "View details for {{title}}").replace("{{title}}", meeting.title)} className="inline-block px-4 py-2 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown">{t("boardMeetings.viewDetailsLabel", "View Details")}</a>
         </div>
       </div>
     </div>
@@ -474,27 +489,27 @@ export default function BoardMeetingsPage() {
       (startOfMeetingDay.getTime() - startOfToday.getTime()) / MS_PER_DAY,
     );
     let countdown: string;
-    if (dayDiff <= 0) countdown = "Today";
-    else if (dayDiff === 1) countdown = "Tomorrow";
-    else countdown = `In ${dayDiff} days`;
-    const formattedDate = meetingDate.toLocaleDateString("en-US", {
+    if (dayDiff <= 0) countdown = t("boardMeetings.countdownToday", "Today");
+    else if (dayDiff === 1) countdown = t("boardMeetings.countdownTomorrow", "Tomorrow");
+    else countdown = t("boardMeetings.countdownInDays", "In {{days}} days").replace("{{days}}", String(dayDiff));
+    const formattedDate = meetingDate.toLocaleDateString(getCurrentLocale(), {
       weekday: "short",
       month: "short",
       day: "numeric",
     });
     const formattedTime = meeting.start_time
-      ? new Date(meeting.start_time).toLocaleTimeString("en-US", {
+      ? new Date(meeting.start_time).toLocaleTimeString(getCurrentLocale(), {
           hour: "numeric",
           minute: "2-digit",
         })
       : null;
     return (
       <section
-        aria-label="Next meeting"
+        aria-label={t("boardMeetings.nextMeetingLabel", "Next meeting")}
         className="mb-8 rounded-xl bg-sage-50 dark:bg-sage-900/20 border border-sage-200 dark:border-sage-800 p-6"
       >
         <p className="text-xs uppercase tracking-wide font-semibold text-sage-800 dark:text-sage-300">
-          Next meeting
+          {t("boardMeetings.nextMeetingLabel", "Next meeting")}
         </p>
         <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream mt-1">
           {meeting.title}
@@ -510,7 +525,7 @@ export default function BoardMeetingsPage() {
           {meeting.is_virtual ? (
             <span className="inline-flex items-center gap-1">
               <Video className="h-4 w-4" aria-hidden="true" />
-              Virtual
+              {t("boardMeetings.virtualLabel", "Virtual")}
             </span>
           ) : meeting.location ? (
             <span className="inline-flex items-center gap-1">
@@ -525,7 +540,7 @@ export default function BoardMeetingsPage() {
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90"
           >
             <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-            Add to calendar
+            {t("boardMeetings.addToCalendarLabel", "Add to calendar")}
           </a>
           {meeting.agenda_published_at ? (
             <a
@@ -533,17 +548,17 @@ export default function BoardMeetingsPage() {
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-sage-300 dark:border-sage-700 text-sage-900 dark:text-sage-100 hover:bg-sage-100 dark:hover:bg-sage-900/40"
             >
               <FileText className="h-4 w-4" aria-hidden="true" />
-              Read agenda
+              {t("boardMeetings.readAgendaLabel", "Read agenda")}
             </a>
           ) : (
             <span
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-lsc-border/60 dark:border-earth-700/60 text-lsc-dark/50 dark:text-lsc-cream/50 cursor-not-allowed"
-              title="Agenda not yet posted"
-              aria-label="Read agenda: agenda not yet posted"
+              title={t("boardMeetings.agendaNotYetPostedTooltip", "Agenda not yet posted")}
+              aria-label={t("boardMeetings.readAgendaNotYetPostedAriaLabel", "Read agenda: agenda not yet posted")}
               aria-disabled="true"
             >
               <FileText className="h-4 w-4" aria-hidden="true" />
-              Read agenda
+              {t("boardMeetings.readAgendaLabel", "Read agenda")}
             </span>
           )}
           <a
@@ -551,7 +566,7 @@ export default function BoardMeetingsPage() {
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-sage-300 dark:border-sage-700 text-sage-900 dark:text-sage-100 hover:bg-sage-100 dark:hover:bg-sage-900/40"
           >
             <Mic className="h-4 w-4" aria-hidden="true" />
-            How to speak at a meeting
+            {t("boardMeetings.howToSpeakHeading", "How to speak at a meeting")}
           </a>
         </div>
       </section>
@@ -579,14 +594,14 @@ export default function BoardMeetingsPage() {
     <>
     <PageContainer className="py-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Board Meetings</h1>
+        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t("boardMeetings.pageHeading", "Board Meetings")}</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mt-2">
-          All board meetings are open to the public. Community members are welcome to attend and participate during the public comment period.
+          {t("boardMeetings.pageIntro", "All board meetings are open to the public. Community members are welcome to attend and participate during the public comment period.")}
         </p>
         <div className="flex items-center gap-2 mt-3">
           <a
             href={`${API_BASE}/board/meetings/calendar.ics`}
-            title="Subscribe to calendar feed"
+            title={t("boardMeetings.subscribeCalendarFeedTooltip", "Subscribe to calendar feed")}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
           >
             <Calendar className="h-4 w-4" />
@@ -594,7 +609,7 @@ export default function BoardMeetingsPage() {
           </a>
           <a
             href={`${API_BASE}/board/meetings/feed.xml`}
-            title="RSS feed"
+            title={t("boardMeetings.rssFeedTooltip", "RSS feed")}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
           >
             <Rss className="h-4 w-4" />
@@ -618,12 +633,12 @@ export default function BoardMeetingsPage() {
           id="how-to-speak-heading"
           className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream"
         >
-          How to speak at a meeting
+          {t("boardMeetings.howToSpeakHeading", "How to speak at a meeting")}
         </h2>
         <ol className="mt-4 space-y-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/90 list-decimal pl-5">
-          <li>Sign in at the door, or email board@l30.org at least 48 hours ahead.</li>
-          <li>You'll have 3 minutes.</li>
-          <li>Comments are recorded in the minutes and become part of the public record.</li>
+          <li>{t("boardMeetings.howToSpeakStep1", "Sign in at the door, or email board@l30.org at least 48 hours ahead.")}</li>
+          <li>{t("boardMeetings.howToSpeakStep2", "You'll have 3 minutes.")}</li>
+          <li>{t("boardMeetings.howToSpeakStep3", "Comments are recorded in the minutes and become part of the public record.")}</li>
         </ol>
       </section>
 
@@ -652,40 +667,40 @@ export default function BoardMeetingsPage() {
         </div>
 
         {/* Filter row */}
-        <div className="flex flex-wrap gap-3 items-end" role="group" aria-label="Meeting filters">
+        <div className="flex flex-wrap gap-3 items-end" role="group" aria-label={t("boardMeetings.meetingFiltersAriaLabel", "Meeting filters")}>
           {/* Meeting type */}
           <div className="flex flex-col gap-1 min-w-[160px]">
             <label className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
-              <Filter className="h-3 w-3" /> Type
+              <Filter className="h-3 w-3" /> {t("boardMeetings.filterTypeLabel", "Type")}
             </label>
             <select
               value={meetingType}
               onChange={(e) => setMeetingType(e.target.value)}
               className="rounded-lg border border-lsc-border bg-transparent px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-brown dark:bg-earth-800"
             >
-              {MEETING_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
+              {MEETING_TYPES.map((opt) => (
+                <option key={opt.value} value={opt.value}>{t(opt.labelKey, opt.label)}</option>
               ))}
             </select>
           </div>
 
           {/* Status */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Status</label>
+            <label className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t("boardMeetings.filterStatusLabel", "Status")}</label>
             <select
               value={meetingStatus}
               onChange={(e) => setMeetingStatus(e.target.value)}
               className="rounded-lg border border-lsc-border bg-transparent px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-brown dark:bg-earth-800"
             >
-              {MEETING_STATUSES.map((s) => (
-                <option key={s.value} value={s.value}>{s.label}</option>
+              {MEETING_STATUSES.map((opt) => (
+                <option key={opt.value} value={opt.value}>{t(opt.labelKey, opt.label)}</option>
               ))}
             </select>
           </div>
 
           {/* Date from */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">From</label>
+            <label className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t("boardMeetings.filterFromLabel", "From")}</label>
             <input
               type="date"
               value={dateFrom}
@@ -696,7 +711,7 @@ export default function BoardMeetingsPage() {
 
           {/* Date to */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">To</label>
+            <label className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t("boardMeetings.filterToLabel", "To")}</label>
             <input
               type="date"
               value={dateTo}
@@ -720,7 +735,7 @@ export default function BoardMeetingsPage() {
               className="self-end pb-2 flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream underline underline-offset-2"
             >
               <X className="h-3.5 w-3.5" />
-              Clear filters
+              {t("boardMeetings.clearFiltersLabel", "Clear filters")}
             </button>
           )}
         </div>
@@ -728,7 +743,11 @@ export default function BoardMeetingsPage() {
 
       {/* Screen reader announcement for search/filter results */}
       <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {!loading && !searchLoading && isSearchActive && `${searchTotal} meeting${searchTotal === 1 ? '' : 's'} found`}
+        {!loading && !searchLoading && isSearchActive && (
+          searchTotal === 1
+            ? t("boardMeetings.meetingsFoundAnnouncementOne", "{{count}} meeting found").replace("{{count}}", String(searchTotal))
+            : t("boardMeetings.meetingsFoundAnnouncementOther", "{{count}} meetings found").replace("{{count}}", String(searchTotal))
+        )}
       </div>
 
       {error ? (
@@ -738,38 +757,40 @@ export default function BoardMeetingsPage() {
             onClick={() => { setError(null); window.location.reload(); }}
             className="mt-4 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
           >
-            Try Again
+            {t("boardMeetings.tryAgainButton", "Try Again")}
           </button>
         </div>
       ) : isSearchActive ? (
         /* Search results view */
-        <section aria-label="Search results">
+        <section aria-label={t("boardMeetings.searchResultsAriaLabel", "Search results")}>
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-              Search Results
+              {t("boardMeetings.searchResultsHeading", "Search Results")}
               {!searchLoading && (
                 <span className="ml-2 text-base font-normal text-lsc-dark/70 dark:text-lsc-cream/70">
-                  ({searchTotal} {searchTotal === 1 ? "meeting" : "meetings"})
+                  ({searchTotal} {searchTotal === 1
+                    ? t("boardMeetings.searchResultsCountOne", "meeting")
+                    : t("boardMeetings.searchResultsCountOther", "meetings")})
                 </span>
               )}
             </h2>
             {searchLoading && (
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 motion-safe:animate-pulse">Searching...</span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 motion-safe:animate-pulse">{t("boardMeetings.searchingLabel", "Searching...")}</span>
             )}
           </div>
 
           {!searchLoading && searchResults.length === 0 ? (
             <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
               <Search className="mx-auto h-10 w-10 text-lsc-dark/20 dark:text-lsc-cream/20 mb-3" />
-              <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-1">No meetings found</p>
+              <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t("boardMeetings.noMeetingsFoundHeading", "No meetings found")}</p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                Try adjusting your search terms or filters.
+                {t("boardMeetings.tryAdjustingSearchFilters", "Try adjusting your search terms or filters.")}
               </p>
               <button
                 onClick={clearFilters}
                 className="px-4 py-2 rounded-lg border border-lsc-border text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown"
               >
-                Clear all filters
+                {t("boardMeetings.clearAllFiltersButton", "Clear all filters")}
               </button>
             </div>
           ) : (
@@ -783,11 +804,11 @@ export default function BoardMeetingsPage() {
       ) : (
         /* Default view: upcoming + past */
         <>
-          <section className="mb-12" aria-label="Upcoming meetings">
-            <h2 className="font-serif text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Upcoming Meetings</h2>
+          <section className="mb-12" aria-label={t("boardMeetings.upcomingMeetingsAriaLabel", "Upcoming meetings")}>
+            <h2 className="font-serif text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">{t("boardMeetings.upcomingMeetingsHeading", "Upcoming Meetings")}</h2>
             {upcomingMeetings.length === 0 ? (
               <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
-                No upcoming meetings scheduled. Check back soon.
+                {t("boardMeetings.noUpcomingMeetingsText", "No upcoming meetings scheduled. Check back soon.")}
               </p>
             ) : (
               <div className="grid gap-4">
@@ -799,8 +820,8 @@ export default function BoardMeetingsPage() {
           </section>
 
           {pastByYear.length > 0 && (
-            <section aria-label="Past meetings">
-              <h2 className="font-serif text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Past Meetings</h2>
+            <section aria-label={t("boardMeetings.pastMeetingsAriaLabel", "Past meetings")}>
+              <h2 className="font-serif text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">{t("boardMeetings.pastMeetingsHeading", "Past Meetings")}</h2>
               <div className="space-y-3">
                 {pastByYear.map(({ year, meetings }, idx) => {
                   // Most recent year open by default; older years collapsed.
@@ -816,7 +837,9 @@ export default function BoardMeetingsPage() {
                     >
                       <summary className="cursor-pointer list-none px-5 py-3 flex items-center justify-between font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                         <span>
-                          {year || "Undated"} <span className="text-sm font-normal text-lsc-dark/60 dark:text-lsc-cream/60">&middot; {meetings.length} {meetings.length === 1 ? "meeting" : "meetings"}</span>
+                          {year || t("boardMeetings.undatedYearLabel", "Undated")} <span className="text-sm font-normal text-lsc-dark/60 dark:text-lsc-cream/60">&middot; {meetings.length} {meetings.length === 1
+                            ? t("boardMeetings.yearMeetingCountOne", "meeting")
+                            : t("boardMeetings.yearMeetingCountOther", "meetings")}</span>
                         </span>
                         <span aria-hidden="true" className="text-lsc-dark/60 dark:text-lsc-cream/60">+</span>
                       </summary>
@@ -835,15 +858,15 @@ export default function BoardMeetingsPage() {
       )}
 
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
-        <h2 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Meeting Information</h2>
+        <h2 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">{t("boardMeetings.meetingInfoHeading", "Meeting Information")}</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mb-2">
-          Regular board meetings are typically held on the third Wednesday of
-          each month at the {branding.library_name}. See the schedule above for
-          exact dates, times, and any cancellations or special meetings.
+          {t(
+            "boardMeetings.meetingInfoParagraph1",
+            "Regular board meetings are typically held on the third Wednesday of each month at the {{libraryName}}. See the schedule above for exact dates, times, and any cancellations or special meetings.",
+          ).replace("{{libraryName}}", branding.library_name)}
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
-          Meeting agendas are posted 72 hours before each meeting. Meeting
-          minutes are available after approval by the board.
+          {t("boardMeetings.meetingInfoParagraph2", "Meeting agendas are posted 72 hours before each meeting. Meeting minutes are available after approval by the board.")}
         </p>
       </div>
     </PageContainer>

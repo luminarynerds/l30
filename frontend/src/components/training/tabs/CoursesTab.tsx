@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
-import { useTranslation } from '@/i18n';
+import { useTranslation, getCurrentLocale } from '@/i18n';
 import { useAuth } from '@/contexts/AuthContext';
 import { learningApi, type CourseProgress, type CourseListItem } from '../api';
 import {
@@ -566,7 +566,7 @@ export function CoursesTab(): React.ReactElement {
                 {isLoading
                   ? '-'
                   : kpis.nextDeadline
-                    ? kpis.nextDeadline.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                    ? kpis.nextDeadline.toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric' })
                     : 'No deadlines'}
               </p>
             </div>

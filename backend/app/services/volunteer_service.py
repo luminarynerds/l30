@@ -536,6 +536,9 @@ class HourLogService:
         description: Optional[str] = None,
         shift_signup_id: Optional[int] = None
     ) -> GeneralVolunteerHourLog:
+        # Logged hours go straight to submitted: the patron UI has no draft
+        # step, and every summary counts pending hours from the submitted
+        # status (pending logs would never surface anywhere).
         hour_log = GeneralVolunteerHourLog(
             volunteer_id=volunteer_id,
             log_date=log_date,
@@ -543,7 +546,8 @@ class HourLogService:
             activity_type=activity_type,
             description=description,
             shift_signup_id=shift_signup_id,
-            status=HourLogStatus.pending
+            status=HourLogStatus.submitted,
+            submitted_by_volunteer_at=datetime.now(timezone.utc)
         )
         db.add(hour_log)
         await db.commit()

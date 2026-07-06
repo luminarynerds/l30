@@ -22,6 +22,7 @@ import { AlertCircle, BookOpen, CheckCircle2 } from 'lucide-react';
 import type { CourseProgress } from '../api';
 import { CourseSkillChips } from '../CourseSkillChips';
 import { getDueDate } from '../utils/dueDate';
+import { getCurrentLocale } from '@/i18n'
 
 export interface CourseRowProps {
   course: CourseProgress;
@@ -59,8 +60,8 @@ export function CourseRow({ course, onOpen, getStatusBadge }: CourseRowProps): R
       </span>
     );
   } else if (dueDate) {
-    const fullLabel = dueDate.toLocaleDateString('en-US', FULL_DATE_FORMAT);
-    const shortLabel = dueDate.toLocaleDateString('en-US', SHORT_DATE_FORMAT);
+    const fullLabel = dueDate.toLocaleDateString(getCurrentLocale(), FULL_DATE_FORMAT);
+    const shortLabel = dueDate.toLocaleDateString(getCurrentLocale(), SHORT_DATE_FORMAT);
     const ariaLabel = isOverdue
       ? `Overdue by ${overdueDays} day${overdueDays !== 1 ? 's' : ''}, was due ${fullLabel}, ${course.course.title}`
       : `Due ${fullLabel}`;

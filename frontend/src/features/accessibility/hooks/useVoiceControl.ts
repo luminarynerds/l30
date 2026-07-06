@@ -12,7 +12,7 @@ import * as Sentry from "@/lib/sentry-lazy"
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useAccessibility } from './useAccessibility';
+import { useTranslation } from '../../../i18n/I18nContext';
 
 // Type definitions for Web Speech API
 interface SpeechRecognitionEvent extends Event {
@@ -250,10 +250,10 @@ const DEFAULT_COMMANDS: VoiceCommand[] = [
 ];
 
 export function useVoiceControl(options: UseVoiceControlOptions = {}) {
-  const { settings } = useAccessibility();
+  const { language: uiLanguage } = useTranslation();
   const {
     enabled = false,
-    language = settings.language || 'en-US',
+    language = uiLanguage || 'en-US',
     continuous = true,
     customCommands = [],
     onCommand,

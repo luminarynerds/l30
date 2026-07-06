@@ -11,7 +11,7 @@
 import React, { useState } from 'react'
 import { Modal } from '../ui/Modal'
 import { Listing } from '../../pages/ShiftSwapBoard'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { parseDate } from '@/utils/format-utils'
 
 export interface ClaimSubmitPayload {
@@ -57,7 +57,7 @@ export const ListingDetailsModal: React.FC<Props> = ({
   const formatDate = (dateStr: string) => {
     const date = parseDate(dateStr)
     if (date === null) return '-'
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(getCurrentLocale(), {
       weekday: 'short',
       month: 'short',
       day: 'numeric',

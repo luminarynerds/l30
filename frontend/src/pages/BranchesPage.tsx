@@ -44,7 +44,7 @@ export function BranchesPage() {
 
   return (
     <StandardPageLayout
-      title="Our Branches"
+      title={t('branches.pageTitle', 'Our Branches')}
       subtitle={t('branches.locateYourNearestLibraryBranch')}
       icon={Building2}
       maxWidth="7xl"
@@ -60,7 +60,7 @@ export function BranchesPage() {
                 : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800'
             }`}
           >
-            All Locations
+            {t('branches.allLocations', 'All Locations')}
           </button>
           <button
             onClick={() => setSelectedFilter('bookmobile')}
@@ -70,7 +70,7 @@ export function BranchesPage() {
                 : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-800'
             }`}
           >
-            Bookmobiles Only
+            {t('branches.bookmobilesOnlyButton', 'Bookmobiles Only')}
           </button>
         </div>
       </div>
@@ -93,29 +93,27 @@ export function BranchesPage() {
       {selectedFilter === 'bookmobile' && (
         <div>
           <div className="bg-category-50 dark:bg-category-900/20 rounded-lg p-6">
-            <h2 className="font-serif text-lg font-semibold text-category-900 dark:text-category-200 mb-2">About Our Bookmobiles</h2>
+            <h2 className="font-serif text-lg font-semibold text-category-900 dark:text-category-200 mb-2">{t('branches.aboutBookmobiles', 'About Our Bookmobiles')}</h2>
             <p className="text-category-800 dark:text-category-300 mb-4">
-              Our bookmobiles bring library services directly to your neighborhood! Each bookmobile carries a
-              rotating collection of books, audiobooks, DVDs, and more. You can also place holds and return
-              items at any bookmobile stop.
+              {t('branches.aboutBookmobilesIntro', 'Our bookmobiles bring library services directly to your neighborhood! Each bookmobile carries a rotating collection of books, audiobooks, DVDs, and more. You can also place holds and return items at any bookmobile stop.')}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
-                <h3 className="font-medium text-category-900 dark:text-category-200">Checkout & Returns</h3>
+                <h3 className="font-medium text-category-900 dark:text-category-200">{t('branches.checkoutReturns', 'Checkout & Returns')}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  Borrow and return items at any bookmobile stop. Works even when offline!
+                  {t('branches.checkoutReturnsBlurb', 'Borrow and return items at any bookmobile stop. Works even when offline!')}
                 </p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
-                <h3 className="font-medium text-category-900 dark:text-category-200">Library Cards</h3>
+                <h3 className="font-medium text-category-900 dark:text-category-200">{t('branches.libraryCards', 'Library Cards')}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  Sign up for a new library card or renew your existing card on the bookmobile.
+                  {t('branches.libraryCardsBlurb', 'Sign up for a new library card or renew your existing card on the bookmobile.')}
                 </p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
-                <h3 className="font-medium text-category-900 dark:text-category-200">Special Programs</h3>
+                <h3 className="font-medium text-category-900 dark:text-category-200">{t('branches.specialPrograms', 'Special Programs')}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  Bookmobiles host story times, summer reading programs, and community events.
+                  {t('branches.specialProgramsBlurb', 'Bookmobiles host story times, summer reading programs, and community events.')}
                 </p>
               </div>
             </div>

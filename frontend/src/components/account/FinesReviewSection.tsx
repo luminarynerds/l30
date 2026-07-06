@@ -11,6 +11,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Clock, CheckCircle, AlertCircle, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { fetchApi } from '../../api/fetchApi'
+import { getCurrentLocale } from '@/i18n'
 
 interface Fine {
   id: number
@@ -52,7 +53,7 @@ function formatCurrency(amount: number): string {
 
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return 'N/A'
-  return new Date(dateStr).toLocaleDateString('en-US', {
+  return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     month: 'short', day: 'numeric', year: 'numeric',
   })
 }
