@@ -414,7 +414,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
 
   return (
 
-    <AdminShell title="Mobile Inventory Scan">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <AdminShell title="Mobile Inventory Scan">    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       {/* Header */}
       <header className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-40">
         <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">

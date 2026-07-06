@@ -154,7 +154,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
 
   return (
     <AdminShell title="Acquisition Funds">
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       <PageContainer width="wide" className="py-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">

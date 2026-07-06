@@ -210,7 +210,7 @@ export default function InventoryManagementPage(): React.ReactElement {
 
   return (
 
-    <AdminShell title="Inventory Management" subtitle={t('inventoryManagement.manageItemCopiesConductAudits')}>    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <AdminShell title="Inventory Management" subtitle={t('inventoryManagement.manageItemCopiesConductAudits')}>    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       <PageContainer width="wide" className="py-8">
         {/* Header */}
         <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
