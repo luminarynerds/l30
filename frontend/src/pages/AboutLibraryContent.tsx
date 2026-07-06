@@ -134,33 +134,50 @@ export default function AboutLibraryContent(): React.ReactElement {
   const { isFeatureEnabled } = useOrganizationFeatures()
   usePageTitle(t('about.aboutTheLibrary'))
 
-  const timelineEvents: TimelineEvent[] = useMemo(() => [
-    {
-      year: '1952',
-      title: t('about.timeline.1952.title'),
-      description: t('about.opensInADonatedStorefront'),
-    },
-    {
-      year: '1985',
-      title: t('about.timeline.1985.title'),
-      description: t('about.movesIntoOurCurrentBuilding'),
-    },
-    {
-      year: '1997',
-      title: t('about.timeline.1997.title'),
-      description: t('about.timeline.1997.description'),
-    },
-    {
-      year: '2020',
-      title: t('about.timeline.2020.title'),
-      description: t('about.curbsidePickupVirtualStoryTimes'),
-    },
-    {
-      year: '2026',
-      title: t('about.timeline.2026.title'),
-      description: t('about.toolLendingLegalClinicsWorkforce'),
-    },
-  ], [t]);
+  // Tenant-set story (Admin > Branding) wins; the stock i18n timeline is
+  // only a fallback for installs that haven't written their own yet.
+  const tenantTimeline = branding.about_story?.timeline
+  const tenantIntro = branding.about_story?.intro
+  const storyIntro: string[] =
+    tenantIntro && tenantIntro.length > 0
+      ? tenantIntro
+      : [t('about.storyParagraph1'), t('about.storyParagraph2')]
+  const timelineEvents: TimelineEvent[] = useMemo(() => {
+    if (tenantTimeline && tenantTimeline.length > 0) {
+      return tenantTimeline.map((e) => ({
+        year: e.year,
+        title: e.title,
+        description: e.description,
+      }))
+    }
+    return [
+      {
+        year: '1952',
+        title: t('about.timeline.1952.title'),
+        description: t('about.opensInADonatedStorefront'),
+      },
+      {
+        year: '1985',
+        title: t('about.timeline.1985.title'),
+        description: t('about.movesIntoOurCurrentBuilding'),
+      },
+      {
+        year: '1997',
+        title: t('about.timeline.1997.title'),
+        description: t('about.timeline.1997.description'),
+      },
+      {
+        year: '2020',
+        title: t('about.timeline.2020.title'),
+        description: t('about.curbsidePickupVirtualStoryTimes'),
+      },
+      {
+        year: '2026',
+        title: t('about.timeline.2026.title'),
+        description: t('about.toolLendingLegalClinicsWorkforce'),
+      },
+    ]
+  }, [t, tenantTimeline]);
 
   const { data: staffBios, isLoading: staffLoading } = useQuery({
     queryKey: ['staffBios'],
@@ -244,12 +261,14 @@ export default function AboutLibraryContent(): React.ReactElement {
                   {t('about.howWeGotHere')}
                 </h2>
               </div>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
-                {t('about.storyParagraph1')}
-              </p>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
-                {t('about.storyParagraph2')}
-              </p>
+              {storyIntro.map((paragraph, i) => (
+                <p
+                  key={i}
+                  className={`text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed ${i < storyIntro.length - 1 ? 'mb-4' : ''}`}
+                >
+                  {paragraph}
+                </p>
+              ))}
             </div>
             <div className="space-y-4">
               {timelineEvents.map((event) => (

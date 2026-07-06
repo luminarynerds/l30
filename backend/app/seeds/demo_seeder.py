@@ -107,6 +107,40 @@ ORANGE: dict[str, Any] = {
     "hero_subtitle": "You belong here.",
     # orangepl.org/history.php: "library tradition began in 1883".
     "tagline": "Serving Orange since 1883.",
+    # Real history from orangepl.org/history.php -- replaces the stock
+    # fictional About-page timeline.
+    "about_story": {
+        "intro": [
+            "Orange's library tradition goes back to 1883, and since 1901 it has "
+            "lived in one of the city's great buildings: a Beaux-Arts landmark "
+            "designed by McKim, Mead & White, its columns still standing over Main "
+            "Street. In 1945, Orange residents voted to make it a free public "
+            "library, owned by and open to everyone.",
+            "More than a century on, the mission hasn't changed: a place where "
+            "every resident can read, learn, connect, and get help, no purchase "
+            "necessary, no questions asked.",
+        ],
+        "timeline": [
+            {"year": "1883", "title": "A library for Orange",
+             "description": "The Orange library tradition begins, with a lending "
+                            "collection serving the growing township."},
+            {"year": "1901", "title": "A landmark home",
+             "description": "McKim, Mead & White design the library's Beaux-Arts "
+                            "building on Main Street, with its Ionic and Doric "
+                            "columns and richly ornamented details."},
+            {"year": "1945", "title": "Free to all",
+             "description": "Orange residents vote by referendum to establish a "
+                            "free public library, open to every resident at no "
+                            "charge."},
+            {"year": "1981", "title": "Historic recognition",
+             "description": "The library's building earns historic landmark "
+                            "designation, preserving it for future generations."},
+            {"year": "Today", "title": "Still serving Orange",
+             "description": "More than 72,000 items, programs for every "
+                            "generation, and a building that has anchored Main "
+                            "Street for over a century."},
+        ]
+    },
 }
 
 _ITEM_TYPE_MAP = {
@@ -445,6 +479,7 @@ async def _seed_branding(db: AsyncSession, branding: dict) -> None:
     row.hero_title = branding["hero_title"]
     row.hero_subtitle = branding["hero_subtitle"]
     row.tagline = branding["tagline"]
+    row.about_story = branding.get("about_story")
 
 
 async def _already_seeded(db: AsyncSession) -> bool:
