@@ -179,21 +179,35 @@ class TestDashboardMetricsLoading:
 
     async def test_dashboard_stats_calculates_holds(self, client, db_session, staff_user, token, patron, item):
         """Verify pending and ready holds are calculated correctly"""
+        # ix_active_user_item_hold enforces at most one active hold per
+        # (user_id, item_id) -- a second item is needed for the second hold.
+        item2 = CatalogItem(
+            title="Dashboard Test Book 2",
+            author="Test Author",
+            isbn="978-0-888888-88-9",
+            status=ItemStatus.available,
+            call_number="DASH-002",
+            barcode="DASH-BARCODE-002",
+            publication_year=2024,
+        )
+        db_session.add(item2)
+        await db_session.flush()
+
         # Create pending holds
         pending_hold = Hold(
             user_id=patron.id,
             item_id=item.id,
             status=HoldStatus.pending,
-            placed_at=datetime.now(timezone.utc)
+            created_at=datetime.now(timezone.utc)
         )
         db_session.add(pending_hold)
 
         # Create ready holds
         ready_hold = Hold(
             user_id=patron.id,
-            item_id=item.id,
+            item_id=item2.id,
             status=HoldStatus.ready,
-            placed_at=datetime.now(timezone.utc)
+            created_at=datetime.now(timezone.utc)
         )
         db_session.add(ready_hold)
         await db_session.commit()
@@ -292,13 +306,25 @@ class TestKeyOperationalIndicators:
 
     async def test_holds_ready_for_pickup_indicator(self, client, db_session, staff_user, token, patron, item):
         """Verify holds ready for pickup indicator displays correctly"""
-        # Create ready holds
+        # ix_active_user_item_hold enforces at most one active hold per
+        # (user_id, item_id) -- each ready hold needs its own item.
         for i in range(5):
+            hold_item = CatalogItem(
+                title=f"Dashboard Pickup Book {i}",
+                author="Test Author",
+                isbn=f"978-0-777777-{i:02d}-0",
+                status=ItemStatus.available,
+                call_number=f"PICKUP-{i:03d}",
+                barcode=f"PICKUP-BARCODE-{i:03d}",
+                publication_year=2024,
+            )
+            db_session.add(hold_item)
+            await db_session.flush()
             hold = Hold(
                 user_id=patron.id,
-                item_id=item.id,
+                item_id=hold_item.id,
                 status=HoldStatus.ready,
-                placed_at=datetime.now(timezone.utc)
+                created_at=datetime.now(timezone.utc)
             )
             db_session.add(hold)
         await db_session.commit()
@@ -412,13 +438,25 @@ class TestAlertsAndNotifications:
 
     async def test_alerts_display_when_holds_ready(self, client, db_session, staff_user, token, patron, item):
         """Verify alerts display when holds are ready"""
-        # Create multiple ready holds
+        # ix_active_user_item_hold enforces at most one active hold per
+        # (user_id, item_id) -- each ready hold needs its own item.
         for i in range(15):
+            hold_item = CatalogItem(
+                title=f"Dashboard Alert Book {i}",
+                author="Test Author",
+                isbn=f"978-0-666666-{i:02d}-0",
+                status=ItemStatus.available,
+                call_number=f"ALERT-{i:03d}",
+                barcode=f"ALERT-BARCODE-{i:03d}",
+                publication_year=2024,
+            )
+            db_session.add(hold_item)
+            await db_session.flush()
             hold = Hold(
                 user_id=patron.id,
-                item_id=item.id,
+                item_id=hold_item.id,
                 status=HoldStatus.ready,
-                placed_at=datetime.now(timezone.utc)
+                created_at=datetime.now(timezone.utc)
             )
             db_session.add(hold)
         await db_session.commit()
@@ -465,10 +503,22 @@ class TestAlertsAndNotifications:
         )
         assert response.status_code == status.HTTP_200_OK
 
-        # Update preferences
+        # Update preferences -- PUT /preferences takes a granular per-type
+        # list (UpdateNotificationPreferencesRequest in
+        # app/schemas/notification_preferences.py), not the old flat
+        # email_notifications/sms_notifications shape.
         response = await client.put(
             "/api/v1/notifications/preferences",
-            json={"email_notifications": True, "sms_notifications": True},
+            json={
+                "preferences": [
+                    {
+                        "notification_type": "hold_ready",
+                        "label": "Hold ready for pickup",
+                        "channel_email": True,
+                        "channel_sms": True,
+                    }
+                ]
+            },
             headers={"Authorization": f"Bearer {token}"}
         )
         assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED]

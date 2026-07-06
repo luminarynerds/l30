@@ -95,20 +95,26 @@ from unittest.mock import AsyncMock, patch
 
 
 @pytest.mark.asyncio
-async def test_indie_returns_results_and_true_total():
+async def test_indie_returns_results_and_true_total(test_db):
+    """_search_indie_ebooks reads the owned indie_ebooks table directly --
+    the MetisLib client call was removed in the Tier-3 cutover (see
+    app/services/unified_search_service.py:524 docstring: "MetisLib client
+    call removed (Tier-3 cutover)"). It no longer proxies MetisLib's catalog
+    API, so there's nothing left to mock via get_metislib_client; seed the
+    local table instead.
+    """
     from app.services.unified_search_service import UnifiedSearchService
-    svc = UnifiedSearchService(db=None)  # indie path does not touch self.db
-    fake = AsyncMock(return_value={
-        "items": [{"id": 7, "title": "Indie One", "author_name": "A",
-                   "isbn": "999", "publication_year": 2024}],
-        "total": 178, "page": 1, "per_page": 100, "total_pages": 2,
-    })
-    # _search_indie_ebooks does `from ..services.metislib_client import
-    # get_metislib_client` INSIDE the method, so patch it at the source module.
-    with patch("app.services.metislib_client.get_metislib_client",
-               return_value=AsyncMock(search_catalog=fake)):
-        results, total = await svc._search_indie_ebooks("*", None, 100)
-    assert total == 178
+    from app.models.indie_ebook_borrow import IndieEbook
+
+    test_db.add(IndieEbook(
+        title="Indie One", author_pen_name="A", isbn="999",
+        publication_year=2024, copies_owned=1,
+    ))
+    await test_db.commit()
+
+    svc = UnifiedSearchService(db=test_db)
+    results, total = await svc._search_indie_ebooks("*", None, 100)
+    assert total == 1
     assert len(results) == 1 and results[0].title == "Indie One"
 
 
@@ -161,23 +167,28 @@ async def test_search_merges_true_totals_and_paginates():
 
 
 @pytest.mark.asyncio
-async def test_indie_pages_through_metislib_100_cap():
-    """MetisLib hard-caps per_page at 100; indie must page to gather all 178."""
+async def test_indie_pages_through_metislib_100_cap(test_db):
+    """Requesting a small limit still reports the true total, not just the
+    capped page size.
+
+    REWRITTEN: the original test exercised MetisLib's 100-per-page API cap
+    and this method's page-looping logic to gather all results despite it.
+    That pagination logic no longer exists -- the Tier-3 cutover replaced
+    the remote MetisLib call with a single local query
+    (`.limit(min(limit, MAX_MERGE_WINDOW))`, see
+    app/services/unified_search_service.py:524). What's left worth testing:
+    the count query (true total) is independent of the results query
+    (which is subject to `limit`), so a small `limit` still reports the
+    real total row count.
+    """
     from app.services.unified_search_service import UnifiedSearchService
-    svc = UnifiedSearchService(db=None)
+    from app.models.indie_ebook_borrow import IndieEbook
 
-    def page_resp(*args, **kwargs):
-        p = kwargs.get("page", 1)
-        if p == 1:
-            return {"items": [{"id": i, "title": f"E{i}"} for i in range(100)],
-                    "total": 178, "page": 1, "per_page": 100}
-        return {"items": [{"id": i, "title": f"E{i}"} for i in range(100, 178)],
-                "total": 178, "page": 2, "per_page": 100}
+    for i in range(5):
+        test_db.add(IndieEbook(title=f"E{i}", copies_owned=1))
+    await test_db.commit()
 
-    fake = AsyncMock(side_effect=page_resp)
-    with patch("app.services.metislib_client.get_metislib_client",
-               return_value=AsyncMock(search_catalog=fake)):
-        results, total = await svc._search_indie_ebooks("*", None, 1000)
-    assert total == 178
-    assert len(results) == 178
-    assert fake.await_count == 2
+    svc = UnifiedSearchService(db=test_db)
+    results, total = await svc._search_indie_ebooks("*", None, 3)
+    assert total == 5
+    assert len(results) == 3

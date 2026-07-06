@@ -33,9 +33,43 @@ from app.services.onboarding_service import (
 )
 
 
+@pytest.fixture
+async def admin_client(test_db, test_admin):
+    """Async HTTP client authenticated as an admin user.
+
+    PATCH /api/v1/onboarding/{id} is gated to admin/director/super_admin
+    (app/api/v1/onboarding.py: require_role(ADMIN, DIRECTOR, SUPER_ADMIN) --
+    "Matches StaffOnboardingPage's MANAGER_ROLES gate"), so the plain
+    conftest.py `staff_client` (role=STAFF) can never call it. Mirrors
+    staff_client's own pattern, just with an admin-role user.
+    """
+    from httpx import AsyncClient, ASGITransport
+    from app.core.database import get_db
+    from app.api.v1.auth.helpers import get_current_user
+    from app.main import app
+
+    async def override_get_db():
+        yield test_db
+
+    async def override_get_current_user():
+        return test_admin
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = override_get_current_user
+    app.state.setup_complete = True
+
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as ac:
+            yield ac
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(get_current_user, None)
+
+
 @pytest.mark.asyncio
 async def test_patch_recalculates_progress_when_status_changes(
-    staff_client, db_session, test_staff
+    admin_client, db_session, test_staff
 ):
     """PATCH /onboarding/{id} must recalculate progress; revert fails red."""
     onboarding = await StaffOnboardingService.create_onboarding(
@@ -87,7 +121,7 @@ async def test_patch_recalculates_progress_when_status_changes(
     await db_session.commit()
 
     # Hit the real PATCH endpoint with only a status field.
-    response = await staff_client.patch(
+    response = await admin_client.patch(
         f"/api/v1/onboarding/{onboarding.id}",
         json={"status": "completed"},
     )

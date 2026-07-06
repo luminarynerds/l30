@@ -42,6 +42,18 @@ class ReportFilters:
     extra: Dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self):
+        if self.start_date is None and self.fiscal_year is not None:
+            # Not every builder reads filters.fiscal_year directly (only
+            # compliance/financial do) -- most just filter on
+            # start_date/end_date. Derive a concrete range so those builders
+            # don't compare a column to None. Default FY start month (July)
+            # matches UsageStatisticsSettings.fiscal_year_start_month's
+            # fallback in app/services/usage_statistics_service.py when no
+            # per-branch settings row overrides it.
+            from datetime import timedelta
+            fy_start_month = 7
+            self.start_date = datetime(self.fiscal_year - 1, fy_start_month, 1, tzinfo=timezone.utc)
+            self.end_date = datetime(self.fiscal_year, fy_start_month, 1, tzinfo=timezone.utc) - timedelta(days=1)
         if self.start_date is None and self.fiscal_year is None:
             from datetime import timedelta
             self.end_date = self.end_date or datetime.now(timezone.utc)

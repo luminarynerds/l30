@@ -311,11 +311,24 @@ class TestSavedSearchesFeatureFlag:
 
     @pytest.mark.asyncio
     async def test_router_returns_404_when_feature_disabled(
-        self, client, auth_as_patron_a
+        self, client, auth_as_patron_a, test_db
     ):
-        # NOTE: deliberately NOT using the enable_feature fixture — the
-        # real guard should short-circuit because the default
-        # OrganizationFeatures row has saved_searches_enabled=False.
+        # NOTE: deliberately NOT using the enable_feature fixture -- that
+        # overrides the dependency entirely rather than exercising the real
+        # guard. saved_searches_enabled flipped to default=True org-wide
+        # once notifier delivery was verified (see git blame on
+        # app/models/organization_features.py), so the disabled path now
+        # has to be constructed explicitly rather than relying on the
+        # out-of-the-box default.
+        from app.services.organization_features_service import (
+            OrganizationFeaturesService,
+        )
+
+        features = await OrganizationFeaturesService.get_or_create_features(test_db)
+        features.saved_searches_enabled = False
+        await test_db.commit()
+        await OrganizationFeaturesService.invalidate_cache()
+
         resp = await client.get("/api/v1/patrons/me/saved-searches")
         assert resp.status_code == 404
         resp = await client.post(

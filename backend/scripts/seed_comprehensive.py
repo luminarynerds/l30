@@ -337,7 +337,7 @@ async def seed_all():
 
                 await session.execute(text(
                     "INSERT INTO catalog_items (title, author, item_type, status, isbn, publisher, publication_year, description, subjects, page_count, dewey_decimal, location, barcode, cataloging_status, share_count, sensitivity_level, total_checkouts) "
-                    "VALUES (:t, :a, :it, 'available', :i, :pb, :y, :d, :s, :p, :dw, 'Main Branch', :b, 'CATALOGED', 0, 'PUBLIC', 0)"
+                    "VALUES (:t, :a, :it, 'available', :i, :pb, :y, :d, :s, :p, :dw, 'Main Branch', :b, 'cataloged', 0, 'public', 0)"
                 ), {
                     "t": item["title"],
                     "a": item.get("author"),
@@ -424,12 +424,12 @@ async def seed_all():
             if existing_count == 0:
                 # Seed Staff Training Course - Library Essentials
                 await session.execute(text("""
-                    INSERT INTO courses (title, description, access_level, is_published, estimated_minutes, difficulty, sensory_warning, xp_reward)
+                    INSERT INTO courses (title, description, access_level, lifecycle_stage, estimated_minutes, difficulty, sensory_warning, xp_reward)
                     VALUES (
                         'Library Essentials',
                         'A comprehensive introduction to working at Bébé Memorial Library. This course covers our values, daily operations, and patron service - all designed with neurodivergent-friendly practices in mind.',
                         'staff',
-                        true,
+                        'published',
                         90,
                         'beginner',
                         'This course contains text-based content only. No flashing images, auto-playing videos, or sudden sounds. Take breaks as needed.',
@@ -484,12 +484,12 @@ async def seed_all():
 
                 # Seed Patron Course - Digital Literacy Basics
                 await session.execute(text("""
-                    INSERT INTO courses (title, description, access_level, is_published, estimated_minutes, difficulty, sensory_warning, xp_reward)
+                    INSERT INTO courses (title, description, access_level, lifecycle_stage, estimated_minutes, difficulty, sensory_warning, xp_reward)
                     VALUES (
                         'Digital Literacy Basics',
                         'Learn essential digital skills for navigating the internet, using email, and staying safe online. Perfect for beginners or anyone wanting to refresh their knowledge.',
                         'patron',
-                        true,
+                        'published',
                         60,
                         'beginner',
                         'This course contains text-based content with some example screenshots. No auto-playing media or flashing content.',
@@ -523,12 +523,12 @@ async def seed_all():
 
                 # Seed Patron Course - Library Tour
                 await session.execute(text("""
-                    INSERT INTO courses (title, description, access_level, is_published, estimated_minutes, difficulty, sensory_warning, xp_reward)
+                    INSERT INTO courses (title, description, access_level, lifecycle_stage, estimated_minutes, difficulty, sensory_warning, xp_reward)
                     VALUES (
                         'Library Tour: Getting Started',
                         'A gentle introduction to using the Bébé Memorial Library. Learn about our services, how to find books, and what resources are available to you.',
                         'patron',
-                        true,
+                        'published',
                         30,
                         'beginner',
                         'Text-based course with calm pacing. No multimedia. Self-paced - take breaks as needed.',
