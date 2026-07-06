@@ -15,6 +15,7 @@ sub-routers. Each sub-router handles a specific area of board governance:
 - notices.py     - Public meeting notice generation and compliance
 - motions.py     - Motions and resolutions
 - committees.py  - Committee management
+- public.py      - Unauthenticated notice-gated public transparency API
 - reports.py     - Board report generation (PDF, PowerPoint)
 - pdf_exports.py - PDF export endpoints for agendas, minutes, notices, packets
 - retention.py   - Records retention schedules and legal holds
@@ -49,6 +50,7 @@ from . import (
     motions,
     notices,
     pdf_exports,
+    public,
     public_comments,
     recusals,
     reports,
@@ -114,6 +116,7 @@ router.include_router(notices.router)
 router.include_router(motions.router)
 router.include_router(committees.router)
 router.include_router(public_comments.router)
+router.include_router(public.router)
 
 # Reports and PDF exports
 router.include_router(reports.router)
