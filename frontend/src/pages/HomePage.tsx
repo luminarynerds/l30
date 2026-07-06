@@ -283,6 +283,8 @@ export default function HomePage(): React.ReactElement {
           todayHoursLabel={todayHoursLabel}
           announcements={announcementsData?.items ?? null}
           upcomingEvent={eventsData?.data?.[0] ?? null}
+          weekly={libraryHours?.weekly ?? null}
+          overrides={libraryHours?.overrides ?? null}
         />
       </section>
 
