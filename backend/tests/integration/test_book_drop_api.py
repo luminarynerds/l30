@@ -107,7 +107,7 @@ class TestBookDropManagement:
 
     async def test_create_book_drop(self, client, admin_auth_headers):
         """Test creating a new book drop."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/book-drop/locations",
             json={
                 "name": "Test Book Drop",
@@ -131,7 +131,7 @@ class TestBookDropManagement:
 
     async def test_create_book_drop_duplicate_code(self, client, test_book_drop, admin_auth_headers):
         """Test that duplicate codes are rejected."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/book-drop/locations",
             json={
                 "name": "Another Drop",
@@ -146,7 +146,7 @@ class TestBookDropManagement:
 
     async def test_list_book_drops(self, client, test_book_drop, staff_auth_headers):
         """Test listing book drops."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/book-drop/locations",
             headers=staff_auth_headers
         )
@@ -158,7 +158,7 @@ class TestBookDropManagement:
 
     async def test_get_book_drop(self, client, test_book_drop, staff_auth_headers):
         """Test getting a specific book drop."""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/book-drop/locations/{test_book_drop.id}",
             headers=staff_auth_headers
         )
@@ -170,7 +170,7 @@ class TestBookDropManagement:
 
     async def test_update_book_drop(self, client, test_book_drop, admin_auth_headers):
         """Test updating a book drop."""
-        response = client.patch(
+        response = await client.patch(
             f"/api/v1/book-drop/locations/{test_book_drop.id}",
             json={
                 "name": "Updated Drop Name",
@@ -186,7 +186,7 @@ class TestBookDropManagement:
 
     async def test_create_book_drop_requires_admin(self, client, staff_auth_headers):
         """Test that staff cannot create book drops."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/book-drop/locations",
             json={
                 "name": "Staff Drop",
@@ -205,7 +205,7 @@ class TestCheckInSessions:
 
     async def test_start_session(self, client, staff_auth_headers, test_book_drop):
         """Test starting a check-in session."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/book-drop/sessions",
             json={
                 "book_drop_id": test_book_drop.id,
@@ -223,7 +223,7 @@ class TestCheckInSessions:
 
     async def test_start_session_without_book_drop(self, client, staff_auth_headers):
         """Test starting a session without book drop (manual backdating)."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/book-drop/sessions",
             json={
                 "branch_location": "Main Library",
@@ -250,7 +250,7 @@ class TestCheckInSessions:
         test_db.add(session)
         await test_db.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/book-drop/sessions/active",
             headers=staff_auth_headers
         )
@@ -276,7 +276,7 @@ class TestCheckInSessions:
         await test_db.commit()
         await test_db.refresh(session)
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/book-drop/sessions/{session.id}/end",
             headers=staff_auth_headers
         )
@@ -310,7 +310,7 @@ class TestCheckInOperations:
         await test_db.commit()
         await test_db.refresh(session)
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/book-drop/sessions/{session.id}/checkin",
             json={
                 "session_id": session.id,
@@ -340,7 +340,7 @@ class TestCheckInOperations:
         await test_db.commit()
         await test_db.refresh(session)
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/book-drop/sessions/{session.id}/checkin",
             json={
                 "session_id": session.id,
@@ -372,7 +372,7 @@ class TestCheckInOperations:
         await test_db.commit()
         await test_db.refresh(session)
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/book-drop/sessions/{session.id}/checkin",
             json={
                 "session_id": session.id,
@@ -440,7 +440,7 @@ class TestBatchCheckIn:
         await test_db.commit()
         await test_db.refresh(session)
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/book-drop/sessions/{session.id}/batch",
             json={
                 "session_id": session.id,
@@ -467,7 +467,7 @@ class TestStatistics:
         from datetime import date
 
         today = date.today()
-        response = client.get(
+        response = await client.get(
             "/api/v1/book-drop/statistics",
             params={
                 "start_date": (today - timedelta(days=7)).isoformat(),
@@ -485,7 +485,7 @@ class TestStatistics:
         from datetime import date
 
         today = date.today()
-        response = client.get(
+        response = await client.get(
             "/api/v1/book-drop/statistics/summary",
             params={
                 "start_date": (today - timedelta(days=7)).isoformat(),
@@ -506,7 +506,7 @@ class TestExceptionHandling:
 
     async def test_list_exceptions(self, client, staff_auth_headers):
         """Test listing unresolved exceptions."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/book-drop/exceptions",
             headers=staff_auth_headers
         )
@@ -551,7 +551,7 @@ class TestExceptionHandling:
         await test_db.commit()
         await test_db.refresh(exception)
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/book-drop/exceptions/{exception.id}/resolve",
             json={
                 "action_taken": "Sent to repair shop"
@@ -571,7 +571,7 @@ class TestAuthorization:
 
     async def test_unauthenticated_access_denied(self, client):
         """Test that unauthenticated requests are denied."""
-        response = client.get("/api/v1/book-drop/locations")
+        response = await client.get("/api/v1/book-drop/locations")
         assert response.status_code == 401
 
     async def test_patron_access_denied(self, client, test_patron):
@@ -579,7 +579,7 @@ class TestAuthorization:
         token = create_access_token(subject=str(test_patron.id))
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/book-drop/locations",
             headers=headers
         )

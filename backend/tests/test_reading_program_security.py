@@ -89,7 +89,7 @@ class TestLeaderboardPrivacy:
     ):
         """Test that reading programs leaderboard doesn't expose user_id."""
         # Login
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -99,7 +99,7 @@ class TestLeaderboardPrivacy:
         token = login_response.json()["access_token"]
 
         # Get leaderboard
-        response = client.get(
+        response = await client.get(
             f"/api/v1/reading-programs/programs/{reading_program.id}/leaderboard",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -123,7 +123,7 @@ class TestLeaderboardPrivacy:
         self, client, test_patron, reading_program, multiple_users_with_registrations
     ):
         """Test that reading programs leaderboard doesn't expose email."""
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -132,7 +132,7 @@ class TestLeaderboardPrivacy:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/reading-programs/programs/{reading_program.id}/leaderboard",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -150,7 +150,7 @@ class TestLeaderboardPrivacy:
         self, client, test_patron, reading_program, multiple_users_with_registrations
     ):
         """Test that reading programs leaderboard doesn't expose full name."""
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -159,7 +159,7 @@ class TestLeaderboardPrivacy:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/reading-programs/programs/{reading_program.id}/leaderboard",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -178,7 +178,7 @@ class TestLeaderboardPrivacy:
         self, client, test_patron, multiple_users_with_registrations
     ):
         """Test that read-to-reduce leaderboard doesn't expose user_id."""
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -187,7 +187,7 @@ class TestLeaderboardPrivacy:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/reading/leaderboard",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -228,7 +228,7 @@ class TestLeaderboardPrivacy:
         test_db.add(log_entry)
         await test_db.commit()
 
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -237,7 +237,7 @@ class TestLeaderboardPrivacy:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/reading-programs/programs/{reading_program.id}/leaderboard",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -268,7 +268,7 @@ class TestAchievementEdgeCases:
         await test_db.commit()
         await test_db.refresh(registration)
 
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -278,7 +278,7 @@ class TestAchievementEdgeCases:
         token = login_response.json()["access_token"]
 
         # Log reading to trigger first-book badge
-        response1 = client.post(
+        response1 = await client.post(
             "/api/v1/reading-programs/log-entries-with-achievements",
             json={
                 "registration_id": registration.id,
@@ -292,7 +292,7 @@ class TestAchievementEdgeCases:
         _ = response1.json()["achievements_earned"]
 
         # Log again - should not get the same badge
-        response2 = client.post(
+        response2 = await client.post(
             "/api/v1/reading-programs/log-entries-with-achievements",
             json={
                 "registration_id": registration.id,
@@ -325,7 +325,7 @@ class TestAchievementEdgeCases:
         await test_db.commit()
         await test_db.refresh(registration)
 
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -335,7 +335,7 @@ class TestAchievementEdgeCases:
         token = login_response.json()["access_token"]
 
         # Get streak info
-        response = client.get(
+        response = await client.get(
             f"/api/v1/reading-programs/registrations/{registration.id}/streak",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -370,7 +370,7 @@ class TestAchievementEdgeCases:
         test_db.add(log_entry)
         await test_db.commit()
 
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -379,7 +379,7 @@ class TestAchievementEdgeCases:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/reading-programs/registrations/{registration.id}/badges",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -418,7 +418,7 @@ class TestAchievementEdgeCases:
         test_db.add(log_entry)
         await test_db.commit()
 
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -427,7 +427,7 @@ class TestAchievementEdgeCases:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/reading-programs/registrations/{registration.id}/badges",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -457,7 +457,7 @@ class TestAchievementEdgeCases:
         await test_db.commit()
         await test_db.refresh(registration)
 
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -466,7 +466,7 @@ class TestAchievementEdgeCases:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/reading-programs/registrations/{registration.id}/badges",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -487,7 +487,7 @@ class TestAchievementEdgeCases:
         await test_db.commit()
         await test_db.refresh(registration)
 
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": "testuser@example.com",
@@ -496,7 +496,7 @@ class TestAchievementEdgeCases:
         )
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/reading-programs/registrations/{registration.id}/badges",
             headers={"Authorization": f"Bearer {token}"},
         )
