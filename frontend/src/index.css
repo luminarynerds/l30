@@ -95,12 +95,22 @@ input, textarea, select { font-family: inherit; }
 }
 
 @layer base {
+/* Contain full-bleed breakouts (e.g. the tenant hero photo, sized 100vw) so a
+   viewport slightly wider than the content area can't spawn a horizontal
+   scrollbar. Applied to html because html is the scroll container here; `clip`
+   (not `hidden`) avoids creating a scroll container, so position:sticky and the
+   sticky header keep working. */
+html {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   background-color: #1E1A24;
   color: #F0ECF0;
   border-color: #4A4550;
+  overflow-x: clip;
 }
 /* WCAG 1.4.12 — ensure headings have comfortable line-height */
 h1, h2, h3, h4, h5, h6 {
@@ -1198,6 +1208,20 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
 /* ============================================================================
    L30 Specific — editorial flourishes
    ============================================================================ */
+
+/* Ken Burns: slow zoom toward the building's upper-right focal point on the
+   tenant hero photo. Purely decorative. The global reduced-motion reset above
+   (@media prefers-reduced-motion + .reduce-motion toggle) disables this, so
+   motion-sensitive patrons get a static, slightly-zoomed frame. */
+@keyframes l30-ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+.l30-ken-burns {
+  transform-origin: 65% 35%;
+  animation: l30-ken-burns 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
 
 /* Subtle grain texture overlay for depth */
 .l30-grain::before {

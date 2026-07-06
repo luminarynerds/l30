@@ -2631,7 +2631,7 @@
     "subscribeSuccess": "¡Gracias por suscribirse! Revise su correo para confirmar.",
     "subscribing": "Suscribiendo...",
     "supportLibrary": "Apoye a la biblioteca",
-    "tagline": "Sirviendo a nuestra comunidad desde 1952",
+    "tagline": "Sirviendo a nuestra comunidad.",
     "terms": "Términos",
     "termsOfService": "Términos de servicio",
     "timesFriSat": "10 AM – 6 PM",
@@ -2765,8 +2765,7 @@
       "searchLabel": "Explore nuestra colección",
       "searchPlaceholder": "Buscar libros, DVD, audiolibros...",
       "subtitle": {
-        "closing": "Un lugar hecho para su curiosidad, su ritmo y su próxima idea. Donde los bibliotecarios conocen su nombre. Donde cada versión de usted tiene un lugar. Todo lo que necesita ya está aquí. Solo hace falta una credencial de la biblioteca.",
-        "opening": "Usted pertenece aquí."
+        "closing": "Un lugar hecho para su curiosidad, su ritmo y su próxima idea. Donde los bibliotecarios conocen su nombre. Donde cada versión de usted tiene un lugar. Todo lo que necesita ya está aquí. Solo hace falta una credencial de la biblioteca."
       },
       "tagline": "Gratis para todos. Abierto a todos.",
       "title": "Cada mente. Cada cuerpo. <em>Cada</em> capítulo.",
@@ -11115,7 +11114,9 @@
       "whatDidYouDo": "¿Qué hizo?",
       "trackYourTrainingCompletionAnd": "Registre la finalización de su capacitación y las renovaciones",
       "opportunitiesThatMatchYourSkills": "Oportunidades que coinciden con sus habilidades",
-      "noRecognitionYetKeepUp": "Aún no hay reconocimientos. ¡Siga con el gran trabajo!"
+      "noRecognitionYetKeepUp": "Aún no hay reconocimientos. ¡Siga con el gran trabajo!",
+      "noRecognitionYet": "Aún no hay reconocimientos.",
+      "keepUpGreatWork": "¡Siga con el gran trabajo!"
     },
     "account": {
       "accessibilitySettingsSection": {

@@ -223,7 +223,7 @@ export default function SchoolImpactReportingPage() {
   if (view === 'comparison') {
     return (
       <AdminShell title="School Comparison Report">
-        <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+        <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4 md:p-8">
           <div className="max-w-6xl mx-auto">
             <button
               onClick={() => setView('detail')}
@@ -261,7 +261,7 @@ export default function SchoolImpactReportingPage() {
 
   return (
 
-    <AdminShell title="School Comparison Report">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+    <AdminShell title="School Comparison Report">    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
           <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">

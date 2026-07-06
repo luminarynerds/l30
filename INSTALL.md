@@ -304,6 +304,23 @@ else:
 "
 ```
 
+## Feature presets
+
+Partway through the setup wizard you'll be asked to pick a feature preset.
+This turns whole feature areas on or off at once so you aren't starting from
+a blank, everything-disabled system (or an overwhelming one with every
+module lit up). You can change individual features later from the admin
+dashboard — the preset is just a starting point.
+
+| Preset | What it turns on | Best for |
+|--------|-------------------|----------|
+| `barebones` | The minimum to run circulation: front desk, print hold slips, hold trap cards, email notifications. Everything else (events, community features, gamification, processing queue, etc.) stays off. | Testing a fork, or a very small operation that only needs check-in/checkout. |
+| `small_library` | Front desk, collection management, community features, events, email + in-app notifications, processing queue, print hold slips, hold trap cards. | Most single-branch public libraries — circulation plus the day-to-day extras, without the full admin surface area. |
+| `full` | Every feature flag in the system. | Libraries that want everything available immediately and will disable what they don't use. |
+
+The exact field-by-field definitions live in
+`backend/app/api/v1/organization_features.py` (`PRESETS`).
+
 ## Step 9: Set up automatic SSL renewal
 
 ```

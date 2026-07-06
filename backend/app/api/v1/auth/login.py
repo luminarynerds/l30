@@ -411,9 +411,14 @@ async def login(
     set_refresh_token_cookie(response, refresh_token_str)
 
     # --- 2FA Enforcement for admin roles ---
+    # Forced only when require_admin_2fa is on (default). Self-host/fork builds
+    # turn it off so admins can log in without setting up an authenticator first;
+    # 2FA is still available to opt into via account settings.
     ADMIN_ROLES = {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}
     requires_2fa_setup = (
-        user.role in ADMIN_ROLES and not user.totp_enabled
+        settings.require_admin_2fa
+        and user.role in ADMIN_ROLES
+        and not user.totp_enabled
     )
 
     if requires_2fa_setup:

@@ -7,6 +7,9 @@ import ReactDOM from 'react-dom/client'
 import * as Sentry from "@/lib/sentry-lazy"
 import App from './App'
 import './index.css'
+import '@fontsource/cormorant-garamond/500.css'
+import '@fontsource/cormorant-garamond/600.css'
+import '@fontsource/cormorant-garamond/700.css'
 import { getInitialLanguage, loadLanguage } from './i18n/translations'
 import { shouldReloadAfterChunkError } from './utils/lazyWithRetry'
 
