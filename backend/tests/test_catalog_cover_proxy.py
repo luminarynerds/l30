@@ -222,6 +222,7 @@ async def test_fetch_and_cache_rejects_no_cover_sentinel(tmp_path, monkeypatch):
         status_code = 200
         content = b"\x00" * 43  # below the 256-byte floor
         headers = {"content-type": "image/jpeg"}
+        is_redirect = False
 
     class _Client:
         async def __aenter__(self):

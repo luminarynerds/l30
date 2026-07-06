@@ -108,7 +108,17 @@ class TestBugFixVerification:
     async def test_concurrent_checkout_fixed_unique_constraint_prevents_duplicate(
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
-        """Verify FIX: Unique constraint now prevents two users from checking out same item."""
+        """Verify FIX: Unique constraint prevents two active checkouts of the same COPY.
+
+        Uniqueness is enforced per physical copy (ix_active_item_copy_checkout on
+        item_copy_id), not per title (see app/models/circulation.py Checkout
+        model and alembic/versions/drop_title_active_idx_001.py, #1427). A
+        multi-copy title must allow one active checkout per copy concurrently,
+        so this test exercises two checkouts of the *same* copy, not just the
+        same title.
+        """
+        from app.models.inventory import ItemCopy
+
         # Create two different patrons
         patron1 = User(
             email="fix_patron1@example.com",
@@ -135,22 +145,32 @@ class TestBugFixVerification:
 
         # Ensure item is available
         test_catalog_item.status = ItemStatus.available
+        copy = ItemCopy(
+            catalog_item_id=test_catalog_item.id,
+            barcode="FIX-COPY-001",
+            condition="excellent",
+        )
+        test_db.add(copy)
         await test_db.commit()
+        await test_db.refresh(copy)
 
-        # Create first checkout
+        # Create first checkout of the copy
         checkout1 = Checkout(
             user_id=patron1.id,
             item_id=test_catalog_item.id,
+            item_copy_id=copy.id,
             due_date=datetime.now(timezone.utc) + timedelta(days=21),
             status=CheckoutStatus.active,
         )
         test_db.add(checkout1)
         await test_db.commit()
 
-        # FIX: Try to create second checkout - should fail due to unique constraint
+        # FIX: Try to check out the SAME copy again - should fail due to the
+        # per-copy unique constraint.
         checkout2 = Checkout(
             user_id=patron2.id,
             item_id=test_catalog_item.id,
+            item_copy_id=copy.id,
             due_date=datetime.now(timezone.utc) + timedelta(days=21),
             status=CheckoutStatus.active,
         )

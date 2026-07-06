@@ -72,6 +72,12 @@ class TestDashboardRealTimeUpdates:
         item
     ):
         """Verify new checkout updates dashboard metrics in real-time"""
+        # Capture ids before any request -- the dashboard endpoint commits on
+        # its own session and expires ORM-bound attributes on `patron`/`item`
+        # (AsyncSession has no implicit-lazy-load support, so a later bare
+        # `patron.id` access raises MissingGreenlet).
+        patron_id, item_id = patron.id, item.id
+
         # Get baseline metrics
         response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
@@ -81,8 +87,8 @@ class TestDashboardRealTimeUpdates:
 
         # Create new checkout
         checkout = Checkout(
-            user_id=patron.id,
-            item_id=item.id,
+            user_id=patron_id,
+            item_id=item_id,
             checked_out_at=datetime.now(timezone.utc),
             due_date=date.today() + timedelta(days=14),
             status=CheckoutStatus.active
@@ -110,6 +116,10 @@ class TestDashboardRealTimeUpdates:
         item
     ):
         """Verify new hold updates dashboard metrics in real-time"""
+        # Capture ids before any request -- see comment in
+        # test_new_checkout_updates_metrics_in_realtime.
+        patron_id, item_id = patron.id, item.id
+
         # Get baseline
         response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
@@ -119,10 +129,10 @@ class TestDashboardRealTimeUpdates:
 
         # Create ready hold
         hold = Hold(
-            user_id=patron.id,
-            item_id=item.id,
+            user_id=patron_id,
+            item_id=item_id,
             status=HoldStatus.ready,
-            placed_at=datetime.now(timezone.utc)
+            created_at=datetime.now(timezone.utc)
         )
         db_session.add(hold)
         await db_session.commit()
@@ -168,9 +178,9 @@ class TestDashboardRealTimeUpdates:
         activities = response.json()['activities']
         assert len(activities) > 0
 
-        # Find checkout activity
+        # Find checkout activity (ActivityItem's field is `activity_type`)
         checkout_activity = next(
-            (a for a in activities if a['type'] == 'checkout'),
+            (a for a in activities if a['activity_type'] == 'checkout'),
             None
         )
         assert checkout_activity is not None
@@ -216,6 +226,10 @@ class TestDashboardRealTimeUpdates:
         patron
     ):
         """Verify fines are updated in real-time"""
+        # Capture id before any request -- see comment in
+        # test_new_checkout_updates_metrics_in_realtime.
+        patron_id = patron.id
+
         # Get baseline fines
         response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
@@ -225,7 +239,7 @@ class TestDashboardRealTimeUpdates:
 
         # Create new fine
         fine = Fine(
-            user_id=patron.id,
+            user_id=patron_id,
             amount=50.00,
             amount_paid=0.00,
             status=FineStatus.unpaid,

@@ -44,12 +44,40 @@ from app.models.circulation import Checkout, CheckoutStatus
 from app.models.fine import Fine, FineStatus, FineType, FinePolicy, FinePolicyType
 
 
+@pytest.fixture
+async def daily_rate_fine_policy(test_db: AsyncSession):
+    """An active $0.25/day fine policy.
+
+    apply_fine_policy (called by calculate_daily_overdue_fines) looks up an
+    active FinePolicy for the checkout; with none in the DB it logs a
+    warning and silently skips fine creation.
+    """
+    policy = FinePolicy(
+        name="Test Daily Rate Policy",
+        policy_type=FinePolicyType.daily_rate,
+        applies_to_item_types="all",
+        applies_to_user_roles="all",
+        fine_per_day=Decimal("0.25"),
+        grace_period_hours=0,
+        minimum_fine_amount=Decimal("0.00"),
+        maximum_daily_fine=Decimal("50.00"),
+        maximum_cap=Decimal("50.00"),
+        is_active=True,
+        applies_on_weekends=True,
+        applies_on_holidays=True,
+    )
+    test_db.add(policy)
+    await test_db.commit()
+    await test_db.refresh(policy)
+    return policy
+
+
 class TestFineCreation:
     """Test fine creation on overdue items"""
 
     @pytest.mark.asyncio
     async def test_fine_created_when_item_overdue(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
+        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem, daily_rate_fine_policy
     ):
         """Test that fine is created when item becomes overdue"""
         from app.services.schedulers import calculate_daily_overdue_fines
@@ -68,7 +96,7 @@ class TestFineCreation:
 
         checkout_id = checkout.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout_id))
@@ -80,7 +108,7 @@ class TestFineCreation:
 
     @pytest.mark.asyncio
     async def test_fine_amount_based_on_days_overdue(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
+        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem, daily_rate_fine_policy
     ):
         """Test that fine amount matches days overdue * daily rate"""
         from app.services.schedulers import calculate_daily_overdue_fines
@@ -88,29 +116,34 @@ class TestFineCreation:
         now = datetime.now(timezone.utc)
         days_overdue = 10
 
+        # due_date is days_overdue + 1 hour ago (not exactly on the day
+        # boundary) so calculate_overdue_days' "any part of a day counts as
+        # a full day" ceil (app/services/fine_policy_service.py) deterministically
+        # lands on days_overdue + 1, regardless of how many wall-clock seconds
+        # elapse before the scheduler call below runs.
         checkout = Checkout(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             status=CheckoutStatus.active,
             checked_out_at=now - timedelta(days=30),
-            due_date=now - timedelta(days=days_overdue),
+            due_date=now - timedelta(days=days_overdue, hours=1),
         )
         test_db.add(checkout)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout.id))
         fine = result.scalar_one()
 
-        # Expected: 10 days * $0.25/day = $2.50
-        expected = Decimal(str(days_overdue)) * Decimal("0.25")
+        # Expected: 11 days (ceil of 10d1h) * $0.25/day = $2.75
+        expected = Decimal(str(days_overdue + 1)) * Decimal("0.25")
         assert fine.amount == expected
 
     @pytest.mark.asyncio
     async def test_fine_created_per_overdue_item(
-        self, test_db: AsyncSession, test_patron: User
+        self, test_db: AsyncSession, test_patron: User, daily_rate_fine_policy
     ):
         """Test that each overdue item gets its own fine record"""
         from app.services.schedulers import calculate_daily_overdue_fines
@@ -139,11 +172,17 @@ class TestFineCreation:
                 due_date=now - timedelta(days=5 + i),
             )
             test_db.add(checkout)
+            # flush so checkout.id is assigned before we capture it -- without
+            # this, checkout.id is None here (PK isn't allocated until
+            # flush/commit) and every checkout_id in the list below is None,
+            # making the Fine.checkout_id == None lookups downstream match
+            # nothing (SQL NULL never equals NULL).
+            await test_db.flush()
             checkout_ids.append(checkout.id)
 
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # Each checkout should have its own fine
@@ -158,7 +197,7 @@ class TestFineAccrual:
 
     @pytest.mark.asyncio
     async def test_fine_accrues_daily(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
+        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem, daily_rate_fine_policy
     ):
         """Test that fine amount increases on subsequent days"""
         from app.services.schedulers import calculate_daily_overdue_fines
@@ -178,7 +217,7 @@ class TestFineAccrual:
         checkout_id = checkout.id
 
         # First calculation: 7 days overdue = $1.75
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout_id))
@@ -189,17 +228,25 @@ class TestFineAccrual:
         checkout.due_date = now - timedelta(days=8)
         await test_db.commit()
 
-        # Second calculation: 8 days overdue = $2.00
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        # Second calculation: due_date moved to 8 days ago, but real
+        # wall-clock time has advanced since the first calc above, so this
+        # ceils to 9 days overdue (see calculate_overdue_days) = $2.25.
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
+        # calculate_daily_overdue_fines() updates the Fine row via its own
+        # AsyncSessionLocal() session; test_db is expire_on_commit=False
+        # (tests/conftest.py) so fine1 (same PK, already in test_db's
+        # identity map) would otherwise be returned unchanged by the requery
+        # below. expire_all() forces a real reload.
+        test_db.expire_all()
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout_id))
         fine2 = result.scalar_one()
         amount2 = fine2.amount
 
         # Amount should increase
         assert amount2 > amount1
-        assert amount2 == Decimal("8") * Decimal("0.25")
+        assert amount2 == Decimal("9") * Decimal("0.25")
 
     @pytest.mark.asyncio
     async def test_fine_respects_maximum_cap(
@@ -233,7 +280,7 @@ class TestFineAccrual:
         test_db.add(checkout)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout.id))
@@ -262,7 +309,7 @@ class TestFineAccrual:
         test_db.add(checkout)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # Depending on grace period, fine may not be created yet
@@ -439,8 +486,31 @@ class TestFineExemptions:
     async def test_fine_exempt_user_no_fine_created(
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
-        """Test that fine-exempt users don't get fined"""
+        """Test that fine-exempt users don't get fined.
+
+        There's no per-user `fine_exempt` column on User -- exemption is a
+        per-ROLE setting (RoleSettings.fine_exempt, app/models/permission.py)
+        looked up by apply_fine_policy. Also seed a FinePolicy so the "no
+        fine" outcome is provably due to the exemption check, not merely the
+        absence of any applicable policy (see test_fine_respects_maximum_cap
+        for the FinePolicy shape).
+        """
+        from app.models.permission import RoleSettings
         from app.services.schedulers import calculate_daily_overdue_fines
+
+        policy = FinePolicy(
+            name="Exempt Test Policy",
+            policy_type=FinePolicyType.daily_rate,
+            applies_to_item_types="all",
+            applies_to_user_roles="all",
+            fine_per_day=Decimal("0.25"),
+            maximum_cap=Decimal("50.00"),
+            is_active=True,
+        )
+        test_db.add(policy)
+
+        role_settings = RoleSettings(role=UserRole.PATRON, fine_exempt=True)
+        test_db.add(role_settings)
 
         # Create fine-exempt patron
         exempt_patron = User(
@@ -451,7 +521,6 @@ class TestFineExemptions:
             role=UserRole.PATRON,
             is_active=True,
             email_verified=True,
-            fine_exempt=True,
         )
         test_db.add(exempt_patron)
         await test_db.commit()
@@ -468,7 +537,7 @@ class TestFineExemptions:
         test_db.add(checkout)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # No fine should be created
@@ -480,8 +549,34 @@ class TestFineExemptions:
     async def test_child_reading_minutes_instead_of_fine(
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
-        """Test that children accrue reading minutes instead of fines"""
+        """Test that children accrue reading minutes instead of fines.
+
+        There's no `is_child_account` flag on User -- CHILD is a distinct
+        UserRole, and the reading-minutes-instead-of-fines behavior is
+        gated by RoleSettings.use_reading_minutes for that role (see
+        apply_fine_policy in app/services/fine_policy_service.py).
+        """
+        from app.models.permission import RoleSettings
         from app.services.schedulers import calculate_daily_overdue_fines
+
+        policy = FinePolicy(
+            name="Child Test Policy",
+            policy_type=FinePolicyType.daily_rate,
+            applies_to_item_types="all",
+            applies_to_user_roles="all",
+            fine_per_day=Decimal("0.25"),
+            maximum_cap=Decimal("50.00"),
+            is_active=True,
+        )
+        test_db.add(policy)
+
+        role_settings = RoleSettings(
+            role=UserRole.CHILD,
+            use_reading_minutes=True,
+            minutes_per_day_overdue=10,
+            max_reading_minutes_owed=120,
+        )
+        test_db.add(role_settings)
 
         # Create child patron
         child = User(
@@ -489,10 +584,9 @@ class TestFineExemptions:
             password_hash="hashed",
             first_name="Child",
             last_name="User",
-            role=UserRole.PATRON,
+            role=UserRole.CHILD,
             is_active=True,
             email_verified=True,
-            is_child_account=True,
         )
         test_db.add(child)
         await test_db.commit()
@@ -509,8 +603,16 @@ class TestFineExemptions:
         test_db.add(checkout)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
+
+        # No fine should be created -- reading minutes accrue instead
+        result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout.id))
+        fine = result.scalar_one_or_none()
+        assert fine is None
+
+        await test_db.refresh(child)
+        assert child.reading_minutes_owed > 0
 
         # May create reading minute fine type or update reading_minutes_owed
         # Implementation dependent
