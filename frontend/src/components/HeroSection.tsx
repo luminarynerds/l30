@@ -29,8 +29,8 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const { isFeatureEnabled } = useOrganizationFeatures()
 
   const displayTitle = branding.hero_title || title || t('home.hero.title')
+  const hasHero = Boolean(branding.hero_image_url)
 
-  const subtitleOpening = t('home.hero.subtitle.opening') as string
   const subtitleClosing = t('home.hero.subtitle.closing') as string
 
   const handleSearch = () => {
@@ -64,13 +64,40 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const searchPrompt = searchPrompts[new Date().getDate() % searchPrompts.length]
 
   return (
-    <section className="relative overflow-hidden max-w-5xl mx-auto pt-2 pb-4 px-6 rounded-xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60">
-      <div className="l30-grain" aria-hidden="true" />
+    <section
+      className={
+        hasHero
+          ? '-mt-8 relative pt-28 pb-4'
+          : 'relative overflow-hidden max-w-5xl mx-auto pt-2 pb-4 px-6 rounded-xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60'
+      }
+    >
+      {/* Tenant hero image (e.g. a photo of the library building). When set it
+          breaks out to the full page width behind the editorial copy, drifts
+          with a slow Ken Burns zoom (disabled under reduced-motion), and keeps
+          a cream scrim anchored on the text side so the copy stays readable
+          while the building shows through on the right. Decorative. */}
+      {hasHero ? (
+        <div
+          className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-screen overflow-hidden z-0"
+          aria-hidden="true"
+        >
+          <div
+            className="l30-ken-burns absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url(${branding.hero_image_url})` }}
+          />
+          <div className="l30-grain absolute inset-0" />
+          <div className="absolute inset-0 bg-gradient-to-r from-lsc-cream via-lsc-cream/90 to-lsc-cream/40 dark:from-lsc-dark dark:via-lsc-dark/90 dark:to-lsc-dark/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-lsc-cream/70 to-transparent dark:from-lsc-dark/70" />
+        </div>
+      ) : (
+        <div className="l30-grain" aria-hidden="true" />
+      )}
 
+      <div className={hasHero ? 'relative z-10 max-w-6xl mx-auto px-6' : 'relative z-10'}>
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
         <p className="font-mono text-xs normal-case text-lsc-rose dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
-          {t('home.hero.tagline')}
+          {branding.tagline || t('home.hero.tagline')}
         </p>
 
         <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
@@ -93,11 +120,6 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         </h1>
 
         <div className="max-w-2xl space-y-4 motion-safe:animate-hero-fade-up-2">
-          {subtitleOpening && (
-            <p className="text-xl md:text-2xl font-serif font-bold text-lsc-dark/85 dark:text-lsc-cream/85 leading-snug">
-              {subtitleOpening}
-            </p>
-          )}
           {subtitleClosing && (
             <p className="text-base md:text-lg text-earth-800 dark:text-earth-300 leading-relaxed">
               {subtitleClosing}
@@ -195,6 +217,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </div>
       )}
+      </div>
     </section>
   )
 }

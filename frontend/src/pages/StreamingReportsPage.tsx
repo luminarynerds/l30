@@ -90,7 +90,7 @@ export default function StreamingReportsPage() {
 
   return (
     <AdminShell title="Collection Development Report">
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b">
         <PageContainer width="wide" className="py-6">

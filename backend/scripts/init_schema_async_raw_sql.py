@@ -133,6 +133,18 @@ def _patch_create_table_sql(sql: str, available_tables: set) -> str:
     #   FOREIGN KEY(col) REFERENCES other_table (id)[ ON DELETE ...]
     # but NOT FK lines for tables we know about.
     # We operate line-by-line so we can remove only the offending lines.
+    #
+    # Each column/constraint is on its own line, comma-terminated except for
+    # the last one before the closing ')'. When we drop a FOREIGN KEY line
+    # that is NOT the last item (it still ends in ','), the previous line's
+    # trailing comma is still correctly separating it from whatever
+    # constraint follows and must be left alone. Only when the dropped line
+    # IS the last item (no trailing comma) does the previous line become the
+    # new last item, and only then must its own trailing comma be stripped.
+    # The old code stripped the previous line's comma unconditionally,
+    # which produced two adjacent items with no separating comma (a bare
+    # "syntax error at or near FOREIGN") whenever a stripped, non-last FK
+    # line was followed by another FK line that survived.
     lines = sql.split("\n")
     cleaned = []
     for line in lines:
@@ -140,13 +152,22 @@ def _patch_create_table_sql(sql: str, available_tables: set) -> str:
         if m:
             ref_table = m.group(1)
             if ref_table not in available_tables:
-                # Strip the trailing comma from the previous line if present
-                if cleaned and cleaned[-1].rstrip().endswith(","):
-                    cleaned[-1] = cleaned[-1].rstrip()[:-1] + "\n"
                 print(f"  ⚙  Stripping unresolvable FK → {ref_table}")
+                is_last_item = not line.rstrip().endswith(",")
+                if is_last_item and cleaned and cleaned[-1].rstrip().endswith(","):
+                    cleaned[-1] = cleaned[-1].rstrip()[:-1] + "\n"
                 continue  # skip this FK line
         cleaned.append(line)
     return "\n".join(cleaned)
+
+
+async def ensure_vector_extension(conn) -> None:
+    """Create the pgvector 'vector' extension if it doesn't already exist.
+
+    Must run before any table DDL, since embedding columns (pgvector's
+    `vector` type) fail to compile/create without it.
+    """
+    await conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
 
 
 async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=None):
@@ -161,6 +182,8 @@ async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=No
         return False
 
     print(f"Connected to PostgreSQL ({conn_kwargs['host']}/{conn_kwargs['database']})")
+
+    await ensure_vector_extension(conn)
 
     # Get existing tables
     existing = set(await conn.fetch(

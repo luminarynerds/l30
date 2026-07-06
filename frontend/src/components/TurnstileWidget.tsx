@@ -8,9 +8,11 @@
  * an empty string when the widget expires / errors out).
  *
  * Requires VITE_TURNSTILE_SITE_KEY at build time. When the site key is empty
- * (dev environment without a Turnstile site set up), the widget short-circuits
- * and immediately calls onVerify("dev-bypass") so submission still succeeds
- * against a fail-open backend.
+ * OR the literal "disabled" (a self-host escape hatch, since Docker's
+ * empty-build-arg falls back to the baked default so "empty" can't be passed
+ * that way), the widget short-circuits and immediately calls
+ * onVerify("dev-bypass") so submission still succeeds against a backend running
+ * with TURNSTILE_DISABLED=true.
  */
 import { useEffect, useRef } from 'react'
 
@@ -61,7 +63,8 @@ export function TurnstileWidget({ onVerify, theme = 'auto', className = '', appe
   onVerifyRef.current = onVerify // eslint-disable-line react-hooks/refs
 
   useEffect(() => {
-    const siteKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || ''
+    const rawKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || ''
+    const siteKey = rawKey.toLowerCase() === 'disabled' ? '' : rawKey
     if (!siteKey) {
       onVerifyRef.current('dev-bypass')
       return
