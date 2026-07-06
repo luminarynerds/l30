@@ -93,6 +93,13 @@ jobs:
           fi
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
+      # Full-repo missing-key check: pre-commit only covers staged files, so
+      # keys lost in merges slip through without this. Baseline is 0 as of
+      # 2026-07-06 — keep it there.
+      - name: i18n keys resolve (lint:i18n)
+        run: npm run lint:i18n
+      - name: Translation catalogs complete (en/es parity)
+        run: node ../scripts/validate-translations.js
       # tsc --noEmit intentionally skipped: main carries a known ~25-error
       # baseline. Gate on the production build instead.
       - name: Build
