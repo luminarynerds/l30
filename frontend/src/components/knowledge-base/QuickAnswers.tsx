@@ -103,7 +103,7 @@ export default function QuickAnswers() {
 
         {isLoadingAnswer && (
           <div className="text-center py-8" role="status">
-            <div className="inline-block motion-safe:animate-spin rounded-full h-6 w-6 border-b-2 border-status-warning-500"></div>
+            <div className="inline-block motion-safe:animate-spin rounded-full h-6 w-6 border-b-2 border-lsc-rose"></div>
             <p className="mt-2 text-earth-600 dark:text-earth-400 text-sm">{t('components.knowledgeBase.quickAnswers.searching', 'Searching...')}</p>
           </div>
         )}
@@ -154,18 +154,18 @@ export default function QuickAnswers() {
       {/* Search Bar */}
       <form onSubmit={handleSearch} className="mb-6">
         <div className="relative">
-          <Zap className="absolute left-3 top-3 w-5 h-5 text-status-warning-500" />
+          <Zap className="absolute left-3 top-3 w-5 h-5 text-lsc-rose" />
           <input
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder={t('components.knowledgeBase.quickAnswers.questionPlaceholder', 'Type your question... e.g. "How do I waive a fine?"')}
             aria-label={t('components.knowledgeBase.quickAnswers.searchForQuickAnswers')}
-            className="w-full pl-10 pr-28 py-3 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-lg"
+            className="w-full pl-10 pr-28 py-3 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-lg"
           />
           <button
             type="submit"
-            className="absolute right-2 top-1.5 px-4 py-2 bg-status-warning-500 hover:bg-status-warning-600 text-white rounded-lg font-medium transition"
+            className="absolute right-2 top-1.5 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition"
           >
             <Search className="w-4 h-4 inline mr-1" />
             {t('components.knowledgeBase.quickAnswers.findAnswer', 'Find Answer')}
@@ -184,9 +184,9 @@ export default function QuickAnswers() {
               <button
                 key={q.query}
                 onClick={() => handleQuickQuestion(q.query)}
-                className="text-left px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-earth-600 dark:text-earth-400 hover:bg-status-warning-50 hover:border-status-warning-300 dark:hover:bg-status-warning-900/20 dark:hover:border-status-warning-700 transition flex items-center gap-2"
+                className="text-left px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-earth-600 dark:text-earth-400 hover:bg-brand-50 hover:border-brand-300 dark:hover:bg-brand-900/20 dark:hover:border-brand-700 transition flex items-center gap-2"
               >
-                <ChevronRight className="w-3 h-3 text-status-warning-500 flex-shrink-0" />
+                <ChevronRight className="w-3 h-3 text-lsc-rose flex-shrink-0" />
                 {q.label}
               </button>
             ))}
@@ -211,13 +211,13 @@ export default function QuickAnswers() {
 
           {isLoading && (
             <div className="text-center py-8" role="status">
-              <div className="inline-block motion-safe:animate-spin rounded-full h-6 w-6 border-b-2 border-status-warning-500"></div>
+              <div className="inline-block motion-safe:animate-spin rounded-full h-6 w-6 border-b-2 border-lsc-rose"></div>
               <p className="mt-2 text-earth-600 dark:text-earth-400 text-sm">{t('components.knowledgeBase.quickAnswers.searching', 'Searching...')}</p>
             </div>
           )}
 
           {results && results.length === 0 && (
-            <div className="text-center py-8 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
+            <div className="text-center py-8 bg-lsc-cream dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
               <p className="text-earth-600 dark:text-earth-400">
                 {t('components.knowledgeBase.quickAnswers.noQuickAnswersFound', 'No quick answers found. Try the Articles tab for a broader search, or ask a colleague in the Q&A tab.')}
               </p>
@@ -230,12 +230,12 @@ export default function QuickAnswers() {
                 <button
                   key={result.id}
                   onClick={() => setSelectedId(result.id)}
-                  className="w-full text-left bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:shadow-md hover:border-status-warning-300 dark:hover:border-status-warning-700 transition"
+                  className="w-full text-left bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:shadow-md hover:border-brand-300 dark:hover:border-brand-700 transition"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 text-xs font-medium rounded">
+                        <span className="px-2 py-0.5 bg-brand-50 dark:bg-brand-900/30 text-brand-800 dark:text-brand-300 text-xs font-medium rounded">
                           {result.content_type.replace('_', ' ')}
                         </span>
                         <span className="text-xs text-earth-600 dark:text-earth-400">{result.category}</span>

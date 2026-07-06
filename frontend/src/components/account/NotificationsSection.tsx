@@ -73,10 +73,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
   return (
     <div>
       <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
-        Notification Preferences
+        {t('account.notificationPreferences', 'Notification Preferences')}
       </h2>
       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-        Manage how you receive updates from the library.
+        {t('account.notificationPreferencesDesc', 'Manage how you receive updates from the library.')}
       </p>
 
       {/* Link to advanced notification preferences */}
@@ -85,14 +85,14 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
         className="inline-flex items-center gap-2 px-4 py-2 mb-6 bg-lsc-rose/10 hover:bg-lsc-rose/20 text-lsc-rose rounded-xl text-sm font-medium transition-colors"
       >
         <Bell className="w-4 h-4" />
-        Advanced Preferences (Digest & Quiet Hours)
+        {t('components.account.notificationsSection.advancedPreferencesLink', 'Advanced Preferences (Digest & Quiet Hours)')}
       </a>
 
       <div className="space-y-4">
         {/* Email Notifications Section */}
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-            Email Notifications
+            {t('account.emailNotifications', 'Email Notifications')}
           </h3>
           <div className="space-y-4">
             {/* Checkout Receipt */}
@@ -106,10 +106,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                  Checkout Receipt
+                  {t('account.checkoutReceipt', 'Checkout Receipt')}
                 </div>
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Receive an email confirmation when you check out items
+                  {t('account.checkoutReceiptDesc', 'Receive an email confirmation when you check out items')}
                 </div>
               </div>
             </label>
@@ -125,10 +125,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                  Due Date Reminder
+                  {t('account.dueDateReminder', 'Due Date Reminder')}
                 </div>
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Get reminded before your items are due
+                  {t('account.dueDateReminderDesc', 'Get reminded before your items are due')}
                 </div>
               </div>
             </label>
@@ -144,10 +144,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                  Overdue Notice
+                  {t('account.overdueNotice', 'Overdue Notice')}
                 </div>
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Receive notifications when items become overdue
+                  {t('account.overdueNoticeDesc', 'Receive notifications when items become overdue')}
                 </div>
               </div>
             </label>
@@ -163,10 +163,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                  Hold Ready for Pickup
+                  {t('account.holdReadyForPickup', 'Hold Ready for Pickup')}
                 </div>
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Get notified when your holds are ready to pick up
+                  {t('account.holdReadyForPickupDesc', 'Get notified when your holds are ready to pick up')}
                 </div>
               </div>
             </label>
@@ -182,10 +182,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                  Hold Expiring Soon
+                  {t('account.holdExpiringSoon', 'Hold Expiring Soon')}
                 </div>
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Receive reminders before your holds expire
+                  {t('account.holdExpiringSoonDesc', 'Receive reminders before your holds expire')}
                 </div>
               </div>
             </label>
@@ -201,10 +201,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                  Hold Cancelled
+                  {t('account.holdCancelled', 'Hold Cancelled')}
                 </div>
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Be notified if your hold is cancelled
+                  {t('account.holdCancelledDesc', 'Be notified if your hold is cancelled')}
                 </div>
               </div>
             </label>
@@ -220,10 +220,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
               />
               <div className="flex-1">
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                  Fine Notice
+                  {t('account.fineNotice', 'Fine Notice')}
                 </div>
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Receive notifications about fines on your account
+                  {t('account.fineNoticeDesc', 'Receive notifications about fines on your account')}
                 </div>
               </div>
             </label>
@@ -233,13 +233,13 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
         {/* Reminder Timing Section */}
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-            Reminder Timing
+            {t('account.reminderTiming', 'Reminder Timing')}
           </h3>
           <div className="space-y-4">
             {/* Due Date Reminder Days */}
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Due Date Reminder (days before due date)
+                {t('account.dueDateReminderDays', 'Due Date Reminder (days before due date)')}
               </label>
               <input
                 type="number"
@@ -251,14 +251,14 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-status-warning-400 focus:border-transparent"
               />
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                How many days before the due date should we remind you?
+                {t('account.dueDateReminderDaysHelp', 'How many days before the due date should we remind you?')}
               </p>
             </div>
 
             {/* Hold Expiring Reminder Days */}
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Hold Expiring Reminder (days before expiration)
+                {t('account.holdExpiringReminderDays', 'Hold Expiring Reminder (days before expiration)')}
               </label>
               <input
                 type="number"
@@ -270,7 +270,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose dark:focus:ring-status-warning-400 focus:border-transparent"
               />
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                How many days before a hold expires should we remind you to pick it up?
+                {t('account.holdExpiringReminderDaysHelp', 'How many days before a hold expires should we remind you to pick it up?')}
               </p>
             </div>
           </div>
@@ -280,10 +280,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
             <Smartphone className="w-5 h-5" />
-            SMS Notifications
+            {t('components.account.notificationsSection.smsNotificationsTitle', 'SMS Notifications')}
           </h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-            Receive text message notifications for important library alerts.
+            {t('components.account.notificationsSection.smsNotificationsDesc', 'Receive text message notifications for important library alerts.')}
           </p>
 
           {/* Enable SMS Toggle */}
@@ -297,10 +297,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
             />
             <div className="flex-1">
               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                Enable SMS Notifications
+                {t('components.account.notificationsSection.enableSmsLabel', 'Enable SMS Notifications')}
               </div>
               <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                Standard messaging rates may apply
+                {t('components.account.notificationsSection.smsRatesNotice', 'Standard messaging rates may apply')}
               </div>
             </div>
           </label>
@@ -313,14 +313,16 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                   <>
                     <CheckCircle className="w-5 h-5 text-status-success-600" />
                     <span className="text-sm text-status-success-700 dark:text-status-success-400">
-                      SMS enabled for {preferences.sms_phone_number || 'your phone'}
+                      {preferences.sms_phone_number
+                        ? t('components.account.notificationsSection.smsEnabledForPhone', { phone: preferences.sms_phone_number })
+                        : t('components.account.notificationsSection.smsEnabledForYourPhone', 'SMS enabled for your phone')}
                     </span>
                   </>
                 ) : (
                   <>
                     <AlertCircle className="w-5 h-5 text-status-warning-600" />
                     <span className="text-sm text-status-warning-700 dark:text-status-warning-400">
-                      Phone number not verified - contact library staff to enable SMS
+                      {t('components.account.notificationsSection.phoneNotVerified', 'Phone number not verified - contact library staff to enable SMS')}
                     </span>
                   </>
                 )}
@@ -339,7 +341,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                     />
                     <div className="flex-1">
                       <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                        Due Date Reminders
+                        {t('components.account.notificationsSection.smsDueDateReminderLabel', 'Due Date Reminders')}
                       </div>
                     </div>
                   </label>
@@ -354,7 +356,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                     />
                     <div className="flex-1">
                       <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                        Overdue Notices
+                        {t('components.account.notificationsSection.smsOverdueNoticeLabel', 'Overdue Notices')}
                       </div>
                     </div>
                   </label>
@@ -369,7 +371,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                     />
                     <div className="flex-1">
                       <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                        Hold Ready for Pickup
+                        {t('account.holdReadyForPickup', 'Hold Ready for Pickup')}
                       </div>
                     </div>
                   </label>
@@ -384,7 +386,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                     />
                     <div className="flex-1">
                       <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                        Event Reminders
+                        {t('components.account.notificationsSection.smsEventReminderLabel', 'Event Reminders')}
                       </div>
                     </div>
                   </label>
@@ -398,14 +400,14 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
         {isDirty && (
           <div className="sticky bottom-0 left-0 right-0 p-4 bg-lsc-white dark:bg-earth-900 border-t border-sage/20 dark:border-earth-700 flex items-center justify-between rounded-b-xl shadow-lg z-10">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              You have unsaved changes
+              {t('components.account.notificationsSection.unsavedChangesNotice', 'You have unsaved changes')}
             </p>
             <div className="flex items-center gap-3">
               <button
                 onClick={handleDiscard}
                 className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
               >
-                Discard
+                {t('components.account.notificationsSection.discardButton', 'Discard')}
               </button>
               <button
                 onClick={handleSave}
@@ -413,7 +415,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 flex items-center gap-2"
               >
                 {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : null}
-                Save Changes
+                {t('components.account.notificationsSection.saveChangesButton', 'Save Changes')}
               </button>
             </div>
           </div>

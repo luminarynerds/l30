@@ -764,7 +764,7 @@ class TestDateRangeAvailability:
         start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
         end_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/rooms/{test_study_room.id}/availability/range",
             params={"start_date": start_date, "end_date": end_date},
         )
@@ -816,7 +816,7 @@ class TestDateRangeAvailability:
         start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
         end_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/rooms/{test_study_room.id}/availability/range",
             params={"start_date": start_date, "end_date": end_date},
         )
@@ -856,7 +856,7 @@ class TestDateRangeAvailability:
         past_date = (today - timedelta(days=1)).strftime("%Y-%m-%d")
         end_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/rooms/{test_study_room.id}/availability/range",
             params={"start_date": past_date, "end_date": end_date},
         )
@@ -867,7 +867,7 @@ class TestDateRangeAvailability:
         start_date = (today + timedelta(days=4)).strftime("%Y-%m-%d")
         end_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/rooms/{test_study_room.id}/availability/range",
             params={"start_date": start_date, "end_date": end_date},
         )
@@ -878,7 +878,7 @@ class TestDateRangeAvailability:
         start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
         end_date = (today + timedelta(days=100)).strftime("%Y-%m-%d")
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/rooms/{test_study_room.id}/availability/range",
             params={"start_date": start_date, "end_date": end_date},
         )
@@ -939,7 +939,7 @@ class TestMultiRoomAvailability:
 
         room_ids = ",".join(str(r.id) for r in three_rooms)
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/rooms/availability/multi",
             params={
                 "room_ids": room_ids,
@@ -999,7 +999,7 @@ class TestMultiRoomAvailability:
 
         room_ids = ",".join(str(r.id) for r in three_rooms)
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/rooms/availability/multi",
             params={
                 "room_ids": room_ids,
@@ -1045,7 +1045,7 @@ class TestMultiRoomAvailability:
         # Try to request more than 20 rooms
         room_ids = ",".join(str(i) for i in range(1, 22))
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/rooms/availability/multi",
             params={
                 "room_ids": room_ids,
@@ -1065,7 +1065,7 @@ class TestMultiRoomAvailability:
         # Test with non-existent room IDs
         room_ids = "9999,9998,9997"
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/rooms/availability/multi",
             params={
                 "room_ids": room_ids,
@@ -1082,7 +1082,7 @@ class TestMultiRoomAvailability:
         start_date = (today + timedelta(days=1)).strftime("%Y-%m-%d")
         end_date = (today + timedelta(days=40)).strftime("%Y-%m-%d")  # 40 days, exceeds 30-day limit
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/rooms/availability/multi",
             params={
                 "room_ids": str(test_study_room.id),

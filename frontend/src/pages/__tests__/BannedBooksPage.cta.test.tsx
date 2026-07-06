@@ -25,7 +25,7 @@ vi.mock('react-hot-toast', () => ({
 
 vi.mock('../../i18n/I18nContext', () => ({
   useTranslation: () => ({
-    t: (_key: string, fallback?: string) => fallback ?? _key,
+    t: (_key: string, fallback?: string | Record<string, unknown>) => typeof fallback === 'string' ? fallback : _key,
   }),
 }))
 

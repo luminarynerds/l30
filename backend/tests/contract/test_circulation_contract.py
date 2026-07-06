@@ -50,12 +50,12 @@ def _admin_headers(user) -> dict:
 class TestCheckoutContract:
     """Validate checkout endpoints against CheckoutResponse schema."""
 
-    def test_checkout_create_response_shape(
+    async def test_checkout_create_response_shape(
         self, client, test_patron, test_catalog_item, assert_matches_snapshot
     ):
         """POST /circulation/checkout must return CheckoutResponse shape."""
         headers = _patron_headers(test_patron)
-        resp = client.post(
+        resp = await client.post(
             "/api/v1/circulation/checkout",
             json={"item_id": test_catalog_item.id},
             headers=headers,
@@ -63,48 +63,48 @@ class TestCheckoutContract:
         assert resp.status_code == 201
         assert_matches_snapshot(resp.json(), "circulation/CheckoutResponse.json")
 
-    def test_active_checkouts_response_shape(
+    async def test_active_checkouts_response_shape(
         self, client, test_patron, test_checkout, assert_matches_snapshot
     ):
         """GET /circulation/checkouts/active must return list of CheckoutResponse."""
         headers = _patron_headers(test_patron)
-        resp = client.get("/api/v1/circulation/checkouts/active", headers=headers)
+        resp = await client.get("/api/v1/circulation/checkouts/active", headers=headers)
         assert resp.status_code == 200
-        data = resp.json()
+        data = resp.json()["data"]
         assert isinstance(data, list)
         if data:
             assert_matches_snapshot(data, "circulation/CheckoutResponse.json", is_list=True)
 
-    def test_checkouts_list_response_shape(
+    async def test_checkouts_list_response_shape(
         self, client, test_patron, test_checkout, assert_matches_snapshot
     ):
         """GET /circulation/checkouts must return list of CheckoutResponse."""
         headers = _patron_headers(test_patron)
-        resp = client.get("/api/v1/circulation/checkouts", headers=headers)
+        resp = await client.get("/api/v1/circulation/checkouts", headers=headers)
         assert resp.status_code == 200
-        data = resp.json()
+        data = resp.json()["data"]
         assert isinstance(data, list)
         if data:
             assert_matches_snapshot(data, "circulation/CheckoutResponse.json", is_list=True)
 
-    def test_checkout_history_response_shape(
+    async def test_checkout_history_response_shape(
         self, client, test_patron, test_checkout, assert_matches_snapshot
     ):
         """GET /circulation/history must return list of CheckoutResponse."""
         headers = _patron_headers(test_patron)
-        resp = client.get("/api/v1/circulation/history", headers=headers)
+        resp = await client.get("/api/v1/circulation/history", headers=headers)
         assert resp.status_code == 200
-        data = resp.json()
+        data = resp.json()["data"]
         assert isinstance(data, list)
         if data:
             assert_matches_snapshot(data, "circulation/CheckoutResponse.json", is_list=True)
 
-    def test_renew_checkout_response_shape(
+    async def test_renew_checkout_response_shape(
         self, client, test_patron, test_checkout, assert_matches_snapshot
     ):
         """POST /circulation/renew/{id} must return CheckoutResponse shape."""
         headers = _patron_headers(test_patron)
-        resp = client.post(
+        resp = await client.post(
             f"/api/v1/circulation/renew/{test_checkout.id}",
             headers=headers,
         )
@@ -112,12 +112,12 @@ class TestCheckoutContract:
         if resp.status_code == 200:
             assert_matches_snapshot(resp.json(), "circulation/CheckoutResponse.json")
 
-    def test_checkin_response_shape(
+    async def test_checkin_response_shape(
         self, client, test_patron, test_checkout, assert_matches_snapshot
     ):
         """POST /circulation/checkin must return CheckoutResponse shape."""
         headers = _patron_headers(test_patron)
-        resp = client.post(
+        resp = await client.post(
             "/api/v1/circulation/checkin",
             json={"checkout_id": test_checkout.id},
             headers=headers,
@@ -125,12 +125,12 @@ class TestCheckoutContract:
         if resp.status_code == 200:
             assert_matches_snapshot(resp.json(), "circulation/CheckoutResponse.json")
 
-    def test_return_checkout_response_shape(
+    async def test_return_checkout_response_shape(
         self, client, test_patron, test_checkout, assert_matches_snapshot
     ):
         """POST /circulation/return/{id} must return CheckoutResponse shape."""
         headers = _patron_headers(test_patron)
-        resp = client.post(
+        resp = await client.post(
             f"/api/v1/circulation/return/{test_checkout.id}",
             headers=headers,
         )
@@ -146,12 +146,12 @@ class TestCheckoutContract:
 class TestHoldContract:
     """Validate hold endpoints against HoldResponse schema."""
 
-    def test_create_hold_response_shape(
+    async def test_create_hold_response_shape(
         self, client, test_patron, test_catalog_item, assert_matches_snapshot
     ):
         """POST /circulation/holds must return HoldResponse shape."""
         headers = _patron_headers(test_patron)
-        resp = client.post(
+        resp = await client.post(
             "/api/v1/circulation/holds",
             json={"item_id": test_catalog_item.id},
             headers=headers,
@@ -159,26 +159,26 @@ class TestHoldContract:
         if resp.status_code == 201:
             assert_matches_snapshot(resp.json(), "circulation/HoldResponse.json")
 
-    def test_active_holds_response_shape(
+    async def test_active_holds_response_shape(
         self, client, test_patron, test_hold, assert_matches_snapshot
     ):
         """GET /circulation/holds/active must return list of HoldResponse."""
         headers = _patron_headers(test_patron)
-        resp = client.get("/api/v1/circulation/holds/active", headers=headers)
+        resp = await client.get("/api/v1/circulation/holds/active", headers=headers)
         assert resp.status_code == 200
-        data = resp.json()
+        data = resp.json()["data"]
         assert isinstance(data, list)
         if data:
             assert_matches_snapshot(data, "circulation/HoldResponse.json", is_list=True)
 
-    def test_holds_list_response_shape(
+    async def test_holds_list_response_shape(
         self, client, test_patron, test_hold, assert_matches_snapshot
     ):
         """GET /circulation/holds must return list of HoldResponse."""
         headers = _patron_headers(test_patron)
-        resp = client.get("/api/v1/circulation/holds", headers=headers)
+        resp = await client.get("/api/v1/circulation/holds", headers=headers)
         assert resp.status_code == 200
-        data = resp.json()
+        data = resp.json()["data"]
         assert isinstance(data, list)
         if data:
             assert_matches_snapshot(data, "circulation/HoldResponse.json", is_list=True)
@@ -192,12 +192,12 @@ class TestHoldContract:
 class TestHoldAgingReportContract:
     """Validate hold aging report endpoint against HoldAgingReport schema."""
 
-    def test_hold_aging_report_response_shape(
+    async def test_hold_aging_report_response_shape(
         self, client, test_staff, assert_matches_snapshot
     ):
         """GET /circulation/holds/aging-report must return HoldAgingReport shape."""
         headers = _staff_headers(test_staff)
-        resp = client.get("/api/v1/circulation/holds/aging-report", headers=headers)
+        resp = await client.get("/api/v1/circulation/holds/aging-report", headers=headers)
         if resp.status_code == 200:
             assert_matches_snapshot(resp.json(), "circulation/HoldAgingReport.json")
 
@@ -210,12 +210,12 @@ class TestHoldAgingReportContract:
 class TestPullListContract:
     """Validate pull list endpoint against PullListResponse schema."""
 
-    def test_pull_list_response_shape(
+    async def test_pull_list_response_shape(
         self, client, test_staff, assert_matches_snapshot
     ):
         """GET /circulation/holds/pull-list must return PullListResponse shape."""
         headers = _staff_headers(test_staff)
-        resp = client.get("/api/v1/circulation/holds/pull-list", headers=headers)
+        resp = await client.get("/api/v1/circulation/holds/pull-list", headers=headers)
         if resp.status_code == 200:
             assert_matches_snapshot(resp.json(), "circulation/PullListResponse.json")
 
@@ -228,24 +228,24 @@ class TestPullListContract:
 class TestFineContract:
     """Validate fine endpoints against FineResponse / FineSummary schemas."""
 
-    def test_fines_list_response_shape(
+    async def test_fines_list_response_shape(
         self, client, test_patron, test_fine, assert_matches_snapshot
     ):
         """GET /circulation/fines must return list of FineResponse."""
         headers = _patron_headers(test_patron)
-        resp = client.get("/api/v1/circulation/fines", headers=headers)
+        resp = await client.get("/api/v1/circulation/fines", headers=headers)
         assert resp.status_code == 200
-        data = resp.json()
+        data = resp.json()["data"]
         assert isinstance(data, list)
         if data:
-            assert_matches_snapshot(data, "circulation/FineResponse.json", is_list=True)
+            assert_matches_snapshot(data, "circulation/PatronFineResponse.json", is_list=True)
 
-    def test_fines_summary_response_shape(
+    async def test_fines_summary_response_shape(
         self, client, test_patron, assert_matches_snapshot
     ):
         """GET /circulation/fines/summary must return FineSummary shape."""
         headers = _patron_headers(test_patron)
-        resp = client.get("/api/v1/circulation/fines/summary", headers=headers)
+        resp = await client.get("/api/v1/circulation/fines/summary", headers=headers)
         if resp.status_code == 200:
             assert_matches_snapshot(resp.json(), "circulation/FineSummary.json")
 
@@ -258,12 +258,12 @@ class TestFineContract:
 class TestCirculationJobsContract:
     """Validate background job endpoints against JobResponse schema."""
 
-    def test_process_expired_holds_response_shape(
+    async def test_process_expired_holds_response_shape(
         self, client, test_admin, assert_matches_snapshot
     ):
         """POST /circulation/holds/process-expired must return JobResponse shape."""
         headers = _admin_headers(test_admin)
-        resp = client.post(
+        resp = await client.post(
             "/api/v1/circulation/holds/process-expired",
             headers=headers,
         )

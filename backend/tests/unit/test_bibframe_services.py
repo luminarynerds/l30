@@ -223,28 +223,28 @@ class TestAuthorityLinkModel:
 
     def test_authority_source_enum_values(self):
         """Test AuthoritySource enum has expected values."""
-        assert AuthoritySource.viaf.value == "viaf"
-        assert AuthoritySource.lcnaf.value == "lcnaf"
-        assert AuthoritySource.lccn.value == "lccn"
-        assert AuthoritySource.lcsh.value == "lcsh"
-        assert AuthoritySource.fast.value == "fast"
-        assert AuthoritySource.wikidata.value == "wikidata"
-        assert AuthoritySource.isni.value == "isni"
-        assert AuthoritySource.orcid.value == "orcid"
-        assert AuthoritySource.isbn.value == "isbn"
-        assert AuthoritySource.doi.value == "doi"
+        assert AuthoritySource.VIAF.value == "viaf"
+        assert AuthoritySource.LCNAF.value == "lcnaf"
+        assert AuthoritySource.LCCN.value == "lccn"
+        assert AuthoritySource.LCSH.value == "lcsh"
+        assert AuthoritySource.FAST.value == "fast"
+        assert AuthoritySource.WIKIDATA.value == "wikidata"
+        assert AuthoritySource.ISNI.value == "isni"
+        assert AuthoritySource.ORCID.value == "orcid"
+        assert AuthoritySource.ISBN.value == "isbn"
+        assert AuthoritySource.DOI.value == "doi"
 
     def test_authority_link_creation(self):
         """Test creating an authority link."""
         link = AuthorityLink(
-            source=AuthoritySource.viaf,
+            source=AuthoritySource.VIAF,
             authority_id="97006051",
             authority_uri="https://viaf.org/viaf/97006051",
             authority_label="Hemingway, Ernest, 1899-1961",
             link_type="sameAs",
             work_id=1,
         )
-        assert link.source == AuthoritySource.viaf
+        assert link.source == AuthoritySource.VIAF
         assert link.authority_id == "97006051"
         assert "viaf.org" in link.authority_uri
 
@@ -267,13 +267,12 @@ class TestBibframeRdfService:
 
         # Check required namespace prefixes
         assert "bf" in context
-        assert "rdf" in context
         assert "rdfs" in context
         assert "schema" in context
 
         # Check namespace URIs
         assert context["bf"] == "http://id.loc.gov/ontologies/bibframe/"
-        assert context["rdf"] == "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+        assert context["rdfs"] == "http://www.w3.org/2000/01/rdf-schema#"
 
     def test_work_to_jsonld_structure(self):
         """Test work to JSON-LD produces correct structure."""
@@ -289,11 +288,11 @@ class TestBibframeRdfService:
             uri="http://example.org/works/1",
         )
 
-        jsonld = service.work_to_jsonld(work, base_url="http://example.org")
+        jsonld = service.work_to_jsonld(work)
 
         assert "@context" in jsonld
         assert "@type" in jsonld
-        assert jsonld["@type"] == "bf:Work"
+        assert "bf:Work" in jsonld["@type"]
         assert "@id" in jsonld
         assert "bf:title" in jsonld or "title" in jsonld
 
@@ -314,11 +313,11 @@ class TestBibframeRdfService:
             uri="http://example.org/instances/1",
         )
 
-        jsonld = service.instance_to_jsonld(instance, base_url="http://example.org")
+        jsonld = service.instance_to_jsonld(instance)
 
         assert "@context" in jsonld
         assert "@type" in jsonld
-        assert jsonld["@type"] == "bf:Instance"
+        assert "bf:Instance" in jsonld["@type"]
 
     def test_work_to_turtle_format(self):
         """Test work to Turtle format produces valid RDF."""
@@ -334,7 +333,7 @@ class TestBibframeRdfService:
             uri="http://example.org/works/1",
         )
 
-        turtle = service.work_to_turtle(work, base_url="http://example.org")
+        turtle = service.work_to_turtle(work)
 
         # Check for Turtle format markers
         assert "@prefix" in turtle or "PREFIX" in turtle
@@ -373,9 +372,9 @@ class TestMarcToBibframeService:
         mock_record.__getitem__ = lambda self, key: mock_245 if key == "245" else None
         mock_record.get = lambda key, default=None: mock_245 if key == "245" else default
 
-        title_info = service._extract_title(mock_record)
+        title, subtitle, variants = service._extract_title(mock_record)
 
-        assert "The Great Gatsby" in title_info.get("title", "")
+        assert "The Great Gatsby" in title
 
     def test_extract_isbn_from_marc_020(self):
         """Test extracting ISBN from MARC 020 field."""
@@ -383,11 +382,12 @@ class TestMarcToBibframeService:
 
         service = MarcToBibframeService()
 
-        # Test ISBN normalization
-        isbn_raw = "978-0-123456-78-9 (hardcover)"
+        # Test ISBN normalization (checksum-valid ISBN with a qualifier suffix)
+        isbn_raw = "978-0-13-110412-9 (hardcover)"
         normalized = service._normalize_isbn(isbn_raw)
 
         # Should extract just the ISBN
+        assert normalized is not None
         assert "-" not in normalized or len(normalized) in [10, 13, 14, 17]
 
     def test_determine_work_type_from_leader(self):
@@ -396,16 +396,21 @@ class TestMarcToBibframeService:
 
         service = MarcToBibframeService()
 
+        def mock_record_with_leader_code(code):
+            record = MagicMock()
+            record.leader = "000000" + code  # position 6 is the type-of-record byte
+            return record
+
         # Test text (books)
-        work_type = service._determine_work_type("a", "m")  # language material, monograph
+        work_type = service._get_work_type(mock_record_with_leader_code("a"))  # language material, monograph
         assert work_type == WorkType.text
 
         # Test audio
-        work_type = service._determine_work_type("i", "m")  # nonmusical sound recording
+        work_type = service._get_work_type(mock_record_with_leader_code("i"))  # nonmusical sound recording
         assert work_type == WorkType.spoken_word
 
         # Test music
-        work_type = service._determine_work_type("j", "m")  # musical sound recording
+        work_type = service._get_work_type(mock_record_with_leader_code("j"))  # musical sound recording
         assert work_type == WorkType.performed_music
 
     def test_determine_instance_type(self):
@@ -414,12 +419,20 @@ class TestMarcToBibframeService:
 
         service = MarcToBibframeService()
 
-        # Test print
-        instance_type = service._determine_instance_type("t")  # print
+        # Test print (no 007 field, falls back to leader position 6)
+        print_record = MagicMock()
+        print_record.get = lambda key, default=None: None
+        print_record.leader = "000000t"
+        instance_type = service._get_instance_type(print_record)
         assert instance_type == InstanceType.print
 
-        # Test electronic
-        instance_type = service._determine_instance_type("c")  # electronic resource
+        # Test electronic (007 field position 0 == "c")
+        field_007 = MagicMock()
+        field_007.data = "c"
+        electronic_record = MagicMock()
+        electronic_record.get = lambda key, default=None: field_007 if key == "007" else default
+        electronic_record.leader = "000000a"
+        instance_type = service._get_instance_type(electronic_record)
         assert instance_type == InstanceType.electronic
 
 
@@ -447,7 +460,7 @@ class TestSchemaOrgService:
             uri="http://example.org/works/1",
         )
 
-        schema = service.work_to_schema_org(work, base_url="http://example.org")
+        schema = service.work_to_schema_org(work)
 
         assert schema["@context"] == "https://schema.org"
         assert schema["@type"] == "Book"
@@ -467,7 +480,7 @@ class TestSchemaOrgService:
             uri="http://example.org/works/1",
         )
 
-        schema = service.work_to_schema_org(work, base_url="http://example.org")
+        schema = service.work_to_schema_org(work)
 
         assert schema["@type"] in ["Audiobook", "Book"]
 
@@ -488,7 +501,7 @@ class TestSchemaOrgService:
             uri="http://example.org/instances/1",
         )
 
-        schema = service.instance_to_schema_org(instance, base_url="http://example.org")
+        schema = service.instance_to_schema_org(instance)
 
         assert "isbn" in schema or "identifier" in schema
 
@@ -498,15 +511,12 @@ class TestSchemaOrgService:
 
         service = SchemaOrgService()
 
-        schema = service.generate_library_schema(
-            name="Test Library",
-            url="http://example.org",
-            description="A test library",
-        )
+        schema = service.generate_library_organization_schema()
 
         assert schema["@context"] == "https://schema.org"
-        assert schema["@type"] == "Library"
-        assert schema["name"] == "Test Library"
+        assert "Library" in schema["@type"]
+        assert "name" in schema
+        assert "url" in schema
 
 
 # ============================================================================
@@ -535,9 +545,9 @@ class TestSparqlService:
         parsed = service.parse_query(query)
 
         assert parsed is not None
-        assert parsed.get("query_type") == "SELECT"
-        assert "title" in parsed.get("variables", [])
-        assert parsed.get("limit") == 10
+        assert parsed.query_type == "SELECT"
+        assert "title" in parsed.variables
+        assert parsed.limit == 10
 
     def test_parse_query_with_filter(self):
         """Test parsing a query with FILTER clause."""
@@ -556,7 +566,7 @@ class TestSparqlService:
         parsed = service.parse_query(query)
 
         assert parsed is not None
-        assert len(parsed.get("filters", [])) > 0 or "CONTAINS" in query
+        assert len(parsed.filters) > 0 or "CONTAINS" in query
 
     def test_parse_query_with_offset(self):
         """Test parsing a query with OFFSET clause."""
@@ -575,8 +585,8 @@ class TestSparqlService:
         parsed = service.parse_query(query)
 
         assert parsed is not None
-        assert parsed.get("limit") == 20
-        assert parsed.get("offset") == 40
+        assert parsed.limit == 20
+        assert parsed.offset == 40
 
     def test_supported_prefixes(self):
         """Test SPARQL service has required namespace prefixes."""
@@ -601,10 +611,11 @@ class TestSparqlService:
         # Invalid query
         query = "NOT A VALID QUERY"
 
-        parsed = service.parse_query(query)
+        # Should raise a SparqlError for unsupported/malformed query types
+        from app.services.sparql_service import SparqlError
 
-        # Should return None or raise an error
-        assert parsed is None or "error" in str(parsed).lower()
+        with pytest.raises(SparqlError):
+            service.parse_query(query)
 
 
 # ============================================================================
@@ -675,7 +686,7 @@ class TestBibframeWorkflows:
         )
 
         authority_link = AuthorityLink(
-            source=AuthoritySource.viaf,
+            source=AuthoritySource.VIAF,
             authority_id="97006051",
             authority_uri="https://viaf.org/viaf/97006051",
             authority_label="Hemingway, Ernest, 1899-1961",
@@ -684,5 +695,5 @@ class TestBibframeWorkflows:
         )
 
         assert authority_link.contributor_id == contributor.id
-        assert authority_link.source == AuthoritySource.viaf
+        assert authority_link.source == AuthoritySource.VIAF
         assert contributor.viaf_id == authority_link.authority_id

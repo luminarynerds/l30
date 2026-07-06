@@ -57,13 +57,17 @@ class TestRequestErrorMapping:
         with pytest.raises(MetisLibAuthError):
             await metislib_client._request("GET", "/test")
 
-    async def test_403_raises_auth_error(self, metislib_client):
+    async def test_403_raises_forbidden_error(self, metislib_client):
+        """403 means the title exists but isn't licensed to this library --
+        a distinct signal from 401 (bad API key), not an auth failure."""
+        from app.services.metislib_errors import MetisLibForbidden
+
         mock_http = AsyncMock()
         mock_http.request.return_value = _make_response(403)
         mock_http.is_closed = False
         metislib_client._http_client = mock_http
 
-        with pytest.raises(MetisLibAuthError):
+        with pytest.raises(MetisLibForbidden):
             await metislib_client._request("GET", "/test")
 
     async def test_404_raises_not_found(self, metislib_client):
@@ -269,7 +273,7 @@ class TestLendingMethods:
             mock_req.return_value = {"hold_id": 1}
             await metislib_client.place_hold(42, "patron_abc")
             mock_req.assert_called_once_with(
-                "POST", "/holds",
+                "POST", "/holds/place",
                 json_body={"ebook_id": 42},
                 patron_hash="patron_abc",
             )

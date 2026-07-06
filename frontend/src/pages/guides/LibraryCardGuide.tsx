@@ -6,11 +6,11 @@ import { useMemo } from 'react'
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
 import { useTranslation } from '@/i18n'
 
-const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
+const _buildSteps = (t: (key: string, fallback?: string) => string): WalkthroughStep[] => [
   {
     id: 'intro',
     title: t('libraryCardGuide.getYourLibraryCard'),
-    content: `A library card unlocks access to everything at our library:
+    content: t('libraryCardGuide.introContent', `A library card unlocks access to everything at our library:
 ✓ Borrow books, movies, and music
 ✓ Use computers and WiFi
 ✓ Access online resources
@@ -20,18 +20,18 @@ const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
 
 Library cards are free.
 
-This guide shows you how to apply for your card.`,
+This guide shows you how to apply for your card.`),
     tips: [
-      'Takes about 5-10 minutes to apply',
-      'You\'ll get your card number immediately',
-      'Bring ID and proof of address',
-      'Cards never expire',
+      t('libraryCardGuide.introTip1', 'Takes about 5-10 minutes to apply'),
+      t('libraryCardGuide.introTip2', 'You\'ll get your card number immediately'),
+      t('libraryCardGuide.introTip3', 'Bring ID and proof of address'),
+      t('libraryCardGuide.introTip4', 'Cards never expire'),
     ],
   },
   {
     id: 'online-apply',
     title: t('libraryCardGuide.optionApplyOnlineFastest'),
-    content: `Want your card right now? Apply online:
+    content: t('libraryCardGuide.onlineApplyContent', `Want your card right now? Apply online:
 
 1. Go to our library website
 2. Look for "Get a Library Card" or "Apply Online"
@@ -56,19 +56,19 @@ Then:
 • Get your plastic library card
 • You're done.
 
-Most people complete this in 5 minutes online.`,
+Most people complete this in 5 minutes online.`),
     tips: [
-      'You can start borrowing immediately with your number',
-      'Physical card comes when you pick it up',
-      'Keep your confirmation email',
-      'Bring valid ID when you visit',
+      t('libraryCardGuide.onlineApplyTip1', 'You can start borrowing immediately with your number'),
+      t('libraryCardGuide.onlineApplyTip2', 'Physical card comes when you pick it up'),
+      t('libraryCardGuide.onlineApplyTip3', 'Keep your confirmation email'),
+      t('libraryCardGuide.onlineApplyTip4', 'Bring valid ID when you visit'),
     ],
     hasCheckpoint: true,
   },
   {
     id: 'in-person-apply',
     title: t('libraryCardGuide.optionApplyInPerson'),
-    content: `Prefer to apply at the library? Here's how:
+    content: t('libraryCardGuide.inPersonApplyContent', `Prefer to apply at the library? Here's how:
 
 What to Bring:
 Required:
@@ -98,18 +98,18 @@ Time needed: About 10 minutes
 
 Location:
 • Main desk (ask any staff member)
-• Open during library hours`,
+• Open during library hours`),
     tips: [
-      'Bring both forms of ID to avoid any delays',
-      'Staff can answer questions about your account',
-      'Get your physical card same day',
-      'Ask about getting your kids cards too',
+      t('libraryCardGuide.inPersonApplyTip1', 'Bring both forms of ID to avoid any delays'),
+      t('libraryCardGuide.inPersonApplyTip2', 'Staff can answer questions about your account'),
+      t('libraryCardGuide.inPersonApplyTip3', 'Get your physical card same day'),
+      t('libraryCardGuide.inPersonApplyTip4', 'Ask about getting your kids cards too'),
     ],
   },
   {
     id: 'what-next',
-    title: 'You\'ve Got Your Card - What Now?',
-    content: `Congratulations! Now you can use everything at the library:
+    title: t('libraryCardGuide.gotYourCardWhatNow', 'You\'ve Got Your Card - What Now?'),
+    content: t('libraryCardGuide.whatNextContent', `Congratulations! Now you can use everything at the library:
 
 Borrowing Materials:
 • Check out books at self-checkout or desk
@@ -149,18 +149,18 @@ Your PIN:
 • Write it down and keep it safe
 • Use it at self-checkout machines
 • Use it for phone renewals
-• You can change it anytime`,
+• You can change it anytime`),
     tips: [
-      'Your library card works anywhere in the system',
-      'Download the library app for quick access',
-      'Follow the library on social media for news',
-      'Ask about library programs and events',
+      t('libraryCardGuide.whatNextTip1', 'Your library card works anywhere in the system'),
+      t('libraryCardGuide.whatNextTip2', 'Download the library app for quick access'),
+      t('libraryCardGuide.whatNextTip3', 'Follow the library on social media for news'),
+      t('libraryCardGuide.whatNextTip4', 'Ask about library programs and events'),
     ],
   },
   {
     id: 'lost-card',
     title: t('libraryCardGuide.lostOrDamagedCard'),
-    content: `No problem. This is common.
+    content: t('libraryCardGuide.lostCardContent', `No problem. This is common.
 
 If Your Card is Lost:
 1. Tell library staff immediately
@@ -183,129 +183,129 @@ You can always:
 Tip:
 • Take a photo of your card and store it on your phone
 • Write down your card number somewhere safe
-• You don't always need the physical card`,
+• You don't always need the physical card`),
     tips: [
-      'Call right away if your card is lost - faster service',
-      'Your library number stays the same forever',
-      'You can use your number without the physical card',
-      'Replacement cards usually cost $1-2',
+      t('libraryCardGuide.lostCardTip1', 'Call right away if your card is lost - faster service'),
+      t('libraryCardGuide.lostCardTip2', 'Your library number stays the same forever'),
+      t('libraryCardGuide.lostCardTip3', 'You can use your number without the physical card'),
+      t('libraryCardGuide.lostCardTip4', 'Replacement cards usually cost $1-2'),
     ],
   },
   {
     id: 'faq',
-    title: 'Common Questions',
+    title: t('libraryCardGuide.commonQuestions', 'Common Questions'),
     content: (
       <div className="space-y-2">
-        <p className="text-sm text-lsc-dark/85 dark:text-lsc-cream/85 mb-4">Common questions about library cards:</p>
+        <p className="text-sm text-lsc-dark/85 dark:text-lsc-cream/85 mb-4">{t('libraryCardGuide.faqIntro', 'Common questions about library cards:')}</p>
         <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
-            Do I need to be a resident?
+            {t('libraryCardGuide.faqResidentQuestion', 'Do I need to be a resident?')}
           </summary>
           <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
-            Some areas require local address. Ask staff or check the website.
+            {t('libraryCardGuide.faqResidentAnswer', 'Some areas require local address. Ask staff or check the website.')}
           </div>
         </details>
         <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
-            Can kids get cards?
+            {t('libraryCardGuide.faqKidsQuestion', 'Can kids get cards?')}
           </summary>
           <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
-            Yes! Children, teens, and adults all get cards. Parents sign for children under 18.
+            {t('libraryCardGuide.faqKidsAnswer', 'Yes! Children, teens, and adults all get cards. Parents sign for children under 18.')}
           </div>
         </details>
         <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
-            Do I need a card to visit?
+            {t('libraryCardGuide.faqVisitQuestion', 'Do I need a card to visit?')}
           </summary>
           <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
-            No! Anyone can visit, use computers, and attend events. Card is for borrowing.
+            {t('libraryCardGuide.faqVisitAnswer', 'No! Anyone can visit, use computers, and attend events. Card is for borrowing.')}
           </div>
         </details>
         <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
-            How long do cards last?
+            {t('libraryCardGuide.faqDurationQuestion', 'How long do cards last?')}
           </summary>
           <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
-            {"Forever! Your card doesn't expire as long as you use it."}
+            {t('libraryCardGuide.faqDurationAnswer', "Forever! Your card doesn't expire as long as you use it.")}
           </div>
         </details>
         <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
-            Can I have multiple cards?
+            {t('libraryCardGuide.faqMultipleQuestion', 'Can I have multiple cards?')}
           </summary>
           <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
-            {"One per person. You can't transfer your card to someone else."}
+            {t('libraryCardGuide.faqMultipleAnswer', "One per person. You can't transfer your card to someone else.")}
           </div>
         </details>
         <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
-            Can I change my PIN?
+            {t('libraryCardGuide.faqPinQuestion', 'Can I change my PIN?')}
           </summary>
           <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
-            Yes! Ask any staff member anytime.
+            {t('libraryCardGuide.faqPinAnswer', 'Yes! Ask any staff member anytime.')}
           </div>
         </details>
         <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
-            What if I move?
+            {t('libraryCardGuide.faqMoveQuestion', 'What if I move?')}
           </summary>
           <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
-            <p>Update your address:</p>
+            <p>{t('libraryCardGuide.faqMoveIntro', 'Update your address:')}</p>
             <ul className="list-disc list-inside mt-1 space-y-0.5">
-              <li>Online through your account</li>
-              <li>By calling the library</li>
-              <li>By visiting in person</li>
-              <li>Your card number stays the same</li>
+              <li>{t('libraryCardGuide.faqMoveItem1', 'Online through your account')}</li>
+              <li>{t('libraryCardGuide.faqMoveItem2', 'By calling the library')}</li>
+              <li>{t('libraryCardGuide.faqMoveItem3', 'By visiting in person')}</li>
+              <li>{t('libraryCardGuide.faqMoveItem4', 'Your card number stays the same')}</li>
             </ul>
           </div>
         </details>
         <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
-            What if I owe fines?
+            {t('libraryCardGuide.faqFinesQuestion', 'What if I owe fines?')}
           </summary>
           <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
             <ul className="list-disc list-inside space-y-0.5">
-              <li>You can still visit and use computers</li>
-              <li>{"You won't be able to borrow until paid"}</li>
-              <li>Ask about fine amnesty programs</li>
-              <li>Staff can work with you on payment plans</li>
+              <li>{t('libraryCardGuide.faqFinesItem1', 'You can still visit and use computers')}</li>
+              <li>{t('libraryCardGuide.faqFinesItem2', "You won't be able to borrow until paid")}</li>
+              <li>{t('libraryCardGuide.faqFinesItem3', 'Ask about fine amnesty programs')}</li>
+              <li>{t('libraryCardGuide.faqFinesItem4', 'Staff can work with you on payment plans')}</li>
             </ul>
           </div>
         </details>
         <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
-            {"Can I use someone else's card?"}
+            {t('libraryCardGuide.faqShareQuestion', "Can I use someone else's card?")}
           </summary>
           <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
-            No - library cards are personal. But they can get their own for free!
+            {t('libraryCardGuide.faqShareAnswer', 'No - library cards are personal. But they can get their own for free!')}
           </div>
         </details>
         <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
-            {"What if I haven't visited in years?"}
+            {t('libraryCardGuide.faqInactiveQuestion', "What if I haven't visited in years?")}
           </summary>
           <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
-            <p>Your card might be inactive, but:</p>
+            <p>{t('libraryCardGuide.faqInactiveIntro', 'Your card might be inactive, but:')}</p>
             <ul className="list-disc list-inside mt-1 space-y-0.5">
-              <li>Come visit and reactivate it</li>
-              <li>Staff can help you get started again</li>
-              <li>Your account history is still there</li>
+              <li>{t('libraryCardGuide.faqInactiveItem1', 'Come visit and reactivate it')}</li>
+              <li>{t('libraryCardGuide.faqInactiveItem2', 'Staff can help you get started again')}</li>
+              <li>{t('libraryCardGuide.faqInactiveItem3', 'Your account history is still there')}</li>
             </ul>
           </div>
         </details>
       </div>
     ),
     tips: [
-      'Ask staff about programs available to cardholders',
-      'Library cards are invaluable - keep yours safe',
-      'Get friends and family cards too',
-      'Visit the library - we\'re here for you!',
+      t('libraryCardGuide.faqTip1', 'Ask staff about programs available to cardholders'),
+      t('libraryCardGuide.faqTip2', 'Library cards are invaluable - keep yours safe'),
+      t('libraryCardGuide.faqTip3', 'Get friends and family cards too'),
+      t('libraryCardGuide.faqTip4', "Visit the library - we're here for you!"),
     ],
   },
   {
     id: 'complete',
     title: t('libraryCardGuide.welcomeToTheLibrary'),
-    content: `You're ready to use everything our library offers!
+    content: t('libraryCardGuide.completeContent', `You're ready to use everything our library offers!
 
 Your Next Steps:
 ✓ Pick up or use your card number
@@ -325,12 +325,12 @@ Contact Info:
 Hours: Mon-Fri 9am-8pm, Sat 10am-5pm, Sun 1pm-5pm
 Website: Check your confirmation email
 
-Welcome to your library.`,
+Welcome to your library.`),
     tips: [
-      'Your card is your key to lifelong learning',
-      'Library staff love helping patrons',
-      'Explore everything available to you',
-      'Tell friends and family they can get one too.',
+      t('libraryCardGuide.completeTip1', 'Your card is your key to lifelong learning'),
+      t('libraryCardGuide.completeTip2', 'Library staff love helping patrons'),
+      t('libraryCardGuide.completeTip3', 'Explore everything available to you'),
+      t('libraryCardGuide.completeTip4', 'Tell friends and family they can get one too.'),
     ],
   },
 ]
@@ -342,7 +342,7 @@ export default function LibraryCardGuide(): React.ReactElement {
     <GuidedWalkthrough
       guideId="library-card"
       title={t('libraryCardGuide.getYourLibraryCard2')}
-      description="Easy step-by-step guide to apply for your free library card"
+      description={t('libraryCardGuide.pageDescription', 'Easy step-by-step guide to apply for your free library card')}
       steps={steps}
       onComplete={() => undefined}
     />

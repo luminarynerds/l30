@@ -15,15 +15,15 @@ interface ProblemConfig {
   steps: WalkthroughStep[]
 }
 
-function buildPaths(t: (key: string) => string): Record<NonNullable<TroubleshootingPath>, ProblemConfig> {
+function buildPaths(t: (key: string, fallback?: string) => string): Record<NonNullable<TroubleshootingPath>, ProblemConfig> {
   return {
     'no-network': {
-      name: "Can't See the WiFi Network",
+      name: t('wiFiTroubleshootingGuide.cantSeeTheWifiNetwork', "Can't See the WiFi Network"),
       steps: [
         {
           id: 'no-network-enable-wifi',
           title: t('wiFiTroubleshootingGuide.stepConfirmWifiIsEnabled'),
-          content: `Make sure your device's WiFi is turned on:
+          content: t('wiFiTroubleshootingGuide.stepConfirmWifiIsEnabledContent', `Make sure your device's WiFi is turned on:
 
 Windows or Laptop:
 • Look for a WiFi icon in the bottom right corner
@@ -43,14 +43,17 @@ Android Phone:
 Try these solutions:
 • Turn WiFi off and back on (wait 10 seconds)
 • Restart your device completely
-• Check if airplane mode is ON - turn it OFF`,
-          tips: ['WiFi symbols are the same on all devices - curved lines', 'Airplane mode blocks all wireless - disable it first'],
+• Check if airplane mode is ON - turn it OFF`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepConfirmWifiIsEnabledTip1', 'WiFi symbols are the same on all devices - curved lines'),
+            t('wiFiTroubleshootingGuide.stepConfirmWifiIsEnabledTip2', 'Airplane mode blocks all wireless - disable it first'),
+          ],
           hasCheckpoint: true,
         },
         {
           id: 'no-network-right-place',
-          title: "Step 2: Confirm You're Looking in the Right Place",
-          content: `WiFi networks appear in a list. Make sure you're looking at the complete list:
+          title: t('wiFiTroubleshootingGuide.stepConfirmLookingInRightPlace', "Step 2: Confirm You're Looking in the Right Place"),
+          content: t('wiFiTroubleshootingGuide.stepConfirmLookingInRightPlaceContent', `WiFi networks appear in a list. Make sure you're looking at the complete list:
 
 Windows:
 • Click the WiFi icon in the bottom right
@@ -71,13 +74,16 @@ Android:
 Try these solutions:
 • Move closer to a library WiFi access point (near windows, public areas)
 • Wait 30 seconds for the network list to fully load
-• Scroll down in the network list - may be below other networks`,
-          tips: ['The library has multiple access points - you might see LSC_1, LSC_2, LSC_3, etc.', 'Choose the one with the strongest signal (full bars)'],
+• Scroll down in the network list - may be below other networks`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepConfirmLookingInRightPlaceTip1', 'The library has multiple access points - you might see LSC_1, LSC_2, LSC_3, etc.'),
+            t('wiFiTroubleshootingGuide.stepConfirmLookingInRightPlaceTip2', 'Choose the one with the strongest signal (full bars)'),
+          ],
         },
         {
           id: 'no-network-move-closer',
           title: t('wiFiTroubleshootingGuide.stepMoveCloserToThe'),
-          content: `WiFi has range limits - closer is better!
+          content: t('wiFiTroubleshootingGuide.stepMoveCloserToTheContent', `WiFi has range limits - closer is better!
 
 Where to try:
 • Near the main desk area
@@ -94,18 +100,21 @@ What to avoid:
 Try these solutions:
 • Walk around the library finding areas with good reception
 • Ask staff "Where has the strongest WiFi?" - they know!
-• Look for other patrons on devices - usually good signal there`,
-          tips: ['Concrete, brick, and many books block WiFi signals', 'Metal objects and microwaves can interfere with WiFi'],
+• Look for other patrons on devices - usually good signal there`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepMoveCloserToTheTip1', 'Concrete, brick, and many books block WiFi signals'),
+            t('wiFiTroubleshootingGuide.stepMoveCloserToTheTip2', 'Metal objects and microwaves can interfere with WiFi'),
+          ],
         },
       ],
     },
     'connection-fails': {
-      name: 'WiFi Asks for Password or Connection Fails',
+      name: t('wiFiTroubleshootingGuide.wifiAsksForPasswordOrConnectionFails', 'WiFi Asks for Password or Connection Fails'),
       steps: [
         {
           id: 'connection-fails-get-password',
           title: t('wiFiTroubleshootingGuide.stepGetTheCorrectPassword'),
-          content: `Our library WiFi might require a password. Here's how to get it:
+          content: t('wiFiTroubleshootingGuide.stepGetTheCorrectPasswordContent', `Our library WiFi might require a password. Here's how to get it:
 
 Getting the Password:
 • Ask any library staff member at the desk
@@ -122,14 +131,17 @@ Common Password Hints:
 Try these solutions:
 • Visit the front desk and ask for WiFi password
 • Call the library and ask (staff will provide it)
-• Check your library card receipt if you got one today`,
-          tips: ["Write down the password - you'll need it to reconnect", 'Different networks might have different passwords'],
+• Check your library card receipt if you got one today`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepGetTheCorrectPasswordTip1', "Write down the password - you'll need it to reconnect"),
+            t('wiFiTroubleshootingGuide.stepGetTheCorrectPasswordTip2', 'Different networks might have different passwords'),
+          ],
           hasCheckpoint: true,
         },
         {
           id: 'connection-fails-enter-password',
           title: t('wiFiTroubleshootingGuide.stepEnterPasswordCorrectly'),
-          content: `When connecting, carefully enter the password:
+          content: t('wiFiTroubleshootingGuide.stepEnterPasswordCorrectlyContent', `When connecting, carefully enter the password:
 
 iPhone/iPad:
 • Select the WiFi network
@@ -156,13 +168,16 @@ Try these solutions:
 • Copy/paste the password if possible to avoid typos
 • Clear the field and re-enter it slowly
 • Check if CAPS LOCK key is on - turn it OFF
-• Make sure you're on "LSC_Public" or the right network`,
-          tips: ["One wrong character and it won't connect", 'If unsure about capitals, ask staff to write it down'],
+• Make sure you're on "LSC_Public" or the right network`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepEnterPasswordCorrectlyTip1', "One wrong character and it won't connect"),
+            t('wiFiTroubleshootingGuide.stepEnterPasswordCorrectlyTip2', 'If unsure about capitals, ask staff to write it down'),
+          ],
         },
         {
           id: 'connection-fails-forget-reconnect',
-          title: 'Step 3: "Forget" and Reconnect',
-          content: `Sometimes your device "remembers" an incorrect password. Forget the network and try again:
+          title: t('wiFiTroubleshootingGuide.stepForgetAndReconnect', 'Step 3: "Forget" and Reconnect'),
+          content: t('wiFiTroubleshootingGuide.stepForgetAndReconnectContent', `Sometimes your device "remembers" an incorrect password. Forget the network and try again:
 
 iPhone/iPad:
 • Go to Settings → WiFi
@@ -181,18 +196,18 @@ Windows:
 • Right-click WiFi icon → Open Network settings
 • Find "Manage known networks"
 • Find your network and click "Forget"
-• Reconnect and re-enter password`,
-          troubleshooting: `Forgetting clears the "memory" of wrong passwords. Restart your device after forgetting and reconnecting. You can also try a different WiFi network as a test. Your device saves passwords - sometimes the old one is stuck. Forgetting fixes 60% of connection problems.`,
+• Reconnect and re-enter password`),
+          troubleshooting: t('wiFiTroubleshootingGuide.stepForgetAndReconnectTroubleshooting', `Forgetting clears the "memory" of wrong passwords. Restart your device after forgetting and reconnecting. You can also try a different WiFi network as a test. Your device saves passwords - sometimes the old one is stuck. Forgetting fixes 60% of connection problems.`),
         },
       ],
     },
     'keeps-disconnecting': {
-      name: 'WiFi Keeps Disconnecting',
+      name: t('wiFiTroubleshootingGuide.wifiKeepsDisconnecting', 'WiFi Keeps Disconnecting'),
       steps: [
         {
           id: 'disconnecting-check-distance',
           title: t('wiFiTroubleshootingGuide.stepCheckYourDistanceFrom'),
-          content: `WiFi strength weakens with distance. Your device might be too far away:
+          content: t('wiFiTroubleshootingGuide.stepCheckYourDistanceFromContent', `WiFi strength weakens with distance. Your device might be too far away:
 
 Signs You're Too Far:
 • WiFi shows only 1-2 bars
@@ -208,14 +223,17 @@ What to do:
 Try these solutions:
 • Relocate to a different area of the library
 • Move closer to windows or public areas
-• Move at least 10-15 feet away from outer walls`,
-          tips: ['WiFi range is usually 30-50 feet in open areas', 'Walls cut range in half or more'],
+• Move at least 10-15 feet away from outer walls`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepCheckYourDistanceFromTip1', 'WiFi range is usually 30-50 feet in open areas'),
+            t('wiFiTroubleshootingGuide.stepCheckYourDistanceFromTip2', 'Walls cut range in half or more'),
+          ],
           hasCheckpoint: true,
         },
         {
           id: 'disconnecting-interference',
           title: t('wiFiTroubleshootingGuide.stepReduceWifiInterference'),
-          content: `Other wireless devices can interfere with WiFi:
+          content: t('wiFiTroubleshootingGuide.stepReduceWifiInterferenceContent', `Other wireless devices can interfere with WiFi:
 
 Common Interference Sources:
 • Microwave ovens (very strong interference!)
@@ -235,13 +253,16 @@ Try these solutions:
 • Disable Bluetooth when not needed
 • Move to a different room away from kitchen
 • Ask staff if they can help identify interference
-• Suggest that staff check WiFi channel settings (5GHz vs 2.4GHz)`,
-          tips: ['Microwaves are notorious for WiFi interference', 'Bluetooth headphones/mice can interfere if too close'],
+• Suggest that staff check WiFi channel settings (5GHz vs 2.4GHz)`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepReduceWifiInterferenceTip1', 'Microwaves are notorious for WiFi interference'),
+            t('wiFiTroubleshootingGuide.stepReduceWifiInterferenceTip2', 'Bluetooth headphones/mice can interfere if too close'),
+          ],
         },
         {
           id: 'disconnecting-update-device',
           title: t('wiFiTroubleshootingGuide.stepUpdateYourDevice'),
-          content: `Outdated software can cause WiFi problems:
+          content: t('wiFiTroubleshootingGuide.stepUpdateYourDeviceContent', `Outdated software can cause WiFi problems:
 
 Check for Updates:
 
@@ -263,13 +284,16 @@ Windows/Laptop:
 Try these solutions:
 • Install the latest software updates
 • Restart your device after updating
-• Once updated, "forget" and reconnect to WiFi`,
-          tips: ['Updates often fix WiFi stability problems', 'Set updates to automatic if possible'],
+• Once updated, "forget" and reconnect to WiFi`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepUpdateYourDeviceTip1', 'Updates often fix WiFi stability problems'),
+            t('wiFiTroubleshootingGuide.stepUpdateYourDeviceTip2', 'Set updates to automatic if possible'),
+          ],
         },
         {
           id: 'disconnecting-reset-network',
           title: t('wiFiTroubleshootingGuide.stepResetNetworkSettingsLast'),
-          content: `If nothing else works, reset your WiFi settings:
+          content: t('wiFiTroubleshootingGuide.stepResetNetworkSettingsLastContent', `If nothing else works, reset your WiFi settings:
 
 iPhone/iPad:
 • Go to Settings → General → Reset
@@ -288,19 +312,22 @@ Windows:
 • Scroll down to "Advanced network settings"
 • Click "Network reset"
 • Restart your device
-• Reconnect to WiFi`,
-          troubleshooting: `This removes all saved WiFi networks and resets settings. You'll need to re-enter passwords for all networks. Only do this if other steps don't work - you'll need all your WiFi passwords handy after doing this.`,
-          tips: ["Only do this if other steps don't work", "You'll need all your WiFi passwords handy after doing this"],
+• Reconnect to WiFi`),
+          troubleshooting: t('wiFiTroubleshootingGuide.stepResetNetworkSettingsLastTroubleshooting', `This removes all saved WiFi networks and resets settings. You'll need to re-enter passwords for all networks. Only do this if other steps don't work - you'll need all your WiFi passwords handy after doing this.`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepResetNetworkSettingsLastTip1', "Only do this if other steps don't work"),
+            t('wiFiTroubleshootingGuide.stepResetNetworkSettingsLastTip2', "You'll need all your WiFi passwords handy after doing this"),
+          ],
         },
       ],
     },
     'slow-speed': {
-      name: 'WiFi is Very Slow',
+      name: t('wiFiTroubleshootingGuide.wifiIsVerySlow', 'WiFi is Very Slow'),
       steps: [
         {
           id: 'slow-speed-check',
           title: t('wiFiTroubleshootingGuide.stepCheckYourConnectionSpeed'),
-          content: `First, confirm the WiFi is actually slow:
+          content: t('wiFiTroubleshootingGuide.stepCheckYourConnectionSpeedContent', `First, confirm the WiFi is actually slow:
 
 Quick Speed Test (requires already connected):
 • Open your browser on the library computers
@@ -321,14 +348,17 @@ If slow:
 Try these solutions:
 • Check peak vs. off-peak times (mornings usually faster)
 • Report speeds below 2 Mbps to staff
-• Use library computers for critical tasks`,
-          tips: ['Speed varies based on how many people are online', 'Video streaming needs at least 2-3 Mbps'],
+• Use library computers for critical tasks`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepCheckYourConnectionSpeedTip1', 'Speed varies based on how many people are online'),
+            t('wiFiTroubleshootingGuide.stepCheckYourConnectionSpeedTip2', 'Video streaming needs at least 2-3 Mbps'),
+          ],
           hasCheckpoint: true,
         },
         {
           id: 'slow-speed-close-apps',
-          title: "Step 2: Check What You're Running",
-          content: `Other apps using WiFi can slow everything down:
+          title: t('wiFiTroubleshootingGuide.stepCheckWhatYoureRunning', "Step 2: Check What You're Running"),
+          content: t('wiFiTroubleshootingGuide.stepCheckWhatYoureRunningContent', `Other apps using WiFi can slow everything down:
 
 Close Unnecessary Apps:
 
@@ -352,13 +382,16 @@ Try these solutions:
 • Close web browser tabs you're not using
 • Pause cloud backup during your visit
 • Turn off video autoplay in social media
-• Close background apps`,
-          tips: ['One streaming video uses as much bandwidth as 50 people browsing', 'Cloud sync (OneDrive, iCloud) runs in background'],
+• Close background apps`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepCheckWhatYoureRunningTip1', 'One streaming video uses as much bandwidth as 50 people browsing'),
+            t('wiFiTroubleshootingGuide.stepCheckWhatYoureRunningTip2', 'Cloud sync (OneDrive, iCloud) runs in background'),
+          ],
         },
         {
           id: 'slow-speed-move-closer',
           title: t('wiFiTroubleshootingGuide.stepMoveCloserOrSwitch'),
-          content: `WiFi strength affects speed:
+          content: t('wiFiTroubleshootingGuide.stepMoveCloserOrSwitchContent', `WiFi strength affects speed:
 
 If Connection is Weak:
 • Move closer to the library center
@@ -385,13 +418,16 @@ Strength matters:
 Try these solutions:
 • Relocate to a stronger signal area
 • Ask staff for the best spot to sit
-• Try again during less busy hours`,
-          tips: ["Just because you're connected doesn't mean you have good signal", 'Moving 10 feet can make a huge difference'],
+• Try again during less busy hours`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepMoveCloserOrSwitchTip1', "Just because you're connected doesn't mean you have good signal"),
+            t('wiFiTroubleshootingGuide.stepMoveCloserOrSwitchTip2', 'Moving 10 feet can make a huge difference'),
+          ],
         },
         {
           id: 'slow-speed-ask-help',
-          title: 'Step 4: When to Ask for Help',
-          content: `If speed is still poor after these steps:
+          title: t('wiFiTroubleshootingGuide.stepWhenToAskFor'),
+          content: t('wiFiTroubleshootingGuide.stepWhenToAskForContent', `If speed is still poor after these steps:
 
 Tell staff:
 • "I'm getting 2-3 Mbps on the WiFi"
@@ -407,9 +443,12 @@ What staff can check:
 Next steps might be:
 • Use a library computer instead
 • Come back during quieter hours
-• Get help with specific tasks`,
-          troubleshooting: `Staff can identify if it's a device or network issue. They may suggest using library computers instead. They can also escalate to IT if the network is actually down. Describing the problem clearly helps staff solve it faster. Speed varies throughout the day - early morning is usually fastest.`,
-          tips: ['Describing the problem clearly helps staff solve it faster', 'Speed varies throughout the day - early morning usually fastest'],
+• Get help with specific tasks`),
+          troubleshooting: t('wiFiTroubleshootingGuide.stepWhenToAskForTroubleshooting', `Staff can identify if it's a device or network issue. They may suggest using library computers instead. They can also escalate to IT if the network is actually down. Describing the problem clearly helps staff solve it faster. Speed varies throughout the day - early morning is usually fastest.`),
+          tips: [
+            t('wiFiTroubleshootingGuide.stepWhenToAskForTip1', 'Describing the problem clearly helps staff solve it faster'),
+            t('wiFiTroubleshootingGuide.stepWhenToAskForTip2', 'Speed varies throughout the day - early morning usually fastest'),
+          ],
         },
       ],
     },
@@ -428,7 +467,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
       <GuidedWalkthrough
         guideId={`wifi-troubleshooting-${selectedPath}`}
         title={path.name}
-        description="Step-by-step WiFi troubleshooting"
+        description={t('wiFiTroubleshootingGuide.description', 'Step-by-step WiFi troubleshooting')}
         steps={path.steps}
         onComplete={() => setSelectedPath(null)}
       />
@@ -444,7 +483,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
           className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"
         >
           <ChevronLeft className="w-4 h-4" />
-          Back
+          {t('wiFiTroubleshootingGuide.backButton', 'Back')}
         </button>
 
         <div className="mb-8">
@@ -454,16 +493,16 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
             </div>
             <div>
               <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                WiFi Troubleshooting
+                {t('wiFiTroubleshootingGuide.pageHeading', 'WiFi Troubleshooting')}
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                Can't connect or connection keeps dropping? Start here.
+                {t('wiFiTroubleshootingGuide.pageSubtitle', "Can't connect or connection keeps dropping? Start here.")}
               </p>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 text-sm">
-                Before you start, make sure:
-                • Your device is charged and turned on
-                • You are inside or near the library building
-                • You know your device type (phone, tablet, laptop)
+                {t('wiFiTroubleshootingGuide.beforeYouStartChecklist', `Before you start, make sure:
+• Your device is charged and turned on
+• You are inside or near the library building
+• You know your device type (phone, tablet, laptop)`)}
               </p>
             </div>
           </div>
@@ -472,13 +511,13 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
         {/* Problem Selection */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-6">
-            What's your WiFi problem?
+            {t('wiFiTroubleshootingGuide.whatsYourWifiProblem', "What's your WiFi problem?")}
           </h2>
 
           <div className="space-y-3">
             {[
-              { key: 'no-network' as const, icon: <WifiOff aria-hidden="true" className="w-6 h-6 text-lsc-rose" />, label: "I can't see the WiFi network at all" },
-              { key: 'connection-fails' as const, icon: <Lock aria-hidden="true" className="w-6 h-6 text-lsc-rose" />, label: "WiFi asks for password or won't connect" },
+              { key: 'no-network' as const, icon: <WifiOff aria-hidden="true" className="w-6 h-6 text-lsc-rose" />, label: t('wiFiTroubleshootingGuide.optionCantSeeWifiNetworkAtAll', "I can't see the WiFi network at all") },
+              { key: 'connection-fails' as const, icon: <Lock aria-hidden="true" className="w-6 h-6 text-lsc-rose" />, label: t('wiFiTroubleshootingGuide.optionWifiAsksForPasswordOrWontConnect', "WiFi asks for password or won't connect") },
               { key: 'keeps-disconnecting' as const, icon: <Signal aria-hidden="true" className="w-6 h-6 text-lsc-rose" />, label: t('wiFiTroubleshootingGuide.wifiKeepsDisconnectingOrDropping') },
               { key: 'slow-speed' as const, icon: <Gauge aria-hidden="true" className="w-6 h-6 text-lsc-rose" />, label: t('wiFiTroubleshootingGuide.wifiIsConnectedButVery') },
             ].map((problem) => (
@@ -504,14 +543,14 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-800/50 rounded-xl p-6">
           <h3 className="font-serif font-semibold text-earth-900 dark:text-earth-200 mb-3 flex items-center gap-2">
             <AlertCircle className="w-5 h-5" />
-            Quick Fixes to Try First
+            {t('wiFiTroubleshootingGuide.quickFixesToTryFirst', 'Quick Fixes to Try First')}
           </h3>
           <ul className="space-y-2 text-sm text-earth-800 dark:text-lsc-rose-light/80">
-            <li>✓ Turn WiFi OFF and back ON (wait 10 seconds)</li>
-            <li>✓ Restart your device completely</li>
-            <li>✓ Move closer to the library's main area</li>
-            <li>✓ Ask staff for the WiFi network name and password</li>
-            <li>✓ Check if airplane mode is turned OFF</li>
+            <li>✓ {t('wiFiTroubleshootingGuide.quickFixTip1', 'Turn WiFi OFF and back ON (wait 10 seconds)')}</li>
+            <li>✓ {t('wiFiTroubleshootingGuide.quickFixTip2', 'Restart your device completely')}</li>
+            <li>✓ {t('wiFiTroubleshootingGuide.quickFixTip3', "Move closer to the library's main area")}</li>
+            <li>✓ {t('wiFiTroubleshootingGuide.quickFixTip4', 'Ask staff for the WiFi network name and password')}</li>
+            <li>✓ {t('wiFiTroubleshootingGuide.quickFixTip5', 'Check if airplane mode is turned OFF')}</li>
           </ul>
         </div>
       </PageContainer>

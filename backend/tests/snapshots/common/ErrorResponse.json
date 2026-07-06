@@ -1,8 +1,7 @@
 {
-  "$comment": "Auto-generated from app.schemas.common.ErrorResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$comment": "Auto-generated from app.schemas.common.ErrorResponse. Do not edit manually - run: python scripts/generate_snapshots.py",
   "$defs": {
     "ErrorDetail": {
-      "description": "Details about a single validation error or field error.",
       "example": {
         "code": "INVALID_FORMAT",
         "field": "email",
@@ -41,7 +40,6 @@
       "type": "object"
     }
   },
-  "description": "Standard error response for all API errors.\n\nThis response is returned for all HTTP error statuses (4xx, 5xx).\nIt includes detailed error information for debugging and client handling.\n\nExample:\n    {\n        \"error\": {\n            \"type\": \"VALIDATION_ERROR\",\n            \"message\": \"Validation failed\",\n            \"code\": \"VALIDATION_FAILED\",\n            \"status_code\": 400,\n            \"request_id\": \"req_123abc...\",\n            \"timestamp\": \"2026-01-28T10:30:45.123Z\",\n            \"details\": [\n                {\n                    \"field\": \"email\",\n                    \"message\": \"Invalid email format\",\n                    \"code\": \"INVALID_FORMAT\"\n                }\n            ]\n        }\n    }",
   "example": {
     "code": "VALIDATION_FAILED",
     "details": [

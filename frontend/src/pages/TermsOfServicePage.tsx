@@ -22,9 +22,11 @@ import {
   PenTool,
 } from 'lucide-react'
 import { useBranding } from '@/contexts/BrandingContext'
+import { useTranslation } from '@/i18n'
 
 export default function TermsOfServicePage(): React.ReactElement {
   const branding = useBranding()
+  const { t } = useTranslation()
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -34,25 +36,25 @@ export default function TermsOfServicePage(): React.ReactElement {
             <FileText aria-hidden="true" className="w-8 h-8" color="#7C6545" />
           </div>
           <div>
-            <h1 className="text-3xl font-serif font-bold">Terms of Service</h1>
-            <p className="text-lsc-border">Last updated: March 17, 2026</p>
+            <h1 className="text-3xl font-serif font-bold">{t('termsPage.pageTitle', 'Terms of Service')}</h1>
+            <p className="text-lsc-border">{t('termsPage.lastUpdated', 'Last updated: March 17, 2026')}</p>
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
-          Welcome to {branding.library_name}. By using our services, facilities, and resources, you agree to these terms and conditions.
+          {t('termsPage.headerIntro', { libraryName: branding.library_name })}
         </p>
       </div>
 
       {/* Introduction */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-          Agreement to Terms
+          {t('termsPage.agreementToTerms', 'Agreement to Terms')}
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          These Terms of Service govern your use of the {branding.library_name}&apos;s website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.
+          {t('termsPage.agreementText1', { libraryName: branding.library_name })}
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-          If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.
+          {t('termsPage.agreementText2', 'If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.')}
         </p>
       </section>
 
@@ -65,29 +67,29 @@ export default function TermsOfServicePage(): React.ReactElement {
               <CreditCard aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              Library Card Usage
+              {t('termsPage.libraryCardUsage', 'Library Card Usage')}
             </h3>
           </div>
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Library cards are free and open to all community members
+              {t('termsPage.card1', 'Library cards are free and open to all community members')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Your library card is for your personal use only and may not be shared with others
+              {t('termsPage.card2', 'Your library card is for your personal use only and may not be shared with others')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              You are responsible for all materials checked out using your card
+              {t('termsPage.card3', 'You are responsible for all materials checked out using your card')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Report lost or stolen cards immediately to prevent unauthorized use
+              {t('termsPage.card4', 'Report lost or stolen cards immediately to prevent unauthorized use')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Keep your contact information current to receive important notifications
+              {t('termsPage.card5', 'Keep your contact information current to receive important notifications')}
             </li>
           </ul>
         </div>
@@ -99,29 +101,29 @@ export default function TermsOfServicePage(): React.ReactElement {
               <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              Borrowing Policies
+              {t('termsPage.borrowingPolicies', 'Borrowing Policies')}
             </h3>
           </div>
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Standard loan period is 21 days for books and 7 days for high-demand items
+              {t('termsPage.borrow1', 'Standard loan period is 21 days for books and 7 days for high-demand items')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Items may be renewed up to 3 times if no holds are pending
+              {t('termsPage.borrow2', 'Items may be renewed up to 3 times if no holds are pending')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Overdue fines are $0.25 per day with a maximum of $5.00 per item
+              {t('termsPage.borrow3', 'Overdue fines are $0.25 per day with a maximum of $5.00 per item')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              You are responsible for replacement costs for lost or damaged materials
+              {t('termsPage.borrow4', 'You are responsible for replacement costs for lost or damaged materials')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Accounts with fines over $10.00 will have borrowing privileges suspended until resolved
+              {t('termsPage.borrow5', 'Accounts with fines over $10.00 will have borrowing privileges suspended until resolved')}
             </li>
           </ul>
         </div>
@@ -133,29 +135,29 @@ export default function TermsOfServicePage(): React.ReactElement {
               <BookHeadphones aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              Digital Resources and eBooks
+              {t('termsPage.digitalResourcesEbooks', 'Digital Resources and eBooks')}
             </h3>
           </div>
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              eBooks and audiobooks are available for borrowing with a valid library card
+              {t('termsPage.digital1', 'eBooks and audiobooks are available for borrowing with a valid library card')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Digital loans have set borrowing periods; items are automatically returned when the loan expires
+              {t('termsPage.digital2', 'Digital loans have set borrowing periods; items are automatically returned when the loan expires')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Downloaded files are for personal use only and may not be redistributed or shared
+              {t('termsPage.digital3', 'Downloaded files are for personal use only and may not be redistributed or shared')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Open access titles from Standard Ebooks and similar sources are governed by their respective open licenses
+              {t('termsPage.digital4', 'Open access titles from Standard Ebooks and similar sources are governed by their respective open licenses')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Circumventing digital rights management (DRM) or copy protections is prohibited
+              {t('termsPage.digital5', 'Circumventing digital rights management (DRM) or copy protections is prohibited')}
             </li>
           </ul>
         </div>
@@ -167,29 +169,29 @@ export default function TermsOfServicePage(): React.ReactElement {
               <Monitor aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              Computer and Internet Usage
+              {t('termsPage.computerInternetUsage', 'Computer and Internet Usage')}
             </h3>
           </div>
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Public computers are available on a first-come, first-served basis with a valid library card
+              {t('termsPage.computer1', 'Public computers are available on a first-come, first-served basis with a valid library card')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Session time limits apply during busy periods (typically 60 minutes)
+              {t('termsPage.computer2', 'Session time limits apply during busy periods (typically 60 minutes)')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Internet access is filtered in accordance with the Children&apos;s Internet Protection Act (CIPA)
+              {t('termsPage.computer3', "Internet access is filtered in accordance with the Children's Internet Protection Act (CIPA)")}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Illegal activities, harassment, or accessing inappropriate content is prohibited
+              {t('termsPage.computer4', 'Illegal activities, harassment, or accessing inappropriate content is prohibited')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              The library is not responsible for damage to personal devices connected to our network
+              {t('termsPage.computer5', 'The library is not responsible for damage to personal devices connected to our network')}
             </li>
           </ul>
         </div>
@@ -201,29 +203,29 @@ export default function TermsOfServicePage(): React.ReactElement {
               <Users aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              User Conduct Expectations
+              {t('termsPage.userConductExpectations', 'User Conduct Expectations')}
             </h3>
           </div>
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Treat all staff, volunteers, and fellow patrons with respect and courtesy
+              {t('termsPage.conduct1', 'Treat all staff, volunteers, and fellow patrons with respect and courtesy')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Maintain a quiet and respectful atmosphere in designated quiet areas
+              {t('termsPage.conduct2', 'Maintain a quiet and respectful atmosphere in designated quiet areas')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Children under 10 must be accompanied by a responsible adult or guardian
+              {t('termsPage.conduct3', 'Children under 10 must be accompanied by a responsible adult or guardian')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Handle library materials and property with care
+              {t('termsPage.conduct4', 'Handle library materials and property with care')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Food and covered beverages are permitted; please clean up after yourself
+              {t('termsPage.conduct5', 'Food and covered beverages are permitted; please clean up after yourself')}
             </li>
           </ul>
         </div>
@@ -235,29 +237,29 @@ export default function TermsOfServicePage(): React.ReactElement {
               <PenTool aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              Indie Author Platform
+              {t('termsPage.indieAuthorPlatform', 'Indie Author Platform')}
             </h3>
           </div>
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Authors retain full copyright of all submitted works
+              {t('termsPage.indie1', 'Authors retain full copyright of all submitted works')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              By submitting content, authors grant the library a non-exclusive license to distribute it through our lending platform
+              {t('termsPage.indie2', 'By submitting content, authors grant the library a non-exclusive license to distribute it through our lending platform')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              All submissions must be original work; plagiarized or infringing content will be removed
+              {t('termsPage.indie3', 'All submissions must be original work; plagiarized or infringing content will be removed')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Content must comply with our content rating and community guidelines
+              {t('termsPage.indie4', 'Content must comply with our content rating and community guidelines')}
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-              Authors may request removal of their works at any time by contacting library staff
+              {t('termsPage.indie5', 'Authors may request removal of their works at any time by contacting library staff')}
             </li>
           </ul>
         </div>
@@ -270,36 +272,36 @@ export default function TermsOfServicePage(): React.ReactElement {
             <UserX aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            Account Termination
+            {t('termsPage.accountTermination', 'Account Termination')}
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          The library reserves the right to suspend or terminate library privileges for the following reasons:
+          {t('termsPage.terminationIntro', 'The library reserves the right to suspend or terminate library privileges for the following reasons:')}
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Repeated violation of library policies or these Terms of Service
+            {t('termsPage.termination1', 'Repeated violation of library policies or these Terms of Service')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Harassment, threats, or disruptive behavior toward staff or other patrons
+            {t('termsPage.termination2', 'Harassment, threats, or disruptive behavior toward staff or other patrons')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Theft, vandalism, or intentional damage to library property
+            {t('termsPage.termination3', 'Theft, vandalism, or intentional damage to library property')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Failure to pay outstanding fines or fees exceeding $25.00 for more than 90 days
+            {t('termsPage.termination4', 'Failure to pay outstanding fines or fees exceeding $25.00 for more than 90 days')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Fraudulent use of library cards or services
+            {t('termsPage.termination5', 'Fraudulent use of library cards or services')}
           </li>
         </ul>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-          Patrons may appeal suspension decisions by submitting a written request to the Library Director within 30 days.
+          {t('termsPage.terminationAppeal', 'Patrons may appeal suspension decisions by submitting a written request to the Library Director within 30 days.')}
         </p>
       </section>
 
@@ -310,24 +312,24 @@ export default function TermsOfServicePage(): React.ReactElement {
             <Flag aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            DMCA and Copyright Notices
+            {t('termsPage.dmcaHeading', 'DMCA and Copyright Notices')}
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          {branding.library_name} respects the intellectual property rights of others. If you believe that content hosted on our platform infringes your copyright, you may submit a notice under the Digital Millennium Copyright Act (DMCA).
+          {t('termsPage.dmcaIntro', { libraryName: branding.library_name })}
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Our designated DMCA agent can be reached at {branding.contact_email}
+            {t('termsPage.dmcaAgentContact', 'Our designated DMCA agent can be reached at ')}{branding.contact_email}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            We will respond to valid notices promptly and remove infringing content as required by law
+            {t('termsPage.dmcaRespondPromptly', 'We will respond to valid notices promptly and remove infringing content as required by law')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Repeat infringers will have their accounts terminated
+            {t('termsPage.dmcaRepeatInfringers', 'Repeat infringers will have their accounts terminated')}
           </li>
         </ul>
       </section>
@@ -339,28 +341,28 @@ export default function TermsOfServicePage(): React.ReactElement {
             <Scale aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            Intellectual Property
+            {t('termsPage.intellectualProperty', 'Intellectual Property')}
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          The library&apos;s website content, logos, and original materials are protected by copyright and trademark laws. You may:
+          {t('termsPage.ipIntro', "The library's website content, logos, and original materials are protected by copyright and trademark laws. You may:")}
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Use materials for personal, non-commercial purposes
+            {t('termsPage.ip1', 'Use materials for personal, non-commercial purposes')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Share links to our website and resources
+            {t('termsPage.ip2', 'Share links to our website and resources')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Print or download materials for educational use with proper attribution
+            {t('termsPage.ip3', 'Print or download materials for educational use with proper attribution')}
           </li>
         </ul>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-          You may not reproduce, distribute, or create derivative works from our content without written permission. Digital resources accessed through the library are subject to their respective licensing agreements.
+          {t('termsPage.ipRestriction', 'You may not reproduce, distribute, or create derivative works from our content without written permission. Digital resources accessed through the library are subject to their respective licensing agreements.')}
         </p>
       </section>
 
@@ -371,32 +373,32 @@ export default function TermsOfServicePage(): React.ReactElement {
             <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            Limitation of Liability
+            {t('termsPage.limitationOfLiability', 'Limitation of Liability')}
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          {branding.library_name} provides services and resources in good faith but cannot guarantee:
+          {t('termsPage.liabilityIntro', { libraryName: branding.library_name })}
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Uninterrupted access to digital resources or website availability
+            {t('termsPage.liability1', 'Uninterrupted access to digital resources or website availability')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            The accuracy, completeness, or currency of information in our collection
+            {t('termsPage.liability2', 'The accuracy, completeness, or currency of information in our collection')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Security of personal property left unattended on library premises
+            {t('termsPage.liability3', 'Security of personal property left unattended on library premises')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Content accessed through external links or third-party databases
+            {t('termsPage.liability4', 'Content accessed through external links or third-party databases')}
           </li>
         </ul>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-          The library shall not be liable for any indirect, incidental, or consequential damages arising from your use of our services. Our total liability is limited to the amount of any fees you have paid to the library.
+          {t('termsPage.liabilityLimit', 'The library shall not be liable for any indirect, incidental, or consequential damages arising from your use of our services. Our total liability is limited to the amount of any fees you have paid to the library.')}
         </p>
       </section>
 
@@ -407,31 +409,31 @@ export default function TermsOfServicePage(): React.ReactElement {
             <Shield aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            Privacy and Your Data
+            {t('termsPage.privacyAndYourData', 'Privacy and Your Data')}
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          Your privacy is important to us. We collect and use your personal information in accordance with our{' '}
+          {t('termsPage.privacyIntroPrefix', 'Your privacy is important to us. We collect and use your personal information in accordance with our')}{' '}
           <Link
             to="/privacy"
             className="text-lsc-rose dark:text-lsc-rose-light underline decoration-2 underline-offset-2 hover:decoration-lsc-rose/50"
           >
-            Privacy Policy
+            {t('termsPage.privacyPolicyLinkText', 'Privacy Policy')}
           </Link>
-          , which explains how we protect your data, what information we collect, and how we use it.
+          {t('termsPage.privacyIntroSuffix', ', which explains how we protect your data, what information we collect, and how we use it.')}
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Personal information is encrypted at rest and protected by industry-standard security measures
+            {t('termsPage.privacy1', 'Personal information is encrypted at rest and protected by industry-standard security measures')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Borrowing history and reading activity are private and will not be disclosed except as required by law
+            {t('termsPage.privacy2', 'Borrowing history and reading activity are private and will not be disclosed except as required by law')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            We do not sell or share your data with third parties for marketing purposes
+            {t('termsPage.privacy3', 'We do not sell or share your data with third parties for marketing purposes')}
           </li>
         </ul>
       </section>
@@ -443,25 +445,25 @@ export default function TermsOfServicePage(): React.ReactElement {
             <Trash2 aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            Data Retention and Account Deletion
+            {t('termsPage.dataRetentionAccountDeletion', 'Data Retention and Account Deletion')}
           </h3>
         </div>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            You may request a full export of your personal data at any time through your account settings
+            {t('termsPage.retention1', 'You may request a full export of your personal data at any time through your account settings')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            You may request deletion of your account and associated personal data by contacting library staff
+            {t('termsPage.retention2', 'You may request deletion of your account and associated personal data by contacting library staff')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Account deletion is permanent and cannot be reversed; outstanding fines must be resolved first
+            {t('termsPage.retention3', 'Account deletion is permanent and cannot be reversed; outstanding fines must be resolved first')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Certain records may be retained as required by law or for legitimate library operational needs
+            {t('termsPage.retention4', 'Certain records may be retained as required by law or for legitimate library operational needs')}
           </li>
         </ul>
       </section>
@@ -473,28 +475,28 @@ export default function TermsOfServicePage(): React.ReactElement {
             <RefreshCw aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            Changes to Terms
+            {t('termsPage.changesToTerms', 'Changes to Terms')}
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          We may update these Terms of Service from time to time to reflect changes in our practices, technology, legal requirements, or other factors. When we make changes:
+          {t('termsPage.changesIntro', 'We may update these Terms of Service from time to time to reflect changes in our practices, technology, legal requirements, or other factors. When we make changes:')}
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            We will update the &quot;Last updated&quot; date at the top of this page
+            {t('termsPage.changes1', 'We will update the "Last updated" date at the top of this page')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Significant changes will be announced on our website and at library locations
+            {t('termsPage.changes2', 'Significant changes will be announced on our website and at library locations')}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            Your continued use of library services constitutes acceptance of the updated terms
+            {t('termsPage.changes3', 'Your continued use of library services constitutes acceptance of the updated terms')}
           </li>
         </ul>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-          We encourage you to review these terms periodically. If you have concerns about any changes, please contact us before continuing to use our services.
+          {t('termsPage.changesReview', 'We encourage you to review these terms periodically. If you have concerns about any changes, please contact us before continuing to use our services.')}
         </p>
       </section>
 
@@ -505,11 +507,11 @@ export default function TermsOfServicePage(): React.ReactElement {
             <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            Questions About These Terms?
+            {t('termsPage.questionsAboutTerms', 'Questions About These Terms?')}
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          If you have questions about these Terms of Service or need clarification on any policies, please contact us:
+          {t('termsPage.questionsIntro', 'If you have questions about these Terms of Service or need clarification on any policies, please contact us:')}
         </p>
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">

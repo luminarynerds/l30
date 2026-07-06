@@ -6,27 +6,27 @@ import { useMemo } from 'react'
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
 import { useTranslation } from '@/i18n'
 
-const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
+const _buildSteps = (t: (key: string, fallback?: string) => string): WalkthroughStep[] => [
   {
     id: 'intro',
     title: t('emailOnPhoneGuide.checkYourEmailOnYour'),
-    content: `Want to check your email anywhere? This guide shows you how to set up Gmail, Outlook, or Yahoo Mail on your phone.
+    content: t('emailOnPhoneGuide.introContent', `Want to check your email anywhere? This guide shows you how to set up Gmail, Outlook, or Yahoo Mail on your phone.
 
 You'll learn:
 ✓ Download the email app
 ✓ Add your email account
 ✓ Check and send email from your phone
-✓ Fix common problems`,
+✓ Fix common problems`),
     tips: [
-      'You can check multiple email accounts on one phone',
-      'Works on iPhone, Android, and most devices',
-      'Takes about 5-10 minutes to set up',
+      t('emailOnPhoneGuide.introTip1', 'You can check multiple email accounts on one phone'),
+      t('emailOnPhoneGuide.introTip2', 'Works on iPhone, Android, and most devices'),
+      t('emailOnPhoneGuide.introTip3', 'Takes about 5-10 minutes to set up'),
     ],
   },
   {
     id: 'before-start',
-    title: 'Before You Start',
-    content: `Make sure you have:
+    title: t('emailOnPhoneGuide.beforeYouStart', 'Before You Start'),
+    content: t('emailOnPhoneGuide.beforeStartContent', `Make sure you have:
 
 ✓ Your email address
 ✓ Your email password (the one you log in with)
@@ -36,17 +36,17 @@ You'll learn:
 
 If you don't remember your password:
 → Follow the "Reset a Forgotten Password" guide first
-→ Come back here when you have it`,
+→ Come back here when you have it`),
     tips: [
-      'You need the correct password - if unsure, reset it first',
-      'Internet required to download apps',
-      'Library WiFi works great for this',
+      t('emailOnPhoneGuide.beforeStartTip1', 'You need the correct password - if unsure, reset it first'),
+      t('emailOnPhoneGuide.beforeStartTip2', 'Internet required to download apps'),
+      t('emailOnPhoneGuide.beforeStartTip3', 'Library WiFi works great for this'),
     ],
   },
   {
     id: 'download-app-iphone',
     title: t('emailOnPhoneGuide.stepDownloadEmailAppIphone'),
-    content: `iPhone comes with Mail app built-in, but you can also use Gmail or Outlook apps:
+    content: t('emailOnPhoneGuide.downloadIphoneContent', `iPhone comes with Mail app built-in, but you can also use Gmail or Outlook apps:
 
 Using Built-in Mail App:
 1. Tap "Settings" on your home screen
@@ -77,18 +77,18 @@ Yahoo Mail App:
 1. Open "App Store"
 2. Search: "Yahoo Mail"
 3. Tap "GET"
-4. Confirm and wait for download`,
+4. Confirm and wait for download`),
     tips: [
-      'All apps are free',
-      'Gmail or Outlook apps are easiest for beginners',
-      'Apple ID needed to download - use yours or ask staff',
+      t('emailOnPhoneGuide.downloadIphoneTip1', 'All apps are free'),
+      t('emailOnPhoneGuide.downloadIphoneTip2', 'Gmail or Outlook apps are easiest for beginners'),
+      t('emailOnPhoneGuide.downloadIphoneTip3', 'Apple ID needed to download - use yours or ask staff'),
     ],
     hasCheckpoint: true,
   },
   {
     id: 'download-app-android',
     title: t('emailOnPhoneGuide.stepDownloadEmailAppAndroid'),
-    content: `Android phones can use Gmail, Outlook, or Yahoo Mail apps:
+    content: t('emailOnPhoneGuide.downloadAndroidContent', `Android phones can use Gmail, Outlook, or Yahoo Mail apps:
 
 Gmail App (Easiest for Gmail accounts):
 1. Open "Play Store" (white triangle icon)
@@ -116,18 +116,18 @@ Yahoo Mail App:
 
 Note:
 • Most Android phones already have Gmail built-in
-• You might already have an email app - check your apps`,
+• You might already have an email app - check your apps`),
     tips: [
-      'All apps are completely free',
-      'Gmail app is easiest for most people',
-      'You may need Google account to install apps',
+      t('emailOnPhoneGuide.downloadAndroidTip1', 'All apps are completely free'),
+      t('emailOnPhoneGuide.downloadAndroidTip2', 'Gmail app is easiest for most people'),
+      t('emailOnPhoneGuide.downloadAndroidTip3', 'You may need Google account to install apps'),
     ],
     hasCheckpoint: true,
   },
   {
     id: 'add-gmail-iphone',
     title: t('emailOnPhoneGuide.stepAddGmailAccountIphone'),
-    content: `Now let's add your Gmail to your phone:
+    content: t('emailOnPhoneGuide.addGmailIphoneContent', `Now let's add your Gmail to your phone:
 
 Option A: Using Gmail App
 1. Open the Gmail app you downloaded
@@ -153,19 +153,19 @@ Option B: Using iPhone Mail App
 8. Allow permissions
 9. Tap "Save"
 
-Both methods work!`,
+Both methods work!`),
     tips: [
-      'Use Gmail app if you mostly use Gmail',
-      'Use Mail app if you have multiple email accounts',
-      'Your password is secure - sent directly to Google',
-      'Don\'t share your password with anyone',
+      t('emailOnPhoneGuide.addGmailIphoneTip1', 'Use Gmail app if you mostly use Gmail'),
+      t('emailOnPhoneGuide.addGmailIphoneTip2', 'Use Mail app if you have multiple email accounts'),
+      t('emailOnPhoneGuide.addGmailIphoneTip3', 'Your password is secure - sent directly to Google'),
+      t('emailOnPhoneGuide.addGmailIphoneTip4', "Don't share your password with anyone"),
     ],
     hasCheckpoint: true,
   },
   {
     id: 'add-gmail-android',
     title: t('emailOnPhoneGuide.stepAddGmailAccountAndroid'),
-    content: `Adding Gmail on Android:
+    content: t('emailOnPhoneGuide.addGmailAndroidContent', `Adding Gmail on Android:
 
 Option A: Using Gmail App
 1. Open the Gmail app
@@ -194,18 +194,18 @@ Option B: Using Android Settings
 
 Note:
 • If you created a Google account when setting up your phone, you already have Gmail set up!
-• You can add multiple Gmail accounts`,
+• You can add multiple Gmail accounts`),
     tips: [
-      'Gmail app is easiest for Gmail accounts',
-      'Your Android phone may already have Gmail configured',
-      'Password is encrypted and secure',
+      t('emailOnPhoneGuide.addGmailAndroidTip1', 'Gmail app is easiest for Gmail accounts'),
+      t('emailOnPhoneGuide.addGmailAndroidTip2', 'Your Android phone may already have Gmail configured'),
+      t('emailOnPhoneGuide.addGmailAndroidTip3', 'Password is encrypted and secure'),
     ],
     hasCheckpoint: true,
   },
   {
     id: 'add-outlook-phone',
     title: t('emailOnPhoneGuide.stepAddOutlookEmailIphone'),
-    content: `For Outlook.com or other email accounts using Outlook app:
+    content: t('emailOnPhoneGuide.addOutlookContent', `For Outlook.com or other email accounts using Outlook app:
 
 iPhone:
 1. Open the Outlook app
@@ -242,18 +242,18 @@ For Yahoo or Other Email:
 8. Outlook figures out the settings
 9. Tap "Done"
 
-The app handles everything!`,
+The app handles everything!`),
     tips: [
-      'Outlook app works with any email address',
-      'Yahoo Mail also works in Outlook app',
-      'Easier than setting up in Settings on some phones',
+      t('emailOnPhoneGuide.addOutlookTip1', 'Outlook app works with any email address'),
+      t('emailOnPhoneGuide.addOutlookTip2', 'Yahoo Mail also works in Outlook app'),
+      t('emailOnPhoneGuide.addOutlookTip3', 'Easier than setting up in Settings on some phones'),
     ],
     hasCheckpoint: true,
   },
   {
     id: 'first-use',
     title: t('emailOnPhoneGuide.stepYourFirstEmail'),
-    content: `Now that your email is set up, let's use it:
+    content: t('emailOnPhoneGuide.firstUseContent', `Now that your email is set up, let's use it:
 
 Checking Email:
 
@@ -303,19 +303,19 @@ Replying to Email:
 1. Open the email
 2. Look for "Reply" button
 3. Type your message
-4. Tap "Send"`,
+4. Tap "Send"`),
     tips: [
-      'Email updates automatically - you don\'t refresh manually',
-      'You can draft emails and send later',
-      'Your phone stores all your emails',
-      'Check email anytime you have internet',
+      t('emailOnPhoneGuide.firstUseTip1', "Email updates automatically - you don't refresh manually"),
+      t('emailOnPhoneGuide.firstUseTip2', 'You can draft emails and send later'),
+      t('emailOnPhoneGuide.firstUseTip3', 'Your phone stores all your emails'),
+      t('emailOnPhoneGuide.firstUseTip4', 'Check email anytime you have internet'),
     ],
     hasCheckpoint: true,
   },
   {
     id: 'notifications',
     title: t('emailOnPhoneGuide.stepGetNotifiedOfNew'),
-    content: `Want your phone to alert you when new emails arrive?
+    content: t('emailOnPhoneGuide.notificationsContent', `Want your phone to alert you when new emails arrive?
 
 iPhone Mail:
 1. Go to Settings → Notifications
@@ -362,18 +362,18 @@ Different alerts for different:
 • Labels/folders
 • Importance levels
 
-Explore Settings to customize!`,
+Explore Settings to customize!`),
     tips: [
-      'Notifications help you stay on top of emails',
-      'Can be overwhelming - adjust in settings',
-      'You can turn on/off anytime',
-      'VIP/Important emails can have special alerts',
+      t('emailOnPhoneGuide.notificationsTip1', 'Notifications help you stay on top of emails'),
+      t('emailOnPhoneGuide.notificationsTip2', 'Can be overwhelming - adjust in settings'),
+      t('emailOnPhoneGuide.notificationsTip3', 'You can turn on/off anytime'),
+      t('emailOnPhoneGuide.notificationsTip4', 'VIP/Important emails can have special alerts'),
     ],
   },
   {
     id: 'multiple-accounts',
-    title: 'Managing Multiple Accounts',
-    content: `You can check more than one email account on the same phone:
+    title: t('emailOnPhoneGuide.managingMultipleAccounts', 'Managing Multiple Accounts'),
+    content: t('emailOnPhoneGuide.multipleAccountsContent', `You can check more than one email account on the same phone:
 
 iPhone:
 • You can add multiple accounts
@@ -386,16 +386,16 @@ Android:
 • Switch between them in the app
 • Gmail app shows all at once
 
-To add another account, follow the same steps you used to set up your first one.`,
+To add another account, follow the same steps you used to set up your first one.`),
     tips: [
-      'Multiple accounts are very useful',
-      'Each account keeps its own inbox',
+      t('emailOnPhoneGuide.multipleAccountsTip1', 'Multiple accounts are very useful'),
+      t('emailOnPhoneGuide.multipleAccountsTip2', 'Each account keeps its own inbox'),
     ],
   },
   {
     id: 'organizing-email',
-    title: 'Organizing Your Email',
-    content: `Keep your inbox tidy with labels, folders, and search:
+    title: t('emailOnPhoneGuide.organizingYourEmail', 'Organizing Your Email'),
+    content: t('emailOnPhoneGuide.organizingEmailContent', `Keep your inbox tidy with labels, folders, and search:
 
 Labels (Gmail):
 • Create folders for important emails
@@ -423,16 +423,16 @@ Backup:
 • Your email is saved in the cloud
 • Even if you lose your phone, your email is safe
 • When you get a new phone, just add your account again
-• All your emails will appear`,
+• All your emails will appear`),
     tips: [
-      'Create labels/folders to stay organized',
-      'Search is powerful - use it to find old emails fast',
+      t('emailOnPhoneGuide.organizingEmailTip1', 'Create labels/folders to stay organized'),
+      t('emailOnPhoneGuide.organizingEmailTip2', 'Search is powerful - use it to find old emails fast'),
     ],
   },
   {
     id: 'staying-secure',
-    title: 'Staying Secure',
-    content: `A few safety habits to protect your email:
+    title: t('emailOnPhoneGuide.stayingSecure', 'Staying Secure'),
+    content: t('emailOnPhoneGuide.stayingSecureContent', `A few safety habits to protect your email:
 
 ✓ Never reply to suspicious emails asking for passwords
 ✓ Don't open attachments from people you don't know
@@ -445,16 +445,16 @@ If You Get a Suspicious Email:
 • Don't download any attachments
 • Mark it as spam or junk
 • Delete it
-• If unsure, ask library staff`,
+• If unsure, ask library staff`),
     tips: [
-      'Be cautious with suspicious emails',
-      'When in doubt, do not click - ask someone first',
+      t('emailOnPhoneGuide.stayingSecureTip1', 'Be cautious with suspicious emails'),
+      t('emailOnPhoneGuide.stayingSecureTip2', 'When in doubt, do not click - ask someone first'),
     ],
   },
   {
     id: 'troubleshooting-login',
-    title: 'Fixing Login Problems',
-    content: `If you can't log in or your app keeps crashing:
+    title: t('emailOnPhoneGuide.fixingLoginProblems', 'Fixing Login Problems'),
+    content: t('emailOnPhoneGuide.troubleshootingLoginContent', `If you can't log in or your app keeps crashing:
 
 Password Wrong Error:
 
@@ -482,17 +482,17 @@ Android:
 Still Stuck?
 • Ask library staff - we can help with this
 • Come in and we'll set it up together
-• Or call for phone support`,
+• Or call for phone support`),
     tips: [
-      'Passwords expire sometimes - reset if needed',
-      'Restarting phone fixes most issues',
-      'Library staff can help in person',
+      t('emailOnPhoneGuide.troubleshootingLoginTip1', 'Passwords expire sometimes - reset if needed'),
+      t('emailOnPhoneGuide.troubleshootingLoginTip2', 'Restarting phone fixes most issues'),
+      t('emailOnPhoneGuide.troubleshootingLoginTip3', 'Library staff can help in person'),
     ],
   },
   {
     id: 'troubleshooting-sync',
-    title: 'Fixing Sync and Notification Issues',
-    content: `If emails won't load or you're not getting notifications:
+    title: t('emailOnPhoneGuide.fixingSyncAndNotification', 'Fixing Sync and Notification Issues'),
+    content: t('emailOnPhoneGuide.troubleshootingSyncContent', `If emails won't load or you're not getting notifications:
 
 Emails Won't Download:
 
@@ -521,17 +521,17 @@ Sending Emails Not Working:
 2. Tap "Send" again
 3. Check email password is correct
 4. Delete and reinstall app
-5. Try on library computer to test`,
+5. Try on library computer to test`),
     tips: [
-      'Internet connection is required for email',
-      'Restarting the phone fixes most sync issues',
-      'Library WiFi works great for troubleshooting',
+      t('emailOnPhoneGuide.troubleshootingSyncTip1', 'Internet connection is required for email'),
+      t('emailOnPhoneGuide.troubleshootingSyncTip2', 'Restarting the phone fixes most sync issues'),
+      t('emailOnPhoneGuide.troubleshootingSyncTip3', 'Library WiFi works great for troubleshooting'),
     ],
   },
   {
     id: 'complete',
-    title: 'Congratulations!',
-    content: `You now have email on your phone!
+    title: t('emailOnPhoneGuide.congratulations', 'Congratulations!'),
+    content: t('emailOnPhoneGuide.completeContent', `You now have email on your phone!
 
 What You Can Do:
 ✓ Check email anytime, anywhere
@@ -554,12 +554,12 @@ Remember:
 • Your email is always accessible
 • Library staff can help anytime!
 
-You're set up to use email on the go.`,
+You're set up to use email on the go.`),
     tips: [
-      'Check your email regularly',
-      'Set up notifications so you don\'t miss messages',
-      'Use labels/folders to stay organized',
-      'Staff is here if you have questions',
+      t('emailOnPhoneGuide.completeTip1', 'Check your email regularly'),
+      t('emailOnPhoneGuide.completeTip2', "Set up notifications so you don't miss messages"),
+      t('emailOnPhoneGuide.completeTip3', 'Use labels/folders to stay organized'),
+      t('emailOnPhoneGuide.completeTip4', 'Staff is here if you have questions'),
     ],
   },
 ]
@@ -571,7 +571,7 @@ export default function EmailOnPhoneGuide(): React.ReactElement {
     <GuidedWalkthrough
       guideId="email-on-phone"
       title={t('emailOnPhoneGuide.checkEmailOnYourPhone')}
-      description="Set up Gmail, Outlook, or Yahoo Mail on iPhone or Android"
+      description={t('emailOnPhoneGuide.pageDescription', 'Set up Gmail, Outlook, or Yahoo Mail on iPhone or Android')}
       steps={steps}
       onComplete={() => {
       }}

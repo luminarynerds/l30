@@ -33,7 +33,6 @@ def admin_user():
     """Create a mock admin user for testing."""
     return User(
         id=1,
-        username="admin",
         email="admin@example.com",
         role=UserRole.ADMIN,
         is_active=True,

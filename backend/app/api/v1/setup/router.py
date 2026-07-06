@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import contextlib
 import json
-import os
-import subprocess
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
@@ -45,25 +43,12 @@ _BRANDING_CANDIDATES = [
     Path(__file__).resolve().parents[5] / "branding.json",
 ]
 
-_SEED_FILE_CANDIDATES = [
-    Path("/opt/l30/demo/seed.sql"),
-    Path("/app/demo/seed.sql"),
-    Path(__file__).resolve().parents[5] / "demo" / "seed.sql",
-]
-
 
 def _branding_path() -> Path:
     for p in _BRANDING_CANDIDATES:
         if p.exists():
             return p
     return _BRANDING_CANDIDATES[1]  # default to /app/branding.json
-
-
-def _seed_file_path() -> Path | None:
-    for p in _SEED_FILE_CANDIDATES:
-        if p.exists():
-            return p
-    return None
 
 
 @router.get("/progress", response_model=SetupProgressResponse)
@@ -118,6 +103,11 @@ async def create_admin_account(
         password_hash=hash_password(payload.password),
         role=UserRole.SUPER_ADMIN,
         is_active=True,
+        # Fresh installs have no mail server configured yet, so there is no way
+        # for the founding admin to click a verification link. Auto-verify the
+        # wizard-created admin; login's email_verified check stays intact for
+        # every other account.
+        email_verified=True,
     )
     db.add(user)
     await db.commit()
@@ -294,35 +284,22 @@ async def save_domain(payload: DomainUpdate) -> SetupResponse:
 
 @router.post("/demo/load", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
 async def load_demo_data(db: AsyncSession = Depends(get_db)) -> SetupResponse:
-    if not await is_setup_required(db):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Cannot load demo data: admin account already exists",
-        )
+    # Intentionally not gated on is_setup_required(): demo data and a real
+    # founding admin account must be able to coexist during the wizard (e.g.
+    # create the admin first, then load sample data to explore the system).
+    # require_setup_not_complete already prevents this from running once the
+    # wizard has been marked complete.
+    #
+    # ORM-driven (app.seeds.demo_seeder) rather than a raw-SQL seed file --
+    # see docs/dist-install-characterization.md §6 for why the old
+    # demo/seed.sql approach was retired (never packaged into the backend
+    # image, and stale against the PII-encrypted schema even when copied in
+    # by hand).
+    from app.seeds.demo_seeder import seed_demo
 
-    seed_file = _seed_file_path()
-    if seed_file is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Demo seed file not found",
-        )
-
-    settings = get_settings()
-    db_url = settings.database_url.replace("postgresql+asyncpg://", "postgresql://")
-
-    result = subprocess.run(
-        ["psql", db_url, "-f", str(seed_file)],
-        capture_output=True,
-        text=True,
-        timeout=120,
-    )
-    if result.returncode != 0:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Seed failed: {result.stderr[:500]}",
-        )
-
-    return SetupResponse(success=True, message="Demo data loaded")
+    result = await seed_demo(db)
+    message = "Demo data already loaded" if result.get("skipped") else "Demo data loaded"
+    return SetupResponse(success=True, message=message)
 
 
 @router.post("/features", dependencies=[Depends(require_setup_not_complete)])
