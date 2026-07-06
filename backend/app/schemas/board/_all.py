@@ -447,6 +447,10 @@ class VoteCastResponse(BaseModel):
     choice: str
     comment: Optional[str] = None
     cast_at: datetime
+    # Advisory-only: set post-validation in cast_vote() when the voting
+    # member has a current COI disclosure whose keywords overlap this vote's
+    # title/description. Not persisted -- response-only nudge toward recusal.
+    coi_warning: Optional[str] = None
 
     class Config:
         from_attributes = True

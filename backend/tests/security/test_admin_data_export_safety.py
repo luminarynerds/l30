@@ -159,15 +159,17 @@ async def test_safe_table_identifier_rejects_non_string() -> None:
         assert excinfo.value.status_code == 400
 
 
-# --- _SCOPED_TABLES sanity ------------------------------------------------
+# --- _EXPORT_TABLES sanity -------------------------------------------------
+# Renamed from _SCOPED_TABLES (list[tuple[label, table]]) to a flat
+# list[str] in f12c9d764 (encrypted whole-DB export bundle refactor).
 
 
 def test_scoped_tables_all_pass_regex() -> None:
     # The static allowlist of tables touched by the manifest builder must
     # itself satisfy the format check -- catches typos and future drift.
-    for _label, table in admin_data_export._SCOPED_TABLES:
+    for table in admin_data_export._EXPORT_TABLES:
         assert admin_data_export._TABLE_NAME_PATTERN.match(table), (
-            f"_SCOPED_TABLES entry {table!r} fails identifier check"
+            f"_EXPORT_TABLES entry {table!r} fails identifier check"
         )
 
 

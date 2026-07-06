@@ -31,7 +31,7 @@ async def get_patron_token(client, email, password):
 @pytest.fixture
 async def multiple_catalog_items(test_db):
     """Create multiple catalog items for browsing/search."""
-    from app.models.catalog import CatalogItem, ItemStatus
+    from app.models.catalog import CatalogItem, CatalogingStatus, ItemStatus
 
     items = []
     titles = [
@@ -64,6 +64,10 @@ async def multiple_catalog_items(test_db):
             status=ItemStatus.available,
             call_number=f"CLASSIC-{i:03d}",
             publication_year=2024,
+            # Public/anonymous search+browse only surfaces CATALOGED items
+            # (see get_catalog_item / search_catalog visibility gates);
+            # the model default is UNCATALOGED, which search silently drops.
+            cataloging_status=CatalogingStatus.CATALOGED,
         )
         test_db.add(item)
         items.append(item)
@@ -103,7 +107,8 @@ class TestCirculationWorkflowEnd2End:
         """Test searching catalog by title."""
         response = await client.get("/api/v1/catalog/search?q=Gatsby")
         assert response.status_code == 200
-        data = response.json()
+        # CatalogPaginatedResponse envelope: {"items": [...], "total": ..., ...}
+        data = response.json()["items"]
         assert len(data) > 0
         assert any("Gatsby" in item["title"] for item in data)
 
@@ -111,20 +116,30 @@ class TestCirculationWorkflowEnd2End:
         """Test searching catalog by author."""
         response = await client.get("/api/v1/catalog/search?q=Austen")
         assert response.status_code == 200
-        data = response.json()
+        data = response.json()["items"]
         assert len(data) > 0
         assert any("Austen" in item.get("author", "") for item in data)
 
     async def test_browse_catalog_list(self, client, multiple_catalog_items):
         """Test browsing catalog with pagination."""
-        response = await client.get("/api/v1/catalog?skip=0&limit=10")
+        # Root list route is registered as "/" (i.e. GET /api/v1/catalog/);
+        # without the trailing slash FastAPI 307-redirects and httpx does not
+        # auto-follow by default.
+        response = await client.get("/api/v1/catalog/?skip=0&limit=10")
         assert response.status_code == 200
-        data = response.json()
+        data = response.json()["items"]
         assert len(data) > 0
         assert len(data) <= 10
 
-    async def test_get_catalog_item_details(self, client, test_catalog_item):
+    async def test_get_catalog_item_details(self, client, test_catalog_item, test_db):
         """Test retrieving detailed information about a catalog item."""
+        from app.models.catalog import CatalogingStatus
+
+        # Anonymous/public visibility requires CATALOGED status; the shared
+        # test_catalog_item conftest fixture defaults to UNCATALOGED.
+        test_catalog_item.cataloging_status = CatalogingStatus.CATALOGED
+        await test_db.commit()
+
         response = await client.get(f"/api/v1/catalog/{test_catalog_item.id}")
         assert response.status_code == 200
         data = response.json()
@@ -133,14 +148,17 @@ class TestCirculationWorkflowEnd2End:
         assert data["author"] == test_catalog_item.author
 
     async def test_place_hold_on_checked_out_item(
-        self, client, test_patron, test_user_data, test_catalog_item, test_db
+        self, client, test_patron, test_user_data, test_catalog_item, test_db, second_patron
     ):
         """Test patron can place a hold on a checked out item."""
         from app.models.catalog import ItemStatus
         from app.models.circulation import Checkout, CheckoutStatus
 
-        # First, checkout the item with another patron
-        second_patron = test_patron
+        # First, checkout the item with the OTHER patron -- `second_patron`
+        # is a distinct fixture (see top of file); it was previously aliased
+        # to `test_patron` itself, which meant the same user "checked out"
+        # and then tried to hold their own checkout (a 400: "You already
+        # have this item checked out"), not the intended cross-patron case.
         item = test_catalog_item
         item.status = ItemStatus.checked_out
 
@@ -163,7 +181,8 @@ class TestCirculationWorkflowEnd2End:
             json={"item_id": item.id},
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
+        # place_hold returns 201 Created, not 200.
+        assert response.status_code == 201
         data = response.json()
         assert data["user_id"] == test_patron.id
         assert data["item_id"] == item.id
@@ -180,7 +199,8 @@ class TestCirculationWorkflowEnd2End:
             json={"item_id": test_available_item.id},
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
+        # place_hold returns 201 Created, not 200.
+        assert response.status_code == 201
         data = response.json()
         assert data["status"] == "ready"
         assert data["position"] == 1
@@ -194,7 +214,7 @@ class TestCirculationWorkflowEnd2End:
         # Search for item
         response = await client.get("/api/v1/catalog/search?q=Gatsby")
         assert response.status_code == 200
-        search_results = response.json()
+        search_results = response.json()["items"]
         assert len(search_results) > 0
         item_id = search_results[0]["id"]
 
@@ -204,7 +224,8 @@ class TestCirculationWorkflowEnd2End:
             json={"item_id": item_id},
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert checkout_response.status_code == 200
+        # checkout_item returns 201 Created, not 200.
+        assert checkout_response.status_code == 201
         checkout_data = checkout_response.json()
         assert checkout_data["user_id"] == test_patron.id
         assert checkout_data["status"] == "active"
@@ -255,7 +276,10 @@ class TestCirculationWorkflowEnd2End:
             json={"item_id": extra_item.id},
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
+        # check_checkout_limit raises BusinessLogicError(QUOTA_EXCEEDED), which
+        # maps to 422 (see app/core/error_codes.py). api_error_handler in
+        # main.py renders all APIError subclasses as {"detail": ..., "code": ...}.
+        assert response.status_code == 422
         assert "limit" in response.json()["detail"].lower()
 
     async def test_renew_checked_out_item(
@@ -299,8 +323,13 @@ class TestCirculationWorkflowEnd2End:
             f"/api/v1/circulation/renew/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
-        assert "hold" in response.json()["detail"].lower()
+        # Blocked-by-hold raises ConflictError(ITEM_ON_HOLD) -> 409. Verified
+        # empirically: unlike BusinessLogicError (422, {"detail": ...} via
+        # main.py's api_error_handler), this one renders as
+        # {"error": {"message": ..., "code": ...}} -- same shape as a plain
+        # HTTPException, not main.py's local APIError handler.
+        assert response.status_code == 409
+        assert "waiting" in response.json()["error"]["message"].lower()
 
     async def test_return_item_success(
         self, client, test_patron, test_user_data, test_active_checkout, test_db
@@ -502,7 +531,7 @@ class TestCirculationWorkflowEnd2End:
         from app.models.user import PatronStatus
 
         # Suspend the patron
-        test_patron.patron_status = PatronStatus.suspended
+        test_patron.patron_status = PatronStatus.SUSPENDED
         test_patron.suspension_reason = "Fine threshold exceeded"
         await test_db.commit()
 
@@ -514,8 +543,12 @@ class TestCirculationWorkflowEnd2End:
             json={"item_id": test_catalog_item.id},
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
-        assert "suspended" in response.json()["detail"].lower()
+        # check_patron_eligibility raises ForbiddenError -> 403. The message
+        # is the patron's own suspension_reason verbatim (no "suspended"
+        # boilerplate wrapper) when one is set -- see
+        # check_patron_suspension_status in suspension_service.py.
+        assert response.status_code == 403
+        assert "fine threshold" in response.json()["detail"].lower()
 
     async def test_suspension_prevents_new_holds(
         self, client, test_db, test_patron, test_user_data, test_checked_out_item
@@ -524,7 +557,7 @@ class TestCirculationWorkflowEnd2End:
         from app.models.user import PatronStatus
 
         # Suspend the patron
-        test_patron.patron_status = PatronStatus.suspended
+        test_patron.patron_status = PatronStatus.SUSPENDED
         test_patron.suspension_reason = "Overdue items"
         await test_db.commit()
 
@@ -536,8 +569,10 @@ class TestCirculationWorkflowEnd2End:
             json={"item_id": test_checked_out_item.id},
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
-        assert "suspended" in response.json()["detail"].lower()
+        # See test_suspension_prevents_circulation_operations: ForbiddenError
+        # -> 403, and the message is the patron's own suspension_reason.
+        assert response.status_code == 403
+        assert "overdue items" in response.json()["detail"].lower()
 
     async def test_complete_workflow_scenario(
         self, client, test_db, test_patron, test_user_data, multiple_catalog_items, second_patron
@@ -552,7 +587,7 @@ class TestCirculationWorkflowEnd2End:
         # Step 1: First patron searches for and checkouts book
         search_response = await client.get("/api/v1/catalog/search?q=Gatsby")
         assert search_response.status_code == 200
-        items = search_response.json()
+        items = search_response.json()["items"]
         item_id = items[0]["id"]
 
         checkout_response = await client.post(
@@ -560,7 +595,8 @@ class TestCirculationWorkflowEnd2End:
             json={"item_id": item_id},
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert checkout_response.status_code == 200
+        # checkout_item returns 201 Created, not 200.
+        assert checkout_response.status_code == 201
         checkout_id = checkout_response.json()["id"]
 
         # Step 2: Second patron places hold on same item
@@ -569,7 +605,8 @@ class TestCirculationWorkflowEnd2End:
             json={"item_id": item_id},
             headers={"Authorization": f"Bearer {second_token}"},
         )
-        assert hold_response.status_code == 200
+        # place_hold returns 201 Created, not 200.
+        assert hold_response.status_code == 201
         hold_data = hold_response.json()
         assert hold_data["status"] == "pending"
         assert hold_data["position"] == 1
@@ -579,9 +616,10 @@ class TestCirculationWorkflowEnd2End:
             f"/api/v1/circulation/renew/{checkout_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
-        # This might fail due to hold
-        if renew_response.status_code == 400:
-            assert "hold" in renew_response.json()["detail"].lower()
+        # Blocked-by-hold raises ConflictError(ITEM_ON_HOLD) -> 409, rendered
+        # as {"error": {"message": ...}} (see test_renewal_blocked_when_holds_exist).
+        if renew_response.status_code == 409:
+            assert "waiting" in renew_response.json()["error"]["message"].lower()
 
         # Step 4: First patron returns item
         return_response = await client.post(
@@ -596,7 +634,8 @@ class TestCirculationWorkflowEnd2End:
             headers={"Authorization": f"Bearer {second_token}"},
         )
         assert holds_response.status_code == 200
-        patron2_holds = holds_response.json()
+        # PaginatedResponse envelope: {"data": [...], ...} (app/schemas/common.py)
+        patron2_holds = holds_response.json()["data"]
         assert len(patron2_holds) > 0
         assert patron2_holds[0]["status"] == "ready"
 

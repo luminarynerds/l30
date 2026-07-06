@@ -75,6 +75,10 @@ async def mark_absent_endpoint(
             created_by_id=current_user.id,
         )
         db.add(attendance)
+        # Assign the PK now -- the audit log entry below references
+        # attendance.id, which is NULL (and violates entity_id's NOT NULL
+        # constraint) until this row is flushed.
+        await db.flush()
 
     # Use transaction for state change
     try:
@@ -168,6 +172,10 @@ async def checkin_endpoint(
             created_by_id=current_user.id,
         )
         db.add(attendance)
+        # Assign the PK now -- the audit log entry below references
+        # attendance.id, which is NULL (and violates entity_id's NOT NULL
+        # constraint) until this row is flushed.
+        await db.flush()
 
     # Verify not already checked in
     if attendance.checked_in_at:

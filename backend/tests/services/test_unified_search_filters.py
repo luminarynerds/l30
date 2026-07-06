@@ -99,27 +99,28 @@ async def test_lexile_filter_drops_indie_source(db_session, monkeypatch):
 async def test_indie_post_filtered_by_year(db_session, monkeypatch):
     """Indie items outside the year window (incl. null year) are dropped.
 
-    Uses approach (A): monkeypatch get_metislib_client so the real
-    _search_indie_ebooks (and its post-filter) executes against fake raw
-    MetisLib dicts.  _search_local_catalog is also monkeypatched to return []
-    so no Postgres/ICU dependency is introduced.
+    _search_indie_ebooks no longer calls out to MetisLib -- it reads the
+    locally-owned `indie_ebooks` table directly (Tier-3 cutover, see
+    docstring on UnifiedSearchService._search_indie_ebooks). So the fixture
+    seeds IndieEbook rows instead of mocking a MetisLib client.
+    _search_local_catalog is monkeypatched to return [] so no Postgres/ICU
+    catalog-search dependency is introduced.
     """
-    raw_items = [
-        {"id": "1", "title": "In Range",  "publication_year": 2010, "language": "en"},
-        {"id": "2", "title": "Too Old",   "publication_year": 1800, "language": "en"},
-        {"id": "3", "title": "No Year",   "publication_year": None,  "language": "en"},
-    ]
+    from app.models.indie_ebook_borrow import IndieEbook
 
-    class _FakeClient:
-        async def search_catalog(self, **kw):
-            return {"items": raw_items}
+    db_session.add_all([
+        IndieEbook(title="In Range", author_pen_name="A", publication_year=2010,
+                   language="en", copies_owned=1, copies_available=1),
+        IndieEbook(title="Too Old", author_pen_name="B", publication_year=1800,
+                   language="en", copies_owned=1, copies_available=1),
+        IndieEbook(title="No Year", author_pen_name="C", publication_year=None,
+                   language="en", copies_owned=1, copies_available=1),
+    ])
+    await db_session.commit()
 
-    monkeypatch.setattr(
-        "app.services.metislib_client.get_metislib_client",
-        lambda: _FakeClient(),
-    )
     async def _no_local(self, query, formats, limit, **kw):
-        return []
+        # _search_local_catalog's real contract is (results, total_count).
+        return [], 0
 
     monkeypatch.setattr(
         "app.services.unified_search_service.UnifiedSearchService._search_local_catalog",
@@ -378,12 +379,20 @@ async def test_format_filter_pushes_into_sql_not_python_only(db_session):
 
 
 @pytest.mark.asyncio
-async def test_unified_endpoint_accepts_sort_params():
-    """sort_by/sort_direction must reach /search/unified as Query params."""
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        resp = await ac.get(
-            "/api/v1/search/unified",
-            params={"q": "*", "sort_by": "title", "sort_direction": "asc"},
-        )
+async def test_unified_endpoint_accepts_sort_params(client):
+    """sort_by/sort_direction must reach /search/unified as Query params.
+
+    Uses the shared `client` fixture (get_db override + setup_complete=True)
+    rather than a raw ASGITransport client: this file's earlier tests exercise
+    db_session directly, and a bare AsyncClient(app=app) here would fall
+    through FirstBootMiddleware onto the app's real shared engine, whose
+    pooled connections are bound to a previous test's now-closed event loop
+    (RuntimeError: Event loop is closed) -- a known conftest singleton-engine
+    trap, see test_book_challenge_service.py's module docstring.
+    """
+    ac = client
+    resp = await ac.get(
+        "/api/v1/search/unified",
+        params={"q": "*", "sort_by": "title", "sort_direction": "asc"},
+    )
     assert resp.status_code in (200, 503), resp.text
