@@ -19,6 +19,10 @@ on:
       - 'backend/app/api/v1/registry.py'
       - 'backend/app/api/v1/privacy/**'
       - 'backend/tests/contract/test_off_button_matrix.py'
+      - 'backend/app/api/v1/board/meetings.py'
+      - 'backend/app/api/v1/board/public.py'
+      - 'backend/app/api/v1/board/main.py'
+      - 'backend/tests/test_board_endpoint_authz_regression.py'
   pull_request:
     paths:
       - 'backend/app/models/organization_features.py'
@@ -27,6 +31,10 @@ on:
       - 'backend/app/api/v1/registry.py'
       - 'backend/app/api/v1/privacy/**'
       - 'backend/tests/contract/test_off_button_matrix.py'
+      - 'backend/app/api/v1/board/meetings.py'
+      - 'backend/app/api/v1/board/public.py'
+      - 'backend/app/api/v1/board/main.py'
+      - 'backend/tests/test_board_endpoint_authz_regression.py'
 
 jobs:
   off-button-contract:
@@ -100,4 +108,4 @@ jobs:
         TEST_REQUIRE_POSTGRES: "1"
       run: |
         cd backend
-        python -m pytest tests/contract/test_off_button_matrix.py -v
+        python -m pytest tests/contract/test_off_button_matrix.py tests/test_board_endpoint_authz_regression.py -v
