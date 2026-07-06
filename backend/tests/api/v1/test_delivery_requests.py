@@ -24,6 +24,39 @@ from app.models import (
 from app.models.home_delivery import DeliveryFrequency
 
 
+@pytest.fixture(autouse=True)
+def _override_auth(request):
+    """Swap `get_current_user` to return whichever user a test's headers
+    imply, keyed off which fixture (`test_staff`/`test_patron`) the test
+    requested. `client.headers["Authorization"] = f"Bearer {user.id}"`
+    doesn't work standalone -- that's not a real JWT, and JWT verification
+    falls through to `is_token_revoked()`, which is fail-secure when Redis
+    is unavailable in host-venv test runs. See tests/api/v1/test_blog.py's
+    `_override_auth` for the same pattern.
+    """
+    from app.main import app
+    from app.api.v1.auth.helpers import get_current_user
+
+    chosen = None
+    if "test_staff" in request.fixturenames:
+        chosen = request.getfixturevalue("test_staff")
+    elif "test_patron" in request.fixturenames:
+        chosen = request.getfixturevalue("test_patron")
+
+    if chosen is None:
+        yield
+        return
+
+    async def _override():
+        return chosen
+
+    app.dependency_overrides[get_current_user] = _override
+    try:
+        yield
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
+
+
 @pytest.fixture
 async def test_patron(db: AsyncSession) -> User:
     """Create a test patron."""
@@ -82,7 +115,7 @@ class TestDeliveryRequestCreate:
             "/api/v1/delivery-requests",
             json={
                 "item_id": 1,
-                "frequency": "once",
+                "frequency": "on_demand",
             },
         )
         assert response.status_code == 401
@@ -100,7 +133,7 @@ class TestDeliveryRequestCreate:
             "/api/v1/delivery-requests",
             json={
                 "item_id": test_item.id,
-                "frequency": "once",
+                "frequency": "on_demand",
             },
         )
         # Staff should have require_patron check fail
@@ -119,7 +152,7 @@ class TestDeliveryRequestCreate:
             "/api/v1/delivery-requests",
             json={
                 "item_id": test_item.id,
-                "frequency": "once",
+                "frequency": "on_demand",
                 "delivery_notes": "Please leave at door",
             },
         )
@@ -127,7 +160,7 @@ class TestDeliveryRequestCreate:
         data = response.json()
         assert data["item_id"] == test_item.id
         assert data["status"] == "pending"
-        assert data["frequency"] == "once"
+        assert data["frequency"] == "on_demand"
         assert data["delivery_notes"] == "Please leave at door"
 
     async def test_create_delivery_request_invalid_item(
@@ -141,7 +174,7 @@ class TestDeliveryRequestCreate:
             "/api/v1/delivery-requests",
             json={
                 "item_id": 99999,
-                "frequency": "once",
+                "frequency": "on_demand",
             },
         )
         assert response.status_code == 404
@@ -161,7 +194,7 @@ class TestDeliveryRequestCreate:
             "/api/v1/delivery-requests",
             json={
                 "item_id": test_item.id,
-                "frequency": "once",
+                "frequency": "on_demand",
             },
         )
         assert response1.status_code == 201
@@ -193,7 +226,7 @@ class TestDeliveryRequestPatronView:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.pending,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
         )
         db.add(dr)
         await db.commit()
@@ -219,7 +252,7 @@ class TestDeliveryRequestPatronView:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.pending,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
         )
         dr2 = DeliveryRequest(
             user_id=test_patron.id,
@@ -252,7 +285,7 @@ class TestDeliveryRequestPatronView:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.pending,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
         )
         db.add(dr)
         await db.commit()
@@ -289,7 +322,7 @@ class TestDeliveryRequestPatronView:
             user_id=other_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.pending,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
         )
         db.add(dr)
         await db.commit()
@@ -316,7 +349,7 @@ class TestDeliveryRequestPatronCancel:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.pending,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
         )
         db.add(dr)
         await db.commit()
@@ -341,7 +374,7 @@ class TestDeliveryRequestPatronCancel:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.completed,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
             delivered_at=datetime.now(timezone.utc),
         )
         db.add(dr)
@@ -369,7 +402,7 @@ class TestStaffDeliveryRequestManagement:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.pending,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
         )
         db.add(dr)
         await db.commit()
@@ -393,7 +426,7 @@ class TestStaffDeliveryRequestManagement:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.pending,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
         )
         dr2 = DeliveryRequest(
             user_id=test_patron.id,
@@ -427,7 +460,7 @@ class TestStaffDeliveryRequestManagement:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.pending,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
         )
         db.add(dr)
         await db.commit()
@@ -457,7 +490,7 @@ class TestStaffDeliveryRequestManagement:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.pending,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
         )
         db.add(dr)
         await db.commit()
@@ -487,7 +520,7 @@ class TestStaffDeliveryRequestManagement:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.approved,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
             approved_at=datetime.now(timezone.utc),
         )
         db.add(dr)
@@ -515,7 +548,7 @@ class TestStaffDeliveryRequestManagement:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.in_delivery,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
         )
         db.add(dr)
         await db.commit()
@@ -547,7 +580,7 @@ class TestStatusTransitions:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.approved,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
             approved_at=datetime.now(timezone.utc),
         )
         db.add(dr)
@@ -574,7 +607,7 @@ class TestStatusTransitions:
             user_id=test_patron.id,
             item_id=test_item.id,
             status=DeliveryRequestStatus.declined,
-            frequency=DeliveryFrequency.once,
+            frequency=DeliveryFrequency.on_demand,
             declined_at=datetime.now(timezone.utc),
         )
         db.add(dr)
