@@ -114,9 +114,10 @@ export default function LibraryPulse({
         ? t('home.visitUs.closedSubline', { time: formatTo12Hour(openStatus.opens_at) })
         : t('home.visitUs.closedGeneric'))
 
+  // `label` holds the day's display name (e.g. "Monday"), not an hours string,
+  // so the value column is always the open/close range (or closed).
   const dayRange = (d: DayHours): string => {
     if (d.is_closed) return t('home.visitUs.closedDay')
-    if (d.label) return d.label
     if (d.open_time && d.close_time) return `${formatTo12Hour(d.open_time)} - ${formatTo12Hour(d.close_time)}`
     return t('home.visitUs.closedDay')
   }

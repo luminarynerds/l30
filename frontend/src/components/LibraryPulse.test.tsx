@@ -11,7 +11,8 @@ import type { DayHours } from '@/api/domains/content/homepage-content-api'
 
 const weekly: DayHours[] = [
   { id: 1, day_of_week: 0, open_time: '13:00', close_time: '17:00', is_closed: false, label: null },
-  { id: 2, day_of_week: 1, open_time: '09:00', close_time: '20:00', is_closed: false, label: null },
+  // label carries the day NAME, not an hours string — the value column must ignore it.
+  { id: 2, day_of_week: 1, open_time: '09:00', close_time: '20:00', is_closed: false, label: 'Monday' },
   { id: 3, day_of_week: 2, open_time: '09:00', close_time: '20:00', is_closed: false, label: null },
   { id: 4, day_of_week: 3, open_time: '09:00', close_time: '20:00', is_closed: false, label: null },
   { id: 5, day_of_week: 4, open_time: '09:00', close_time: '20:00', is_closed: false, label: null },
@@ -57,6 +58,9 @@ describe('LibraryPulse — Visit Us card', () => {
     expect(screen.getAllByRole('rowheader').length).toBe(7)
     // Saturday is a closed day → shows the closed label, not a time range.
     expect(screen.getByText(/^closed$/i)).toBeInTheDocument()
+    // The hours column shows the time range, never the day-name label.
+    expect(screen.getAllByText(/9 AM - 8 PM/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.queryByRole('cell', { name: /^monday$/i })).not.toBeInTheDocument()
   })
 
   it('offers directions as an explicit action', () => {
