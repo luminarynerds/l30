@@ -4,17 +4,18 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import '@testing-library/jest-dom'
+import { getTranslation } from '../../i18n/translations'
 
-// i18n mock: identity-with-interpolation so we can assert on visible labels.
+// i18n mock: resolve through the real en dictionary (setup.ts preloads it) so
+// params-form t(key, {vars}) interpolates like production; the page renders
+// without an I18nProvider here, so the hook itself must be mocked.
 vi.mock('../../i18n/I18nContext', () => ({
   useTranslation: () => ({
-    t: (key: string, vars?: Record<string, unknown>) => {
-      if (!vars) return key
-      return Object.entries(vars).reduce<string>(
-        (acc, [k, v]) => acc.replace(`{{${k}}}`, String(v)),
-        key,
-      )
-    },
+    t: (key: string, paramsOrFallback?: Record<string, unknown> | string) =>
+      typeof paramsOrFallback === 'string'
+        ? getTranslation(key, 'en', undefined, paramsOrFallback)
+        : getTranslation(key, 'en', paramsOrFallback),
   }),
 }))
 
@@ -131,10 +132,9 @@ describe('LibrarianConsultationPage', () => {
     await waitFor(() => {
       expect(toastError).toHaveBeenCalled()
     })
-    // The translation key (identity-mocked) is what surfaces.
     expect(
       toastError.mock.calls.some((c) =>
-        String(c[0]).includes('librarianConsultation.failedToLoadSchools'),
+        String(c[0]).includes('Failed to load schools'),
       ),
     ).toBe(true)
   })
