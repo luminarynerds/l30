@@ -35,23 +35,29 @@ import PageContainer from '@/components/layout/PageContainer'
 
 type CalcTab = 'deadline' | 'fee-waiver' | 'expungement'
 
-const TABS: { id: CalcTab; label: string; icon: React.ReactNode; description: string }[] = [
+const TABS: { id: CalcTab; labelKey: string; label: string; icon: React.ReactNode; descriptionKey: string; description: string }[] = [
   {
     id: 'deadline',
+    labelKey: 'legalCalculators.deadlineCalculatorLabel',
     label: 'Deadline Calculator',
     icon: <Clock className="w-5 h-5" />,
+    descriptionKey: 'legalCalculators.calculateLegalDeadlinesAccountingFor',
     description: 'Calculate legal deadlines accounting for court holidays and business days',
   },
   {
     id: 'fee-waiver',
+    labelKey: 'legalCalculators.feeWaiverEligibilityLabel',
     label: 'Fee Waiver Eligibility',
     icon: <Shield className="w-5 h-5" />,
+    descriptionKey: 'legalCalculators.checkIfYouMayQualify',
     description: 'Check if you may qualify to have court filing fees waived',
   },
   {
     id: 'expungement',
+    labelKey: 'legalCalculators.expungementEligibilityLabel',
     label: 'Expungement Eligibility',
     icon: <CheckCircle className="w-5 h-5" />,
+    descriptionKey: 'legalCalculators.checkBasicEligibilityToHave',
     description: 'Check basic eligibility to have a criminal record expunged',
   },
 ]
@@ -108,10 +114,9 @@ function DeadlineCalculator() {
         <div className="flex items-start gap-3">
           <Info className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-earth-800 dark:text-lsc-rose-light/80 text-sm">How this works</p>
+            <p className="font-semibold text-earth-800 dark:text-lsc-rose-light/80 text-sm">{t('legalCalculators.howThisWorks', 'How this works')}</p>
             <p className="text-sm text-lsc-rose dark:text-lsc-rose-light mt-1">
-              Select a deadline rule and enter your start date (e.g., the date you were served, the incident date, or the date of a court order).
-              The calculator accounts for weekends, court holidays, and jurisdiction-specific rules.
+              {t('legalCalculators.selectADeadlineRuleAnd', 'Select a deadline rule and enter your start date (e.g., the date you were served, the incident date, or the date of a court order). The calculator accounts for weekends, court holidays, and jurisdiction-specific rules.')}
             </p>
           </div>
         </div>
@@ -120,12 +125,12 @@ function DeadlineCalculator() {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-5">
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-            Select Deadline Rule *
+            {t('legalCalculators.selectDeadlineRule', 'Select Deadline Rule')} *
           </label>
           {rulesLoading ? (
             <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-              Loading rules...
+              {t('legalCalculators.loadingRules', 'Loading rules...')}
             </div>
           ) : (
             <select
@@ -136,7 +141,7 @@ function DeadlineCalculator() {
               <option value="">{t('legalCalculators.selectADeadlineType')}</option>
               {rules?.map(rule => (
                 <option key={rule.id} value={rule.id}>
-                  {rule.name} ({rule.days} {rule.use_business_days ? 'business' : 'calendar'} days)
+                  {rule.name} ({rule.days} {rule.use_business_days ? t('legalCalculators.business', 'business') : t('legalCalculators.calendar', 'calendar')} {t('legalCalculators.days', 'days')})
                   {rule.jurisdiction ? ` — ${rule.jurisdiction}` : ''}
                 </option>
               ))}
@@ -154,10 +159,10 @@ function DeadlineCalculator() {
                 <p className="font-medium text-lsc-dark dark:text-earth-50 mb-2">{selectedRule.name}</p>
                 {selectedRule.description && <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{selectedRule.description}</p>}
                 <div className="grid grid-cols-2 gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                  <span>Days: {selectedRule.days}</span>
-                  <span>Type: {selectedRule.use_business_days ? 'Business days' : 'Calendar days'}</span>
-                  {selectedRule.exclude_holidays && <span>Excludes holidays</span>}
-                  {selectedRule.legal_citation && <span>Cite: {selectedRule.legal_citation}</span>}
+                  <span>{t('legalCalculators.daysX', { days: selectedRule.days })}</span>
+                  <span>{t('legalCalculators.typeX', { type: selectedRule.use_business_days ? t('legalCalculators.businessDays', 'Business days') : t('legalCalculators.calendarDays', 'Calendar days') })}</span>
+                  {selectedRule.exclude_holidays && <span>{t('legalCalculators.excludesHolidays', 'Excludes holidays')}</span>}
+                  {selectedRule.legal_citation && <span>{t('legalCalculators.citeX', { citation: selectedRule.legal_citation })}</span>}
                 </div>
               </div>
             )
@@ -166,7 +171,7 @@ function DeadlineCalculator() {
 
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-            Start Date *
+            {t('legalCalculators.startDate', 'Start Date')} *
           </label>
           <input
             type="date"
@@ -178,7 +183,7 @@ function DeadlineCalculator() {
 
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-            Notes (optional)
+            {t('legalCalculators.notesOptional', 'Notes (optional)')}
           </label>
           <input
             type="text"
@@ -204,7 +209,7 @@ function DeadlineCalculator() {
         {form.enable_reminders && (
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-              Email Address
+              {t('legalCalculators.emailAddress', 'Email Address')}
             </label>
             <input
               type="email"
@@ -226,30 +231,30 @@ function DeadlineCalculator() {
           ) : (
             <Calculator className="w-4 h-4" />
           )}
-          {calcMutation.isPending ? 'Calculating...' : 'Calculate Deadline'}
+          {calcMutation.isPending ? t('legalCalculators.calculating', 'Calculating...') : t('legalCalculators.calculateDeadline', 'Calculate Deadline')}
         </button>
       </div>
 
       {/* Result */}
       {result && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50 mb-5">Your Deadline</h3>
+          <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50 mb-5">{t('legalCalculators.yourDeadline', 'Your Deadline')}</h3>
 
           <div className="grid sm:grid-cols-3 gap-4 mb-6">
             <div className="bg-lsc-cream dark:bg-earth-900/50 rounded-xl p-4 text-center">
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Start Date</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('legalCalculators.startDate', 'Start Date')}</p>
               <p className="font-semibold text-lsc-dark dark:text-earth-50">{formatDate(result.start_date)}</p>
             </div>
             <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-xl p-4 text-center">
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Deadline</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('legalCalculators.deadline', 'Deadline')}</p>
               <p className="font-semibold text-lsc-dark dark:text-earth-50">{formatDate(result.deadline_date)}</p>
             </div>
             <div className={`rounded-xl p-4 text-center ${result.days_until_deadline < 0 ? 'bg-status-danger-50 dark:bg-status-danger-900/20' : result.days_until_deadline <= 7 ? 'bg-status-warning-50 dark:bg-status-warning-900/20' : 'bg-status-success-50 dark:bg-status-success-900/20'}`}>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Days Until Deadline</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('legalCalculators.daysUntilDeadline', 'Days Until Deadline')}</p>
               <p className={`text-2xl font-bold ${getDaysClass(result.days_until_deadline)}`}>
-                {result.days_until_deadline < 0 ? 'PASSED' : result.days_until_deadline}
+                {result.days_until_deadline < 0 ? t('legalCalculators.passed', 'PASSED') : result.days_until_deadline}
               </p>
-              {result.days_until_deadline >= 0 && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">days remaining</p>}
+              {result.days_until_deadline >= 0 && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('legalCalculators.daysRemaining', 'days remaining')}</p>}
             </div>
           </div>
 
@@ -258,8 +263,7 @@ function DeadlineCalculator() {
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0" />
                 <p className="text-sm text-status-danger-700 dark:text-status-danger-300">
-                  This deadline has passed. You may need to file a motion explaining the delay or seek emergency legal assistance.
-                  Contact a legal aid provider immediately.
+                  {t('legalCalculators.thisDeadlineHasPassed', 'This deadline has passed. You may need to file a motion explaining the delay or seek emergency legal assistance. Contact a legal aid provider immediately.')}
                 </p>
               </div>
             </div>
@@ -267,7 +271,7 @@ function DeadlineCalculator() {
 
           {result.warning_dates && result.warning_dates.length > 0 && (
             <div>
-              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Reminder Dates</p>
+              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">{t('legalCalculators.reminderDates', 'Reminder Dates')}</p>
               <div className="space-y-2">
                 {result.warning_dates.map(date => (
                   <div key={date} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -281,7 +285,7 @@ function DeadlineCalculator() {
 
           {result.user_notes && (
             <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Notes: {result.user_notes}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('legalCalculators.notesX', { notes: result.user_notes })}</p>
             </div>
           )}
         </div>
@@ -290,8 +294,7 @@ function DeadlineCalculator() {
       {/* Disclaimer */}
       <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
         <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
-          <strong>Important:</strong> This calculator provides an estimate only. Court dates can be affected by local rules,
-          emergency orders, and other factors. Always confirm deadlines with the court clerk or a licensed attorney.
+          <strong>{t('legalCalculators.important', 'Important:')}</strong> {t('legalCalculators.thisCalculatorProvidesAnEstimate', 'This calculator provides an estimate only. Court dates can be affected by local rules, emergency orders, and other factors. Always confirm deadlines with the court clerk or a licensed attorney.')}
         </p>
       </div>
     </div>
@@ -311,12 +314,12 @@ function FeeWaiverCalculator() {
   const [result, setResult] = useState<FeeWaiverEligibilityResponse | null>(null)
 
   const benefitOptions = [
-    { value: 'medi-cal', label: 'Medi-Cal / Medicaid' },
-    { value: 'calworks', label: 'CalWORKs / TANF' },
-    { value: 'ssi', label: 'SSI / SSDI' },
-    { value: 'snap', label: 'SNAP / Food Stamps' },
-    { value: 'county_relief', label: 'County Relief' },
-    { value: 'general_assistance', label: 'General Assistance' },
+    { value: 'medi-cal', label: t('legalCalculators.mediCalMedicaid', 'Medi-Cal / Medicaid') },
+    { value: 'calworks', label: t('legalCalculators.calworksTanf', 'CalWORKs / TANF') },
+    { value: 'ssi', label: t('legalCalculators.ssiSsdi', 'SSI / SSDI') },
+    { value: 'snap', label: t('legalCalculators.snapFoodStamps', 'SNAP / Food Stamps') },
+    { value: 'county_relief', label: t('legalCalculators.countyRelief', 'County Relief') },
+    { value: 'general_assistance', label: t('legalCalculators.generalAssistance', 'General Assistance') },
   ]
 
   const checkMutation = useMutation({
@@ -345,10 +348,9 @@ function FeeWaiverCalculator() {
         <div className="flex items-start gap-3">
           <Info className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-status-success-800 dark:text-status-success-200 text-sm">About Fee Waivers</p>
+            <p className="font-semibold text-status-success-800 dark:text-status-success-200 text-sm">{t('legalCalculators.aboutFeeWaivers', 'About Fee Waivers')}</p>
             <p className="text-sm text-status-success-700 dark:text-status-success-300 mt-1">
-              If you cannot afford court filing fees, you may qualify for a fee waiver (also called a "fee waiver" or "IFP — In Forma Pauperis").
-              This tool provides a preliminary estimate — the court makes the final determination.
+              {t('legalCalculators.ifYouCannotAfford', 'If you cannot afford court filing fees, you may qualify for a fee waiver (also called a "fee waiver" or "IFP — In Forma Pauperis"). This tool provides a preliminary estimate — the court makes the final determination.')}
             </p>
           </div>
         </div>
@@ -357,7 +359,7 @@ function FeeWaiverCalculator() {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-5">
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-            Jurisdiction / State *
+            {t('legalCalculators.jurisdictionState', 'Jurisdiction / State')} *
           </label>
           <input
             type="text"
@@ -371,7 +373,7 @@ function FeeWaiverCalculator() {
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-              Household Size *
+              {t('legalCalculators.householdSize', 'Household Size')} *
             </label>
             <input
               type="number"
@@ -385,7 +387,7 @@ function FeeWaiverCalculator() {
           </div>
           <div>
             <label htmlFor="fee-waiver-income" className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-              Annual Household Income *
+              {t('legalCalculators.annualHouseholdIncome', 'Annual Household Income')} *
             </label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70">$</span>
@@ -404,7 +406,7 @@ function FeeWaiverCalculator() {
 
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
-            Do you receive any of these public benefits?
+            {t('legalCalculators.doYouReceiveAnyOf', 'Do you receive any of these public benefits?')}
           </label>
           <div className="grid sm:grid-cols-2 gap-2">
             {benefitOptions.map(option => (
@@ -431,7 +433,7 @@ function FeeWaiverCalculator() {
           ) : (
             <Shield className="w-4 h-4" />
           )}
-          {checkMutation.isPending ? 'Checking...' : 'Check Eligibility'}
+          {checkMutation.isPending ? t('legalCalculators.checking', 'Checking...') : t('legalCalculators.checkEligibility', 'Check Eligibility')}
         </button>
       </div>
 
@@ -446,7 +448,7 @@ function FeeWaiverCalculator() {
             )}
             <div>
               <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
-                {result.is_eligible ? 'You May Qualify for a Fee Waiver' : 'You May Not Qualify for a Full Fee Waiver'}
+                {result.is_eligible ? t('legalCalculators.youMayQualifyForA', 'You May Qualify for a Fee Waiver') : t('legalCalculators.youMayNotQualifyFor', 'You May Not Qualify for a Full Fee Waiver')}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{result.eligibility_reason}</p>
             </div>
@@ -455,7 +457,7 @@ function FeeWaiverCalculator() {
           {result.automatic_eligibility && (
             <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-3 mb-4">
               <p className="text-sm text-status-success-700 dark:text-status-success-300 font-medium">
-                You may automatically qualify based on your public benefits.
+                {t('legalCalculators.youMayAutomaticallyQualifyBased', 'You may automatically qualify based on your public benefits.')}
               </p>
             </div>
           )}
@@ -463,14 +465,14 @@ function FeeWaiverCalculator() {
           {result.partial_waiver_available && (
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-3 mb-4">
               <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">
-                A partial fee waiver may be available even if you don't qualify for a full waiver.
+                {t('legalCalculators.aPartialFeeWaiver', "A partial fee waiver may be available even if you don't qualify for a full waiver.")}
               </p>
             </div>
           )}
 
           {result.required_documentation && result.required_documentation.length > 0 && (
             <div className="mb-4">
-              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Required Documentation</p>
+              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">{t('legalCalculators.requiredDocumentation', 'Required Documentation')}</p>
               <ul className="space-y-1">
                 {result.required_documentation.map((doc, idx) => (
                   <li key={idx} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -484,7 +486,7 @@ function FeeWaiverCalculator() {
 
           {result.next_steps && result.next_steps.length > 0 && (
             <div>
-              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Next Steps</p>
+              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">{t('legalCalculators.nextSteps', 'Next Steps')}</p>
               <ul className="space-y-1">
                 {result.next_steps.map((step, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -501,7 +503,7 @@ function FeeWaiverCalculator() {
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-lsc-rose" />
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Applicable form: <span className="font-medium text-lsc-dark dark:text-earth-50">{result.form_title}</span>
+                  {t('legalCalculators.applicableForm', 'Applicable form:')} <span className="font-medium text-lsc-dark dark:text-earth-50">{result.form_title}</span>
                 </span>
               </div>
             </div>
@@ -511,8 +513,7 @@ function FeeWaiverCalculator() {
 
       <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
         <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
-          <strong>Disclaimer:</strong> This is a preliminary estimate only. Income limits vary by jurisdiction and are updated periodically.
-          The court clerk's office makes the final determination on fee waiver applications. Contact your local self-help center for assistance completing the application.
+          <strong>{t('legalCalculators.disclaimer', 'Disclaimer:')}</strong> {t('legalCalculators.thisIsAPreliminary', "This is a preliminary estimate only. Income limits vary by jurisdiction and are updated periodically. The court clerk's office makes the final determination on fee waiver applications. Contact your local self-help center for assistance completing the application.")}
         </p>
       </div>
     </div>
@@ -533,10 +534,10 @@ function ExpungementCalculator() {
   const [result, setResult] = useState<ExpungementEligibilityResponse | null>(null)
 
   const offenseCategories = [
-    { value: 'misdemeanor', label: 'Misdemeanor' },
-    { value: 'felony', label: 'Felony' },
-    { value: 'infraction', label: 'Infraction' },
-    { value: 'wobbler', label: 'Wobbler (felony/misdemeanor)' },
+    { value: 'misdemeanor', label: t('legalCalculators.misdemeanor', 'Misdemeanor') },
+    { value: 'felony', label: t('legalCalculators.felony', 'Felony') },
+    { value: 'infraction', label: t('legalCalculators.infraction', 'Infraction') },
+    { value: 'wobbler', label: t('legalCalculators.wobblerFelonymisdemeanor', 'Wobbler (felony/misdemeanor)') },
   ]
 
   const checkMutation = useMutation({
@@ -562,11 +563,9 @@ function ExpungementCalculator() {
         <div className="flex items-start gap-3">
           <Info className="w-5 h-5 text-category-600 dark:text-category-400 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-category-800 dark:text-category-200 text-sm">About Expungement</p>
+            <p className="font-semibold text-category-800 dark:text-category-200 text-sm">{t('legalCalculators.aboutExpungement', 'About Expungement')}</p>
             <p className="text-sm text-category-700 dark:text-category-300 mt-1">
-              Expungement allows certain criminal convictions to be dismissed from your record, which can help with employment,
-              housing, and other opportunities. This tool provides a basic eligibility check — many factors affect actual eligibility.
-              Consulting with an attorney is strongly recommended.
+              {t('legalCalculators.expungementAllowsCertainCriminal', 'Expungement allows certain criminal convictions to be dismissed from your record, which can help with employment, housing, and other opportunities. This tool provides a basic eligibility check — many factors affect actual eligibility. Consulting with an attorney is strongly recommended.')}
             </p>
           </div>
         </div>
@@ -575,7 +574,7 @@ function ExpungementCalculator() {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-5">
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-            Jurisdiction / State *
+            {t('legalCalculators.jurisdictionState', 'Jurisdiction / State')} *
           </label>
           <input
             type="text"
@@ -588,14 +587,14 @@ function ExpungementCalculator() {
 
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-            Offense Category *
+            {t('legalCalculators.offenseCategory', 'Offense Category')} *
           </label>
           <select
             value={form.offense_category}
             onChange={e => setForm(f => ({ ...f, offense_category: e.target.value }))}
             className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
           >
-            <option value="">Select offense type...</option>
+            <option value="">{t('legalCalculators.selectOffenseType', 'Select offense type...')}</option>
             {offenseCategories.map(cat => (
               <option key={cat.value} value={cat.value}>{cat.label}</option>
             ))}
@@ -604,7 +603,7 @@ function ExpungementCalculator() {
 
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-            Offense Description (optional)
+            {t('legalCalculators.offenseDescriptionOptional', 'Offense Description (optional)')}
           </label>
           <input
             type="text"
@@ -618,7 +617,7 @@ function ExpungementCalculator() {
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-              Conviction Date *
+              {t('legalCalculators.convictionDate', 'Conviction Date')} *
             </label>
             <input
               type="date"
@@ -629,7 +628,7 @@ function ExpungementCalculator() {
           </div>
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-              Sentence Completion Date (if applicable)
+              {t('legalCalculators.sentenceCompletionDateIf', 'Sentence Completion Date (if applicable)')}
             </label>
             <input
               type="date"
@@ -637,7 +636,7 @@ function ExpungementCalculator() {
               onChange={e => setForm(f => ({ ...f, sentence_completed_date: e.target.value }))}
               className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
             />
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Include probation completion</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('legalCalculators.includeProbationCompletion', 'Include probation completion')}</p>
           </div>
         </div>
 
@@ -651,7 +650,7 @@ function ExpungementCalculator() {
           ) : (
             <CheckCircle className="w-4 h-4" />
           )}
-          {checkMutation.isPending ? 'Checking...' : 'Check Eligibility'}
+          {checkMutation.isPending ? t('legalCalculators.checking', 'Checking...') : t('legalCalculators.checkEligibility', 'Check Eligibility')}
         </button>
       </div>
 
@@ -666,7 +665,7 @@ function ExpungementCalculator() {
             )}
             <div>
               <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
-                {result.is_eligible ? 'You May Be Eligible for Expungement' : 'You May Not Currently Be Eligible'}
+                {result.is_eligible ? t('legalCalculators.youMayBeEligible', 'You May Be Eligible for Expungement') : t('legalCalculators.youMayNotCurrentlyBe', 'You May Not Currently Be Eligible')}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{result.eligibility_notes}</p>
             </div>
@@ -675,14 +674,14 @@ function ExpungementCalculator() {
           {!result.waiting_period_met && result.waiting_period_end_date && (
             <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-3 mb-4">
               <p className="text-sm text-status-warning-700 dark:text-status-warning-300">
-                You may be eligible after the waiting period ends: <strong>{formatDate(result.waiting_period_end_date)}</strong>
+                {t('legalCalculators.youMayBeEligibleAfter', 'You may be eligible after the waiting period ends:')} <strong>{formatDate(result.waiting_period_end_date)}</strong>
               </p>
             </div>
           )}
 
           {result.requirements && result.requirements.length > 0 && (
             <div className="mb-4">
-              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Requirements</p>
+              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">{t('legalCalculators.requirements', 'Requirements')}</p>
               <ul className="space-y-1">
                 {result.requirements.map((req, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -696,7 +695,7 @@ function ExpungementCalculator() {
 
           {result.exclusions && result.exclusions.length > 0 && (
             <div className="mb-4">
-              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Potential Exclusions</p>
+              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">{t('legalCalculators.potentialExclusions', 'Potential Exclusions')}</p>
               <ul className="space-y-1">
                 {result.exclusions.map((excl, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -712,13 +711,13 @@ function ExpungementCalculator() {
             <div className="grid sm:grid-cols-2 gap-4 mb-4 pt-4 border-t border-lsc-border dark:border-earth-700">
               {result.estimated_timeline && (
                 <div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Estimated Timeline</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('legalCalculators.estimatedTimeline', 'Estimated Timeline')}</p>
                   <p className="text-sm font-medium text-lsc-dark dark:text-earth-50">{result.estimated_timeline}</p>
                 </div>
               )}
               {result.estimated_cost !== null && result.estimated_cost !== undefined && (
                 <div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Estimated Cost</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('legalCalculators.estimatedCost', 'Estimated Cost')}</p>
                   <p className="text-sm font-medium text-lsc-dark dark:text-earth-50">${result.estimated_cost}</p>
                 </div>
               )}
@@ -732,14 +731,14 @@ function ExpungementCalculator() {
               className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 text-sm font-medium"
             >
               <Scale className="w-4 h-4" />
-              Find Legal Aid
+              {t('legalCalculators.findLegalAid', 'Find Legal Aid')}
             </a>
             <a
               href="/legal/wizard"
               className="flex items-center gap-2 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-earth-50 rounded-xl hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm font-medium"
             >
               <FileText className="w-4 h-4" />
-              Find Expungement Forms
+              {t('legalCalculators.findExpungementForms', 'Find Expungement Forms')}
             </a>
           </div>
         </div>
@@ -747,9 +746,7 @@ function ExpungementCalculator() {
 
       <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-xl p-4">
         <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
-          <strong>Important:</strong> Expungement laws are complex and vary significantly by state. Certain offenses (serious felonies, sex offenses)
-          are generally not eligible. This tool provides a basic eligibility estimate only and is not a substitute for legal advice.
-          Consult with an attorney or contact legal aid for help with your specific situation.
+          <strong>{t('legalCalculators.important', 'Important:')}</strong> {t('legalCalculators.expungementLawsAreComplex', 'Expungement laws are complex and vary significantly by state. Certain offenses (serious felonies, sex offenses) are generally not eligible. This tool provides a basic eligibility estimate only and is not a substitute for legal advice. Consult with an attorney or contact legal aid for help with your specific situation.')}
         </p>
       </div>
     </div>
@@ -779,10 +776,10 @@ export default function LegalCalculatorsPage(): React.ReactElement {
             </div>
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                Legal Calculators
+                {t('legalCalculators.legalCalculators', 'Legal Calculators')}
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
-                Free tools to help you understand deadlines, fees, and eligibility
+                {t('legalCalculators.freeToolsToHelp', 'Free tools to help you understand deadlines, fees, and eligibility')}
               </p>
             </div>
           </div>
@@ -797,9 +794,9 @@ export default function LegalCalculatorsPage(): React.ReactElement {
             <div>
               <p className="font-semibold text-status-danger-800 dark:text-status-danger-200 text-sm">{t('legalCalculators.needImmediateLegalHelp')}</p>
               <p className="text-xs text-status-danger-700 dark:text-status-danger-300 mt-0.5">
-                For emergencies, contact the Legal Aid Hotline:&nbsp;
+                {t('legalCalculators.forEmergenciesContactThe', 'For emergencies, contact the Legal Aid Hotline:')}&nbsp;
                 <a href="tel:18005555555" className="font-medium underline">1-800-555-5555</a>
-                &nbsp;or visit the <a href="/legal" className="font-medium underline">Legal Resource Center</a>.
+                &nbsp;{t('legalCalculators.orVisitThe', 'or visit the')} <a href="/legal" className="font-medium underline">{t('legalCalculators.legalResourceCenter', 'Legal Resource Center')}</a>.
               </p>
             </div>
           </div>
@@ -821,9 +818,9 @@ export default function LegalCalculatorsPage(): React.ReactElement {
                 {tab.icon}
               </div>
               <p className={`font-semibold text-sm mb-1 ${activeTab === tab.id ? 'text-lsc-rose' : 'text-lsc-dark dark:text-earth-50'}`}>
-                {tab.label}
+                {t(tab.labelKey, tab.label)}
               </p>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{tab.description}</p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t(tab.descriptionKey, tab.description)}</p>
             </button>
           ))}
         </div>
@@ -841,7 +838,7 @@ export default function LegalCalculatorsPage(): React.ReactElement {
               }`}
             >
               {tab.icon}
-              {tab.label}
+              {t(tab.labelKey, tab.label)}
             </button>
           ))}
         </div>
@@ -851,19 +848,19 @@ export default function LegalCalculatorsPage(): React.ReactElement {
 
         {/* Bottom Links */}
         <div className="mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
-          <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-3">More Legal Resources</p>
+          <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-3">{t('legalCalculators.moreLegalResources', 'More Legal Resources')}</p>
           <div className="flex flex-wrap gap-3">
             <a href="/legal" className="flex items-center gap-1.5 text-sm text-lsc-rose hover:underline">
               <Scale className="w-4 h-4" />
-              Legal Resource Center
+              {t('legalCalculators.legalResourceCenter', 'Legal Resource Center')}
             </a>
             <a href="/legal/wizard" className="flex items-center gap-1.5 text-sm text-lsc-rose hover:underline">
               <FileText className="w-4 h-4" />
-              Document Wizard
+              {t('legalCalculators.documentWizard', 'Document Wizard')}
             </a>
             <a href="/legal?tab=clinics" className="flex items-center gap-1.5 text-sm text-lsc-rose hover:underline">
               <Calendar className="w-4 h-4" />
-              Free Legal Clinics
+              {t('legalCalculators.freeLegalClinics', 'Free Legal Clinics')}
             </a>
           </div>
         </div>

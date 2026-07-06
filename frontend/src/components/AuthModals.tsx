@@ -101,7 +101,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
     if (!validationResult.isValid) {
       const errorValues = Object.values(validationResult.errors)
-      setError(errorValues.length > 0 && errorValues[0] ? errorValues[0] : "We need a bit more information to sign you in")
+      setError(errorValues.length > 0 && errorValues[0] ? errorValues[0] : t('auth.genericLoginError', 'We need a bit more information to sign you in'))
       return
     }
 
@@ -134,7 +134,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
     const validationResult = validateRegistration(registerData)
     if (!validationResult.isValid) {
       const errorValues = Object.values(validationResult.errors)
-      setError(errorValues.length > 0 && errorValues[0] ? errorValues[0] : "We need a bit more information to create your account")
+      setError(errorValues.length > 0 && errorValues[0] ? errorValues[0] : t('auth.genericRegisterError', 'We need a bit more information to create your account'))
       return
     }
 
@@ -218,8 +218,8 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 flex items-center justify-between p-4 sm:p-6 border-b border-lsc-border dark:border-earth-700 z-10">
           <h2 id="auth-modal-title" className="text-xl sm:text-2xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {success
-              ? (mode === 'login' ? 'Welcome Back!' : 'Welcome!')
-              : (mode === 'login' ? 'Sign In' : 'Create Your Account')}
+              ? (mode === 'login' ? t('auth.welcomeBack', 'Welcome Back!') : t('auth.welcome', 'Welcome!'))
+              : (mode === 'login' ? t('auth.login', 'Sign In') : t('auth.createYourAccount', 'Create Your Account'))}
           </h2>
           <button
             onClick={handleClose}
@@ -237,24 +237,24 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
             {mode === 'register' && libraryCard && (
               <div className="space-y-3">
                 <p className="text-lg text-lsc-dark dark:text-lsc-cream">
-                  Your account has been created!
+                  {t('auth.accountCreatedMessage', 'Your account has been created!')}
                 </p>
                 <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-4 rounded-lg border-2 border-earth-500">
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                    Your Library Card Number:
+                    {t('auth.yourLibraryCardNumber', 'Your Library Card Number:')}
                   </p>
                   <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light font-mono tracking-wider">
                     {libraryCard}
                   </p>
                 </div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  You're now signed in. Start exploring!
+                  {t('auth.signedInStartExploring', "You're now signed in. Start exploring!")}
                 </p>
               </div>
             )}
             {mode === 'login' && (
               <p className="text-lg text-lsc-dark dark:text-lsc-cream">
-                You're signed in!
+                {t('auth.youreSignedIn', "You're signed in!")}
               </p>
             )}
           </div>
@@ -286,7 +286,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     }`}
                   >
                     <Mail className="w-4 h-4" aria-hidden="true" />
-                    Email
+                    {t('auth.email', 'Email')}
                   </button>
                   <button
                     type="button"
@@ -307,7 +307,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     }`}
                   >
                     <CreditCard className="w-4 h-4" aria-hidden="true" />
-                    Library Card
+                    {t('auth.libraryCard', 'Library Card')}
                   </button>
                 </div>
 
@@ -316,7 +316,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   <div id="login-panel-email" role="tabpanel" aria-labelledby="login-tab-email" className="space-y-5">
                     <div>
                       <label htmlFor="login-email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        Email Address
+                        {t('auth.emailAddress', 'Email Address')}
                       </label>
                       <input
                         id="login-email"
@@ -334,7 +334,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                     <div>
                       <label htmlFor="login-password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        Password
+                        {t('auth.password', 'Password')}
                       </label>
                       <div className="relative">
                         <input
@@ -351,7 +351,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
                           className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation"
-                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          aria-label={showPassword ? t('auth.hidePassword', 'Hide password') : t('auth.showPassword', 'Show password')}
                         >
                           {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                         </button>
@@ -365,7 +365,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   <div id="login-panel-card" role="tabpanel" aria-labelledby="login-tab-card" className="space-y-5">
                     <div>
                       <label htmlFor="login-card" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        Library Card Number
+                        {t('auth.libraryCardNumber', 'Library Card Number')}
                       </label>
                       <input
                         id="login-card"
@@ -378,13 +378,13 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         placeholder={t('placeholder.authModals.lsc123456', { cardPrefix: cardConfig.PREFIX })}
                       />
                       <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        Your library card number starts with {cardConfig.PREFIX} followed by {cardConfig.NUM_DIGITS} digits. Find this on your physical library card. Example: {cardConfig.EXAMPLE}
+                        {t('auth.cardNumberHelp', { prefix: cardConfig.PREFIX, digits: cardConfig.NUM_DIGITS, example: cardConfig.EXAMPLE })}
                       </p>
                     </div>
 
                     <div>
                       <label htmlFor="login-pin" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        PIN
+                        {t('auth.pin', 'PIN')}
                       </label>
                       <div className="relative">
                         <input
@@ -400,7 +400,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
                           className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation"
-                          aria-label={showPassword ? 'Hide PIN' : 'Show PIN'}
+                          aria-label={showPassword ? t('auth.hidePin', 'Hide PIN') : t('auth.showPin', 'Show PIN')}
                         >
                           {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                         </button>
@@ -427,34 +427,34 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   {isLoading ? (
                     <>
                       <Loader2 className="w-5 h-5 motion-safe:animate-spin text-white" aria-hidden="true" />
-                      <span className="text-white">Signing you in...</span>
+                      <span className="text-white">{t('auth.signingIn', 'Signing you in...')}</span>
                     </>
                   ) : (
-                    <span className="text-white">Sign In</span>
+                    <span className="text-white">{t('auth.loginButton', 'Sign In')}</span>
                   )}
                 </button>
 
                 {/* Switch to Register */}
                 <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Don't have an account?{' '}
+                    {t('auth.dontHaveAccount', "Don't have an account?")}{' '}
                     <Link
                       to="/register"
                       onClick={onClose}
                       className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline focus:underline"
                     >
-                      Join the waiting list
+                      {t('auth.joinWaitingList', 'Join the waiting list')}
                     </Link>
                   </p>
                   <p className="mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-                    We're welcoming new patrons in batches.
+                    {t('auth.welcomingInBatches', "We're welcoming new patrons in batches.")}
                   </p>
                 </div>
 
                 {/* Forgot Password Link */}
                 <div className="text-center">
                   <a href="/forgot-password" className="text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">
-                    Forgot your password?
+                    {t('auth.forgotPasswordQuestion', 'Forgot your password?')}
                   </a>
                 </div>
               </form>
@@ -463,12 +463,12 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
               <form onSubmit={handleRegisterSubmit} className="space-y-5">
                 <fieldset className="border-0 p-0 m-0">
                   <legend className="text-base font-medium text-lsc-dark dark:text-lsc-cream mb-3">
-                    Your Name
+                    {t('auth.yourName', 'Your Name')}
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="reg-first-name" className="block text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 mb-2">
-                        First Name
+                        {t('auth.firstName', 'First Name')}
                       </label>
                       <input
                         id="reg-first-name"
@@ -486,7 +486,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                     <div>
                       <label htmlFor="reg-last-name" className="block text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 mb-2">
-                        Last Name
+                        {t('auth.lastName', 'Last Name')}
                       </label>
                       <input
                         id="reg-last-name"
@@ -505,7 +505,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                 <div>
                   <label htmlFor="reg-email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    Email Address
+                    {t('auth.emailAddress', 'Email Address')}
                   </label>
                   <input
                     id="reg-email"
@@ -519,13 +519,13 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     maxLength={254}
                   />
                   <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    We use this to send you important updates about your account and items you have on hold.
+                    {t('auth.emailHintExtended', 'We use this to send you important updates about your account and items you have on hold.')}
                   </p>
                 </div>
 
                 <div>
                   <label htmlFor="reg-password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                    Create a Password
+                    {t('auth.createPassword', 'Create a Password')}
                   </label>
                   <div className="relative">
                     <input
@@ -543,26 +543,26 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showPassword ? t('auth.hidePassword', 'Hide password') : t('auth.showPassword', 'Show password')}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                     </button>
                   </div>
                   <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Password requirements: at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character (like ! @ # $).
+                    {t('auth.passwordRequirementsHint', 'Password requirements: at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character (like ! @ # $).')}
                   </p>
                 </div>
 
                 {/* Optional Fields */}
                 <details className="group">
                   <summary className="cursor-pointer text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline list-none">
-                    <span className="group-open:hidden">+ Add phone & address (optional)</span>
-                    <span className="hidden group-open:inline">- Hide optional fields</span>
+                    <span className="group-open:hidden">{t('auth.addOptionalFields', '+ Add phone & address (optional)')}</span>
+                    <span className="hidden group-open:inline">{t('auth.hideOptionalFields', '- Hide optional fields')}</span>
                   </summary>
                   <div className="mt-4 space-y-4">
                     <div>
                       <label htmlFor="reg-phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        Phone Number <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">(optional - we only use this to text you when your holds are ready)</span>
+                        {t('auth.phoneNumber', 'Phone Number')} <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{t('auth.phoneOptionalHint', '(optional - we only use this to text you when your holds are ready)')}</span>
                       </label>
                       <input
                         id="reg-phone"
@@ -577,7 +577,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                     <div>
                       <label htmlFor="reg-address" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        Address <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">(optional - helps us verify you live in our service area)</span>
+                        {t('auth.address', 'Address')} <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{t('auth.addressOptionalHint', '(optional - helps us verify you live in our service area)')}</span>
                       </label>
                       <input
                         id="reg-address"
@@ -610,17 +610,17 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   {isLoading ? (
                     <>
                       <Loader2 className="w-5 h-5 motion-safe:animate-spin text-white" aria-hidden="true" />
-                      <span className="text-white">Creating your account...</span>
+                      <span className="text-white">{t('auth.creatingAccount', 'Creating your account...')}</span>
                     </>
                   ) : (
-                    <span className="text-white">Create Account</span>
+                    <span className="text-white">{t('auth.registerButton', 'Create Account')}</span>
                   )}
                 </button>
 
                 {/* Switch to Login */}
                 <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Already have an account?{' '}
+                    {t('auth.alreadyHaveAccount', 'Already have an account?')}{' '}
                     <button
                       type="button"
                       onClick={() => {
@@ -629,7 +629,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                       }}
                       className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline focus:underline"
                     >
-                      Sign in
+                      {t('auth.switchToSignIn', 'Sign in')}
                     </button>
                   </p>
                 </div>
@@ -641,10 +641,10 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
         <ConfirmDialog
           isOpen={confirmClose}
-          title="Leave without saving?"
-          message="You've started entering some information. Are you sure you want to close? Your progress will be lost."
-          confirmText="Leave anyway"
-          cancelText="Stay and continue"
+          title={t('auth.leaveWithoutSaving', 'Leave without saving?')}
+          message={t('auth.unsavedProgress', "You've started entering some information. Are you sure you want to close? Your progress will be lost.")}
+          confirmText={t('auth.leaveAnyway', 'Leave anyway')}
+          cancelText={t('auth.stayContinue', 'Stay and continue')}
           confirmVariant="warning"
           onConfirm={handleConfirmClose}
           onCancel={handleCancelClose}
