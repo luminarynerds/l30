@@ -189,7 +189,7 @@ function QuestionCard({
           ) : (
             <ChevronRight className="w-4 h-4" />
           )}
-          {submitting ? 'Processing...' : 'Continue'}
+          {submitting ? t('legalDocumentWizard.processing', 'Processing...') : t('legalDocumentWizard.continue', 'Continue')}
         </button>
       </div>
     </div>
@@ -197,6 +197,7 @@ function QuestionCard({
 }
 
 function WizardResults({ results }: { results: FormFinderResultsResponse }) {
+  const { t } = useTranslation()
   const hasForms = results.recommended_forms.length > 0
   const hasPackets = results.recommended_packets.length > 0
   const hasGuides = results.recommended_guides.length > 0
@@ -206,10 +207,10 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
         <AlertCircle className="w-12 h-12 mx-auto text-status-warning-500 mb-4" />
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">
-          Your situation may be complex
+          {t('legalDocumentWizard.yourSituationMayBe', 'Your situation may be complex')}
         </h3>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-          We couldn't find specific forms for your situation. This may mean you need personalized legal help.
+          {t('legalDocumentWizard.weCouldntFindSpecific', "We couldn't find specific forms for your situation. This may mean you need personalized legal help.")}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <a
@@ -217,7 +218,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
             className="flex items-center gap-2 px-5 py-2.5 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium text-sm"
           >
             <Users className="w-4 h-4" />
-            Find Legal Aid
+            {t('legalCalculators.findLegalAid', 'Find Legal Aid')}
           </a>
         </div>
       </div>
@@ -232,11 +233,11 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
           <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
           <div>
             <h3 className="font-serif font-semibold text-status-success-800 dark:text-status-success-200 mb-1">
-              We found resources for your situation
+              {t('legalDocumentWizard.weFoundResourcesFor', 'We found resources for your situation')}
             </h3>
             <p className="text-sm text-status-success-700 dark:text-status-success-300">
-              Based on your answers, here are the forms, packets, and guides most relevant to your legal situation.
-              {results.jurisdiction_state && ` Showing resources for ${results.jurisdiction_state}${results.jurisdiction_county ? `, ${results.jurisdiction_county}` : ''}.`}
+              {t('legalDocumentWizard.basedOnYourAnswers', 'Based on your answers, here are the forms, packets, and guides most relevant to your legal situation.')}
+              {results.jurisdiction_state && ` ${t('legalDocumentWizard.showingResourcesForX', { location: results.jurisdiction_county ? `${results.jurisdiction_state}, ${results.jurisdiction_county}` : results.jurisdiction_state })}`}
             </p>
           </div>
         </div>
@@ -248,7 +249,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
           <div className="flex items-center gap-2 mb-4">
             <FileText className="w-5 h-5 text-lsc-rose" />
             <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
-              Recommended Forms ({results.recommended_forms.length})
+              {t('legalDocumentWizard.recommendedFormsX', { count: results.recommended_forms.length })}
             </h2>
           </div>
           <div className="space-y-3">
@@ -269,7 +270,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
                         {form.difficulty_level}
                       </span>
                       {form.filing_fee !== null && form.filing_fee !== undefined && (
-                        <span>Filing fee: ${form.filing_fee}</span>
+                        <span>{t('legalDocumentWizard.filingFeeX', { fee: form.filing_fee })}</span>
                       )}
                     </div>
                     {form.when_to_use && (
@@ -284,7 +285,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
                       className="flex items-center gap-1.5 px-3 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium flex-shrink-0"
                     >
                       <Download className="w-4 h-4" />
-                      Download
+                      {t('common.download')}
                     </a>
                   )}
                 </div>
@@ -300,11 +301,11 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
           <div className="flex items-center gap-2 mb-4">
             <FileText className="w-5 h-5 text-category-600" />
             <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
-              Form Packets ({results.recommended_packets.length})
+              {t('legalDocumentWizard.formPacketsX', { count: results.recommended_packets.length })}
             </h2>
           </div>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-            Form packets bundle all the forms you need for a specific legal process.
+            {t('legalDocumentWizard.formPacketsBundleAllThe', 'Form packets bundle all the forms you need for a specific legal process.')}
           </p>
           <div className="space-y-3">
             {results.recommended_packets.map(packet => (
@@ -316,15 +317,15 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{packet.description}</p>
                     )}
                     <div className="flex items-center gap-3 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                      <span>{packet.form_count} forms</span>
+                      <span>{t('legalDocumentWizard.countForms', { count: packet.form_count })}</span>
                       {packet.jurisdiction && <span>{packet.jurisdiction}</span>}
                       {packet.total_filing_fee !== null && packet.total_filing_fee !== undefined && (
-                        <span>Total fees: ${packet.total_filing_fee}</span>
+                        <span>{t('legalDocumentWizard.totalFeesX', { fee: packet.total_filing_fee })}</span>
                       )}
                     </div>
                   </div>
                   <span className={`px-2 py-0.5 rounded text-xs ${packet.is_active ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300' : 'bg-earth-100 dark:bg-earth-900/30 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
-                    {packet.is_active ? 'Available' : 'Unavailable'}
+                    {packet.is_active ? t('legalDocumentWizard.available', 'Available') : t('legalDocumentWizard.unavailable', 'Unavailable')}
                   </span>
                 </div>
               </div>
@@ -339,7 +340,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
           <div className="flex items-center gap-2 mb-4">
             <BookOpen className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
             <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">
-              Recommended Guides ({results.recommended_guides.length})
+              {t('legalDocumentWizard.recommendedGuidesX', { count: results.recommended_guides.length })}
             </h2>
           </div>
           <div className="space-y-3">
@@ -353,14 +354,14 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
                     )}
                     <div className="flex items-center gap-3 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {guide.topic_name && <span>{guide.topic_name}</span>}
-                      <span>Level: {guide.reading_level}</span>
+                      <span>{t('legalDocumentWizard.levelX', { level: guide.reading_level })}</span>
                     </div>
                   </div>
                   <a
                     href={`/legal?guide=${guide.id}`}
                     className="flex items-center gap-1.5 px-3 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-earth-50 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm font-medium flex-shrink-0"
                   >
-                    Read <ArrowRight className="w-3 h-3" />
+                    {t('legalDocumentWizard.read', 'Read')} <ArrowRight className="w-3 h-3" />
                   </a>
                 </div>
               </div>
@@ -372,7 +373,7 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
       {/* Printable Checklist */}
       {results.printable_checklist && results.printable_checklist.length > 0 && (
         <div className="bg-lsc-cream dark:bg-earth-900/50 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-3">Your Checklist</h3>
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-3">{t('legalDocumentWizard.yourChecklist', 'Your Checklist')}</h3>
           <div className="space-y-2">
             {(results.printable_checklist as Array<{ item: string; form_number?: string; completed: boolean }>).map((item, idx) => (
               <div key={idx} className="flex items-center gap-3 text-sm text-lsc-dark dark:text-earth-50">
@@ -387,28 +388,28 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
             className="flex items-center gap-2 mt-4 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-earth-50 rounded-lg hover:bg-lsc-white dark:hover:bg-earth-800 text-sm font-medium"
           >
             <Download className="w-4 h-4" />
-            Print Checklist
+            {t('legalDocumentWizard.printChecklist', 'Print Checklist')}
           </button>
         </div>
       )}
 
       {/* Next Steps */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
-        <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-3">Need More Help?</h3>
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-3">{t('legalDocumentWizard.needMoreHelp', 'Need More Help?')}</h3>
         <div className="grid sm:grid-cols-2 gap-3">
           <a
             href="/legal"
             className="flex items-center gap-2 px-4 py-2.5 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 text-sm font-medium"
           >
             <Users className="w-4 h-4" />
-            Find Legal Aid Provider
+            {t('legalDocumentWizard.findLegalAidProvider', 'Find Legal Aid Provider')}
           </a>
           <a
             href="/legal?tab=clinics"
             className="flex items-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-earth-50 rounded-xl hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm font-medium"
           >
             <Scale className="w-4 h-4" />
-            Attend a Legal Clinic
+            {t('legalDocumentWizard.attendALegalClinic', 'Attend a Legal Clinic')}
           </a>
         </div>
       </div>
@@ -532,10 +533,10 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
             </div>
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                Legal Document Finder
+                {t('legalDocumentWizard.legalDocumentFinder', 'Legal Document Finder')}
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
-                Answer a few plain-language questions to find the right forms and guides for your situation.
+                {t('legalDocumentWizard.answerAFewPlainlanguage', 'Answer a few plain-language questions to find the right forms and guides for your situation.')}
               </p>
             </div>
           </div>
@@ -546,8 +547,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
       <PageContainer width="form" className="pt-4">
         <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700 rounded-xl p-3">
           <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
-            <strong>Note:</strong> This tool provides general information and helps you find legal forms. It does not provide legal advice.
-            For your specific situation, please consult a qualified attorney or legal aid organization.
+            <strong>{t('legalDocumentWizard.note', 'Note:')}</strong> {t('legalDocumentWizard.thisToolProvidesGeneralInformation', 'This tool provides general information and helps you find legal forms. It does not provide legal advice. For your specific situation, please consult a qualified attorney or legal aid organization.')}
           </p>
         </div>
       </PageContainer>
@@ -559,37 +559,36 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
               <Scale className="w-16 h-16 mx-auto text-lsc-rose mb-4" />
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-3">
-                Find the Right Legal Forms
+                {t('legalDocumentWizard.findTheRightLegal', 'Find the Right Legal Forms')}
               </h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-lg mx-auto">
-                This wizard will ask you a series of plain-language questions about your legal situation and
-                recommend the forms, packets, and guides that match your needs.
+                {t('legalDocumentWizard.thisWizardWillAsk', 'This wizard will ask you a series of plain-language questions about your legal situation and recommend the forms, packets, and guides that match your needs.')}
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <button
                   onClick={handleStart}
                   className="flex items-center gap-2 px-6 py-3 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium"
                 >
-                  Start the Wizard
+                  {t('legalDocumentWizard.startTheWizard', 'Start the Wizard')}
                   <ChevronRight className="w-5 h-5" />
                 </button>
                 <a
                   href="/legal"
                   className="flex items-center gap-2 px-6 py-3 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-earth-50 rounded-xl hover:bg-lsc-cream dark:hover:bg-earth-700 font-medium"
                 >
-                  Browse All Resources
+                  {t('legalDocumentWizard.browseAllResources', 'Browse All Resources')}
                 </a>
               </div>
             </div>
 
             {/* How It Works */}
             <div>
-              <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 uppercase tracking-wide">How it works</h3>
+              <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 uppercase tracking-wide">{t('legalDocumentWizard.howItWorks', 'How it works')}</h3>
               <div className="grid sm:grid-cols-3 gap-4">
                 {[
-                  { step: '1', title: 'Answer questions', desc: 'We ask plain-language questions about your situation.' },
-                  { step: '2', title: 'Get matched', desc: 'Our system finds the forms and guides that fit your needs.' },
-                  { step: '3', title: 'Download & proceed', desc: 'Access your forms, instructions, and get connected to legal aid.' },
+                  { step: '1', title: t('legalDocumentWizard.answerQuestions', 'Answer questions'), desc: t('legalDocumentWizard.weAskPlainlanguageQuestions', 'We ask plain-language questions about your situation.') },
+                  { step: '2', title: t('legalDocumentWizard.getMatched', 'Get matched'), desc: t('legalDocumentWizard.ourSystemFindsThe', 'Our system finds the forms and guides that fit your needs.') },
+                  { step: '3', title: t('legalDocumentWizard.downloadAmpProceed', 'Download & proceed'), desc: t('legalDocumentWizard.accessYourFormsInstructions', 'Access your forms, instructions, and get connected to legal aid.') },
                 ].map(item => (
                   <div key={item.step} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                     <div className="w-7 h-7 bg-lsc-rose text-white rounded-full flex items-center justify-center text-sm font-bold mb-3">
@@ -621,7 +620,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  {wizardState.progressPercentage > 0 ? `${wizardState.progressPercentage}% complete` : 'Getting started...'}
+                  {wizardState.progressPercentage > 0 ? t('legalDocumentWizard.percentCompleteX', { percent: wizardState.progressPercentage }) : t('legalDocumentWizard.gettingStarted', 'Getting started...')}
                 </span>
                 <div className="flex items-center gap-3">
                   <button
@@ -629,14 +628,14 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
                     className="flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-earth-50"
                   >
                     <HelpCircle className="w-4 h-4" />
-                    Need help?
+                    {t('legalDocumentWizard.needHelp', 'Need help?')}
                   </button>
                   <button
                     onClick={handleReset}
                     className="flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-earth-50"
                   >
                     <RotateCcw className="w-4 h-4" />
-                    Start over
+                    {t('legalDocumentWizard.startOver', 'Start over')}
                   </button>
                 </div>
               </div>
@@ -667,13 +666,13 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         {wizardStatus === 'complete' && results && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">Your Recommended Resources</h2>
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">{t('legalDocumentWizard.yourRecommendedResources', 'Your Recommended Resources')}</h2>
               <button
                 onClick={handleReset}
                 className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-earth-50"
               >
                 <RotateCcw className="w-4 h-4" />
-                Start Over
+                {t('legalDocumentWizard.startOverCaps', 'Start Over')}
               </button>
             </div>
             <WizardResults results={results} />
@@ -684,15 +683,15 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         {wizardStatus === 'referred' && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
             <CheckCircle className="w-12 h-12 mx-auto text-status-success-600 mb-4" />
-            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-3">Help Request Submitted</h2>
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-3">{t('legalDocumentWizard.helpRequestSubmitted', 'Help Request Submitted')}</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-md mx-auto">
-              A staff member will follow up to assist you with your legal question. In the meantime, you can also:
+              {t('legalDocumentWizard.aStaffMemberWill', 'A staff member will follow up to assist you with your legal question. In the meantime, you can also:')}
             </p>
             <div className="space-y-3 text-left max-w-md mx-auto">
               {[
-                'Visit the library\'s legal resource desk',
-                'Schedule an appointment with the self-help center',
-                'Browse available legal aid providers',
+                t('legalDocumentWizard.visitTheLibrarysLegal', "Visit the library's legal resource desk"),
+                t('legalDocumentWizard.scheduleAnAppointmentWith', 'Schedule an appointment with the self-help center'),
+                t('legalDocumentWizard.browseAvailableLegalAid', 'Browse available legal aid providers'),
               ].map((step, idx) => (
                 <div key={idx} className="flex items-start gap-2 text-sm text-lsc-dark dark:text-earth-50">
                   <ChevronRight className="w-4 h-4 text-lsc-rose flex-shrink-0 mt-0.5" />
@@ -702,10 +701,10 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
             </div>
             <div className="flex gap-3 justify-center mt-6">
               <a href="/legal" className="px-5 py-2.5 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium text-sm">
-                Browse Legal Resources
+                {t('legalDocumentWizard.browseLegalResources', 'Browse Legal Resources')}
               </a>
               <button onClick={handleReset} className="px-5 py-2.5 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-earth-50 rounded-xl hover:bg-lsc-cream dark:hover:bg-earth-700 font-medium text-sm">
-                Start New Search
+                {t('legalDocumentWizard.startNewSearch', 'Start New Search')}
               </button>
             </div>
           </div>
@@ -715,14 +714,14 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
         {wizardStatus === 'error' && (
           <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-8 text-center">
             <AlertCircle className="w-12 h-12 mx-auto text-status-danger-500 mb-4" />
-            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">We hit a snag</h2>
+            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{t('legalDocumentWizard.weHitASnag', 'We hit a snag')}</h2>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{t('legalDocumentWizard.weWereUnableToStart')}</p>
             <div className="flex gap-3 justify-center">
               <button onClick={handleReset} className="px-5 py-2.5 bg-lsc-rose text-white rounded-xl hover:bg-lsc-rose/90 font-medium text-sm">
-                Try Again
+                {t('legalDocumentWizard.tryAgain', 'Try Again')}
               </button>
               <a href="/legal" className="px-5 py-2.5 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-earth-50 rounded-xl hover:bg-lsc-cream dark:hover:bg-earth-700 font-medium text-sm">
-                Browse Resources
+                {t('legalDocumentWizard.browseResources', 'Browse Resources')}
               </a>
             </div>
           </div>
@@ -731,12 +730,12 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
 
       {/* Help Dialog */}
       {showHelpDialog && (
-        <ModalBackdrop onClose={() => setShowHelpDialog(false)} title="Request Human Help">
+        <ModalBackdrop onClose={() => setShowHelpDialog(false)} title={t('legalDocumentWizard.requestHumanHelp', 'Request Human Help')}>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-md">
             <div className="p-6">
-              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">Request Human Help</h2>
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{t('legalDocumentWizard.requestHumanHelp', 'Request Human Help')}</h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                Tell us what you need help with and a staff member will follow up with you.
+                {t('legalDocumentWizard.tellUsWhatYou', 'Tell us what you need help with and a staff member will follow up with you.')}
               </p>
               <textarea
                 value={helpReason}
@@ -751,7 +750,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
                 onClick={() => setShowHelpDialog(false)}
                 className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 text-sm"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={() => helpMutation.mutate(helpReason)}
@@ -759,7 +758,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
                 className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium disabled:opacity-50"
               >
                 {helpMutation.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
-                Request Help
+                {t('legalDocumentWizard.requestHelp', 'Request Help')}
               </button>
             </div>
           </div>
