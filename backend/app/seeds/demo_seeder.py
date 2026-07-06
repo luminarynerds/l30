@@ -289,6 +289,10 @@ async def _seed_catalog(db: AsyncSession, branch: Branch) -> list[CatalogItem]:
                 dewey_decimal=dewey,
                 call_number=f"{call_prefix} {author_initials}",
                 isbn=isbn if item_type == ItemType.book else None,
+                # Real Open Library jacket (covers.openlibrary.org, on the cover-
+                # proxy allowlist) resolved per work; None falls back to the
+                # generative placeholder. All copies of a work share the cover.
+                cover_url=work.get("cover_url"),
                 cataloging_status=CatalogingStatus.CATALOGED,
                 cataloged_at=SEED_DATE,
                 location=work["category"].replace("_", " ").title(),

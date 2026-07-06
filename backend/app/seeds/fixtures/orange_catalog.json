@@ -10,7 +10,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14348537-M.jpg"
   },
   {
     "work_id": 1,
@@ -23,7 +24,8 @@
     "publisher": "Vintage Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/9278292-M.jpg"
   },
   {
     "work_id": 2,
@@ -36,7 +38,8 @@
     "publisher": "Scholastic",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/9278312-M.jpg"
   },
   {
     "work_id": 3,
@@ -49,7 +52,8 @@
     "publisher": "HarperCollins",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/13322313-M.jpg"
   },
   {
     "work_id": 4,
@@ -62,7 +66,8 @@
     "publisher": "Random House",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/13300802-M.jpg"
   },
   {
     "work_id": 5,
@@ -75,7 +80,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/13301713-M.jpg"
   },
   {
     "work_id": 6,
@@ -88,7 +94,8 @@
     "publisher": "Tor Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/1048892-M.jpg"
   },
   {
     "work_id": 7,
@@ -101,7 +108,8 @@
     "publisher": "Del Rey",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12875748-M.jpg"
   },
   {
     "work_id": 8,
@@ -114,7 +122,8 @@
     "publisher": "Avon Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8235363-M.jpg"
   },
   {
     "work_id": 9,
@@ -127,7 +136,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12818862-M.jpg"
   },
   {
     "work_id": 10,
@@ -140,7 +150,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/10544254-M.jpg"
   },
   {
     "work_id": 11,
@@ -153,7 +164,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/5654516-M.jpg"
   },
   {
     "work_id": 12,
@@ -166,7 +178,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": null
   },
   {
     "work_id": 13,
@@ -179,7 +192,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": null
   },
   {
     "work_id": 14,
@@ -192,7 +206,8 @@
     "publisher": "First Second Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": null
   },
   {
     "work_id": 15,
@@ -205,7 +220,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": null
   },
   {
     "work_id": 16,
@@ -218,7 +234,8 @@
     "publisher": "Knopf",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12356249-M.jpg"
   },
   {
     "work_id": 17,
@@ -231,7 +248,8 @@
     "publisher": "Doubleday",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12216503-M.jpg"
   },
   {
     "work_id": 18,
@@ -244,7 +262,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/295773-M.jpg"
   },
   {
     "work_id": 19,
@@ -257,7 +276,8 @@
     "publisher": "Puffin Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/13859660-M.jpg"
   },
   {
     "work_id": 20,
@@ -270,7 +290,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14314858-M.jpg"
   },
   {
     "work_id": 21,
@@ -283,7 +304,8 @@
     "publisher": "Vintage Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/1237481-M.jpg"
   },
   {
     "work_id": 22,
@@ -296,7 +318,8 @@
     "publisher": "Scholastic",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12043351-M.jpg"
   },
   {
     "work_id": 23,
@@ -309,7 +332,8 @@
     "publisher": "HarperCollins",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/10527843-M.jpg"
   },
   {
     "work_id": 24,
@@ -322,7 +346,8 @@
     "publisher": "Random House",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/13335427-M.jpg"
   },
   {
     "work_id": 25,
@@ -335,7 +360,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/5007492-M.jpg"
   },
   {
     "work_id": 26,
@@ -348,7 +374,8 @@
     "publisher": "Tor Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8237052-M.jpg"
   },
   {
     "work_id": 27,
@@ -361,7 +388,8 @@
     "publisher": "Del Rey",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8775559-M.jpg"
   },
   {
     "work_id": 28,
@@ -374,7 +402,8 @@
     "publisher": "Avon Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14641084-M.jpg"
   },
   {
     "work_id": 29,
@@ -387,7 +416,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12622062-M.jpg"
   },
   {
     "work_id": 30,
@@ -400,7 +430,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/10590366-M.jpg"
   },
   {
     "work_id": 31,
@@ -413,7 +444,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/463307-M.jpg"
   },
   {
     "work_id": 32,
@@ -426,7 +458,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/7226599-M.jpg"
   },
   {
     "work_id": 33,
@@ -439,7 +472,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/78741-M.jpg"
   },
   {
     "work_id": 34,
@@ -452,7 +486,8 @@
     "publisher": "First Second Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14351077-M.jpg"
   },
   {
     "work_id": 35,
@@ -465,7 +500,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8745958-M.jpg"
   },
   {
     "work_id": 36,
@@ -478,7 +514,8 @@
     "publisher": "Knopf",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/11261770-M.jpg"
   },
   {
     "work_id": 37,
@@ -491,7 +528,8 @@
     "publisher": "Doubleday",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8231823-M.jpg"
   },
   {
     "work_id": 38,
@@ -504,7 +542,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/9273490-M.jpg"
   },
   {
     "work_id": 39,
@@ -517,7 +556,8 @@
     "publisher": "Puffin Books",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14319003-M.jpg"
   },
   {
     "work_id": 40,
@@ -530,7 +570,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Fiction, Classics",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12715902-M.jpg"
   },
   {
     "work_id": 41,
@@ -543,7 +584,8 @@
     "publisher": "Vintage Books",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/15185412-M.jpg"
   },
   {
     "work_id": 42,
@@ -556,7 +598,8 @@
     "publisher": "Scholastic",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": null
   },
   {
     "work_id": 43,
@@ -569,7 +612,8 @@
     "publisher": "HarperCollins",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8261367-M.jpg"
   },
   {
     "work_id": 44,
@@ -582,7 +626,8 @@
     "publisher": "Random House",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/9317262-M.jpg"
   },
   {
     "work_id": 45,
@@ -595,7 +640,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8564628-M.jpg"
   },
   {
     "work_id": 46,
@@ -608,7 +654,8 @@
     "publisher": "Tor Books",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/12752055-M.jpg"
   },
   {
     "work_id": 47,
@@ -621,7 +668,8 @@
     "publisher": "Del Rey",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/998256-M.jpg"
   },
   {
     "work_id": 48,
@@ -634,7 +682,8 @@
     "publisher": "Avon Books",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8477115-M.jpg"
   },
   {
     "work_id": 49,
@@ -647,7 +696,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/12727001-M.jpg"
   },
   {
     "work_id": 50,
@@ -660,7 +710,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/6468653-M.jpg"
   },
   {
     "work_id": 51,
@@ -673,7 +724,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/34655-M.jpg"
   },
   {
     "work_id": 52,
@@ -686,7 +738,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8231851-M.jpg"
   },
   {
     "work_id": 53,
@@ -699,7 +752,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8494659-M.jpg"
   },
   {
     "work_id": 54,
@@ -712,7 +766,8 @@
     "publisher": "First Second Books",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8362947-M.jpg"
   },
   {
     "work_id": 55,
@@ -725,7 +780,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8314147-M.jpg"
   },
   {
     "work_id": 56,
@@ -738,7 +794,8 @@
     "publisher": "Knopf",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/14559680-M.jpg"
   },
   {
     "work_id": 57,
@@ -751,7 +808,8 @@
     "publisher": "Doubleday",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/14846827-M.jpg"
   },
   {
     "work_id": 58,
@@ -764,7 +822,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8579790-M.jpg"
   },
   {
     "work_id": 59,
@@ -777,7 +836,8 @@
     "publisher": "Puffin Books",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/12840573-M.jpg"
   },
   {
     "work_id": 60,
@@ -790,7 +850,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/11556106-M.jpg"
   },
   {
     "work_id": 61,
@@ -803,7 +864,8 @@
     "publisher": "Vintage Books",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": null
   },
   {
     "work_id": 62,
@@ -816,7 +878,8 @@
     "publisher": "Scholastic",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": null
   },
   {
     "work_id": 63,
@@ -829,7 +892,8 @@
     "publisher": "HarperCollins",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/1047334-M.jpg"
   },
   {
     "work_id": 64,
@@ -842,7 +906,8 @@
     "publisher": "Random House",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/95742-M.jpg"
   },
   {
     "work_id": 65,
@@ -855,7 +920,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Fiction, Literary Fiction",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/198120-M.jpg"
   },
   {
     "work_id": 66,
@@ -868,7 +934,8 @@
     "publisher": "Tor Books",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/11172296-M.jpg"
   },
   {
     "work_id": 67,
@@ -881,7 +948,8 @@
     "publisher": "Del Rey",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/11100465-M.jpg"
   },
   {
     "work_id": 68,
@@ -894,7 +962,8 @@
     "publisher": "Avon Books",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/13151356-M.jpg"
   },
   {
     "work_id": 69,
@@ -907,7 +976,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/14066646-M.jpg"
   },
   {
     "work_id": 70,
@@ -920,7 +990,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8063264-M.jpg"
   },
   {
     "work_id": 71,
@@ -933,7 +1004,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/13405534-M.jpg"
   },
   {
     "work_id": 72,
@@ -946,7 +1018,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/6717853-M.jpg"
   },
   {
     "work_id": 73,
@@ -959,7 +1032,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8368314-M.jpg"
   },
   {
     "work_id": 74,
@@ -972,7 +1046,8 @@
     "publisher": "First Second Books",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": null
   },
   {
     "work_id": 75,
@@ -985,7 +1060,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/9255229-M.jpg"
   },
   {
     "work_id": 76,
@@ -998,7 +1074,8 @@
     "publisher": "Knopf",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": null
   },
   {
     "work_id": 77,
@@ -1011,7 +1088,8 @@
     "publisher": "Doubleday",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/7350360-M.jpg"
   },
   {
     "work_id": 78,
@@ -1024,7 +1102,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/7352410-M.jpg"
   },
   {
     "work_id": 79,
@@ -1037,7 +1116,8 @@
     "publisher": "Puffin Books",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/9407338-M.jpg"
   },
   {
     "work_id": 80,
@@ -1050,7 +1130,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/228066-M.jpg"
   },
   {
     "work_id": 81,
@@ -1063,7 +1144,8 @@
     "publisher": "Vintage Books",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/9296899-M.jpg"
   },
   {
     "work_id": 82,
@@ -1076,7 +1158,8 @@
     "publisher": "Scholastic",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/419991-M.jpg"
   },
   {
     "work_id": 83,
@@ -1089,7 +1172,8 @@
     "publisher": "HarperCollins",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/2198258-M.jpg"
   },
   {
     "work_id": 84,
@@ -1102,7 +1186,8 @@
     "publisher": "Random House",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8238729-M.jpg"
   },
   {
     "work_id": 85,
@@ -1115,7 +1200,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/998587-M.jpg"
   },
   {
     "work_id": 86,
@@ -1128,7 +1214,8 @@
     "publisher": "Tor Books",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/7268475-M.jpg"
   },
   {
     "work_id": 87,
@@ -1141,7 +1228,8 @@
     "publisher": "Del Rey",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/167973-M.jpg"
   },
   {
     "work_id": 88,
@@ -1154,7 +1242,8 @@
     "publisher": "Avon Books",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8315362-M.jpg"
   },
   {
     "work_id": 89,
@@ -1167,7 +1256,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/8541749-M.jpg"
   },
   {
     "work_id": 90,
@@ -1180,7 +1270,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Fiction, Mystery, Thriller",
     "dewey_decimal": null,
-    "copies": 7
+    "copies": 7,
+    "cover_url": "https://covers.openlibrary.org/b/id/10201431-M.jpg"
   },
   {
     "work_id": 91,
@@ -1193,7 +1284,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/11481354-M.jpg"
   },
   {
     "work_id": 92,
@@ -1206,7 +1298,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/14612610-M.jpg"
   },
   {
     "work_id": 93,
@@ -1219,7 +1312,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12385229-M.jpg"
   },
   {
     "work_id": 94,
@@ -1232,7 +1326,8 @@
     "publisher": "First Second Books",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12996033-M.jpg"
   },
   {
     "work_id": 95,
@@ -1245,7 +1340,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/10618463-M.jpg"
   },
   {
     "work_id": 96,
@@ -1258,7 +1354,8 @@
     "publisher": "Knopf",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/13617691-M.jpg"
   },
   {
     "work_id": 97,
@@ -1271,7 +1368,8 @@
     "publisher": "Doubleday",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/283860-M.jpg"
   },
   {
     "work_id": 98,
@@ -1284,7 +1382,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/207515-M.jpg"
   },
   {
     "work_id": 99,
@@ -1297,7 +1396,8 @@
     "publisher": "Puffin Books",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/9346537-M.jpg"
   },
   {
     "work_id": 100,
@@ -1310,7 +1410,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12993656-M.jpg"
   },
   {
     "work_id": 101,
@@ -1323,7 +1424,8 @@
     "publisher": "Vintage Books",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/8745330-M.jpg"
   },
   {
     "work_id": 102,
@@ -1336,7 +1438,8 @@
     "publisher": "Scholastic",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/10466266-M.jpg"
   },
   {
     "work_id": 103,
@@ -1349,7 +1452,8 @@
     "publisher": "HarperCollins",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/36314-M.jpg"
   },
   {
     "work_id": 104,
@@ -1362,7 +1466,8 @@
     "publisher": "Random House",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/9009316-M.jpg"
   },
   {
     "work_id": 105,
@@ -1375,7 +1480,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/10817535-M.jpg"
   },
   {
     "work_id": 106,
@@ -1388,7 +1494,8 @@
     "publisher": "Tor Books",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/8359565-M.jpg"
   },
   {
     "work_id": 107,
@@ -1401,7 +1508,8 @@
     "publisher": "Del Rey",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/11447888-M.jpg"
   },
   {
     "work_id": 108,
@@ -1414,7 +1522,8 @@
     "publisher": "Avon Books",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/11200092-M.jpg"
   },
   {
     "work_id": 109,
@@ -1427,7 +1536,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/392508-M.jpg"
   },
   {
     "work_id": 110,
@@ -1440,7 +1550,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Fiction, Science Fiction",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 111,
@@ -1453,7 +1564,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14627509-M.jpg"
   },
   {
     "work_id": 112,
@@ -1466,7 +1578,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14627060-M.jpg"
   },
   {
     "work_id": 113,
@@ -1479,7 +1592,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14627564-M.jpg"
   },
   {
     "work_id": 114,
@@ -1492,7 +1606,8 @@
     "publisher": "First Second Books",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14627062-M.jpg"
   },
   {
     "work_id": 115,
@@ -1505,7 +1620,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8441376-M.jpg"
   },
   {
     "work_id": 116,
@@ -1518,7 +1634,8 @@
     "publisher": "Knopf",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/45897-M.jpg"
   },
   {
     "work_id": 117,
@@ -1531,7 +1648,8 @@
     "publisher": "Doubleday",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/276518-M.jpg"
   },
   {
     "work_id": 118,
@@ -1544,7 +1662,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/15158664-M.jpg"
   },
   {
     "work_id": 119,
@@ -1557,7 +1676,8 @@
     "publisher": "Puffin Books",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/10580435-M.jpg"
   },
   {
     "work_id": 120,
@@ -1570,7 +1690,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12059372-M.jpg"
   },
   {
     "work_id": 121,
@@ -1583,7 +1704,8 @@
     "publisher": "Vintage Books",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": null
   },
   {
     "work_id": 122,
@@ -1596,7 +1718,8 @@
     "publisher": "Scholastic",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": null
   },
   {
     "work_id": 123,
@@ -1609,7 +1732,8 @@
     "publisher": "HarperCollins",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": null
   },
   {
     "work_id": 124,
@@ -1622,7 +1746,8 @@
     "publisher": "Random House",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14658316-M.jpg"
   },
   {
     "work_id": 125,
@@ -1635,7 +1760,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/11480483-M.jpg"
   },
   {
     "work_id": 126,
@@ -1648,7 +1774,8 @@
     "publisher": "Tor Books",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/9269962-M.jpg"
   },
   {
     "work_id": 127,
@@ -1661,7 +1788,8 @@
     "publisher": "Del Rey",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8739376-M.jpg"
   },
   {
     "work_id": 128,
@@ -1674,7 +1802,8 @@
     "publisher": "Avon Books",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/7098465-M.jpg"
   },
   {
     "work_id": 129,
@@ -1687,7 +1816,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8773134-M.jpg"
   },
   {
     "work_id": 130,
@@ -1700,7 +1830,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Fiction, Fantasy",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12667417-M.jpg"
   },
   {
     "work_id": 131,
@@ -1713,7 +1844,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/14428230-M.jpg"
   },
   {
     "work_id": 132,
@@ -1726,7 +1858,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/7382153-M.jpg"
   },
   {
     "work_id": 133,
@@ -1739,7 +1872,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/14419339-M.jpg"
   },
   {
     "work_id": 134,
@@ -1752,7 +1886,8 @@
     "publisher": "First Second Books",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/7418786-M.jpg"
   },
   {
     "work_id": 135,
@@ -1765,7 +1900,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/10473609-M.jpg"
   },
   {
     "work_id": 136,
@@ -1778,7 +1914,8 @@
     "publisher": "Knopf",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/9247684-M.jpg"
   },
   {
     "work_id": 137,
@@ -1791,7 +1928,8 @@
     "publisher": "Doubleday",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/6260257-M.jpg"
   },
   {
     "work_id": 138,
@@ -1804,7 +1942,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/12641977-M.jpg"
   },
   {
     "work_id": 139,
@@ -1817,7 +1956,8 @@
     "publisher": "Puffin Books",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/12643406-M.jpg"
   },
   {
     "work_id": 140,
@@ -1830,7 +1970,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/12643410-M.jpg"
   },
   {
     "work_id": 141,
@@ -1843,7 +1984,8 @@
     "publisher": "Vintage Books",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/9426296-M.jpg"
   },
   {
     "work_id": 142,
@@ -1856,7 +1998,8 @@
     "publisher": "Scholastic",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/10476782-M.jpg"
   },
   {
     "work_id": 143,
@@ -1869,7 +2012,8 @@
     "publisher": "HarperCollins",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/9273734-M.jpg"
   },
   {
     "work_id": 144,
@@ -1882,7 +2026,8 @@
     "publisher": "Random House",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/8578467-M.jpg"
   },
   {
     "work_id": 145,
@@ -1895,7 +2040,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Fiction, Romance",
     "dewey_decimal": null,
-    "copies": 5
+    "copies": 5,
+    "cover_url": "https://covers.openlibrary.org/b/id/9171544-M.jpg"
   },
   {
     "work_id": 146,
@@ -1908,7 +2054,8 @@
     "publisher": "Tor Books",
     "subjects": "Fiction, Horror",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/12376585-M.jpg"
   },
   {
     "work_id": 147,
@@ -1921,7 +2068,8 @@
     "publisher": "Del Rey",
     "subjects": "Fiction, Horror",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8569284-M.jpg"
   },
   {
     "work_id": 148,
@@ -1934,7 +2082,8 @@
     "publisher": "Avon Books",
     "subjects": "Fiction, Horror",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/9256043-M.jpg"
   },
   {
     "work_id": 149,
@@ -1947,7 +2096,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Fiction, Horror",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8259296-M.jpg"
   },
   {
     "work_id": 150,
@@ -1960,7 +2110,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Fiction, Horror",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/12715730-M.jpg"
   },
   {
     "work_id": 151,
@@ -1973,7 +2124,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Fiction, Horror",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/9159026-M.jpg"
   },
   {
     "work_id": 152,
@@ -1986,7 +2138,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Fiction, Horror",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/4289014-M.jpg"
   },
   {
     "work_id": 153,
@@ -1999,7 +2152,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Fiction, Horror",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/11545332-M.jpg"
   },
   {
     "work_id": 154,
@@ -2012,7 +2166,8 @@
     "publisher": "First Second Books",
     "subjects": "Fiction, Horror",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/6450442-M.jpg"
   },
   {
     "work_id": 155,
@@ -2025,7 +2180,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Fiction, Horror",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/11377399-M.jpg"
   },
   {
     "work_id": 156,
@@ -2038,7 +2194,8 @@
     "publisher": "Knopf",
     "subjects": "Poetry",
     "dewey_decimal": "811",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/9000447-M.jpg"
   },
   {
     "work_id": 157,
@@ -2051,7 +2208,8 @@
     "publisher": "Doubleday",
     "subjects": "Poetry",
     "dewey_decimal": "811",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/6981869-M.jpg"
   },
   {
     "work_id": 158,
@@ -2064,7 +2222,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Poetry",
     "dewey_decimal": "811",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/8743595-M.jpg"
   },
   {
     "work_id": 159,
@@ -2077,7 +2236,8 @@
     "publisher": "Puffin Books",
     "subjects": "Poetry",
     "dewey_decimal": "811",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/8084615-M.jpg"
   },
   {
     "work_id": 160,
@@ -2090,7 +2250,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Poetry",
     "dewey_decimal": "811",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/33279-M.jpg"
   },
   {
     "work_id": 161,
@@ -2103,7 +2264,8 @@
     "publisher": "Vintage Books",
     "subjects": "Poetry",
     "dewey_decimal": "811",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/662901-M.jpg"
   },
   {
     "work_id": 162,
@@ -2116,7 +2278,8 @@
     "publisher": "Scholastic",
     "subjects": "Poetry",
     "dewey_decimal": "811",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/115288-M.jpg"
   },
   {
     "work_id": 163,
@@ -2129,7 +2292,8 @@
     "publisher": "HarperCollins",
     "subjects": "Poetry",
     "dewey_decimal": "811",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/5992814-M.jpg"
   },
   {
     "work_id": 164,
@@ -2142,7 +2306,8 @@
     "publisher": "Random House",
     "subjects": "Drama, Plays",
     "dewey_decimal": "812",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/8281954-M.jpg"
   },
   {
     "work_id": 165,
@@ -2155,7 +2320,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Drama, Plays",
     "dewey_decimal": "812",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/872432-M.jpg"
   },
   {
     "work_id": 166,
@@ -2168,7 +2334,8 @@
     "publisher": "Tor Books",
     "subjects": "Drama, Plays",
     "dewey_decimal": "812",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/8257991-M.jpg"
   },
   {
     "work_id": 167,
@@ -2181,7 +2348,8 @@
     "publisher": "Del Rey",
     "subjects": "Drama, Plays",
     "dewey_decimal": "812",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/7205924-M.jpg"
   },
   {
     "work_id": 168,
@@ -2194,7 +2362,8 @@
     "publisher": "Avon Books",
     "subjects": "Drama, Plays",
     "dewey_decimal": "812",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/7165018-M.jpg"
   },
   {
     "work_id": 169,
@@ -2207,7 +2376,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Drama, Plays",
     "dewey_decimal": "812",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/7420452-M.jpg"
   },
   {
     "work_id": 170,
@@ -2220,7 +2390,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Drama, Plays",
     "dewey_decimal": "812",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/8422967-M.jpg"
   },
   {
     "work_id": 171,
@@ -2233,7 +2404,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Drama, Plays",
     "dewey_decimal": "812",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/9254686-M.jpg"
   },
   {
     "work_id": 172,
@@ -2246,7 +2418,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Drama, Plays",
     "dewey_decimal": "812",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/8431392-M.jpg"
   },
   {
     "work_id": 173,
@@ -2259,7 +2432,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Drama, Plays",
     "dewey_decimal": "812",
-    "copies": 2
+    "copies": 2,
+    "cover_url": "https://covers.openlibrary.org/b/id/6796839-M.jpg"
   },
   {
     "work_id": 174,
@@ -2272,7 +2446,8 @@
     "publisher": "First Second Books",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/8314077-M.jpg"
   },
   {
     "work_id": 175,
@@ -2285,7 +2460,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/8824664-M.jpg"
   },
   {
     "work_id": 176,
@@ -2298,7 +2474,8 @@
     "publisher": "Knopf",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/8294078-M.jpg"
   },
   {
     "work_id": 177,
@@ -2311,7 +2488,8 @@
     "publisher": "Doubleday",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/13526331-M.jpg"
   },
   {
     "work_id": 178,
@@ -2324,7 +2502,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/7732035-M.jpg"
   },
   {
     "work_id": 179,
@@ -2337,7 +2516,8 @@
     "publisher": "Puffin Books",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/11517692-M.jpg"
   },
   {
     "work_id": 180,
@@ -2350,7 +2530,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/7249596-M.jpg"
   },
   {
     "work_id": 181,
@@ -2363,7 +2544,8 @@
     "publisher": "Vintage Books",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/1377482-M.jpg"
   },
   {
     "work_id": 182,
@@ -2376,7 +2558,8 @@
     "publisher": "Scholastic",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/241603-M.jpg"
   },
   {
     "work_id": 183,
@@ -2389,7 +2572,8 @@
     "publisher": "HarperCollins",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/11203708-M.jpg"
   },
   {
     "work_id": 184,
@@ -2402,7 +2586,8 @@
     "publisher": "Random House",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/8364866-M.jpg"
   },
   {
     "work_id": 185,
@@ -2415,7 +2600,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/11328078-M.jpg"
   },
   {
     "work_id": 186,
@@ -2428,7 +2614,8 @@
     "publisher": "Tor Books",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12001726-M.jpg"
   },
   {
     "work_id": 187,
@@ -2441,7 +2628,8 @@
     "publisher": "Del Rey",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12702407-M.jpg"
   },
   {
     "work_id": 188,
@@ -2454,7 +2642,8 @@
     "publisher": "Avon Books",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/9367075-M.jpg"
   },
   {
     "work_id": 189,
@@ -2467,7 +2656,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 190,
@@ -2480,7 +2670,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12648921-M.jpg"
   },
   {
     "work_id": 191,
@@ -2493,7 +2684,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/6668103-M.jpg"
   },
   {
     "work_id": 192,
@@ -2506,7 +2698,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/10449357-M.jpg"
   },
   {
     "work_id": 193,
@@ -2519,7 +2712,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Biography, Memoir",
     "dewey_decimal": "921",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/6714053-M.jpg"
   },
   {
     "work_id": 194,
@@ -2532,7 +2726,8 @@
     "publisher": "First Second Books",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/7884018-M.jpg"
   },
   {
     "work_id": 195,
@@ -2545,7 +2740,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 196,
@@ -2558,7 +2754,8 @@
     "publisher": "Knopf",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/10129368-M.jpg"
   },
   {
     "work_id": 197,
@@ -2571,7 +2768,8 @@
     "publisher": "Doubleday",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/10592817-M.jpg"
   },
   {
     "work_id": 198,
@@ -2584,7 +2782,8 @@
     "publisher": "Harper Perennial",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/6616967-M.jpg"
   },
   {
     "work_id": 199,
@@ -2597,7 +2796,8 @@
     "publisher": "Puffin Books",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8331093-M.jpg"
   },
   {
     "work_id": 200,
@@ -2610,7 +2810,8 @@
     "publisher": "Penguin Classics",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/9286949-M.jpg"
   },
   {
     "work_id": 201,
@@ -2623,7 +2824,8 @@
     "publisher": "Vintage Books",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/5961530-M.jpg"
   },
   {
     "work_id": 202,
@@ -2636,7 +2838,8 @@
     "publisher": "Scholastic",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 203,
@@ -2649,7 +2852,8 @@
     "publisher": "HarperCollins",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/6558536-M.jpg"
   },
   {
     "work_id": 204,
@@ -2662,7 +2866,8 @@
     "publisher": "Random House",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/9293917-M.jpg"
   },
   {
     "work_id": 205,
@@ -2675,7 +2880,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8055064-M.jpg"
   },
   {
     "work_id": 206,
@@ -2688,7 +2894,8 @@
     "publisher": "Tor Books",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/10129368-M.jpg"
   },
   {
     "work_id": 207,
@@ -2701,7 +2908,8 @@
     "publisher": "Del Rey",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/6581373-M.jpg"
   },
   {
     "work_id": 208,
@@ -2714,7 +2922,8 @@
     "publisher": "Avon Books",
     "subjects": "History",
     "dewey_decimal": "909",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/14826736-M.jpg"
   },
   {
     "work_id": 209,
@@ -2727,7 +2936,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/10432365-M.jpg"
   },
   {
     "work_id": 210,
@@ -2740,7 +2950,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8283901-M.jpg"
   },
   {
     "work_id": 211,
@@ -2753,7 +2964,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/3825693-M.jpg"
   },
   {
     "work_id": 212,
@@ -2766,7 +2978,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 213,
@@ -2779,7 +2992,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/133936-M.jpg"
   },
   {
     "work_id": 214,
@@ -2792,7 +3006,8 @@
     "publisher": "First Second Books",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/7910870-M.jpg"
   },
   {
     "work_id": 215,
@@ -2805,7 +3020,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/7984709-M.jpg"
   },
   {
     "work_id": 216,
@@ -2818,7 +3034,8 @@
     "publisher": "Knopf",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 217,
@@ -2831,7 +3048,8 @@
     "publisher": "Doubleday",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/11320203-M.jpg"
   },
   {
     "work_id": 218,
@@ -2844,7 +3062,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/12735651-M.jpg"
   },
   {
     "work_id": 219,
@@ -2857,7 +3076,8 @@
     "publisher": "Puffin Books",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8364866-M.jpg"
   },
   {
     "work_id": 220,
@@ -2870,7 +3090,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/12725620-M.jpg"
   },
   {
     "work_id": 221,
@@ -2883,7 +3104,8 @@
     "publisher": "Vintage Books",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 222,
@@ -2896,7 +3118,8 @@
     "publisher": "Scholastic",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/7281575-M.jpg"
   },
   {
     "work_id": 223,
@@ -2909,7 +3132,8 @@
     "publisher": "HarperCollins",
     "subjects": "Science, Nature",
     "dewey_decimal": "500",
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 224,
@@ -2922,7 +3146,8 @@
     "publisher": "Random House",
     "subjects": "Self-Help, Personal Growth",
     "dewey_decimal": "158",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/13314878-M.jpg"
   },
   {
     "work_id": 225,
@@ -2935,7 +3160,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Self-Help, Personal Growth",
     "dewey_decimal": "158",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12539702-M.jpg"
   },
   {
     "work_id": 226,
@@ -2948,7 +3174,8 @@
     "publisher": "Tor Books",
     "subjects": "Self-Help, Personal Growth",
     "dewey_decimal": "158",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/10079937-M.jpg"
   },
   {
     "work_id": 227,
@@ -2961,7 +3188,8 @@
     "publisher": "Del Rey",
     "subjects": "Self-Help, Personal Growth",
     "dewey_decimal": "158",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/13290711-M.jpg"
   },
   {
     "work_id": 228,
@@ -2974,7 +3202,8 @@
     "publisher": "Avon Books",
     "subjects": "Self-Help, Personal Growth",
     "dewey_decimal": "158",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/9078085-M.jpg"
   },
   {
     "work_id": 229,
@@ -2987,7 +3216,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Self-Help, Personal Growth",
     "dewey_decimal": "158",
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 230,
@@ -3000,7 +3230,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Self-Help, Personal Growth",
     "dewey_decimal": "158",
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 231,
@@ -3013,7 +3244,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Self-Help, Personal Growth",
     "dewey_decimal": "158",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/7367250-M.jpg"
   },
   {
     "work_id": 232,
@@ -3026,7 +3258,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Self-Help, Personal Growth",
     "dewey_decimal": "158",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/924521-M.jpg"
   },
   {
     "work_id": 233,
@@ -3039,7 +3272,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Self-Help, Personal Growth",
     "dewey_decimal": "158",
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/11203708-M.jpg"
   },
   {
     "work_id": 234,
@@ -3052,7 +3286,8 @@
     "publisher": "First Second Books",
     "subjects": "Cooking, Food",
     "dewey_decimal": "641.5",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/254207-M.jpg"
   },
   {
     "work_id": 235,
@@ -3065,7 +3300,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Cooking, Food",
     "dewey_decimal": "641.5",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8315567-M.jpg"
   },
   {
     "work_id": 236,
@@ -3078,7 +3314,8 @@
     "publisher": "Knopf",
     "subjects": "Cooking, Food",
     "dewey_decimal": "641.5",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/426396-M.jpg"
   },
   {
     "work_id": 237,
@@ -3091,7 +3328,8 @@
     "publisher": "Doubleday",
     "subjects": "Cooking, Food",
     "dewey_decimal": "641.5",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/307073-M.jpg"
   },
   {
     "work_id": 238,
@@ -3104,7 +3342,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Cooking, Food",
     "dewey_decimal": "641.5",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8314250-M.jpg"
   },
   {
     "work_id": 239,
@@ -3117,7 +3356,8 @@
     "publisher": "Puffin Books",
     "subjects": "Cooking, Food",
     "dewey_decimal": "641.5",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8444119-M.jpg"
   },
   {
     "work_id": 240,
@@ -3130,7 +3370,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Cooking, Food",
     "dewey_decimal": "641.5",
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 241,
@@ -3143,7 +3384,8 @@
     "publisher": "Vintage Books",
     "subjects": "Cooking, Food",
     "dewey_decimal": "641.5",
-    "copies": 3
+    "copies": 3,
+    "cover_url": "https://covers.openlibrary.org/b/id/8857534-M.jpg"
   },
   {
     "work_id": 242,
@@ -3156,7 +3398,8 @@
     "publisher": "Scholastic",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/7835968-M.jpg"
   },
   {
     "work_id": 243,
@@ -3169,7 +3412,8 @@
     "publisher": "HarperCollins",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/35556-M.jpg"
   },
   {
     "work_id": 244,
@@ -3182,7 +3426,8 @@
     "publisher": "Random House",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/50842-M.jpg"
   },
   {
     "work_id": 245,
@@ -3195,7 +3440,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/8981758-M.jpg"
   },
   {
     "work_id": 246,
@@ -3208,7 +3454,8 @@
     "publisher": "Tor Books",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/1333207-M.jpg"
   },
   {
     "work_id": 247,
@@ -3221,7 +3468,8 @@
     "publisher": "Del Rey",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/400659-M.jpg"
   },
   {
     "work_id": 248,
@@ -3234,7 +3482,8 @@
     "publisher": "Avon Books",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/10134995-M.jpg"
   },
   {
     "work_id": 249,
@@ -3247,7 +3496,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/231746-M.jpg"
   },
   {
     "work_id": 250,
@@ -3260,7 +3510,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/11342-M.jpg"
   },
   {
     "work_id": 251,
@@ -3273,7 +3524,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/12096-M.jpg"
   },
   {
     "work_id": 252,
@@ -3286,7 +3538,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/5020952-M.jpg"
   },
   {
     "work_id": 253,
@@ -3299,7 +3552,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": null
   },
   {
     "work_id": 254,
@@ -3312,7 +3566,8 @@
     "publisher": "First Second Books",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": null
   },
   {
     "work_id": 255,
@@ -3325,7 +3580,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/9013570-M.jpg"
   },
   {
     "work_id": 256,
@@ -3338,7 +3594,8 @@
     "publisher": "Knopf",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/13282906-M.jpg"
   },
   {
     "work_id": 257,
@@ -3351,7 +3608,8 @@
     "publisher": "Doubleday",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/772161-M.jpg"
   },
   {
     "work_id": 258,
@@ -3364,7 +3622,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/50977-M.jpg"
   },
   {
     "work_id": 259,
@@ -3377,7 +3636,8 @@
     "publisher": "Puffin Books",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/394670-M.jpg"
   },
   {
     "work_id": 260,
@@ -3390,7 +3650,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/255573-M.jpg"
   },
   {
     "work_id": 261,
@@ -3403,7 +3664,8 @@
     "publisher": "Vintage Books",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/6482322-M.jpg"
   },
   {
     "work_id": 262,
@@ -3416,7 +3678,8 @@
     "publisher": "Scholastic",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/973931-M.jpg"
   },
   {
     "work_id": 263,
@@ -3429,7 +3692,8 @@
     "publisher": "HarperCollins",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/50758-M.jpg"
   },
   {
     "work_id": 264,
@@ -3442,7 +3706,8 @@
     "publisher": "Random House",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/2557658-M.jpg"
   },
   {
     "work_id": 265,
@@ -3455,7 +3720,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/8610816-M.jpg"
   },
   {
     "work_id": 266,
@@ -3468,7 +3734,8 @@
     "publisher": "Tor Books",
     "subjects": "Picture Books, Children's",
     "dewey_decimal": null,
-    "copies": 10
+    "copies": 10,
+    "cover_url": "https://covers.openlibrary.org/b/id/6381303-M.jpg"
   },
   {
     "work_id": 267,
@@ -3481,7 +3748,8 @@
     "publisher": "Del Rey",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8461797-M.jpg"
   },
   {
     "work_id": 268,
@@ -3494,7 +3762,8 @@
     "publisher": "Avon Books",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/10522876-M.jpg"
   },
   {
     "work_id": 269,
@@ -3507,7 +3776,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/50627-M.jpg"
   },
   {
     "work_id": 270,
@@ -3520,7 +3790,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/19797-M.jpg"
   },
   {
     "work_id": 271,
@@ -3533,7 +3804,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12627341-M.jpg"
   },
   {
     "work_id": 272,
@@ -3546,7 +3818,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8352502-M.jpg"
   },
   {
     "work_id": 273,
@@ -3559,7 +3832,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/13249599-M.jpg"
   },
   {
     "work_id": 274,
@@ -3572,7 +3846,8 @@
     "publisher": "First Second Books",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/11240448-M.jpg"
   },
   {
     "work_id": 275,
@@ -3585,7 +3860,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/2241356-M.jpg"
   },
   {
     "work_id": 276,
@@ -3598,7 +3874,8 @@
     "publisher": "Knopf",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/541143-M.jpg"
   },
   {
     "work_id": 277,
@@ -3611,7 +3888,8 @@
     "publisher": "Doubleday",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8223160-M.jpg"
   },
   {
     "work_id": 278,
@@ -3624,7 +3902,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14376136-M.jpg"
   },
   {
     "work_id": 279,
@@ -3637,7 +3916,8 @@
     "publisher": "Puffin Books",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": null
   },
   {
     "work_id": 280,
@@ -3650,7 +3930,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12889769-M.jpg"
   },
   {
     "work_id": 281,
@@ -3663,7 +3944,8 @@
     "publisher": "Vintage Books",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8252454-M.jpg"
   },
   {
     "work_id": 282,
@@ -3676,7 +3958,8 @@
     "publisher": "Scholastic",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/9176033-M.jpg"
   },
   {
     "work_id": 283,
@@ -3689,7 +3972,8 @@
     "publisher": "HarperCollins",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12459564-M.jpg"
   },
   {
     "work_id": 284,
@@ -3702,7 +3986,8 @@
     "publisher": "Random House",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/6498519-M.jpg"
   },
   {
     "work_id": 285,
@@ -3715,7 +4000,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12374442-M.jpg"
   },
   {
     "work_id": 286,
@@ -3728,7 +4014,8 @@
     "publisher": "Tor Books",
     "subjects": "Juvenile Fiction, Middle Grade",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8709146-M.jpg"
   },
   {
     "work_id": 287,
@@ -3741,7 +4028,8 @@
     "publisher": "Del Rey",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12646537-M.jpg"
   },
   {
     "work_id": 288,
@@ -3754,7 +4042,8 @@
     "publisher": "Avon Books",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12878880-M.jpg"
   },
   {
     "work_id": 289,
@@ -3767,7 +4056,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12646459-M.jpg"
   },
   {
     "work_id": 290,
@@ -3780,7 +4070,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/13274634-M.jpg"
   },
   {
     "work_id": 291,
@@ -3793,7 +4084,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12614602-M.jpg"
   },
   {
     "work_id": 292,
@@ -3806,7 +4098,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/10857543-M.jpg"
   },
   {
     "work_id": 293,
@@ -3819,7 +4112,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14315052-M.jpg"
   },
   {
     "work_id": 294,
@@ -3832,7 +4126,8 @@
     "publisher": "First Second Books",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/15162168-M.jpg"
   },
   {
     "work_id": 295,
@@ -3845,7 +4140,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/7263662-M.jpg"
   },
   {
     "work_id": 296,
@@ -3858,7 +4154,8 @@
     "publisher": "Knopf",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12917595-M.jpg"
   },
   {
     "work_id": 297,
@@ -3871,7 +4168,8 @@
     "publisher": "Doubleday",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/7370711-M.jpg"
   },
   {
     "work_id": 298,
@@ -3884,7 +4182,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8153054-M.jpg"
   },
   {
     "work_id": 299,
@@ -3897,7 +4196,8 @@
     "publisher": "Puffin Books",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/12667417-M.jpg"
   },
   {
     "work_id": 300,
@@ -3910,7 +4210,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/13816048-M.jpg"
   },
   {
     "work_id": 301,
@@ -3923,7 +4224,8 @@
     "publisher": "Vintage Books",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/14559692-M.jpg"
   },
   {
     "work_id": 302,
@@ -3936,7 +4238,8 @@
     "publisher": "Scholastic",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/8572526-M.jpg"
   },
   {
     "work_id": 303,
@@ -3949,7 +4252,8 @@
     "publisher": "HarperCollins",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/11521588-M.jpg"
   },
   {
     "work_id": 304,
@@ -3962,7 +4266,8 @@
     "publisher": "Random House",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/10493501-M.jpg"
   },
   {
     "work_id": 305,
@@ -3975,7 +4280,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": "https://covers.openlibrary.org/b/id/10413044-M.jpg"
   },
   {
     "work_id": 306,
@@ -3988,7 +4294,8 @@
     "publisher": "Tor Books",
     "subjects": "Young Adult Fiction",
     "dewey_decimal": null,
-    "copies": 8
+    "copies": 8,
+    "cover_url": null
   },
   {
     "work_id": 307,
@@ -4001,7 +4308,8 @@
     "publisher": "Del Rey",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12648921-M.jpg"
   },
   {
     "work_id": 308,
@@ -4014,7 +4322,8 @@
     "publisher": "Avon Books",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/10210168-M.jpg"
   },
   {
     "work_id": 309,
@@ -4027,7 +4336,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 310,
@@ -4040,7 +4350,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 311,
@@ -4053,7 +4364,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 312,
@@ -4066,7 +4378,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12293384-M.jpg"
   },
   {
     "work_id": 313,
@@ -4079,7 +4392,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/10134498-M.jpg"
   },
   {
     "work_id": 314,
@@ -4092,7 +4406,8 @@
     "publisher": "First Second Books",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/9147132-M.jpg"
   },
   {
     "work_id": 315,
@@ -4105,7 +4420,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12360868-M.jpg"
   },
   {
     "work_id": 316,
@@ -4118,7 +4434,8 @@
     "publisher": "Knopf",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/12355597-M.jpg"
   },
   {
     "work_id": 317,
@@ -4131,7 +4448,8 @@
     "publisher": "Doubleday",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 318,
@@ -4144,7 +4462,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Graphic Novels, Comics",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": "https://covers.openlibrary.org/b/id/10541789-M.jpg"
   },
   {
     "work_id": 319,
@@ -4157,7 +4476,8 @@
     "publisher": "Puffin Books",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 320,
@@ -4170,7 +4490,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 321,
@@ -4183,7 +4504,8 @@
     "publisher": "Vintage Books",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 322,
@@ -4196,7 +4518,8 @@
     "publisher": "Scholastic",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 323,
@@ -4209,7 +4532,8 @@
     "publisher": "HarperCollins",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 324,
@@ -4222,7 +4546,8 @@
     "publisher": "Random House",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 325,
@@ -4235,7 +4560,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 326,
@@ -4248,7 +4574,8 @@
     "publisher": "Tor Books",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 327,
@@ -4261,7 +4588,8 @@
     "publisher": "Del Rey",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 328,
@@ -4274,7 +4602,8 @@
     "publisher": "Avon Books",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 329,
@@ -4287,7 +4616,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 330,
@@ -4300,7 +4630,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 331,
@@ -4313,7 +4644,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 332,
@@ -4326,7 +4658,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 333,
@@ -4339,7 +4672,8 @@
     "publisher": "Dark Horse Books",
     "subjects": "Film, DVD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 334,
@@ -4352,7 +4686,8 @@
     "publisher": "First Second Books",
     "subjects": "Music, CD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 335,
@@ -4365,7 +4700,8 @@
     "publisher": "Farrar, Straus and Giroux",
     "subjects": "Music, CD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 336,
@@ -4378,7 +4714,8 @@
     "publisher": "Knopf",
     "subjects": "Music, CD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 337,
@@ -4391,7 +4728,8 @@
     "publisher": "Doubleday",
     "subjects": "Music, CD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 338,
@@ -4404,7 +4742,8 @@
     "publisher": "Harper Perennial",
     "subjects": "Music, CD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 339,
@@ -4417,7 +4756,8 @@
     "publisher": "Puffin Books",
     "subjects": "Music, CD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 340,
@@ -4430,7 +4770,8 @@
     "publisher": "Penguin Classics",
     "subjects": "Music, CD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 341,
@@ -4443,7 +4784,8 @@
     "publisher": "Vintage Books",
     "subjects": "Music, CD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 342,
@@ -4456,7 +4798,8 @@
     "publisher": "Scholastic",
     "subjects": "Music, CD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 343,
@@ -4469,7 +4812,8 @@
     "publisher": "HarperCollins",
     "subjects": "Music, CD",
     "dewey_decimal": null,
-    "copies": 3
+    "copies": 3,
+    "cover_url": null
   },
   {
     "work_id": 344,
@@ -4482,7 +4826,8 @@
     "publisher": "Random House",
     "subjects": "Video Games",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 345,
@@ -4495,7 +4840,8 @@
     "publisher": "Simon & Schuster",
     "subjects": "Video Games",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 346,
@@ -4508,7 +4854,8 @@
     "publisher": "Tor Books",
     "subjects": "Video Games",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 347,
@@ -4521,7 +4868,8 @@
     "publisher": "Del Rey",
     "subjects": "Video Games",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 348,
@@ -4534,7 +4882,8 @@
     "publisher": "Avon Books",
     "subjects": "Video Games",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 349,
@@ -4547,7 +4896,8 @@
     "publisher": "Bloomsbury",
     "subjects": "Video Games",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 350,
@@ -4560,7 +4910,8 @@
     "publisher": "Little, Brown and Company",
     "subjects": "Video Games",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 351,
@@ -4573,7 +4924,8 @@
     "publisher": "Candlewick Press",
     "subjects": "Video Games",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 352,
@@ -4586,7 +4938,8 @@
     "publisher": "Feiwel & Friends",
     "subjects": "Video Games",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   },
   {
     "work_id": 353,
@@ -4599,6 +4952,7 @@
     "publisher": "Dark Horse Books",
     "subjects": "Video Games",
     "dewey_decimal": null,
-    "copies": 4
+    "copies": 4,
+    "cover_url": null
   }
 ]
