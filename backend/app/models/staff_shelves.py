@@ -12,7 +12,9 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.types import JSON
 
@@ -43,6 +45,7 @@ class StaffShelf(Base, TimestampMixin):
     )
     is_active = Column(Boolean, default=True, nullable=False)
     display_order = Column(Integer, default=0, nullable=False)
+    translations = Column(JSONB, nullable=False, server_default=text("'{}'"))
     created_by_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),

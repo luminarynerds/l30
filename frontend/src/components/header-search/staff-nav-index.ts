@@ -237,6 +237,13 @@ export const staffNavIndex: StaffNavEntry[] = [
     category: 'admin',
   },
   {
+    title: 'Content Translations',
+    description: 'Spanish translations for rooms, tech help, legal topics, and discover shelves',
+    route: '/staff/admin/content-translations',
+    keywords: ['content translations', 'spanish', 'translate', 'i18n', 'language', 'localization'],
+    category: 'admin',
+  },
+  {
     title: 'SIP2 Settings',
     description: 'Self-checkout machine and SIP2 server configuration',
     route: '/staff/admin/sip2',

@@ -3,7 +3,7 @@
 
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
-    UniqueConstraint
+    UniqueConstraint, text
 )
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey
@@ -56,6 +56,9 @@ class LegalTopic(Base):
 
     # Statistics
     view_count = Column(Integer, default=0)
+
+    # Per-language translations: {"es": {"name": "...", "description": "..."}}
+    translations = Column(JSONB, nullable=False, server_default=text("'{}'"))
 
     # Audit, server_default=func.now())
     created_by_id = Column(

@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.content_i18n import translated
 from app.core.database import get_db
 from app.models.catalog import CatalogItem
 from app.models.staff_shelves import ShelfAudience, StaffShelf
@@ -52,13 +53,13 @@ class ShelfDetail(ShelfSummary):
     items: List[ShelfItem] = []
 
 
-def _summary(shelf: StaffShelf) -> ShelfSummary:
+def _summary(shelf: StaffShelf, lang: Optional[str] = None) -> ShelfSummary:
     item_ids = shelf.item_ids or []
     return ShelfSummary(
         id=shelf.id,
         slug=shelf.slug,
-        title=shelf.title,
-        description=shelf.description,
+        title=translated(shelf, "title", lang),
+        description=translated(shelf, "description", lang),
         audience=shelf.audience.value if shelf.audience else None,
         display_order=shelf.display_order,
         item_count=len(item_ids),
@@ -68,6 +69,7 @@ def _summary(shelf: StaffShelf) -> ShelfSummary:
 @router.get("/shelves", response_model=List[ShelfSummary])
 async def list_shelves(
     audience: Optional[ShelfAudience] = Query(default=None),
+    lang: Optional[str] = Query(None, max_length=10),
     db: AsyncSession = Depends(get_db),
 ):
     """Return active shelves ordered by display_order. Optionally filter by
@@ -80,12 +82,13 @@ async def list_shelves(
     stmt = stmt.order_by(StaffShelf.display_order.asc(), StaffShelf.id.asc())
     result = await db.execute(stmt)
     shelves = result.scalars().all()
-    return [_summary(s) for s in shelves]
+    return [_summary(s, lang) for s in shelves]
 
 
 @router.get("/shelves/{slug}", response_model=ShelfDetail)
 async def get_shelf(
     slug: str,
+    lang: Optional[str] = Query(None, max_length=10),
     db: AsyncSession = Depends(get_db),
 ):
     """Return a single shelf plus its catalog items in display order."""
@@ -118,5 +121,5 @@ async def get_shelf(
                 )
             )
 
-    base = _summary(shelf)
+    base = _summary(shelf, lang)
     return ShelfDetail(**base.model_dump(), items=items)

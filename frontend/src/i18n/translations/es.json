@@ -18617,5 +18617,24 @@
     "theWholeCatalogStack": "Todo el conjunto de catalogación",
     "titlesAvailable": "Títulos disponibles",
     "yourPatronsWantIndieEbooks": "Sus usuarios quieren libros electrónicos independientes"
+  },
+  "contentTranslations": {
+    "pageTitle": "Traducciones de contenido",
+    "pageSubtitle": "Traduzca al español las salas, opciones de ayuda técnica, temas legales y estanterías de descubrimiento orientadas a los usuarios. El inglés siempre se muestra como referencia.",
+    "loadFailed": "No se pudieron cargar las traducciones de contenido.",
+    "noGroups": "No se encontró contenido traducible.",
+    "emptyGroup": "Todavía no hay registros.",
+    "englishLabel": "Inglés",
+    "spanishLabel": "Español",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "saved": "Guardado.",
+    "saveFailed": "No se pudo guardar esta traducción.",
+    "field": {
+      "name": "Nombre",
+      "title": "Título",
+      "description": "Descripción",
+      "schedule": "Horario"
+    }
   }
 }

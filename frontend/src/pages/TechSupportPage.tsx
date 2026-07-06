@@ -76,7 +76,7 @@ const categories = [
 ]
 
 export default function TechSupportPage(): React.ReactElement {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const [searchParams] = useSearchParams()
   const qrParam = parseQrParam(searchParams.get('p'))
   const highlightGuideId = qrParam ? QR_PARAM_TO_GUIDE_ID[qrParam] : null
@@ -110,7 +110,7 @@ export default function TechSupportPage(): React.ReactElement {
         setError(null)
         const [classes, helpOptions, sections, resources, fac] = await Promise.all([
           getUpcomingClasses(),
-          getTechHelpOptions(),
+          getTechHelpOptions(language),
           getQuickAccessSections(),
           getTechResources(),
           getTechFacilities(),
@@ -128,7 +128,9 @@ export default function TechSupportPage(): React.ReactElement {
       }
     }
     fetchData()
-  }, [])
+    // getTechHelpOptions returns Spanish-translated content when language
+    // is 'es'; refetch on language change so the patron sees the switch.
+  }, [language])
 
   const normalizedSearch = searchQuery.toLowerCase().trim()
 
