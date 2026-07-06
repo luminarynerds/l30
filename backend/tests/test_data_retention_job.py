@@ -70,14 +70,19 @@ class TestDeletionRequestAcceptance:
         assert user.is_active is True  # Still active during grace period
 
     @pytest.mark.asyncio
-    async def test_deletion_request_sends_confirmation_email(
+    async def test_deletion_completion_sends_confirmation_email(
         self, test_db: AsyncSession, test_patron: User
     ):
-        """Test that confirmation email is sent when deletion requested"""
-        now = datetime.now(timezone.utc)
+        """The completion email fires when a due deletion is processed.
 
-        test_patron.deletion_requested_at = now
-        test_patron.deletion_scheduled_for = now + timedelta(days=30)
+        (process_scheduled_deletions only acts on deletions whose scheduled
+        date has passed; a future-dated request produces no email.)
+        """
+        now = datetime.now(timezone.utc)
+        original_email = test_patron.email
+
+        test_patron.deletion_requested_at = now - timedelta(days=35)
+        test_patron.deletion_scheduled_for = now - timedelta(days=5)
         await test_db.commit()
 
         with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock) as mock_email:
@@ -85,8 +90,10 @@ class TestDeletionRequestAcceptance:
             from app.services.data_retention_service import process_scheduled_deletions
             await process_scheduled_deletions(test_db)
 
-            # Verify email was called
+            # Email goes to the patron's REAL address captured before the
+            # tombstone scrub, not the scrubbed placeholder.
             assert mock_email.called
+            assert mock_email.call_args.args[0] == original_email
 
     @pytest.mark.asyncio
     async def test_deletion_request_includes_grace_period_info(
@@ -246,9 +253,9 @@ class TestPIIAnonymization:
         user = result.scalar_one_or_none()
 
         if user and user.is_active is False:
-            # Name should be anonymized for deleted accounts
-            assert user.first_name is None or user.first_name == "DELETED"
-            assert user.last_name is None or user.last_name == "DELETED"
+            # Tombstone contract: names are scrubbed to the fixed placeholders
+            assert user.first_name == "Deleted"
+            assert user.last_name == "User"
 
     @pytest.mark.asyncio
     async def test_contact_info_anonymized_on_deletion(
@@ -312,13 +319,18 @@ class TestReadingHistoryPurging:
         with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
             await process_scheduled_deletions(test_db)
 
-        # Verify checkout is deleted or anonymized
+        # Checkout row survives; checkouts.user_id is NOT NULL by design, so
+        # the FK keeps pointing at the PII-scrubbed tombstone user row and the
+        # tombstone itself is what severs the identity link.
         result = await test_db.execute(select(Checkout).where(Checkout.id == checkout_id))
         checkout_after = result.scalar_one_or_none()
+        assert checkout_after is not None
+        assert checkout_after.user_id == test_patron.id
 
-        if checkout_after:
-            # User ID should be anonymized
-            assert checkout_after.user_id is None
+        await test_db.refresh(test_patron)
+        assert test_patron.is_active is False
+        assert test_patron.email == f"deleted-{test_patron.id}@deleted.local"
+        assert test_patron.first_name == "Deleted"
 
     @pytest.mark.asyncio
     async def test_hold_history_purged_on_deletion(
@@ -503,13 +515,13 @@ class TestErrorHandlingAndRollback:
 
         # Simulate failure during deletion
         with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
-            with patch.object(User, 'delete', side_effect=Exception("DB Error")):
-                try:
-                    await process_scheduled_deletions(test_db)
-                except Exception:
-                    pass  # Expected
+            with patch(
+                'app.services.data_retention_service._delete_user_data',
+                side_effect=Exception("DB Error"),
+            ):
+                await process_scheduled_deletions(test_db)
 
-        # Verify account state is preserved
+        # Verify account state is preserved (per-user failure rolls back)
         result = await test_db.execute(select(User).where(User.id == user_id))
         user = result.scalar_one_or_none()
         assert user is not None
