@@ -24,7 +24,7 @@ import {
   type ContentType,
   type SavedContent,
 } from '@/api/marketing-hub-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { clean } from '@/lib/utils'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { SectionShell } from '../ai-settings/SectionShell'
@@ -170,7 +170,7 @@ function HistoryTab({ token }: { token: string }) {
                     </span>
                   )}
                   <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                    {new Date(item.created_at).toLocaleDateString('en-US', {
+                    {new Date(item.created_at).toLocaleDateString(getCurrentLocale(), {
                       month: 'short',
                       day: 'numeric',
                       hour: 'numeric',

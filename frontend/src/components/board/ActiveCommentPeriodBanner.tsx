@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MessageSquare, Clock } from 'lucide-react'
+import { getCurrentLocale } from '@/i18n'
 import {
   getActiveCommentPeriods,
   type CommentPeriod,
@@ -24,7 +25,7 @@ export default function ActiveCommentPeriodBanner() {
   if (periods.length === 0) return null
 
   const formatDeadline = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       month: 'long',
       day: 'numeric',
       year: 'numeric',

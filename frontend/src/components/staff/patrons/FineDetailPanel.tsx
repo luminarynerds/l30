@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, ChevronRight, DollarSign, Calendar, Package, Receipt } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import { useTranslation, formatCurrency } from '@/i18n'
+import { useTranslation, formatCurrency, getCurrentLocale } from '@/i18n'
 import { getPatronFinesDetail, type FineDetailItem, type FinePaymentDetail } from '@/api/staff-api/fines'
 
 const STATUS_STYLES: Record<string, string> = {
@@ -25,7 +25,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return '—'
-  return new Date(dateStr).toLocaleDateString('en-US', {
+  return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     month: 'short', day: 'numeric', year: 'numeric',
   })
 }

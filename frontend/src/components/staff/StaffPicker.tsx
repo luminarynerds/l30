@@ -210,7 +210,11 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
             aria-expanded={open}
             aria-controls={`${id}-listbox`}
             aria-activedescendant={
-              open && !loading && activeIndex >= 0 && activeIndex < results.length
+              open &&
+              debouncedQuery.trim().length >= 2 &&
+              !loading &&
+              activeIndex >= 0 &&
+              activeIndex < results.length
                 ? `${id}-opt-${activeIndex}`
                 : undefined
             }

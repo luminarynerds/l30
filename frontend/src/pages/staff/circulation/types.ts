@@ -1,3 +1,4 @@
+import { getCurrentLocale } from '@/i18n'
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -10,6 +11,6 @@ export const isValidBarcodeFormat = (value: string): boolean => {
 }
 
 export const formatDate = (d: string) =>
-  new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+  new Date(d).toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric", year: "numeric" })
 
 export const isOverdue = (d: string) => new Date(d) < new Date()

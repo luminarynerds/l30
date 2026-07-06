@@ -12,7 +12,7 @@ import EventBulkRecurringForm from '../components/EventBulkRecurringForm'
 import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search, ClipboardList, Repeat } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { toApiDateTime, toDateTimeLocalValue } from '@/pages/events/utils/eventDateTime'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import PageContainer from '@/components/layout/PageContainer'
@@ -186,7 +186,7 @@ export default function EventManagementPage(): React.ReactElement {
 
   const formatDateTime = (dateString: string) => {
     const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(getCurrentLocale(), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

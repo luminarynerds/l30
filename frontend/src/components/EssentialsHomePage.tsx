@@ -74,7 +74,7 @@ export default function EssentialsHomePage() {
   }
 
   return (
-    <main className="min-h-screen bg-earth-50 dark:bg-earth-950 transition-colors duration-500">
+    <main className="min-h-screen bg-lsc-cream dark:bg-earth-950 transition-colors duration-500">
       {/* Search-first header area */}
       <div className="border-b border-earth-200 dark:border-earth-800 bg-lsc-white dark:bg-earth-900 shadow-soft-sm transition-colors duration-500">
         <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16">

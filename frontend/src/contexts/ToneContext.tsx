@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
+import { getCurrentLocale } from '@/i18n'
 
 type DashboardTone = 'calm' | 'standard' | 'full'
 
@@ -42,7 +43,7 @@ export function ToneProvider({ initialTone = 'standard', onToneChange, children 
     const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24))
 
     if (tone === 'calm') {
-      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      return date.toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric' })
     }
 
     if (tone === 'full') {

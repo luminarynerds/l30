@@ -1,3 +1,4 @@
+import { getCurrentLocale } from '@/i18n'
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -195,7 +196,7 @@ export function PatronHistoryTab({
                   <div className="flex items-center gap-2 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Clock aria-hidden="true" className="w-3 h-3" />
                     <span>
-                      {new Date(activity.created_at).toLocaleDateString("en-US", {
+                      {new Date(activity.created_at).toLocaleDateString(getCurrentLocale(), {
                         year: "numeric",
                         month: "short",
                         day: "numeric",

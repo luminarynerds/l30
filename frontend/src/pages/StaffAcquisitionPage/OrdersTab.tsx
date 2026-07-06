@@ -14,7 +14,7 @@ import ReceiveItemsModal from "../../components/acquisition/ReceiveItemsModal"
 import EDIBadge from "../../components/acquisition/edi/EDIBadge"
 import { groupTransactionsByPO } from "../../components/acquisition/edi/ediStatus"
 import { getEDITransactions, type EDITransaction } from "@/api/domains/admin/edi-api"
-import { useTranslation} from "@/i18n"
+import { useTranslation, getCurrentLocale } from "@/i18n"
 import { type Fund, type Vendor, type PurchaseOrder, type PurchaseOrderDetail, apiFetch, formatMoney, API_BASE } from "./types"
 import { getAccessToken } from "@/utils/tokenStore"
 
@@ -105,7 +105,7 @@ function formatCreatedAt(value: string | null | undefined): string {
   if (!value) return "—"
   const d = new Date(value)
   if (isNaN(d.getTime())) return "—"
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+  return d.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric", year: "numeric" })
 }
 
 function StatusBadge({ status }: { status: string }) {

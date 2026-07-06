@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 interface TrendDataPoint {
   date: string
@@ -27,13 +27,13 @@ function formatTickByGranularity(value: string, granularity: Granularity): strin
   if (isNaN(d.getTime())) return value
   switch (granularity) {
     case "hourly":
-      return d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric" })
+      return d.toLocaleString(getCurrentLocale(), { month: "short", day: "numeric", hour: "numeric" })
     case "weekly":
-      return `Week of ${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
+      return `Week of ${d.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric" })}`
     case "monthly":
-      return d.toLocaleDateString("en-US", { month: "short", year: "numeric" })
+      return d.toLocaleDateString(getCurrentLocale(), { month: "short", year: "numeric" })
     default:
-      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+      return d.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric" })
   }
 }
 

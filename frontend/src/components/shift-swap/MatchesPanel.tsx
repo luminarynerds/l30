@@ -11,7 +11,7 @@
 
 import React from 'react'
 import { ShiftSwapMatch, Listing } from '../../pages/ShiftSwapBoard'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { parseDate } from '@/utils/format-utils'
 
 interface Props {
@@ -26,7 +26,7 @@ interface Props {
 const formatDate = (dateStr: string) => {
   const date = parseDate(dateStr)
   if (date === null) return '-'
-  return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  return date.toLocaleDateString(getCurrentLocale(), { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
 const formatTime = (timeStr: string) => {

@@ -190,7 +190,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       <PageContainer className="py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">

@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom"
 import { useAuth } from "@/contexts/AuthContext"
 import { fetchApi } from "@/lib/api-client"
 import { listBranches } from "@/api/branch-api"
-import { useTranslation } from "@/i18n"
+import { useTranslation, getCurrentLocale } from "@/i18n"
 import toast from "react-hot-toast"
 import type {
   PullListResponse,
@@ -339,7 +339,7 @@ export function useHoldShelf() {
       const printWindow = window.open("", "", "width=400,height=600")
       if (printWindow) {
         const expiresFormatted = slip.expires_at
-          ? new Date(slip.expires_at).toLocaleDateString("en-US", {
+          ? new Date(slip.expires_at).toLocaleDateString(getCurrentLocale(), {
               month: "short",
               day: "numeric",
               year: "numeric",

@@ -21,7 +21,7 @@ import {
   ChevronRight,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from "@/i18n"
+import { useTranslation, getCurrentLocale } from "@/i18n"
 import type {
   LawEnforcementRequest,
   LawEnforcementRequestDetail,
@@ -301,7 +301,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString("en-US", {
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
       year: "numeric",
       month: "short",
       day: "numeric",
