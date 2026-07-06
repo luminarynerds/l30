@@ -110,17 +110,17 @@ async def db():
 @pytest.fixture(autouse=True)
 async def _reset_async_redis_singleton():
     yield
+    import contextlib
+
     import app.core.cache as _cache
 
     client = _cache.redis_client
     if client is not None:
-        try:
-            await client.aclose()
-        except AttributeError:
+        # aclose() on redis>=5, close() as fallback; any failure is fine --
+        # the point is just dropping the loop-bound client between tests.
+        with contextlib.suppress(Exception):
             try:
+                await client.aclose()
+            except AttributeError:
                 await client.close()
-            except Exception:
-                pass
-        except Exception:
-            pass
         _cache.redis_client = None
