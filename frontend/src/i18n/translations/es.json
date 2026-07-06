@@ -2613,7 +2613,17 @@
     "visitUs": {
       "title": "Visítanos",
       "today": "Hoy",
-      "closedToday": "Cerrado hoy"
+      "closedToday": "Cerrado hoy",
+      "openSubline": "Pasa a vernos. Abierto hasta las {time} hoy.",
+      "openSublineNoTime": "Pasa a vernos. Estamos abiertos.",
+      "closedSubline": "Ahora cerrado. Vuelve a las {time}.",
+      "closedGeneric": "Ahora estamos cerrados.",
+      "weekHours": "Horario de esta semana",
+      "closedDay": "Cerrado",
+      "findUs": "Dónde estamos",
+      "getDirections": "Cómo llegar",
+      "callDesk": "Llama al mostrador",
+      "allHours": "Horario y sucursales"
     },
     "blog": {
       "title": "Lo último del blog",
