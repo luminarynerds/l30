@@ -5,8 +5,8 @@
 import pytest
 
 
-def _login(client, email: str = "testuser@example.com", password: str = "TestPassword123!") -> str:
-    response = client.post(
+async def _login(client, email: str = "testuser@example.com", password: str = "TestPassword123!") -> str:
+    response = await client.post(
         "/api/v1/auth/login",
         json={"email": email, "password": password},
     )
@@ -19,9 +19,9 @@ class TestFamilyGroup:
     """POST/GET /api/v1/reading-programs/family"""
 
     async def test_create_family_group_seeds_parent_member(self, client, test_patron):
-        token = _login(client)
+        token = await _login(client)
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/family",
             json={"name": "The Patron Family"},
             headers={"Authorization": f"Bearer {token}"},
@@ -35,14 +35,14 @@ class TestFamilyGroup:
         assert members[0]["is_parent"] is True
 
     async def test_get_family_group_returns_own(self, client, test_patron):
-        token = _login(client)
-        client.post(
+        token = await _login(client)
+        await client.post(
             "/api/v1/reading-programs/family",
             json={"name": "Get-Test Family"},
             headers={"Authorization": f"Bearer {token}"},
         )
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/reading-programs/family",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -50,15 +50,15 @@ class TestFamilyGroup:
         assert response.json()["name"] == "Get-Test Family"
 
     async def test_create_family_group_409_when_already_exists(self, client, test_patron):
-        token = _login(client)
-        first = client.post(
+        token = await _login(client)
+        first = await client.post(
             "/api/v1/reading-programs/family",
             json={"name": "First Family"},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert first.status_code == 201
 
-        second = client.post(
+        second = await client.post(
             "/api/v1/reading-programs/family",
             json={"name": "Second Family"},
             headers={"Authorization": f"Bearer {token}"},
@@ -71,14 +71,14 @@ class TestFamilyMembers:
     """POST/DELETE /api/v1/reading-programs/family/{family_id}/members"""
 
     async def test_add_child_member(self, client, test_patron):
-        token = _login(client)
-        group = client.post(
+        token = await _login(client)
+        group = (await client.post(
             "/api/v1/reading-programs/family",
             json={"name": "Member-Test Family"},
             headers={"Authorization": f"Bearer {token}"},
-        ).json()
+        )).json()
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/reading-programs/family/{group['id']}/members",
             json={"first_name": "Ada", "age_range": "6-8"},
             headers={"Authorization": f"Bearer {token}"},
@@ -90,14 +90,14 @@ class TestFamilyMembers:
         assert member["is_parent"] is False
 
     async def test_add_member_rejects_invalid_age_range(self, client, test_patron):
-        token = _login(client)
-        group = client.post(
+        token = await _login(client)
+        group = (await client.post(
             "/api/v1/reading-programs/family",
             json={"name": "Invalid-Age Family"},
             headers={"Authorization": f"Bearer {token}"},
-        ).json()
+        )).json()
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/reading-programs/family/{group['id']}/members",
             json={"first_name": "Bob", "age_range": "25-30"},
             headers={"Authorization": f"Bearer {token}"},
@@ -106,15 +106,15 @@ class TestFamilyMembers:
         assert response.status_code == 422
 
     async def test_add_member_to_other_family_forbidden(self, client, test_patron):
-        token = _login(client)
+        token = await _login(client)
         # We do not have a second patron fixture readily wired; instead exercise
         # the same-user guard by sending a bogus family_id.
-        client.post(
+        await client.post(
             "/api/v1/reading-programs/family",
             json={"name": "Owner Family"},
             headers={"Authorization": f"Bearer {token}"},
         )
-        response = client.post(
+        response = await client.post(
             "/api/v1/reading-programs/family/999999/members",
             json={"first_name": "Charlie", "age_range": "9-12"},
             headers={"Authorization": f"Bearer {token}"},

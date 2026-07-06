@@ -14,8 +14,7 @@ Tests cover:
 
 import pytest
 from datetime import datetime, date, timedelta
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Base, User, UserRole, ShiftSwapListing, ShiftSwapListingType
 from app.services.shift_swap_service import ShiftSwapService
@@ -23,17 +22,16 @@ from app.services.shift_swap_service import ShiftSwapService
 
 # Test fixtures
 @pytest.fixture
-async def async_db():
-    """Create an in-memory SQLite database for testing"""
-    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=True)
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+async def async_db(test_db):
+    """Use the standard Postgres test database.
 
-    async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
-    session = async_session()
-    yield session
-    await session.close()
-    await engine.dispose()
+    This file used to spin up its own in-memory sqlite engine and run
+    Base.metadata.create_all against the *entire* schema, which fails outright
+    on sqlite once any model anywhere uses a Postgres-only column type
+    (JSONB, ARRAY, TSVECTOR, ...). Riding the shared postgres test_db fixture
+    sidesteps dialect compatibility entirely.
+    """
+    return test_db
 
 
 @pytest.fixture

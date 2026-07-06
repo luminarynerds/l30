@@ -269,16 +269,16 @@ class TestPTOPromotionService:
 
 
 @pytest.fixture
-def test_user(db: AsyncSession) -> User:
+async def test_user(db: AsyncSession) -> User:
     """Create a test user"""
     from app.models.user import UserRole
 
     user = User(
         email="test@example.com",
-        username="testuser",
-        name="Test User",
+        first_name="Test",
+        last_name="User",
         role=UserRole.STAFF,
     )
     db.add(user)
-    db.flush()
+    await db.flush()
     return user

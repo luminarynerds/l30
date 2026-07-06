@@ -2,9 +2,10 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Guarded backend deploy: freshness -> build (outside lock) -> lock ->
-# re-check freshness -> snapshot rollback -> recreate + network/nginx (mutations
-# under lock) -> release -> boot poll + health (read-only, outside lock).
+# Guarded backend deploy: freshness -> build (outside lock) -> pytest gate
+# (outside lock) -> lock -> re-check freshness -> snapshot rollback ->
+# recreate + network/nginx (mutations under lock) -> release -> boot poll +
+# health (read-only, outside lock).
 set -eu
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SCRIPT_DIR/lib/deploy-freshness.sh"
@@ -14,6 +15,7 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 TREE=/opt/l30
 ALLOW_STALE=
 DRY_RUN=
+SKIP_TESTS=
 ENV_FILE=/opt/l30/.env
 CRITICAL_NET=l30_l30_network
 while [ $# -gt 0 ]; do
@@ -21,7 +23,8 @@ while [ $# -gt 0 ]; do
         --tree) TREE="$2"; shift 2 ;;
         --allow-stale) ALLOW_STALE="--allow-stale"; shift ;;
         --dry-run) DRY_RUN=1; shift ;;
-        *) echo "usage: deploy-backend.sh [--tree DIR] [--allow-stale] [--dry-run]" >&2; exit 2 ;;
+        --skip-tests) SKIP_TESTS=1; shift ;;
+        *) echo "usage: deploy-backend.sh [--tree DIR] [--allow-stale] [--dry-run] [--skip-tests]" >&2; exit 2 ;;
     esac
 done
 export DEPLOY_TREE="$TREE"
@@ -36,6 +39,46 @@ if [ -n "$DRY_RUN" ]; then
 else
     guard_build_load
     $COMPOSE build l30-backend
+fi
+
+# 2b. pytest gate, OUTSIDE the lock (mirrors the vitest gate in
+# deploy-frontend.sh). Deploys happen from the VPS regardless of GitHub CI,
+# so this is the last line between a red backend suite and prod. Serial run:
+# pytest workers would collide on the shared l30_test DB (conftest hardcodes
+# it); the flock serializes against other agents' test runs. --skip-tests is
+# an emergency hatch only -- a skipped gate must be named in the PR/handoff.
+if [ -n "$DRY_RUN" ]; then
+    if [ -n "$SKIP_TESTS" ]; then
+        echo "[dry-run] would: SKIP pytest gate (--skip-tests)"
+    else
+        echo "[dry-run] would: full pytest suite in $TREE/backend (host venv, l30_test, serial)"
+    fi
+elif [ -n "$SKIP_TESTS" ]; then
+    echo "deploy-backend: WARNING -- pytest gate SKIPPED (--skip-tests)" >&2
+else
+    echo "deploy-backend: running backend pytest suite (gate; expect ~1-2h serial on this host)"
+    _PGPW=$(docker exec l30-database sh -c 'echo $POSTGRES_PASSWORD')
+    _RPW=$(docker exec l30-backend sh -c 'echo $REDIS_URL' | sed -E 's#redis://[^:]*:([^@]*)@.*#\1#')
+    _ENC=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=""))' "$_RPW")
+    if [ -z "$_PGPW" ] || [ -z "$_ENC" ]; then
+        echo "deploy-backend: could not derive test DB/redis creds; refusing to deploy ungated." >&2
+        echo "Verify the suite another way, then use --skip-tests if genuinely necessary." >&2
+        exit 1
+    fi
+    # PYTHONPATH pins `app` to the tree under deploy (matters for --tree
+    # worktree deploys); PII_ENCRYPTION_ENABLED=false lets a worktree without
+    # .env import Settings.
+    ( cd "$TREE/backend" && \
+      flock -w 7200 /tmp/l30_test_db.lock \
+      env PYTHONPATH="$TREE/backend" PII_ENCRYPTION_ENABLED=false \
+          DATABASE_URL="postgresql+asyncpg://l30:${_PGPW}@127.0.0.1:5435/l30_library" \
+          REDIS_URL="redis://:${_ENC}@127.0.0.1:6381/1" \
+          /opt/l30/backend/.venv/bin/pytest -q -p no:warnings --tb=line \
+    ) || {
+        echo "deploy-backend: TEST SUITE FAILED -- refusing to deploy a red tree." >&2
+        echo "Fix the failures; --skip-tests exists for genuine emergencies only." >&2
+        exit 1
+    }
 fi
 
 # 3. acquire lock for the cutover

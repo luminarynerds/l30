@@ -1,8 +1,7 @@
 {
-  "$comment": "Auto-generated from app.schemas.circulation.HoldAgingReport. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$comment": "Auto-generated from app.schemas.circulation.HoldAgingReport. Do not edit manually - run: python scripts/generate_snapshots.py",
   "$defs": {
     "HoldAgingBracket": {
-      "description": "Count of holds in a specific time bracket.",
       "properties": {
         "bracket_label": {
           "title": "Bracket Label",
@@ -38,7 +37,6 @@
       "type": "object"
     }
   },
-  "description": "Overall metrics and breakdown of hold wait times.",
   "properties": {
     "average_wait_days": {
       "title": "Average Wait Days",

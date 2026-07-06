@@ -33,7 +33,6 @@ class TestAuthHelper:
         """Create a test user with given role."""
         user = User(
             email=email,
-            username=email.split("@")[0],
             first_name="Test",
             last_name="User",
             role=role,

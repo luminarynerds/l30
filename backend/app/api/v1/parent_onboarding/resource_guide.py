@@ -178,7 +178,7 @@ async def list_resource_guide_sections(
     `translations` map is always present in each item for the staff edit
     surface.
     """
-    from ...core.config import get_settings
+    from ....core.config import get_settings
     stale_months = get_settings().parent_resource_stale_after_months
     sections = await ResourceGuideService.list_sections(db, branch_id=branch_id)
     return [
@@ -307,7 +307,7 @@ async def verify_resource_guide_item(
     item = await ResourceGuideService.verify_item(db, item_id, current_user)
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
-    from ...core.config import get_settings
+    from ....core.config import get_settings
     return _build_item_response(
         item, stale_after_months=get_settings().parent_resource_stale_after_months
     )

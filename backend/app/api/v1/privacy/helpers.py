@@ -198,12 +198,12 @@ async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
         .values(status="cancelled")
     )
 
-    # 7. Anonymize checkout history (keep for library statistics)
-    await db.execute(
-        update(Checkout)
-        .where(Checkout.user_id == user_id)
-        .values(user_id=None)
-    )
+    # 7. Checkout history: KEEP user_id pointing at the soft-deleted row.
+    # checkouts.user_id is NOT NULL with ondelete=RESTRICT by design (never
+    # orphan circulation records); anonymization happens in step 14, which
+    # scrubs all PII from the user row itself. Setting user_id=None here
+    # raised NotNullViolation and rolled back the entire deletion for any
+    # patron with checkout history.
 
     # 8. Anonymize fine records (keep for financial/legal records)
     await db.execute(
@@ -267,11 +267,13 @@ async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
         )
     )
 
-    # 13. Anonymize ebook checkout logs (keep for library statistics)
+    # 13. Ebook checkout logs: strip potentially-identifying metadata but KEEP
+    # user_id — the column is NOT NULL (same class as checkouts, step 7); the
+    # soft-deleted user row in step 14 is what severs the identity link.
     await db.execute(
         update(EbookCheckoutLog)
         .where(EbookCheckoutLog.user_id == user_id)
-        .values(user_id=None, metadata_=None)
+        .values(metadata_=None)
     )
 
     # 14. Soft-delete the user record: clear PII but keep the row for referential integrity
