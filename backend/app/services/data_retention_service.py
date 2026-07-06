@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import hashlib
+import secrets
 from app.core.logging import get_logger
 import os
 from datetime import datetime, timedelta, timezone
@@ -377,6 +378,41 @@ async def _record_deleted_email(
         db.add(deleted_email)
 
 
+def scrub_user_pii(user: User, *, now: datetime) -> None:
+    """Tombstone a user row in place: clear every PII column but keep the row
+    so NOT NULL / RESTRICT circulation FKs stay intact. Blind-index hashes
+    (email/name/phone) and the under-18 flag recompute automatically on flush
+    via the User event listeners. Shared by the GDPR deletion path
+    (api/v1/privacy/helpers.py) and retention deletion below.
+    """
+    user.email = f"deleted-{user.id}@deleted.local"
+    user.set_name("Deleted", "User")
+    user.set_phone(None)
+    user.address = None
+    user.address_line1 = None
+    user.address_line2 = None
+    user.city = None
+    user.state = None
+    user.zip_code = None
+    user.date_of_birth = None
+    user.emergency_contact_name = None
+    user.emergency_contact_phone = None
+    user.pronouns = None
+    user.accessibility_needs = None
+    user.photo_url = None
+    user.custom_fields = None
+    user.parental_consent_email = None
+    user.recovery_email = None
+    user.estate_contact_name = None
+    user.estate_contact_email = None
+    user.estate_contact_phone = None
+    user.estate_followup_notes = None
+    # Random token so the hash can never match a legitimate password.
+    user.password_hash = secrets.token_urlsafe(32)
+    user.is_active = False
+    user.deletion_requested_at = now
+
+
 async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
     # Look up the user's email so we can clean up tables keyed on patron_email
     # rather than user_id (events, reviews use email-only identifiers).
@@ -464,12 +500,12 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
         .values(patron_id=None)
     )
 
-    # Anonymize checkout and fine history (keep for library statistics and legal requirements)
-    await db.execute(
-        update(Checkout)
-        .where(Checkout.user_id == user_id)
-        .values(user_id=None)
-    )
+    # Checkout history: KEEP user_id pointing at the soft-deleted row below.
+    # checkouts.user_id is NOT NULL with ondelete=RESTRICT by design (never
+    # orphan circulation records); the PII-scrubbed tombstone severs the
+    # identity link. Setting user_id=None here raised NotNullViolation and
+    # rolled back retention deletion for any patron with checkout history
+    # (same bug class as the GDPR deletion path, fixed the same way).
     await db.execute(
         update(Fine)
         .where(Fine.user_id == user_id)
@@ -505,17 +541,53 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
         .values(user_id=None)
     )
 
-    # Delete the user
-    await db.execute(delete(User).where(User.id == user_id))
+    # Soft-delete the user record: scrub PII but keep the row so NOT NULL /
+    # RESTRICT circulation FKs stay intact (mirrors the GDPR deletion path).
+    # A hard delete(User) raised ForeignKeyViolation for any patron with
+    # checkout history.
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if user:
+        scrub_user_pii(user, now=datetime.now(timezone.utc))
+
+
+# checkouts.user_id is NOT NULL with ondelete=RESTRICT by design, so
+# anonymization cannot null the column. Instead, aged checkouts are repointed
+# at a single inactive system patron (the standard ILS pattern, e.g. Koha's
+# AnonymousPatron), which severs the real-patron link while keeping
+# circulation rows and their FK invariant intact.
+ANONYMIZED_PATRON_EMAIL = "anonymized-patron@system.local"
+
+
+async def get_or_create_anonymized_patron(db: AsyncSession) -> int:
+    result = await db.execute(
+        select(User.id).where(User.email == ANONYMIZED_PATRON_EMAIL)
+    )
+    anon_id = result.scalar_one_or_none()
+    if anon_id is not None:
+        return anon_id
+    anon = User(
+        email=ANONYMIZED_PATRON_EMAIL,
+        first_name="Anonymized",
+        last_name="Patron",
+        # Random token: this account must never be able to log in.
+        password_hash=secrets.token_urlsafe(32),
+        role=UserRole.PATRON,
+        is_active=False,
+    )
+    db.add(anon)
+    await db.flush()
+    return anon.id
 
 
 async def anonymize_old_checkouts(
     db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
 ) -> int:
     cutoff = datetime.now(timezone.utc) - timedelta(days=CHECKOUT_ANONYMIZE_YEARS * 365)
+    anon_id = await get_or_create_anonymized_patron(db)
 
     conditions = [
-        Checkout.user_id.isnot(None),
+        Checkout.user_id != anon_id,
         Checkout.returned_at.isnot(None),
         Checkout.returned_at < cutoff,
     ]
@@ -525,7 +597,7 @@ async def anonymize_old_checkouts(
     result = await db.execute(
         update(Checkout)
         .where(and_(*conditions))
-        .values(user_id=None)
+        .values(user_id=anon_id)
     )
 
     anonymized_count = result.rowcount
@@ -551,6 +623,7 @@ async def _anonymize_minor_checkouts(
     if not target_ids:
         return 0
 
+    anon_id = await get_or_create_anonymized_patron(db)
     conditions = [
         Checkout.user_id.in_(target_ids),
         Checkout.returned_at.isnot(None),
@@ -560,7 +633,7 @@ async def _anonymize_minor_checkouts(
     result = await db.execute(
         update(Checkout)
         .where(and_(*conditions))
-        .values(user_id=None)
+        .values(user_id=anon_id)
     )
 
     count = result.rowcount

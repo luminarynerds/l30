@@ -576,9 +576,15 @@ class TestDataRetentionService:
 
         assert deleted_count >= 1
 
-        # Verify user was deleted
+        # Verify the user row survives as a PII-scrubbed, deactivated
+        # tombstone (checkouts.user_id is NOT NULL by design, so retention
+        # deletion tombstones instead of hard-deleting).
         from sqlalchemy import select
         result = await test_db.execute(
             select(User).where(User.id == user_id)
         )
-        assert result.scalar_one_or_none() is None
+        tombstone = result.scalar_one_or_none()
+        assert tombstone is not None
+        assert tombstone.is_active is False
+        assert tombstone.email == f"deleted-{user_id}@deleted.local"
+        assert tombstone.first_name == "Deleted"

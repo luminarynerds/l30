@@ -19,10 +19,8 @@ Tests cover:
 import pytest
 from datetime import datetime, timezone
 
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import Base
 from app.models.workflows import (
     ActionType,
     ExecutionStatus,
@@ -64,26 +62,14 @@ from app.services.workflow_templates import (
 # ---------------------------------------------------------------------------
 
 
-@pytest.fixture
-async def db():
-    """Create an in-memory SQLite database for testing."""
-    engine = create_async_engine(
-        "sqlite+aiosqlite:///:memory:",
-        poolclass=StaticPool,
-        echo=False,
-    )
-
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
-    async_session = async_sessionmaker(
-        engine, class_=AsyncSession, expire_on_commit=False
-    )
-
-    async with async_session() as session:
-        yield session
-
-    await engine.dispose()
+# NOTE: no local `db` fixture here. This file used to spin up its own
+# in-memory SQLite engine via Base.metadata.create_all, which pulls in
+# every model registered on the shared Base.metadata (importing
+# app.models.workflows imports the app.models package first, which
+# registers every table) -- including several Postgres-only column
+# types/defaults (TSVECTOR, ARRAY, `::jsonb`-cast server defaults) that
+# SQLite's compiler can't render. Falls through to the shared
+# Postgres-backed `db` fixture in app/tests/conftest.py instead.
 
 
 @pytest.fixture
@@ -657,9 +643,15 @@ class TestExecutionManagement:
         assert len(executions) >= 2
 
     @pytest.mark.asyncio
-    async def test_cancel_running_execution(self, db: AsyncSession):
+    async def test_cancel_running_execution(
+        self, db: AsyncSession, sample_workflow: Workflow
+    ):
+        # workflow_id is a real FK to workflows.id; a hardcoded 1 only
+        # happened to work against a fresh in-memory SQLite db (which
+        # doesn't enforce FKs by default). The shared Postgres-backed `db`
+        # fixture does enforce it, and IDs aren't reset to 1 between tests.
         execution = WorkflowExecution(
-            workflow_id=1,
+            workflow_id=sample_workflow.id,
             status=ExecutionStatus.running,
         )
         db.add(execution)
@@ -670,9 +662,11 @@ class TestExecutionManagement:
         assert cancelled.completed_at is not None
 
     @pytest.mark.asyncio
-    async def test_cancel_completed_execution_is_noop(self, db: AsyncSession):
+    async def test_cancel_completed_execution_is_noop(
+        self, db: AsyncSession, sample_workflow: Workflow
+    ):
         execution = WorkflowExecution(
-            workflow_id=1,
+            workflow_id=sample_workflow.id,
             status=ExecutionStatus.completed,
         )
         db.add(execution)

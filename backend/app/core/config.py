@@ -457,7 +457,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",")]
+        # Filter blank entries: a trailing/doubled comma in CORS_ORIGINS
+        # (e.g. "https://a.com,https://b.com,") used to produce a bare ""
+        # in the list, which CORSMiddleware would treat as an allowed
+        # origin literal.
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache

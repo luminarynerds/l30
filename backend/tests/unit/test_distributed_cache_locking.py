@@ -382,13 +382,18 @@ class TestCascadeInvalidation:
         """Dependency graph should cover key domains."""
         from app.core.cache_strategies import CASCADE_DEPENDENCIES
 
+        # CASCADE_DEPENDENCIES keys are built from CacheKeyBuilder.PREFIX
+        # (branding.CACHE_NAMESPACE = "l30"). This whole file used "lsc:"
+        # throughout, presumably left over from the project's pre-rename
+        # branding -- every one of these keys is a real entry in the dict
+        # under "l30:", never "lsc:".
         expected_domains = [
-            "lsc:catalog:item",
-            "lsc:catalog:avail",
-            "lsc:patron:checkouts",
-            "lsc:patron:holds",
-            "lsc:patron:fines",
-            "lsc:branch:info",
+            "l30:catalog:item",
+            "l30:catalog:avail",
+            "l30:patron:checkouts",
+            "l30:patron:holds",
+            "l30:patron:fines",
+            "l30:branch:info",
         ]
         for domain in expected_domains:
             assert domain in CASCADE_DEPENDENCIES, (
@@ -412,7 +417,7 @@ class TestCascadeInvalidation:
         with patch("app.core.cache_strategies.invalidate_cache", new_callable=AsyncMock) as mock_inv:
             mock_inv.return_value = 2
 
-            count = await cascade_invalidate("lsc:catalog:item")
+            count = await cascade_invalidate("l30:catalog:item")
 
             # Should invalidate search, browse, newarrivals, discovery
             assert count > 0
@@ -427,7 +432,7 @@ class TestCascadeInvalidation:
             mock_inv.return_value = 1
 
             # Even with circular dependencies, should not hang
-            await cascade_invalidate("lsc:catalog:item")
+            await cascade_invalidate("l30:catalog:item")
 
             # Should complete without error
 
@@ -443,7 +448,7 @@ class TestCascadeInvalidation:
             return 1
 
         with patch("app.core.cache_strategies.invalidate_cache", side_effect=track_invalidate):
-            await cascade_invalidate("lsc:patron:checkouts")
+            await cascade_invalidate("l30:patron:checkouts")
 
         # Each pattern should appear at most once
         unique_patterns = set(visited_patterns)
@@ -480,7 +485,7 @@ class TestCascadeInvalidation:
 
         deps = get_cascade_dependencies()
         assert isinstance(deps, dict)
-        assert "lsc:catalog:item" in deps
+        assert "l30:catalog:item" in deps
 
     @pytest.mark.asyncio
     async def test_handle_mutation_triggers_cascade(self):

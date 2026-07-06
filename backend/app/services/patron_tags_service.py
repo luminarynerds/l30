@@ -54,7 +54,7 @@ class PatronTagsService:
                     "  FROM jsonb_array_elements_text(personal_tags::jsonb) AS elem"
                     ") "
                     "WHERE user_id = :user_id "
-                    "AND personal_tags @> to_jsonb(:old_name::text)"
+                    "AND personal_tags::jsonb @> to_jsonb(CAST(:old_name AS text))"
                 ),
                 {"user_id": user_id, "old_name": old_name, "new_name": new_name},
             )
@@ -92,7 +92,7 @@ class PatronTagsService:
                     "  WHERE elem != :tag_name"
                     ") "
                     "WHERE user_id = :user_id "
-                    "AND personal_tags @> to_jsonb(:tag_name::text)"
+                    "AND personal_tags::jsonb @> to_jsonb(CAST(:tag_name AS text))"
                 ),
                 {"user_id": user_id, "tag_name": tag_name},
             )

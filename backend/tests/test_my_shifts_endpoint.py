@@ -136,7 +136,10 @@ async def test_maps_shifts_and_flags_off_by_default():
 
 @pytest.mark.asyncio
 async def test_open_swap_listing_flips_has_open_swap():
-    """A swap listing keyed by (shift_date, scheduled_start) sets has_open_swap=True."""
+    """A swap listing keyed by (shift_date, scheduled_start, scheduled_end)
+    sets has_open_swap=True. The key is a 3-tuple (end_time was added to
+    reduce false positives on same-day/same-start split shifts -- see
+    app/api/v1/fair_scheduling.py)."""
     from app.api.v1.fair_scheduling import get_my_shifts
 
     user = _make_user(user_id=42)
@@ -146,10 +149,11 @@ async def test_open_swap_listing_flips_has_open_swap():
         staff_id=42,
         shift_date_value=today,
         start=time(13, 0),
+        end=time(17, 0),
     )
     db = _make_db(
         shifts=[shift],
-        swap_keys=[(today, time(13, 0))],
+        swap_keys=[(today, time(13, 0), time(17, 0))],
         callout_shift_ids=[],
     )
 

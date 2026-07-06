@@ -522,8 +522,11 @@ class TestIntegrationWithScheduler:
         """Test that fine calculation job uses JobExecutionContext."""
         from app.services.schedulers import calculate_daily_overdue_fines
 
-        # Run the job (it will find no overdue checkouts in test DB)
-        with patch('app.services.job_failure_service.send_email', new_callable=AsyncMock):
+        # Run the job (it will find no overdue checkouts in test DB).
+        # send_email is imported locally inside _send_alert (only reached
+        # when an alert threshold fires), not at module scope, so there is
+        # no app.services.job_failure_service.send_email to patch.
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # Verify execution log was created

@@ -177,8 +177,19 @@ async def test_rerank_async_emits_latency_log(caplog):
     fake_model.predict.return_value = [0.5]
 
     caplog.set_level(logging.INFO, logger="app.services.catalog_reranker")
-    with patch.object(catalog_reranker, "_model", return_value=fake_model):
-        await rerank("query", items)
+    # app/core/logging.py's setup_logging() (run at import time by app.main,
+    # which most other test files import) sets propagate=False on the "app"
+    # logger. Once that's happened anywhere in this test session, records
+    # from app.services.catalog_reranker never reach caplog's root-attached
+    # handler. Attach the handler directly to this logger so the test
+    # doesn't depend on suite-wide import order.
+    reranker_logger = logging.getLogger("app.services.catalog_reranker")
+    reranker_logger.addHandler(caplog.handler)
+    try:
+        with patch.object(catalog_reranker, "_model", return_value=fake_model):
+            await rerank("query", items)
+    finally:
+        reranker_logger.removeHandler(caplog.handler)
 
     matching = [r for r in caplog.records if r.message == "catalog.rerank.latency"]
     assert matching, "expected catalog.rerank.latency log line"

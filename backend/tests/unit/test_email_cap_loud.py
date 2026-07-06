@@ -129,7 +129,7 @@ class TestSendEmailCapHitIsLoud:
             from app.core.email import send_email
 
             result = await send_email(
-                to_email="patron@example.com",
+                to_email="patron@mockmail.dev",
                 subject="Your hold is ready",
                 html_content="<p>Pickup soon</p>",
             )
@@ -141,7 +141,7 @@ class TestSendEmailCapHitIsLoud:
             assert kwargs["channel"] == "email"
             assert kwargs["success"] is False
             assert kwargs["error_type"] == "daily_cap_exceeded"
-            assert kwargs["recipient"] == "patron@example.com"
+            assert kwargs["recipient"] == "patron@mockmail.dev"
 
     @pytest.mark.asyncio
     async def test_tracker_failure_does_not_break_return(self):
@@ -158,7 +158,7 @@ class TestSendEmailCapHitIsLoud:
         ):
             from app.core.email import send_email
             result = await send_email(
-                to_email="patron@example.com",
+                to_email="patron@mockmail.dev",
                 subject="x",
                 html_content="<p>y</p>",
             )

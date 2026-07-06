@@ -301,8 +301,9 @@ class TestMultimediaMARCExport:
         record = service.create_marc_record(item)
         marcxml = service.export_marcxml(record)
 
-        # Artist should appear in 100 field (main entry)
-        assert "Michael Jackson" in marcxml
+        # Artist should appear in 100 field (main entry), reformatted to the
+        # MARC "Last, First" personal-name-heading convention.
+        assert "Jackson, Michael" in marcxml
 
     @pytest.mark.asyncio
     async def test_game_marc_export_includes_platform(self, test_db: AsyncSession):

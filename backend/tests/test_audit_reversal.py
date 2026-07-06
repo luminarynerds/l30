@@ -396,10 +396,9 @@ class TestRevertUserUpdateAction:
         original values as recorded in the audit log.
         """
         # First, update the target user to match the "new" values in the audit log
-        import asyncio
         target_user.first_name = "Updated"
         target_user.phone = "555-1111"
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
+        await test_db.commit()
 
         response = await client.post(
             f"/api/v1/admin/audit/{user_update_audit_log.id}/revert",
@@ -414,7 +413,7 @@ class TestRevertUserUpdateAction:
         assert "reverted_changes" in data
 
         # Verify the user was actually reverted
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(target_user))
+        await test_db.refresh(target_user)
         # Note: The actual field values depend on implementation
         # The reversal should restore old values from the audit log
 
@@ -432,10 +431,9 @@ class TestRevertUserUpdateAction:
         When an action is reverted, a new audit log entry should be created
         to track the reversal itself for accountability.
         """
-        import asyncio
         target_user.first_name = "Updated"
         target_user.phone = "555-1111"
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
+        await test_db.commit()
 
         response = await client.post(
             f"/api/v1/admin/audit/{user_update_audit_log.id}/revert",
@@ -468,10 +466,9 @@ class TestRevertLockUserAction:
         After reverting a LOCK_USER action, the user should be unlocked
         (locked_until should be cleared).
         """
-        import asyncio
 
         # Verify user is locked
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(target_user))
+        await test_db.refresh(target_user)
         assert target_user.locked_until is not None
 
         response = await client.post(
@@ -486,7 +483,7 @@ class TestRevertLockUserAction:
         assert data["action"] == "lock_user"
 
         # Verify the user was unlocked
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(target_user))
+        await test_db.refresh(target_user)
         assert target_user.locked_until is None
 
 
@@ -702,7 +699,6 @@ class TestNonReversibleActions:
         GDPR deletions are irreversible by design for legal compliance.
         Once data is deleted under GDPR, it cannot be restored.
         """
-        import asyncio
 
         # Create a GDPR deletion audit log
         audit_log = AuditLog(
@@ -716,8 +712,8 @@ class TestNonReversibleActions:
             ip_address="192.168.1.1",
         )
         test_db.add(audit_log)
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(audit_log))
+        await test_db.commit()
+        await test_db.refresh(audit_log)
 
         response = await client.post(
             f"/api/v1/admin/audit/{audit_log.id}/revert",
@@ -740,7 +736,6 @@ class TestNonReversibleActions:
         Bulk actions affect multiple users and require special handling.
         They should not be reversible through the standard revert endpoint.
         """
-        import asyncio
 
         # Create a bulk lock audit log
         audit_log = AuditLog(
@@ -754,8 +749,8 @@ class TestNonReversibleActions:
             ip_address="192.168.1.1",
         )
         test_db.add(audit_log)
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(audit_log))
+        await test_db.commit()
+        await test_db.refresh(audit_log)
 
         response = await client.post(
             f"/api/v1/admin/audit/{audit_log.id}/revert",
@@ -796,13 +791,30 @@ class TestRevertEdgeCases:
 
         If the user who was the target of an action has been deleted,
         the revert should fail gracefully with an appropriate error.
-        """
-        import asyncio
 
-        # Create an audit log for a user that doesn't exist
+        target_user_id has a real FK to users (ondelete="SET NULL"), so an
+        audit log can't be created pointing at a user id that was never
+        real -- that's just a DB integrity error, not the scenario under
+        test. To reproduce "target user no longer exists" for real, create
+        the user, log the audit entry against them, then delete the user so
+        the FK's ON DELETE SET NULL clears target_user_id.
+        """
+        target = User(
+            email="deleted_target@example.com",
+            password_hash=hash_password("TargetPassword123!"),
+            first_name="Deleted",
+            last_name="Target",
+            role=UserRole.PATRON,
+            is_active=True,
+            email_verified=True,
+        )
+        test_db.add(target)
+        await test_db.commit()
+        await test_db.refresh(target)
+
         audit_log = AuditLog(
             admin_id=test_admin.id,
-            target_user_id=99999,  # Non-existent user
+            target_user_id=target.id,
             action=AuditAction.UPDATE_USER,
             details={
                 "changes": {
@@ -812,8 +824,13 @@ class TestRevertEdgeCases:
             ip_address="192.168.1.1",
         )
         test_db.add(audit_log)
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(audit_log))
+        await test_db.commit()
+        await test_db.refresh(audit_log)
+
+        await test_db.delete(target)
+        await test_db.commit()
+        await test_db.refresh(audit_log)
+        assert audit_log.target_user_id is None
 
         response = await client.post(
             f"/api/v1/admin/audit/{audit_log.id}/revert",
@@ -836,7 +853,6 @@ class TestRevertEdgeCases:
         If the audit log doesn't have enough information to revert
         (e.g., missing old values), it should fail gracefully.
         """
-        import asyncio
 
         # Create an audit log with incomplete details (no old values)
         audit_log = AuditLog(
@@ -851,8 +867,8 @@ class TestRevertEdgeCases:
             ip_address="192.168.1.1",
         )
         test_db.add(audit_log)
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(audit_log))
+        await test_db.commit()
+        await test_db.refresh(audit_log)
 
         response = await client.post(
             f"/api/v1/admin/audit/{audit_log.id}/revert",

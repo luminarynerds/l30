@@ -761,3 +761,30 @@ async def _reset_async_redis_singleton():
         except Exception:
             pass
         _cache.redis_client = None
+
+
+# ---------------------------------------------------------------------------
+# Dispose the production AsyncSessionLocal/engine connection pool between
+# tests.
+#
+# app/core/database.py's module-level `engine` (created once at import time)
+# is a real pooled engine with pool_pre_ping=True -- unlike this file's own
+# get_engine(), it is NOT NullPool. Scheduler jobs that open their own session
+# via `async with AsyncSessionLocal() as db:` (calculate_daily_overdue_fines,
+# expire_old_holds, send_hold_expiration_reminders, ...) bind a pooled
+# connection to whichever event loop was running when it was checked out.
+# pytest-asyncio hands every test a fresh loop, so a later test that reuses
+# the pooled connection fails the pre-ping health check with "Event loop is
+# closed" (raised from asyncpg during connection checkout). Disposing the
+# pool after each test forces the next one to open fresh connections on its
+# own loop. Same rationale as _reset_async_redis_singleton above.
+# ---------------------------------------------------------------------------
+@pytest.fixture(autouse=True)
+async def _reset_production_db_engine_pool():
+    yield
+    from app.core.database import engine as _prod_engine
+
+    try:
+        await _prod_engine.dispose()
+    except Exception:
+        pass

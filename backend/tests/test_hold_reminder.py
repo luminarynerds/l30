@@ -63,9 +63,15 @@ class TestHoldExpirationReminderBasics:
         mock_email.assert_called_once()
         call_args = mock_email.call_args
         assert test_patron.email in call_args[0]
-        assert "Reminder: Your hold expires soon" in call_args[0][1]
+        # Actual i18n subject (see email.hold_expiring.subject in
+        # app/translations/en.json) is "Hold Expiring Soon: {item_title}".
+        assert "Hold Expiring Soon" in call_args[0][1]
 
-        # Verify reminder_sent_at was set
+        # Verify reminder_sent_at was set. send_hold_expiration_reminders()
+        # mutates this row via its own AsyncSessionLocal() session; test_db
+        # is expire_on_commit=False (tests/conftest.py) so `hold` is still
+        # cached with its pre-job value -- expire_all() forces a real reload.
+        test_db.expire_all()
         result = await test_db.execute(select(Hold).where(Hold.id == hold_id))
         updated_hold = result.scalar_one()
         assert updated_hold.reminder_sent_at is not None
@@ -519,7 +525,10 @@ class TestEmailContent:
             mock_email.return_value = True
             await send_hold_expiration_reminders()
 
-        # Check email contains link to holds page
+        # Check email contains link to holds page. render_hold_expiring_email
+        # (app/services/notifications/templates.py) links routes.account_holds
+        # ("/my-account/holds"), not the legacy routes.account_holds_alt
+        # ("/account/holds") used by the separate hold-expired notification.
         call_args = mock_email.call_args
         html_content = call_args[0][2]
-        assert "/account/holds" in html_content
+        assert "/my-account/holds" in html_content
