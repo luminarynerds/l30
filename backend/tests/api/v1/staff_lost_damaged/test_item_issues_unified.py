@@ -15,6 +15,14 @@ Comprehensive test suite for the unified item issues view covering:
 import pytest
 from httpx import AsyncClient
 
+from app.core.security import create_access_token
+
+
+@pytest.fixture
+def staff_token(test_staff) -> str:
+    """Bearer token string for the staff fixture user."""
+    return create_access_token(subject=str(test_staff.id))
+
 
 @pytest.mark.asyncio
 class TestUnifiedItemIssuesEndpoints:

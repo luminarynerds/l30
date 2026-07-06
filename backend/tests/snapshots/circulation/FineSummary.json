@@ -1,5 +1,5 @@
 {
-  "$comment": "Auto-generated from app.schemas.fine.FineSummary. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$comment": "Auto-generated from app.schemas.fine.FineSummary. Do not edit manually - run: python scripts/generate_snapshots.py",
   "properties": {
     "outstanding_count": {
       "title": "Outstanding Count",

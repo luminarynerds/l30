@@ -99,12 +99,21 @@ async def api_patron_user(test_db):
 @pytest.fixture
 async def api_branch(test_db):
     """Create branch for API tests"""
+    from app.models.multi_branch import LibrarySystem
+
+    system = LibrarySystem(code="APITEST", name="API Test System")
+    test_db.add(system)
+    await test_db.commit()
+    await test_db.refresh(system)
+
     branch = Branch(
+        library_system_id=system.id,
+        code="APIBR",
         name="API Test Branch",
-        address="789 Test St",
+        address_line1="789 Test St",
         city="Somewhere Up North",
         state="ON",
-        postal_code="M3C 3C3",
+        zip_code="M3C 3C3",
         phone="555-3000",
         email="api_branch@library.local",
     )
@@ -118,7 +127,7 @@ def get_staff_token(client, user):
     """Get authentication token for staff user"""
     from app.core.security import create_access_token
 
-    token = create_access_token(subject=user.email, user_id=user.id)
+    token = create_access_token(subject=str(user.id), email=user.email)
     return f"Bearer {token}"
 
 
@@ -327,14 +336,14 @@ class TestListActivePanicAlerts:
         headers = get_auth_headers(client, api_staff_user)
 
         # Create two alerts
-        create1 = client.post(
+        create1 = await client.post(
             "/api/v1/panic-alerts",
             json={"activation_source": "keyboard_shortcut"},
             headers=headers,
         )
         alert1_id = create1.json()["id"]
 
-        _ = client.post(
+        _ = await client.post(
             "/api/v1/panic-alerts",
             json={"activation_source": "physical_button"},
             headers=headers,

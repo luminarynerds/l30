@@ -25,7 +25,14 @@ from app.models.legal_compliance import (
     RequirementType, ComplianceStatus, ReviewFrequency, ReviewStatus,
     LegalAlertSeverity, AlertStatus, LegalChangeType
 )
+from app.core.security import create_access_token
 from app.models.user import User
+
+
+@pytest.fixture
+def staff_token(test_staff) -> str:
+    """Bearer token string for the staff fixture user."""
+    return create_access_token(subject=str(test_staff.id))
 
 
 # ============================================================================

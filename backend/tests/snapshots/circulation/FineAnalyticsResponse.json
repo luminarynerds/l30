@@ -1,8 +1,7 @@
 {
-  "$comment": "Auto-generated from app.schemas.fine.FineAnalyticsResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$comment": "Auto-generated from app.schemas.fine.FineAnalyticsResponse. Do not edit manually - run: python scripts/generate_snapshots.py",
   "$defs": {
     "FineAccumulationPoint": {
-      "description": "Data point for fine accumulation over time.",
       "properties": {
         "amount": {
           "anyOf": [
@@ -34,7 +33,6 @@
       "type": "object"
     },
     "FineAnalyticsByType": {
-      "description": "Fine breakdown by type.",
       "properties": {
         "count": {
           "title": "Count",
@@ -80,7 +78,6 @@
       "type": "string"
     },
     "PatronFinePatterns": {
-      "description": "Identified patterns in patron fine history.",
       "properties": {
         "average_days_overdue": {
           "anyOf": [
@@ -159,7 +156,6 @@
       "type": "object"
     }
   },
-  "description": "Complete fine analytics for a patron.",
   "properties": {
     "accumulation_history": {
       "items": {

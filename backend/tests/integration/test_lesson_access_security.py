@@ -259,11 +259,11 @@ async def course_with_prerequisites(test_db, prerequisite_course):
     return {"course": course, "module": module, "lesson": lesson}
 
 
-def get_token(client, email, password):
+async def get_token(client, email, password):
     """Helper to get authentication token."""
-    response = client.post(
+    response = await client.post(
         "/api/v1/auth/login",
-        data={"username": email, "password": password},
+        json={"username": email, "password": password},
     )
     return response.json()["access_token"]
 
@@ -279,10 +279,10 @@ class TestLessonAccessControl:
         self, client, test_patron_user, test_course_with_lesson
     ):
         """Test that unenrolled users cannot access lessons."""
-        token = get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
         lesson_id = test_course_with_lesson["lesson"].id
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/learning/lessons/{lesson_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -304,10 +304,10 @@ class TestLessonAccessControl:
         test_db.add(enrollment)
         await test_db.commit()
 
-        token = get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
         lesson_id = test_course_with_lesson["lesson"].id
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/learning/lessons/{lesson_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -329,10 +329,10 @@ class TestLessonCompletionSecurity:
         This tests for a potential bypass where users could complete lessons
         without being enrolled in the course.
         """
-        token = get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
         lesson_id = test_course_with_lesson["lesson"].id
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/lessons/{lesson_id}/complete",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -358,10 +358,10 @@ class TestLessonCompletionSecurity:
         test_db.add(enrollment)
         await test_db.commit()
 
-        token = get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
         lesson_id = test_course_with_lesson["lesson"].id
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/lessons/{lesson_id}/complete",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -383,11 +383,11 @@ class TestQuizSubmissionSecurity:
         This tests for a potential bypass where users could submit quiz answers
         and potentially earn XP/progress without being enrolled.
         """
-        token = get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
         lesson_id = test_course_with_quiz["lesson"].id
         question_id = test_course_with_quiz["question"].id
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/lessons/{lesson_id}/quiz/submit",
             json={
                 "answers": [
@@ -408,10 +408,10 @@ class TestQuizSubmissionSecurity:
         self, client, test_patron_user, test_course_with_quiz
     ):
         """Test that unenrolled users cannot start a quiz attempt."""
-        token = get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
         lesson_id = test_course_with_quiz["lesson"].id
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/lessons/{lesson_id}/quiz/start",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -434,11 +434,11 @@ class TestQuizSubmissionSecurity:
         test_db.add(enrollment)
         await test_db.commit()
 
-        token = get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
         lesson_id = test_course_with_quiz["lesson"].id
         question_id = test_course_with_quiz["question"].id
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/lessons/{lesson_id}/quiz/submit",
             json={
                 "answers": [
@@ -470,12 +470,12 @@ class TestQuizHistoryIntegrity:
         test_db.add(enrollment)
         await test_db.commit()
 
-        token = get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
         lesson_id = test_course_with_quiz["lesson"].id
         question_id = test_course_with_quiz["question"].id
 
         # First attempt: correct answer (option index 1 = "4" is_correct=True) -> 100%, passes.
-        first = client.post(
+        first = await client.post(
             f"/api/v1/learning/lessons/{lesson_id}/quiz/submit",
             json={"answers": [{"question_id": question_id, "selected_option_index": 1}]},
             headers={"Authorization": f"Bearer {token}"},
@@ -485,7 +485,7 @@ class TestQuizHistoryIntegrity:
         assert first.json()["percentage"] == 100.0
 
         # Second attempt: wrong answer (option index 0 = "3" is_correct=False) -> 0%.
-        second = client.post(
+        second = await client.post(
             f"/api/v1/learning/lessons/{lesson_id}/quiz/submit",
             json={"answers": [{"question_id": question_id, "selected_option_index": 0}]},
             headers={"Authorization": f"Bearer {token}"},
@@ -520,7 +520,7 @@ class TestQuizHistoryIntegrity:
         test_db.add(enrollment)
         await test_db.commit()
 
-        token = get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
         lesson_id = test_course_with_quiz["lesson"].id
         question_id = test_course_with_quiz["question"].id
 
@@ -537,7 +537,7 @@ class TestQuizHistoryIntegrity:
 
         assert await attempt_count() == 0
 
-        first = client.post(
+        first = await client.post(
             f"/api/v1/learning/lessons/{lesson_id}/quiz/submit",
             json={"answers": [{"question_id": question_id, "selected_option_index": 0}]},
             headers={"Authorization": f"Bearer {token}"},
@@ -545,7 +545,7 @@ class TestQuizHistoryIntegrity:
         assert first.status_code == 200
         assert await attempt_count() == 1
 
-        second = client.post(
+        second = await client.post(
             f"/api/v1/learning/lessons/{lesson_id}/quiz/submit",
             json={"answers": [{"question_id": question_id, "selected_option_index": 1}]},
             headers={"Authorization": f"Bearer {token}"},
@@ -581,10 +581,10 @@ class TestPrerequisiteEnforcement:
         self, client, test_patron_user, course_with_prerequisites
     ):
         """Test that users cannot enroll in a course without completing prerequisites."""
-        token = get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
         course_id = course_with_prerequisites["course"].id
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/courses/{course_id}/enroll",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -617,10 +617,10 @@ class TestPrerequisiteEnforcement:
         test_db.add(prereq_progress)
         await test_db.commit()
 
-        token = get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
         course_id = course_with_prerequisites["course"].id
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/learning/courses/{course_id}/enroll",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -632,10 +632,10 @@ class TestPrerequisiteEnforcement:
         self, client, test_patron_user, course_with_prerequisites
     ):
         """Test that prerequisite status endpoint correctly shows incomplete prerequisites."""
-        token = get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
+        token = await get_token(client, "unenrolled_patron@example.com", "PatronPassword123!")
         course_id = course_with_prerequisites["course"].id
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/learning/courses/{course_id}/prerequisites",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -674,10 +674,10 @@ class TestStaffAdminBypass:
         test_db.add(staff_user)
         await test_db.commit()
 
-        token = get_token(client, "staff_access@example.com", "StaffPassword123!")
+        token = await get_token(client, "staff_access@example.com", "StaffPassword123!")
         lesson_id = test_course_with_lesson["lesson"].id
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/learning/lessons/{lesson_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -689,10 +689,10 @@ class TestStaffAdminBypass:
         self, client, test_admin_user, test_course_with_lesson
     ):
         """Test that admins can access lessons without being enrolled."""
-        token = get_token(client, "security_admin@example.com", "AdminPassword123!")
+        token = await get_token(client, "security_admin@example.com", "AdminPassword123!")
         lesson_id = test_course_with_lesson["lesson"].id
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/learning/lessons/{lesson_id}",
             headers={"Authorization": f"Bearer {token}"},
         )

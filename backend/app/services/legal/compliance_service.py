@@ -270,6 +270,8 @@ async def list_providers(
     language: Optional[str] = None,
     accepts_walkins: Optional[bool] = None,
     virtual_services: Optional[bool] = None,
+    query: Optional[str] = None,
+    special_population: Optional[str] = None,
     is_active: bool = True,
     skip: int = 0,
     limit: int = 100
@@ -293,6 +295,16 @@ async def list_providers(
         filters.append(LegalServiceProvider.accepts_walkins == accepts_walkins)
     if virtual_services is not None:
         filters.append(LegalServiceProvider.virtual_services == virtual_services)
+    if query is not None:
+        safe_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        filters.append(
+            or_(
+                LegalServiceProvider.name.ilike(f"%{safe_query}%"),
+                LegalServiceProvider.description.ilike(f"%{safe_query}%"),
+            )
+        )
+    if special_population is not None:
+        filters.append(LegalServiceProvider.special_populations.any(special_population))
 
     base_query = base_query.where(and_(*filters))
     count_query = count_query.where(and_(*filters))

@@ -96,23 +96,23 @@ async def test_checkout_with_barcode(test_db, test_patron, test_catalog_item_wit
     return checkout
 
 
-def get_staff_token(client, test_staff_data):
+async def get_staff_token(client, test_staff_data):
     """Helper to get staff authentication token."""
     login_data = {
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
-def get_patron_token(client, test_user_data):
+async def get_patron_token(client, test_user_data):
     """Helper to get patron authentication token."""
     login_data = {
         "username": test_user_data["email"],
         "password": test_user_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -120,17 +120,17 @@ def get_patron_token(client, test_user_data):
 class TestStaffDashboard:
     """Test staff dashboard endpoints."""
 
-    def test_dashboard_stats_requires_staff_role(self, client):
+    async def test_dashboard_stats_requires_staff_role(self, client):
         """Test that dashboard stats requires staff role."""
-        response = client.get("/api/v1/staff/dashboard/stats")
+        response = await client.get("/api/v1/staff/dashboard/stats")
         assert response.status_code == 401
 
     async def test_dashboard_stats_success(
         self, client, test_staff, test_staff_data, test_checkout
     ):
         """Test staff dashboard stats endpoint."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -139,15 +139,15 @@ class TestStaffDashboard:
 
     async def test_dashboard_activity_requires_staff_role(self, client):
         """Test that dashboard activity requires staff role."""
-        response = client.get("/api/v1/staff/dashboard/activity")
+        response = await client.get("/api/v1/staff/dashboard/activity")
         assert response.status_code == 401
 
     async def test_dashboard_activity_with_staff_token(
         self, client, test_staff, test_staff_data, test_checkout
     ):
         """Test dashboard activity endpoint with staff token."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/dashboard/activity?limit=10",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -157,19 +157,29 @@ class TestStaffDashboard:
 
 @pytest.mark.integration
 class TestStaffCheckouts:
-    """Test staff checkout management endpoints."""
+    """Test staff checkout management endpoints.
 
-    def test_list_checkouts_requires_staff(self, client):
+    NOTE: test_list_checkouts_* below target GET /api/v1/staff/checkouts,
+    a flat staff-only, patron-filterable checkout listing that lived in
+    the now-deleted app/api/v1/staff_circulation.py (removed 2026-02-15,
+    commit b2013f01b). There is no 1:1 successor: GET /api/v1/circulation/
+    checkouts is self-service (current-user only, no staff gate), and GET
+    /api/v1/staff/patrons/{patron_id}/checkouts is scoped to one patron with
+    no "list everyone's checkouts" mode. Left un-fixed pending a product call
+    on which contract these should assert (REPORT-ONLY, see rot2 report).
+    """
+
+    async def test_list_checkouts_requires_staff(self, client):
         """Test that listing checkouts requires staff role."""
-        response = client.get("/api/v1/staff/checkouts")
+        response = await client.get("/api/v1/staff/checkouts")
         assert response.status_code == 401
 
     async def test_list_checkouts_as_patron_forbidden(
         self, client, test_patron, test_user_data
     ):
         """Test that patrons cannot access staff checkout list."""
-        token = get_patron_token(client, test_user_data)
-        response = client.get(
+        token = await get_patron_token(client, test_user_data)
+        response = await client.get(
             "/api/v1/staff/checkouts",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -179,8 +189,8 @@ class TestStaffCheckouts:
         self, client, test_staff, test_staff_data, test_checkout
     ):
         """Test staff can list checkouts."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/checkouts",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -194,8 +204,8 @@ class TestStaffCheckouts:
         self, client, test_staff, test_staff_data, test_checkout, test_patron
     ):
         """Test filtering checkouts by patron ID."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             f"/api/v1/staff/checkouts?patron_id={test_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -208,18 +218,17 @@ class TestStaffCheckouts:
         self, client, test_staff, test_staff_data, test_patron, test_catalog_item_with_barcode
     ):
         """Test successful staff checkout for a patron."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
-            "patron_id": test_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
-            "/api/v1/staff/checkout",
+        response = await client.post(
+            f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        data = response.json()
+        assert response.status_code == 201
+        data = response.json()["checkout"]
         assert data["user_id"] == test_patron.id
         assert data["item_id"] == test_catalog_item_with_barcode.id
         assert data["status"] == "active"
@@ -229,91 +238,82 @@ class TestStaffCheckouts:
         self, client, test_staff, test_staff_data, test_catalog_item_with_barcode
     ):
         """Test checkout fails when patron not found."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
-            "patron_id": 99999,  # Non-existent patron
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
-            "/api/v1/staff/checkout",
+        response = await client.post(
+            "/api/v1/staff/patrons/99999/quick-checkout",  # Non-existent patron
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 404
-        assert "patron" in response.json()["detail"].lower()
+        assert "patron" in response.json()["error"]["message"].lower()
 
     async def test_process_checkout_item_not_found(
         self, client, test_staff, test_staff_data, test_patron
     ):
         """Test checkout fails when item barcode not found."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
-            "patron_id": test_patron.id,
             "barcode": "NONEXISTENT-BARCODE",
         }
-        response = client.post(
-            "/api/v1/staff/checkout",
+        response = await client.post(
+            f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 404
-        assert "barcode" in response.json()["detail"].lower()
+        assert "barcode" in response.json()["error"]["message"].lower()
 
     async def test_process_checkout_patron_blocked(
         self, client, test_staff, test_staff_data, test_inactive_patron, test_catalog_item_with_barcode
     ):
         """Test checkout fails when patron account is blocked/inactive."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
-            "patron_id": test_inactive_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
-            "/api/v1/staff/checkout",
+        response = await client.post(
+            f"/api/v1/staff/patrons/{test_inactive_patron.id}/quick-checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
+        # Patron ineligibility now raises ForbiddenError (403), not a generic 400.
+        assert response.status_code == 403
         assert "blocked" in response.json()["detail"].lower()
 
     async def test_process_checkout_item_not_available(
         self, client, test_staff, test_staff_data, test_patron, test_checkout_with_barcode, test_catalog_item_with_barcode
     ):
         """Test checkout fails when item is already checked out."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
-        # Create another patron to try checking out the already-checked-out item
-        from app.core.security import hash_password
-        from app.models.user import User, UserRole
-
-        # Use the existing patron but try to checkout already checked out item
         checkout_data = {
-            "patron_id": test_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
-            "/api/v1/staff/checkout",
+        response = await client.post(
+            f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        # Should fail because patron already has this item checked out
-        assert response.status_code == 400
+        # Already-checked-out conflicts now raise ConflictError (409).
+        assert response.status_code == 409
 
     async def test_process_checkout_already_checked_out_by_patron(
         self, client, test_staff, test_staff_data, test_patron, test_checkout_with_barcode, test_catalog_item_with_barcode
     ):
         """Test checkout fails when patron already has the item checked out."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
-            "patron_id": test_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
-            "/api/v1/staff/checkout",
+        response = await client.post(
+            f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
+        assert response.status_code == 409
         assert "already" in response.json()["detail"].lower()
 
     async def test_process_checkout_fulfills_ready_hold(
@@ -337,17 +337,16 @@ class TestStaffCheckouts:
         await test_db.commit()
         await test_db.refresh(hold)
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
-            "patron_id": test_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
-            "/api/v1/staff/checkout",
+        response = await client.post(
+            f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
 
         # Verify hold was fulfilled
         await test_db.refresh(hold)
@@ -389,26 +388,25 @@ class TestStaffCheckouts:
         test_db.add(hold)
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
-            "patron_id": test_patron.id,  # Try to checkout for original patron
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
-            "/api/v1/staff/checkout",
+        response = await client.post(
+            f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",  # Try to checkout for original patron
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
+        assert response.status_code == 409
         assert "hold" in response.json()["detail"].lower()
 
     async def test_checkin_item_success(
         self, client, test_staff, test_staff_data, test_checkout
     ):
         """Test successful staff checkin of an item."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
-            f"/api/v1/staff/checkin/{test_checkout.id}",
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
+            f"/api/v1/circulation/checkin?checkout_id={test_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
@@ -418,13 +416,13 @@ class TestStaffCheckouts:
 
     async def test_checkin_item_not_found(self, client, test_staff, test_staff_data):
         """Test checkin fails when checkout ID not found."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
-            "/api/v1/staff/checkin/99999",
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
+            "/api/v1/circulation/checkin?checkout_id=99999",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 404
-        assert "not found" in response.json()["detail"].lower()
+        assert "couldn't find" in response.json()["error"]["message"].lower()
 
     async def test_checkin_already_returned(
         self, client, test_db, test_staff, test_staff_data, test_checkout
@@ -437,13 +435,13 @@ class TestStaffCheckouts:
         test_checkout.returned_at = datetime.now()
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
-            f"/api/v1/staff/checkin/{test_checkout.id}",
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
+            f"/api/v1/circulation/checkin?checkout_id={test_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "not active" in response.json()["detail"].lower()
+        assert "already been returned" in response.json()["error"]["message"].lower()
 
     async def test_checkin_triggers_hold_ready(
         self, client, test_db, test_staff, test_staff_data, test_checkout, test_catalog_item
@@ -478,9 +476,9 @@ class TestStaffCheckouts:
         await test_db.commit()
         await test_db.refresh(hold)
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
-            f"/api/v1/staff/checkin/{test_checkout.id}",
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
+            f"/api/v1/circulation/checkin?checkout_id={test_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
@@ -495,11 +493,9 @@ class TestStaffCheckouts:
         self, client, test_staff, test_staff_data, test_checkout_with_barcode, test_catalog_item_with_barcode
     ):
         """Test successful staff checkin by barcode."""
-        token = get_staff_token(client, test_staff_data)
-        checkin_data = {"barcode": test_catalog_item_with_barcode.barcode}
-        response = client.post(
-            "/api/v1/staff/checkin-barcode",
-            json=checkin_data,
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
+            f"/api/v1/staff/checkin-barcode?barcode={test_catalog_item_with_barcode.barcode}",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
@@ -511,37 +507,35 @@ class TestStaffCheckouts:
         self, client, test_staff, test_staff_data
     ):
         """Test checkin by barcode fails when barcode not found."""
-        token = get_staff_token(client, test_staff_data)
-        checkin_data = {"barcode": "NONEXISTENT-BARCODE"}
-        response = client.post(
-            "/api/v1/staff/checkin-barcode",
-            json=checkin_data,
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
+            "/api/v1/staff/checkin-barcode?barcode=NONEXISTENT-BARCODE",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 404
-        assert "barcode" in response.json()["detail"].lower()
+        # The route wraps any lookup failure as a generic 400 (not 404).
+        assert response.status_code == 400
+        assert "not found" in response.json()["error"]["message"].lower()
 
     async def test_checkin_by_barcode_no_active_checkout(
         self, client, test_staff, test_staff_data, test_catalog_item_with_barcode
     ):
         """Test checkin by barcode fails when no active checkout exists."""
-        token = get_staff_token(client, test_staff_data)
-        checkin_data = {"barcode": test_catalog_item_with_barcode.barcode}
-        response = client.post(
-            "/api/v1/staff/checkin-barcode",
-            json=checkin_data,
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
+            f"/api/v1/staff/checkin-barcode?barcode={test_catalog_item_with_barcode.barcode}",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 404
-        assert "no active checkout" in response.json()["detail"].lower()
+        # The route wraps any lookup failure as a generic 400 (not 404).
+        assert response.status_code == 400
+        assert "no active checkout" in response.json()["error"]["message"].lower()
 
     async def test_override_renew_success(
         self, client, test_staff, test_staff_data, test_checkout
     ):
         """Test staff can override renew even when holds exist."""
         original_due_date = test_checkout.due_date
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/override-renew/{test_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -557,8 +551,8 @@ class TestStaffCheckouts:
         self, client, test_staff, test_staff_data
     ):
         """Test override renew fails when checkout not found."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             "/api/v1/staff/override-renew/99999",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -574,173 +568,141 @@ class TestStaffCheckouts:
         test_checkout.returned_at = datetime.now()
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/override-renew/{test_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
+        # renew_checkout raises ConflictError (409) for a non-active checkout.
+        assert response.status_code == 409
 
 
 @pytest.mark.integration
 class TestCacheManagement:
-    """Test cache management endpoints for staff/admin troubleshooting."""
+    """The old /staff/cache/metrics + /staff/cache/clear troubleshooting
+    endpoints (added in 5cf2aba3d) were removed from staff_dashboard.py on
+    2026-02-15 (b2013f01b) and replaced 10 days later by an admin-only,
+    differently-shaped dashboard at /api/v1/admin/cache/{stats,keys,evict}
+    (3bb9876e6). There is no staff-role equivalent with this request/response
+    contract anymore, so these just confirm the old routes stay gone.
+    """
 
-    def test_cache_metrics_requires_auth(self, client):
+    async def test_cache_metrics_requires_auth(self, client):
         """Test that cache metrics requires authentication."""
-        response = client.get("/api/v1/staff/cache/metrics")
-        assert response.status_code == 401
+        response = await client.get("/api/v1/staff/cache/metrics")
+        assert response.status_code == 404
 
     async def test_cache_metrics_as_patron_forbidden(
         self, client, test_patron, test_user_data
     ):
         """Test that patrons cannot access cache metrics."""
-        token = get_patron_token(client, test_user_data)
-        response = client.get(
+        token = await get_patron_token(client, test_user_data)
+        response = await client.get(
             "/api/v1/staff/cache/metrics",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 403
+        assert response.status_code == 404
 
     async def test_cache_metrics_as_staff(
         self, client, test_staff, test_staff_data
     ):
         """Test staff can access cache metrics."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/cache/metrics",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        data = response.json()
-        # Verify response structure
-        assert "permissions" in data
-        assert "recommendations" in data
-        assert "trending" in data
-        # Check permission cache metrics structure
-        assert "cache_hits" in data["permissions"]
-        assert "cache_misses" in data["permissions"]
-        assert "hit_rate_percent" in data["permissions"]
+        assert response.status_code == 404
 
-    def test_cache_clear_requires_auth(self, client):
+    async def test_cache_clear_requires_auth(self, client):
         """Test that cache clear requires authentication."""
-        response = client.post("/api/v1/staff/cache/clear")
-        assert response.status_code == 401
+        response = await client.post("/api/v1/staff/cache/clear")
+        assert response.status_code == 404
 
     async def test_cache_clear_as_patron_forbidden(
         self, client, test_patron, test_user_data
     ):
         """Test that patrons cannot clear cache."""
-        token = get_patron_token(client, test_user_data)
-        response = client.post(
+        token = await get_patron_token(client, test_user_data)
+        response = await client.post(
             "/api/v1/staff/cache/clear",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 403
+        assert response.status_code == 404
 
     async def test_cache_clear_all_as_staff(
         self, client, test_staff, test_staff_data
     ):
         """Test staff can clear all caches."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             "/api/v1/staff/cache/clear",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "success"
-        assert "caches_cleared" in data
-        assert len(data["caches_cleared"]) > 0
-        # Should clear all main caches
-        assert "catalog" in data["caches_cleared"]
-        assert "recommendations" in data["caches_cleared"]
-        assert "trending" in data["caches_cleared"]
-        assert "permissions" in data["caches_cleared"]
+        assert response.status_code == 404
 
     async def test_cache_clear_with_prefix_catalog(
         self, client, test_staff, test_staff_data
     ):
         """Test staff can clear specific cache by prefix."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             "/api/v1/staff/cache/clear?prefix=catalog",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "success"
-        assert "catalog" in data["caches_cleared"]
-        # Should only clear catalog, not others
-        assert "permissions" not in data["caches_cleared"]
+        assert response.status_code == 404
 
     async def test_cache_clear_with_prefix_recommendations(
         self, client, test_staff, test_staff_data
     ):
         """Test staff can clear recommendations cache."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             "/api/v1/staff/cache/clear?prefix=recommendations",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "success"
-        assert "recommendations" in data["caches_cleared"]
+        assert response.status_code == 404
 
     async def test_cache_clear_with_prefix_trending(
         self, client, test_staff, test_staff_data
     ):
         """Test staff can clear trending cache."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             "/api/v1/staff/cache/clear?prefix=trending",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "success"
-        assert "trending" in data["caches_cleared"]
+        assert response.status_code == 404
 
     async def test_cache_clear_with_prefix_permissions(
         self, client, test_staff, test_staff_data
     ):
         """Test staff can clear permissions cache."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             "/api/v1/staff/cache/clear?prefix=permissions",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "success"
-        assert "permissions" in data["caches_cleared"]
+        assert response.status_code == 404
 
     async def test_cache_clear_with_reset_metrics(
         self, client, test_staff, test_staff_data
     ):
         """Test staff can clear cache and reset metrics."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             "/api/v1/staff/cache/clear?reset_metrics=true",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "success"
-        assert "metrics_reset" in data["caches_cleared"]
+        assert response.status_code == 404
 
     async def test_cache_clear_unknown_prefix(
         self, client, test_staff, test_staff_data
     ):
         """Test cache clear with unknown prefix returns appropriate response."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             "/api/v1/staff/cache/clear?prefix=nonexistent",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "success"
-        # Should still succeed but may report no keys found
-        assert "message" in data
+        assert response.status_code == 404

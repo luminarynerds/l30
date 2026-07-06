@@ -33,9 +33,9 @@ def patron_token(test_patron):
 class TestListRoles:
     """Test listing all roles endpoint."""
 
-    def test_list_roles_success(self, client: TestClient, admin_token):
+    async def test_list_roles_success(self, client: TestClient, admin_token):
         """Test listing all roles returns all system roles."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/roles",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -47,13 +47,13 @@ class TestListRoles:
 
         # Verify expected roles exist
         role_ids = [role["id"] for role in data]
-        assert "PATRON" in role_ids
-        assert "STAFF" in role_ids
-        assert "ADMIN" in role_ids
+        assert "patron" in role_ids
+        assert "staff" in role_ids
+        assert "admin" in role_ids
 
-    def test_list_roles_includes_permissions(self, client: TestClient, admin_token):
+    async def test_list_roles_includes_permissions(self, client: TestClient, admin_token):
         """Test that role listing includes permissions for each role."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/roles",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -67,18 +67,18 @@ class TestListRoles:
             assert "permissions" in role
             assert isinstance(role["permissions"], list)
 
-    def test_list_roles_requires_admin(self, client: TestClient, patron_token):
+    async def test_list_roles_requires_admin(self, client: TestClient, patron_token):
         """Test that listing roles requires admin privileges."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/roles",
             headers={"Authorization": f"Bearer {patron_token}"},
         )
 
         assert response.status_code in [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN]
 
-    def test_list_roles_no_auth_fails(self, client: TestClient):
+    async def test_list_roles_no_auth_fails(self, client: TestClient):
         """Test that listing roles without authentication fails."""
-        response = client.get("/api/v1/roles")
+        response = await client.get("/api/v1/roles")
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
@@ -87,66 +87,66 @@ class TestListRoles:
 class TestGetRole:
     """Test getting a specific role endpoint."""
 
-    def test_get_role_patron(self, client: TestClient, admin_token):
+    async def test_get_role_patron(self, client: TestClient, admin_token):
         """Test getting the PATRON role."""
-        response = client.get(
-            "/api/v1/roles/PATRON",
+        response = await client.get(
+            "/api/v1/roles/patron",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
-        assert data["id"] == "PATRON"
+        assert data["id"] == "patron"
         assert "name" in data
         assert "permissions" in data
 
-    def test_get_role_admin(self, client: TestClient, admin_token):
+    async def test_get_role_admin(self, client: TestClient, admin_token):
         """Test getting the ADMIN role."""
-        response = client.get(
-            "/api/v1/roles/ADMIN",
+        response = await client.get(
+            "/api/v1/roles/admin",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
-        assert data["id"] == "ADMIN"
+        assert data["id"] == "admin"
 
-    def test_get_role_staff(self, client: TestClient, admin_token):
+    async def test_get_role_staff(self, client: TestClient, admin_token):
         """Test getting the STAFF role."""
-        response = client.get(
-            "/api/v1/roles/STAFF",
+        response = await client.get(
+            "/api/v1/roles/staff",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
-        assert data["id"] == "STAFF"
+        assert data["id"] == "staff"
 
-    def test_get_role_child(self, client: TestClient, admin_token):
+    async def test_get_role_child(self, client: TestClient, admin_token):
         """Test getting the CHILD role."""
-        response = client.get(
-            "/api/v1/roles/CHILD",
+        response = await client.get(
+            "/api/v1/roles/child",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
-        assert data["id"] == "CHILD"
+        assert data["id"] == "child"
 
-    def test_get_nonexistent_role(self, client: TestClient, admin_token):
+    async def test_get_nonexistent_role(self, client: TestClient, admin_token):
         """Test getting a non-existent role returns 404."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/roles/NONEXISTENT_ROLE",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert "not found" in response.json()["detail"].lower()
+        assert "not found" in response.json()["error"]["message"].lower()
 
-    def test_get_role_requires_admin(self, client: TestClient, patron_token):
+    async def test_get_role_requires_admin(self, client: TestClient, patron_token):
         """Test that getting a role requires admin privileges."""
-        response = client.get(
-            "/api/v1/roles/PATRON",
+        response = await client.get(
+            "/api/v1/roles/patron",
             headers={"Authorization": f"Bearer {patron_token}"},
         )
 
@@ -157,9 +157,9 @@ class TestGetRole:
 class TestCreateRole:
     """Test role creation endpoint (should fail as roles are predefined)."""
 
-    def test_create_role_not_allowed(self, client: TestClient, admin_token):
+    async def test_create_role_not_allowed(self, client: TestClient, admin_token):
         """Test that creating custom roles is not allowed."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/roles",
             headers={"Authorization": f"Bearer {admin_token}"},
             json={
@@ -169,31 +169,31 @@ class TestCreateRole:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "not supported" in response.json()["detail"].lower()
+        assert "not supported" in response.json()["error"]["message"].lower()
 
 
 @pytest.mark.integration
 class TestDeleteRole:
     """Test role deletion endpoint (should fail as roles are predefined)."""
 
-    def test_delete_role_not_allowed(self, client: TestClient, admin_token):
+    async def test_delete_role_not_allowed(self, client: TestClient, admin_token):
         """Test that deleting system roles is not allowed."""
-        response = client.delete(
-            "/api/v1/roles/PATRON",
+        response = await client.delete(
+            "/api/v1/roles/patron",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "cannot be deleted" in response.json()["detail"].lower()
+        assert "cannot be deleted" in response.json()["error"]["message"].lower()
 
 
 @pytest.mark.integration
 class TestRoleDescriptions:
     """Test that roles have appropriate descriptions."""
 
-    def test_roles_have_descriptions(self, client: TestClient, admin_token):
+    async def test_roles_have_descriptions(self, client: TestClient, admin_token):
         """Test that all roles have descriptions."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/roles",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -204,13 +204,13 @@ class TestRoleDescriptions:
         for role in data:
             assert "description" in role
             # Description should be non-empty for standard roles
-            if role["id"] in ["PATRON", "STAFF", "ADMIN", "SUPER_ADMIN"]:
+            if role["id"] in ["patron", "staff", "admin", "super_admin"]:
                 assert role["description"] is not None
                 assert len(role["description"]) > 0
 
-    def test_role_names_are_formatted(self, client: TestClient, admin_token):
+    async def test_role_names_are_formatted(self, client: TestClient, admin_token):
         """Test that role names are properly formatted."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/roles",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -230,18 +230,18 @@ class TestRoleDescriptions:
 class TestRolePermissions:
     """Test role permission management."""
 
-    def test_admin_has_more_permissions_than_patron(self, client: TestClient, admin_token):
+    async def test_admin_has_more_permissions_than_patron(self, client: TestClient, admin_token):
         """Test that admin role has more permissions than patron."""
         # Get ADMIN role
-        admin_response = client.get(
-            "/api/v1/roles/ADMIN",
+        admin_response = await client.get(
+            "/api/v1/roles/admin",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
         admin_data = admin_response.json()
 
         # Get PATRON role
-        patron_response = client.get(
-            "/api/v1/roles/PATRON",
+        patron_response = await client.get(
+            "/api/v1/roles/patron",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
         patron_data = patron_response.json()
@@ -255,10 +255,10 @@ class TestRolePermissions:
         # or at least not fewer
         assert len(admin_perms) >= len(patron_perms)
 
-    def test_staff_has_specific_permissions(self, client: TestClient, admin_token):
+    async def test_staff_has_specific_permissions(self, client: TestClient, admin_token):
         """Test that staff role has appropriate permissions."""
-        response = client.get(
-            "/api/v1/roles/STAFF",
+        response = await client.get(
+            "/api/v1/roles/staff",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
@@ -274,9 +274,9 @@ class TestRolePermissions:
 class TestAllRoleTypes:
     """Test that all expected role types are present."""
 
-    def test_all_user_roles_exist(self, client: TestClient, admin_token):
+    async def test_all_user_roles_exist(self, client: TestClient, admin_token):
         """Test that all UserRole enum values are returned."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/roles",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -287,13 +287,13 @@ class TestAllRoleTypes:
 
         # Check all expected roles from UserRole enum
         expected_roles = [
-            "SUPER_ADMIN",
-            "ADMIN",
-            "STAFF",
-            "PATRON",
-            "CHILD",
-            "BOOKMOBILE",
-            "HOMEBOND",
+            "super_admin",
+            "admin",
+            "staff",
+            "patron",
+            "child",
+            "bookmobile",
+            "homebond",
         ]
 
         for expected in expected_roles:

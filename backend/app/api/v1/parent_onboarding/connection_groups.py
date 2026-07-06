@@ -322,7 +322,7 @@ async def list_connection_group_members(
 
 
 async def _send_resend(*, to_email: str, subject: str, html: str, tag: str) -> bool:
-    from ...core.email import send_email
+    from ....core.email import send_email
     try:
         return await send_email(
             to_email=to_email,
@@ -631,7 +631,7 @@ async def _dispatch_meeting_emails(
     # Local import keeps the import graph clean — email.py imports config
     # which imports settings, and we don't want that on module load for a
     # rarely-hit code path.
-    from ...core.email import (
+    from ....core.email import (
         send_connection_group_meeting_cancelled_email,
         send_connection_group_meeting_rescheduled_email,
     )
@@ -722,7 +722,7 @@ async def archive_connection_group(
     email_dispatched = False
     email_partial = False
     if data.notify_members:
-        from ...core.email import send_connection_group_archived_email
+        from ....core.email import send_connection_group_archived_email
         # Archive notice goes to active + waitlisted (spec); call list_members
         # to scoop both, then send unique-by-email.
         member_rows = await ConnectionGroupService.list_members(db, group_id)

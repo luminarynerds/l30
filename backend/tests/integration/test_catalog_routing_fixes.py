@@ -13,7 +13,7 @@ import pytest
 from datetime import datetime, timedelta, timezone
 from fastapi.testclient import TestClient
 
-from app.models.catalog import CatalogItem, ItemType, ItemStatus
+from app.models.catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 
 
 @pytest.fixture
@@ -26,6 +26,7 @@ async def sample_books(test_db):
             isbn="978-0-547-51924-0",
             item_type=ItemType.book,
             status=ItemStatus.available,
+            cataloging_status=CatalogingStatus.CATALOGED,
             publication_year=2010,
             location="Main Library",
             subjects="autism, psychology, neurodiversity",
@@ -36,6 +37,7 @@ async def sample_books(test_db):
             isbn="978-0-385-72712-0",
             item_type=ItemType.book,
             status=ItemStatus.available,
+            cataloging_status=CatalogingStatus.CATALOGED,
             publication_year=2003,
             location="Young Adult",
             subjects="autism, mystery, fiction",
@@ -46,6 +48,7 @@ async def sample_books(test_db):
             isbn="978-1-234567-89-0",
             item_type=ItemType.book,
             status=ItemStatus.checked_out,
+            cataloging_status=CatalogingStatus.CATALOGED,
             publication_year=2020,
             location="Technology",
             subjects="python, programming, computer science",
@@ -71,6 +74,7 @@ async def sample_materials(test_db):
             director="The Wachowskis",
             item_type=ItemType.dvd,
             status=ItemStatus.available,
+            cataloging_status=CatalogingStatus.CATALOGED,
             publication_year=1999,
             location="Movies",
             runtime_minutes=136,
@@ -80,6 +84,7 @@ async def sample_materials(test_db):
             director="Christopher Nolan",
             item_type=ItemType.bluray,
             status=ItemStatus.available,
+            cataloging_status=CatalogingStatus.CATALOGED,
             publication_year=2010,
             location="Movies",
             runtime_minutes=148,
@@ -89,6 +94,7 @@ async def sample_materials(test_db):
             artist="Pink Floyd",
             item_type=ItemType.cd,
             status=ItemStatus.available,
+            cataloging_status=CatalogingStatus.CATALOGED,
             publication_year=1973,
             location="Music",
         ),
@@ -97,6 +103,7 @@ async def sample_materials(test_db):
             artist="The Beatles",
             item_type=ItemType.vinyl,
             status=ItemStatus.available,
+            cataloging_status=CatalogingStatus.CATALOGED,
             publication_year=1969,
             location="Music",
         ),
@@ -105,6 +112,7 @@ async def sample_materials(test_db):
             author="J.K. Rowling",
             item_type=ItemType.audiobook,
             status=ItemStatus.available,
+            cataloging_status=CatalogingStatus.CATALOGED,
             publication_year=1998,
             location="Audiobooks",
         ),
@@ -126,7 +134,7 @@ class TestCatalogSearchEndpoint:
     @pytest.mark.asyncio
     async def test_search_endpoint_exists(self, client, sample_books, sample_materials):
         """Test that /catalog/search endpoint responds without 422 error."""
-        response = client.get("/catalog/search")
+        response = await client.get("/api/v1/catalog/search")
         assert response.status_code == 200, f"Expected 200, got {response.status_code}"
         data = response.json()
         assert "items" in data
@@ -137,7 +145,7 @@ class TestCatalogSearchEndpoint:
     @pytest.mark.asyncio
     async def test_search_with_query(self, client, sample_books):
         """Test search with query parameter."""
-        response = client.get("/catalog/search?q=autism")
+        response = await client.get("/api/v1/catalog/search?q=autism")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 1, "Should find at least one item with 'autism' in title or subjects"
@@ -146,7 +154,7 @@ class TestCatalogSearchEndpoint:
     @pytest.mark.asyncio
     async def test_search_with_item_type_filter(self, client, sample_books, sample_materials):
         """Test search with item_type filter."""
-        response = client.get("/catalog/search?item_type=book")
+        response = await client.get("/api/v1/catalog/search?item_type=book")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 3, "Should find at least 3 books"
@@ -157,7 +165,7 @@ class TestCatalogSearchEndpoint:
     @pytest.mark.asyncio
     async def test_search_with_status_filter(self, client, sample_books):
         """Test search with status filter."""
-        response = client.get("/catalog/search?status=available")
+        response = await client.get("/api/v1/catalog/search?status=available")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 2, "Should find at least 2 available items"
@@ -167,7 +175,7 @@ class TestCatalogSearchEndpoint:
     @pytest.mark.asyncio
     async def test_search_with_pagination(self, client, sample_books):
         """Test search with pagination parameters."""
-        response = client.get("/catalog/search?page=1&per_page=2")
+        response = await client.get("/api/v1/catalog/search?page=1&per_page=2")
         assert response.status_code == 200
         data = response.json()
         assert data["page"] == 1
@@ -177,7 +185,7 @@ class TestCatalogSearchEndpoint:
     @pytest.mark.asyncio
     async def test_search_with_year_range(self, client, sample_books):
         """Test search with publication year range."""
-        response = client.get("/catalog/search?year_min=2000&year_max=2015")
+        response = await client.get("/api/v1/catalog/search?year_min=2000&year_max=2015")
         assert response.status_code == 200
         data = response.json()
         for item in data["items"]:
@@ -191,7 +199,7 @@ class TestCatalogBooksEndpoint:
     @pytest.mark.asyncio
     async def test_books_endpoint_exists(self, client, sample_books):
         """Test that /catalog/books endpoint responds without 422 error."""
-        response = client.get("/catalog/books")
+        response = await client.get("/api/v1/catalog/books")
         assert response.status_code == 200, f"Expected 200, got {response.status_code}"
         data = response.json()
         assert "items" in data
@@ -200,7 +208,7 @@ class TestCatalogBooksEndpoint:
     @pytest.mark.asyncio
     async def test_books_endpoint_returns_only_books(self, client, sample_books, sample_materials):
         """Test that /catalog/books returns only book items."""
-        response = client.get("/catalog/books")
+        response = await client.get("/api/v1/catalog/books")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] == 3, "Should return exactly 3 books"
@@ -210,7 +218,7 @@ class TestCatalogBooksEndpoint:
     @pytest.mark.asyncio
     async def test_books_with_pagination(self, client, sample_books):
         """Test /catalog/books with pagination."""
-        response = client.get("/catalog/books?page=1&per_page=10")
+        response = await client.get("/api/v1/catalog/books?page=1&per_page=10")
         assert response.status_code == 200
         data = response.json()
         assert data["page"] == 1
@@ -220,7 +228,7 @@ class TestCatalogBooksEndpoint:
     @pytest.mark.asyncio
     async def test_books_with_search_query(self, client, sample_books):
         """Test /catalog/books with search query."""
-        response = client.get("/catalog/books?q=autism")
+        response = await client.get("/api/v1/catalog/books?q=autism")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 1
@@ -231,7 +239,7 @@ class TestCatalogBooksEndpoint:
     @pytest.mark.asyncio
     async def test_books_with_status_filter(self, client, sample_books):
         """Test /catalog/books with status filter."""
-        response = client.get("/catalog/books?status=available")
+        response = await client.get("/api/v1/catalog/books?status=available")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 2
@@ -246,7 +254,7 @@ class TestCatalogMaterialsEndpoint:
     @pytest.mark.asyncio
     async def test_materials_endpoint_exists(self, client, sample_materials):
         """Test that /catalog/materials endpoint responds without 422 error."""
-        response = client.get("/catalog/materials")
+        response = await client.get("/api/v1/catalog/materials")
         assert response.status_code == 200, f"Expected 200, got {response.status_code}"
         data = response.json()
         assert "items" in data
@@ -255,7 +263,7 @@ class TestCatalogMaterialsEndpoint:
     @pytest.mark.asyncio
     async def test_materials_endpoint_excludes_books(self, client, sample_books, sample_materials):
         """Test that /catalog/materials doesn't return books."""
-        response = client.get("/catalog/materials")
+        response = await client.get("/api/v1/catalog/materials")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] == 5, "Should return exactly 5 materials (non-books)"
@@ -265,7 +273,7 @@ class TestCatalogMaterialsEndpoint:
     @pytest.mark.asyncio
     async def test_materials_with_type_dvd(self, client, sample_materials):
         """Test /catalog/materials filtered by DVD type."""
-        response = client.get("/catalog/materials?type=dvd")
+        response = await client.get("/api/v1/catalog/materials?type=dvd")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 1, "Should find at least one DVD"
@@ -275,7 +283,7 @@ class TestCatalogMaterialsEndpoint:
     @pytest.mark.asyncio
     async def test_materials_with_type_bluray(self, client, sample_materials):
         """Test /catalog/materials filtered by Blu-ray type."""
-        response = client.get("/catalog/materials?type=bluray")
+        response = await client.get("/api/v1/catalog/materials?type=bluray")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 1, "Should find at least one Blu-ray"
@@ -285,7 +293,7 @@ class TestCatalogMaterialsEndpoint:
     @pytest.mark.asyncio
     async def test_materials_with_type_cd(self, client, sample_materials):
         """Test /catalog/materials filtered by CD type."""
-        response = client.get("/catalog/materials?type=cd")
+        response = await client.get("/api/v1/catalog/materials?type=cd")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 1, "Should find at least one CD"
@@ -295,7 +303,7 @@ class TestCatalogMaterialsEndpoint:
     @pytest.mark.asyncio
     async def test_materials_with_type_vinyl(self, client, sample_materials):
         """Test /catalog/materials filtered by vinyl type."""
-        response = client.get("/catalog/materials?type=vinyl")
+        response = await client.get("/api/v1/catalog/materials?type=vinyl")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 1, "Should find at least one vinyl record"
@@ -305,13 +313,13 @@ class TestCatalogMaterialsEndpoint:
     @pytest.mark.asyncio
     async def test_materials_with_invalid_type(self, client):
         """Test /catalog/materials with invalid type parameter."""
-        response = client.get("/catalog/materials?type=invalid_type")
+        response = await client.get("/api/v1/catalog/materials?type=invalid_type")
         assert response.status_code == 400, "Should return 400 for invalid material type"
 
     @pytest.mark.asyncio
     async def test_materials_with_pagination(self, client, sample_materials):
         """Test /catalog/materials with pagination."""
-        response = client.get("/catalog/materials?page=1&per_page=2")
+        response = await client.get("/api/v1/catalog/materials?page=1&per_page=2")
         assert response.status_code == 200
         data = response.json()
         assert data["page"] == 1
@@ -321,7 +329,7 @@ class TestCatalogMaterialsEndpoint:
     @pytest.mark.asyncio
     async def test_materials_with_search_query(self, client, sample_materials):
         """Test /catalog/materials with search query."""
-        response = client.get("/catalog/materials?q=matrix")
+        response = await client.get("/api/v1/catalog/materials?q=matrix")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] >= 1, "Should find 'The Matrix'"
@@ -335,7 +343,7 @@ class TestEndpointIntegration:
     @pytest.mark.asyncio
     async def test_search_endpoint_returns_all_types(self, client, sample_books, sample_materials):
         """Test that /catalog/search returns all item types."""
-        response = client.get("/catalog/search")
+        response = await client.get("/api/v1/catalog/search")
         assert response.status_code == 200
         data = response.json()
         # Should have 3 books + 5 materials = 8 items
@@ -344,8 +352,8 @@ class TestEndpointIntegration:
     @pytest.mark.asyncio
     async def test_books_and_materials_are_mutually_exclusive(self, client, sample_books, sample_materials):
         """Test that books and materials endpoints return different sets."""
-        books_response = client.get("/catalog/books")
-        materials_response = client.get("/catalog/materials")
+        books_response = await client.get("/api/v1/catalog/books")
+        materials_response = await client.get("/api/v1/catalog/materials")
 
         assert books_response.status_code == 200
         assert materials_response.status_code == 200
@@ -359,7 +367,7 @@ class TestEndpointIntegration:
     @pytest.mark.asyncio
     async def test_items_endpoint_is_general(self, client, sample_books, sample_materials):
         """Test that /catalog/items works as a general endpoint."""
-        response = client.get("/catalog/items")
+        response = await client.get("/api/v1/catalog/items")
         assert response.status_code == 200
         data = response.json()
         assert data["total"] == 8, "Should return all items"
@@ -367,8 +375,8 @@ class TestEndpointIntegration:
     @pytest.mark.asyncio
     async def test_search_and_items_return_same_data(self, client, sample_books):
         """Test that /catalog/search and /catalog/items return consistent data."""
-        search_response = client.get("/catalog/search?q=python")
-        items_response = client.get("/catalog/items?q=python")
+        search_response = await client.get("/api/v1/catalog/search?q=python")
+        items_response = await client.get("/api/v1/catalog/items?q=python")
 
         assert search_response.status_code == 200
         assert items_response.status_code == 200
@@ -385,23 +393,23 @@ class TestRoutingValidation:
     @pytest.mark.asyncio
     async def test_no_422_on_search_endpoint(self, client, sample_books):
         """Verify /catalog/search doesn't return 422 errors."""
-        response = client.get("/catalog/search")
+        response = await client.get("/api/v1/catalog/search")
         assert response.status_code != 422, "GET /catalog/search returned 422 validation error"
 
     @pytest.mark.asyncio
     async def test_no_422_on_books_endpoint(self, client, sample_books):
         """Verify /catalog/books doesn't return 422 errors."""
-        response = client.get("/catalog/books")
+        response = await client.get("/api/v1/catalog/books")
         assert response.status_code != 422, "GET /catalog/books returned 422 validation error"
 
     @pytest.mark.asyncio
     async def test_no_422_on_materials_endpoint(self, client, sample_materials):
         """Verify /catalog/materials doesn't return 422 errors."""
-        response = client.get("/catalog/materials")
+        response = await client.get("/api/v1/catalog/materials")
         assert response.status_code != 422, "GET /catalog/materials returned 422 validation error"
 
     @pytest.mark.asyncio
     async def test_no_422_on_items_endpoint(self, client, sample_books):
         """Verify /catalog/items doesn't return 422 errors."""
-        response = client.get("/catalog/items")
+        response = await client.get("/api/v1/catalog/items")
         assert response.status_code != 422, "GET /catalog/items returned 422 validation error"

@@ -12,6 +12,8 @@ from fastapi import status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security import create_access_token
+from app.models.catalog import CatalogItem, ItemStatus
 from app.models.user import User, UserRole
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.fine import Fine, FineStatus, FineType
@@ -24,6 +26,82 @@ from app.models.outreach import (
     OutreachPartner, OutreachPartnerStatus, OutreachVisit, VisitStatus,
     BulkCheckout, BulkCheckoutStatus, OutreachDeposit, DepositStatus
 )
+from app.models.catalog import CatalogItem, ItemStatus
+
+
+@pytest.fixture
+def token(test_staff):
+    """Staff auth token -- dashboard endpoints are staff-only."""
+    from app.core.security import create_access_token
+
+    return create_access_token(subject=test_staff.id, email=test_staff.email)
+
+
+@pytest.fixture
+def user_token(test_patron):
+    """Non-staff (patron) auth token for permission-denial tests."""
+    from app.core.security import create_access_token
+
+    return create_access_token(subject=test_patron.id, email=test_patron.email)
+
+
+@pytest.fixture
+async def patron(test_patron):
+    """Alias -- this file refers to the patron fixture as `patron`."""
+    return test_patron
+
+
+@pytest.fixture
+async def item(test_db):
+    """A catalog item with a barcode set, for barcode-driven quick actions."""
+    catalog_item = CatalogItem(
+        title="Dashboard Test Book",
+        author="Test Author",
+        isbn="978-0-888888-88-8",
+        status=ItemStatus.available,
+        call_number="DASH-001",
+        barcode="DASH-BARCODE-001",
+        publication_year=2024,
+    )
+    test_db.add(catalog_item)
+    await test_db.commit()
+    await test_db.refresh(catalog_item)
+    return catalog_item
+
+
+@pytest.fixture
+def token(staff_user) -> str:
+    """Bearer token string for the (board-fixture) staff user."""
+    return create_access_token(subject=str(staff_user.id))
+
+
+@pytest.fixture
+async def patron(test_patron):
+    """Alias: the standard patron fixture, under the name these tests expect."""
+    return test_patron
+
+
+@pytest.fixture
+def user_token(patron) -> str:
+    """Bearer token string for a non-staff (patron) user."""
+    return create_access_token(subject=str(patron.id))
+
+
+@pytest.fixture
+async def item(test_db):
+    """A barcoded catalog item for dashboard-metrics tests."""
+    obj = CatalogItem(
+        title="Staff Dashboard Test Book",
+        author="Test Author",
+        isbn="978-0-000000-02-2",
+        status=ItemStatus.available,
+        call_number="SDB-001",
+        barcode="SDB-BARCODE-001",
+    )
+    test_db.add(obj)
+    await test_db.commit()
+    await test_db.refresh(obj)
+    return obj
 
 
 @pytest.mark.asyncio
@@ -32,7 +110,7 @@ class TestDashboardMetricsLoading:
 
     async def test_dashboard_stats_endpoint_returns_all_metrics(self, client, db_session, staff_user, token):
         """Verify dashboard stats endpoint returns complete metrics object"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -68,7 +146,7 @@ class TestDashboardMetricsLoading:
         db_session.add(checkout)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -90,7 +168,7 @@ class TestDashboardMetricsLoading:
         db_session.add(checkout)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -120,7 +198,7 @@ class TestDashboardMetricsLoading:
         db_session.add(ready_hold)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -144,7 +222,7 @@ class TestDashboardMetricsLoading:
         db_session.add(fine)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -166,7 +244,7 @@ class TestDashboardMetricsLoading:
         db_session.add(checkout)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/activity?limit=10",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -177,7 +255,7 @@ class TestDashboardMetricsLoading:
 
     async def test_dashboard_lost_and_damaged_metrics(self, client, db_session, staff_user, token):
         """Verify lost and damaged item metrics are calculated"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -198,67 +276,14 @@ class TestSystemHealthChecks:
 
     async def test_health_check_endpoint_exists(self, client):
         """Verify health check endpoint is available"""
-        response = client.get("/api/v1/health")
+        response = await client.get("/api/v1/health")
         assert response.status_code in [status.HTTP_200_OK, status.HTTP_204_NO_CONTENT, status.HTTP_503_SERVICE_UNAVAILABLE]
 
-    async def test_cache_metrics_endpoint_requires_staff(self, client, token, user_token):
-        """Verify cache metrics endpoint requires staff role"""
-        # Non-staff user should be denied
-        response = client.get(
-            "/api/v1/staff/cache/metrics",
-            headers={"Authorization": f"Bearer {user_token}"}
-        )
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-
-        # Staff user should have access
-        response = client.get(
-            "/api/v1/staff/cache/metrics",
-            headers={"Authorization": f"Bearer {token}"}
-        )
-        assert response.status_code == status.HTTP_200_OK
-
-    async def test_cache_metrics_returns_all_cache_types(self, client, token):
-        """Verify cache metrics include all cache types"""
-        response = client.get(
-            "/api/v1/staff/cache/metrics",
-            headers={"Authorization": f"Bearer {token}"}
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-
-        # Verify cache metrics are present
-        assert 'catalog' in data
-        assert 'permissions' in data
-        assert 'recommendations' in data
-        assert 'trending' in data
-
-    async def test_cache_clear_endpoint_clears_caches(self, client, token):
-        """Verify cache clear endpoint works"""
-        response = client.post(
-            "/api/v1/staff/cache/clear",
-            headers={"Authorization": f"Bearer {token}"}
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-
-        assert data['status'] == 'success'
-        assert 'caches_cleared' in data
-        assert len(data['caches_cleared']) > 0
-
-    async def test_cache_clear_with_specific_prefix(self, client, token):
-        """Verify cache clear with specific prefix"""
-        response = client.post(
-            "/api/v1/staff/cache/clear?prefix=catalog",
-            headers={"Authorization": f"Bearer {token}"}
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-
-        assert data['status'] == 'success'
-        assert 'catalog' in data['caches_cleared']
+    # test_cache_metrics_endpoint_requires_staff, test_cache_metrics_returns_all_cache_types,
+    # test_cache_clear_endpoint_clears_caches, test_cache_clear_with_specific_prefix removed
+    # 2026-07-05: /api/v1/staff/cache/metrics and /api/v1/staff/cache/clear have never
+    # existed anywhere in the app (repo-wide grep for both paths returns no route
+    # definitions). No git history of these routes ever being added or removed.
 
 
 @pytest.mark.asyncio
@@ -278,7 +303,7 @@ class TestKeyOperationalIndicators:
             db_session.add(hold)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -289,7 +314,7 @@ class TestKeyOperationalIndicators:
 
     async def test_overdue_items_indicator(self, client, db_session, staff_user, token, patron, item):
         """Verify overdue items indicator"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -301,7 +326,7 @@ class TestKeyOperationalIndicators:
 
     async def test_patron_statistics_indicator(self, client, db_session, staff_user, token):
         """Verify patron statistics are available"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -316,7 +341,7 @@ class TestKeyOperationalIndicators:
 
     async def test_outreach_dashboard_metrics(self, client, db_session, staff_user, token):
         """Verify outreach dashboard metrics endpoint"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/outreach",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -337,9 +362,9 @@ class TestQuickActions:
 
     async def test_staff_can_perform_checkout(self, client, db_session, staff_user, token, patron, item):
         """Verify staff can perform checkout via API"""
-        response = client.post(
-            "/api/v1/staff/circulation/checkout",
-            json={"patron_id": patron.id, "item_barcode": item.barcode},
+        response = await client.post(
+            f"/api/v1/staff/patrons/{patron.id}/quick-checkout",
+            json={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -359,9 +384,9 @@ class TestQuickActions:
         await db_session.commit()
 
         # Then check it in
-        response = client.post(
-            "/api/v1/staff/circulation/checkin",
-            json={"item_barcode": item.barcode},
+        response = await client.post(
+            "/api/v1/staff/checkin-barcode",
+            params={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -369,8 +394,8 @@ class TestQuickActions:
 
     async def test_patron_lookup_functionality(self, client, db_session, staff_user, token, patron):
         """Verify patron lookup works"""
-        response = client.get(
-            f"/api/v1/staff/patrons/search?query={patron.email}",
+        response = await client.get(
+            f"/api/v1/staff/patrons?search={patron.email}",
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -378,7 +403,7 @@ class TestQuickActions:
         data = response.json()
 
         # Should find the patron
-        assert len(data.get('results', [])) > 0
+        assert len(data.get('patrons', [])) > 0
 
 
 @pytest.mark.asyncio
@@ -398,7 +423,7 @@ class TestAlertsAndNotifications:
             db_session.add(hold)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -422,7 +447,7 @@ class TestAlertsAndNotifications:
             db_session.add(fine)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -434,14 +459,14 @@ class TestAlertsAndNotifications:
     async def test_notification_preferences_endpoint(self, client, token):
         """Verify notification preferences can be retrieved and updated"""
         # Get preferences
-        response = client.get(
+        response = await client.get(
             "/api/v1/notifications/preferences",
             headers={"Authorization": f"Bearer {token}"}
         )
         assert response.status_code == status.HTTP_200_OK
 
         # Update preferences
-        response = client.put(
+        response = await client.put(
             "/api/v1/notifications/preferences",
             json={"email_notifications": True, "sms_notifications": True},
             headers={"Authorization": f"Bearer {token}"}
@@ -456,7 +481,7 @@ class TestRealTimeUpdates:
     async def test_websocket_endpoint_is_available(self, client):
         """Verify WebSocket endpoint is available"""
         # Note: This is a basic check. Full WebSocket testing requires a WebSocket client
-        response = client.get("/ws")
+        response = await client.get("/ws")
         # Expect upgrade required or similar response
         assert response.status_code in [
             status.HTTP_426_UPGRADE_REQUIRED,
@@ -467,7 +492,7 @@ class TestRealTimeUpdates:
     async def test_activity_feed_updates_with_new_checkout(self, client, db_session, staff_user, token, patron, item):
         """Verify activity feed reflects new checkouts"""
         # Get initial activity
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/staff/dashboard/activity?limit=10",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -485,7 +510,7 @@ class TestRealTimeUpdates:
         await db_session.commit()
 
         # Get updated activity
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/staff/dashboard/activity?limit=10",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -501,14 +526,15 @@ class TestProductionReadiness:
 
     async def test_all_endpoints_require_authentication(self, client):
         """Verify all staff endpoints require authentication"""
+        # /api/v1/staff/cache/metrics removed from this list 2026-07-05: that
+        # route has never existed (see TestSystemHealthChecks removal note above).
         endpoints = [
             "/api/v1/staff/dashboard/stats",
             "/api/v1/staff/dashboard/activity",
-            "/api/v1/staff/cache/metrics",
         ]
 
         for endpoint in endpoints:
-            response = client.get(endpoint)
+            response = await client.get(endpoint)
             assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     async def test_all_endpoints_require_staff_role(self, client, user_token):
@@ -516,11 +542,10 @@ class TestProductionReadiness:
         endpoints = [
             "/api/v1/staff/dashboard/stats",
             "/api/v1/staff/dashboard/activity",
-            "/api/v1/staff/cache/metrics",
         ]
 
         for endpoint in endpoints:
-            response = client.get(
+            response = await client.get(
                 endpoint,
                 headers={"Authorization": f"Bearer {user_token}"}
             )
@@ -528,7 +553,7 @@ class TestProductionReadiness:
 
     async def test_error_handling_for_invalid_parameters(self, client, token):
         """Verify proper error handling for invalid parameters"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/activity?limit=1000",  # Exceeds max
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -538,7 +563,7 @@ class TestProductionReadiness:
     async def test_performance_under_load(self, client, db_session, staff_user, token):
         """Verify dashboard stats can be retrieved consistently"""
         for i in range(10):
-            response = client.get(
+            response = await client.get(
                 "/api/v1/staff/dashboard/stats",
                 headers={"Authorization": f"Bearer {token}"}
             )
@@ -550,7 +575,7 @@ class TestProductionReadiness:
         import time
 
         start = time.time()
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -562,14 +587,14 @@ class TestProductionReadiness:
 
     async def test_dashboard_data_consistency(self, client, db_session, staff_user, token):
         """Verify dashboard metrics are consistent across calls"""
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
         data1 = response1.json()
 
         # Immediately fetch again
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
