@@ -1,5 +1,5 @@
 {
-  "$comment": "Auto-generated from app.schemas.user.UserListResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$comment": "Auto-generated from app.schemas.user.UserListResponse. Do not edit manually - run: python scripts/generate_snapshots.py",
   "$defs": {
     "UserResponse": {
       "properties": {
@@ -26,12 +26,38 @@
           ],
           "title": "Address"
         },
-        "created_at": {
-          "format": "date-time",
-          "title": "Created At",
-          "type": "string"
+        "aggregate_recommendations_opt_out": {
+          "default": false,
+          "title": "Aggregate Recommendations Opt Out",
+          "type": "boolean"
         },
-        "custom_fields": {
+        "card_expires_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Card Expires At"
+        },
+        "card_trial_expires_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Card Trial Expires At"
+        },
+        "card_type": {
           "anyOf": [
             {
               "type": "string"
@@ -41,7 +67,30 @@
             }
           ],
           "default": null,
-          "title": "Custom Fields"
+          "title": "Card Type"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
+        },
+        "current_checkouts": {
+          "default": 0,
+          "title": "Current Checkouts",
+          "type": "integer"
+        },
+        "current_holds": {
+          "default": 0,
+          "title": "Current Holds",
+          "type": "integer"
         },
         "date_of_birth": {
           "anyOf": [
@@ -70,41 +119,49 @@
           "title": "Deletion Scheduled For"
         },
         "email": {
-          "title": "Email",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Email"
+        },
+        "email_masked": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Email Masked"
         },
         "email_verified": {
           "title": "Email Verified",
           "type": "boolean"
         },
-        "emergency_contact_name": {
+        "fines_balance": {
           "anyOf": [
             {
-              "type": "string"
+              "type": "number"
             },
             {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Emergency Contact Name"
-        },
-        "emergency_contact_phone": {
-          "anyOf": [
-            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
               "type": "string"
-            },
-            {
-              "type": "null"
             }
           ],
-          "default": null,
-          "title": "Emergency Contact Phone"
+          "default": "0.00",
+          "title": "Fines Balance"
         },
-        "failed_login_attempts": {
-          "default": 0,
-          "title": "Failed Login Attempts",
-          "type": "integer"
+        "first_name": {
+          "title": "First Name",
+          "type": "string"
         },
         "home_branch_id": {
           "anyOf": [
@@ -118,16 +175,17 @@
           "default": null,
           "title": "Home Branch Id"
         },
-        "first_name": {
-          "title": "First Name",
-          "type": "string"
-        },
         "id": {
           "title": "Id",
           "type": "integer"
         },
         "is_active": {
           "title": "Is Active",
+          "type": "boolean"
+        },
+        "is_board_member": {
+          "default": false,
+          "title": "Is Board Member",
           "type": "boolean"
         },
         "language_preference": {
@@ -141,24 +199,6 @@
           ],
           "default": null,
           "title": "Language Preference"
-        },
-        "onboarding_completed_at": {
-          "anyOf": [
-            {
-              "format": "date-time",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Onboarding Completed At"
-        },
-        "onboarding_skipped": {
-          "default": false,
-          "title": "Onboarding Skipped",
-          "type": "boolean"
         },
         "last_login": {
           "anyOf": [
@@ -188,7 +228,7 @@
           ],
           "title": "Library Card"
         },
-        "locked_until": {
+        "onboarding_completed_at": {
           "anyOf": [
             {
               "format": "date-time",
@@ -199,12 +239,29 @@
             }
           ],
           "default": null,
-          "title": "Locked Until"
+          "title": "Onboarding Completed At"
+        },
+        "onboarding_skipped": {
+          "default": false,
+          "title": "Onboarding Skipped",
+          "type": "boolean"
         },
         "parental_consent_given": {
           "default": false,
           "title": "Parental Consent Given",
           "type": "boolean"
+        },
+        "patron_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Patron Status"
         },
         "patron_type": {
           "anyOf": [
@@ -253,12 +310,55 @@
           "default": null,
           "title": "Preferred Contact Method"
         },
+        "pronouns": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pronouns"
+        },
         "role": {
           "$ref": "#/$defs/UserRole"
+        },
+        "suspended_until": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suspended Until"
+        },
+        "suspension_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suspension Reason"
         },
         "track_reading_history": {
           "title": "Track Reading History",
           "type": "boolean"
+        },
+        "ui_mode": {
+          "default": "full",
+          "description": "UI preference: essentials or full",
+          "title": "Ui Mode",
+          "type": "string"
         },
         "updated_at": {
           "anyOf": [
@@ -276,7 +376,6 @@
       },
       "required": [
         "id",
-        "email",
         "first_name",
         "last_name",
         "role",
@@ -285,23 +384,24 @@
         "phone",
         "address",
         "email_verified",
-        "track_reading_history",
-        "created_at"
+        "track_reading_history"
       ],
       "title": "UserResponse",
       "type": "object"
     },
     "UserRole": {
       "enum": [
-        "SUPER_ADMIN",
-        "ADMIN",
-        "DIRECTOR",
-        "LEGAL",
-        "STAFF",
-        "PATRON",
-        "CHILD",
-        "BOOKMOBILE",
-        "HOMEBOND"
+        "super_admin",
+        "admin",
+        "director",
+        "legal",
+        "library_admin",
+        "staff",
+        "patron",
+        "teacher",
+        "child",
+        "bookmobile",
+        "homebond"
       ],
       "title": "UserRole",
       "type": "string"

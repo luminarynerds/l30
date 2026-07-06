@@ -139,38 +139,38 @@ async def test_le_request_with_checklist(test_db, test_admin, test_patron):
 # =============================================================================
 
 
-def get_token(client, email: str, password: str) -> str:
+async def get_token(client, email: str, password: str) -> str:
     """Helper to get authentication token."""
     login_data = {"username": email, "password": password}
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     if response.status_code != 200:
         raise ValueError(f"Login failed: {response.json()}")
     return response.json()["access_token"]
 
 
-def get_admin_token(client, test_admin_data) -> str:
+async def get_admin_token(client, test_admin_data) -> str:
     """Helper to get admin authentication token."""
-    return get_token(client, test_admin_data["email"], test_admin_data["password"])
+    return await get_token(client, test_admin_data["email"], test_admin_data["password"])
 
 
-def get_staff_token(client, test_staff_data) -> str:
+async def get_staff_token(client, test_staff_data) -> str:
     """Helper to get staff authentication token."""
-    return get_token(client, test_staff_data["email"], test_staff_data["password"])
+    return await get_token(client, test_staff_data["email"], test_staff_data["password"])
 
 
-def get_patron_token(client, test_user_data) -> str:
+async def get_patron_token(client, test_user_data) -> str:
     """Helper to get patron authentication token."""
-    return get_token(client, test_user_data["email"], test_user_data["password"])
+    return await get_token(client, test_user_data["email"], test_user_data["password"])
 
 
-def get_director_token(client) -> str:
+async def get_director_token(client) -> str:
     """Helper to get director authentication token."""
-    return get_token(client, "director@example.com", "DirectorPassword123!")
+    return await get_token(client, "director@example.com", "DirectorPassword123!")
 
 
-def get_legal_token(client) -> str:
+async def get_legal_token(client) -> str:
     """Helper to get legal counsel authentication token."""
-    return get_token(client, "legal@example.com", "LegalPassword123!")
+    return await get_token(client, "legal@example.com", "LegalPassword123!")
 
 
 # =============================================================================
@@ -182,7 +182,7 @@ def get_legal_token(client) -> str:
 class TestLawEnforcementAccessControl:
     """Test that access control is properly enforced for all endpoints."""
 
-    def test_unauthenticated_access_denied(self, client):
+    async def test_unauthenticated_access_denied(self, client):
         """Test that unauthenticated requests are rejected."""
         endpoints = [
             ("GET", "/api/v1/law-enforcement/requests"),
@@ -192,74 +192,74 @@ class TestLawEnforcementAccessControl:
         ]
         for method, endpoint in endpoints:
             if method == "GET":
-                response = client.get(endpoint)
+                response = await client.get(endpoint)
             else:
-                response = client.post(endpoint, json={})
+                response = await client.post(endpoint, json={})
             assert response.status_code == 401, f"Endpoint {endpoint} should require authentication"
 
     async def test_patron_access_denied(
         self, client, test_patron, test_user_data
     ):
         """Test that patrons cannot access law enforcement endpoints."""
-        token = get_patron_token(client, test_user_data)
+        token = await get_patron_token(client, test_user_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/law-enforcement/requests", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/requests", headers=headers)
         assert response.status_code == 403
 
-        response = client.get("/api/v1/law-enforcement/stats", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/stats", headers=headers)
         assert response.status_code == 403
 
     async def test_staff_access_denied(
         self, client, test_staff, test_staff_data
     ):
         """Test that regular staff cannot access law enforcement endpoints."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/law-enforcement/requests", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/requests", headers=headers)
         assert response.status_code == 403
 
-        response = client.get("/api/v1/law-enforcement/stats", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/stats", headers=headers)
         assert response.status_code == 403
 
     async def test_admin_access_allowed(
         self, client, test_admin, test_admin_data
     ):
         """Test that admins can access law enforcement endpoints."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/law-enforcement/requests", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/requests", headers=headers)
         assert response.status_code == 200
 
-        response = client.get("/api/v1/law-enforcement/stats", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/stats", headers=headers)
         assert response.status_code == 200
 
     async def test_director_access_allowed(
         self, client, test_director
     ):
         """Test that directors can access law enforcement endpoints."""
-        token = get_director_token(client)
+        token = await get_director_token(client)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/law-enforcement/requests", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/requests", headers=headers)
         assert response.status_code == 200
 
-        response = client.get("/api/v1/law-enforcement/stats", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/stats", headers=headers)
         assert response.status_code == 200
 
     async def test_legal_access_allowed(
         self, client, test_legal
     ):
         """Test that legal counsel can access law enforcement endpoints."""
-        token = get_legal_token(client)
+        token = await get_legal_token(client)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/law-enforcement/requests", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/requests", headers=headers)
         assert response.status_code == 200
 
-        response = client.get("/api/v1/law-enforcement/stats", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/stats", headers=headers)
         assert response.status_code == 200
 
 
@@ -276,7 +276,7 @@ class TestLawEnforcementRequestCRUD:
         self, client, test_admin, test_admin_data, test_patron
     ):
         """Test creating a new law enforcement request."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         request_data = {
@@ -289,7 +289,7 @@ class TestLawEnforcementRequestCRUD:
             "patron_notification_permitted": True,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/law-enforcement/requests",
             json=request_data,
             headers=headers,
@@ -305,10 +305,10 @@ class TestLawEnforcementRequestCRUD:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test listing law enforcement requests."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/law-enforcement/requests", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/requests", headers=headers)
         assert response.status_code == 200
         data = response.json()
         assert "items" in data
@@ -319,18 +319,18 @@ class TestLawEnforcementRequestCRUD:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test listing requests with filters."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         # Filter by request type
-        response = client.get(
+        response = await client.get(
             "/api/v1/law-enforcement/requests?request_type=subpoena",
             headers=headers,
         )
         assert response.status_code == 200
 
         # Filter by workflow status
-        response = client.get(
+        response = await client.get(
             "/api/v1/law-enforcement/requests?workflow_status=received",
             headers=headers,
         )
@@ -340,10 +340,10 @@ class TestLawEnforcementRequestCRUD:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test getting a specific law enforcement request."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/law-enforcement/requests/{test_le_request.id}",
             headers=headers,
         )
@@ -356,10 +356,10 @@ class TestLawEnforcementRequestCRUD:
         self, client, test_admin, test_admin_data
     ):
         """Test getting a non-existent request."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/law-enforcement/requests/99999",
             headers=headers,
         )
@@ -369,7 +369,7 @@ class TestLawEnforcementRequestCRUD:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test updating a law enforcement request."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         update_data = {
@@ -377,7 +377,7 @@ class TestLawEnforcementRequestCRUD:
             "agency_contact_phone": "555-0200",
         }
 
-        response = client.patch(
+        response = await client.patch(
             f"/api/v1/law-enforcement/requests/{test_le_request.id}",
             json=update_data,
             headers=headers,
@@ -400,7 +400,7 @@ class TestLawEnforcementWorkflow:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test updating legal review status."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         review_data = {
@@ -408,7 +408,7 @@ class TestLawEnforcementWorkflow:
             "legal_review_notes": "Request is valid and properly scoped",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/law-enforcement/requests/{test_le_request.id}/legal-review",
             json=review_data,
             headers=headers,
@@ -421,7 +421,7 @@ class TestLawEnforcementWorkflow:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test updating workflow status."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         status_data = {
@@ -429,7 +429,7 @@ class TestLawEnforcementWorkflow:
             "notes": "Beginning validation process",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/law-enforcement/requests/{test_le_request.id}/workflow-status",
             json=status_data,
             headers=headers,
@@ -442,10 +442,10 @@ class TestLawEnforcementWorkflow:
         self, client, test_admin, test_admin_data, test_le_request_with_checklist
     ):
         """Test getting the workflow checklist."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/law-enforcement/requests/{test_le_request_with_checklist.id}/checklist",
             headers=headers,
         )
@@ -459,7 +459,7 @@ class TestLawEnforcementWorkflow:
         self, client, test_admin, test_admin_data, test_le_request_with_checklist
     ):
         """Test updating a checklist item."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         update_data = {
@@ -467,7 +467,7 @@ class TestLawEnforcementWorkflow:
             "completion_notes": "Verified request form is complete",
         }
 
-        response = client.patch(
+        response = await client.patch(
             f"/api/v1/law-enforcement/requests/{test_le_request_with_checklist.id}/checklist/verify_validity",
             json=update_data,
             headers=headers,
@@ -490,17 +490,17 @@ class TestLawEnforcementAuditLog:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test retrieving the audit log."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         # First, view the request to generate an audit entry
-        client.get(
+        await client.get(
             f"/api/v1/law-enforcement/requests/{test_le_request.id}",
             headers=headers,
         )
 
         # Now get the audit log
-        response = client.get(
+        response = await client.get(
             f"/api/v1/law-enforcement/requests/{test_le_request.id}/audit-log",
             headers=headers,
         )
@@ -516,12 +516,12 @@ class TestLawEnforcementAuditLog:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test adding a note to the audit log."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         note_data = {"note": "Contacted agency for clarification on scope"}
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/law-enforcement/requests/{test_le_request.id}/notes",
             json=note_data,
             headers=headers,
@@ -545,12 +545,12 @@ class TestLawEnforcementTransparencyReport:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test generating a transparency report."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         report_data = {"year": 2026, "include_details": False}
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/law-enforcement/reports/transparency",
             json=report_data,
             headers=headers,
@@ -566,10 +566,10 @@ class TestLawEnforcementTransparencyReport:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test getting transparency report for a specific year."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/law-enforcement/reports/transparency/2026",
             headers=headers,
         )
@@ -581,10 +581,10 @@ class TestLawEnforcementTransparencyReport:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test transparency report with request details included."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/law-enforcement/reports/transparency/2026?include_details=true",
             headers=headers,
         )
@@ -607,10 +607,10 @@ class TestLawEnforcementTemplates:
         self, client, test_admin, test_admin_data
     ):
         """Test listing response templates."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/law-enforcement/templates", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/templates", headers=headers)
         assert response.status_code == 200
         data = response.json()
         assert isinstance(data, list)
@@ -619,7 +619,7 @@ class TestLawEnforcementTemplates:
         self, client, test_admin, test_admin_data
     ):
         """Test creating a response template."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         template_data = {
@@ -630,7 +630,7 @@ class TestLawEnforcementTemplates:
             "body_template": "Dear {{agency_contact}},\n\nThank you for your request.",
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/law-enforcement/templates",
             json=template_data,
             headers=headers,
@@ -653,10 +653,10 @@ class TestLawEnforcementStatistics:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test getting overall statistics."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/law-enforcement/stats", headers=headers)
+        response = await client.get("/api/v1/law-enforcement/stats", headers=headers)
         assert response.status_code == 200
         data = response.json()
         assert "total_requests" in data
@@ -679,7 +679,7 @@ class TestLawEnforcementDataExport:
         self, client, test_admin, test_admin_data, test_le_request, test_patron
     ):
         """Test exporting patron data for a request."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         export_data = {
@@ -691,7 +691,7 @@ class TestLawEnforcementDataExport:
             "include_reading_history": False,
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/law-enforcement/requests/{test_le_request.id}/export-patron-data",
             json=export_data,
             headers=headers,
@@ -717,7 +717,7 @@ class TestLawEnforcementResponse:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test recording a response sent to law enforcement."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         response_data = {
@@ -726,7 +726,7 @@ class TestLawEnforcementResponse:
             "data_provided_summary": "Checkout history from Jan-Jun 2026",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/law-enforcement/requests/{test_le_request.id}/response",
             json=response_data,
             headers=headers,
@@ -740,7 +740,7 @@ class TestLawEnforcementResponse:
         self, client, test_admin, test_admin_data, test_le_request
     ):
         """Test recording patron notification."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         notification_data = {
@@ -748,7 +748,7 @@ class TestLawEnforcementResponse:
             "notification_notes": "Patron notified via registered email",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/law-enforcement/requests/{test_le_request.id}/patron-notification",
             json=notification_data,
             headers=headers,

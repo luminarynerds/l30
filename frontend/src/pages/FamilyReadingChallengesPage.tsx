@@ -141,7 +141,7 @@ export default function FamilyReadingChallengesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">

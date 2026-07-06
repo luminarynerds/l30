@@ -60,10 +60,18 @@ class TestEmailValidation:
             assert email.lower() == result
 
     def test_validate_email_normalizes_to_lowercase(self):
-        """Test that emails are normalized to lowercase."""
+        """Test that emails are normalized to lowercase.
+
+        Only for the domain, not the local part: validate_email_allow_test
+        delegates non-reserved-TLD addresses to the `email_validator`
+        library's `.normalized`, which (correctly, per RFC 5321 local-part
+        case sensitivity) lowercases the domain only. This email's TLD
+        (.com) isn't in _RFC2606_RESERVED_TLDS, so it takes that path, not
+        the local regex fallback that fully lowercases everything.
+        """
         email = "Test.User@EXAMPLE.COM"
         result = validate_email_allow_test(email)
-        assert result == email.lower()
+        assert result == "Test.User@example.com"
 
     def test_validate_email_invalid_format(self):
         """Test rejection of invalid email formats."""
@@ -197,10 +205,10 @@ class TestUserCreateSchema:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert user.email == "test@example.test"
-        assert user.password == "SecurePassword123"
+        assert user.password == "SecurePassword123!"
 
     def test_user_create_password_required(self):
         """Test that password is required."""
@@ -228,7 +236,7 @@ class TestUserCreateSchema:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert user.phone is None
 
@@ -238,7 +246,7 @@ class TestUserCreateSchema:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123",
+            password="SecurePassword123!",
             phone="613-555-1234"
         )
         assert user.phone == "613-555-1234"
@@ -249,7 +257,7 @@ class TestUserCreateSchema:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert user.address is None
 
@@ -260,7 +268,7 @@ class TestUserCreateSchema:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123",
+            password="SecurePassword123!",
             address=address
         )
         assert user.address == address
@@ -461,7 +469,7 @@ class TestSchemaEdgeCases:
             email="test@example.test",
             first_name="'; DROP TABLE users; --",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert user.first_name == "'; DROP TABLE users; --"
 
@@ -472,7 +480,7 @@ class TestSchemaEdgeCases:
             email="test@example.test",
             first_name="<script>alert('XSS')</script>",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert "<script>" in user.first_name
 
@@ -512,7 +520,7 @@ class TestSchemaIntegration:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert created.email == "test@example.test"
 

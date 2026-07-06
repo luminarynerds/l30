@@ -187,8 +187,11 @@ class TestBruteForceLogin:
         """
         resp = await _login(client, "no-such-user@l30.org", "AnyPassword1!")
         assert resp.status_code == 401
-        # Error message should be generic (no enumeration)
-        assert "incorrect" in _get_detail(resp).lower() or \
+        # Error message should be generic (no enumeration) -- current copy
+        # is "That email and password combination didn't work..." rather
+        # than "incorrect"/"credentials", but it's still non-enumerating.
+        assert "didn't work" in _get_detail(resp).lower() or \
+               "incorrect" in _get_detail(resp).lower() or \
                "credentials" in _get_detail(resp).lower()
 
     async def test_login_rate_limit_exists(self, client, test_patron, test_user_data):
@@ -414,7 +417,9 @@ class TestPasswordResetSecurity:
             "new_password": "AnotherSecure!Pass2",
         })
         assert resp.status_code == 400
-        assert "invalid" in _get_detail(resp).lower()
+        # Current copy is "no longer valid" rather than "invalid".
+        assert "no longer valid" in _get_detail(resp).lower() or \
+               "invalid" in _get_detail(resp).lower()
 
     async def test_expired_reset_token_rejected(self, client, test_db, test_patron):
         """An expired reset token must be rejected."""
@@ -549,7 +554,8 @@ class TestSessionInvalidation:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert resp.status_code == 400
-        assert "recently" in _get_detail(resp).lower()
+        # Current copy is "can't reuse one of your last N passwords" rather than "recently".
+        assert "reuse" in _get_detail(resp).lower() or "recently" in _get_detail(resp).lower()
 
     async def test_password_reset_invalidates_reset_token(self, client, test_db, test_patron):
         """After a successful reset, the token fields must be cleared."""
@@ -733,19 +739,39 @@ class TestRateLimitBypass:
         category = classify_route("/api/v1/auth/register")
         assert category == EndpointCategory.AUTH
 
-    def test_x_forwarded_for_uses_first_ip(self):
-        """Rate limiter should use the FIRST IP in X-Forwarded-For."""
+    def test_x_forwarded_for_is_never_trusted(self):
+        """Rate limiter must NOT trust X-Forwarded-For (attacker-controlled
+        leftmost entry -- nginx only appends to it). See app/core/rate_limit.py
+        client_ip() docstring: resolution order is CF-Connecting-IP, then
+        X-Real-IP, then socket peer -- XFF is deliberately excluded.
+        """
         from app.middleware.rate_limit_middleware import CategoryRateLimitMiddleware
 
-        # Simulate request with multiple proxy hops
+        # Simulate a spoofed X-Forwarded-For with multiple hops; only
+        # X-Real-IP / socket peer may be trusted.
         mock_request = MagicMock()
         mock_request.headers = {"x-forwarded-for": "1.2.3.4, 10.0.0.1, 172.16.0.1"}
         mock_request.client = MagicMock(host="172.16.0.1")
 
         ip = CategoryRateLimitMiddleware._get_client_ip(mock_request)
-        assert ip == "1.2.3.4", (
-            f"Should use first IP in X-Forwarded-For chain, got {ip}"
+        assert ip != "1.2.3.4", "X-Forwarded-For must never be trusted for rate-limit keys"
+        assert ip == "172.16.0.1", (
+            f"Should fall back to the socket peer when no CF-Connecting-IP/X-Real-IP header, got {ip}"
         )
+
+    def test_x_real_ip_preferred_over_forwarded_for(self):
+        """X-Real-IP (proxy-set, not spoofable) should win over X-Forwarded-For."""
+        from app.middleware.rate_limit_middleware import CategoryRateLimitMiddleware
+
+        mock_request = MagicMock()
+        mock_request.headers = {
+            "x-forwarded-for": "1.2.3.4, 10.0.0.1",
+            "x-real-ip": "203.0.113.9",
+        }
+        mock_request.client = MagicMock(host="172.16.0.1")
+
+        ip = CategoryRateLimitMiddleware._get_client_ip(mock_request)
+        assert ip == "203.0.113.9"
 
     def test_rate_limit_fallback_on_redis_failure(self):
         """When Redis is unavailable the limiter falls back to memory (not crash)."""
@@ -762,12 +788,12 @@ class TestRateLimitBypass:
 
     def test_per_endpoint_rate_limits_on_sensitive_routes(self):
         """Verify that sensitive auth endpoints have per-endpoint rate limit decorators."""
-        from app.api.v1.auth import (
-            forgot_password,
-            login,
-            register,
-            reset_password,
-        )
+        # These live in their respective submodules, not re-exported from
+        # app.api.v1.auth's __init__ (which only re-exports shared deps
+        # like get_current_user -- see its __all__).
+        from app.api.v1.auth.login import login
+        from app.api.v1.auth.registration import register
+        from app.api.v1.auth.password import forgot_password, reset_password
         # Each of these should have a __wrapped__ or similar indicator from the
         # @limiter.limit() decorator. We verify by checking the source annotations.
         import inspect
@@ -837,9 +863,12 @@ class TestPasswordHistory:
         """PASSWORD_HISTORY_COUNT should be at least 5."""
         assert PASSWORD_HISTORY_COUNT >= 5
 
-    async def test_cannot_reuse_current_password_on_reset(self, client, test_db, test_patron):
+    async def test_cannot_reuse_current_password_on_reset(self, client, test_db, test_patron, test_user_data):
         """Password reset to the current password must fail."""
-        current_password = "Correct!Horse1Battery"
+        # test_patron's password is test_user_data["password"] (see conftest.py),
+        # not a hardcoded literal -- using the wrong literal here meant the
+        # "reset to current password" path was never actually exercised.
+        current_password = test_user_data["password"]
         token = create_reset_token()
         test_patron.reset_token = hash_reset_token(token)
         test_patron.reset_token_expires = get_reset_token_expiry()
@@ -850,7 +879,8 @@ class TestPasswordHistory:
             "new_password": current_password,
         })
         assert resp.status_code == 400
-        assert "recently" in _get_detail(resp).lower()
+        # Current copy is "can't reuse one of your last N passwords" rather than "recently".
+        assert "reuse" in _get_detail(resp).lower() or "recently" in _get_detail(resp).lower()
 
     async def test_cannot_reuse_historical_password_on_reset(self, client, test_db, test_patron):
         """Password reset to a password in history must fail."""
@@ -871,7 +901,8 @@ class TestPasswordHistory:
             "new_password": "OldHistorical!Pass1",
         })
         assert resp.status_code == 400
-        assert "recently" in _get_detail(resp).lower()
+        # Current copy is "can't reuse one of your last N passwords" rather than "recently".
+        assert "reuse" in _get_detail(resp).lower() or "recently" in _get_detail(resp).lower()
 
 
 # ═══════════════════════════════════════════════════════════════════════════

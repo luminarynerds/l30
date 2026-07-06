@@ -48,6 +48,10 @@ def _make_account(
     acct.is_active = is_active
     acct.last_deposit_at = None
     acct.last_charge_at = None
+    # charge() compares balance <= low_balance_threshold after every charge;
+    # a real Decimal is needed or that comparison TypeErrors against a bare
+    # MagicMock attribute.
+    acct.low_balance_threshold = overrides.get("low_balance_threshold", Decimal("0.00"))
     return acct
 
 
@@ -86,7 +90,7 @@ class TestGetOrCreateAccount:
 
     @pytest.mark.asyncio
     async def test_get_or_create_account_new(self):
-        """When no account exists a new PatronAccount is created and committed."""
+        """When no account exists a new PatronAccount is created and flushed."""
         db = _mock_db()
 
         # SELECT returns None -> no existing account
@@ -96,10 +100,10 @@ class TestGetOrCreateAccount:
 
         _ = await account_service.get_or_create_account(db, patron_id=42)
 
-        # A new object should have been added and committed
+        # A new object should have been added and flushed (commit is deferred
+        # to the caller's unit of work, not done inside get_or_create_account).
         db.add.assert_called_once()
-        db.commit.assert_awaited_once()
-        db.refresh.assert_awaited_once()
+        db.flush.assert_awaited_once()
 
         # The object that was added should be a PatronAccount instance
         added_obj = db.add.call_args[0][0]
@@ -135,9 +139,10 @@ class TestAddFunds:
         assert acct.balance == Decimal("25.00")
         assert acct.total_deposited == Decimal("70.00")
 
-        # A PatronTransaction should have been added
-        db.add.assert_called_once()
-        txn = db.add.call_args[0][0]
+        # A PatronTransaction should have been added, plus an
+        # OperationsAuditLog row from the DB-queryable audit trail.
+        assert db.add.call_count == 2
+        txn = db.add.call_args_list[0][0][0]
         assert isinstance(txn, PatronTransaction)
         assert txn.transaction_type == TransactionType.DEPOSIT
         assert txn.status == TransactionStatus.COMPLETED
@@ -148,7 +153,10 @@ class TestAddFunds:
         assert txn.receipt_number is not None
         assert txn.notes == "Test deposit"
 
-        db.commit.assert_awaited_once()
+        # Commit is deferred to the caller's unit of work; add_funds flushes
+        # and refreshes the transaction it just created, and the DB-queryable
+        # audit trail (_safe_add) flushes again for the OperationsAuditLog row.
+        assert db.flush.await_count == 2
         db.refresh.assert_awaited_once()
 
     @pytest.mark.asyncio
@@ -184,20 +192,28 @@ class TestCharge:
         db = _mock_db()
         acct = _make_account(patron_id=1, balance=Decimal("15.00"))
 
-        with patch.object(account_service, "get_or_create_account", return_value=acct):
-            _ = await account_service.charge(
-                db,
-                patron_id=1,
-                amount=Decimal("5.00"),
-                description="Print job: resume.pdf",
-                reference_type="print_job",
-                reference_id=99,
-            )
+        # charge() looks up the account with its own SELECT ... FOR UPDATE
+        # (it doesn't go through get_or_create_account), so the account has
+        # to come back from db.execute(...).scalar_one_or_none().
+        result_mock = MagicMock()
+        result_mock.scalar_one_or_none.return_value = acct
+        db.execute.return_value = result_mock
+
+        _ = await account_service.charge(
+            db,
+            patron_id=1,
+            amount=Decimal("5.00"),
+            description="Print job: resume.pdf",
+            reference_type="print_job",
+            reference_id=99,
+        )
 
         assert acct.balance == Decimal("10.00")
         assert acct.total_spent == Decimal("45.00")
 
-        txn = db.add.call_args[0][0]
+        # First add() call is the PatronTransaction; the second is the
+        # OperationsAuditLog row from the DB-queryable audit trail.
+        txn = db.add.call_args_list[0][0][0]
         assert isinstance(txn, PatronTransaction)
         assert txn.transaction_type == TransactionType.CHARGE
         assert txn.amount == Decimal("5.00")
@@ -212,14 +228,17 @@ class TestCharge:
         db = _mock_db()
         acct = _make_account(patron_id=1, balance=Decimal("2.00"))
 
-        with patch.object(account_service, "get_or_create_account", return_value=acct):
-            with pytest.raises(HTTPException) as exc_info:
-                await account_service.charge(
-                    db,
-                    patron_id=1,
-                    amount=Decimal("10.00"),
-                    description="Expensive job",
-                )
+        result_mock = MagicMock()
+        result_mock.scalar_one_or_none.return_value = acct
+        db.execute.return_value = result_mock
+
+        with pytest.raises(HTTPException) as exc_info:
+            await account_service.charge(
+                db,
+                patron_id=1,
+                amount=Decimal("10.00"),
+                description="Expensive job",
+            )
 
         assert exc_info.value.status_code == 402
         assert "insufficient" in exc_info.value.detail.lower()
@@ -230,14 +249,17 @@ class TestCharge:
         db = _mock_db()
         acct = _make_account(patron_id=1, is_active=False, balance=Decimal("100.00"))
 
-        with patch.object(account_service, "get_or_create_account", return_value=acct):
-            with pytest.raises(HTTPException) as exc_info:
-                await account_service.charge(
-                    db,
-                    patron_id=1,
-                    amount=Decimal("1.00"),
-                    description="Should fail",
-                )
+        result_mock = MagicMock()
+        result_mock.scalar_one_or_none.return_value = acct
+        db.execute.return_value = result_mock
+
+        with pytest.raises(HTTPException) as exc_info:
+            await account_service.charge(
+                db,
+                patron_id=1,
+                amount=Decimal("1.00"),
+                description="Should fail",
+            )
 
         assert exc_info.value.status_code == 400
 
@@ -268,7 +290,9 @@ class TestRefund:
 
         assert acct.balance == Decimal("10.50")
 
-        txn = db.add.call_args[0][0]
+        # First add() call is the PatronTransaction; the second is the
+        # OperationsAuditLog row from the DB-queryable audit trail.
+        txn = db.add.call_args_list[0][0][0]
         assert isinstance(txn, PatronTransaction)
         assert txn.transaction_type == TransactionType.REFUND
         assert txn.status == TransactionStatus.COMPLETED
@@ -279,7 +303,10 @@ class TestRefund:
         assert "Failed print" in txn.description
         assert txn.notes == "Staff refund"
 
-        db.commit.assert_awaited_once()
+        # Commit is deferred to the caller's unit of work; refund flushes and
+        # refreshes the transaction it just created, and the DB-queryable
+        # audit trail (_safe_add) flushes again for the OperationsAuditLog row.
+        assert db.flush.await_count == 2
 
 
 # ---------------------------------------------------------------------------

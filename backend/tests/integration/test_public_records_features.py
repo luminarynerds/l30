@@ -79,28 +79,28 @@ async def test_pr_request(test_db, test_admin):
 # =============================================================================
 
 
-def get_token(client, email: str, password: str) -> str:
+async def get_token(client, email: str, password: str) -> str:
     """Helper to get authentication token."""
     login_data = {"username": email, "password": password}
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     if response.status_code != 200:
         raise ValueError(f"Login failed: {response.json()}")
     return response.json()["access_token"]
 
 
-def get_admin_token(client, test_admin_data) -> str:
+async def get_admin_token(client, test_admin_data) -> str:
     """Helper to get admin authentication token."""
-    return get_token(client, test_admin_data["email"], test_admin_data["password"])
+    return await get_token(client, test_admin_data["email"], test_admin_data["password"])
 
 
-def get_staff_token(client, test_staff_data: dict) -> str:
+async def get_staff_token(client, test_staff_data: dict) -> str:
     """Helper to get staff authentication token."""
-    return get_token(client, test_staff_data["email"], test_staff_data["password"])
+    return await get_token(client, test_staff_data["email"], test_staff_data["password"])
 
 
-def get_patron_token(client, test_user_data) -> str:
+async def get_patron_token(client, test_user_data) -> str:
     """Helper to get patron authentication token."""
-    return get_token(client, test_user_data["email"], test_user_data["password"])
+    return await get_token(client, test_user_data["email"], test_user_data["password"])
 
 
 # =============================================================================
@@ -112,7 +112,7 @@ def get_patron_token(client, test_user_data) -> str:
 class TestPublicRecordsAccessControl:
     """Test that access control is properly enforced for all endpoints."""
 
-    def test_unauthenticated_access_denied(self, client):
+    async def test_unauthenticated_access_denied(self, client):
         """Test that unauthenticated requests are rejected."""
         endpoints = [
             ("GET", "/api/v1/public-records"),
@@ -122,22 +122,22 @@ class TestPublicRecordsAccessControl:
         ]
         for method, endpoint in endpoints:
             if method == "GET":
-                response = client.get(endpoint)
+                response = await client.get(endpoint)
             else:
-                response = client.post(endpoint, json={})
+                response = await client.post(endpoint, json={})
             assert response.status_code == 401, f"Endpoint {endpoint} should require authentication"
 
     async def test_patron_access_denied(
         self, client, test_patron, test_user_data
     ):
         """Test that patrons cannot access public records endpoints."""
-        token = get_patron_token(client, test_user_data)
+        token = await get_patron_token(client, test_user_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/public-records", headers=headers)
+        response = await client.get("/api/v1/public-records", headers=headers)
         assert response.status_code == 403
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/public-records",
             json={"request_type": "foia"},
             headers=headers,
@@ -148,26 +148,26 @@ class TestPublicRecordsAccessControl:
         self, client, test_staff
     ):
         """Test that staff can access public records endpoints."""
-        token = get_token(client, "staff@example.com", "StaffPassword123!")
+        token = await get_token(client, "staff@example.com", "StaffPassword123!")
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/public-records", headers=headers)
+        response = await client.get("/api/v1/public-records", headers=headers)
         assert response.status_code == 200
 
-        response = client.get("/api/v1/public-records/statistics/2026", headers=headers)
+        response = await client.get("/api/v1/public-records/statistics/2026", headers=headers)
         assert response.status_code == 200
 
     async def test_admin_access_allowed(
         self, client, test_admin, test_admin_data
     ):
         """Test that admins can access public records endpoints."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/public-records", headers=headers)
+        response = await client.get("/api/v1/public-records", headers=headers)
         assert response.status_code == 200
 
-        response = client.get("/api/v1/public-records/statistics/2026", headers=headers)
+        response = await client.get("/api/v1/public-records/statistics/2026", headers=headers)
         assert response.status_code == 200
 
 
@@ -184,7 +184,7 @@ class TestPublicRecordsRequestSubmission:
         self, client, test_admin, test_admin_data
     ):
         """Test creating a new FOIA request."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         request_data = {
@@ -200,7 +200,7 @@ class TestPublicRecordsRequestSubmission:
             "commercial_use": False,
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/public-records",
             json=request_data,
             headers=headers,
@@ -216,7 +216,7 @@ class TestPublicRecordsRequestSubmission:
         self, client, test_admin, test_admin_data
     ):
         """Test creating a state open records request."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         request_data = {
@@ -228,7 +228,7 @@ class TestPublicRecordsRequestSubmission:
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/public-records",
             json=request_data,
             headers=headers,
@@ -241,7 +241,7 @@ class TestPublicRecordsRequestSubmission:
         self, client, test_admin, test_admin_data
     ):
         """Test that tracking numbers are generated correctly."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         request_data = {
@@ -253,12 +253,12 @@ class TestPublicRecordsRequestSubmission:
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
-        response1 = client.post(
+        response1 = await client.post(
             "/api/v1/public-records",
             json=request_data,
             headers=headers,
         )
-        response2 = client.post(
+        response2 = await client.post(
             "/api/v1/public-records",
             json=request_data,
             headers=headers,
@@ -289,10 +289,10 @@ class TestPublicRecordsTracking:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test listing public records requests."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get("/api/v1/public-records", headers=headers)
+        response = await client.get("/api/v1/public-records", headers=headers)
         assert response.status_code == 200
         data = response.json()
         assert "items" in data
@@ -303,10 +303,10 @@ class TestPublicRecordsTracking:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test retrieving request detail."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/public-records/{test_pr_request.id}",
             headers=headers,
         )
@@ -319,10 +319,10 @@ class TestPublicRecordsTracking:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test acknowledging receipt of request."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/acknowledge",
             json={"acknowledgment_letter_sent_date": datetime.now(timezone.utc).isoformat()},
             headers=headers,
@@ -335,10 +335,10 @@ class TestPublicRecordsTracking:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test updating request status."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/status",
             json={"status": "in_progress"},
             headers=headers,
@@ -351,10 +351,10 @@ class TestPublicRecordsTracking:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test filtering requests by status."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/public-records?status=received",
             headers=headers,
         )
@@ -366,10 +366,10 @@ class TestPublicRecordsTracking:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test filtering requests by type."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/public-records?request_type=foia",
             headers=headers,
         )
@@ -381,7 +381,7 @@ class TestPublicRecordsTracking:
         self, client, test_admin, test_admin_data, test_db, test_pr_request
     ):
         """Test tracking of overdue requests."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         # Update request to be overdue (set deadline in past)
@@ -396,7 +396,7 @@ class TestPublicRecordsTracking:
         await test_db.execute(stmt)
         await test_db.commit()
 
-        response = client.get("/api/v1/public-records/overdue", headers=headers)
+        response = await client.get("/api/v1/public-records/overdue", headers=headers)
         assert response.status_code == 200
         data = response.json()
         # Should contain our overdue request
@@ -416,7 +416,7 @@ class TestPublicRecordsDeadlineAndFees:
         self, client, test_admin, test_admin_data
     ):
         """Test that federal FOIA has 20-day deadline."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         request_data = {
@@ -428,7 +428,7 @@ class TestPublicRecordsDeadlineAndFees:
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/public-records",
             json=request_data,
             headers=headers,
@@ -448,7 +448,7 @@ class TestPublicRecordsDeadlineAndFees:
         self, client, test_admin, test_admin_data
     ):
         """Test that California open records has 10-day deadline."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         request_data = {
@@ -460,7 +460,7 @@ class TestPublicRecordsDeadlineAndFees:
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/public-records",
             json=request_data,
             headers=headers,
@@ -479,7 +479,7 @@ class TestPublicRecordsDeadlineAndFees:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test fee estimation."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         estimate_data = {
@@ -487,7 +487,7 @@ class TestPublicRecordsDeadlineAndFees:
             "staff_hours_estimated": 10,
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/estimate-fees",
             json=estimate_data,
             headers=headers,
@@ -501,14 +501,14 @@ class TestPublicRecordsDeadlineAndFees:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test fee waiver."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         waiver_data = {
             "fee_waiver_reason": "Educational purpose - public benefit",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/waive-fees",
             json=waiver_data,
             headers=headers,
@@ -521,7 +521,7 @@ class TestPublicRecordsDeadlineAndFees:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test recording fee payment."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         payment_data = {
@@ -531,7 +531,7 @@ class TestPublicRecordsDeadlineAndFees:
             "confirmation_number": "CHECK-12345",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/record-payment",
             json=payment_data,
             headers=headers,
@@ -554,7 +554,7 @@ class TestPublicRecordsRedaction:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test adding a redaction record."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         redaction_data = {
@@ -564,7 +564,7 @@ class TestPublicRecordsRedaction:
             "exemption_description": "Patron names and addresses withheld under FERPA",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/redactions",
             json=redaction_data,
             headers=headers,
@@ -577,7 +577,7 @@ class TestPublicRecordsRedaction:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test retrieving all redactions for a request."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         # First add a redaction
@@ -586,14 +586,14 @@ class TestPublicRecordsRedaction:
             "section_reference": "Pages 5-7",
             "exemption_type": "personal_privacy",
         }
-        client.post(
+        await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/redactions",
             json=redaction_data,
             headers=headers,
         )
 
         # Now get all redactions
-        response = client.get(
+        response = await client.get(
             f"/api/v1/public-records/{test_pr_request.id}/redactions",
             headers=headers,
         )
@@ -606,7 +606,7 @@ class TestPublicRecordsRedaction:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test recording a response to a request."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         response_data = {
@@ -616,7 +616,7 @@ class TestPublicRecordsRedaction:
             "response_date": datetime.now(timezone.utc).isoformat(),
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/respond",
             json=response_data,
             headers=headers,
@@ -630,7 +630,7 @@ class TestPublicRecordsRedaction:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test denying a request."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         deny_data = {
@@ -638,7 +638,7 @@ class TestPublicRecordsRedaction:
             "denial_date": datetime.now(timezone.utc).isoformat(),
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/deny",
             json=deny_data,
             headers=headers,
@@ -651,7 +651,7 @@ class TestPublicRecordsRedaction:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test appeal workflow."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         # Record appeal filing
@@ -660,7 +660,7 @@ class TestPublicRecordsRedaction:
             "appeal_reason": "Request was improperly denied",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/appeal",
             json=appeal_data,
             headers=headers,
@@ -676,7 +676,7 @@ class TestPublicRecordsRedaction:
             "appeal_decision_notes": "Initial denial was improper",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/appeal-decision",
             json=decision_data,
             headers=headers,
@@ -697,7 +697,7 @@ class TestPublicRecordsAuditLogging:
         self, client, test_admin, test_admin_data
     ):
         """Test that audit log entry is created when request is submitted."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         request_data = {
@@ -709,7 +709,7 @@ class TestPublicRecordsAuditLogging:
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/public-records",
             json=request_data,
             headers=headers,
@@ -718,7 +718,7 @@ class TestPublicRecordsAuditLogging:
         request_id = response.json()["id"]
 
         # Check audit log
-        response = client.get(
+        response = await client.get(
             f"/api/v1/public-records/{request_id}/audit-log",
             headers=headers,
         )
@@ -731,7 +731,7 @@ class TestPublicRecordsAuditLogging:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test that all actions are logged in audit trail."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         # Perform various actions
@@ -755,10 +755,10 @@ class TestPublicRecordsAuditLogging:
 
         for action in actions:
             if action["method"] == "POST":
-                client.post(action["endpoint"], json=action["json"], headers=headers)
+                await client.post(action["endpoint"], json=action["json"], headers=headers)
 
         # Check audit log
-        response = client.get(
+        response = await client.get(
             f"/api/v1/public-records/{test_pr_request.id}/audit-log",
             headers=headers,
         )
@@ -772,18 +772,18 @@ class TestPublicRecordsAuditLogging:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test that audit log captures who performed action."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         # Perform an action
-        client.post(
+        await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/status",
             json={"status": "in_progress"},
             headers=headers,
         )
 
         # Check audit log
-        response = client.get(
+        response = await client.get(
             f"/api/v1/public-records/{test_pr_request.id}/audit-log",
             headers=headers,
         )
@@ -849,10 +849,10 @@ class TestPublicRecordsStatistics:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test getting annual statistics."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/public-records/statistics/2026",
             headers=headers,
         )
@@ -866,10 +866,10 @@ class TestPublicRecordsStatistics:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test getting public disclosure log."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/public-records/disclosure-log/2026",
             headers=headers,
         )
@@ -882,7 +882,7 @@ class TestPublicRecordsStatistics:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test that deadline extensions are tracked."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         extension_data = {
@@ -890,7 +890,7 @@ class TestPublicRecordsStatistics:
             "extension_reason": "Voluminous records require additional time",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/extend",
             json=extension_data,
             headers=headers,
@@ -914,7 +914,7 @@ class TestPublicRecordsCompliance:
         self, client, test_admin, test_admin_data
     ):
         """Test that FOIA request tracking meets requirements."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         request_data = {
@@ -926,7 +926,7 @@ class TestPublicRecordsCompliance:
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/public-records",
             json=request_data,
             headers=headers,
@@ -945,7 +945,7 @@ class TestPublicRecordsCompliance:
         self, client, test_admin, test_admin_data
     ):
         """Test that essential fields are required for request submission."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         # Missing required fields
@@ -956,7 +956,7 @@ class TestPublicRecordsCompliance:
             "requested_records": "Test",
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/public-records",
             json=request_data,
             headers=headers,
@@ -968,7 +968,7 @@ class TestPublicRecordsCompliance:
         self, client, test_admin, test_admin_data, test_pr_request
     ):
         """Test that response documentation is complete."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         headers = {"Authorization": f"Bearer {token}"}
 
         response_data = {
@@ -978,7 +978,7 @@ class TestPublicRecordsCompliance:
             "response_date": datetime.now(timezone.utc).isoformat(),
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/public-records/{test_pr_request.id}/respond",
             json=response_data,
             headers=headers,

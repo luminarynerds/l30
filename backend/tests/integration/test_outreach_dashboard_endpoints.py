@@ -78,15 +78,12 @@ def patron_token(patron_user):
 async def async_client(test_db, monkeypatch):
     """Create async test client with overridden database dependency."""
     import app.core.security as security_module
-    import app.main as main_module
-    from app.api.v1.registry import register_all_routers
     from app.core.database import get_db
     from app.main import app
 
-    # Ensure routers are registered (normally done in startup event)
-    if not main_module._routers_registered:
-        register_all_routers(app)
-        main_module._routers_registered = True
+    # Routers are registered unconditionally at import time in app/main.py now
+    # (register_all_routers(app, ...) runs at module load) -- no lazy/startup-event
+    # registration or _routers_registered flag left to check.
 
     # Bypass token revocation check (no Redis in test environment)
     monkeypatch.setattr(security_module, "is_token_revoked", lambda token: False)
@@ -95,6 +92,10 @@ async def async_client(test_db, monkeypatch):
         yield test_db
 
     app.dependency_overrides[get_db] = override_get_db
+
+    # Bypass FirstBootMiddleware: tests use an empty DB with no admin users,
+    # which would otherwise trip the setup-required check on every request.
+    app.state.setup_complete = True
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:

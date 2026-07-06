@@ -46,7 +46,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
       <DropdownMenu.Trigger asChild>
         <button
           type="button"
-          className="flex items-center justify-center gap-1.5 px-2 py-2 min-w-[44px] min-h-[44px] rounded-lg text-sm text-[#3A3A37] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+          className="flex items-center justify-center gap-1.5 px-2 py-2 min-w-[44px] min-h-[44px] rounded-lg text-sm text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-800/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
           aria-label={t('aria.languageSwitcher.changeLanguage')}
         >
           <Globe className="w-4 h-4" aria-hidden="true" />

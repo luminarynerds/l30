@@ -14,13 +14,13 @@ import pytest
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from app.models.end_of_day import (
     EODTemplate, EODSession, EODTask, EODSecurityCheck, EODStatistics,
     EODTaskType, EODTaskStatus, EODSessionStatus, SecurityCheckType
 )
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.services.end_of_day_service import EndOfDayService
 from app.core.database import AsyncSessionLocal
 
@@ -37,10 +37,10 @@ async def test_user(mock_db):
     """Create a test user"""
     user = User(
         id=1,
-        email="staff@library.local",
-        name="Test Staff",
-        is_staff=True,
-        branch_location="Main Branch",
+        email="staff@example.com",
+        first_name="Test",
+        last_name="Staff",
+        role=UserRole.STAFF,
     )
     return user
 
@@ -68,7 +68,10 @@ class TestEODSessionCreation:
             ],
         )
 
-        session_result = AsyncMock()
+        # db.execute() is async but the Result object it returns is sync
+        # (scalars()/first()/all() are plain methods) -- must be MagicMock,
+        # not AsyncMock, or those calls return unawaited coroutines.
+        session_result = MagicMock()
         session_result.scalars.return_value.first.return_value = template
         mock_db.execute.return_value = session_result
 
@@ -135,7 +138,7 @@ class TestEODTaskExecution:
         mock_db.get.return_value = session
 
         # Mock count result
-        count_result = AsyncMock()
+        count_result = MagicMock()
         count_result.scalar.return_value = 5
         mock_db.execute.return_value = count_result
 
@@ -162,7 +165,7 @@ class TestEODTaskExecution:
         mock_db.get.return_value = session
 
         # Mock count results
-        count_result = AsyncMock()
+        count_result = MagicMock()
         count_result.scalar.side_effect = [150, 148, Decimal("45.50")]
         mock_db.execute.return_value = count_result
 
@@ -218,7 +221,7 @@ class TestEODTaskExecution:
         mock_db.get.return_value = session
 
         # Mock events query
-        events_result = AsyncMock()
+        events_result = MagicMock()
         events_result.scalars.return_value.all.return_value = []
         mock_db.execute.return_value = events_result
 
@@ -251,7 +254,7 @@ class TestEODSessionManagement:
         mock_db.execute = AsyncMock()
 
         # Mock task counts
-        count_result = AsyncMock()
+        count_result = MagicMock()
         count_result.scalar.side_effect = [8, 7, 1, 0]  # total, completed, failed, skipped
         mock_db.execute.return_value = count_result
         mock_db.flush = AsyncMock()
@@ -299,7 +302,7 @@ class TestEODStatistics:
         mock_db.flush = AsyncMock()
 
         # Mock session count
-        count_result = AsyncMock()
+        count_result = MagicMock()
         count_result.scalar.return_value = 3
         mock_db.execute.return_value = count_result
 
@@ -345,10 +348,10 @@ class TestEODErrorHandling:
     async def test_session_creation_with_missing_template(self, mock_db):
         """Test session creation when no template exists"""
         # Mock no template found, then successful creation
-        template_result = AsyncMock()
+        template_result = MagicMock()
         template_result.scalars.return_value.first.return_value = None
 
-        mock_db.execute.return_value = template_result
+        mock_db.execute = AsyncMock(return_value=template_result)
         mock_db.flush = AsyncMock()
         mock_db.add = AsyncMock()
 

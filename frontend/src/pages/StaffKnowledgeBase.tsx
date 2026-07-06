@@ -141,7 +141,7 @@ export default function StaffKnowledgeBase() {
 
   return (
     <AdminShell title="Staff Knowledge Base">
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
         <PageContainer width="wide" className="py-6">

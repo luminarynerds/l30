@@ -46,6 +46,7 @@ SCHEMA_REGISTRY: list[tuple[str, str, str]] = [
     ("app.schemas.circulation", "PullListResponse", "circulation/PullListResponse.json"),
     # === Fine Schemas (used by circulation endpoints) ===
     ("app.schemas.fine", "FineResponse", "circulation/FineResponse.json"),
+    ("app.schemas.fine", "PatronFineResponse", "circulation/PatronFineResponse.json"),
     ("app.schemas.fine", "FineListResponse", "circulation/FineListResponse.json"),
     ("app.schemas.fine", "FineSummary", "circulation/FineSummary.json"),
     ("app.schemas.fine", "PaymentHistoryResponse", "circulation/PaymentHistoryResponse.json"),

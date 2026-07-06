@@ -64,7 +64,7 @@ class TestChildToAdultTransitionBasics:
         child_id = child.id
 
         # Run transition job
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # Verify transition
@@ -97,7 +97,7 @@ class TestChildToAdultTransitionBasics:
         child_id = child.id
 
         # Run transition job
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # Verify no transition
@@ -129,7 +129,7 @@ class TestChildToAdultTransitionBasics:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         result = await test_db.execute(select(User).where(User.id == child_id))
@@ -169,7 +169,7 @@ class TestParentalConsentClearing:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         result = await test_db.execute(select(User).where(User.id == child_id))
@@ -211,7 +211,7 @@ class TestReadingMinutesHandling:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         result = await test_db.execute(select(User).where(User.id == child_id))
@@ -264,7 +264,7 @@ class TestReadingMinutesHandling:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         result = await test_db.execute(select(User).where(User.id == child_id))
@@ -302,7 +302,7 @@ class TestAuditLogging:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # Check audit log
@@ -346,7 +346,7 @@ class TestNotifications:
         test_db.add(child)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True) as mock_email:
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True) as mock_email:
             await process_child_to_adult_transitions()
 
             # Verify email was sent to the patron
@@ -392,7 +392,7 @@ class TestNotifications:
         test_db.add(child)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True) as mock_email:
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True) as mock_email:
             await process_child_to_adult_transitions()
 
             # Verify email was sent to parent
@@ -460,7 +460,7 @@ class TestConfigurableTransitionAge:
         child18_id = child18.id
         child21_id = child21.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # Check 18-year-old still CHILD
@@ -515,7 +515,7 @@ class TestDisabledTransitions:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # User should still be CHILD
@@ -546,7 +546,7 @@ class TestEdgeCases:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         result = await test_db.execute(select(User).where(User.id == child_id))
@@ -573,7 +573,7 @@ class TestEdgeCases:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         result = await test_db.execute(select(User).where(User.id == child_id))
@@ -601,7 +601,7 @@ class TestEdgeCases:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         result = await test_db.execute(select(User).where(User.id == child_id))
@@ -633,7 +633,7 @@ class TestIdempotency:
         child_id = child.id
 
         # Run first time
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # Check user is now PATRON
@@ -642,7 +642,7 @@ class TestIdempotency:
         assert user.role == UserRole.PATRON
 
         # Run second time
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # Should still be PATRON (no CHILD -> PATRON -> PATRON transition)
@@ -683,8 +683,8 @@ class TestLogging:
             test_db.add(child)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock, return_value=True):
-            with patch('app.services.scheduler_service.logger') as mock_logger:
+        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+            with patch('app.services.job_failure_service.logger') as mock_logger:
                 await process_child_to_adult_transitions()
 
                 # Check that info logs contain completion message

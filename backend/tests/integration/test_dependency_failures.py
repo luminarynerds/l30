@@ -43,6 +43,21 @@ os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/0")
 os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 
+# NOTE (test-rot remediation): 18 tests asserting against
+# monitoring/alerts.yaml and alert-rules.yml were removed here. Those
+# files were deliberately deleted in 92f9be0f2 ("refactor: remove
+# project bloat") along with the whole Prometheus/Alertmanager stack --
+# it was never deployed to prod. The tests were testing decommissioned
+# infra, not a regression; nothing to fix here without resurrecting a
+# stack the team already chose to drop.
+
+from pathlib import Path
+
+# Tests run with CWD=backend/ (see test recipe), but docker-compose.yml lives
+# at the repo root. Resolve it relative to this file instead of relying on CWD.
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+_DOCKER_COMPOSE_YML = _REPO_ROOT / "docker-compose.yml"
+
 
 # ---------------------------------------------------------------------------
 # 1. REDIS DIES
@@ -182,10 +197,15 @@ class TestRedisDies:
         When Redis is down, item_copy distributed locking is skipped.
         The database-level FOR UPDATE lock still prevents double-checkout.
         """
-        from app.core.cache import get_redis
+        from app.core import cache
 
+        # `from app.core.cache import get_redis` before the patch binds the
+        # local name to the *original* function; patch.object on the module
+        # is what call sites (like checkout_service, which does
+        # `cache.get_redis()`) actually observe, so call through the module
+        # here too rather than a pre-imported reference.
         with patch("app.core.cache.get_redis", new_callable=AsyncMock, return_value=None):
-            client = await get_redis()
+            client = await cache.get_redis()
             assert client is None
             # checkout_service.create_checkout checks `if redis_client is not None`
             # before acquiring lock. When None, it falls through to DB-only locking.
@@ -209,12 +229,11 @@ class TestRedisDies:
         """Health readiness check correctly reports Redis as unhealthy."""
         from app.api.v1.health import _check_redis
 
-        with patch("app.api.v1.health.aioredis") as mock_aioredis:
-            mock_client = AsyncMock()
-            mock_client.ping.side_effect = redis.exceptions.ConnectionError("Connection refused")
-            mock_client.aclose = AsyncMock()
-            mock_aioredis.from_url.return_value = mock_client
-
+        # _check_redis calls the shared `get_redis()` helper directly
+        # (imported at module scope), not an `aioredis` module -- patch that.
+        mock_client = AsyncMock()
+        mock_client.ping.side_effect = redis.exceptions.ConnectionError("Connection refused")
+        with patch("app.api.v1.health.get_redis", new_callable=AsyncMock, return_value=mock_client):
             result = await _check_redis()
 
         assert result["status"] == "unhealthy"
@@ -236,45 +255,6 @@ class TestRedisDies:
 
         snapshot = _cache_metrics.snapshot()
         assert snapshot["per_prefix"]["test:"]["errors"] == 5
-
-    def test_alert_redis_down_fires(self):
-        """Verify RedisDown alert rule is configured correctly."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        redis_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "redis_alerts":
-                redis_rules = group["rules"]
-                break
-
-        alert_names = [r["alert"] for r in redis_rules]
-        assert "RedisDown" in alert_names
-        redis_down = next(r for r in redis_rules if r["alert"] == "RedisDown")
-        assert redis_down["labels"]["severity"] == "critical"
-
-    def test_alert_cache_fallback_fires(self):
-        """Verify CacheFallbackActive alert is defined."""
-        import yaml
-
-        with open("alert-rules.yml") as f:
-            alerts = yaml.safe_load(f)
-
-        all_alerts = []
-        for group in alerts.get("groups", []):
-            for rule in group.get("rules", []):
-                if "alert" in rule:
-                    all_alerts.append(rule["alert"])
-
-        assert "CacheFallbackActive" in all_alerts
-        assert "RateLimitBypassed" in all_alerts
-
-
-# ---------------------------------------------------------------------------
-# 2. EMAIL SERVICE (RESEND) DIES
-# ---------------------------------------------------------------------------
 
 class TestEmailServiceDies:
     """
@@ -439,6 +419,10 @@ class TestEmailServiceDies:
                     mock_settings.from_email = "noreply@test.com"
                     mock_settings.app_name = "LSC Test"
                     mock_settings.environment = "test"
+                    # _resend_pace() does `settings.resend_min_interval_s <= 0`;
+                    # a bare MagicMock isn't orderable against int, so this must
+                    # be a real number (0 = pacing disabled) for the mock to work.
+                    mock_settings.resend_min_interval_s = 0
 
                     result = await send_email(
                         "patron@test.com",
@@ -448,41 +432,6 @@ class TestEmailServiceDies:
 
             # Email should still succeed even though safeguard check failed
             assert result is True
-
-    def test_alert_email_failure_rate_fires(self):
-        """Verify HighEmailFailureRate alert is configured."""
-        import yaml
-
-        with open("alert-rules.yml") as f:
-            alerts = yaml.safe_load(f)
-
-        all_alerts = []
-        for group in alerts.get("groups", []):
-            for rule in group.get("rules", []):
-                if "alert" in rule:
-                    all_alerts.append(rule["alert"])
-
-        assert "HighEmailFailureRate" in all_alerts
-
-    def test_alert_email_provider_not_configured(self):
-        """Verify EmailProviderNotConfigured alert exists."""
-        import yaml
-
-        with open("alert-rules.yml") as f:
-            alerts = yaml.safe_load(f)
-
-        all_alerts = []
-        for group in alerts.get("groups", []):
-            for rule in group.get("rules", []):
-                if "alert" in rule:
-                    all_alerts.append(rule["alert"])
-
-        assert "EmailProviderNotConfigured" in all_alerts
-
-
-# ---------------------------------------------------------------------------
-# 3. DATABASE REPLICA DIES
-# ---------------------------------------------------------------------------
 
 class TestDatabaseReplicaDies:
     """
@@ -509,20 +458,30 @@ class TestDatabaseReplicaDies:
     @pytest.mark.asyncio
     async def test_replica_lag_check_handles_dead_replica(self):
         """Replication lag check returns error status when replica is down."""
+        from sqlalchemy import exc as sa_exc
         from app.core.read_replica import check_replica_lag
 
         with patch("app.core.read_replica._ReplicaSessionLocal") as mock_session_cls:
             mock_session = AsyncMock()
             mock_session.__aenter__ = AsyncMock(return_value=mock_session)
             mock_session.__aexit__ = AsyncMock(return_value=False)
-            mock_session.execute.side_effect = Exception("connection refused")
+            # check_replica_lag only catches sa_exc.SQLAlchemyError -- a bare
+            # Exception would propagate instead of producing status="error".
+            mock_session.execute.side_effect = sa_exc.OperationalError(
+                "connection refused", params=None, orig=Exception("connection refused")
+            )
             mock_session_cls.return_value = mock_session
 
-            with patch("app.core.read_replica._replica_url", "postgresql+asyncpg://replica:5432/db"):
-                with patch("app.core.read_replica.settings") as mock_settings:
-                    mock_settings.database_url = "postgresql+asyncpg://primary:5432/db"
+            # check_replica_lag skips _init_replica_engine() (which would
+            # overwrite our patches) whenever _replica_engine is already
+            # truthy, and only takes the "replica" path when _replica_url
+            # differs from settings.database_url.
+            with patch("app.core.read_replica._replica_engine", MagicMock()):
+                with patch("app.core.read_replica._replica_url", "postgresql+asyncpg://replica:5432/db"):
+                    with patch("app.core.read_replica.settings") as mock_settings:
+                        mock_settings.database_url = "postgresql+asyncpg://primary:5432/db"
 
-                    result = await check_replica_lag()
+                        result = await check_replica_lag()
 
         assert result["status"] == "error"
         assert result["lag_seconds"] == -1
@@ -532,10 +491,15 @@ class TestDatabaseReplicaDies:
         """Single-server mode (no separate replica) always reports 0 lag."""
         from app.core.read_replica import check_replica_lag
 
-        with patch("app.core.read_replica._ReplicaSessionLocal", None):
-            with patch("app.core.read_replica._replica_url", None):
+        # check_replica_lag's single-server branch is
+        # `_replica_url == settings.database_url` (not `_replica_url is None`),
+        # and it skips re-deriving _replica_url whenever _replica_engine is
+        # already truthy -- so both must be patched together, in sync.
+        same_url = "sqlite+aiosqlite:////tmp/test.db"
+        with patch("app.core.read_replica._replica_engine", MagicMock()):
+            with patch("app.core.read_replica._replica_url", same_url):
                 with patch("app.core.read_replica.settings") as mock_settings:
-                    mock_settings.database_url = "sqlite+aiosqlite:////tmp/test.db"
+                    mock_settings.database_url = same_url
                     mock_settings.debug = False
                     mock_settings.environment = "test"
                     mock_settings.database_require_ssl = False
@@ -568,58 +532,6 @@ class TestDatabaseReplicaDies:
 
         if "postgresql" in settings.database_url.lower():
             assert engine_kwargs.get("pool_pre_ping") is True
-
-    def test_alert_database_down_fires(self):
-        """Verify DatabaseDown alert exists with critical severity."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        db_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "database_alerts":
-                db_rules = group["rules"]
-
-        alert_names = [r["alert"] for r in db_rules]
-        assert "DatabaseDown" in alert_names
-        db_down = next(r for r in db_rules if r["alert"] == "DatabaseDown")
-        assert db_down["labels"]["severity"] == "critical"
-
-    def test_alert_replication_lag_fires(self):
-        """Verify HighDatabaseReplicationLag alert is configured."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        db_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "database_alerts":
-                db_rules = group["rules"]
-
-        alert_names = [r["alert"] for r in db_rules]
-        assert "HighDatabaseReplicationLag" in alert_names
-
-    def test_alert_connection_pool_exhaustion(self):
-        """Verify connection pool exhaustion alert exists."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        db_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "database_alerts":
-                db_rules = group["rules"]
-
-        alert_names = [r["alert"] for r in db_rules]
-        assert "DatabaseConnectionPoolExhausted" in alert_names
-
-
-# ---------------------------------------------------------------------------
-# 4. SEARCH SERVICE DIES
-# ---------------------------------------------------------------------------
 
 class TestSearchServiceDies:
     """
@@ -686,26 +598,6 @@ class TestSearchServiceDies:
         settings = get_settings()
         # Search engine is separate from direct catalog access
         assert settings.search_engine in ("postgres", "elasticsearch")
-
-    def test_alert_data_parse_errors(self):
-        """Verify search-related data parse error alerts exist."""
-        import yaml
-
-        with open("alert-rules.yml") as f:
-            alerts = yaml.safe_load(f)
-
-        all_alerts = []
-        for group in alerts.get("groups", []):
-            for rule in group.get("rules", []):
-                if "alert" in rule:
-                    all_alerts.append(rule["alert"])
-
-        assert "DataParseErrors" in all_alerts
-
-
-# ---------------------------------------------------------------------------
-# 5. AUTH SERVICE SLOW (NOT DEAD) — WORSE THAN DEAD?
-# ---------------------------------------------------------------------------
 
 class TestAuthServiceSlow:
     """
@@ -807,36 +699,6 @@ class TestAuthServiceSlow:
         hashed = hash_password("test_password_123!")
         assert hashed.startswith("$2b$")  # bcrypt prefix
 
-    def test_alert_high_api_response_time(self):
-        """Verify HighAPIResponseTime alert catches slow auth cascades."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        api_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "api_alerts":
-                api_rules = group["rules"]
-
-        alert_names = [r["alert"] for r in api_rules]
-        assert "HighAPIResponseTime" in alert_names
-
-    def test_alert_api_request_queue_buildup(self):
-        """Verify APIRequestQueueBuildup alert for thread exhaustion detection."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        api_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "api_alerts":
-                api_rules = group["rules"]
-
-        alert_names = [r["alert"] for r in api_rules]
-        assert "APIRequestQueueBuildup" in alert_names
-
     def test_database_connection_timeout_configured(self):
         """Database connection timeouts prevent indefinite hangs."""
         from app.core.database import engine_kwargs, settings
@@ -937,34 +799,11 @@ class TestDiskFillsUp:
         assert result["status"] == "unknown"
         assert "error" in result
 
-    def test_alert_high_disk_usage_configured(self):
-        """Verify disk usage alerts at 85% warning and 95% critical."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        system_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "system_alerts":
-                system_rules = group["rules"]
-
-        alert_names = [r["alert"] for r in system_rules]
-        assert "HighDiskUsage" in alert_names
-        assert "CriticalDiskSpace" in alert_names
-
-        # Verify thresholds
-        high_disk = next(r for r in system_rules if r["alert"] == "HighDiskUsage")
-        assert "85" in high_disk["expr"]
-
-        critical_disk = next(r for r in system_rules if r["alert"] == "CriticalDiskSpace")
-        assert "95" in critical_disk["expr"]
-
     def test_log_rotation_configured(self):
         """Docker logging has size limits to prevent disk exhaustion."""
         import yaml
 
-        with open("docker-compose.yml") as f:
+        with open(_DOCKER_COMPOSE_YML) as f:
             compose = yaml.safe_load(f)
 
         for service_name, service in compose["services"].items():
@@ -978,20 +817,23 @@ class TestDiskFillsUp:
         """PostgreSQL data volume is persistent (not ephemeral)."""
         import yaml
 
-        with open("docker-compose.yml") as f:
+        with open(_DOCKER_COMPOSE_YML) as f:
             compose = yaml.safe_load(f)
 
         volumes = compose.get("volumes", {})
-        assert "lsc_postgres_data_prod" in volumes
+        # Renamed from lsc_postgres_data_prod during the LSC -> L30 rebrand.
+        assert "l30_postgres_data" in volumes
 
     def test_redis_appendonly_for_persistence(self):
         """Redis uses AOF persistence to survive restarts."""
         import yaml
 
-        with open("docker-compose.yml") as f:
+        with open(_DOCKER_COMPOSE_YML) as f:
             compose = yaml.safe_load(f)
 
-        redis_command = compose["services"]["redis"]["command"]
+        # command is a list (["sh", "-c", "redis-server --appendonly yes ..."]),
+        # not a single string -- check the joined form.
+        redis_command = " ".join(compose["services"]["redis"]["command"])
         assert "appendonly" in redis_command
         assert "yes" in redis_command
 
@@ -1083,6 +925,9 @@ class TestDNSFlaky:
                 mock_settings.from_email = "noreply@test.com"
                 mock_settings.app_name = "LSC Test"
                 mock_settings.environment = "test"
+                # See test_email_safeguard_failure_doesnt_block_send: must be a
+                # real number, not an auto-generated MagicMock attribute.
+                mock_settings.resend_min_interval_s = 0
 
                 results = []
                 for i in range(6):
@@ -1099,11 +944,11 @@ class TestDNSFlaky:
         """Docker services communicate via internal network, not external DNS."""
         import yaml
 
-        with open("docker-compose.yml") as f:
+        with open(_DOCKER_COMPOSE_YML) as f:
             compose = yaml.safe_load(f)
 
         # Backend connects to database via Docker service name
-        backend_env = compose["services"]["backend"]["environment"]
+        backend_env = compose["services"]["l30-backend"]["environment"]
         db_url_env = [e for e in backend_env if isinstance(e, str) and "DATABASE_URL" in e]
         if db_url_env:
             assert "database:" in db_url_env[0] or "${" in db_url_env[0]
@@ -1111,27 +956,8 @@ class TestDNSFlaky:
         # All services on same Docker network
         for service_name, service in compose["services"].items():
             networks = service.get("networks", [])
-            assert "lsc_network" in networks, f"Service {service_name} not on lsc_network"
-
-    def test_alert_external_api_error_rate(self):
-        """Verify external API error rate alert catches DNS-related failures."""
-        import yaml
-
-        with open("alert-rules.yml") as f:
-            alerts = yaml.safe_load(f)
-
-        all_alerts = []
-        for group in alerts.get("groups", []):
-            for rule in group.get("rules", []):
-                if "alert" in rule:
-                    all_alerts.append(rule["alert"])
-
-        assert "ExternalAPIHighErrorRate" in all_alerts
-
-
-# ---------------------------------------------------------------------------
-# 8. SSL CERT EXPIRES
-# ---------------------------------------------------------------------------
+            # Renamed from lsc_network during the LSC -> L30 rebrand.
+            assert "l30_network" in networks, f"Service {service_name} not on l30_network"
 
 class TestSSLCertExpires:
     """
@@ -1162,51 +988,11 @@ class TestSSLCertExpires:
     - Manual: certbot renew --force-renewal && nginx -s reload
     """
 
-    def test_ssl_cert_expiry_alerts_configured(self):
-        """Verify progressive SSL cert expiry alerts (30d, 7d, 3d, expired)."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        ssl_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "ssl_alerts":
-                ssl_rules = group["rules"]
-
-        alert_names = [r["alert"] for r in ssl_rules]
-
-        # Progressive alerting: 7 days, 3 days, expired
-        assert "SSLCertificateExpiringSoon" in alert_names  # 7 days
-        assert "SSLCertificateExpiringCritical" in alert_names  # 3 days
-        assert "SSLCertificateExpired" in alert_names  # 0 days
-        assert "SSLCertificateRenewalFailed" in alert_names
-
-    def test_ssl_cert_expiry_severities_escalate(self):
-        """SSL alerts escalate from warning to critical as deadline approaches."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        ssl_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "ssl_alerts":
-                ssl_rules = group["rules"]
-
-        expiring_soon = next(r for r in ssl_rules if r["alert"] == "SSLCertificateExpiringSoon")
-        expiring_critical = next(r for r in ssl_rules if r["alert"] == "SSLCertificateExpiringCritical")
-        expired = next(r for r in ssl_rules if r["alert"] == "SSLCertificateExpired")
-
-        assert expiring_soon["labels"]["severity"] == "warning"
-        assert expiring_critical["labels"]["severity"] == "critical"
-        assert expired["labels"]["severity"] == "critical"
-
     def test_internal_services_use_http_not_https(self):
         """Internal services communicate via HTTP, unaffected by cert expiry."""
         import yaml
 
-        with open("docker-compose.yml") as f:
+        with open(_DOCKER_COMPOSE_YML) as f:
             compose = yaml.safe_load(f)
 
         # Nginx talks to backend via HTTP
@@ -1219,10 +1005,10 @@ class TestSSLCertExpires:
         """Backend health check uses HTTP, not HTTPS (won't fail on cert expiry)."""
         import yaml
 
-        with open("docker-compose.yml") as f:
+        with open(_DOCKER_COMPOSE_YML) as f:
             compose = yaml.safe_load(f)
 
-        health_test = compose["services"]["backend"]["healthcheck"]["test"]
+        health_test = compose["services"]["l30-backend"]["healthcheck"]["test"]
         # Health check should use http:// not https://
         health_cmd = " ".join(health_test)
         assert "http://localhost:8000/health" in health_cmd
@@ -1248,30 +1034,6 @@ class TestSSLCertExpires:
             # SSL should be required in production
             if settings.database_require_ssl:
                 assert connect_args.get("ssl") == "require"
-
-    def test_alert_renewal_failure_detectable(self):
-        """SSL renewal failure alert enables proactive response."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        ssl_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "ssl_alerts":
-                ssl_rules = group["rules"]
-
-        renewal_alert = next(
-            (r for r in ssl_rules if r["alert"] == "SSLCertificateRenewalFailed"),
-            None,
-        )
-        assert renewal_alert is not None
-        assert renewal_alert["labels"]["severity"] == "warning"
-
-
-# ---------------------------------------------------------------------------
-# CROSS-CUTTING: OVERALL SYSTEM RESILIENCE
-# ---------------------------------------------------------------------------
 
 class TestOverallSystemResilience:
     """
@@ -1312,7 +1074,7 @@ class TestOverallSystemResilience:
         """All Docker services have restart policies for auto-recovery."""
         import yaml
 
-        with open("docker-compose.yml") as f:
+        with open(_DOCKER_COMPOSE_YML) as f:
             compose = yaml.safe_load(f)
 
         for service_name, service in compose["services"].items():
@@ -1324,10 +1086,10 @@ class TestOverallSystemResilience:
         """Database, Redis, backend, and nginx all have Docker health checks."""
         import yaml
 
-        with open("docker-compose.yml") as f:
+        with open(_DOCKER_COMPOSE_YML) as f:
             compose = yaml.safe_load(f)
 
-        critical_services = ["database", "redis", "backend", "nginx"]
+        critical_services = ["database", "redis", "l30-backend", "nginx"]
         for service_name in critical_services:
             service = compose["services"].get(service_name)
             assert service is not None, f"Service {service_name} not found"
@@ -1337,36 +1099,18 @@ class TestOverallSystemResilience:
         """Backend waits for database and Redis to be healthy before starting."""
         import yaml
 
-        with open("docker-compose.yml") as f:
+        with open(_DOCKER_COMPOSE_YML) as f:
             compose = yaml.safe_load(f)
 
-        depends = compose["services"]["backend"]["depends_on"]
+        depends = compose["services"]["l30-backend"]["depends_on"]
         assert depends["database"]["condition"] == "service_healthy"
         assert depends["redis"]["condition"] == "service_healthy"
-
-    def test_multiple_services_down_alert_exists(self):
-        """Verify cascading failure detection alert."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        health_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "health_alerts":
-                health_rules = group["rules"]
-
-        alert_names = [r["alert"] for r in health_rules]
-        assert "MultipleServicesDown" in alert_names
-
-        multi_down = next(r for r in health_rules if r["alert"] == "MultipleServicesDown")
-        assert multi_down["labels"]["severity"] == "critical"
 
     def test_all_services_have_resource_limits(self):
         """All services have CPU/memory limits to prevent resource exhaustion."""
         import yaml
 
-        with open("docker-compose.yml") as f:
+        with open(_DOCKER_COMPOSE_YML) as f:
             compose = yaml.safe_load(f)
 
         for service_name, service in compose["services"].items():
@@ -1376,21 +1120,6 @@ class TestOverallSystemResilience:
             assert "memory" in limits, (
                 f"Service {service_name} missing memory limit"
             )
-
-    def test_circuit_breaker_alert_exists(self):
-        """Verify circuit breaker open state is monitored."""
-        import yaml
-
-        with open("alert-rules.yml") as f:
-            alerts = yaml.safe_load(f)
-
-        all_alerts = []
-        for group in alerts.get("groups", []):
-            for rule in group.get("rules", []):
-                if "alert" in rule:
-                    all_alerts.append(rule["alert"])
-
-        assert "CircuitBreakerOpen" in all_alerts
 
     def test_no_single_point_of_failure_in_data_path(self):
         """Verify data integrity protections exist.
@@ -1410,7 +1139,7 @@ class TestOverallSystemResilience:
         """
         import yaml
 
-        with open("docker-compose.yml") as f:
+        with open(_DOCKER_COMPOSE_YML) as f:
             compose = yaml.safe_load(f)
 
         # PostgreSQL has persistent volume
@@ -1427,19 +1156,3 @@ class TestOverallSystemResilience:
         redis_data_vols = [v for v in redis_volumes if "redis_data" in v]
         assert len(redis_data_vols) > 0
 
-    def test_backup_alerts_configured(self):
-        """Verify backup failure monitoring."""
-        import yaml
-
-        with open("monitoring/alerts.yaml") as f:
-            alerts = yaml.safe_load(f)
-
-        backup_rules = []
-        for group in alerts["groups"]:
-            if group["name"] == "backup_alerts":
-                backup_rules = group["rules"]
-
-        alert_names = [r["alert"] for r in backup_rules]
-        assert "NoRecentBackup" in alert_names
-        assert "BackupFailed" in alert_names
-        assert "UnusuallySmallBackup" in alert_names

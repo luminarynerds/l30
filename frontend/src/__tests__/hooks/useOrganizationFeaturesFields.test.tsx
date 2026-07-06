@@ -138,6 +138,66 @@ describe('useOrganizationFeaturesFields', () => {
     expect(payload).not.toHaveProperty('brand_new_feature_enabled')
   })
 
+  // Regression: the features context re-polls every 30s, producing a new
+  // `features` object each time. The hydration effect used to re-run on every
+  // poll and wipe the user's unsaved toggles back to server state mid-edit.
+  it('preserves unsaved edits when the features context re-polls', async () => {
+    mockFeatures = { gamification_enabled: true, events_enabled: true }
+
+    const { result, rerender } = renderHook(() =>
+      useOrganizationFeaturesFields({
+        gamification_enabled: false,
+        events_enabled: false,
+      }),
+    )
+
+    await waitFor(() => {
+      expect(result.current.value.gamification_enabled).toBe(true)
+    })
+
+    act(() => {
+      result.current.setField('events_enabled', false)
+    })
+    expect(result.current.value.events_enabled).toBe(false)
+
+    // Simulate the 30s poll: same server data, new object identity
+    mockFeatures = { gamification_enabled: true, events_enabled: true }
+    rerender()
+
+    // The unsaved edit must survive the poll
+    expect(result.current.value.events_enabled).toBe(false)
+  })
+
+  it('refresh() discards local edits and rehydrates from server state', async () => {
+    mockFeatures = { gamification_enabled: true, events_enabled: true }
+
+    const { result, rerender } = renderHook(() =>
+      useOrganizationFeaturesFields({
+        gamification_enabled: false,
+        events_enabled: false,
+      }),
+    )
+
+    await waitFor(() => {
+      expect(result.current.value.events_enabled).toBe(true)
+    })
+
+    act(() => {
+      result.current.setField('events_enabled', false)
+    })
+    expect(result.current.value.events_enabled).toBe(false)
+
+    await act(async () => {
+      await result.current.refresh()
+    })
+    // The refetch triggered by refresh() lands as a new features object
+    mockFeatures = { gamification_enabled: true, events_enabled: true }
+    rerender()
+
+    expect(refetch).toHaveBeenCalled()
+    expect(result.current.value.events_enabled).toBe(true)
+  })
+
   it('forwards a reason without PATCH-ing when nothing else changed', async () => {
     mockFeatures = { gamification_enabled: true }
 

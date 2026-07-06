@@ -91,12 +91,11 @@ async def vendor(test_db: AsyncSession) -> Vendor:
     """Create a test vendor"""
     vendor = Vendor(
         name="Test Vendor",
-        email="vendor@test.local",
+        email="vendor@example.com",
         phone="555-0000",
-        address="123 Test St",
-        city="Test City",
-        state="TS",
-        postal_code="00000",
+        # Vendor has a single free-text `address` field, not separate
+        # city/state/postal_code columns.
+        address="123 Test St, Test City, TS 00000",
     )
     test_db.add(vendor)
     await test_db.commit()
@@ -113,8 +112,9 @@ async def fund(test_db: AsyncSession) -> Fund:
         name="Test Fund",
         fiscal_year=current_year,
         status=FundStatus.ACTIVE,
-        budgeted_amount=Decimal("10000.00"),
-        available_amount=Decimal("10000.00"),
+        # Fund has allocated/encumbered/spent columns, not
+        # budgeted_amount/available_amount (the latter is derived, not stored).
+        allocated_amount=Decimal("10000.00"),
     )
     test_db.add(fund)
     await test_db.commit()
@@ -143,7 +143,13 @@ async def draft_po(test_db: AsyncSession, staff_user: User, vendor: Vendor, fund
 
 @pytest.fixture
 async def submitted_po(test_db: AsyncSession, staff_user: User, vendor: Vendor, fund: Fund) -> PurchaseOrder:
-    """Create a SUBMITTED purchase order"""
+    """Create a purchase order awaiting approval.
+
+    The approve endpoint (POFacadeService.approve_purchase_order) gates on
+    PurchaseOrderStatus.PENDING_APPROVAL specifically, not SUBMITTED (a
+    distinct later-pipeline status: ordered/shipped/received). "submitted"
+    here means "submitted for approval", i.e. pending_approval.
+    """
     po = PurchaseOrder(
         po_number="PO-202602-0002",
         vendor_id=vendor.id,
@@ -151,7 +157,7 @@ async def submitted_po(test_db: AsyncSession, staff_user: User, vendor: Vendor, 
         order_date=date.today(),
         expected_delivery=date.today() + timedelta(days=30),
         created_by_id=staff_user.id,
-        status=PurchaseOrderStatus.SUBMITTED,
+        status=PurchaseOrderStatus.PENDING_APPROVAL,
         total_amount=Decimal("1000.00"),
     )
     test_db.add(po)
@@ -183,7 +189,8 @@ async def approved_po(test_db: AsyncSession, admin_user: User, vendor: Vendor, f
 
 def get_auth_headers(user: User) -> dict:
     """Get authentication headers for user"""
-    token = create_access_token(subject=user.email, user_id=user.id)
+    # get_current_user reads the JWT "sub" claim as int(user_id), not email.
+    token = create_access_token(subject=user.id, email=user.email)
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -207,7 +214,9 @@ class TestPOCreatePermissions:
             "expected_delivery": (date.today() + timedelta(days=30)).isoformat(),
             "items": [
                 {
-                    "description": "Test Item",
+                    # POItemCreate (StrictInputSchema) requires "title", not
+                    # "description" -- extras are rejected outright.
+                    "title": "Test Item",
                     "quantity": 1,
                     "unit_price": "100.00",
                 }
@@ -236,7 +245,9 @@ class TestPOCreatePermissions:
             "expected_delivery": (date.today() + timedelta(days=30)).isoformat(),
             "items": [
                 {
-                    "description": "Test Item",
+                    # POItemCreate (StrictInputSchema) requires "title", not
+                    # "description" -- extras are rejected outright.
+                    "title": "Test Item",
                     "quantity": 1,
                     "unit_price": "100.00",
                 }

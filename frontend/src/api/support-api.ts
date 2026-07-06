@@ -67,6 +67,8 @@ export interface ContactSubmissionData {
   // form populates it when a bot fills the hidden field. The server
   // logs the IP and returns a fake ack without persisting.
   websiteUrl?: string
+  // Cloudflare Turnstile token from the contact form widget.
+  turnstileToken?: string
   timestamp: string
 }
 
@@ -169,6 +171,7 @@ export async function submitContactMessage(
     subject_line: data.subjectLine,
     is_anonymous: data.isAnonymous,
     website_url: data.websiteUrl,
+    turnstile_token: data.turnstileToken,
     timestamp: data.timestamp,
   }
 

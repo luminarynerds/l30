@@ -566,7 +566,7 @@ async def get_admin_token(client, test_admin_data):
         "username": test_admin_data["email"],
         "password": test_admin_data["password"],
     }
-    response = client.post("/api/v1/auth/login", json=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -576,7 +576,7 @@ async def get_staff_token(client, test_staff_data):
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = client.post("/api/v1/auth/login", json=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -586,7 +586,7 @@ async def get_patron_token(client, test_patron_data):
         "username": test_patron_data["email"],
         "password": test_patron_data["password"],
     }
-    response = client.post("/api/v1/auth/login", json=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -732,3 +732,59 @@ async def books_with_isbns(test_db):
     for item in items:
         await test_db.refresh(item)
     return items
+
+
+# ---------------------------------------------------------------------------
+# Reset the loop-bound async redis singleton between tests.
+#
+# app/core/cache.py caches `redis_client` at module level; the first test that
+# touches it binds the client (and its connection pool) to that test's event
+# loop. pytest-asyncio gives every test a fresh loop, so any later test that
+# hits redis crosses loops: "got Future attached to a different loop" /
+# "Event loop is closed", and some redis reads block until timeout. Closing
+# and clearing the singleton in teardown keeps client and loop aligned.
+# ---------------------------------------------------------------------------
+@pytest.fixture(autouse=True)
+async def _reset_async_redis_singleton():
+    yield
+    import app.core.cache as _cache
+
+    client = _cache.redis_client
+    if client is not None:
+        try:
+            await client.aclose()
+        except AttributeError:
+            try:
+                await client.close()
+            except Exception:
+                pass
+        except Exception:
+            pass
+        _cache.redis_client = None
+
+
+# ---------------------------------------------------------------------------
+# Dispose the production AsyncSessionLocal/engine connection pool between
+# tests.
+#
+# app/core/database.py's module-level `engine` (created once at import time)
+# is a real pooled engine with pool_pre_ping=True -- unlike this file's own
+# get_engine(), it is NOT NullPool. Scheduler jobs that open their own session
+# via `async with AsyncSessionLocal() as db:` (calculate_daily_overdue_fines,
+# expire_old_holds, send_hold_expiration_reminders, ...) bind a pooled
+# connection to whichever event loop was running when it was checked out.
+# pytest-asyncio hands every test a fresh loop, so a later test that reuses
+# the pooled connection fails the pre-ping health check with "Event loop is
+# closed" (raised from asyncpg during connection checkout). Disposing the
+# pool after each test forces the next one to open fresh connections on its
+# own loop. Same rationale as _reset_async_redis_singleton above.
+# ---------------------------------------------------------------------------
+@pytest.fixture(autouse=True)
+async def _reset_production_db_engine_pool():
+    yield
+    from app.core.database import engine as _prod_engine
+
+    try:
+        await _prod_engine.dispose()
+    except Exception:
+        pass

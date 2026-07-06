@@ -17,12 +17,9 @@ Tests cover:
 import pytest
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import JSON, LargeBinary, MetaData, create_engine, select
-from sqlalchemy.dialects.postgresql import ARRAY, BYTEA, JSONB
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.pool import StaticPool
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import Base
 from app.models.user import User, UserRole
 from app.models.audit_log import AuditLog, AuditAction
 from app.models.privacy_ledger import (
@@ -36,55 +33,18 @@ from app.models.privacy_ledger import (
     DataSharingPurpose,
 )
 
-
-def _patch_pg_types_for_sqlite():
-    """Replace PostgreSQL-specific column types with SQLite-compatible equivalents."""
-    for table in Base.metadata.tables.values():
-        for column in table.columns:
-            if isinstance(column.type, JSONB):
-                column.type = JSON()
-            elif isinstance(column.type, ARRAY):
-                column.type = JSON()
-            elif isinstance(column.type, BYTEA):
-                column.type = LargeBinary()
-
-    # Deduplicate indexes to prevent SQLite creation errors
-    seen_names: set[str] = set()
-    for table in Base.metadata.tables.values():
-        to_remove = []
-        for idx in table.indexes:
-            if idx.name in seen_names:
-                to_remove.append(idx)
-            else:
-                seen_names.add(idx.name)
-        for idx in to_remove:
-            table.indexes.discard(idx)
-
-
-@pytest.fixture
-async def db():
-    """Create an in-memory SQLite database for testing."""
-    # Import all models so they register with Base.metadata
-    import app.models  # noqa: F401
-
-    _patch_pg_types_for_sqlite()
-
-    engine = create_async_engine(
-        "sqlite+aiosqlite:///:memory:",
-        poolclass=StaticPool,
-        echo=False,
-        connect_args={"check_same_thread": False},
-    )
-
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
-    async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
-
-    async with async_session() as session:
-        yield session
-
-    await engine.dispose()
+# NOTE: no local `db` fixture here. This file used to spin up its own
+# in-memory SQLite engine with a hand-rolled patch that swapped Postgres
+# JSONB/ARRAY/BYTEA columns for SQLite-compatible types across the whole
+# (globally shared) Base.metadata -- a moving target, since new
+# Postgres-only types/defaults elsewhere in the schema (TSVECTOR, plain
+# sqlalchemy.ARRAY vs. dialects.postgresql.ARRAY, `::jsonb`-cast server
+# defaults) kept resurfacing as new SQLite compile errors, and mutating
+# the shared metadata in place risked leaking into other test files that
+# run in the same pytest process. Falls through to the shared
+# Postgres-backed `db` fixture in app/tests/conftest.py instead, which
+# sidesteps the whole class of problem since Postgres supports its own
+# types natively.
 
 
 @pytest.fixture
@@ -741,37 +701,40 @@ class TestPrivacyIntegration:
 
 
 class TestRouterRegistration:
-    """Tests that privacy router is properly registered in the app."""
+    """Tests that privacy router is properly registered in the app.
+
+    `app/api/v1/privacy.py` doesn't exist any more -- the 2026-07-01 god-file
+    split (see docs/.../project_l30_god_file_audit_wave_2026_07_01) broke it
+    into the app/api/v1/privacy/ package (children, data_export,
+    account_deletion, staff_deletion, consent, data_correction,
+    patron_data_controls submodules combined under one APIRouter in
+    privacy/__init__.py), and registry.py registers everything for a
+    router group inline in one register_all_routers() function rather than
+    per-domain register_*_routers() helpers. These tests used to assert on
+    that literal old source text; they now assert on the actual live
+    routes instead, which is robust to how the registration is implemented.
+    """
 
     def test_privacy_router_registered_in_registry(self):
-        """Registry source contains register_privacy_routers and calls it."""
-        import pathlib
+        """The privacy package's router is mounted on the live app."""
+        from app.main import app
 
-        # __file__ is backend/app/tests/test_..., parents[1] is backend/app/
-        app_dir = pathlib.Path(__file__).resolve().parents[1]
-        registry_path = app_dir / "api" / "v1" / "registry.py"
-        source = registry_path.read_text()
-
-        # Verify the function is defined
-        assert "def register_privacy_routers(app: FastAPI)" in source
-        # Verify it imports app.api.v1.privacy
-        assert "'app.api.v1.privacy'" in source
-        # Verify it's called in register_all_routers
-        assert "register_privacy_routers(app)" in source
+        privacy_paths = [
+            route.path for route in app.routes if getattr(route, "path", "").startswith("/api/v1/privacy")
+        ]
+        assert privacy_paths, "no /api/v1/privacy routes registered on the app"
 
     def test_privacy_router_has_endpoints(self):
-        """Privacy router module has the expected endpoint paths."""
-        import pathlib
+        """Privacy router package exposes the expected endpoint paths."""
+        from app.api.v1.privacy import router
 
-        app_dir = pathlib.Path(__file__).resolve().parents[1]
-        privacy_path = app_dir / "api" / "v1" / "privacy.py"
-        source = privacy_path.read_text()
+        paths = {route.path for route in router.routes}
 
         # Core GDPR endpoints
-        assert '"/export"' in source or "'/export'" in source or "/export" in source
+        assert "/privacy/export" in paths
         # New privacy ledger endpoints
-        assert "/consent-records" in source
-        assert "/data-sharing" in source
-        assert "/correct" in source
-        assert "/deletion-verification" in source
-        assert "/export/complete" in source
+        assert "/privacy/consent-records" in paths
+        assert "/privacy/data-sharing" in paths
+        assert "/privacy/correct" in paths
+        assert "/privacy/deletion-verification" in paths
+        assert "/privacy/export/complete" in paths

@@ -121,7 +121,7 @@ class BoardReportService:
 
         total = row[0] or 0
         completed = row[1] or 0
-        avg_days = float(row[2]) if row[2] else 0
+        avg_days = float(row[2]) if row[2] else 0.0
 
         return {
             "total_checkouts": total,

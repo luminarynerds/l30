@@ -123,7 +123,7 @@ async def downtown_branch(test_db):
     """Create Downtown branch"""
     branch = Branch(
         name="Downtown Branch",
-        address="123 Main St",
+        address_line1="123 Main St",
         city="Somewhere Up North",
         state="ON",
         postal_code="M1A 1A1",
@@ -141,7 +141,7 @@ async def eastside_branch(test_db):
     """Create Eastside branch"""
     branch = Branch(
         name="Eastside Branch",
-        address="456 Oak Ave",
+        address_line1="456 Oak Ave",
         city="Somewhere Up North",
         state="ON",
         postal_code="M2B 2B2",

@@ -14,6 +14,8 @@
 
 import os
 import pathlib
+import shutil
+import subprocess
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -21,10 +23,44 @@ import pytest
 from cryptography.fernet import Fernet
 
 BACKEND = pathlib.Path(__file__).resolve().parents[1]
+REPO_ROOT = BACKEND.parent
 
 
 def _src(rel: str) -> str:
     return (BACKEND / rel).read_text()
+
+
+def run_setup_sh(tmp_path: pathlib.Path) -> dict:
+    """Copy setup.sh + its inputs into tmp_path, run it non-interactively via
+    the --domain/--email/--name flags, and parse the resulting .env into a
+    dict."""
+    for name in ("setup.sh", ".env.dist", "branding.json.example"):
+        shutil.copy(REPO_ROOT / name, tmp_path / name)
+    (tmp_path / "setup.sh").chmod(0o755)
+
+    result = subprocess.run(
+        [
+            "bash", "setup.sh",
+            "--domain", "library.example.org",
+            "--email", "hello@library.example.org",
+            "--name", "Test Library",
+        ],
+        cwd=tmp_path,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, f"setup.sh failed:\n{result.stdout}\n{result.stderr}"
+
+    env = {}
+    for line in (tmp_path / ".env").read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        env[key] = value
+    return env
 
 
 # ---- #8 TOTP XOR fallback removed ----
@@ -96,3 +132,74 @@ def test_production_requires_pii_hash_key():
             Settings()
     with patch.dict(os.environ, {**base, "PII_HASH_KEY": "dedicated-hash-key"}, clear=True):
         assert Settings().pii_hash_key == "dedicated-hash-key"
+
+
+# ---- setup.sh must actually generate the PII_HASH_KEY it requires (fresh-install defect) ----
+
+def test_setup_sh_generates_pii_hash_key(tmp_path):
+    env = run_setup_sh(tmp_path)
+    assert "PII_HASH_KEY" in env
+    assert len(env["PII_HASH_KEY"]) == 64
+
+
+# ---- non-interactive flag parsing (fork-and-deploy pipeline defect) ----
+
+def _stage_setup_sh(tmp_path: pathlib.Path) -> None:
+    for name in ("setup.sh", ".env.dist", "branding.json.example"):
+        shutil.copy(REPO_ROOT / name, tmp_path / name)
+    (tmp_path / "setup.sh").chmod(0o755)
+
+
+def test_setup_sh_accepts_noninteractive_flags(tmp_path):
+    """A scripted fork-and-deploy pipeline has no TTY and can't answer `read`
+    prompts. --domain/--email/--name must fully drive the install with no
+    stdin at all."""
+    _stage_setup_sh(tmp_path)
+    result = subprocess.run(
+        [
+            "bash", "setup.sh",
+            "--domain", "yourlibrary.example",
+            "--email", "admin@yourlibrary.example",
+            "--name", "Test Library",
+        ],
+        cwd=tmp_path,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, f"setup.sh failed:\n{result.stdout}\n{result.stderr}"
+
+    env = {}
+    for line in (tmp_path / ".env").read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        env[key] = value
+
+    assert env["DOMAIN"] == "yourlibrary.example"
+    assert env["FROM_EMAIL"] == "admin@yourlibrary.example"
+    assert env["LIBRARY_NAME"] == "Test Library"
+    assert "PII_HASH_KEY" in env
+    assert len(env["PII_HASH_KEY"]) == 64
+    import re
+    assert re.fullmatch(r"[0-9a-f]{64}", env["PII_HASH_KEY"])
+
+
+def test_setup_sh_missing_flag_non_tty_errors_clearly(tmp_path):
+    """No TTY and a missing required flag must fail fast with a clear error,
+    never hang waiting on a `read` that can never be answered."""
+    _stage_setup_sh(tmp_path)
+    result = subprocess.run(
+        ["bash", "setup.sh", "--domain", "yourlibrary.example", "--name", "Test Library"],
+        cwd=tmp_path,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert result.returncode != 0
+    combined = result.stdout + result.stderr
+    assert "email" in combined.lower()
+    assert not (tmp_path / ".env").exists()

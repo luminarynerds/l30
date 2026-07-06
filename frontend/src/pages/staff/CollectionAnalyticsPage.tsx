@@ -83,12 +83,12 @@ function saveView(view: SavedView) {
 
 // --- Condition colors ---
 
-const CONDITION_COLORS: Record<string, string> = {
-  new: '#22c55e',
-  good: '#c97a3a',
-  fair: '#eab308',
-  poor: '#f97316',
-  damaged: '#ef4444',
+const CONDITION_CLASSES: Record<string, string> = {
+  new: 'bg-status-success-500',
+  good: 'bg-lsc-gold',
+  fair: 'bg-status-warning-400',
+  poor: 'bg-status-warning-600',
+  damaged: 'bg-status-danger-500',
 }
 
 const CONDITION_ORDER = ['new', 'good', 'fair', 'poor', 'damaged']
@@ -324,10 +324,9 @@ function ConditionBar({ byCondition }: { byCondition: Record<string, number> }) 
           return (
             <div
               key={cond}
-              className="transition-all"
+              className={`transition-all ${CONDITION_CLASSES[cond] ?? 'bg-earth-400'}`}
               style={{
                 width: `${pct}%`,
-                backgroundColor: CONDITION_COLORS[cond] ?? '#999',
                 minWidth: pct > 0 ? '2px' : 0,
               }}
               title={`${cond}: ${formatNumber(count)} (${pct.toFixed(1)}%)`}
@@ -343,8 +342,7 @@ function ConditionBar({ byCondition }: { byCondition: Record<string, number> }) 
           return (
             <div key={cond} className="flex items-center gap-2 text-sm">
               <span
-                className="w-3 h-3 rounded-sm flex-shrink-0"
-                style={{ backgroundColor: CONDITION_COLORS[cond] ?? '#999' }}
+                className={`w-3 h-3 rounded-sm flex-shrink-0 ${CONDITION_CLASSES[cond] ?? 'bg-earth-400'}`}
               />
               <span className="capitalize text-lsc-dark/70 dark:text-lsc-cream/70">{cond}</span>
               <span className="font-medium text-lsc-dark dark:text-lsc-cream">

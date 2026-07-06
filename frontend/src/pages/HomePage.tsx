@@ -152,13 +152,16 @@ export default function HomePage(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-16 md:space-y-20">
+    <>
+      {/* JSON-LD lives outside the space-y container: as a flow child it would
+          count as the first sibling and push the hero down by one space-y gap. */}
       {libraryJsonLd && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(libraryJsonLd) }}
         />
       )}
+    <div className="space-y-16 md:space-y-20">
       <HeroSection onSearch={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
 
       <TodayStrip
@@ -280,6 +283,8 @@ export default function HomePage(): React.ReactElement {
           todayHoursLabel={todayHoursLabel}
           announcements={announcementsData?.items ?? null}
           upcomingEvent={eventsData?.data?.[0] ?? null}
+          weekly={libraryHours?.weekly ?? null}
+          overrides={libraryHours?.overrides ?? null}
         />
       </section>
 
@@ -357,5 +362,6 @@ export default function HomePage(): React.ReactElement {
         </div>
       </section>
     </div>
+    </>
   )
 }

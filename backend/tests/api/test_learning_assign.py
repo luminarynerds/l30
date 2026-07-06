@@ -105,7 +105,7 @@ async def test_manager_assigns_to_their_report(staff_client, test_db, test_staff
     course = await _make_course(test_db, title="First Aid Basics")
     await test_db.commit()
 
-    response = staff_client.post(
+    response = await staff_client.post(
         "/api/v1/learning/enrollments/assign",
         json={"user_id": report.id, "course_id": course.id, "is_required": True},
     )
@@ -137,7 +137,7 @@ async def test_manager_cannot_assign_to_non_report(staff_client, test_db, test_s
     course = await _make_course(test_db, title="Cross-Boundary 101")
     await test_db.commit()
 
-    response = staff_client.post(
+    response = await staff_client.post(
         "/api/v1/learning/enrollments/assign",
         json={"user_id": stranger.id, "course_id": course.id},
     )
@@ -154,7 +154,7 @@ async def test_manager_cannot_assign_to_non_report(staff_client, test_db, test_s
 async def test_patron_cannot_assign(patron_client, test_db, test_patron):
     """Patrons hit `require_staff` and get a 403 before authorization runs."""
     # The body doesn't matter — the gate fires first.
-    response = patron_client.post(
+    response = await patron_client.post(
         "/api/v1/learning/enrollments/assign",
         json={"user_id": test_patron.id, "course_id": 1},
     )
@@ -173,7 +173,7 @@ async def test_reassign_updates_existing_enrollment(
     course = await _make_course(test_db, title="Reassign Me", duration_days=14)
     await test_db.commit()
 
-    first = staff_client.post(
+    first = await staff_client.post(
         "/api/v1/learning/enrollments/assign",
         json={"user_id": report.id, "course_id": course.id, "is_required": False},
     )
@@ -182,7 +182,7 @@ async def test_reassign_updates_existing_enrollment(
     assert first.json()["is_required"] is False
 
     # Second call: now mark it Required. Should *update*, not duplicate.
-    second = staff_client.post(
+    second = await staff_client.post(
         "/api/v1/learning/enrollments/assign",
         json={"user_id": report.id, "course_id": course.id, "is_required": True},
     )
@@ -212,7 +212,7 @@ async def test_due_at_fallback_uses_course_duration(
     course = await _make_course(test_db, title="Has Duration", duration_days=21)
     await test_db.commit()
 
-    response = staff_client.post(
+    response = await staff_client.post(
         "/api/v1/learning/enrollments/assign",
         json={"user_id": report.id, "course_id": course.id},
     )
@@ -236,7 +236,7 @@ async def test_due_at_explicit_value_wins(staff_client, test_db, test_staff):
     await test_db.commit()
 
     explicit = datetime(2027, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
-    response = staff_client.post(
+    response = await staff_client.post(
         "/api/v1/learning/enrollments/assign",
         json={
             "user_id": report.id,
@@ -261,7 +261,7 @@ async def test_due_at_null_when_no_duration_and_no_explicit(
     course = await _make_course(test_db, title="No Duration", duration_days=None)
     await test_db.commit()
 
-    response = staff_client.post(
+    response = await staff_client.post(
         "/api/v1/learning/enrollments/assign",
         json={"user_id": report.id, "course_id": course.id},
     )

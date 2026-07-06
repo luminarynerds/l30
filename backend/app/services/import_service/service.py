@@ -302,8 +302,13 @@ class ImportService:
         job.error_rows = 0
         await db.flush()
 
-        # Process valid/warning rows in batches
-        offset = 0
+        # Process valid/warning rows in batches. No offset: each processed
+        # record flips its status away from VALID/WARNING, so the next batch
+        # is simply whatever's left matching the filter. An offset here would
+        # skip straight past the shrinking result set after the first batch
+        # (e.g. batch_size=25 on 50 records: batch 1 processes rows 1-25 and
+        # they leave the filter; batch 2's OFFSET 25 lands on a 25-row result
+        # set and returns nothing, silently dropping rows 26-50).
         while True:
             result = await db.execute(
                 select(ImportRecord)
@@ -315,7 +320,6 @@ class ImportService:
                     ]),
                 )
                 .order_by(ImportRecord.row_number)
-                .offset(offset)
                 .limit(batch_size)
             )
             batch = list(result.scalars().all())
@@ -353,7 +357,6 @@ class ImportService:
                 job.processed_rows += 1
 
             await db.flush()
-            offset += batch_size
 
             # Check error threshold
             if job.total_rows > 0 and job.error_percent > job.error_threshold:
@@ -372,7 +375,7 @@ class ImportService:
 
         # #29: Emit import metrics for monitoring
         try:
-            from ..core.metrics import increment
+            from ...core.metrics import increment
             fmt = job.job_type.value if hasattr(job.job_type, 'value') else str(job.job_type)
             increment("import_records_total", {"format": fmt, "status": "created"}, job.created_rows)
             increment("import_records_total", {"format": fmt, "status": "updated"}, job.updated_rows)
@@ -919,7 +922,15 @@ class ImportService:
                 if existing:
                     return existing, 1.0
 
-            if title and author:
+            # Fuzzy title/author matching is a last resort for records that
+            # carry no strong identifier at all. Falling through to it even
+            # when an oclc_number/lccn/isbn was supplied (just not already in
+            # the catalog) produces false positives: e.g. importing a batch
+            # of distinctly-titled records that merely resemble each other
+            # ("Scale Test Title 5" vs "...6") gets 49 of 50 wrongly flagged
+            # as duplicates of the first, because a present-but-unmatched
+            # strong identifier used to fall through to fuzzy scoring anyway.
+            if title and author and not (oclc_number or lccn or isbn):
                 result = await db.execute(
                     select(CatalogItem.id, CatalogItem.title, CatalogItem.author)
                     .limit(50)

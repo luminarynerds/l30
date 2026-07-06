@@ -51,13 +51,13 @@ export function FooterAddress() {
         >
           <span
             className={`inline-flex items-center gap-1.5 text-xs font-mono transition-colors ${
-              libraryStatus.isOpen ? 'text-[#4ADE80] group-hover:text-[#6EE7A0]' : 'text-[#E8836A] group-hover:text-[#F4A187]'
+              libraryStatus.isOpen ? 'text-status-success-400 group-hover:text-status-success-300' : 'text-brand-300 group-hover:text-brand-200'
             }`}
             role="status"
             aria-live="polite"
           >
             <span
-              className={`w-1.5 h-1.5 rounded-full ${libraryStatus.isOpen ? 'bg-[#4ADE80]' : 'bg-[#E8836A]'}`}
+              className={`w-1.5 h-1.5 rounded-full ${libraryStatus.isOpen ? 'bg-status-success-400' : 'bg-brand-300'}`}
               aria-hidden="true"
             />
             {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
@@ -65,7 +65,7 @@ export function FooterAddress() {
         </Link>
       </div>
       {branding.phone && (
-        <p className="text-xs text-[#908F89] mt-1 font-mono">
+        <p className="text-xs text-earth-300 mt-1 font-mono">
           <a
             href={phoneHref}
             className="inline-flex items-center min-h-[44px] min-w-[44px] hover:text-white transition-colors"
@@ -76,7 +76,7 @@ export function FooterAddress() {
         </p>
       )}
       {showAddress && (
-        <p className="text-xs text-[#908F89] mt-1 font-mono not-italic">
+        <p className="text-xs text-earth-300 mt-1 font-mono not-italic">
           {branding.address_line1 && <span>{branding.address_line1}</span>}
           {branding.address_line1 && (branding.address_line2 || branding.city) && <br />}
           {branding.address_line2

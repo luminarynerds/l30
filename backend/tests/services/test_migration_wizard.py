@@ -5,8 +5,7 @@
 import pytest
 
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.migration_job import MigrationJob, MigrationJobStatus, MigrationSourceSystem
 from app.models.patron_category import PatronCategory
@@ -15,21 +14,17 @@ from app.services.migration_wizard_service import MigrationWizardService
 
 
 @pytest.fixture
-async def wizard_db():
-    """Fresh in-memory SQLite for each test — only the tables we need."""
-    engine = create_async_engine(
-        "sqlite+aiosqlite:///:memory:",
-        poolclass=StaticPool,
-        connect_args={"check_same_thread": False},
-    )
-    async with engine.begin() as conn:
-        await conn.run_sync(PatronCategory.__table__.create)
-        await conn.run_sync(User.__table__.create)
-        await conn.run_sync(MigrationJob.__table__.create)
-    Session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
-    async with Session() as session:
-        yield session
-    await engine.dispose()
+async def wizard_db(test_db):
+    """Use the standard Postgres test database.
+
+    This file used to spin up its own in-memory sqlite engine and manually
+    create only the tables each test needed (User, MigrationJob, PatronCategory,
+    and ad hoc Branch tables). That broke once `users` gained a JSONB column
+    sqlite can't render, and it never enforced the real FK constraints
+    (e.g. branches.library_system_id) postgres does. Riding the shared
+    postgres test_db fixture gets the full, already-migrated schema for free.
+    """
+    return test_db
 
 
 @pytest.fixture
@@ -270,20 +265,21 @@ async def test_import_patron_populates_phone_hash(wizard_db):
 async def test_import_patron_resolves_home_branch_code_to_id(wizard_db):
     """_create_patron must look up home_branch (Branch.code) and set home_branch_id."""
     from app.services.import_service import ImportService
-    from app.models.multi_branch import Branch
+    from app.models.multi_branch import Branch, LibrarySystem
 
-    # The wizard_db fixture creates User + MigrationJob only. Add Branch.
-    async with wizard_db.bind.begin() as conn:
-        await conn.run_sync(Branch.__table__.create)
+    # branches.library_system_id is a real NOT NULL FK on postgres.
+    system = LibrarySystem(code="MWTEST", name="Migration Wizard Test System")
+    wizard_db.add(system)
+    await wizard_db.flush()
 
     branch = Branch(
-        id=1,
-        library_system_id=1,
+        library_system_id=system.id,
         code="MAIN",
         name="Main Branch",
     )
     wizard_db.add(branch)
     await wizard_db.commit()
+    await wizard_db.refresh(branch)
 
     data = {
         "email": "branchtest@example.com",
@@ -297,8 +293,8 @@ async def test_import_patron_resolves_home_branch_code_to_id(wizard_db):
 
     from app.models.user import User
     fetched = await wizard_db.get(User, user_id)
-    assert fetched.home_branch_id == 1, (
-        f"home_branch=MAIN should resolve to Branch.id=1; got home_branch_id={fetched.home_branch_id!r}"
+    assert fetched.home_branch_id == branch.id, (
+        f"home_branch=MAIN should resolve to Branch.id={branch.id}; got home_branch_id={fetched.home_branch_id!r}"
     )
 
 
@@ -306,11 +302,6 @@ async def test_import_patron_resolves_home_branch_code_to_id(wizard_db):
 async def test_import_patron_unknown_home_branch_does_not_crash(wizard_db):
     """Unknown home_branch should leave home_branch_id=None, not raise."""
     from app.services.import_service import ImportService
-    from app.models.multi_branch import Branch
-
-    # Create the branches table so the lookup query can run (no rows needed).
-    async with wizard_db.bind.begin() as conn:
-        await conn.run_sync(Branch.__table__.create)
 
     data = {
         "email": "nobranch@example.com",
@@ -331,19 +322,20 @@ async def test_import_patron_unknown_home_branch_does_not_crash(wizard_db):
 async def test_import_patron_home_branch_is_case_insensitive(wizard_db):
     """Lowercase home_branch in CSV must resolve same as uppercase (parity with _create_hold)."""
     from app.services.import_service import ImportService
-    from app.models.multi_branch import Branch
+    from app.models.multi_branch import Branch, LibrarySystem
 
-    async with wizard_db.bind.begin() as conn:
-        await conn.run_sync(Branch.__table__.create)
+    system = LibrarySystem(code="MWTEST2", name="Migration Wizard Test System 2")
+    wizard_db.add(system)
+    await wizard_db.flush()
 
     branch = Branch(
-        id=1,
-        library_system_id=1,
+        library_system_id=system.id,
         code="MAIN",
         name="Main Branch",
     )
     wizard_db.add(branch)
     await wizard_db.commit()
+    await wizard_db.refresh(branch)
 
     data = {
         "email": "lower@example.com",
@@ -357,8 +349,8 @@ async def test_import_patron_home_branch_is_case_insensitive(wizard_db):
 
     from app.models.user import User
     fetched = await wizard_db.get(User, user_id)
-    assert fetched.home_branch_id == 1, (
-        f"lowercase main should resolve to Branch.id=1; got home_branch_id={fetched.home_branch_id!r}"
+    assert fetched.home_branch_id == branch.id, (
+        f"lowercase main should resolve to Branch.id={branch.id}; got home_branch_id={fetched.home_branch_id!r}"
     )
 
 

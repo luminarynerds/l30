@@ -58,6 +58,18 @@ class Settings(BaseSettings):
     # Cloudflare Turnstile (bot verification on public forms)
     # If unset, verification is fail-open in dev. Production deployments MUST set this.
     turnstile_secret_key: str | None = Field(default=None, alias="CF_TURNSTILE_SECRET")
+    # Explicit self-host escape hatch: bypasses Turnstile verification entirely,
+    # even in production, when no Cloudflare account exists to issue a secret.
+    # Default False -- a hosted/production deployment that does not set this
+    # keeps the existing fail-closed behavior. Opt-in only.
+    turnstile_disabled: bool = Field(default=False, alias="TURNSTILE_DISABLED")
+
+    # Whether admin-role accounts (admin/super_admin/director) are FORCED to set
+    # up TOTP 2FA on login. Default True keeps the hardened behavior for hosted
+    # deployments. Self-host/fork builds set this False so an operator can log in
+    # and evaluate the system without standing up an authenticator app first
+    # (2FA remains available to opt into via account settings, just not forced).
+    require_admin_2fa: bool = Field(default=True, alias="REQUIRE_ADMIN_2FA")
 
     # Public records clerk notification (public-form submissions)
     public_records_clerk_email: str | None = Field(default=None, alias="PUBLIC_RECORDS_CLERK_EMAIL")
@@ -445,7 +457,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",")]
+        # Filter blank entries: a trailing/doubled comma in CORS_ORIGINS
+        # (e.g. "https://a.com,https://b.com,") used to produce a bare ""
+        # in the list, which CORSMiddleware would treat as an allowed
+        # origin literal.
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache

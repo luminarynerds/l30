@@ -44,8 +44,15 @@ class TestProvidersEndpoints:
             assert "name" in data
 
     async def test_search_providers(self, client: AsyncClient):
-        """Test provider search endpoint with full-text search."""
-        response = await client.get("/api/v1/legal/providers/search?q=immigration")
+        """Test provider search endpoint with full-text search.
+
+        /providers/search is POST-only with a JSON body (LegalServiceProviderSearchRequest)
+        -- there's no GET /providers/search, so a GET here previously matched
+        GET /providers/{provider_id} instead, with "search" failing int coercion (422).
+        """
+        response = await client.post(
+            "/api/v1/legal/providers/search", json={"query": "immigration"}
+        )
         assert response.status_code in [200, 401, 403, 404]
         if response.status_code == 200:
             data = response.json()
@@ -161,13 +168,20 @@ class TestTask5Integration:
         assert response.status_code in [200, 401, 403, 404]
 
     async def test_multiple_provider_types_search(self, client: AsyncClient):
-        """Test searching for different types of legal providers."""
+        """Test searching for different types of legal providers.
+
+        /providers/search is POST-only with a JSON body -- see test_search_providers.
+        """
         # Civil rights providers
-        response1 = await client.get("/api/v1/legal/providers/search?q=civil%20rights")
+        response1 = await client.post(
+            "/api/v1/legal/providers/search", json={"query": "civil rights"}
+        )
         assert response1.status_code in [200, 401, 403, 404]
 
         # Immigration providers
-        response2 = await client.get("/api/v1/legal/providers/search?q=immigration")
+        response2 = await client.post(
+            "/api/v1/legal/providers/search", json={"query": "immigration"}
+        )
         assert response2.status_code in [200, 401, 403, 404]
 
     async def test_combined_resource_discovery(self, client: AsyncClient):
