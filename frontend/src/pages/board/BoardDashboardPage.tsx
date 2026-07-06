@@ -22,6 +22,7 @@ import api from "../../api/api"
 import { API_BASE } from "@/api/types"
 import { useBranding } from '@/contexts/BrandingContext'
 import PageContainer from '@/components/layout/PageContainer'
+import { getCurrentLocale } from '@/i18n'
 
 interface BoardMeeting {
   id: number
@@ -104,7 +105,7 @@ const quickLinks = [
 ]
 
 function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString("en-US", {
+  return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -114,14 +115,14 @@ function formatDate(dateString: string): string {
 
 function formatTime(timeString?: string): string | null {
   if (!timeString) return null
-  return new Date(timeString).toLocaleTimeString("en-US", {
+  return new Date(timeString).toLocaleTimeString(getCurrentLocale(), {
     hour: "numeric",
     minute: "2-digit",
   })
 }
 
 function formatDateTime(dateString: string): string {
-  return new Date(dateString).toLocaleString("en-US", {
+  return new Date(dateString).toLocaleString(getCurrentLocale(), {
     month: "short",
     day: "numeric",
     hour: "numeric",

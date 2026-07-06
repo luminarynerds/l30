@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
 import { clsx } from '@/utils/helpers'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
 
 // Types for public reading lists
@@ -113,7 +113,7 @@ async function fetchTrendingLists(limit: number = 6): Promise<TrendingListsRespo
 // Format date to readable string
 function formatDate(dateString: string): string {
   const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(getCurrentLocale(), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

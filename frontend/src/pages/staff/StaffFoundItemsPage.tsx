@@ -6,6 +6,7 @@ import React, { useState, useEffect, useCallback } from "react"
 import { Package, MapPin, Calendar, Tag, Archive, ChevronDown, ChevronUp, Search } from "lucide-react"
 import { AdminShell } from "../../components/shells/AdminShell"
 import { listFoundItems, type FoundItem } from "@/api/found-items-api"
+import { getCurrentLocale } from '@/i18n'
 
 const STATUS_OPTIONS = [
   { value: "", label: "All" },
@@ -29,7 +30,7 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
+  return new Date(iso).toLocaleDateString(getCurrentLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",

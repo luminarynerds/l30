@@ -8,6 +8,7 @@ import { ListChecks, Search, Trash2, Eye, EyeOff, Pencil, X, Check, User } from 
 import { fetchApi } from '@/lib/api-client'
 import { AdminShell } from '../components/shells/AdminShell'
 import toast from 'react-hot-toast'
+import { getCurrentLocale } from '@/i18n'
 
 interface ReadingListAdmin {
   id: number
@@ -24,7 +25,7 @@ interface ReadingListAdmin {
 
 function formatDate(iso: string | null): string {
   if (!iso) return '-'
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return new Date(iso).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 export default function AdminReadingListsPage() {

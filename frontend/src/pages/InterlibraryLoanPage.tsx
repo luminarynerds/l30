@@ -50,7 +50,7 @@ import {
   type DueRemindersResponse,
 } from '../api/interlibrary-loan-api'
 import { listBranches, type Branch } from '../api/branch-api'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { clean } from '@/lib/utils'
 import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
@@ -88,7 +88,7 @@ function StatusBadge({ status }: { status: ILLRequestStatus }) {
 function formatDate(d: string | null): string {
   if (!d) return '--'
   const safe = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d + 'T12:00:00' : d
-  return new Date(safe).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return new Date(safe).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 // ==================== Patron: Request Form ====================

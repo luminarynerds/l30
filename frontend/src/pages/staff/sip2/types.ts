@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import type { SIP2Terminal } from "@/api/sip2-api"
+import { getCurrentLocale } from '@/i18n'
 
 export type ViewMode = "terminals" | "transactions"
 export type ModalType = "terminal" | "detail" | null
@@ -55,7 +56,7 @@ export function terminalToFormData(terminal: SIP2Terminal): TerminalFormData {
 
 export function formatDate(dateStr: string | null) {
   if (!dateStr) return "Never"
-  return new Date(dateStr).toLocaleString("en-US", {
+  return new Date(dateStr).toLocaleString(getCurrentLocale(), {
     month: "short",
     day: "numeric",
     hour: "numeric",

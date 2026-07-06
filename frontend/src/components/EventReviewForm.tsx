@@ -7,6 +7,7 @@ import FocusTrap from 'focus-trap-react'
 import type { Event } from '@/api/api'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useBranding } from '@/contexts/BrandingContext'
+import { getCurrentLocale } from '@/i18n'
 
 interface EventReviewFormProps {
   event: Event
@@ -53,7 +54,7 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
                 {event.title}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                {new Date(event.start_time).toLocaleDateString('en-US', {
+                {new Date(event.start_time).toLocaleDateString(getCurrentLocale(), {
                   weekday: 'long',
                   month: 'long',
                   day: 'numeric',

@@ -21,6 +21,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '@/i18n/I18nContext'
 import { AdminShell } from '../components/shells/AdminShell'
+import { getCurrentLocale } from '@/i18n'
 import {
   getEvent,
   getEventRegistrations,
@@ -41,7 +42,7 @@ import {
 const STAFF_ROLES = ['admin', 'super_admin', 'director', 'staff']
 
 function formatDateTime(s: string): string {
-  return new Date(s).toLocaleDateString('en-US', {
+  return new Date(s).toLocaleDateString(getCurrentLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

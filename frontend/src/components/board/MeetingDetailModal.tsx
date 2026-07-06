@@ -6,6 +6,7 @@ import React, { useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { X, Calendar, Clock, MapPin, FileText, Edit2 } from 'lucide-react'
 import type { BoardMeeting } from './MeetingsSection'
+import { getCurrentLocale } from '@/i18n'
 
 interface MeetingDetailModalProps {
   meeting: BoardMeeting
@@ -79,7 +80,7 @@ export default function MeetingDetailModal({
                 </span>
               </div>
               <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {new Date(meeting.scheduled_date).toLocaleDateString('en-US', {
+                {new Date(meeting.scheduled_date).toLocaleDateString(getCurrentLocale(), {
                   weekday: 'long',
                   year: 'numeric',
                   month: 'long',

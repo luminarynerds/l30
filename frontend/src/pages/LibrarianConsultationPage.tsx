@@ -8,6 +8,7 @@ import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { fetchApi } from '@/api/fetchApi'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { getCurrentLocale } from '@/i18n'
 
 // ============================================================================
 // Type Definitions
@@ -150,7 +151,7 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
             return <div key={idx} aria-hidden="true" className="min-h-[44px]" />
           }
           const dayDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day)
-          const dayLabel = dayDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+          const dayLabel = dayDate.toLocaleDateString(getCurrentLocale(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
           const highlighted = isDateHighlighted(day)
           return (
             <button
@@ -191,7 +192,7 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
   const isFull = spotsLeft <= 0
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
@@ -273,7 +274,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
   const [showConfirmation, setShowConfirmation] = useState(false)
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
@@ -388,7 +389,7 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
   const notesId = useId()
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
       weekday: 'long',
       month: 'long',
       day: 'numeric',

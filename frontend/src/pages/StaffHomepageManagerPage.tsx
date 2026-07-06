@@ -28,7 +28,7 @@ import {
   type DayHours, type HoursOverride, type LibraryHoursResponse,
 } from '@/api/domains/content/homepage-content-api'
 import { AdminShell } from '../components/shells/AdminShell'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 
 // ─── Icon registry ───────────────────────────────────────────────
 
@@ -936,7 +936,7 @@ function formatDate(iso: string): string {
     const month = parts[1] ?? 1
     const day = parts[2] ?? 1
     const d = new Date(year, month - 1, day)
-    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+    return d.toLocaleDateString(getCurrentLocale(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
   } catch {
     return iso
   }

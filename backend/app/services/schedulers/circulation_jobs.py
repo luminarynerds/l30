@@ -14,6 +14,7 @@ from ...core.config import get_settings
 from ...core.database import AsyncSessionLocal, engine
 from ...core.email import send_email, COLORS
 from ...core.frontend_routes import routes
+from ...core.i18n import get_patron_language
 from ...core.logging import get_logger
 from ...models.audit_log import AuditAction, AuditLog
 from ...models.catalog import CatalogItem
@@ -36,6 +37,7 @@ from ..job_failure_service import (
     process_retry_queue,
 )
 from ..notifications.preference_gate import should_send_email
+from ..notifications.templates import render_hold_ready_email
 from .retention_jobs import _send_overdue_notification_email
 
 settings = get_settings()
@@ -268,7 +270,7 @@ async def expire_old_holds() -> None:
                         # Send notification to next patron in queue (email + SMS if enabled)
                         if next_hold.user and next_hold.item:
                             notification_sent = await _send_hold_ready_notification(
-                                next_hold.user, next_hold.item, db
+                                next_hold.user, next_hold.item, db, hold=next_hold
                             )
                             if notification_sent:
                                 notifications_sent += 1
@@ -510,36 +512,15 @@ async def _send_hold_expired_notification(
 
 
 async def _send_hold_ready_notification(
-    user: User, item: CatalogItem, db: Optional[AsyncSession] = None
+    user: User,
+    item: CatalogItem,
+    db: Optional[AsyncSession] = None,
+    hold: Optional[Hold] = None,
 ) -> bool:
     from ..sms_service import SMSService
 
-    subject = f"Your hold is ready: {item.title}"
-
-    html_content = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Your Hold is Ready!</h2>
-        <p>Hi {user.first_name},</p>
-        <p>Great news! The item you placed on hold is now available for pickup:</p>
-        <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <strong style="color: {COLORS['heading']};">{item.title}</strong>
-            {f'<br><span style="color: {COLORS["body"]};">by {item.author}</span>' if item.author else ''}
-        </div>
-        <p>Please pick up your item within <strong>{settings.hold_expiry_days} days</strong>
-           or your hold will expire and the item will be made available to other patrons.</p>
-        <p style="text-align: center; margin: 30px 0;">
-            <a href="{routes.url(settings.frontend_url, routes.account_holds_alt)}"
-               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
-                      text-decoration: none; border-radius: 5px; display: inline-block;">
-                View My Holds
-            </a>
-        </p>
-        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-        <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - {settings.library_name}
-        </p>
-    </div>
-    """
+    lang = await get_patron_language(user, db)
+    subject, html_content = render_hold_ready_email(user, item, hold, lang)
 
     email_sent = await send_email(user.email, subject, html_content)
 

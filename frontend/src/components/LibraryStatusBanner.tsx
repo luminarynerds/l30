@@ -66,7 +66,8 @@ export default function LibraryStatusBanner({
   if (!openStatus || !todayHours) return <></>
 
   return (
-    <div
+    <section
+      aria-label={t('home.hours.statusRegion')}
       className={clsx(
         'bg-lsc-cream/95 dark:bg-earth-900/95 border-b border-lsc-border dark:border-earth-700',
         className
@@ -112,6 +113,6 @@ export default function LibraryStatusBanner({
           )}
         </div>
       </div>
-    </div>
+    </section>
   )
 }

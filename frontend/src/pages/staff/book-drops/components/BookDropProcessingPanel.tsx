@@ -5,7 +5,7 @@
 import React from "react"
 import { Loader2, Activity, Square, Package, Play, History } from "lucide-react"
 import { CheckInSession } from "@/api/book-drop-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 interface BookDropProcessingPanelProps {
   currentSession: CheckInSession | null
@@ -39,7 +39,7 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
   const { t } = useTranslation()
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return "N/A"
-    return new Date(dateStr).toLocaleString("en-US", {
+    return new Date(dateStr).toLocaleString(getCurrentLocale(), {
       month: "short",
       day: "numeric",
       hour: "numeric",

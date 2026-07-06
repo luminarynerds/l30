@@ -26,6 +26,7 @@ import {
 import api from "../../api/api";
 import { clean } from '@/lib/utils';
 import PageContainer from '@/components/layout/PageContainer'
+import { getCurrentLocale } from '@/i18n'
 
 interface BoardMotion {
   id: number;
@@ -169,7 +170,7 @@ export default function BoardMotionDetailPage() {
   }, [motionId]);
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       weekday: "long",
       year: "numeric",
       month: "long",
@@ -179,7 +180,7 @@ export default function BoardMotionDetailPage() {
 
   const formatDateTime = (dateString?: string) => {
     if (!dateString) return null;
-    return new Date(dateString).toLocaleString("en-US", {
+    return new Date(dateString).toLocaleString(getCurrentLocale(), {
       year: "numeric",
       month: "short",
       day: "numeric",

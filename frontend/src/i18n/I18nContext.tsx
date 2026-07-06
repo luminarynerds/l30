@@ -51,34 +51,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // On mount: if authenticated, fetch language_preference from API and override localStorage
-  useEffect(() => {
-    const token = getAccessToken()
-    if (!token) return
-
-    fetchApi<{ language_preference?: string | null }>('/learning/preferences', { token }).catch(() => ({} as { language_preference?: string | null }))
-      .then((data) => {
-        const apiLang = data?.language_preference
-        if (apiLang && isValidLanguage(apiLang) && apiLang !== language) {
-          localStorage.setItem(STORAGE_KEY, apiLang)
-          const lang = apiLang as Language
-          if (!isLanguageLoaded(lang)) {
-            loadLanguage(lang).then(() => {
-              setLanguageState(lang)
-              setRtl(isRTL(lang))
-            })
-          } else {
-            setLanguageState(lang)
-            setRtl(isRTL(lang))
-          }
-        }
-      })
-      .catch(() => {
-        // Silent fail -- localStorage value is fine as fallback
-      })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   const setLanguage = useCallback((lang: Language) => {
     // Save to localStorage immediately
     if (typeof window !== 'undefined') {
@@ -185,4 +157,41 @@ export function useLanguage() {
     throw new Error('useLanguage must be used within I18nProvider')
   }
   return { language: context.language, setLanguage: context.setLanguage, isRTL: context.isRTL }
+}
+
+/**
+ * Applies the account's saved language once per login.
+ *
+ * Mounted inside AuthProvider (I18nProvider itself renders above it and can't
+ * see auth state — at provider mount the access token isn't restored yet, so
+ * a mount-time fetch would silently never run). When auth becomes ready this
+ * fetches the saved preference and applies it if it differs, so a patron's
+ * language follows them to a fresh device. localStorage remains the source of
+ * truth between logins.
+ */
+export function LanguagePreferenceSync({ isAuthenticated }: { isAuthenticated: boolean }) {
+  const { language, setLanguage } = useTranslation()
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+    const token = getAccessToken()
+    if (!token) return
+
+    let cancelled = false
+    fetchApi<{ language_preference?: string | null }>('/learning/preferences', { token })
+      .then((data) => {
+        const apiLang = data?.language_preference
+        if (!cancelled && apiLang && isValidLanguage(apiLang) && apiLang !== language) {
+          setLanguage(apiLang as Language)
+        }
+      })
+      .catch(() => {
+        // Silent fail -- localStorage value is fine as fallback
+      })
+    return () => { cancelled = true }
+  // Apply once per auth transition, not on every language change.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated])
+
+  return null
 }

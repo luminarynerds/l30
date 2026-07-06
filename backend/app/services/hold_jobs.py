@@ -3,6 +3,7 @@
 
 import html
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from typing import Optional
 
 from sqlalchemy import and_, or_, select, update
@@ -13,11 +14,13 @@ from ..core.config import get_settings
 from ..core.frontend_routes import routes
 from ..core.database import AsyncSessionLocal
 from ..core.email import send_email, COLORS
+from ..core.i18n import get_patron_language
 from ..core.logging import get_logger
 from ..models.catalog import CatalogItem
 from ..models.circulation import Hold, HoldStatus
 from ..models.sms import SMSNotificationType
 from ..models.user import User
+from .notifications.templates import render_hold_expiring_email, render_hold_ready_email
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -127,7 +130,7 @@ async def expire_old_holds() -> None:
                         # Send notification to next patron in queue (email + SMS if enabled)
                         if next_hold.user and next_hold.item:
                             notification_sent = await _send_hold_ready_notification(
-                                next_hold.user, next_hold.item, db
+                                next_hold.user, next_hold.item, db, hold=next_hold
                             )
                             if notification_sent:
                                 notifications_sent += 1
@@ -283,36 +286,13 @@ async def _send_hold_expired_notification(
 async def _send_hold_ready_notification(
     user: User,
     item: CatalogItem,
-    db: Optional[AsyncSession] = None
+    db: Optional[AsyncSession] = None,
+    hold: Optional[Hold] = None,
 ) -> bool:
     from .sms_service import SMSService
 
-    subject = f"Your hold is ready: {item.title}"
-
-    html_content = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Your Hold is Ready!</h2>
-        <p>Hi {html.escape(user.first_name or "")},</p>
-        <p>Great news! The item you placed on hold is now available for pickup:</p>
-        <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <strong style="color: {COLORS['heading']};">{html.escape(item.title or "")}</strong>
-            {f'<br><span style="color: {COLORS["body"]};">by {html.escape(item.author)}</span>' if item.author else ''}
-        </div>
-        <p>Please pick up your item within <strong>{settings.hold_expiry_days} days</strong>
-           or your hold will expire and the item will be made available to other patrons.</p>
-        <p style="text-align: center; margin: 30px 0;">
-            <a href="{routes.url(settings.frontend_url, routes.account_holds_alt)}"
-               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
-                      text-decoration: none; border-radius: 5px; display: inline-block;">
-                View My Holds
-            </a>
-        </p>
-        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-        <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - {settings.library_name}
-        </p>
-    </div>
-    """
+    lang = await get_patron_language(user, db)
+    subject, html_content = render_hold_ready_email(user, item, hold, lang)
 
     email_sent = await send_email(user.email, subject, html_content)
 
@@ -434,6 +414,8 @@ async def send_hold_expiration_reminders() -> None:
                         user=hold.user,
                         item=hold.item,
                         expires_at=hold.expires_at,
+                        hold=hold,
+                        db=db,
                     )
 
                     if notification_sent:
@@ -481,49 +463,18 @@ async def send_hold_expiration_reminders() -> None:
 
 
 async def _send_hold_expiration_reminder_notification(
-    user: User, item: CatalogItem, expires_at: datetime
+    user: User,
+    item: CatalogItem,
+    expires_at: datetime,
+    hold: Optional[Hold] = None,
+    db: Optional[AsyncSession] = None,
 ) -> bool:
-    subject = "Reminder: Your hold expires soon"
-
-    # Format expiration date nicely
-    expires_date_str = expires_at.strftime("%B %d, %Y")
-    days_until_expiry = (expires_at - datetime.now(timezone.utc)).days
-    if days_until_expiry <= 0:
-        days_message = "today"
-    elif days_until_expiry == 1:
-        days_message = "tomorrow"
-    else:
-        days_message = f"in {days_until_expiry} days"
-
-    html_content = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Hold Expiration Reminder</h2>
-        <p>Hi {html.escape(user.first_name or "")},</p>
-        <p>This is a friendly reminder that your hold is expiring <strong>{days_message}</strong>!</p>
-        <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <strong style="color: {COLORS['heading']};">{html.escape(item.title or "")}</strong>
-            {f'<br><span style="color: {COLORS["body"]};">by {html.escape(item.author)}</span>' if item.author else ''}
-        </div>
-        <div style="background-color: #FFF3E0; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #FF9800;">
-            <p style="margin: 0;">
-                <strong style="color: #E65100;">Expiration Date:</strong> {expires_date_str}
-            </p>
-        </div>
-        <p>Please visit the library to pick up your item before it expires.
-           If you're unable to pick it up, you may cancel your hold from your account.</p>
-        <p style="text-align: center; margin: 30px 0;">
-            <a href="{routes.url(settings.frontend_url, routes.account_holds_alt)}"
-               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
-                      text-decoration: none; border-radius: 5px; display: inline-block;">
-                View My Holds
-            </a>
-        </p>
-        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-        <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - {settings.library_name}
-        </p>
-    </div>
-    """
+    days_until_expiry = max((expires_at - datetime.now(timezone.utc)).days, 0)
+    lang = await get_patron_language(user, db)
+    effective_hold = hold if hold is not None else SimpleNamespace(expires_at=expires_at)
+    subject, html_content = render_hold_expiring_email(
+        user, item, effective_hold, days_until_expiry, lang
+    )
 
     try:
         return await send_email(user.email, subject, html_content)

@@ -21,7 +21,7 @@ import {
 } from '../api/book-clubs-api'
 import { patronCapacityBadge } from '@/utils/bookClubCapacity'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { isApiError } from '@/lib/api-client'
 
@@ -511,7 +511,7 @@ export default function BookClubDetailPage(): React.ReactElement {
                   >
                     <div className="w-12 h-12 rounded-xl bg-lsc-rose/10 flex flex-col items-center justify-center text-lsc-rose shrink-0">
                       <span className="text-xs font-medium">
-                        {new Date(mtg.date).toLocaleDateString('en-US', { month: 'short' })}
+                        {new Date(mtg.date).toLocaleDateString(getCurrentLocale(), { month: 'short' })}
                       </span>
                       <span className="text-lg font-bold leading-tight">
                         {new Date(mtg.date).getDate()}
@@ -524,7 +524,7 @@ export default function BookClubDetailPage(): React.ReactElement {
                       <div className="flex flex-wrap items-center gap-3 mt-1">
                         <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           <Clock className="w-3.5 h-3.5" />
-                          {new Date(mtg.date).toLocaleTimeString('en-US', {
+                          {new Date(mtg.date).toLocaleTimeString(getCurrentLocale(), {
                             hour: 'numeric',
                             minute: '2-digit',
                           })}

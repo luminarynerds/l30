@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback, useMemo } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { Loader2, Calendar, BookOpen, Heart, Bell, Search, User, Baby, X, Plus, ChevronLeft, ChevronRight } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
 import { fetchApi } from '@/api/fetchApi'
@@ -79,10 +79,10 @@ const formatDate = (d: string | null, isExact: boolean): string => {
   if (!d) return "Coming Soon"
   const date = new Date(d)
   if (!isExact) {
-    const month = date.toLocaleDateString("en-US", { month: "long" })
+    const month = date.toLocaleDateString(getCurrentLocale(), { month: "long" })
     return `Coming ${month} ${date.getFullYear()}`
   }
-  return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })
+  return date.toLocaleDateString(getCurrentLocale(), { weekday: "short", month: "short", day: "numeric", year: "numeric" })
 }
 
 const getDaysLabel = (days: number | null): string => {

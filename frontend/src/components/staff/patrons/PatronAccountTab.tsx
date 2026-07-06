@@ -30,7 +30,7 @@ import {
   type AccountPaymentMethod,
   type TransactionType,
 } from "../../../api/domains/staff/patron-account-api"
-import { useTranslation, formatCurrency } from '@/i18n'
+import { useTranslation, formatCurrency, getCurrentLocale } from '@/i18n'
 import { clean } from '@/lib/utils'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
@@ -327,7 +327,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                     Bal: {fmt(tx.balance_after)}
                   </p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
-                    {new Date(tx.created_at).toLocaleDateString("en-US", {
+                    {new Date(tx.created_at).toLocaleDateString(getCurrentLocale(), {
                       month: "short",
                       day: "numeric",
                       hour: "numeric",

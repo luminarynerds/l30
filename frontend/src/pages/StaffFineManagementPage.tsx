@@ -18,7 +18,7 @@ import type {
   PaymentPlan, FineAnalytics,
 } from "../api/fines-api"
 import * as finesApi from "../api/fines-api"
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { clean } from '@/lib/utils'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
@@ -83,7 +83,7 @@ function formatCurrency(cents: number): string {
 }
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+  return new Date(iso).toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric", year: "numeric" })
 }
 
 // ============ Active Fines Tab ============

@@ -204,8 +204,7 @@ export function applyThemeClasses(settings: AccessibilitySettings): void {
     loadTheme('colorblind').catch((e) => Sentry.captureException(e instanceof Error ? e : new Error(String(e))));
   }
 
-  // Language
-  root.setAttribute('lang', settings.language);
+  // Language: owned by I18nContext (document.documentElement.lang), not set here.
 
   // Plain Language (simplify jargon)
   root.classList.toggle('plain-language', settings.plainLanguage);

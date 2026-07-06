@@ -10,11 +10,12 @@
 import { Link } from 'react-router-dom'
 import { Calendar, ChevronRight } from 'lucide-react'
 import type { UpcomingIndieEvent } from '@/api/indie-catalog-api'
+import { getCurrentLocale } from '@/i18n'
 
 function formatEventDate(iso: string): string {
   if (!iso) return ''
   const d = new Date(iso)
-  return d.toLocaleDateString('en-US', {
+  return d.toLocaleDateString(getCurrentLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

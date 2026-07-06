@@ -4,6 +4,7 @@
  */
 import { ArrowRight } from 'lucide-react'
 import { LegalCollection } from '@/api/legal-api'
+import { useTranslation } from '@/i18n'
 
 interface RelatedCollectionsProps {
   relatedCollections: LegalCollection[]
@@ -14,6 +15,7 @@ export default function RelatedCollections({
   relatedCollections,
   onCollectionClick,
 }: RelatedCollectionsProps) {
+  const { t } = useTranslation()
   if (!relatedCollections || relatedCollections.length === 0) {
     return null
   }
@@ -21,7 +23,7 @@ export default function RelatedCollections({
   return (
     <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
       <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-3 text-sm">
-        Related Legal Journeys
+        {t('components.legal.relatedCollections.relatedLegalJourneys', 'Related Legal Journeys')}
       </h4>
       <div className="space-y-2">
         {relatedCollections.map((collection) => (
