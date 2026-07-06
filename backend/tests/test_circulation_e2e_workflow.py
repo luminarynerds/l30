@@ -13,7 +13,7 @@ This test suite verifies the complete circulation workflow including:
 - Edge cases and error handling
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
@@ -485,13 +485,30 @@ async def test_multiple_patrons_checkout_same_item_type(test_db, multiple_patron
 
 @pytest.mark.asyncio
 async def test_checkout_creates_unique_constraint_on_active_checkout(test_db, test_patron, catalog_items):
-    """Test: Only one active checkout per item copy (unique constraint)."""
+    """Test: Only one active checkout per item copy (unique constraint).
+
+    Uniqueness is enforced on item_copy_id (ix_active_item_copy_checkout),
+    not item_id -- a multi-copy title must allow one active checkout per
+    copy concurrently (see #1427). Both checkouts need to reference the
+    SAME copy to actually exercise the constraint; leaving item_copy_id
+    unset on both would insert two NULLs, which Postgres treats as
+    non-colliding for a unique index.
+    """
     item = catalog_items[0]
+    copy = ItemCopy(
+        catalog_item_id=item.id,
+        barcode="E2E-UNIQUE-COPY-001",
+        condition=ItemCondition.GOOD,
+    )
+    test_db.add(copy)
+    await test_db.commit()
+    await test_db.refresh(copy)
 
     # First checkout
     checkout1 = Checkout(
         user_id=test_patron.id,
         item_id=item.id,
+        item_copy_id=copy.id,
         status=CheckoutStatus.active,
         checked_out_at=datetime.now(),
         due_date=datetime.now() + timedelta(days=21),
@@ -499,11 +516,12 @@ async def test_checkout_creates_unique_constraint_on_active_checkout(test_db, te
     test_db.add(checkout1)
     await test_db.commit()
 
-    # Try to create another active checkout for same item (should fail)
+    # Try to create another active checkout for the same copy (should fail)
     # This would be enforced by unique constraint in the database
     checkout2 = Checkout(
         user_id=test_patron.id,
         item_id=item.id,
+        item_copy_id=copy.id,
         status=CheckoutStatus.active,
         checked_out_at=datetime.now(),
         due_date=datetime.now() + timedelta(days=21),
@@ -524,13 +542,16 @@ async def test_checkout_creates_unique_constraint_on_active_checkout(test_db, te
 async def test_renew_item_extends_due_date(test_db, test_patron, catalog_items):
     """Test: Renewing an item extends the due date by loan period."""
     item = catalog_items[0]
-    original_due_date = datetime.now() + timedelta(days=21)
+    # due_date is a tz-aware column; Postgres round-trips it back as
+    # tz-aware, so a naive datetime.now() would compare unequal (not error,
+    # just silently False) to the refreshed value below.
+    original_due_date = datetime.now(timezone.utc) + timedelta(days=21)
 
     checkout = Checkout(
         user_id=test_patron.id,
         item_id=item.id,
         status=CheckoutStatus.active,
-        checked_out_at=datetime.now(),
+        checked_out_at=datetime.now(timezone.utc),
         due_date=original_due_date,
         renewal_count=0,
     )
@@ -633,9 +654,11 @@ async def test_return_item_on_time_no_fine(test_db, test_patron, catalog_items):
     test_db.add(checkout)
     await test_db.commit()
 
-    # Return on time (1 day before due date)
+    # Return on time (1 day before due date). Subtracting from checkout time
+    # (now) instead of due_date would put returned_at BEFORE checked_out_at,
+    # violating ck_checkout_return_after_checkout.
     checkout.status = CheckoutStatus.returned
-    checkout.returned_at = datetime.now() - timedelta(days=1)
+    checkout.returned_at = due_date - timedelta(days=1)
     await test_db.commit()
 
     # Verify no fine
@@ -948,12 +971,14 @@ async def test_complete_workflow_checkout_renew_return_fine(test_db, test_patron
     item = catalog_items[0]
 
     # 1. CHECKOUT
-    due_date = datetime.now() + timedelta(days=21)
+    # due_date is a tz-aware column; use tz-aware datetimes so the value
+    # compares equal after the refresh() round-trip below.
+    due_date = datetime.now(timezone.utc) + timedelta(days=21)
     checkout = Checkout(
         user_id=test_patron.id,
         item_id=item.id,
         status=CheckoutStatus.active,
-        checked_out_at=datetime.now(),
+        checked_out_at=datetime.now(timezone.utc),
         due_date=due_date,
         renewal_count=0,
     )

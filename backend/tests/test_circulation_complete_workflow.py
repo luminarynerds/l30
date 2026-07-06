@@ -15,7 +15,7 @@ This comprehensive test suite validates the entire circulation workflow includin
 Tests are designed to run end-to-end with proper test isolation.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import uuid
 
@@ -515,13 +515,16 @@ async def test_multiple_patrons_can_checkout_different_copies(test_db, multiple_
 async def test_renew_item_extends_due_date(test_db, unique_patron, test_books):
     """Test: Renewing an item extends the due date by loan period."""
     item = test_books[0]
-    original_due_date = datetime.now() + timedelta(days=21)
+    # due_date is a tz-aware column; Postgres round-trips it back as
+    # tz-aware, so a naive datetime.now() would compare unequal (not error,
+    # just silently False) to the refreshed value below.
+    original_due_date = datetime.now(timezone.utc) + timedelta(days=21)
 
     checkout = Checkout(
         user_id=unique_patron.id,
         item_id=item.id,
         status=CheckoutStatus.active,
-        checked_out_at=datetime.now(),
+        checked_out_at=datetime.now(timezone.utc),
         due_date=original_due_date,
         renewal_count=0,
     )
@@ -940,12 +943,14 @@ async def test_complete_workflow_checkout_renew_return_with_fine(test_db, unique
     item = test_books[0]
 
     # 1. CHECKOUT
-    due_date = datetime.now() + timedelta(days=21)
+    # due_date is a tz-aware column; use tz-aware datetimes so the value
+    # compares equal after the refresh() round-trip below.
+    due_date = datetime.now(timezone.utc) + timedelta(days=21)
     checkout = Checkout(
         user_id=unique_patron.id,
         item_id=item.id,
         status=CheckoutStatus.active,
-        checked_out_at=datetime.now(),
+        checked_out_at=datetime.now(timezone.utc),
         due_date=due_date,
         renewal_count=0,
     )

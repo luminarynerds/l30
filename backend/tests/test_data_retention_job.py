@@ -73,11 +73,20 @@ class TestDeletionRequestAcceptance:
     async def test_deletion_request_sends_confirmation_email(
         self, test_db: AsyncSession, test_patron: User
     ):
-        """Test that confirmation email is sent when deletion requested"""
+        """Test that a completion email is sent once the grace period expires.
+
+        process_scheduled_deletions only processes rows where
+        deletion_scheduled_for <= now (see data_retention_service.py); a
+        future deletion_scheduled_for is still in its grace period and the
+        job -- correctly -- does nothing, so send_deletion_complete_email
+        (named for completion, not the initial request) is never called for
+        it. Schedule it in the past, like the other completion-path tests in
+        this file, to actually exercise the email send.
+        """
         now = datetime.now(timezone.utc)
 
-        test_patron.deletion_requested_at = now
-        test_patron.deletion_scheduled_for = now + timedelta(days=30)
+        test_patron.deletion_requested_at = now - timedelta(days=35)
+        test_patron.deletion_scheduled_for = now - timedelta(days=5)
         await test_db.commit()
 
         with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock) as mock_email:

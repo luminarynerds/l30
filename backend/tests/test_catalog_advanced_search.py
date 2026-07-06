@@ -351,10 +351,8 @@ class TestAdvancedSearchAPI:
     """Test advanced search API endpoints"""
 
     @pytest.mark.asyncio
-    async def test_advanced_search_endpoint(self, test_db: AsyncSession):
+    async def test_advanced_search_endpoint(self, test_db: AsyncSession, client):
         """Test POST /catalog/search/advanced endpoint"""
-        from app.main import app
-
         # Create test items
         item1 = CatalogItem(
             title="Advanced Python Programming",
@@ -375,21 +373,24 @@ class TestAdvancedSearchAPI:
         test_db.add_all([item1, item2])
         await test_db.commit()
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-            # Advanced search
-            response = await client.post(
-                "/api/v1/catalog/search/advanced",
-                json={
-                    "title": "Python",
-                    "subject": "Programming",
-                    "operator": "AND"
-                }
-            )
+        # Advanced search -- use the shared `client` fixture, which overrides
+        # get_db to reuse this test's own engine/session; a manually built
+        # AsyncClient(transport=ASGITransport(app=app)) instead falls through
+        # to the app's real get_db and can bind to a stale event loop from an
+        # earlier test ("RuntimeError: Event loop is closed").
+        response = await client.post(
+            "/api/v1/catalog/search/advanced",
+            json={
+                "title": "Python",
+                "subject": "Programming",
+                "operator": "AND"
+            }
+        )
 
-            assert response.status_code == 200
-            data = response.json()
-            assert len(data["results"]) == 1
-            assert data["results"][0]["title"] == "Advanced Python Programming"
+        assert response.status_code == 200
+        data = response.json()
+        assert len(data["results"]) == 1
+        assert data["results"][0]["title"] == "Advanced Python Programming"
 
     @pytest.mark.asyncio
     async def test_advanced_search_returns_paginated_results(self, test_db: AsyncSession):
