@@ -10,6 +10,7 @@ import api from "../../api/api";
 import { API_BASE } from '@/api/types'
 import { useBranding } from '@/contexts/BrandingContext'
 import PageContainer from '@/components/layout/PageContainer'
+import { getCurrentLocale } from '@/i18n'
 
 interface Committee {
   id: number;
@@ -98,7 +99,7 @@ export default function BoardCommittees() {
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return null;
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       year: "numeric",
       month: "long",
       day: "numeric",

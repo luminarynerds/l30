@@ -5,6 +5,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Mail, ExternalLink, Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { getCurrentLocale } from '@/i18n'
 import {
   getCampaigns,
   getCampaignStatusLabel,
@@ -14,7 +15,7 @@ import {
 
 function formatDate(value: string | null): string {
   if (!value) return '—'
-  return new Date(value).toLocaleDateString('en-US', {
+  return new Date(value).toLocaleDateString(getCurrentLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

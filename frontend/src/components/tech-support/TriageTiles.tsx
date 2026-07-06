@@ -6,9 +6,11 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { KeyRound, CreditCard, Printer, Wifi } from 'lucide-react'
 import { findGuide } from '@/pages/guides/_data'
+import { useTranslation } from '@/i18n'
 
 interface TriageTileMeta {
   guideId: string
+  labelKey: string
   label: string
   icon: React.ReactNode
 }
@@ -21,21 +23,25 @@ interface TriageTilesProps {
 const TILES: TriageTileMeta[] = [
   {
     guideId: 'password-reset',
+    labelKey: 'techSupport.triage.resetPassword',
     label: 'Reset my password',
     icon: <KeyRound aria-hidden="true" className="w-8 h-8" />,
   },
   {
     guideId: 'library-card',
+    labelKey: 'techSupport.triage.cantLogIn',
     label: "Can't log in / library card",
     icon: <CreditCard aria-hidden="true" className="w-8 h-8" />,
   },
   {
     guideId: 'check-print-jobs',
+    labelKey: 'techSupport.triage.printingNotWorking',
     label: "Printing isn't working",
     icon: <Printer aria-hidden="true" className="w-8 h-8" />,
   },
   {
     guideId: 'wifi-troubleshooting',
+    labelKey: 'techSupport.triage.wifiWontConnect',
     label: "WiFi won't connect",
     icon: <Wifi aria-hidden="true" className="w-8 h-8" />,
   },
@@ -44,12 +50,13 @@ const TILES: TriageTileMeta[] = [
 export default function TriageTiles({
   highlightGuideId,
 }: TriageTilesProps = {}): React.ReactElement {
+  const { t } = useTranslation()
   // Resolve hrefs at render time so a stale tile id surfaces loudly
   // (filtered out) rather than producing a broken link.
   const resolved = TILES.map((tile) => {
     const guide = findGuide(tile.guideId)
     return guide ? { ...tile, href: guide.href } : null
-  }).filter((t): t is TriageTileMeta & { href: string } => t !== null)
+  }).filter((tile): tile is TriageTileMeta & { href: string } => tile !== null)
 
   const tileRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
 
@@ -72,7 +79,7 @@ export default function TriageTiles({
       data-testid="tech-triage-tiles"
     >
       <h2 id="tech-triage-heading" className="sr-only">
-        Quick fixes for common problems
+        {t('techSupport.quickFixesHeading', 'Quick fixes for common problems')}
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {resolved.map((tile) => (
@@ -89,7 +96,7 @@ export default function TriageTiles({
               {tile.icon}
             </span>
             <span className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-earth-50">
-              {tile.label}
+              {t(tile.labelKey, tile.label)}
             </span>
           </Link>
         ))}

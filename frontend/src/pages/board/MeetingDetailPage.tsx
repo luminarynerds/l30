@@ -9,7 +9,7 @@ import { Calendar, MapPin, Video, Clock, FileText, Sparkles, ChevronLeft, AlertC
 import api from "../../api/api";
 import MeetingRecordingPlayer from "../../components/board/MeetingRecordingPlayer";
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
 
 interface BoardMeeting {
@@ -172,7 +172,7 @@ export default function MeetingDetailPage() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       weekday: "long",
       year: "numeric",
       month: "long",
@@ -182,7 +182,7 @@ export default function MeetingDetailPage() {
 
   const formatTime = (dateString?: string) => {
     if (!dateString) return null;
-    return new Date(dateString).toLocaleTimeString("en-US", {
+    return new Date(dateString).toLocaleTimeString(getCurrentLocale(), {
       hour: "numeric",
       minute: "2-digit",
     });

@@ -16,6 +16,7 @@ import ShareButton from './ShareButton'
 import { generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/calendarExport'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import RelatedTitlesRail from './events/RelatedTitlesRail'
+import { getCurrentLocale } from '@/i18n'
 
 // Helper to check if event is new (created within last 7 days)
 function isNewThisWeek(createdAt: string): boolean {
@@ -102,7 +103,7 @@ interface EventDetailModalProps {
 
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr)
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(getCurrentLocale(), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -112,7 +113,7 @@ function formatDate(dateStr: string): string {
 
 function formatTime(dateStr: string): string {
   const date = new Date(dateStr)
-  return date.toLocaleTimeString('en-US', {
+  return date.toLocaleTimeString(getCurrentLocale(), {
     hour: 'numeric',
     minute: '2-digit',
   })
@@ -145,7 +146,7 @@ function ShareButtons({ event }: { event: Event }) {
   const { t: _t } = useTranslation()
   const eventUrl = `${window.location.origin}/events/detail/${event.id}`
   const startDate = new Date(event.start_time)
-  const formattedDate = startDate.toLocaleDateString('en-US', {
+  const formattedDate = startDate.toLocaleDateString(getCurrentLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -266,7 +267,7 @@ function RelatedEventsSection({
 
   const formatRelatedTime = (dateStr: string): string => {
     const date = new Date(dateStr)
-    return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    return date.toLocaleTimeString(getCurrentLocale(), { hour: 'numeric', minute: '2-digit' })
   }
 
   return (
@@ -289,7 +290,7 @@ function RelatedEventsSection({
             {/* Date badge */}
             <div className="w-12 h-12 flex-shrink-0 bg-lsc-white dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
               <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium leading-none">
-                {new Date(relatedEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
+                {new Date(relatedEvent.start_time).toLocaleDateString(getCurrentLocale(), { month: 'short' })}
               </span>
               <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream leading-none">
                 {new Date(relatedEvent.start_time).getDate()}

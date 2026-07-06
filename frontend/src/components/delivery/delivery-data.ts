@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import type { DeliveryStatus } from '../../api/homeDeliveryApi';
+import { getCurrentLocale } from '@/i18n'
 
 export const STATUS_COLORS: Record<string, string> = {
   scheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
@@ -24,7 +25,7 @@ export function getStatusColor(status: string): string {
 }
 
 export function formatDate(d: string): string {
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(d).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 export const DELIVERY_STEPS: DeliveryStatus[] = [

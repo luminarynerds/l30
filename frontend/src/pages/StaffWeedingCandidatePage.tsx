@@ -11,10 +11,11 @@ import { getCandidate } from '@/api/weeding-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import { AdminShell } from '../components/shells/AdminShell'
 import { parseDate } from '@/utils/format-utils'
+import { getCurrentLocale } from '@/i18n'
 
 function fmtDate(d: string | null | undefined): string {
   const p = d ? parseDate(d) : null
-  return p ? p.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
+  return p ? p.toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
 }
 
 function StatusBadge({ status }: { status: string | null | undefined }) {

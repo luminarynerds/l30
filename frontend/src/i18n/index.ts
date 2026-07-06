@@ -36,6 +36,7 @@ export {
   formatFileSize,
   formatDuration,
   getLocale,
+  getCurrentLocale,
   getFirstDayOfWeek,
 } from './localization'
 

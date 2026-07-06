@@ -9,6 +9,7 @@
 
 import { API_BASE_URL } from '../../../constants/api';
 import { getAccessToken } from '../../../utils/tokenStore';
+import { getCurrentLocale } from '@/i18n'
 
 export interface SharedResource {
   resource_id: number;
@@ -131,7 +132,7 @@ export async function getSharingDashboard(
 export function formatDate(dateStr: string): string {
   try {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(getCurrentLocale(), {
       month: 'short',
       day: 'numeric',
     });

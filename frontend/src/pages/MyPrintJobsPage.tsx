@@ -7,6 +7,7 @@ import { Printer, FileText, Clock, CheckCircle, AlertTriangle, ExternalLink } fr
 import api from '../api/api'
 import { useAuth } from '../contexts/AuthContext'
 import PageContainer from '@/components/layout/PageContainer'
+import { getCurrentLocale } from '@/i18n'
 
 interface PrintJob {
   id: number
@@ -143,7 +144,7 @@ export default function MyPrintJobsPage() {
                         <span>{job.pages} {job.pages === 1 ? 'page' : 'pages'}{job.copies > 1 ? ` x ${job.copies} copies` : ''}</span>
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          {new Date(job.submitted_at).toLocaleString('en-US', {
+                          {new Date(job.submitted_at).toLocaleString(getCurrentLocale(), {
                             month: 'short',
                             day: 'numeric',
                             hour: 'numeric',

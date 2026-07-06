@@ -170,6 +170,42 @@ describe('StaffPicker', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  it('clears aria-activedescendant once the listbox unmounts after the query shrinks below 2 chars', async () => {
+    const user = userEvent.setup()
+    getMock.mockResolvedValue({
+      users: [
+        {
+          id: 42,
+          email: 'jo@library.org',
+          first_name: 'Jo',
+          last_name: 'Lin',
+          role: 'staff',
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 10,
+    })
+    render(
+      <StaffPicker id='manager_id' label='Manager' value={null} onChange={vi.fn()} />,
+    )
+    const input = screen.getByLabelText(/Manager/i)
+    await user.type(input, 'jo')
+    await screen.findByRole('option', { name: /Jo Lin/i })
+
+    await user.keyboard('{ArrowDown}')
+    expect(input).toHaveAttribute('aria-activedescendant', 'manager_id-opt-0')
+
+    // Shrinking below the 2-char query threshold unmounts the listbox but
+    // (pre-fix) left activeIndex/results stale, so aria-activedescendant
+    // kept pointing at an id no longer in the DOM.
+    await user.keyboard('{Backspace}')
+    await waitFor(() => {
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    })
+    expect(input).not.toHaveAttribute('aria-activedescendant')
+  })
+
   it('namespaces option ids per instance so multiple pickers on one page never collide', async () => {
     const user = userEvent.setup()
     getMock.mockResolvedValue({

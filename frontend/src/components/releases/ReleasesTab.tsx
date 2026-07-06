@@ -12,7 +12,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import type { LibrarianReleaseItem } from '../../api/releases-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 interface ReleasesTabProps {
   releases: LibrarianReleaseItem[]
@@ -85,7 +85,7 @@ function getAgeRatingBadge(rating: string) {
 
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return 'TBD'
-  return new Date(dateStr).toLocaleDateString('en-US', {
+  return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

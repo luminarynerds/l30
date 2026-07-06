@@ -432,8 +432,14 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 to="/"
                 className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors whitespace-normal"
               >
-                <BookOpen className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
-                {branding.library_short_name}
+                {branding.logo_url ? (
+                  <img src={branding.logo_url} alt={branding.library_name} className="h-9 w-auto max-w-[240px] object-contain" />
+                ) : (
+                  <>
+                    <BookOpen className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
+                    {branding.library_short_name}
+                  </>
+                )}
               </Link>
 
               {/* ─── Desktop Navigation ─── */}
@@ -595,9 +601,15 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 aria-label={t("errors.goHome")}
                 className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-lsc-dark dark:text-lsc-cream whitespace-normal"
               >
-                <BookOpen className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
-                <span className="hidden sm:inline">{t('components.layout.l30Library', 'L30 Library')}</span>
-                <span className="sm:hidden">{branding.library_short_name}</span>
+                {branding.logo_url ? (
+                  <img src={branding.logo_url} alt={branding.library_name} className="h-8 w-auto max-w-[180px] object-contain" />
+                ) : (
+                  <>
+                    <BookOpen className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
+                    <span className="hidden sm:inline">{t('components.layout.l30Library', 'L30 Library')}</span>
+                    <span className="sm:hidden">{branding.library_short_name}</span>
+                  </>
+                )}
               </Link>
               <div className="flex lg:hidden items-center gap-1">
                 {isStaffUser && <HeaderSOSButton variant="mobile" />}

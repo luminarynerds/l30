@@ -42,7 +42,7 @@ import {
   NotificationType,
   NotificationChannel,
 } from "../api/staff-outreach-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { OverviewTab } from '@/components/staff/outreach/OverviewTab'
 import { PartnersTab } from '@/components/staff/outreach/PartnersTab'
@@ -315,7 +315,7 @@ export default function StaffOutreachPage(): React.ReactElement {
   }
 
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    new Date(d).toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric", year: "numeric" })
 
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount)

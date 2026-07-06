@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Loader2, Star } from "lucide-react"
-import { useTranslation } from "@/i18n"
+import { useTranslation, getCurrentLocale } from "@/i18n"
 
 function formatDate(d: string): string {
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return new Date(d).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 interface PatronReport {

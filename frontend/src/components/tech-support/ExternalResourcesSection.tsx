@@ -4,6 +4,7 @@
  */
 import { ExternalLink, Wifi, Laptop, BookOpen, Printer } from 'lucide-react'
 import type { QuickAccessSection } from '@/api/tech-support-api'
+import { useTranslation } from '@/i18n'
 
 interface ExternalResourcesSectionProps {
   sections: QuickAccessSection[]
@@ -37,6 +38,7 @@ function pickSectionIcon(section: QuickAccessSection): React.ReactNode {
 export default function ExternalResourcesSection({
   sections,
 }: ExternalResourcesSectionProps): React.ReactElement | null {
+  const { t } = useTranslation()
   if (!sections || sections.length === 0) {
     return null
   }
@@ -55,7 +57,7 @@ export default function ExternalResourcesSection({
           id="tech-external-resources-heading"
           className="font-serif text-base font-semibold text-lsc-dark/80 dark:text-lsc-cream/80"
         >
-          Outside resources
+          {t('techSupport.outsideResourcesHeading', 'Outside resources')}
         </h2>
       </div>
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -77,7 +79,7 @@ export default function ExternalResourcesSection({
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${link.name} (opens in a new tab)`}
+                    aria-label={t('techSupport.opensInNewTabAriaLabel', '{{name}} (opens in a new tab)').replace('{{name}}', link.name)}
                     className="text-xs text-earth-700 dark:text-lsc-cream/80 underline hover:text-earth-900 dark:hover:text-white inline-flex items-center gap-1"
                   >
                     {link.name}

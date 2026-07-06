@@ -2,11 +2,13 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import React, { createContext, useContext, useMemo, useState, useCallback } from 'react';
+import React, { createContext, useContext, useMemo, useState, useCallback, useId } from 'react';
+import { cn } from '@/lib/utils';
 
 interface TabsContextValue {
   value: string;
   setValue: (v: string) => void;
+  idPrefix: string;
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -36,6 +38,7 @@ export function Tabs({
   const [uncontrolledValue, setUncontrolledValue] = useState<string>(
     defaultValue ?? ''
   );
+  const idPrefix = useId();
   const isControlled = controlledValue !== undefined;
   const value = isControlled ? controlledValue : uncontrolledValue;
 
@@ -47,7 +50,7 @@ export function Tabs({
     [isControlled, onValueChange]
   );
 
-  const ctx = useMemo(() => ({ value, setValue }), [value, setValue]);
+  const ctx = useMemo(() => ({ value, setValue, idPrefix }), [value, setValue, idPrefix]);
 
   return (
     <TabsContext.Provider value={ctx}>
@@ -63,8 +66,37 @@ export function TabsList({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
+  // Roving focus per the APG tabs pattern: arrows move between tabs and
+  // activate them; Home/End jump to the ends.
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+    if (!keys.includes(e.key)) return;
+    const list = e.currentTarget;
+    const tabs = Array.from(
+      list.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])')
+    );
+    const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    if (current === -1) return;
+    e.preventDefault();
+    let next = current;
+    if (e.key === 'ArrowRight') next = (current + 1) % tabs.length;
+    if (e.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+    if (e.key === 'Home') next = 0;
+    if (e.key === 'End') next = tabs.length - 1;
+    tabs[next]?.focus();
+    tabs[next]?.click();
+  };
+
   return (
-    <div role="tablist" className={className} {...props}>
+    <div
+      role="tablist"
+      onKeyDown={handleKeyDown}
+      className={cn(
+        'flex w-full flex-wrap items-end gap-1 border-b border-border',
+        className
+      )}
+      {...props}
+    >
       {children}
     </div>
   );
@@ -88,10 +120,20 @@ export function TabsTrigger({
     <button
       type="button"
       role="tab"
+      id={`${ctx.idPrefix}-tab-${value}`}
       aria-selected={isActive}
+      aria-controls={`${ctx.idPrefix}-panel-${value}`}
+      tabIndex={isActive ? 0 : -1}
       data-state={isActive ? 'active' : 'inactive'}
       data-value={value}
-      className={className}
+      className={cn(
+        '-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-accent focus-visible:ring-offset-2 rounded-t-sm',
+        isActive
+          ? 'border-lsc-accent text-foreground'
+          : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border',
+        className
+      )}
       onClick={(e) => {
         ctx.setValue(value);
         onClick?.(e);
@@ -118,9 +160,11 @@ export function TabsContent({
   return (
     <div
       role="tabpanel"
+      id={`${ctx.idPrefix}-panel-${value}`}
+      aria-labelledby={`${ctx.idPrefix}-tab-${value}`}
       data-state="active"
       data-value={value}
-      className={className}
+      className={cn('mt-6 focus-visible:outline-none', className)}
       {...props}
     >
       {children}

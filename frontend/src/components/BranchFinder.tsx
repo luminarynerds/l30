@@ -65,7 +65,7 @@ export function BranchFinder({
         setBranches(withDistance)
         setFilteredBranches(withDistance)
       } catch (_err) {
-        setError(_err instanceof Error ? _err.message : 'Could not load library locations. Please try refreshing the page.')
+        setError(_err instanceof Error ? _err.message : t('branches.couldNotLoadLocations', 'Could not load library locations. Please try refreshing the page.'))
       } finally {
         setLoading(false)
       }
@@ -149,17 +149,17 @@ export function BranchFinder({
       if (_err instanceof GeolocationPositionError) {
         switch (_err.code) {
           case _err.PERMISSION_DENIED:
-            setLocationError('Location permission denied. Please enable location access in your browser settings.')
+            setLocationError(t('branches.locationPermissionDenied', 'Location permission denied. Please enable location access in your browser settings.'))
             break
           case _err.POSITION_UNAVAILABLE:
-            setLocationError('Location information unavailable.')
+            setLocationError(t('branches.locationUnavailable', 'Location information unavailable.'))
             break
           case _err.TIMEOUT:
-            setLocationError('Location request timed out. Please try again.')
+            setLocationError(t('branches.locationTimedOut', 'Location request timed out. Please try again.'))
             break
         }
       } else {
-        setLocationError(_err instanceof Error ? _err.message : 'Failed to get location')
+        setLocationError(_err instanceof Error ? _err.message : t('branches.failedToGetLocation', 'Failed to get location'))
       }
     } finally {
       setLocationLoading(false)
@@ -226,7 +226,7 @@ export function BranchFinder({
     return (
       <div className="flex items-center justify-center p-8" role="status" aria-live="polite" aria-label={t('aria.branchFinder.loadingLibraryLocations')}>
         <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-lsc-rose" aria-hidden="true" />
-        <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading locations...</span>
+        <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">{t('branches.loadingLocations', 'Loading locations...')}</span>
       </div>
     )
   }
@@ -239,7 +239,7 @@ export function BranchFinder({
           onClick={() => window.location.reload()}
           className="mt-2 text-status-danger-600 underline hover:text-status-danger-800 dark:text-status-danger-300"
         >
-          Try again
+          {t('states.tryAgain')}
         </button>
       </div>
     )
@@ -267,11 +267,11 @@ export function BranchFinder({
             aria-label={t('aria.branchFinder.filterLocationsByBranchType')}
             className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light dark:bg-earth-800 dark:text-earth-50"
           >
-            <option value="all">All Types</option>
-            <option value="main">Main Library</option>
-            <option value="branch">Branches</option>
-            <option value="bookmobile">Bookmobiles</option>
-            <option value="kiosk">Kiosks</option>
+            <option value="all">{t('branches.filterType.allTypes', 'All Types')}</option>
+            <option value="main">{t('branches.type.main', 'Main Library')}</option>
+            <option value="branch">{t('branches.filterType.branches', 'Branches')}</option>
+            <option value="bookmobile">{t('branches.filterType.bookmobiles', 'Bookmobiles')}</option>
+            <option value="kiosk">{t('branches.filterType.kiosks', 'Kiosks')}</option>
           </select>
 
           <button
@@ -297,7 +297,7 @@ export function BranchFinder({
                 />
               </svg>
             )}
-            <span className="hidden sm:inline">Find Nearby</span>
+            <span className="hidden sm:inline">{t('branches.findNearby', 'Find Nearby')}</span>
           </button>
         </div>
       </div>
@@ -318,20 +318,20 @@ export function BranchFinder({
               clipRule="evenodd"
             />
           </svg>
-          Showing locations sorted by distance from your location
+          {t('branches.sortedByDistance', 'Showing locations sorted by distance from your location')}
         </div>
       )}
 
       {/* Results count */}
       <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-        {filteredBranches.length} location{filteredBranches.length !== 1 ? 's' : ''} found
+        {t('branches.locationsFound', { count: filteredBranches.length })}
       </div>
 
       {/* Branch list */}
       <div className="space-y-3">
         {filteredBranches.length === 0 ? (
           <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-50 dark:bg-earth-900 rounded-lg">
-            No locations found matching your criteria.
+            {t('branches.noLocationsFound', 'No locations found matching your criteria.')}
           </div>
         ) : (
           filteredBranches.map((branch) => (
@@ -352,7 +352,7 @@ export function BranchFinder({
                           : 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100'
                       }`}
                     >
-                      {getBranchTypeLabel(branch.branch_type)}
+                      {getBranchTypeLabel(branch.branch_type, t)}
                     </span>
                     {branch.distance_miles !== null && (
                       <span className="px-2 py-0.5 text-xs bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 rounded-full">
@@ -404,26 +404,26 @@ export function BranchFinder({
                   {/* Features */}
                   <div className="flex flex-wrap gap-2 mt-2">
                     {branch.is_ada_accessible && (
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Accessible</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('branches.features.accessible', 'Accessible')}</span>
                     )}
                     {branch.has_meeting_rooms && (
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Meeting Rooms</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('branches.features.meetingRooms', 'Meeting Rooms')}</span>
                     )}
                     {branch.has_makerspace && (
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Makerspace</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('branches.features.makerspace', 'Makerspace')}</span>
                     )}
                     {branch.has_drive_through && (
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Drive-Through</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('branches.features.driveThrough', 'Drive-Through')}</span>
                     )}
                     {branch.has_self_checkout && (
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Self-Checkout</span>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('branches.features.selfCheckout', 'Self-Checkout')}</span>
                     )}
                   </div>
 
                   {/* Bookmobile-specific info */}
                   {showBookmobileFeatures && branch.branch_type === 'bookmobile' && (
                     <div className="mt-2 p-2 bg-category-50 dark:bg-category-900/20 rounded text-sm text-category-800 dark:text-category-300">
-                      View schedule for stops and times
+                      {t('branches.viewScheduleForStops', 'View schedule for stops and times')}
                     </div>
                   )}
                 </div>
@@ -431,7 +431,7 @@ export function BranchFinder({
                 <div className="flex sm:flex-col gap-2">
                   <a
                     href={getDirectionsUrl(branch)}
-                    aria-label={`Directions to ${branch.name}`}
+                    aria-label={t('branches.directionsToAria', 'Directions to {{branch}}').replace('{{branch}}', branch.name)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 min-w-[44px] min-h-[44px]"
@@ -444,16 +444,16 @@ export function BranchFinder({
                         d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
                       />
                     </svg>
-                    <span>Directions</span>
+                    <span>{t('contact.directions', 'Directions')}</span>
                   </a>
 
                   {onSelectBranch && (
                     <button
                       onClick={() => onSelectBranch(branch)}
-                      aria-label={`See hours and details for ${branch.name}`}
+                      aria-label={t('branches.seeHoursDetailsAria', 'See hours and details for {{branch}}').replace('{{branch}}', branch.name)}
                       className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 min-w-[44px] min-h-[44px]"
                     >
-                      See hours & details
+                      {t('branches.seeHoursDetails', 'See hours & details')}
                     </button>
                   )}
                 </div>

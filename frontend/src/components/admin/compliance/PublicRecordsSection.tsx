@@ -26,7 +26,7 @@ import {
   User,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from "@/i18n"
+import { useTranslation, getCurrentLocale } from "@/i18n"
 import FocusTrap from 'focus-trap-react'
 
 interface PublicRecordsRequest {
@@ -206,7 +206,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString("en-US", {
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
       year: "numeric",
       month: "short",
       day: "numeric",

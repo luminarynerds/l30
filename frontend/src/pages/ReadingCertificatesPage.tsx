@@ -9,12 +9,13 @@ import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
 import { getMyReadingCertificates, type ReadingCertificate } from "@/api/reading-certificates-api"
 import StandardPageLayout from "@/components/StandardPageLayout"
 import { parseDate } from "@/utils/format-utils"
+import { getCurrentLocale } from '@/i18n'
 
 function CertificateCard({ cert }: { cert: ReadingCertificate }) {
   const handlePrint = () => {
     const printWindow = window.open("", "_blank")
     if (!printWindow) return
-    const completionDate = parseDate(cert.completion_date)?.toLocaleDateString("en-US", {
+    const completionDate = parseDate(cert.completion_date)?.toLocaleDateString(getCurrentLocale(), {
       year: "numeric", month: "long", day: "numeric",
     }) ?? "-"
     printWindow.document.write([

@@ -73,6 +73,14 @@ export interface Branding {
   zip_code: string
   primary_color: string
   accent_color: string
+  logo_url: string
+  hero_image_url: string
+  display_font: string
+  body_font: string
+  secondary_color: string
+  surface_color: string
+  ink_color: string
+  nav_style: string
   card_prefix: string
   product_name: string
   product_tagline: string
@@ -116,6 +124,14 @@ const DEFAULT_BRANDING: Branding = {
   zip_code: '',
   primary_color: '#8B5E5E',
   accent_color: '#D49898',
+  logo_url: '',
+  hero_image_url: '',
+  display_font: '',
+  body_font: '',
+  secondary_color: '',
+  surface_color: '',
+  ink_color: '',
+  nav_style: '',
   card_prefix: '',
   product_name: '',
   product_tagline: '',
@@ -208,6 +224,30 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       root.style.setProperty(`--accent-${shade}-rgb`, rgb)
     }
   }, [branding.primary_color, branding.accent_color, isDark])
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (branding.surface_color) {
+      root.style.setProperty('--brand-surface-rgb', hexToRgb(branding.surface_color))
+    } else {
+      root.style.removeProperty('--brand-surface-rgb')
+    }
+    if (branding.secondary_color) {
+      root.style.setProperty('--brand-secondary-rgb', hexToRgb(branding.secondary_color))
+    } else {
+      root.style.removeProperty('--brand-secondary-rgb')
+    }
+    if (branding.ink_color) {
+      root.style.setProperty('--brand-ink-rgb', hexToRgb(branding.ink_color))
+    } else {
+      root.style.removeProperty('--brand-ink-rgb')
+    }
+    if (branding.display_font) {
+      root.style.setProperty('--display', `'${branding.display_font}', 'DM Serif Display', Georgia, serif`)
+    } else {
+      root.style.removeProperty('--display')
+    }
+  }, [branding.surface_color, branding.secondary_color, branding.ink_color, branding.display_font])
 
   const contextValue = useMemo(() => ({
     branding,

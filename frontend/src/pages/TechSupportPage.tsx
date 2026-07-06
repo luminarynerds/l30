@@ -68,11 +68,11 @@ function parseQrParam(raw: string | null): QrParam | null {
 }
 
 const categories = [
-  { id: 'basics', label: 'Computer Basics', icon: <Monitor aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'internet', label: 'Internet & Email', icon: <Wifi aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'mobile', label: 'Smartphones & Tablets', icon: <Smartphone aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'safety', label: 'Online Safety', icon: <HelpCircle aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'apps', label: 'Productivity Apps', icon: <Laptop aria-hidden="true" className="w-4 h-4" /> },
+  { id: 'basics', labelKey: 'techSupport.category.computerBasics', label: 'Computer Basics', icon: <Monitor aria-hidden="true" className="w-4 h-4" /> },
+  { id: 'internet', labelKey: 'techSupport.category.internetAndEmail', label: 'Internet & Email', icon: <Wifi aria-hidden="true" className="w-4 h-4" /> },
+  { id: 'mobile', labelKey: 'techSupport.category.smartphonesAndTablets', label: 'Smartphones & Tablets', icon: <Smartphone aria-hidden="true" className="w-4 h-4" /> },
+  { id: 'safety', labelKey: 'techSupport.category.onlineSafety', label: 'Online Safety', icon: <HelpCircle aria-hidden="true" className="w-4 h-4" /> },
+  { id: 'apps', labelKey: 'techSupport.category.productivityApps', label: 'Productivity Apps', icon: <Laptop aria-hidden="true" className="w-4 h-4" /> },
 ]
 
 export default function TechSupportPage(): React.ReactElement {
@@ -200,7 +200,7 @@ export default function TechSupportPage(): React.ReactElement {
           id="tech-resources-heading"
           className="font-serif text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-4"
         >
-          Resources
+          {t('techSupport.resourcesHeading', 'Resources')}
         </h2>
 
         {/* Search */}
@@ -238,7 +238,7 @@ export default function TechSupportPage(): React.ReactElement {
               }`}
             >
               {cat.icon}
-              <span className="text-sm font-medium">{cat.label}</span>
+              <span className="text-sm font-medium">{t(cat.labelKey, cat.label)}</span>
             </button>
           ))}
         </div>
@@ -256,7 +256,7 @@ export default function TechSupportPage(): React.ReactElement {
               id="tech-guides-results-heading"
               className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50 mb-3"
             >
-              Step-by-step guides
+              {t('techSupport.stepByStepGuidesHeading', 'Step-by-step guides')}
             </h3>
             <div className="grid md:grid-cols-2 gap-4">
               {matchingGuides.map((guide) => {
@@ -276,8 +276,8 @@ export default function TechSupportPage(): React.ReactElement {
                       {t(guide.descriptionKey)}
                     </p>
                     <div className="flex items-center justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      <span>Step-by-step guide</span>
-                      <span>{guide.estimatedMinutes} min</span>
+                      <span>{t('techSupport.stepByStepGuideLabel', 'Step-by-step guide')}</span>
+                      <span>{t('techSupport.minutesLabel', '{{n}} min').replace('{{n}}', String(guide.estimatedMinutes))}</span>
                     </div>
                   </Link>
                 )
@@ -315,10 +315,10 @@ export default function TechSupportPage(): React.ReactElement {
           <div className="text-center py-12">
             <Monitor aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
             <h3 className="text-base font-medium text-lsc-dark dark:text-earth-50 mb-1">
-              No tech resources found
+              {t('techSupport.noResourcesFound', 'No tech resources found')}
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              Try adjusting your search or filters.
+              {t('techSupport.tryAdjustingSearch', 'Try adjusting your search or filters.')}
             </p>
           </div>
         ) : null}
@@ -350,7 +350,7 @@ export default function TechSupportPage(): React.ReactElement {
           id="related-services-heading"
           className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4"
         >
-          Related Services
+          {t('techSupport.relatedServicesHeading', 'Related Services')}
         </h2>
         <div className="grid md:grid-cols-3 gap-4">
           <Link to="/wifi" className="block">
@@ -361,10 +361,10 @@ export default function TechSupportPage(): React.ReactElement {
                 </div>
                 <div>
                   <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">
-                    Free WiFi & Internet Access
+                    {t('techSupport.freeWifiTitle', 'Free WiFi & Internet Access')}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Connect to free WiFi throughout the library. Get connection details, hotspot lending info, and more.
+                    {t('techSupport.freeWifiDescription', 'Connect to free WiFi throughout the library. Get connection details, hotspot lending info, and more.')}
                   </p>
                 </div>
               </div>
@@ -378,10 +378,10 @@ export default function TechSupportPage(): React.ReactElement {
                 </div>
                 <div>
                   <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">
-                    Self-Service Tech Guides
+                    {t('techSupport.selfServiceGuidesTitle', 'Self-Service Tech Guides')}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Step-by-step guides for passwords, printing, email setup, and common tech tasks.
+                    {t('techSupport.selfServiceGuidesDescription', 'Step-by-step guides for passwords, printing, email setup, and common tech tasks.')}
                   </p>
                 </div>
               </div>
@@ -395,10 +395,10 @@ export default function TechSupportPage(): React.ReactElement {
                 </div>
                 <div>
                   <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">
-                    Digital Resources & eBooks
+                    {t('techSupport.digitalResourcesTitle', 'Digital Resources & eBooks')}
                   </h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Access eBooks, databases, streaming services, and other digital resources with your library card.
+                    {t('techSupport.digitalResourcesDescription', 'Access eBooks, databases, streaming services, and other digital resources with your library card.')}
                   </p>
                 </div>
               </div>

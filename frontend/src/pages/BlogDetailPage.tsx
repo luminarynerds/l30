@@ -15,6 +15,7 @@ import RelatedPosts from "@/components/RelatedPosts"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { useBranding } from '@/contexts/BrandingContext'
 import { useTranslation } from '@/i18n/I18nContext'
+import { getCurrentLocale } from '@/i18n'
 
 function slugify(text: string): string {
   return text
@@ -207,7 +208,7 @@ export default function BlogDetailPage(): React.ReactElement {
   }
 
   const publishedDate = post.published_at
-    ? new Date(post.published_at).toLocaleDateString("en-US", {
+    ? new Date(post.published_at).toLocaleDateString(getCurrentLocale(), {
         year: "numeric",
         month: "long",
         day: "numeric",

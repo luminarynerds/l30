@@ -5,6 +5,7 @@
 import { useState, useCallback } from 'react'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface Room {
   id: number
@@ -44,6 +45,7 @@ interface Booking {
 export type { Room, Booking }
 
 export function useRoomBookings() {
+  const { t } = useTranslation()
   const [rooms, setRooms] = useState<Room[]>([])
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(false)
@@ -59,7 +61,7 @@ export function useRoomBookings() {
       const data = await api.get(url)
       setRooms(data.items || [])
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to load rooms')
+      setError(err instanceof Error ? err.message : t('roomBooking.failedToLoadRooms', 'Failed to load rooms'))
     } finally {
       setLoading(false)
     }
@@ -70,7 +72,7 @@ export function useRoomBookings() {
       const data = await api.get(`${API_BASE}/rooms/my/reservations?upcoming_only=false&page=${page}`)
       setBookings(data.items || [])
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to load bookings')
+      setError(err instanceof Error ? err.message : t('roomBooking.failedToLoadBookings', 'Failed to load bookings'))
     }
   }, [])
 

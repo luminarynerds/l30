@@ -74,7 +74,14 @@ export function RoomList({
       </div>
 
       {/* Content */}
-      <div aria-live="polite">
+      <div role="status" aria-live="polite" className="sr-only">
+        {isLoading
+          ? t('status.rooms.loading', 'Loading rooms…')
+          : !rooms || rooms.length === 0
+          ? t('status.rooms.empty', 'No rooms found')
+          : t('status.rooms.count', `${rooms.length} room${rooms.length === 1 ? '' : 's'}`)}
+      </div>
+      <div>
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />

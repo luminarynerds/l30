@@ -188,7 +188,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
                           </span>
                         </div>
                         {approval.expires_at && (
-                          <div className="flex items-center gap-1 text-sm text-status-warning-700 mt-1">
+                          <div className="flex items-center gap-1 text-sm text-status-warning-800 dark:text-status-warning-400 mt-1">
                             <Clock className="w-4 h-4" />
                             Expires{' '}
                             {new Date(approval.expires_at).toLocaleDateString()}

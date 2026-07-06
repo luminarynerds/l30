@@ -6,6 +6,7 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import { Icon } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { LegalClinicSummary } from '@/api/legal-api'
+import { getCurrentLocale, useTranslation } from '@/i18n'
 
 const MARKER_CDN = 'https://unpkg.com/leaflet@1.9.4/dist/images'
 
@@ -26,13 +27,14 @@ const ZANESVILLE_CENTER: [number, number] = [39.9403, -82.0132]
 const DEFAULT_ZOOM = 11
 
 const formatDate = (dateStr: string): string =>
-  new Date(dateStr).toLocaleDateString('en-US', {
+  new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
   })
 
 export default function ClinicMapView({ clinics }: ClinicMapViewProps): React.ReactElement {
+  const { t } = useTranslation()
   const mappable = clinics.filter((c) => c.latitude != null && c.longitude != null)
 
   return (
@@ -59,8 +61,8 @@ export default function ClinicMapView({ clinics }: ClinicMapViewProps): React.Re
                 <p className="text-earth-600">{formatDate(clinic.date)}</p>
                 <p className={clinic.spots_available > 0 ? 'text-status-success-700' : 'text-status-danger-700'}>
                   {clinic.spots_available > 0
-                    ? `${clinic.spots_available} spots available`
-                    : 'Full'}
+                    ? t('components.legal.clinicsTab.spotsAvailable', { count: clinic.spots_available })
+                    : t('components.legal.clinicsTab.full', 'Full')}
                 </p>
                 {clinic.topic_name && (
                   <p className="text-lsc-rose text-xs mt-1">{clinic.topic_name}</p>
@@ -72,7 +74,7 @@ export default function ClinicMapView({ clinics }: ClinicMapViewProps): React.Re
       </MapContainer>
       {mappable.length === 0 && (
         <p className="text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/50 py-2">
-          No clinic locations mapped yet.
+          {t('components.legal.clinicMapView.noClinicLocationsMapped', 'No clinic locations mapped yet.')}
         </p>
       )}
     </div>

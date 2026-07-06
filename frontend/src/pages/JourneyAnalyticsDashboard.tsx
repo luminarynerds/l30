@@ -475,7 +475,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
 
   return (
 
-    <AdminShell title="Journey Analytics Dashboard">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 sm:p-6">
+    <AdminShell title="Journey Analytics Dashboard">    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -543,7 +543,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
         <div>
           <h2 className="text-2xl font-serif font-bold mb-4">Journey Funnels</h2>
           <Tabs value={selectedJourney} onValueChange={v => setSelectedJourney(v as JourneyType)}>
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+            <TabsList>
               {(Object.keys(JOURNEYS) as JourneyType[]).map(journey => (
                 <TabsTrigger key={journey} value={journey} className="text-xs sm:text-sm">
                   {JOURNEYS[journey]}

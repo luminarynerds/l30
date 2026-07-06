@@ -4,6 +4,7 @@
  */
 import { Monitor, Printer, Wifi, MapPin } from 'lucide-react'
 import type { TechFacilitySection } from '@/api/tech-support-api'
+import { useTranslation } from '@/i18n'
 
 interface FacilitiesSectionProps {
   sections: TechFacilitySection[]
@@ -30,6 +31,11 @@ const kindHeading: Record<string, string> = {
   printer: 'Printer Locations',
 }
 
+const kindHeadingKey: Record<string, string> = {
+  computer_lab: 'techSupport.facilityKind.computerLab',
+  printer: 'techSupport.facilityKind.printerLocations',
+}
+
 const kindHeadingIcon: Record<string, React.ReactNode> = {
   computer_lab: <Monitor aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />,
   printer: <Printer aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />,
@@ -49,6 +55,7 @@ function pickIcon(kind: string, label: string): React.ReactNode {
 }
 
 export default function FacilitiesSection({ sections }: FacilitiesSectionProps): React.ReactElement | null {
+  const { t } = useTranslation()
   if (!sections || sections.length === 0) {
     return null
   }
@@ -63,11 +70,13 @@ export default function FacilitiesSection({ sections }: FacilitiesSectionProps):
         id="tech-facilities-heading"
         className="font-serif text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-4"
       >
-        Facilities
+        {t('techSupport.facilitiesHeading', 'Facilities')}
       </h2>
       <div className="space-y-6">
         {sections.map((section) => {
-          const heading = kindHeading[section.kind] ?? section.kind
+          const headingKey = kindHeadingKey[section.kind]
+          const headingFallback = kindHeading[section.kind] ?? section.kind
+          const heading = headingKey ? t(headingKey, headingFallback) : headingFallback
           const isComputerLab = section.kind === 'computer_lab'
 
           return (

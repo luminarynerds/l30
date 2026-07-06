@@ -150,16 +150,28 @@ function parseICUMessage(message: string, params: Record<string, unknown> = {}):
         }
       }
 
-      // Find matching case
+      // Find matching case. Precedence per ICU: exact (=N) wins, then the
+      // locale's plural category (Intl.PluralRules: 'one' for 1 in en/es),
+      // then 'other' as the required fallback.
+      const category = typeof count === 'number'
+        ? new Intl.PluralRules(getCurrentLanguage()).select(count)
+        : 'other'
       let result = ''
+      let categoryText: string | null = null
+      let otherText: string | null = null
       for (const { type, value, text } of parsedCases) {
         if (type === 'exact' && value === count) {
           result = text.replace(/#/g, count.toString())
           break
-        } else if (type === 'keyword' && value === 'other') {
-          result = text.replace(/#/g, count.toString())
-          // Don't break - keep looking for exact matches
+        } else if (type === 'keyword' && value === category && categoryText === null) {
+          categoryText = text
+        } else if (type === 'keyword' && value === 'other' && otherText === null) {
+          otherText = text
         }
+      }
+      if (!result) {
+        const fallback = categoryText ?? otherText
+        if (fallback !== null) result = fallback.replace(/#/g, count.toString())
       }
 
       if (result) {
