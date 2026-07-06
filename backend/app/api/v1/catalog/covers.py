@@ -64,6 +64,21 @@ _ALLOWED_UPSTREAM_HOSTS = {
     "archive.org",
 }
 
+
+def _host_allowed(hostname: str | None) -> bool:
+    """Allowlist check for a cover upstream host.
+
+    Exact match against ``_ALLOWED_UPSTREAM_HOSTS``, plus any Internet Archive
+    CDN node: Open Library ``/b/id/...`` covers 302 through archive.org to a
+    numbered node (e.g. ``ia600703.us.archive.org``), which the literal
+    ``ia.us.archive.org`` entry can never match.
+    """
+    if not hostname:
+        return False
+    if hostname in _ALLOWED_UPSTREAM_HOSTS:
+        return True
+    return hostname.endswith(".us.archive.org")
+
 # Sniff a content-type if the upstream does not tell us.
 _EXT_CONTENT_TYPES = {
     ".jpeg": "image/jpeg",
@@ -143,7 +158,7 @@ async def _fetch_and_cache(url: str, cache_path: Path) -> tuple[bytes, str]:
                 break
             next_url = urljoin(url, location)
             hop = urlparse(next_url)
-            if hop.scheme not in ("http", "https") or hop.hostname not in _ALLOWED_UPSTREAM_HOSTS:
+            if hop.scheme not in ("http", "https") or not _host_allowed(hop.hostname):
                 raise HTTPException(
                     status_code=502,
                     detail="Cover upstream redirected to a non-allowlisted host",
@@ -223,7 +238,7 @@ async def get_catalog_cover(
         return RedirectResponse(url=source_url, status_code=307)
 
     parsed = urlparse(source_url)
-    if parsed.scheme not in ("http", "https") or parsed.hostname not in _ALLOWED_UPSTREAM_HOSTS:
+    if parsed.scheme not in ("http", "https") or not _host_allowed(parsed.hostname):
         logger.warning(
             "Cover proxy refusing non-allowlisted upstream for item %d: %s",
             item_id,
