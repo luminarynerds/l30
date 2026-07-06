@@ -76,8 +76,11 @@ class UnsubscribeService:
     def generate_list_unsubscribe_header(self, token: str) -> dict:
         unsubscribe_url = self.generate_unsubscribe_url(token)
 
+        # settings has no standalone `email_domain` field; derive it from
+        # FROM_EMAIL the same way app/seeds/bootstrap_library_system.py does.
+        email_domain = settings.from_email.split("@")[-1]
         return {
-            "List-Unsubscribe": f"<{unsubscribe_url}>, <mailto:unsubscribe@{settings.email_domain}?subject=unsubscribe-{token}>",
+            "List-Unsubscribe": f"<{unsubscribe_url}>, <mailto:unsubscribe@{email_domain}?subject=unsubscribe-{token}>",
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
         }
 

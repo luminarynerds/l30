@@ -217,6 +217,7 @@ class TestLeaderboardPrivacy:
             goal_target=1000,
         )
         test_db.add(registration)
+        await test_db.flush()  # populate registration.id before referencing it below
 
         # Add some reading logs
         log_entry = ReadingLogEntry(

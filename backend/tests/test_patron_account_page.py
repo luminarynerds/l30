@@ -1290,7 +1290,7 @@ class TestHoldEdgeCases:
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             status=HoldStatus.cancelled,
-            position=0,
+            position=1,  # ck_hold_position_positive requires position > 0
         )
         test_db.add(hold)
         await test_db.commit()
@@ -1313,7 +1313,7 @@ class TestHoldEdgeCases:
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             status=HoldStatus.fulfilled,
-            position=0,
+            position=1,  # ck_hold_position_positive requires position > 0
         )
         test_db.add(hold)
         await test_db.commit()
@@ -1379,7 +1379,7 @@ class TestFinePaymentHistory:
         assert fine.paid_at is not None
 
     @pytest.mark.asyncio
-    async def test_waived_fine(self, test_db, test_patron):
+    async def test_waived_fine(self, test_db, test_patron, test_staff):
         """Staff can waive a fine, which sets waived_at and waived_by_id."""
         fine = Fine(
             user_id=test_patron.id,
@@ -1394,10 +1394,10 @@ class TestFinePaymentHistory:
 
         fine.status = FineStatus.waived
         fine.waived_at = datetime.now(timezone.utc)
-        fine.waived_by_id = 99  # Staff ID
+        fine.waived_by_id = test_staff.id  # fines_waived_by_id_fkey -> users.id
         await test_db.commit()
         await test_db.refresh(fine)
 
         assert fine.status == FineStatus.waived
         assert fine.waived_at is not None
-        assert fine.waived_by_id == 99
+        assert fine.waived_by_id == test_staff.id

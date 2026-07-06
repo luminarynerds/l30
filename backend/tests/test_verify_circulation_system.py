@@ -839,6 +839,9 @@ class TestReadingMinutes:
             user_id=child_user.id,
             item_id=available_book.id,
             status=CheckoutStatus.active,
+            # Backdate checked_out_at too: ck_checkout_due_after_checkout
+            # requires due_date >= checked_out_at (server default is now()).
+            checked_out_at=utc_now() - timedelta(days=26),
             due_date=utc_now() - timedelta(days=5),  # 5 days overdue, past 48h grace
         )
         test_db.add(checkout)
@@ -873,6 +876,7 @@ class TestReadingMinutes:
             user_id=child_user.id,
             item_id=available_book.id,
             status=CheckoutStatus.active,
+            checked_out_at=utc_now() - timedelta(days=26),
             due_date=utc_now() - timedelta(days=5),
         )
         test_db.add(checkout)
