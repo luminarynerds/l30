@@ -159,7 +159,10 @@ h1, h2, h3, h4, h5, h6 {
   --accent-rose-rgb: 122 64 64;
   --accent-rose-light-rgb: 139 80 80;
   --card-white: #FFFFFF;
-  --border-light: #E0DCE4;
+  /* Tenant themes derive --brand-border-rgb from surface+ink (BrandingContext);
+     the fallback is the stock cool-gray border. Scoped to .light so dark and
+     high-contrast keep their own values. */
+  --border-light: rgb(var(--brand-border-rgb, 224 220 228));
   --text-muted: #6E6A76;
   --text-muted-light: #706C78;
   --bg-subtle: #F0ECF0;

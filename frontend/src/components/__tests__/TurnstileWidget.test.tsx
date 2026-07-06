@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, waitFor } from '@testing-library/react'
+import { act } from 'react'
+import { render, screen, waitFor } from '../../__tests__/utils/test-utils'
 import { TurnstileWidget } from '../TurnstileWidget'
 
 function makeTurnstileMock() {
@@ -12,6 +13,22 @@ function makeTurnstileMock() {
     remove: vi.fn(),
     reset: vi.fn(),
   } as unknown as Window['turnstile']
+}
+
+interface RenderOpts {
+  callback: (token: string) => void
+  'error-callback': () => void
+  'expired-callback': () => void
+}
+
+// The opts object (callback / error-callback / expired-callback) that the
+// component handed to window.turnstile.render, so tests can drive the widget.
+function lastRenderOpts(): RenderOpts {
+  const mock = window.turnstile!.render as unknown as { mock: { calls: unknown[][] } }
+  const calls = mock.mock.calls
+  const call = calls[calls.length - 1]
+  if (!call) throw new Error('window.turnstile.render was not called')
+  return call[1] as RenderOpts
 }
 
 describe('TurnstileWidget', () => {
@@ -76,5 +93,70 @@ describe('TurnstileWidget', () => {
     })
 
     expect(window.turnstile!.render).not.toHaveBeenCalled()
+  })
+
+  it('self-host bypass: verified immediately, so no status hint is shown', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'disabled')
+    const onVerify = vi.fn()
+    render(<TurnstileWidget onVerify={onVerify} />)
+
+    await waitFor(() => {
+      expect(onVerify).toHaveBeenCalledWith('dev-bypass')
+    })
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('accessibility: surfaces a recoverable error in a live region when Turnstile errors out', async () => {
+    const onVerify = vi.fn()
+    render(<TurnstileWidget onVerify={onVerify} />)
+
+    await waitFor(() => {
+      expect(window.turnstile!.render).toHaveBeenCalled()
+    })
+
+    act(() => {
+      lastRenderOpts()['error-callback']()
+    })
+
+    const region = await screen.findByRole('status')
+    expect(region.getAttribute('aria-live')).toBe('polite')
+    expect(region.textContent).toMatch(/verify your browser/i)
+    // Token cleared so the consuming submit button stays disabled.
+    expect(onVerify).toHaveBeenLastCalledWith('')
+  })
+
+  it('reports the token and hides the status hint once verified', async () => {
+    const onVerify = vi.fn()
+    render(<TurnstileWidget onVerify={onVerify} />)
+
+    await waitFor(() => {
+      expect(window.turnstile!.render).toHaveBeenCalled()
+    })
+
+    act(() => {
+      lastRenderOpts().callback('tok-123')
+    })
+
+    await waitFor(() => {
+      expect(onVerify).toHaveBeenLastCalledWith('tok-123')
+    })
+    // Verified => no leftover status/error text.
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('resets to recover a fresh token when the current one expires', async () => {
+    const onVerify = vi.fn()
+    render(<TurnstileWidget onVerify={onVerify} />)
+
+    await waitFor(() => {
+      expect(window.turnstile!.render).toHaveBeenCalled()
+    })
+
+    act(() => {
+      lastRenderOpts()['expired-callback']()
+    })
+
+    expect(onVerify).toHaveBeenLastCalledWith('')
+    expect(window.turnstile!.reset).toHaveBeenCalledWith('w1')
   })
 })
