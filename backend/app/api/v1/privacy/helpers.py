@@ -4,7 +4,6 @@
 
 import hashlib
 from app.core.logging import get_logger
-import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -276,25 +275,16 @@ async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
         .values(metadata_=None)
     )
 
-    # 14. Soft-delete the user record: clear PII but keep the row for referential integrity
+    # 14. Soft-delete the user record: clear PII but keep the row for
+    # referential integrity. scrub_user_pii clears the FULL PII column set
+    # (phone/address/DOB/contacts/etc.), not just email+name — shared with
+    # the retention deletion path so the two can't drift apart again.
+    from app.services.data_retention_service import scrub_user_pii
+
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if user:
-        # Anonymize PII
-        user.email = f"deleted-{user_id}@deleted.local"
-        user.first_name = "Deleted"
-        user.last_name = "User"
-
-        # Invalidate password with a random hash (not a plain string)
-        # Use secrets.token_urlsafe() to create a cryptographically secure random token
-        # This hash will never match any legitimate password attempt
-        user.password_hash = secrets.token_urlsafe(32)
-
-        # Deactivate account
-        user.is_active = False
-
-        # Record the deletion request timestamp (correct column name: deletion_requested_at)
-        user.deletion_requested_at = now
+        scrub_user_pii(user, now=now)
 
 
 async def send_parental_consent_email(
