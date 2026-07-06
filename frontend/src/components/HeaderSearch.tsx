@@ -310,7 +310,8 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
         // a meaningless accessible name.
         <ModalBackdrop onClose={handleClose} title={t('catalog.search.modalLabel', 'Search')} role="dialog">
           <div className="mx-auto max-w-4xl px-3 py-2 sm:py-3 lg:pt-20">
-            <div className="rounded-xl border border-earth-700 bg-earth-900 shadow-lg overflow-hidden">
+            {/* header-search-panel: always-dark chrome; index.css flips it light under light high-contrast */}
+            <div className="header-search-panel rounded-xl border border-earth-700 bg-earth-900 shadow-lg overflow-hidden">
               <div className="flex items-center gap-2 px-2 py-2 border-b border-earth-700">
                 <button
                   type="button"
