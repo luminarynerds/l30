@@ -151,6 +151,9 @@ STAFF = [
     ("Oscar", "Delgado", "it_support", UserRole.STAFF),
     ("Naomi", "Fischer", "programs_coordinator", UserRole.STAFF),
     ("Derek", "Whitfield", "director", UserRole.DIRECTOR),
+    # Full-access demo login: super_admin passes every role gate, including
+    # the admin-only areas a director can't reach.
+    ("Avery", "Sinclair", "systems_admin", UserRole.SUPER_ADMIN),
 ]
 
 # (title, category, audience, day_offset_from_SEED_DATE, start_hour)
