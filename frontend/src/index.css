@@ -64,7 +64,6 @@ input, textarea, select { font-family: inherit; }
   --border-medium: #4A4550;
   --border-subtle: #3A3540;
   --text-heading: #F0ECF0;
-  --accent-amber: #8B5E5E;
   --bg-subtle: #252030;
   --bg-muted: #2A2530;
   --dark-card-bg: #252030;
@@ -77,7 +76,6 @@ input, textarea, select { font-family: inherit; }
   --bg-dark: #1E1A24;
   --bg-purple: #2A2530;
   --accent-green: #7BA098;
-  --accent-purple: #8B5E5E;
   --text-primary-light: #F0ECF0;
   --text-primary-dark: #1E1A24;
   --focus-bg-dark: #2A2530;
@@ -1044,18 +1042,22 @@ textarea:focus-visible,
 /* ============================================================================
    L30 Identity Overrides
    Remap blue/violet/purple/indigo/cyan to dusty rose palette.
+   Rose values route through the accent vars so the remaps follow per-library
+   branding and the mode-specific accent ramps (light/dark/high-contrast)
+   instead of pinning the stock dark-mode rose. Greens stay on the static
+   lsc-green value like the token itself.
    ============================================================================ */
 
 /* --- Background colors: blue/violet/purple/indigo → dusty rose --- */
 .bg-status-info-500, .bg-status-info-600, .bg-indigo-500, .bg-indigo-600,
 .bg-violet-500, .bg-violet-600, .bg-category-500, .bg-category-600 {
-  background-color: #8B5E5E !important;
+  background-color: rgb(var(--accent-rose-rgb)) !important;
 }
 .bg-status-info-400, .bg-indigo-400, .bg-violet-400, .bg-category-400 {
-  background-color: #D49898 !important;
+  background-color: rgb(var(--accent-rose-light-rgb)) !important;
 }
 .bg-status-info-700, .bg-indigo-700, .bg-violet-700, .bg-category-700 {
-  background-color: #904E4E !important;
+  background-color: rgb(var(--accent-600-rgb)) !important;
 }
 .bg-cyan-500, .bg-cyan-600, .bg-teal-500, .bg-teal-600 {
   background-color: #7BA098 !important;
@@ -1066,17 +1068,17 @@ textarea:focus-visible,
 .hover\:bg-indigo-600:hover, .hover\:bg-indigo-700:hover,
 .hover\:bg-violet-600:hover, .hover\:bg-violet-700:hover,
 .hover\:bg-category-600:hover, .hover\:bg-category-700:hover {
-  background-color: #904E4E !important;
+  background-color: rgb(var(--accent-600-rgb)) !important;
 }
 
 /* --- Border colors --- */
 .border-status-info-500, .border-status-info-600, .border-indigo-500, .border-indigo-600,
 .border-violet-500, .border-violet-600, .border-category-500, .border-category-600,
 .border-violet-400, .border-violet-300 {
-  border-color: #8B5E5E !important;
+  border-color: rgb(var(--accent-rose-rgb)) !important;
 }
 .hover\:border-violet-400:hover, .hover\:border-status-info-500:hover {
-  border-color: #8B5E5E !important;
+  border-color: rgb(var(--accent-rose-rgb)) !important;
 }
 
 /* --- Ring colors --- */
@@ -1096,30 +1098,30 @@ textarea:focus-visible,
 /* --- Gradient stops --- */
 .from-violet-400, .from-violet-500, .from-violet-600,
 .from-blue-500, .from-blue-600, .from-indigo-500, .from-indigo-600 {
-  --tw-gradient-from: #8B5E5E !important;
+  --tw-gradient-from: rgb(var(--accent-rose-rgb)) !important;
 }
 .to-violet-400, .to-cyan-400, .to-cyan-500, .to-cyan-600,
 .to-blue-500, .to-blue-600, .to-indigo-500 {
   --tw-gradient-to: #7BA098 !important;
 }
 .via-violet-200, .via-violet-300 {
-  --tw-gradient-via: #D49898 !important;
+  --tw-gradient-via: rgb(var(--accent-rose-light-rgb)) !important;
 }
 
 /* --- Shadow colors (glow effects → subtle rose) --- */
 .shadow-violet-500\/20, .shadow-violet-500\/30,
 .shadow-blue-500\/20, .shadow-blue-500\/30 {
-  --tw-shadow-color: rgba(212, 160, 160, 0.12) !important;
+  --tw-shadow-color: rgb(var(--accent-rose-light-rgb) / 0.12) !important;
 }
 
 /* --- Dark mode variants for the above --- */
 .dark .bg-status-info-500, .dark .bg-status-info-600, .dark .bg-indigo-500, .dark .bg-indigo-600,
 .dark .bg-violet-500, .dark .bg-violet-600, .dark .bg-category-500, .dark .bg-category-600 {
-  background-color: #8B5E5E !important;
+  background-color: rgb(var(--accent-rose-rgb)) !important;
 }
 
 .dark .border-status-info-500, .dark .border-violet-400, .dark .border-violet-500 {
-  border-color: #8B5E5E !important;
+  border-color: rgb(var(--accent-rose-rgb)) !important;
 }
 .dark .border-status-info-200, .dark .border-violet-200, .dark .border-violet-300 {
   border-color: #4A3545 !important;
