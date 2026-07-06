@@ -138,7 +138,7 @@ export default function TodayStrip({
       aria-labelledby="today-strip-heading"
       className="max-w-6xl mx-auto px-6"
     >
-      <div className="rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-6 py-5 md:px-8 md:py-6">
+      <div className="rounded-xl border border-earth-200 dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-6 py-5 md:px-8 md:py-6">
         <h2
           id="today-strip-heading"
           className="font-mono text-xs uppercase tracking-[0.25em] text-earth-700 dark:text-earth-400 mb-3"
