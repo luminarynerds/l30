@@ -2648,7 +2648,7 @@
     "subscribeSuccess": "Thanks for subscribing! Check your email to confirm.",
     "subscribing": "Subscribing...",
     "supportLibrary": "Support the Library",
-    "tagline": "Serving our community since 1952",
+    "tagline": "Serving our community.",
     "terms": "Terms of Service",
     "termsOfService": "Terms of Service",
     "timesFriSat": "10 AM – 6 PM",
@@ -2782,10 +2782,9 @@
       "searchLabel": "Search catalog",
       "searchPlaceholder": "Search for a book, author, or movie...",
       "subtitle": {
-        "closing": "Where librarians know your name and the catalog knows your vibe.",
-        "opening": "Come in. Stay as long as you want."
+        "closing": "Where librarians know your name and the catalog knows your vibe."
       },
-      "tagline": "Serving the Creek since 1952",
+      "tagline": "Free for all. Open to all.",
       "title": "Every mind. Every body.<br/>Every <em>chapter</em>.",
       "tryLabel": "Quick Links:",
       "readingProgram": {
@@ -12298,7 +12297,9 @@
       "whatDidYouDo": "What did you do?",
       "trackYourTrainingCompletionAnd": "Track your training completion and renewals",
       "opportunitiesThatMatchYourSkills": "Opportunities that match your skills",
-      "noRecognitionYetKeepUp": "No recognition yet. Keep up the great work!"
+      "noRecognitionYetKeepUp": "No recognition yet. Keep up the great work!",
+      "noRecognitionYet": "No recognition yet.",
+      "keepUpGreatWork": "Keep up the great work!"
     },
     "account": {
       "accessibilitySettingsSection": {

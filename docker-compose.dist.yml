@@ -3,14 +3,14 @@
 # =============================================================================
 # L30 Library System - Distribution Docker Compose
 # =============================================================================
-# For libraries running L30 from pre-built GHCR images.
+# For libraries running L30 built from source (no registry access required).
 # Copy .env.dist to .env and run ./setup.sh, then:
 #   docker compose -f docker-compose.dist.yml up -d
 # =============================================================================
 
 services:
   database:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     container_name: l30-database
     environment:
       POSTGRES_USER: ${DB_USER:-l30}
@@ -57,7 +57,9 @@ services:
         max-file: "5"
 
   l30-backend:
-    image: ghcr.io/luminarynerds/l30/backend:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
     container_name: l30-backend
     env_file: .env
     environment:
@@ -73,12 +75,23 @@ services:
       - WORKERS=${WORKERS:-2}
       - RATE_LIMIT_ENABLED=true
       - TRUSTED_HOSTS=${DOMAIN},www.${DOMAIN},localhost,l30-nginx
+      # Self-host default: disable backend Turnstile verification so login works
+      # out of the box (symmetric with the frontend's VITE_TURNSTILE_SITE_KEY=disabled).
+      # Without this the backend runs ENVIRONMENT=production with no CF secret and
+      # verify_turnstile() fails closed, rejecting every login. An operator who
+      # wants Turnstile sets TURNSTILE_DISABLED=false + a real CF_TURNSTILE_SECRET.
+      - TURNSTILE_DISABLED=${TURNSTILE_DISABLED:-true}
+      # Self-host default: don't force admin TOTP 2FA on first login, so an
+      # operator can log in and evaluate the fork without an authenticator app.
+      # 2FA is still available to opt into. Set REQUIRE_ADMIN_2FA=true to harden.
+      - REQUIRE_ADMIN_2FA=${REQUIRE_ADMIN_2FA:-false}
       - API_DOCS_ENABLED=false
       - SEARCH_ENGINE=postgresql
       - STORAGE_BACKEND=${STORAGE_BACKEND:-local}
       - STORAGE_LOCAL_PATH=/app/uploads
       - PII_ENCRYPTION_ENABLED=${PII_ENCRYPTION_ENABLED:-true}
       - PII_ENCRYPTION_KEY=${PII_ENCRYPTION_KEY}
+      - PII_HASH_KEY=${PII_HASH_KEY}
       - WATERMARK_SECRET_SALT=${WATERMARK_SECRET_SALT}
       - DOWNLOAD_IP_HASH_SALT=${DOWNLOAD_IP_HASH_SALT}
       - METISLIB_ENABLED=${METISLIB_ENABLED:-false}
@@ -115,7 +128,20 @@ services:
         max-file: "10"
 
   frontend:
-    image: ghcr.io/luminarynerds/l30/frontend:latest
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        - VITE_SENTRY_DSN=${VITE_SENTRY_DSN:-}
+        # Self-host default: "disabled" -> TurnstileWidget hits its dev-bypass
+        # path so the Sign In button is not gated on a captcha token that a
+        # fork's domain can never obtain from L30's key. We cannot pass an
+        # empty value here: Docker's empty --build-arg falls back to the
+        # Dockerfile ARG default (L30's real site key), so a non-empty
+        # sentinel the widget recognizes is required.
+        # An operator who wants Turnstile sets VITE_TURNSTILE_SITE_KEY to a
+        # real key (and a matching CF_TURNSTILE_SECRET, TURNSTILE_DISABLED=false).
+        - VITE_TURNSTILE_SITE_KEY=${VITE_TURNSTILE_SITE_KEY:-disabled}
     container_name: l30-frontend
     environment:
       - NODE_ENV=production
@@ -137,7 +163,9 @@ services:
         max-file: "5"
 
   nginx:
-    image: ghcr.io/luminarynerds/l30/nginx:latest
+    build:
+      context: .
+      dockerfile: ./nginx/Dockerfile.prod
     container_name: l30-nginx
     ports:
       - "80:80"

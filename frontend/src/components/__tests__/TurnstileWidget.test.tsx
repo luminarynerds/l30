@@ -53,4 +53,28 @@ describe('TurnstileWidget', () => {
       expect.objectContaining({ appearance: 'interaction-only' }),
     )
   })
+
+  it('self-host bypass: site key "disabled" short-circuits to onVerify("dev-bypass") and never renders the widget', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'disabled')
+    const onVerify = vi.fn()
+    render(<TurnstileWidget onVerify={onVerify} />)
+
+    await waitFor(() => {
+      expect(onVerify).toHaveBeenCalledWith('dev-bypass')
+    })
+
+    expect(window.turnstile!.render).not.toHaveBeenCalled()
+  })
+
+  it('self-host bypass: "disabled" is matched case-insensitively', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'DISABLED')
+    const onVerify = vi.fn()
+    render(<TurnstileWidget onVerify={onVerify} />)
+
+    await waitFor(() => {
+      expect(onVerify).toHaveBeenCalledWith('dev-bypass')
+    })
+
+    expect(window.turnstile!.render).not.toHaveBeenCalled()
+  })
 })

@@ -336,7 +336,7 @@ export default function HomeDeliveryManagementPage() {
 
   return (
     <AdminShell title="Home Delivery Service" subtitle={t('homeDeliveryManagement.managePatronApplicationsVolunteersAnd')}>
-      <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+      <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
         <div className="bg-lsc-white dark:bg-earth-800 border-b">
           <PageContainer width="wide">
             <div className="py-6">
