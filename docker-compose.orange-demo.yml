@@ -1,0 +1,7 @@
+services:
+  l30-backend:
+    environment:
+      - TRUSTED_HOSTS=127.0.0.1,localhost,yourlibrary.example,l30-nginx
+  nginx:
+    ports:
+      - "8899:80"
