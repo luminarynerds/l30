@@ -35,6 +35,14 @@ export interface MinutesSection {
   notes?: string
 }
 
+// The backend stores attendee lists as either plain names or
+// {name, title} objects (see BoardMinutes.members_present).
+export type MinutesAttendee = string | { name: string; title?: string }
+
+export function attendeeName(a: MinutesAttendee): string {
+  return typeof a === 'string' ? a : a?.name ?? ''
+}
+
 export interface MeetingMinutes {
   id: number
   meeting_id: number
@@ -42,10 +50,10 @@ export interface MeetingMinutes {
   sections?: MinutesSection[]
   meeting_called_to_order_at?: string
   meeting_adjourned_at?: string
-  members_present?: string[]
-  members_absent?: string[]
-  members_excused?: string[]
-  guests_present?: string[]
+  members_present?: MinutesAttendee[]
+  members_absent?: MinutesAttendee[]
+  members_excused?: MinutesAttendee[]
+  guests_present?: MinutesAttendee[]
   quorum_met?: boolean
   quorum_count?: string
   recording_url?: string
