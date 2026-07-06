@@ -18,10 +18,8 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import Base
 from app.models.circulation import Checkout, CheckoutStatus
 from app.models.fine import Fine, FineStatus, FineType, FinePolicy, FinePolicyType
 from app.models.user import User, UserRole
@@ -42,24 +40,11 @@ from app.services.fine_policy_service import (
 )
 
 
-@pytest.fixture
-async def db():
-    """Create an in-memory SQLite database for testing."""
-    engine = create_async_engine(
-        "sqlite+aiosqlite:///:memory:",
-        poolclass=StaticPool,
-        echo=False,
-    )
-
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
-    async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
-
-    async with async_session() as session:
-        yield session
-
-    await engine.dispose()
+# NOTE: no local `db` fixture here. This file used to spin up its own
+# in-memory SQLite engine, but CatalogItem.search_tsv is a Postgres
+# TSVECTOR column that SQLite's compiler can't render (sqlalchemy.exc.
+# CompileError on Base.metadata.create_all). Falls through to the shared
+# Postgres-backed `db` fixture in app/tests/conftest.py instead.
 
 
 @pytest.fixture
@@ -267,7 +252,12 @@ async def test_calculate_fine_amount_progressive(db: AsyncSession):
     # Total: $0.8275
     amount = calculate_fine_amount(policy, 3)
     expected = Decimal("0.25") + (Decimal("0.25") * Decimal("1.1")) + (Decimal("0.25") * Decimal("1.1") ** 2)
-    assert amount == pytest.approx(float(expected), abs=0.01)
+    # pytest.approx(float) compared against a Decimal raises TypeError
+    # ("unsupported operand type(s) for -: 'float' and 'decimal.Decimal'")
+    # -- approx's __eq__ subtracts its expected value from actual, and
+    # Python won't auto-coerce float/Decimal in subtraction. Compare like
+    # types instead; the calculation itself is untouched.
+    assert float(amount) == pytest.approx(float(expected), abs=0.01)
 
 
 @pytest.mark.asyncio
@@ -401,7 +391,11 @@ async def test_find_applicable_policy_specific_role(db: AsyncSession, sample_use
         name="Patron Policy",
         policy_type=FinePolicyType.daily_rate,
         applies_to_item_types="all",
-        applies_to_user_roles="PATRON",
+        # find_applicable_policy compares this against user.role.value,
+        # which is the lowercase UserRole wire value ("patron"), not the
+        # enum member name. "PATRON" (uppercase) never matched, so this
+        # policy was silently skipped and the generic fallback always won.
+        applies_to_user_roles="patron",
         fine_per_day=Decimal("0.50"),
     )
 
@@ -433,11 +427,15 @@ async def test_apply_fine_policy_creates_new_fine(
 ):
     """Test that apply_fine_policy creates a new fine for overdue checkout."""
     now = datetime.now(timezone.utc)
-    past_due = now - timedelta(days=3)
+    past_due = now - timedelta(days=3) + timedelta(minutes=5)
 
     checkout = Checkout(
         user_id=sample_user.id,
         item_id=sample_item.id,
+        # ck_checkout_due_after_checkout requires due_date >= checked_out_at;
+        # checked_out_at otherwise server-defaults to "now" at insert time,
+        # which is after a backdated due_date.
+        checked_out_at=past_due - timedelta(days=21),
         due_date=past_due,
         status=CheckoutStatus.active,
     )
@@ -465,11 +463,14 @@ async def test_apply_fine_policy_updates_existing_fine(
 ):
     """Test that apply_fine_policy updates an existing fine."""
     now = datetime.now(timezone.utc)
-    past_due = now - timedelta(days=3)
+    past_due = now - timedelta(days=3) + timedelta(minutes=5)
 
     checkout = Checkout(
         user_id=sample_user.id,
         item_id=sample_item.id,
+        # ck_checkout_due_after_checkout requires due_date >= checked_out_at;
+        # set it far enough back to cover the due_date reassignment below too.
+        checked_out_at=now - timedelta(days=30),
         due_date=past_due,
         status=CheckoutStatus.active,
     )
@@ -483,7 +484,7 @@ async def test_apply_fine_policy_updates_existing_fine(
     await db.commit()
 
     # Simulate another day passing
-    checkout.due_date = now - timedelta(days=4)
+    checkout.due_date = now - timedelta(days=4) + timedelta(minutes=5)
 
     # Apply policy again - should update existing fine
     fine2, was_modified = await apply_fine_policy(checkout, sample_user, sample_item, db)
@@ -506,16 +507,24 @@ async def test_apply_fine_policy_reading_minutes(
         db,
         name="Child Policy",
         policy_type=FinePolicyType.daily_rate,
-        applies_to_user_roles="CHILD",
+        # find_applicable_policy compares this against user.role.value, the
+        # lowercase UserRole wire value ("child"). "CHILD" (uppercase) never
+        # matched, so this policy was silently skipped, no policy matched at
+        # all (no "all"-role fallback exists in this test), and
+        # apply_fine_policy short-circuited with (None, False) -- logged as
+        # "No fine policy found" -- before ever reaching the reading-minutes
+        # branch this test exists to cover.
+        applies_to_user_roles="child",
     )
     await db.commit()
 
     now = datetime.now(timezone.utc)
-    past_due = now - timedelta(days=3)
+    past_due = now - timedelta(days=3) + timedelta(minutes=5)
 
     checkout = Checkout(
         user_id=sample_child_user.id,
         item_id=sample_item.id,
+        checked_out_at=past_due - timedelta(days=21),
         due_date=past_due,
         status=CheckoutStatus.active,
     )
@@ -548,17 +557,20 @@ async def test_apply_fine_policy_respects_max_reading_minutes(
         db,
         name="Child Policy",
         policy_type=FinePolicyType.daily_rate,
-        applies_to_user_roles="CHILD",
+        # See test_apply_fine_policy_reading_minutes above: must match the
+        # lowercase UserRole wire value ("child"), not the enum member name.
+        applies_to_user_roles="child",
     )
     await db.commit()
 
     now = datetime.now(timezone.utc)
     # 100 days overdue = 1000 minutes, but max is 60
-    past_due = now - timedelta(days=100)
+    past_due = now - timedelta(days=100) + timedelta(minutes=5)
 
     checkout = Checkout(
         user_id=sample_child_user.id,
         item_id=sample_item.id,
+        checked_out_at=past_due - timedelta(days=21),
         due_date=past_due,
         status=CheckoutStatus.active,
     )
@@ -587,11 +599,12 @@ async def test_record_fine_payment_full(
 ):
     """Test recording a full fine payment."""
     now = datetime.now(timezone.utc)
-    past_due = now - timedelta(days=2)
+    past_due = now - timedelta(days=2) + timedelta(minutes=5)
 
     checkout = Checkout(
         user_id=sample_user.id,
         item_id=sample_item.id,
+        checked_out_at=past_due - timedelta(days=21),
         due_date=past_due,
         status=CheckoutStatus.active,
     )
@@ -624,11 +637,12 @@ async def test_record_fine_payment_partial(
 ):
     """Test recording a partial fine payment."""
     now = datetime.now(timezone.utc)
-    past_due = now - timedelta(days=4)
+    past_due = now - timedelta(days=4) + timedelta(minutes=5)
 
     checkout = Checkout(
         user_id=sample_user.id,
         item_id=sample_item.id,
+        checked_out_at=past_due - timedelta(days=21),
         due_date=past_due,
         status=CheckoutStatus.active,
     )
@@ -660,11 +674,12 @@ async def test_waive_fine(
 ):
     """Test waiving a fine."""
     now = datetime.now(timezone.utc)
-    past_due = now - timedelta(days=5)
+    past_due = now - timedelta(days=5) + timedelta(minutes=5)
 
     checkout = Checkout(
         user_id=sample_user.id,
         item_id=sample_item.id,
+        checked_out_at=past_due - timedelta(days=21),
         due_date=past_due,
         status=CheckoutStatus.active,
     )
@@ -702,10 +717,12 @@ async def test_get_user_fines_summary(
 
     # Create two overdue checkouts
     for days_overdue in [2, 3]:
+        due_date = now - timedelta(days=days_overdue) + timedelta(minutes=5)
         checkout = Checkout(
             user_id=sample_user.id,
             item_id=sample_item.id,
-            due_date=now - timedelta(days=days_overdue),
+            checked_out_at=due_date - timedelta(days=21),
+            due_date=due_date,
             status=CheckoutStatus.active,
         )
         db.add(checkout)

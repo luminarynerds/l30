@@ -111,7 +111,7 @@ async def notification_branch(test_db):
     """Create branch for notification routing tests"""
     branch = Branch(
         name="Notification Test Branch",
-        address="100 Notif St",
+        address_line1="100 Notif St",
         city="Somewhere Up North",
         state="ON",
         postal_code="M4D 4D4",
@@ -597,7 +597,7 @@ class TestNotificationPreferenceFiltering:
         # Create another branch
         other_branch = Branch(
             name="Other Branch",
-            address="200 Other St",
+            address_line1="200 Other St",
             city="Somewhere Up North",
             state="ON",
             postal_code="M5E 5E5",
