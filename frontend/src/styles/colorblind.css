@@ -187,16 +187,6 @@
    Applied to all color blind modes
    =============================================== */
 
-/* Ensure sufficient contrast for all modes */
-.theme-deuteranopia,
-.theme-protanopia,
-.theme-tritanopia,
-.theme-achromatopsia {
-  --color-success: #059669;
-  --color-error: #dc2626;
-  --color-warning: #d97706;
-  --color-info: #2563eb;
-}
 
 /* Add icons/symbols alongside color indicators */
 .theme-deuteranopia [data-status],

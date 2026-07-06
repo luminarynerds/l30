@@ -98,9 +98,9 @@ input, textarea, select { font-family: inherit; }
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #1E1A24;
-  color: #F0ECF0;
-  border-color: #4A4550;
+  background-color: var(--bg-cream);
+  color: var(--text-dark);
+  border-color: var(--border-medium);
 }
 /* WCAG 1.4.12 — ensure headings have comfortable line-height */
 h1, h2, h3, h4, h5, h6 {
@@ -111,11 +111,11 @@ h1, h2, h3, h4, h5, h6 {
 @layer base {
   .light body,
   .light #root {
-    background-color: #FAF8FA;
-    color: #1E1A24;
+    background-color: var(--bg-cream);
+    color: var(--text-dark);
   }
   .light {
-    color: #1E1A24;
+    color: var(--text-dark);
   }
 }
 
@@ -220,8 +220,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .high-contrast body,
 .high-contrast #root {
-  background-color: #FFFFFF;
-  color: #000000;
+  background-color: var(--bg-cream);
+  color: var(--text-dark);
 }
 
 /* Force all text to maximum contrast */
@@ -446,8 +446,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .dark.high-contrast body,
 .dark.high-contrast #root {
-  background-color: #000000;
-  color: #FFFFFF;
+  background-color: var(--bg-cream);
+  color: var(--text-dark);
 }
 
 /* Muted text -> near-white (was forced #222 on a dark surface) */
@@ -966,12 +966,12 @@ textarea:focus-visible,
    ============================================================================ */
 
 ::selection {
-  background-color: #8B5E5E;
+  background-color: var(--accent-rose);
   color: #1E1A24;
 }
 
 .light ::selection {
-  background-color: #A86060;
+  background-color: var(--accent-rose);
   color: #FFFFFF;
 }
 
