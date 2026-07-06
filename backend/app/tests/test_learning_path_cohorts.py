@@ -14,6 +14,8 @@ Plus quick guards on:
 """
 from __future__ import annotations
 
+from unittest.mock import AsyncMock, patch
+
 import pytest
 from httpx import ASGITransport, AsyncClient
 
@@ -22,6 +24,23 @@ from app.core.database import get_db
 from app.main import app
 from app.models.learning_path import LearningPath
 from app.models.user import User, UserRole
+
+
+@pytest.fixture(autouse=True)
+def _cohort_feature_enabled():
+    """learning_path_cohorts.router is mounted behind require_cohort_enabled
+    (app/api/v1/registry.py), which checks OrganizationFeaturesService --
+    every route in this file otherwise 404s with "Learning path cohorts
+    feature is not enabled". Mirrors the flag_on-style patch used elsewhere
+    (e.g. tests/integration/test_home_visit_day_plan.py) rather than
+    seeding a real organization_features row.
+    """
+    from app.services.organization_features_service import OrganizationFeaturesService
+    with patch.object(
+        OrganizationFeaturesService, "is_feature_enabled",
+        new=AsyncMock(return_value=True),
+    ):
+        yield
 
 
 @pytest.fixture

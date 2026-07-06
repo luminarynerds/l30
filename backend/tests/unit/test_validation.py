@@ -115,16 +115,26 @@ class TestFineValidation:
 
 @pytest.mark.unit
 class TestSettingsValidation:
-    """Test settings helpers."""
+    """Test settings helpers.
+
+    Every field on Settings uses Field(alias=...) for its env var name
+    (e.g. cors_origins has alias="CORS_ORIGINS"), and Config doesn't set
+    populate_by_name. Without that, pydantic-settings only accepts the
+    alias as an __init__ kwarg -- constructing Settings(cors_origins=...)
+    (the field name) is silently ignored (Config.extra = "ignore"), and
+    the field falls back to whatever's in the real environment instead.
+    These tests construct Settings with the ALIAS names (CORS_ORIGINS=,
+    not cors_origins=) so the values actually apply.
+    """
 
     def test_cors_origins_list_strips_empty(self):
         """Test CORS origins list filters blank entries."""
         from app.core.config import Settings
 
         settings = Settings(
-            database_url="postgresql://user:pass@localhost:5432/test",
-            secret_key="test-secret",
-            cors_origins="http://example.com, ,http://localhost:3000,",
+            DATABASE_URL="postgresql://user:pass@localhost:5432/test",
+            SECRET_KEY="test-secret",
+            CORS_ORIGINS="http://example.com, ,http://localhost:3000,",
         )
         assert settings.cors_origins_list == [
             "http://example.com",
@@ -136,9 +146,9 @@ class TestSettingsValidation:
         from app.core.config import Settings
 
         settings = Settings(
-            database_url="postgresql://user:pass@localhost:5432/test",
-            secret_key="test-secret",
-            cors_origins="*",
+            DATABASE_URL="postgresql://user:pass@localhost:5432/test",
+            SECRET_KEY="test-secret",
+            CORS_ORIGINS="*",
         )
         with pytest.raises(ValueError, match="Wildcard origin"):
             _ = settings.cors_origins_list
@@ -148,9 +158,9 @@ class TestSettingsValidation:
         from app.core.config import Settings
 
         settings = Settings(
-            database_url="postgresql://user:pass@localhost:5432/test",
-            secret_key="test-secret",
-            cors_origins="https://example.com,*,http://localhost:3000",
+            DATABASE_URL="postgresql://user:pass@localhost:5432/test",
+            SECRET_KEY="test-secret",
+            CORS_ORIGINS="https://example.com,*,http://localhost:3000",
         )
         with pytest.raises(ValueError, match="Wildcard origin"):
             _ = settings.cors_origins_list
@@ -160,9 +170,9 @@ class TestSettingsValidation:
         from app.core.config import Settings
 
         settings = Settings(
-            database_url="postgresql://user:pass@localhost:5432/test",
-            secret_key="test-secret",
-            cors_origins="not-a-url",
+            DATABASE_URL="postgresql://user:pass@localhost:5432/test",
+            SECRET_KEY="test-secret",
+            CORS_ORIGINS="not-a-url",
         )
         with pytest.raises(ValueError, match="not a valid URL format"):
             _ = settings.cors_origins_list
@@ -172,9 +182,9 @@ class TestSettingsValidation:
         from app.core.config import Settings
 
         settings = Settings(
-            database_url="postgresql://user:pass@localhost:5432/test",
-            secret_key="test-secret",
-            cors_origins="example.com",
+            DATABASE_URL="postgresql://user:pass@localhost:5432/test",
+            SECRET_KEY="test-secret",
+            CORS_ORIGINS="example.com",
         )
         with pytest.raises(ValueError, match="not a valid URL format"):
             _ = settings.cors_origins_list
@@ -184,12 +194,17 @@ class TestSettingsValidation:
         from app.core.config import Settings
 
         settings = Settings(
-            database_url="postgresql://user:pass@localhost:5432/test",
-            secret_key="test-secret",
-            environment="production",
-            cors_origins="https://example.com,http://localhost:3000",
-            pii_encryption_enabled=True,
-            pii_encryption_key="cXlIVmZINVZLb3ZKZ2VLUzJvRlJ3Ym5hbFEwZnRBWHM0MENYM0pmblA4az0=",
+            DATABASE_URL="postgresql://user:pass@localhost:5432/test",
+            SECRET_KEY="test-secret",
+            ENVIRONMENT="production",
+            CORS_ORIGINS="https://example.com,http://localhost:3000",
+            PII_ENCRYPTION_ENABLED=True,
+            PII_HASH_KEY="test-pii-hash-key-not-for-prod-use",
+            # A valid 32-byte urlsafe-base64 Fernet key. The original
+            # literal here was that same key base64-encoded a second time
+            # by mistake (decodes to 44 bytes, not 32); Settings' own
+            # Fernet-key validator correctly rejects that.
+            PII_ENCRYPTION_KEY="qyHVfH5VKovJgeKS2oFRwbnalQ0ftAXs40CX3JfnP8k=",
         )
         with pytest.raises(ValueError, match="localhost.*not allowed in production"):
             _ = settings.cors_origins_list
@@ -199,12 +214,13 @@ class TestSettingsValidation:
         from app.core.config import Settings
 
         settings = Settings(
-            database_url="postgresql://user:pass@localhost:5432/test",
-            secret_key="test-secret",
-            environment="production",
-            cors_origins="http://example.com",
-            pii_encryption_enabled=True,
-            pii_encryption_key="cXlIVmZINVZLb3ZKZ2VLUzJvRlJ3Ym5hbFEwZnRBWHM0MENYM0pmblA4az0=",
+            DATABASE_URL="postgresql://user:pass@localhost:5432/test",
+            SECRET_KEY="test-secret",
+            ENVIRONMENT="production",
+            CORS_ORIGINS="http://example.com",
+            PII_ENCRYPTION_ENABLED=True,
+            PII_HASH_KEY="test-pii-hash-key-not-for-prod-use",
+            PII_ENCRYPTION_KEY="qyHVfH5VKovJgeKS2oFRwbnalQ0ftAXs40CX3JfnP8k=",
         )
         with pytest.raises(ValueError, match="must use HTTPS in production"):
             _ = settings.cors_origins_list
@@ -214,12 +230,13 @@ class TestSettingsValidation:
         from app.core.config import Settings
 
         settings = Settings(
-            database_url="postgresql://user:pass@localhost:5432/test",
-            secret_key="test-secret",
-            environment="production",
-            cors_origins="https://example.com,https://api.example.com",
-            pii_encryption_enabled=True,
-            pii_encryption_key="cXlIVmZINVZLb3ZKZ2VLUzJvRlJ3Ym5hbFEwZnRBWHM0MENYM0pmblA4az0=",
+            DATABASE_URL="postgresql://user:pass@localhost:5432/test",
+            SECRET_KEY="test-secret",
+            ENVIRONMENT="production",
+            CORS_ORIGINS="https://example.com,https://api.example.com",
+            PII_ENCRYPTION_ENABLED=True,
+            PII_HASH_KEY="test-pii-hash-key-not-for-prod-use",
+            PII_ENCRYPTION_KEY="qyHVfH5VKovJgeKS2oFRwbnalQ0ftAXs40CX3JfnP8k=",
         )
         # Should not raise
         origins = settings.cors_origins_list
@@ -230,9 +247,9 @@ class TestSettingsValidation:
         from app.core.config import Settings
 
         settings = Settings(
-            database_url="postgresql://user:pass@localhost:5432/test",
-            secret_key="test-secret",
-            cors_origins="http://localhost:3000,https://example.com:8443",
+            DATABASE_URL="postgresql://user:pass@localhost:5432/test",
+            SECRET_KEY="test-secret",
+            CORS_ORIGINS="http://localhost:3000,https://example.com:8443",
         )
         origins = settings.cors_origins_list
         assert "http://localhost:3000" in origins
@@ -243,8 +260,8 @@ class TestSettingsValidation:
         from app.core.config import Settings
 
         settings = Settings(
-            database_url="postgresql://user:pass@localhost:5432/test",
-            secret_key="test-secret",
+            DATABASE_URL="postgresql://user:pass@localhost:5432/test",
+            SECRET_KEY="test-secret",
             public_api_base_url="https://staging.l30.org/",
         )
 

@@ -18,7 +18,7 @@ async def admin_token(client, test_admin, test_admin_data):
         "username": test_admin_data["email"],
         "password": test_admin_data["password"],
     }
-    response = await client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     assert response.status_code == 200
     return response.json()["access_token"]
 
@@ -30,7 +30,7 @@ async def staff_token(client, test_staff, test_staff_data):
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = await client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     assert response.status_code == 200
     return response.json()["access_token"]
 
@@ -42,7 +42,7 @@ async def patron_token(client, test_patron, test_user_data):
         "username": test_user_data["email"],
         "password": test_user_data["password"],
     }
-    response = await client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     assert response.status_code == 200
     return response.json()["access_token"]
 
@@ -76,7 +76,7 @@ class TestContentFlagsUIIntegration:
         params = {
             "page": 1,
             "per_page": 10,
-            "status": "PENDING",
+            "status": "pending",  # StrEnum wire values are lowercase
             "min_score": 80
         }
         response = await client.get(
@@ -116,9 +116,9 @@ class TestContentFlagsUIIntegration:
         data = response.json()
         assert data["id"] == flag.id
         assert data["review_type"] == "event_review"
-        assert data["flag_type"] == "SPAM"
+        assert data["flag_type"] == "spam"  # StrEnum wire values are lowercase
         assert data["confidence_score"] == 85
-        assert data["status"] == "PENDING"
+        assert data["status"] == "pending"  # StrEnum wire values are lowercase
 
     async def test_content_flags_get_nonexistent(self, client, admin_token):
         """Frontend handles non-existent flag gracefully."""
@@ -196,7 +196,7 @@ class TestContentFlagsUIIntegration:
         assert response.status_code == 200
         data = response.json()
         assert data["id"] == flag.id
-        assert data["status"] == "FALSE_POSITIVE"
+        assert data["status"] == "false_positive"  # StrEnum wire values are lowercase
         assert data["is_correct_flag"] is False
         assert data["resolution_notes"] == "This was not spam"
 

@@ -164,3 +164,4 @@ docker-compose.dist.local.yml
 # keeps each fork's tree from dirtying on setup; edit branding.json.example
 # to change the template)
 branding.json
+**/._*

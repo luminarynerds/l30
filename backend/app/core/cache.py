@@ -298,7 +298,7 @@ async def get_cached(key: str) -> Optional[Any]:
             return json.loads(value)
         _cache_metrics.record_miss(key)
         return None
-    except (redis.exceptions.RedisError, json.JSONDecodeError, OSError) as e:
+    except Exception as e:  # noqa: BLE001 - cache-read boundary: must fail open to None on ANY redis-client error (e.g. "Connection pool exhausted"), not just RedisError/JSONDecodeError/OSError -- see test_connection_pool_exhaustion_handling
         elapsed = time.monotonic() - t0
         _cache_metrics.record_get_latency(elapsed)
         _cache_metrics.record_error(key)
@@ -323,7 +323,7 @@ async def set_cached(key: str, value: Any, ttl_seconds: int = 300) -> None:
         elapsed = time.monotonic() - t0
         _cache_metrics.record_set_latency(elapsed)
         _cache_metrics.record_ttl(key, ttl_seconds)
-    except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as e:
+    except Exception as e:  # noqa: BLE001 - cache-write boundary: must fail open (never raise) on ANY error, e.g. Redis OOM ("OOM command not allowed when used memory > 'maxmemory'") -- see test_cache_set_handles_oom_error
         elapsed = time.monotonic() - t0
         _cache_metrics.record_set_latency(elapsed)
         _cache_metrics.record_error(key)
@@ -454,7 +454,7 @@ async def _get_with_ttl(key: str) -> tuple[Optional[Any], Optional[int]]:
         if raw_value is not None:
             return json.loads(raw_value), max(ttl, 0)
         return None, None
-    except (redis.exceptions.RedisError, json.JSONDecodeError, OSError) as e:
+    except Exception as e:  # noqa: BLE001 - cache-read boundary: fail open to (None, None) on ANY error, not just RedisError/JSONDecodeError/OSError (e.g. a bare Exception from get_redis() itself, per test_get_with_ttl_handles_errors)
         logger.warning(
             f"Cache get_with_ttl error for key {key}: {str(e)}",
             extra={"error_type": type(e).__name__, "key": key},
@@ -534,7 +534,13 @@ async def get_cached_with_lock(
 
             return data
 
-        except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as e:
+        # fetch_func is arbitrary caller-supplied rebuild logic (a DB query,
+        # an external API call, ...) -- it can raise anything, not just
+        # RedisError/TypeError/ValueError/OSError. The whole point of
+        # stale_while_revalidate is to survive that, so this must fail open
+        # to "serve stale" rather than propagate (test_stale_served_on_
+        # rebuild_error verifies this with a bare Exception("DB down")).
+        except Exception as e:  # noqa: BLE001 - fail-open boundary, see above
             _lock_metrics.rebuild_errors += 1
             logger.warning(
                 f"Error rebuilding cache for {key}: {str(e)}",
@@ -549,7 +555,7 @@ async def get_cached_with_lock(
             # Last resort: call fetch_func without caching
             try:
                 return await fetch_func()
-            except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as fetch_error:
+            except Exception as fetch_error:  # noqa: BLE001 - same rationale as above
                 logger.error(
                     f"Failed to fetch data for {key}: {str(fetch_error)}",
                     extra={"error_type": type(fetch_error).__name__},

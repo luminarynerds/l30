@@ -14,6 +14,28 @@ from app.models.outreach import (
     OutreachPartner, OutreachPartnerContact,
     PartnerType, OutreachPartnerStatus, PartnershipTier, SchoolLevel
 )
+from app.models.user import User, UserRole
+
+
+@pytest.fixture
+async def staff_user(db: AsyncSession) -> User:
+    """Create the staff user who registers partners in these tests.
+
+    outreach_partners.created_by_id is a real FK to users.id; every test
+    below used to hardcode created_by_id=1, which only worked when a seed
+    user happened to occupy that row. The shared app/tests/conftest.py
+    `db` fixture starts from an empty database, so that FK now fails.
+    """
+    user = User(
+        email="staff@example.com",
+        password_hash="hashed_password",
+        first_name="Library",
+        last_name="Staff",
+        role=UserRole.STAFF,
+    )
+    db.add(user)
+    await db.flush()
+    return user
 
 
 @pytest.mark.asyncio
@@ -47,7 +69,7 @@ class TestElementaryPartnerWorkflow:
             }
         }
 
-    async def test_01_create_elementary_partner_with_prospect_status(self, db: AsyncSession, test_data):
+    async def test_01_create_elementary_partner_with_prospect_status(self, db: AsyncSession, test_data, staff_user):
         """Test creating a new elementary partner with PROSPECT status."""
         # Create partner
         partner = OutreachPartner(
@@ -72,7 +94,7 @@ class TestElementaryPartnerWorkflow:
             loan_period_days=28,
             notes="New elementary school partnership - initial prospect",
             tags=["elementary", "school", "prospect"],
-            created_by_id=1
+            created_by_id=staff_user.id
         )
         db.add(partner)
         await db.flush()
@@ -90,7 +112,7 @@ class TestElementaryPartnerWorkflow:
         await db.commit()
         return partner.id
 
-    async def test_02_add_secondary_contact(self, db: AsyncSession, test_data):
+    async def test_02_add_secondary_contact(self, db: AsyncSession, test_data, staff_user):
         """Test adding a secondary contact (Librarian John Smith)."""
         # First create a partner
         partner = OutreachPartner(
@@ -107,7 +129,7 @@ class TestElementaryPartnerWorkflow:
             city=test_data["address"]["city"],
             state=test_data["address"]["state"],
             zip_code=test_data["address"]["zip"],
-            created_by_id=1
+            created_by_id=staff_user.id
         )
         db.add(partner)
         await db.flush()
@@ -140,7 +162,7 @@ class TestElementaryPartnerWorkflow:
         await db.commit()
         return partner_id
 
-    async def test_03_update_partner_status_to_active(self, db: AsyncSession, test_data):
+    async def test_03_update_partner_status_to_active(self, db: AsyncSession, test_data, staff_user):
         """Test updating partner status from PROSPECT to ACTIVE."""
         # Create partner
         partner = OutreachPartner(
@@ -151,7 +173,7 @@ class TestElementaryPartnerWorkflow:
             school_level=SchoolLevel.ELEMENTARY.value,
             school_district=test_data["school_district"],
             primary_contact_name=test_data["primary_contact"]["name"],
-            created_by_id=1
+            created_by_id=staff_user.id
         )
         db.add(partner)
         await db.flush()
@@ -175,7 +197,7 @@ class TestElementaryPartnerWorkflow:
         updated_partner = result.scalar_one()
         assert updated_partner.status == OutreachPartnerStatus.ACTIVE.value
 
-    async def test_04_assign_staff_liaison_via_platinum_tier(self, db: AsyncSession, test_data):
+    async def test_04_assign_staff_liaison_via_platinum_tier(self, db: AsyncSession, test_data, staff_user):
         """Test assigning staff liaison by upgrading partnership tier to PLATINUM."""
         # Create partner
         partner = OutreachPartner(
@@ -184,7 +206,7 @@ class TestElementaryPartnerWorkflow:
             status=OutreachPartnerStatus.PROSPECT.value,
             partnership_tier=PartnershipTier.BRONZE.value,
             school_level=SchoolLevel.ELEMENTARY.value,
-            created_by_id=1
+            created_by_id=staff_user.id
         )
         db.add(partner)
         await db.flush()
@@ -208,7 +230,7 @@ class TestElementaryPartnerWorkflow:
         updated_partner = result.scalar_one()
         assert updated_partner.partnership_tier == PartnershipTier.PLATINUM.value
 
-    async def test_05_complete_workflow_end_to_end(self, db: AsyncSession, test_data):
+    async def test_05_complete_workflow_end_to_end(self, db: AsyncSession, test_data, staff_user):
         """Test the complete workflow from start to finish."""
         # STEP 1: Create partner with PROSPECT status
         partner = OutreachPartner(
@@ -230,7 +252,7 @@ class TestElementaryPartnerWorkflow:
             requires_deposit=False,
             checkout_limit=100,
             loan_period_days=28,
-            created_by_id=1
+            created_by_id=staff_user.id
         )
         db.add(partner)
         await db.flush()
@@ -290,8 +312,13 @@ class TestElementaryPartnerWorkflow:
         contact_result = await db.execute(contact_query)
         contacts = contact_result.scalars().all()
 
-        # Verify we have 2 contacts (one primary, one secondary)
-        assert len(contacts) == 2
+        # The "primary contact" (Principal Jane Doe) isn't a row in
+        # outreach_partner_contacts at all -- it's the denormalized
+        # primary_contact_* columns on outreach_partners itself (already
+        # asserted above via verified_partner.primary_contact_*). Only
+        # additional contacts, like the secondary one added in STEP 2, live
+        # in this table, so exactly 1 row is expected here, not 2.
+        assert len(contacts) == 1
 
         # Find the secondary contact
         secondary = next(c for c in contacts if c.is_primary is False)
@@ -306,14 +333,14 @@ class TestElementaryPartnerWorkflow:
 class TestPartnerDataIntegrity:
     """Test data integrity for partner and contact management."""
 
-    async def test_partner_cascade_deletes_contacts_on_delete(self, db: AsyncSession):
+    async def test_partner_cascade_deletes_contacts_on_delete(self, db: AsyncSession, staff_user):
         """Test that deleting a partner cascades to delete its contacts."""
         # Create partner
         partner = OutreachPartner(
             name="Test Partner",
             partner_type=PartnerType.SCHOOL.value,
             status=OutreachPartnerStatus.ACTIVE.value,
-            created_by_id=1
+            created_by_id=staff_user.id
         )
         db.add(partner)
         await db.flush()
@@ -346,14 +373,14 @@ class TestPartnerDataIntegrity:
 
         await db.commit()
 
-    async def test_multiple_contacts_per_partner(self, db: AsyncSession):
+    async def test_multiple_contacts_per_partner(self, db: AsyncSession, staff_user):
         """Test that a partner can have multiple contacts with different roles."""
         # Create partner
         partner = OutreachPartner(
             name="Multi-Contact Partner",
             partner_type=PartnerType.SCHOOL.value,
             status=OutreachPartnerStatus.ACTIVE.value,
-            created_by_id=1
+            created_by_id=staff_user.id
         )
         db.add(partner)
         await db.flush()
@@ -391,14 +418,14 @@ class TestPartnerDataIntegrity:
 
         await db.commit()
 
-    async def test_partner_status_transitions(self, db: AsyncSession):
+    async def test_partner_status_transitions(self, db: AsyncSession, staff_user):
         """Test valid partner status transitions."""
         # Create partner
         partner = OutreachPartner(
             name="Status Test Partner",
             partner_type=PartnerType.SCHOOL.value,
             status=OutreachPartnerStatus.PROSPECT.value,
-            created_by_id=1
+            created_by_id=staff_user.id
         )
         db.add(partner)
         await db.flush()
@@ -425,7 +452,7 @@ class TestPartnerDataIntegrity:
 
         await db.commit()
 
-    async def test_partnership_tier_levels(self, db: AsyncSession):
+    async def test_partnership_tier_levels(self, db: AsyncSession, staff_user):
         """Test that partnership tiers are properly managed."""
         # Create partners with different tiers
         tiers = [
@@ -442,7 +469,7 @@ class TestPartnerDataIntegrity:
                 partner_type=PartnerType.SCHOOL.value,
                 status=OutreachPartnerStatus.ACTIVE.value,
                 partnership_tier=tier,
-                created_by_id=1
+                created_by_id=staff_user.id
             )
             db.add(partner)
             await db.flush()

@@ -54,9 +54,9 @@ async def record_signal(
         )
         db.add(row)
         await db.commit()
-    except SQLAlchemyError:  # pragma: no cover -- defensive
+    except Exception:  # noqa: BLE001 -- fail-open: telemetry write must never break the caller's request
         logger.warning("demand_signal.record_failed", exc_info=True)
-        with contextlib.suppress(SQLAlchemyError):
+        with contextlib.suppress(Exception):  # noqa: BLE001
             await db.rollback()
 
 

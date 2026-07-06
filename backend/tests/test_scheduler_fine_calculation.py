@@ -58,7 +58,7 @@ class TestFineCalculationBasics:
         checkout_id = checkout.id
 
         # Run fine calculation job
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # Verify fine was created
@@ -91,7 +91,7 @@ class TestFineCalculationBasics:
 
         checkout_id = checkout.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # No fine should exist
@@ -118,7 +118,7 @@ class TestFineCalculationBasics:
         test_db.add(checkout)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout.id))
@@ -145,7 +145,7 @@ class TestFineCalculationBasics:
 
         checkout_id = checkout.id
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         result = await test_db.execute(select(Checkout).where(Checkout.id == checkout_id))
@@ -175,7 +175,7 @@ class TestFineAccrual:
         test_db.add(checkout)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout.id))
@@ -205,7 +205,7 @@ class TestFineAccrual:
         checkout_id = checkout.id
 
         # Run fine calculation
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout_id))
@@ -218,7 +218,7 @@ class TestFineAccrual:
         await test_db.commit()
 
         # Run job again
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         result = await test_db.execute(select(Fine).where(Fine.id == fine1_id))
@@ -265,7 +265,7 @@ class TestFineExemptions:
         test_db.add(checkout)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # For children, system may create reading minute fine type instead
@@ -314,7 +314,7 @@ class TestFineExemptions:
         test_db.add(checkout)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # No fine should be created
@@ -346,7 +346,7 @@ class TestEdgeCasesAndErrors:
         await test_db.commit()
 
         # Should not raise exception
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # Checkout should be marked overdue even without user
@@ -372,7 +372,7 @@ class TestEdgeCasesAndErrors:
         test_db.add(checkout)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # Should mark as overdue but skip fine creation
@@ -399,8 +399,8 @@ class TestEdgeCasesAndErrors:
             test_db.add(checkout)
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
-            with patch('app.services.scheduler_service.logger') as mock_logger:
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
+            with patch('app.services.job_failure_service.logger') as mock_logger:
                 await calculate_daily_overdue_fines()
 
                 # Verify logging calls include metrics
@@ -433,7 +433,7 @@ class TestEdgeCasesAndErrors:
         test_db.add_all([checkout1, checkout2])
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # First checkout should still be processed
@@ -466,7 +466,7 @@ class TestIdempotency:
         checkout_id = checkout.id
 
         # Run job first time
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout_id))
@@ -474,7 +474,7 @@ class TestIdempotency:
         assert len(fines1) == 1
 
         # Run job again without any time passing
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
+        with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout_id))

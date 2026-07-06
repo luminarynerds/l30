@@ -185,7 +185,14 @@ class TestCacheGracefulDegradation:
 
         with patch("app.core.cache.get_redis") as mock_get_redis:
             mock_redis = AsyncMock()
-            mock_redis.scan_iter = AsyncMock(side_effect=ConnectionError("Redis unavailable"))
+            # scan_iter is a sync method returning an async iterator (real
+            # redis-py: `async for k in client.scan_iter(...)`, no await on
+            # the call itself). Mocking it as AsyncMock made the call return
+            # a coroutine, and `async for` on a bare coroutine raises
+            # TypeError before the intended ConnectionError ever fires.
+            # A plain MagicMock with side_effect raises at call time instead,
+            # which is what invalidate_cache's `async for` actually observes.
+            mock_redis.scan_iter = MagicMock(side_effect=ConnectionError("Redis unavailable"))
             mock_get_redis.return_value = mock_redis
 
             # Should return 0 instead of raising

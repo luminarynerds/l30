@@ -107,9 +107,9 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #1E1A24;
-  color: #F0ECF0;
-  border-color: #4A4550;
+  background-color: var(--bg-cream);
+  color: var(--text-dark);
+  border-color: var(--border-medium);
   overflow-x: clip;
 }
 /* WCAG 1.4.12 — ensure headings have comfortable line-height */
@@ -121,11 +121,11 @@ h1, h2, h3, h4, h5, h6 {
 @layer base {
   .light body,
   .light #root {
-    background-color: #FAF8FA;
-    color: #1E1A24;
+    background-color: var(--bg-cream);
+    color: var(--text-dark);
   }
   .light {
-    color: #1E1A24;
+    color: var(--text-dark);
   }
 }
 
@@ -230,8 +230,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .high-contrast body,
 .high-contrast #root {
-  background-color: #FFFFFF;
-  color: #000000;
+  background-color: var(--bg-cream);
+  color: var(--text-dark);
 }
 
 /* Force all text to maximum contrast */
@@ -288,6 +288,49 @@ h1, h2, h3, h4, h5, h6 {
 .high-contrast .border-earth-200,
 .high-contrast .border-earth-300 {
   border-color: #000000 !important;
+}
+
+/* Header search overlay (.header-search-panel): an always-dark panel that
+   renders inside <header>. The light-HC rules above force header buttons and
+   earth-* text toward black, which would land on this dark chrome (measured
+   1.23:1 live 2026-07-06), so flip the whole panel light instead. The
+   .dark.high-contrast combo needs no companion: the panel is already dark
+   and the dark-HC text rules lighten its text. */
+.high-contrast:not(.dark) .header-search-panel {
+  background-color: #FFFFFF !important;
+  border-color: #000000 !important;
+}
+.high-contrast:not(.dark) .header-search-panel .bg-earth-800 {
+  background-color: #F0F0F0 !important;
+}
+.high-contrast:not(.dark) .header-search-panel .bg-earth-700,
+.high-contrast:not(.dark) .header-search-panel .hover\:bg-earth-700:hover {
+  background-color: #DDDDDD !important;
+}
+.high-contrast:not(.dark) .header-search-panel .bg-earth-600 {
+  background-color: #CCCCCC !important;
+}
+.high-contrast:not(.dark) .header-search-panel .text-lsc-cream {
+  color: #000000 !important;
+}
+.high-contrast:not(.dark) .header-search-panel .text-earth-100,
+.high-contrast:not(.dark) .header-search-panel .text-earth-200,
+.high-contrast:not(.dark) .header-search-panel .text-earth-300,
+.high-contrast:not(.dark) .header-search-panel .text-earth-400 {
+  color: #222222 !important;
+}
+.high-contrast:not(.dark) .header-search-panel .placeholder\:text-earth-300::placeholder {
+  color: #333333 !important;
+}
+.high-contrast:not(.dark) .header-search-panel .text-brand-200,
+.high-contrast:not(.dark) .header-search-panel .text-brand-300 {
+  color: var(--accent-rose) !important;
+}
+/* Active scope/facet chips: keep white label on the rose fill (the generic
+   `.high-contrast header button` rule would force it black, 3.86:1 on the
+   HC rose). Applies in both light-HC and dark-HC. */
+.high-contrast .header-search-panel button.bg-lsc-rose {
+  color: #FFFFFF !important;
 }
 
 /* Forest/sage palette overrides for high contrast */
@@ -390,6 +433,19 @@ h1, h2, h3, h4, h5, h6 {
   color: #CCCCFF !important;
 }
 
+/* The footer's earth-* text/border utilities would be forced dark by the
+   global light-HC rules above; pin them light on the forced-black footer. */
+.high-contrast footer .text-earth-300,
+.high-contrast footer .text-earth-400 {
+  color: #FFFFFF !important;
+}
+.high-contrast footer .border-earth-100,
+.high-contrast footer .border-earth-500,
+.high-contrast footer .border-earth-700,
+.high-contrast footer .border-earth-800 {
+  border-color: #FFFFFF !important;
+}
+
 /* Status badges */
 .high-contrast .bg-status-success-100 { background-color: #CCFFCC !important; }
 .high-contrast .bg-status-danger-100 { background-color: #FFCCCC !important; }
@@ -456,8 +512,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .dark.high-contrast body,
 .dark.high-contrast #root {
-  background-color: #000000;
-  color: #FFFFFF;
+  background-color: var(--bg-cream);
+  color: var(--text-dark);
 }
 
 /* Muted text -> near-white (was forced #222 on a dark surface) */
@@ -976,12 +1032,12 @@ textarea:focus-visible,
    ============================================================================ */
 
 ::selection {
-  background-color: #8B5E5E;
+  background-color: var(--accent-rose);
   color: #1E1A24;
 }
 
 .light ::selection {
-  background-color: #A86060;
+  background-color: var(--accent-rose);
   color: #FFFFFF;
 }
 

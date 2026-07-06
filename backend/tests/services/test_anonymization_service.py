@@ -86,15 +86,29 @@ class TestRegexAnonymization:
         assert result.cleaned_text == ""
 
 
+def _mock_httpx_client(ner_response):
+    """_apply_ner calls httpx.AsyncClient(...).post(...) directly against
+    Ollama's /api/generate, not service.generate(); patch at the httpx layer."""
+    mock_response = MagicMock()
+    mock_response.raise_for_status = MagicMock()
+    mock_response.json = MagicMock(return_value={"response": ner_response})
+
+    mock_client = AsyncMock()
+    mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+    mock_client.__aexit__ = AsyncMock(return_value=False)
+    mock_client.post = AsyncMock(return_value=mock_response)
+
+    return patch("httpx.AsyncClient", return_value=mock_client)
+
+
 class TestNERAnonymization:
     @pytest.mark.asyncio
     async def test_ner_detects_person(self, service):
         ner_response = '[{"entity": "Sarah Johnson", "label": "person"}]'
         mock_svc = MagicMock()
         mock_svc.is_available = AsyncMock(return_value=True)
-        mock_svc.generate = AsyncMock(return_value={"response": ner_response})
 
-        with patch.object(service, '_get_ollama', return_value=mock_svc):
+        with patch.object(service, '_get_ollama', return_value=mock_svc), _mock_httpx_client(ner_response):
             result = await service.anonymize("Books for Sarah Johnson please.")
         assert "Sarah Johnson" not in result.cleaned_text
         assert "[PATRON]" in result.cleaned_text
@@ -105,9 +119,8 @@ class TestNERAnonymization:
         ner_response = '[{"entity": "123 Oak Street, Springfield IL 62704", "label": "address"}]'
         mock_svc = MagicMock()
         mock_svc.is_available = AsyncMock(return_value=True)
-        mock_svc.generate = AsyncMock(return_value={"response": ner_response})
 
-        with patch.object(service, '_get_ollama', return_value=mock_svc):
+        with patch.object(service, '_get_ollama', return_value=mock_svc), _mock_httpx_client(ner_response):
             result = await service.anonymize("Send to 123 Oak Street, Springfield IL 62704.")
         assert "123 Oak Street" not in result.cleaned_text
         assert "[ADDRESS]" in result.cleaned_text

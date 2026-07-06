@@ -279,7 +279,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="flex items-center justify-center w-11 h-11 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]"
+            className="flex items-center justify-center w-11 h-11 rounded-xl text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose dark:focus-visible:ring-lsc-rose-light"
             aria-label={t('catalog.searchButton')}
             aria-expanded={isExpanded}
           >
@@ -293,7 +293,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
           type="button"
           onClick={() => setIsExpanded(true)}
           className={clsx(
-            'flex items-center justify-center w-11 h-11 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]',
+            'flex items-center justify-center w-11 h-11 rounded-xl text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose dark:focus-visible:ring-lsc-rose-light',
             !variant && 'lg:hidden'
           )}
           aria-label={t('catalog.searchButton')}
@@ -310,19 +310,20 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
         // a meaningless accessible name.
         <ModalBackdrop onClose={handleClose} title={t('catalog.search.modalLabel', 'Search')} role="dialog">
           <div className="mx-auto max-w-4xl px-3 py-2 sm:py-3 lg:pt-20">
-            <div className="rounded-xl border border-[#333] bg-[#1A1A18] shadow-lg overflow-hidden">
-              <div className="flex items-center gap-2 px-2 py-2 border-b border-[#333]">
+            {/* header-search-panel: always-dark chrome; index.css flips it light under light high-contrast */}
+            <div className="header-search-panel rounded-xl border border-earth-700 bg-earth-900 shadow-lg overflow-hidden">
+              <div className="flex items-center gap-2 px-2 py-2 border-b border-earth-700">
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="flex items-center justify-center w-10 h-10 rounded-full text-[#E2E2DE] hover:bg-[#333] transition-colors"
+                  className="flex items-center justify-center w-10 h-10 rounded-full text-earth-100 hover:bg-earth-700 transition-colors"
                   aria-label={t('common.back')}
                 >
                   <ArrowLeft aria-hidden="true" className="w-5 h-5" />
                 </button>
                 <form onSubmit={handleSubmit} className="flex-1" role="search">
                   <div className="relative">
-                    <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#888] pointer-events-none" />
+                    <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400 pointer-events-none" />
                     <input
                       ref={inputRef}
                       type="search"
@@ -331,7 +332,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                       onKeyDown={handleInputKeyDown}
                       placeholder={placeholderForScope()}
                       className={clsx(
-                        'w-full pl-10 py-3 bg-[#2A2A28] text-[#F5F5F0] placeholder:text-[#888] text-base rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A86060] min-h-[44px]',
+                        'w-full pl-10 py-3 bg-earth-800 text-lsc-cream placeholder:text-earth-300 text-base rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-300 min-h-[44px]',
                         query ? 'pr-10' : 'pr-12'
                       )}
                       aria-label={t('catalog.searchButton')}
@@ -346,7 +347,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                       <button
                         type="button"
                         onClick={handleClear}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#999] hover:text-[#F5F5F0] transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-earth-300 hover:text-lsc-cream transition-colors"
                         aria-label={t('common.clear')}
                       >
                         <X aria-hidden="true" className="w-5 h-5" />
@@ -357,7 +358,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                         onClick={toggleVoice}
                         className={clsx(
                           'absolute right-3 top-1/2 -translate-y-1/2 p-1 transition-colors',
-                          isListening ? 'text-status-danger-400 motion-safe:animate-pulse' : 'text-[#999] hover:text-[#F5F5F0]'
+                          isListening ? 'text-status-danger-400 motion-safe:animate-pulse' : 'text-earth-300 hover:text-lsc-cream'
                         )}
                         aria-label={isListening ? t('components.headerSearch.stopListening', 'Stop listening') : t('components.headerSearch.voiceSearch', 'Voice search')}
                       >
@@ -368,12 +369,12 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                 </form>
               </div>
 
-              <div className="px-4 pt-3 pb-2 border-b border-[#333] flex flex-wrap gap-2">
+              <div className="px-4 pt-3 pb-2 border-b border-earth-700 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setSearchScope('catalog')}
                   aria-pressed={searchScope === 'catalog'}
-                  className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'catalog' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
+                  className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'catalog' ? 'bg-lsc-rose text-white' : 'bg-earth-800 text-earth-200')}
                 >
                   {t('components.headerSearch.catalogSearchTab', 'Catalog Search')}
                 </button>
@@ -381,7 +382,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                   type="button"
                   onClick={() => setSearchScope('site')}
                   aria-pressed={searchScope === 'site'}
-                  className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'site' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
+                  className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'site' ? 'bg-lsc-rose text-white' : 'bg-earth-800 text-earth-200')}
                 >
                   {t('components.headerSearch.siteSearchTab', 'Site Search')}
                 </button>
@@ -390,7 +391,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                     type="button"
                     onClick={() => setSearchScope('staff')}
                     aria-pressed={searchScope === 'staff'}
-                    className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'staff' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
+                    className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'staff' ? 'bg-lsc-rose text-white' : 'bg-earth-800 text-earth-200')}
                   >
                     {t('components.headerSearch.staffEverythingSearch', 'Staff Everything Search')}
                   </button>
@@ -398,14 +399,14 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
               </div>
 
               {searchScope === 'staff' && (
-                <div className="px-4 py-2 border-b border-[#333] flex gap-2 flex-wrap">
+                <div className="px-4 py-2 border-b border-earth-700 flex gap-2 flex-wrap">
                   {STAFF_TYPE_FILTERS.map((filter) => (
                     <button
                       key={filter.value}
                       type="button"
                       onClick={() => setStaffFilter(filter.value)}
                       aria-pressed={staffFilter === filter.value}
-                      className={clsx('px-2.5 py-1 rounded-lg text-xs', staffFilter === filter.value ? 'bg-[#444] text-white' : 'bg-[#2A2A28] text-[#AAA]')}
+                      className={clsx('px-2.5 py-1 rounded-lg text-xs', staffFilter === filter.value ? 'bg-earth-600 text-white' : 'bg-earth-800 text-earth-300')}
                     >
                       {t(`components.headerSearch.filter.${filter.value}`, filter.label)}
                     </button>
@@ -417,26 +418,26 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                 {!query && recentSearches.length > 0 && (
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-sm font-medium text-[#999] flex items-center gap-2">
+                      <h3 className="text-sm font-medium text-earth-300 flex items-center gap-2">
                         <Clock aria-hidden="true" className="w-4 h-4" />
                         {t('components.headerSearch.recentSearches', 'Recent searches')}
                       </h3>
-                      <button onClick={handleClearAllRecent} className="text-xs text-[#888] hover:text-[#CCC] transition-colors flex items-center gap-1">
+                      <button onClick={handleClearAllRecent} className="text-xs text-earth-300 hover:text-earth-100 transition-colors flex items-center gap-1">
                         <Trash2 aria-hidden="true" className="w-3 h-3" />
                         {t('components.headerSearch.clearAll', 'Clear all')}
                       </button>
                     </div>
                     <ul className="space-y-1">
                       {recentSearches.map((search) => (
-                        <li key={search} className="w-full flex items-center gap-2 px-2 py-1.5 bg-[#2A2A28] rounded-lg text-[#E2E2DE] hover:bg-[#333] transition-colors group">
+                        <li key={search} className="w-full flex items-center gap-2 px-2 py-1.5 bg-earth-800 rounded-lg text-earth-100 hover:bg-earth-700 transition-colors group">
                           <button type="button" onClick={() => handleRecentSearchClick(search)} className="flex-1 flex items-center gap-3 text-left">
-                            <Clock aria-hidden="true" className="w-4 h-4 text-[#666]" />
+                            <Clock aria-hidden="true" className="w-4 h-4 text-earth-400" />
                             <span className="flex-1 truncate" title={search}>{search}</span>
                           </button>
                           <button
                             type="button"
                             onClick={(e) => handleRemoveRecentSearch(search, e)}
-                            className="p-1 text-[#555] hover:text-[#999] opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                            className="p-1 text-earth-400 hover:text-earth-200 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                             aria-label={`Remove ${search} from recent searches`}
                           >
                             <X aria-hidden="true" className="w-4 h-4" />
@@ -491,10 +492,10 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                 )}
 
                 {!query && recentSearches.length === 0 && (
-                  <div className="text-center text-[#888] mt-8">
+                  <div className="text-center text-earth-300 mt-8">
                     <Search aria-hidden="true" className="w-12 h-12 mx-auto mb-3 opacity-30" />
                     <p className="text-sm">{emptyStatePlaceholder()}</p>
-                    {speechSupported && <p className="text-xs mt-2 text-[#888]">{t('components.headerSearch.tipTapTheMicrophoneTo')}</p>}
+                    {speechSupported && <p className="text-xs mt-2 text-earth-300">{t('components.headerSearch.tipTapTheMicrophoneTo')}</p>}
                   </div>
                 )}
                 {/* Polite sr-only live region announcing suggestion count after debounce. */}

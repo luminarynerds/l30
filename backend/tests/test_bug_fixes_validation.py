@@ -18,19 +18,25 @@ from datetime import datetime, timezone, timedelta
 
 # Test the migration exists
 def test_migration_file_exists():
-    """Verify that the unique constraint migration file was created."""
+    """Verify the migration that drops the old title-level unique index exists.
+
+    ix_active_item_checkout (UNIQUE on checkouts.item_id WHERE status='active')
+    wrongly capped a whole title at one active loan regardless of copy count
+    and was deliberately dropped (#1427, alembic/versions/drop_title_active_idx_001.py).
+    Per-copy uniqueness is enforced instead by ix_active_item_copy_checkout,
+    defined directly on the Checkout model (see test_checkout_model_unique_index).
+    """
     import pathlib
-    migration_file = pathlib.Path(
-        "/home/user/lsc/backend/alembic/versions/006_add_checkout_and_acquisition_constraints.py"
+    migration_file = (
+        pathlib.Path(__file__).resolve().parents[1]
+        / "alembic" / "versions" / "drop_title_active_idx_001.py"
     )
     assert migration_file.exists(), "Migration file should exist"
 
-    # Check that it contains the unique index creation
     content = migration_file.read_text()
-    assert "ix_active_item_checkout" in content, "Should create unique index for checkouts"
-    assert "unique=True" in content, "Should be a unique index"
-    assert "postgresql_where" in content, "Should use PostgreSQL partial index syntax"
-    print("✅ Migration file correctly creates unique constraint on checkouts")
+    assert "ix_active_item_checkout" in content, "Should reference the dropped title-level index"
+    assert "DROP INDEX" in content.upper(), "Should drop the old index"
+    print("✅ Migration file correctly drops the title-level unique index")
 
 
 
@@ -75,7 +81,14 @@ def test_fund_rollover_validation_in_endpoint():
 
 # Test checkout model has unique index
 def test_checkout_model_unique_index():
-    """Verify that Checkout model defines the unique index."""
+    """Verify that Checkout model defines the per-copy unique index.
+
+    Active-checkout uniqueness is enforced per physical copy
+    (ix_active_item_copy_checkout on item_copy_id), not per title. The old
+    title-level ix_active_item_checkout was deliberately dropped (#1427) since
+    it wrongly capped a whole title at one active loan regardless of how many
+    copies the library owns.
+    """
     from app.models.circulation import Checkout
 
     # Check __table_args__
@@ -85,16 +98,21 @@ def test_checkout_model_unique_index():
     # Verify it's a tuple or list
     assert isinstance(table_args, (tuple, list)), "__table_args__ should be tuple or list"
 
-    # Check for the unique index definition
+    # Check for the per-copy unique index definition
     found_unique_index = False
     for arg in table_args:
-        if hasattr(arg, "name") and arg.name == "ix_active_item_checkout":
+        if hasattr(arg, "name") and arg.name == "ix_active_item_copy_checkout":
             found_unique_index = True
             assert arg.unique is True, "Index should be unique"
             break
 
-    assert found_unique_index, "Should have ix_active_item_checkout index"
-    print("✅ Checkout model defines unique index on (item_id) where status='active'")
+    assert found_unique_index, "Should have ix_active_item_copy_checkout index"
+
+    # The old title-level index must stay gone -- regression guard for #1427.
+    assert not any(
+        getattr(arg, "name", None) == "ix_active_item_checkout" for arg in table_args
+    ), "ix_active_item_checkout (title-level) must not be reintroduced, see #1427"
+    print("✅ Checkout model defines unique index on (item_copy_id) where status='active'")
 
 
 # Test hold expiration dates are set

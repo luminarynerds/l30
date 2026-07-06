@@ -34,11 +34,20 @@ def _build_marc_file(record_count: int) -> bytes:
         record.add_field(Field(tag="001", data=f"LSC{idx:06d}"))
         record.add_field(Field(tag="245", indicators=["1", "0"], subfields=[Subfield(code="a", value=f"Scale Test Title {idx}")]))
         record.add_field(Field(tag="100", indicators=["1", " "], subfields=[Subfield(code="a", value=f"Author {idx}")]))
+        # A unique ISBN per record so duplicate detection uses the strong-signal
+        # ISBN match instead of falling through to fuzzy title/author matching:
+        # titles that differ only by a trailing index number ("Scale Test Title
+        # 5" vs "...6") score above the fuzzy-match duplicate threshold, which
+        # would wrongly treat these 50 distinct records as dupes of the first.
+        record.add_field(Field(tag="020", indicators=[" ", " "], subfields=[Subfield(code="a", value=f"97800000{idx:05d}")]))
         record.add_field(Field(tag="650", indicators=[" ", "0"], subfields=[Subfield(code="a", value="Batch Cataloging")]))
         record.add_field(Field(tag="260", indicators=[" ", " "], subfields=[Subfield(code="c", value="2025")]))
         writer.write(record)
 
-    writer.close()
+    # close_fh=False: MARCWriter.close() closes the underlying file handle by
+    # default, which would make the BytesIO unreadable before we can pull the
+    # bytes back out of it.
+    writer.close(close_fh=False)
     return stream.getvalue()
 
 
@@ -85,9 +94,13 @@ async def test_batch_import_50_marc_records_progress_and_undo(test_db):
     before_rollback = await test_db.execute(select(func.count(CatalogItem.id)))
     count_before = before_rollback.scalar_one()
 
-    job, rolled_back = await ImportService.rollback(test_db, job, reason="Undo test batch operation")
+    # rollback() returns (job, created_count, updated_count), not a 2-tuple.
+    job, created_count, updated_count = await ImportService.rollback(
+        test_db, job, reason="Undo test batch operation"
+    )
     assert job.status == ImportJobStatus.ROLLED_BACK
-    assert rolled_back == 50
+    assert created_count == 50
+    assert updated_count == 0
 
     after_rollback = await test_db.execute(select(func.count(CatalogItem.id)))
     count_after = after_rollback.scalar_one()
@@ -191,7 +204,12 @@ async def test_batch_genre_gap_export_and_spine_label_generation(test_db):
     )
 
     assert export_response.headers["Content-Disposition"].endswith("50-records.mrc")
-    assert len(export_response.body) > 0
+    # The endpoint streams the export (StreamingResponse) rather than
+    # buffering it in a single `.body`, so collect the chunks by hand.
+    export_body = b"".join(
+        [chunk async for chunk in export_response.body_iterator]
+    )
+    assert len(export_body) > 0
 
     labels = [
         CallNumberService.format_manga_spine_label(f"GN SERIES v.{idx}")

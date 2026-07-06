@@ -169,7 +169,7 @@ export default function AccountDropdown({
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
             hasActiveChild
               ? 'bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-b-2 border-lsc-rose'
-              : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]',
+              : 'text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-800/15 hover:text-earth-950 dark:hover:text-lsc-cream',
           )}
         >
           <User aria-hidden="true" className="w-5 h-5" />

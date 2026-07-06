@@ -28,7 +28,7 @@ from ..models.inventory import ItemCopy, ItemCondition
 from ..models.user import User
 from ..models.fine import Fine, FineType, FineStatus
 from ..models.lifecycle import ItemLifecycleEvent, LifecycleEventType
-from ..models.patron_communication import PatronNote, NoteCategory
+from ..models.patron_communication import PatronNote, NoteCategory, NotePriority
 from app.core.datetime_utils import utc_now
 
 logger = get_logger(__name__)
@@ -412,12 +412,16 @@ class BookDropService:
                     "severity": "high"
                 })
 
-            # Check for patron notes
+            # Check for patron notes. PatronNote has no `is_alert` column
+            # (it never existed on the model) -- this raised AttributeError
+            # on every book-drop return that reached a patron with any
+            # notes at all. HIGH/URGENT priority is the model's actual
+            # equivalent of an "alert-worthy" note.
             patron_notes = await self.db.execute(
                 select(PatronNote)
                 .where(
                     PatronNote.patron_id == patron.id,
-                    PatronNote.is_alert == True
+                    PatronNote.priority.in_([NotePriority.HIGH, NotePriority.URGENT])
                 )
             )
             notes = patron_notes.scalars().all()

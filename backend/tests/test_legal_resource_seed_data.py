@@ -212,7 +212,7 @@ class TestSeedDataContent:
         assert "FormDifficulty.moderate" in seed_source
 
     def test_forms_have_urls(self, seed_source):
-        assert '"form_url":' in seed_source
+        assert '"url":' in seed_source
         assert "courts.ca.gov" in seed_source
 
     def test_forms_have_languages(self, seed_source):
@@ -367,8 +367,9 @@ class TestSeedDataContent:
         assert '"is_virtual": False' in seed_source
 
     def test_clinics_have_locations(self, seed_source):
-        assert '"location_name":' in seed_source
-        assert '"location_address":' in seed_source
+        # Location is stored as a single free-text field, not split into
+        # name/address.
+        assert '"location":' in seed_source
 
     def test_clinics_have_what_to_bring(self, seed_source):
         assert '"what_to_bring":' in seed_source
@@ -474,7 +475,7 @@ class TestIdempotencyChecks:
         assert 'LegalGlossaryTerm.slug == term_data["slug"]' in seed_source
 
     def test_clinics_check_existing(self, seed_source):
-        assert "LegalClinic.title ==" in seed_source
+        assert "LegalClinic.name ==" in seed_source
         assert "LegalClinic.date ==" in seed_source
 
     def test_registrations_check_existing(self, seed_source):
@@ -564,38 +565,49 @@ class TestSearchSupport:
 
 
 class TestFrontendApiCompatibility:
-    """Verify frontend API service matches seed data structure."""
+    """Verify frontend API service matches seed data structure.
+
+    frontend/src/services/legal-api.ts was moved to frontend/src/api/legal-api.ts.
+    """
+
+    # api/legal-api.ts is now a barrel re-export
+    # (export * from "./domains/reference/legal-api"); the real content
+    # lives in the domain file below.
+    LEGAL_API_TS = BACKEND_PATH.parent / "frontend" / "src" / "api" / "legal-api.ts"
+    LEGAL_API_DOMAIN_TS = (
+        BACKEND_PATH.parent / "frontend" / "src" / "api" / "domains" / "reference" / "legal-api.ts"
+    )
 
     def test_legal_api_service_exists(self):
-        api_file = BACKEND_PATH.parent / "frontend" / "src" / "services" / "legal-api.ts"
-        assert api_file.exists(), "legal-api.ts service file not found"
+        assert self.LEGAL_API_TS.exists(), "legal-api.ts service file not found"
+        assert self.LEGAL_API_DOMAIN_TS.exists(), "domains/reference/legal-api.ts service file not found"
 
     def test_api_has_glossary_support(self):
-        content = (BACKEND_PATH.parent / "frontend" / "src" / "services" / "legal-api.ts").read_text()
+        content = self.LEGAL_API_DOMAIN_TS.read_text()
         assert "LegalGlossaryTerm" in content
 
     def test_api_has_clinic_support(self):
-        content = (BACKEND_PATH.parent / "frontend" / "src" / "services" / "legal-api.ts").read_text()
+        content = self.LEGAL_API_DOMAIN_TS.read_text()
         assert "LegalClinic" in content
         assert "getUpcomingLegalClinics" in content
 
     def test_api_has_registration_support(self):
-        content = (BACKEND_PATH.parent / "frontend" / "src" / "services" / "legal-api.ts").read_text()
+        content = self.LEGAL_API_DOMAIN_TS.read_text()
         assert "registerForClinic" in content
         assert "LegalClinicRegistration" in content
 
     def test_api_has_provider_support(self):
-        content = (BACKEND_PATH.parent / "frontend" / "src" / "services" / "legal-api.ts").read_text()
+        content = self.LEGAL_API_DOMAIN_TS.read_text()
         assert "getLegalProviders" in content
         assert "LegalProvider" in content
 
     def test_api_has_form_search(self):
-        content = (BACKEND_PATH.parent / "frontend" / "src" / "services" / "legal-api.ts").read_text()
+        content = self.LEGAL_API_DOMAIN_TS.read_text()
         assert "getLegalForms" in content
         assert "searchLegalForms" in content
 
     def test_api_has_guide_support(self):
-        content = (BACKEND_PATH.parent / "frontend" / "src" / "services" / "legal-api.ts").read_text()
+        content = self.LEGAL_API_DOMAIN_TS.read_text()
         assert "getLegalGuides" in content
         assert "LegalGuide" in content
 
@@ -604,47 +616,51 @@ class TestFrontendApiCompatibility:
 
 
 class TestBackendApiEndpoints:
-    """Verify backend API endpoints exist for all seed data types."""
+    """Verify backend API endpoints exist for all seed data types.
+
+    app/api/v1/legal.py was split into a package (app/api/v1/legal/) with
+    one module per resource (forms.py, glossary.py, clinics.py,
+    providers.py, guides.py, ...) -- check the concatenated content of the
+    whole package instead of a single file.
+    """
+
+    LEGAL_PKG_DIR = BACKEND_PATH / "app" / "api" / "v1" / "legal"
+
+    @classmethod
+    def _combined_source(cls) -> str:
+        return "\n".join(
+            p.read_text() for p in sorted(cls.LEGAL_PKG_DIR.glob("*.py"))
+        )
 
     def test_legal_api_router_exists(self):
-        api_file = BACKEND_PATH / "app" / "api" / "v1" / "legal.py"
-        assert api_file.exists(), "legal.py API file not found"
+        assert self.LEGAL_PKG_DIR.is_dir(), "legal/ API package not found"
 
     def test_has_topics_endpoint(self):
-        content = (BACKEND_PATH / "app" / "api" / "v1" / "legal.py").read_text()
-        assert '"/topics"' in content
+        assert '"/topics"' in self._combined_source()
 
     def test_has_forms_endpoint(self):
-        content = (BACKEND_PATH / "app" / "api" / "v1" / "legal.py").read_text()
-        assert '"/forms"' in content
+        assert '"/forms"' in self._combined_source()
 
     def test_has_forms_search_endpoint(self):
-        content = (BACKEND_PATH / "app" / "api" / "v1" / "legal.py").read_text()
-        assert '"/forms/search"' in content
+        assert '"/forms/search"' in self._combined_source()
 
     def test_has_guides_endpoint(self):
-        content = (BACKEND_PATH / "app" / "api" / "v1" / "legal.py").read_text()
-        assert '"/guides"' in content
+        assert '"/guides"' in self._combined_source()
 
     def test_has_glossary_endpoint(self):
-        content = (BACKEND_PATH / "app" / "api" / "v1" / "legal.py").read_text()
-        assert '"/glossary"' in content
+        assert '"/glossary"' in self._combined_source()
 
     def test_has_clinics_upcoming_endpoint(self):
-        content = (BACKEND_PATH / "app" / "api" / "v1" / "legal.py").read_text()
-        assert '"/clinics/upcoming"' in content
+        assert '"/clinics/upcoming"' in self._combined_source()
 
     def test_has_clinic_registration_endpoint(self):
-        content = (BACKEND_PATH / "app" / "api" / "v1" / "legal.py").read_text()
-        assert "/register" in content
+        assert "/register" in self._combined_source()
 
     def test_has_providers_endpoint(self):
-        content = (BACKEND_PATH / "app" / "api" / "v1" / "legal.py").read_text()
-        assert '"/providers"' in content
+        assert '"/providers"' in self._combined_source()
 
     def test_has_providers_search_endpoint(self):
-        content = (BACKEND_PATH / "app" / "api" / "v1" / "legal.py").read_text()
-        assert '"/providers/search"' in content
+        assert '"/providers/search"' in self._combined_source()
 
 
 # ==================== Data Completeness Summary ====================
