@@ -205,7 +205,7 @@ class TestCreatePanicAlert:
 
         assert response.status_code == 201
         data = response.json()
-        assert data["metadata"] == metadata
+        assert data["alert_metadata"] == metadata
 
     @pytest.mark.asyncio
     async def test_create_alert_without_auth(self, client, test_db):

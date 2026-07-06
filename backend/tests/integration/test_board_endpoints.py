@@ -178,11 +178,11 @@ async def test_motion(test_db, admin_user, test_meeting):
     return vote
 
 
-def get_auth_headers(client, email, password):
+async def get_auth_headers(client, email, password):
     """Helper function to get authentication headers."""
-    login_response = client.post(
+    login_response = await client.post(
         "/api/v1/auth/login",
-        data={"username": email, "password": password},
+        json={"username": email, "password": password},
     )
     if login_response.status_code != 200:
         return None
@@ -199,7 +199,7 @@ class TestBoardMemberManagement:
 
     async def test_create_board_member(self, client, admin_user):
         """Test creating a board member as admin."""
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
         assert headers is not None, "Admin login failed"
 
         member_data = {
@@ -212,7 +212,7 @@ class TestBoardMemberManagement:
             "bio": "A new board member for testing",
         }
 
-        response = client.post("/api/v1/board/members", json=member_data, headers=headers)
+        response = await client.post("/api/v1/board/members", json=member_data, headers=headers)
         assert response.status_code == 200
         data = response.json()
         assert data["full_name"] == "New Board Member"
@@ -221,7 +221,7 @@ class TestBoardMemberManagement:
 
     async def test_create_board_member_unauthorized(self, client, board_member_user):
         """Test that non-admin cannot create board members."""
-        headers = get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
+        headers = await get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
         assert headers is not None, "User login failed"
 
         member_data = {
@@ -231,13 +231,13 @@ class TestBoardMemberManagement:
             "term_start_date": datetime.now(timezone.utc).isoformat(),
         }
 
-        response = client.post("/api/v1/board/members", json=member_data, headers=headers)
+        response = await client.post("/api/v1/board/members", json=member_data, headers=headers)
         assert response.status_code == 403
         assert "admin" in response.json()["detail"].lower()
 
     async def test_list_board_members(self, client, board_member):
         """Test listing board members (public endpoint)."""
-        response = client.get("/api/v1/board/members")
+        response = await client.get("/api/v1/board/members")
         assert response.status_code == 200
         data = response.json()
         assert isinstance(data, list)
@@ -263,14 +263,14 @@ class TestBoardMemberManagement:
         await test_db.commit()
 
         # Default query should not include past members
-        response = client.get("/api/v1/board/members")
+        response = await client.get("/api/v1/board/members")
         assert response.status_code == 200
         data = response.json()
         member_names = [m["full_name"] for m in data]
         assert "Past Member" not in member_names
 
         # Query with current_only=false should include past members
-        response = client.get("/api/v1/board/members?current_only=false")
+        response = await client.get("/api/v1/board/members?current_only=false")
         assert response.status_code == 200
         data = response.json()
         member_names = [m["full_name"] for m in data]
@@ -278,7 +278,7 @@ class TestBoardMemberManagement:
 
     async def test_update_board_member(self, client, admin_user, board_member):
         """Test updating a board member as admin."""
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         update_data = {
@@ -286,7 +286,7 @@ class TestBoardMemberManagement:
             "bio": "Updated biography",
         }
 
-        response = client.put(
+        response = await client.put(
             f"/api/v1/board/members/{board_member.id}",
             json=update_data,
             headers=headers,
@@ -306,7 +306,7 @@ class TestMeetingManagement:
 
     async def test_create_meeting(self, client, staff_user):
         """Test creating a meeting as staff."""
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
         assert headers is not None, "Staff login failed"
 
         meeting_data = {
@@ -318,7 +318,7 @@ class TestMeetingManagement:
             "is_virtual": False,
         }
 
-        response = client.post("/api/v1/board/meetings", json=meeting_data, headers=headers)
+        response = await client.post("/api/v1/board/meetings", json=meeting_data, headers=headers)
         assert response.status_code == 200
         data = response.json()
         assert data["title"] == "Monthly Board Meeting"
@@ -327,7 +327,7 @@ class TestMeetingManagement:
 
     async def test_create_meeting_without_quorum_members(self, client, staff_user):
         """Test that meetings can be created even without enough board members for quorum."""
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         # Meeting creation should succeed - quorum is checked at meeting time, not creation
@@ -340,7 +340,7 @@ class TestMeetingManagement:
             "virtual_meeting_url": "https://meet.example.com/board",
         }
 
-        response = client.post("/api/v1/board/meetings", json=meeting_data, headers=headers)
+        response = await client.post("/api/v1/board/meetings", json=meeting_data, headers=headers)
         assert response.status_code == 200
         data = response.json()
         assert data["title"] == "Special Meeting"
@@ -348,7 +348,7 @@ class TestMeetingManagement:
 
     async def test_update_meeting_status(self, client, admin_user, test_meeting):
         """Test updating meeting details."""
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         update_data = {
@@ -356,7 +356,7 @@ class TestMeetingManagement:
             "location": "Updated Location",
         }
 
-        response = client.put(
+        response = await client.put(
             f"/api/v1/board/meetings/{test_meeting.id}",
             json=update_data,
             headers=headers,
@@ -368,10 +368,10 @@ class TestMeetingManagement:
 
     async def test_close_meeting(self, client, admin_user, test_meeting):
         """Test cancelling a meeting."""
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/meetings/{test_meeting.id}/cancel?reason=Weather%20emergency",
             headers=headers,
         )
@@ -379,7 +379,7 @@ class TestMeetingManagement:
         assert "cancelled" in response.json()["message"].lower()
 
         # Verify meeting is marked as cancelled
-        response = client.get(f"/api/v1/board/meetings/{test_meeting.id}")
+        response = await client.get(f"/api/v1/board/meetings/{test_meeting.id}")
         assert response.status_code == 200
         data = response.json()
         assert data["is_cancelled"] is True
@@ -394,7 +394,7 @@ class TestVoting:
 
     async def test_create_motion(self, client, admin_user, test_meeting):
         """Test creating a motion/vote as admin."""
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         vote_data = {
@@ -407,7 +407,7 @@ class TestVoting:
             "meeting_id": test_meeting.id,
         }
 
-        response = client.post("/api/v1/board/votes", json=vote_data, headers=headers)
+        response = await client.post("/api/v1/board/votes", json=vote_data, headers=headers)
         assert response.status_code == 200
         data = response.json()
         assert data["title"] == "Approve Budget Amendment"
@@ -418,7 +418,7 @@ class TestVoting:
         self, client, board_member_user, board_member, test_motion
     ):
         """Test casting a vote on a simple majority motion."""
-        headers = get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
+        headers = await get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
         assert headers is not None
 
         vote_cast_data = {
@@ -426,7 +426,7 @@ class TestVoting:
             "comment": "I support this motion",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/votes/{test_motion.id}/cast",
             json=vote_cast_data,
             headers=headers,
@@ -459,11 +459,11 @@ class TestVoting:
         await test_db.commit()
         await test_db.refresh(vote)
 
-        headers = get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
+        headers = await get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
         assert headers is not None
 
         vote_cast_data = {"choice": "yes"}
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/votes/{vote.id}/cast",
             json=vote_cast_data,
             headers=headers,
@@ -494,11 +494,11 @@ class TestVoting:
         await test_db.commit()
         await test_db.refresh(vote)
 
-        headers = get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
+        headers = await get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
         assert headers is not None
 
         vote_cast_data = {"choice": "yes"}
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/votes/{vote.id}/cast",
             json=vote_cast_data,
             headers=headers,
@@ -510,11 +510,11 @@ class TestVoting:
     async def test_cast_vote_not_board_member(self, client, admin_user, test_motion):
         """Test that non-board members cannot cast votes."""
         # Admin is not a board member
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         vote_cast_data = {"choice": "yes"}
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/votes/{test_motion.id}/cast",
             json=vote_cast_data,
             headers=headers,
@@ -526,13 +526,13 @@ class TestVoting:
         self, client, board_member_user, board_member, test_motion
     ):
         """Test that duplicate votes are rejected."""
-        headers = get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
+        headers = await get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
         assert headers is not None
 
         vote_cast_data = {"choice": "yes"}
 
         # First vote should succeed
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/votes/{test_motion.id}/cast",
             json=vote_cast_data,
             headers=headers,
@@ -540,7 +540,7 @@ class TestVoting:
         assert response.status_code == 200
 
         # Second vote should be rejected
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/votes/{test_motion.id}/cast",
             json=vote_cast_data,
             headers=headers,
@@ -590,8 +590,8 @@ class TestVoteTally:
         await test_db.commit()
 
         # Close vote
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
-        response = client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        response = await client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -633,8 +633,8 @@ class TestVoteTally:
         await test_db.commit()
 
         # Close vote
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
-        response = client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        response = await client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -676,8 +676,8 @@ class TestVoteTally:
         await test_db.commit()
 
         # Close vote
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
-        response = client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        response = await client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -719,8 +719,8 @@ class TestVoteTally:
         await test_db.commit()
 
         # Close vote
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
-        response = client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        response = await client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -759,8 +759,8 @@ class TestVoteTally:
         await test_db.commit()
 
         # Close vote
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
-        response = client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        response = await client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -802,8 +802,8 @@ class TestVoteTally:
         await test_db.commit()
 
         # Close vote
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
-        response = client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        response = await client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -846,8 +846,8 @@ class TestVoteTally:
         await test_db.commit()
 
         # Close vote
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
-        response = client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        response = await client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -891,8 +891,8 @@ class TestVoteTally:
         await test_db.commit()
 
         # Close vote
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
-        response = client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        response = await client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -927,8 +927,8 @@ class TestVoteStateManagement:
         await test_db.commit()
         await test_db.refresh(vote)
 
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
-        response = client.post(f"/api/v1/board/votes/{vote.id}/open", headers=headers)
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        response = await client.post(f"/api/v1/board/votes/{vote.id}/open", headers=headers)
 
         assert response.status_code == 200
         assert "opened" in response.json()["message"].lower()
@@ -937,8 +937,8 @@ class TestVoteStateManagement:
         self, client, admin_user, test_motion
     ):
         """Test that already open votes cannot be opened again."""
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
-        response = client.post(f"/api/v1/board/votes/{test_motion.id}/open", headers=headers)
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        response = await client.post(f"/api/v1/board/votes/{test_motion.id}/open", headers=headers)
 
         assert response.status_code == 400
         assert "upcoming" in response.json()["detail"].lower()
@@ -965,8 +965,8 @@ class TestVoteStateManagement:
         await test_db.commit()
         await test_db.refresh(vote)
 
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
-        response = client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        response = await client.post(f"/api/v1/board/votes/{vote.id}/close", headers=headers)
 
         assert response.status_code == 400
         assert "open" in response.json()["detail"].lower()
@@ -993,9 +993,9 @@ class TestVoteStateManagement:
         await test_db.commit()
         await test_db.refresh(vote)
 
-        headers = get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
+        headers = await get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
         vote_cast_data = {"choice": "yes"}
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/votes/{vote.id}/cast",
             json=vote_cast_data,
             headers=headers,
@@ -1026,9 +1026,9 @@ class TestVoteStateManagement:
         await test_db.commit()
         await test_db.refresh(vote)
 
-        headers = get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
+        headers = await get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
         vote_cast_data = {"choice": "yes"}
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/votes/{vote.id}/cast",
             json=vote_cast_data,
             headers=headers,
@@ -1061,7 +1061,7 @@ class TestPublicMeetingNoticeCompliance:
         test_db.add(agenda_item)
         await test_db.commit()
 
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         request_data = {
@@ -1069,7 +1069,7 @@ class TestPublicMeetingNoticeCompliance:
             "include_accessibility_info": True,
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/generate",
             json=request_data,
             headers=headers,
@@ -1085,11 +1085,11 @@ class TestPublicMeetingNoticeCompliance:
 
     async def test_generate_notice_unauthorized(self, client, board_member_user, test_meeting):
         """Test that non-staff cannot generate notices."""
-        headers = get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
+        headers = await get_auth_headers(client, "board_member@example.com", "MemberPassword123!")
         assert headers is not None
 
         request_data = {"include_agenda": True}
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/generate",
             json=request_data,
             headers=headers,
@@ -1100,7 +1100,7 @@ class TestPublicMeetingNoticeCompliance:
 
     async def test_post_meeting_notice(self, client, staff_user, test_meeting):
         """Test posting a meeting notice to a location."""
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         request_data = {
@@ -1109,7 +1109,7 @@ class TestPublicMeetingNoticeCompliance:
             "notes": "Posted to main website",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/post",
             json=request_data,
             headers=headers,
@@ -1123,11 +1123,11 @@ class TestPublicMeetingNoticeCompliance:
 
     async def test_post_multiple_notice_locations(self, client, staff_user, test_meeting):
         """Test posting notice to multiple locations."""
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         # Post to website
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/post",
             json={"location": "website", "url": "https://library.example.com"},
             headers=headers,
@@ -1135,7 +1135,7 @@ class TestPublicMeetingNoticeCompliance:
         assert response.status_code == 200
 
         # Post to bulletin board
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/post",
             json={"location": "bulletin_board", "notes": "Main entrance"},
             headers=headers,
@@ -1146,10 +1146,10 @@ class TestPublicMeetingNoticeCompliance:
 
     async def test_check_notice_compliance_not_posted(self, client, staff_user, test_meeting):
         """Test compliance check for meeting without posted notice."""
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/compliance",
             headers=headers,
         )
@@ -1180,8 +1180,8 @@ class TestPublicMeetingNoticeCompliance:
         meeting.agenda_published_at = datetime.now(timezone.utc)
         await test_db.commit()
 
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
-        response = client.get(
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        response = await client.get(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/compliance",
             headers=headers,
         )
@@ -1193,10 +1193,10 @@ class TestPublicMeetingNoticeCompliance:
 
     async def test_compliance_report(self, client, staff_user, test_meeting):
         """Test getting compliance report for multiple meetings."""
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/board/notices/compliance-report?upcoming_only=true",
             headers=headers,
         )
@@ -1220,10 +1220,10 @@ class TestPublicMeetingNoticeCompliance:
         meeting.notice_posting_locations = [{"location": "website"}]
         await test_db.commit()
 
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/publish",
             headers=headers,
         )
@@ -1234,10 +1234,10 @@ class TestPublicMeetingNoticeCompliance:
 
     async def test_publish_notice_requires_posting(self, client, admin_user, test_meeting):
         """Test that publishing requires notice to be posted first."""
-        headers = get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "board_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/publish",
             headers=headers,
         )
@@ -1259,10 +1259,10 @@ class TestPublicMeetingNoticeCompliance:
         meeting.notice_posting_locations = [{"location": "website"}]
         await test_db.commit()
 
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/publish",
             headers=headers,
         )
@@ -1287,10 +1287,10 @@ class TestPublicMeetingNoticeCompliance:
         ]
         await test_db.commit()
 
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/posting/website",
             headers=headers,
         )
@@ -1314,10 +1314,10 @@ class TestPublicMeetingNoticeCompliance:
         meeting.notice_posting_locations = [{"location": "website"}]
         await test_db.commit()
 
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/board/meetings/{test_meeting.id}/notice/posting/website",
             headers=headers,
         )
@@ -1342,8 +1342,8 @@ class TestPublicMeetingNoticeCompliance:
         await test_db.commit()
         await test_db.refresh(meeting)
 
-        headers = get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
-        response = client.get(
+        headers = await get_auth_headers(client, "board_staff@example.com", "StaffPassword123!")
+        response = await client.get(
             f"/api/v1/board/meetings/{meeting.id}/notice/compliance",
             headers=headers,
         )

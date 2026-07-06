@@ -123,12 +123,31 @@ def client(mock_semantic_service, mock_autocomplete_service, mock_discovery_serv
     from fastapi.testclient import TestClient
     from app.main import app
     from app.core.database import get_db
+    from app.api.v1.dependencies import require_admin
 
-    # Mock the database dependency
+    # Mock the database dependency. A bare AsyncMock() propagates its
+    # "asyncness" to every child attribute, so a plain (non-async) call like
+    # result.scalar() would come back as an unawaited coroutine -- pin
+    # execute()'s return value to a MagicMock so .scalar()/.scalar_one_or_none()
+    # behave like the real (sync) Result object.
     async def override_get_db():
-        yield AsyncMock()
+        mock_result = MagicMock()
+        mock_result.scalar.return_value = 0
+        mock_result.scalar_one_or_none.return_value = None
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(return_value=mock_result)
+        yield mock_db
 
     app.dependency_overrides[get_db] = override_get_db
+
+    # Skip the FirstBootMiddleware's real-DB setup-required check (it uses
+    # its own async_session_maker(), not the get_db override above) so these
+    # mocked-service tests don't 503 against an un-seeded test database.
+    app.state.setup_complete = True
+
+    # The embedding-management endpoints are admin-only; override the
+    # dependency directly rather than fabricate a bearer token.
+    app.dependency_overrides[require_admin] = lambda: None
 
     # Patch service factory functions
     with patch("app.api.v1.semantic_search.get_semantic_search_service", return_value=mock_semantic_service), \

@@ -120,7 +120,7 @@ async def test_waitlist_join_409_when_spots_available(
         json={"email": "early@example.com"},
     )
     assert resp.status_code == 409, resp.text
-    detail = resp.json()["detail"]
+    detail = resp.json()["error"]["message"]
     assert detail["error"] == "event_has_spots"
     assert detail["register_url"].endswith(f"/events/{event.id}/register")
 

@@ -196,7 +196,7 @@ async def test_director(test_db):
         last_name="User",
         is_active=True,
     )
-    director.roles.append(UserRole.DIRECTOR)
+    director.role = UserRole.DIRECTOR
     test_db.add(director)
     await test_db.commit()
     await test_db.refresh(director)
@@ -262,11 +262,11 @@ async def test_vendor_edi_profile_creation(test_db, vendor_primary):
         sender_qualifier="02",
         receiver_id="VENDOR-X12",
         receiver_qualifier="01",
-        protocol="AS2",
-        host="as2.vendor.com",
-        port=443,
-        username="user",
-        password="pass",
+        transport_protocol="AS2",
+        transport_host="as2.vendor.com",
+        transport_port=443,
+        transport_username="user",
+        transport_password="pass",
         supports_orders=True,
         supports_ordrsp=True,
         supports_desadv=True,

@@ -15,9 +15,9 @@ from app.api.v1.auth import login as login_module
 
 @pytest.mark.integration
 class TestAdminTwoFactorToggle:
-    def test_admin_2fa_forced_by_default(self, client, test_admin, test_admin_data):
+    async def test_admin_2fa_forced_by_default(self, client, test_admin, test_admin_data):
         """Default require_admin_2fa=True: an admin with no TOTP is pushed into setup."""
-        resp = client.post(
+        resp = await client.post(
             "/api/v1/auth/login",
             json={"email": test_admin_data["email"], "password": test_admin_data["password"]},
         )
@@ -25,10 +25,10 @@ class TestAdminTwoFactorToggle:
         data = resp.json()
         assert data.get("requires_2fa_setup") is True
 
-    def test_admin_2fa_optional_when_disabled(self, client, test_admin, test_admin_data, monkeypatch):
+    async def test_admin_2fa_optional_when_disabled(self, client, test_admin, test_admin_data, monkeypatch):
         """Fork build (require_admin_2fa=False): admin logs in with a normal token, no forced setup."""
         monkeypatch.setattr(login_module.settings, "require_admin_2fa", False)
-        resp = client.post(
+        resp = await client.post(
             "/api/v1/auth/login",
             json={"email": test_admin_data["email"], "password": test_admin_data["password"]},
         )

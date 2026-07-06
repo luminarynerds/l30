@@ -53,11 +53,11 @@ class EmailSenderService:
         if scheduled_for is None:
             scheduled_for = datetime.now(timezone.utc)
 
-        if db:
+        if db and user_id is not None:
             from .batching import BatchNotificationService
             from ...models.notification import NotificationType as DBNotificationType
             return await BatchNotificationService.queue_notification(
-                user_id=user_id or 0,
+                user_id=user_id,
                 notification_type=self._map_to_db_type(notification_type),
                 recipient_email=recipient_email,
                 subject=subject,
@@ -67,6 +67,10 @@ class EmailSenderService:
                 db=db,
             )
         else:
+            # No patron account to attribute this to (e.g. anonymous public
+            # event registration) - notification_queue.user_id is a NOT NULL
+            # FK to users.id, so there's no valid row to queue against.
+            # Send immediately instead of persisting to the queue.
             success = await send_email(
                 to_email=recipient_email,
                 subject=subject,
