@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.email import send_email
 from ...core.rate_limit import limiter
+from ...core.turnstile import verify_turnstile
 from ...models.support_ticket import (
     SupportTicket,
     SupportTicketCategory,
@@ -176,6 +177,10 @@ class SupportTicketCreate(SupportTicketBase):
         default=None,
         max_length=500,
         description="Honeypot. Do not fill.",
+    )
+    turnstile_token: Optional[str] = Field(
+        default=None,
+        description="Cloudflare Turnstile token from the public contact form",
     )
 
 
@@ -390,6 +395,19 @@ async def create_support_ticket(  # noqa: role-check -- public contact-page tick
             status="open",
             reference_number=fake,
             message=f"Your support request has been received. Reference number: {fake}.",
+        )
+
+    # Cloudflare Turnstile bot verification -- gate BEFORE any DB work. The
+    # honeypot above is the cheap first layer; this rejects scripted bots that
+    # skip the widget. Fails open in dev when CF_TURNSTILE_SECRET is unset (see
+    # core.turnstile); fails closed in production.
+    if not await verify_turnstile(
+        ticket_data.turnstile_token,
+        request.client.host if request.client else None,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry.",
         )
 
     # Contact method. ``none`` is a contact-form path (under-13 / "no reply
