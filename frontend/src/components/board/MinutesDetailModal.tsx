@@ -4,7 +4,7 @@
  */
 import React from 'react'
 import { Download, Printer } from 'lucide-react'
-import type { MeetingMinutes } from './MinutesSection'
+import { attendeeName, type MeetingMinutes } from './MinutesSection'
 import { Modal } from '../ui/Modal'
 
 interface MinutesDetailModalProps {
@@ -22,7 +22,7 @@ export default function MinutesDetailModal({
 
   const handleDownload = () => {
     const title = minutes.meeting_title || `Meeting #${minutes.meeting_id}`
-    const attendees = minutes.members_present?.join(', ') || 'N/A'
+    const attendees = minutes.members_present?.map(attendeeName).filter(Boolean).join(', ') || 'N/A'
     const content = `
 ${title}
 Meeting Date: ${minutes.meeting_date ? new Date(minutes.meeting_date).toLocaleDateString() : 'N/A'}
@@ -93,7 +93,7 @@ Generated on: ${new Date().toLocaleDateString()}
                   Attendees
                 </p>
                 <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                  {minutes.members_present.join(', ')}
+                  {minutes.members_present.map(attendeeName).filter(Boolean).join(', ')}
                 </p>
               </div>
             )}
