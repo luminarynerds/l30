@@ -35,6 +35,14 @@ export interface MinutesSection {
   notes?: string
 }
 
+// The backend stores attendee lists as either plain names or
+// {name, title} objects (see BoardMinutes.members_present).
+export type MinutesAttendee = string | { name: string; title?: string }
+
+export function attendeeName(a: MinutesAttendee): string {
+  return typeof a === 'string' ? a : a?.name ?? ''
+}
+
 export interface MeetingMinutes {
   id: number
   meeting_id: number
@@ -42,10 +50,10 @@ export interface MeetingMinutes {
   sections?: MinutesSection[]
   meeting_called_to_order_at?: string
   meeting_adjourned_at?: string
-  members_present?: string[]
-  members_absent?: string[]
-  members_excused?: string[]
-  guests_present?: string[]
+  members_present?: MinutesAttendee[]
+  members_absent?: MinutesAttendee[]
+  members_excused?: MinutesAttendee[]
+  guests_present?: MinutesAttendee[]
   quorum_met?: boolean
   quorum_count?: string
   recording_url?: string
@@ -87,12 +95,19 @@ export interface MinutesFormData {
 interface MinutesSectionProps {
   token: string | null
   userRole: string
+  /** "h1" when this section is the page's top-level heading (e.g. /board/minutes) */
+  headingLevel?: 'h1' | 'h2'
 }
 
 export default function MinutesSection({
   token,
   userRole,
+  headingLevel = 'h2',
 }: MinutesSectionProps): React.ReactElement {
+  const HeadingTag = headingLevel
+  // Group/card headings sit one and two levels below the section heading.
+  const SubheadingTag = headingLevel === 'h1' ? 'h2' : 'h3'
+  const CardHeadingTag = headingLevel === 'h1' ? 'h3' : 'h4'
   const { t } = useTranslation()
   const [minutes, setMinutes] = useState<MeetingMinutes[]>([])
   const [meetings, setMeetings] = useState<BoardMeeting[]>([])
@@ -285,9 +300,9 @@ export default function MinutesSection({
       {/* Header and Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <HeadingTag className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
             Meeting Minutes
-          </h2>
+          </HeadingTag>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {minutes.length} minutes on file
           </p>
@@ -381,9 +396,9 @@ export default function MinutesSection({
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                    <SubheadingTag className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                       Meeting #{minutesItem.meeting_id} Minutes
-                    </h3>
+                    </SubheadingTag>
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(minutesItem)}`}
                     >
@@ -489,9 +504,9 @@ export default function MinutesSection({
             })
             return Object.entries(grouped).map(([, { label: monthYear, items }]) => (
               <div key={monthYear}>
-                <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+                <SubheadingTag className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                   {monthYear}
-                </h3>
+                </SubheadingTag>
                 <div className="relative border-l-2 border-lsc-rose/30 ml-4 space-y-6">
                   {items.map((minutesItem) => (
                     <div key={minutesItem.id} className="relative pl-8">
@@ -502,9 +517,9 @@ export default function MinutesSection({
                         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                           <div className="flex-1">
                             <div className="flex items-center gap-3 mb-1">
-                              <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                              <CardHeadingTag className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                                 {minutesItem.meeting_title || `Meeting #${minutesItem.meeting_id}`}
-                              </h4>
+                              </CardHeadingTag>
                               <span
                                 className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(minutesItem)}`}
                               >

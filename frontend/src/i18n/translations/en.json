@@ -11005,7 +11005,7 @@
     "yearMeetingCountOne": "meeting",
     "yearMeetingCountOther": "meetings",
     "meetingInfoHeading": "Meeting Information",
-    "meetingInfoParagraph1": "Regular board meetings are typically held on the third Wednesday of each month at the {{libraryName}}. See the schedule above for exact dates, times, and any cancellations or special meetings.",
+    "meetingInfoParagraph1": "Regular board meetings are held monthly at the {{libraryName}}. See the schedule above for exact dates, times, and any cancellations or special meetings.",
     "meetingInfoParagraph2": "Meeting agendas are posted 72 hours before each meeting. Meeting minutes are available after approval by the board.",
     "statusCancelledAriaLabel": "Status: Cancelled",
     "joinVirtualMeeting": "Join Virtual Meeting",
