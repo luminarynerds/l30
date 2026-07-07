@@ -117,6 +117,9 @@ class Room(TimestampMixin, Base):
     # Per-patron rolling 30-day booking cap. NULL = unlimited.
     max_bookings_per_patron_per_month = Column(Integer, nullable=True)
 
+    # Per-language translations: {"es": {"name": "...", "description": "..."}}
+    translations = Column(JSONB, nullable=False, server_default=text("'{}'"))
+
     # Timestamps, server_default=func.now())
 
     # Relationships

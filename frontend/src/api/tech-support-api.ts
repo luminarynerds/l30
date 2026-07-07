@@ -78,9 +78,10 @@ export async function getUpcomingClasses(): Promise<TechClass[]> {
   }
 }
 
-export async function getTechHelpOptions(): Promise<TechHelpOption[]> {
+export async function getTechHelpOptions(lang?: string): Promise<TechHelpOption[]> {
   try {
-    return await fetchApi<TechHelpOption[]>('/tech-support/help-options')
+    const qs = lang && lang !== 'en' ? `?lang=${encodeURIComponent(lang)}` : ''
+    return await fetchApi<TechHelpOption[]>(`/tech-support/help-options${qs}`)
   } catch (error: unknown) {
     reportAndRethrow(error)
   }

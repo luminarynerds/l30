@@ -11,12 +11,13 @@ import { Link } from 'react-router-dom'
 import CatalogShelf from '@/pages/catalog/components/CatalogShelf'
 import { getNewArrivals } from '@/api/domains/catalog/catalog-api'
 import { getDiscoverShelves, type DiscoverShelfSummary } from '@/api/discover-shelves-api'
-import { t } from '@/i18n'
+import { t, useLanguage } from '@/i18n'
 
 function ShelfDoorways(): React.ReactElement | null {
+  const { language } = useLanguage()
   const { data } = useQuery({
-    queryKey: ['discover-shelves'],
-    queryFn: () => getDiscoverShelves(),
+    queryKey: ['discover-shelves', language],
+    queryFn: () => getDiscoverShelves(undefined, language),
     staleTime: 5 * 60 * 1000,
   })
   const shelves = (data ?? []).filter((s: DiscoverShelfSummary) => s.item_count > 0)

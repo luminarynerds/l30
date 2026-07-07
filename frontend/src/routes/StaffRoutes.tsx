@@ -183,6 +183,7 @@ const AdminLegalPage = lazyWithRetry(() => import('../pages/AdminLegalPage'), 's
 const AdminMetaTagsPage = lazyWithRetry(() => import('../pages/AdminMetaTagsPage'), 'staff-admin-meta-tags-page')
 const AdminMoodCategoriesPage = lazyWithRetry(() => import('../pages/AdminMoodCategoriesPage'), 'staff-admin-mood-categories-page')
 const AdminPatronCategoriesPage = lazyWithRetry(() => import('../pages/AdminPatronCategoriesPage'), 'staff-admin-patron-categories-page')
+const AdminContentTranslationsPage = lazyWithRetry(() => import('../pages/staff/AdminContentTranslationsPage'), 'staff-admin-content-translations-page')
 const AdminSocialSharingPage = lazyWithRetry(() => import('../pages/AdminSocialSharingPage'), 'staff-admin-social-sharing-page')
 const AdminEDISettingsPage = lazyWithRetry(() => import('../pages/AdminEDISettingsPage'), 'staff-admin-edi-settings-page')
 const AdminLinkHealthPage = lazyWithRetry(() => import('../pages/AdminLinkHealthPage'), 'staff-admin-link-health-page')
@@ -457,6 +458,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/meta-tags" element={<AdminAuth><AdminMetaTagsPage /></AdminAuth>} />
       <Route path="admin/mood-categories" element={<AdminAuth><AdminMoodCategoriesPage /></AdminAuth>} />
       <Route path="admin/patron-categories" element={<AdminAuth><AdminPatronCategoriesPage /></AdminAuth>} />
+      <Route path="admin/content-translations" element={<AdminAuth><AdminContentTranslationsPage /></AdminAuth>} />
       <Route path="admin/social-sharing" element={<AdminAuth><AdminSocialSharingPage /></AdminAuth>} />
       <Route path="admin/edi" element={<RequireFeature feature="acquisition_enabled"><AdminAuth><AdminEDISettingsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/recommendations" element={<Navigate to="/staff/admin/ai#recommendations" replace />} />
