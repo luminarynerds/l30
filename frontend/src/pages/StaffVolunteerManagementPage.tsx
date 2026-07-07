@@ -10,6 +10,7 @@ import { ROLE_CATEGORY_LABELS } from '@/api/domains/admin/volunteer-api'
 import type { StaffShift, ShiftCreateData, ShiftUpdateData } from '@/api/domains/admin/volunteer-api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { ShiftFormModal } from '@/components/volunteers/ShiftFormModal'
+import { formatDate } from '@/utils/format-utils'
 import toast from 'react-hot-toast'
 import {
   Users,
@@ -462,7 +463,7 @@ function ShiftsTab() {
                     {ROLE_CATEGORY_LABELS[shift.role_category] ?? shift.role_category}
                   </td>
                   <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
-                    {new Date(shift.shift_date).toLocaleDateString()}
+                    {formatDate(shift.shift_date)}
                   </td>
                   <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
                     {shift.start_time}&ndash;{shift.end_time}
@@ -523,7 +524,7 @@ function ShiftsTab() {
           cancelTarget ? (
             <>
               Cancel <strong>{cancelTarget.title}</strong> on{' '}
-              {new Date(cancelTarget.shift_date).toLocaleDateString()}? Existing sign-ups and
+              {formatDate(cancelTarget.shift_date)}? Existing sign-ups and
               hour history are kept -- this just takes the shift off the open sign-up list.
             </>
           ) : ''
