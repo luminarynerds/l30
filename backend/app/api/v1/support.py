@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.email import send_email
 from ...core.rate_limit import limiter
+from ...core.turnstile import verify_turnstile
 from ...models.support_ticket import (
     SupportTicket,
     SupportTicketCategory,
@@ -176,6 +177,10 @@ class SupportTicketCreate(SupportTicketBase):
         default=None,
         max_length=500,
         description="Honeypot. Do not fill.",
+    )
+    turnstile_token: Optional[str] = Field(
+        default=None,
+        description="Cloudflare Turnstile token from the public contact form",
     )
 
 
@@ -392,6 +397,19 @@ async def create_support_ticket(  # noqa: role-check -- public contact-page tick
             message=f"Your support request has been received. Reference number: {fake}.",
         )
 
+    # Cloudflare Turnstile bot verification -- gate BEFORE any DB work. The
+    # honeypot above is the cheap first layer; this rejects scripted bots that
+    # skip the widget. Fails open in dev when CF_TURNSTILE_SECRET is unset (see
+    # core.turnstile); fails closed in production.
+    if not await verify_turnstile(
+        ticket_data.turnstile_token,
+        request.client.host if request.client else None,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry.",
+        )
+
     # Contact method. ``none`` is a contact-form path (under-13 / "no reply
     # needed") that the DB enum doesn't have. We store it as EMAIL with
     # email=None; triage UI keys off ``is_anonymous`` / null email instead
@@ -496,6 +514,8 @@ async def create_support_ticket(  # noqa: role-check -- public contact-page tick
 
     return SupportTicketResponseSchema(
         ticket_id=str(new_ticket.id),
+        # After commit the ORM reloads ``status`` as a plain str (StrEnum-backed
+        # column), so ``.value`` would raise; handle both str and enum.
         status=getattr(new_ticket.status, "value", new_ticket.status),
         reference_number=new_ticket.ticket_number,
         message=(

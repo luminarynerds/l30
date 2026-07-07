@@ -18,7 +18,7 @@
 ada_compliance
 advocacy_letter_templates
 aed_locations
-agenda_items
+## agenda_items  # un-deferred 2026-07-06: board module activation (public /board pages query BoardMeeting.agenda_items unconditionally)
 agent_analytics
 agent_conversations
 agent_knowledge_base
@@ -65,23 +65,23 @@ bibframe_work_contributors
 bibframe_work_subjects
 bibframe_works
 ## board_audit_logs  # un-deferred 2026-07-05: board_public_comments_service writes this table unconditionally via BoardAuditService.log_action, no try/except (Task 4b static sweep)
-board_committee_members
-board_committees
+## board_committee_members  # un-deferred 2026-07-06: board module activation -- board_features_enabled defaults TRUE and the footer links /board/meetings, but /board/public/meetings 500s without these tables (same class as the volunteer cluster, #1816). FK closure is board_*/agenda_items/meeting_action_items/users only.
+## board_committees  # un-deferred 2026-07-06: board module activation
 board_decision_links
-board_document_versions
-board_documents
-board_meeting_briefs
-board_meetings
-board_minutes
-board_motions
-board_public_comment_periods
-board_public_comments
-board_report_schedules
-board_report_templates
-board_reports
-board_resolutions
-board_votes
-board_votes_cast
+## board_document_versions  # un-deferred 2026-07-06: board module activation
+## board_documents  # un-deferred 2026-07-06: board module activation
+## board_meeting_briefs  # un-deferred 2026-07-06: board module activation
+## board_meetings  # un-deferred 2026-07-06: board module activation
+## board_minutes  # un-deferred 2026-07-06: board module activation
+## board_motions  # un-deferred 2026-07-06: board module activation
+## board_public_comment_periods  # un-deferred 2026-07-06: board module activation
+## board_public_comments  # un-deferred 2026-07-06: board module activation
+## board_report_schedules  # un-deferred 2026-07-06: board module activation
+## board_report_templates  # un-deferred 2026-07-06: board module activation
+## board_reports  # un-deferred 2026-07-06: board module activation
+## board_resolutions  # un-deferred 2026-07-06: board module activation
+## board_votes  # un-deferred 2026-07-06: board module activation
+## board_votes_cast  # un-deferred 2026-07-06: board module activation
 book_challenge_notes
 book_challenges
 book_club_kits
@@ -529,8 +529,8 @@ marc_batch_jobs
 marketing_campaigns
 media_response_protocols
 medical_emergency_alerts
-meeting_action_items
-meeting_attendance
+## meeting_action_items  # un-deferred 2026-07-06: board module activation
+## meeting_attendance  # un-deferred 2026-07-06: board module activation
 mending_queue
 mentorship_pairings
 migration_jobs

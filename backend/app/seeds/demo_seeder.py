@@ -28,9 +28,10 @@ already present.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -55,6 +56,8 @@ from app.models.user import PatronStatus, User, UserRole
 # everything above: no random, no datetime.now(), all math off SEED_DATE.
 from app.models.announcements import Announcement, AnnouncementPriority, AnnouncementStatus
 from app.models.blog import BlogPost, BlogPostStatus
+from app.models.board import BoardMeeting, BoardMember, BoardMinutes
+from app.models.homepage_content import LibraryHours, LibraryHoursOverride
 from app.models.event_registration import EventRegistration, EventRegistrationStatus
 from app.models.event_waitlist import EventWaitlistEntry, WaitlistStatus
 from app.models.home import HomeShelf, HomeShelfQueryKind
@@ -80,7 +83,8 @@ ORANGE: dict[str, Any] = {
     "library_name": "Orange Public Library",
     "code": "ORPL",
     "email": "info@orangepubliclibrary.example.org",
-    "phone": "555-0100",
+    # Public main number from orangepl.org (published contact info, not PII).
+    "phone": "973-786-3988",
     "address_line1": "348 Main Street",
     "city": "Orange",
     "state": "NJ",
@@ -101,7 +105,42 @@ ORANGE: dict[str, Any] = {
     "nav_style": "needs-based",
     "hero_title": "Welcome to the Orange Public Library",
     "hero_subtitle": "You belong here.",
-    "tagline": "Serving Orange since 1832.",
+    # orangepl.org/history.php: "library tradition began in 1883".
+    "tagline": "Serving Orange since 1883.",
+    # Real history from orangepl.org/history.php -- replaces the stock
+    # fictional About-page timeline.
+    "about_story": {
+        "intro": [
+            "Orange's library tradition goes back to 1883, and since 1901 it has "
+            "lived in one of the city's great buildings: a Beaux-Arts landmark "
+            "designed by McKim, Mead & White, its columns still standing over Main "
+            "Street. In 1945, Orange residents voted to make it a free public "
+            "library, owned by and open to everyone.",
+            "More than a century on, the mission hasn't changed: a place where "
+            "every resident can read, learn, connect, and get help, no purchase "
+            "necessary, no questions asked.",
+        ],
+        "timeline": [
+            {"year": "1883", "title": "A library for Orange",
+             "description": "The Orange library tradition begins, with a lending "
+                            "collection serving the growing township."},
+            {"year": "1901", "title": "A landmark home",
+             "description": "McKim, Mead & White design the library's Beaux-Arts "
+                            "building on Main Street, with its Ionic and Doric "
+                            "columns and richly ornamented details."},
+            {"year": "1945", "title": "Free to all",
+             "description": "Orange residents vote by referendum to establish a "
+                            "free public library, open to every resident at no "
+                            "charge."},
+            {"year": "1981", "title": "Historic recognition",
+             "description": "The library's building earns historic landmark "
+                            "designation, preserving it for future generations."},
+            {"year": "Today", "title": "Still serving Orange",
+             "description": "More than 72,000 items, programs for every "
+                            "generation, and a building that has anchored Main "
+                            "Street for over a century."},
+        ]
+    },
 }
 
 _ITEM_TYPE_MAP = {
@@ -146,6 +185,9 @@ STAFF = [
     ("Oscar", "Delgado", "it_support", UserRole.STAFF),
     ("Naomi", "Fischer", "programs_coordinator", UserRole.STAFF),
     ("Derek", "Whitfield", "director", UserRole.DIRECTOR),
+    # Full-access demo login: super_admin passes every role gate, including
+    # the admin-only areas a director can't reach.
+    ("Avery", "Sinclair", "systems_admin", UserRole.SUPER_ADMIN),
 ]
 
 # (title, category, audience, day_offset_from_SEED_DATE, start_hour)
@@ -163,24 +205,209 @@ EVENT_TEMPLATES = [
     ("ESL Conversation Circle", "Education", "Adults", 15, 11),
     ("Chess Club", "Club", "All ages", 18, 16),
     ("Maker Monday: 3D Printing Intro", "Workshop", "Teens", 21, 16),
-    ("Community Garden Meetup", "Community", "All ages", 24, 10),
-    ("Genealogy Research Workshop", "Workshop", "Adults", 27, 13),
+    ("Healthcare Enrollment Assistance", "Community", "Adults", 24, 10),
+    ("Financial Literacy Series: Balance Wealth and Wisdom", "Workshop", "Adults", 27, 13),
     ("VITA Free Tax Help", "Community", "Adults", 30, 9),
     ("Friends of the Library Book Sale", "Community", "All ages", 33, 10),
     ("Summer Reading Kickoff Party", "Program", "Children", 36, 11),
-    ("Poetry Open Mic Night", "Program", "Adults", 39, 19),
-    ("Family Film Screening", "Program", "All ages", 42, 18),
+    ("Orange's Corner Open Mic Poetry", "Program", "Adults", 39, 19),
+    ("Family Movie Night", "Program", "All ages", 42, 18),
     ("Board Game Night", "Club", "All ages", 45, 17),
     ("Coding Club for Kids", "Club", "Children", 48, 15),
-    ("Knitting Circle", "Club", "Adults", 51, 14),
-    ("Meditation & Mindfulness Hour", "Wellness", "Adults", 54, 9),
-    ("Local History Talk: Old Towne Orange", "Author Event", "Adults", 57, 18),
+    ("Zumba with Pastor P", "Wellness", "Adults", 51, 14),
+    ("Slow Motion, Mindful Yoga", "Wellness", "Adults", 54, 9),
+    ("Local History Talk: Our 1901 Landmark Building", "Author Event", "Adults", 57, 18),
     ("Voter Registration Drive", "Community", "Adults", 60, 12),
     ("Teen Volunteer Orientation", "Community", "Teens", 63, 16),
     ("Small Business Resource Fair", "Community", "Adults", 66, 10),
     ("Digital Literacy for Seniors", "Education", "Adults", 69, 10),
     ("Preschool Craft & Play", "Story Time", "Children", 72, 10),
 ]
+
+# Real posted schedule from orangepl.org (fetched 2026-07-06). day_of_week
+# uses the JS convention (0=Sunday) to match the /library-hours API.
+WEEKLY_HOURS = [
+    (0, None, None, True),            # Sunday: closed
+    (1, time(9), time(18), False),    # Monday
+    (2, time(9), time(20), False),    # Tuesday
+    (3, time(9), time(20), False),    # Wednesday
+    (4, time(9), time(20), False),    # Thursday
+    (5, time(9), time(18), False),    # Friday
+    (6, time(9), time(14), False),    # Saturday
+]
+
+# orangepl.org/holidays.php closure list mapped onto 2026 dates.
+HOLIDAY_CLOSURES_2026 = [
+    (date(2026, 1, 1), "New Year's Day"),
+    (date(2026, 1, 19), "Martin Luther King Jr.'s Birthday"),
+    (date(2026, 2, 12), "Lincoln's Birthday"),
+    (date(2026, 2, 16), "Presidents Day"),
+    (date(2026, 4, 3), "Good Friday"),
+    (date(2026, 5, 25), "Memorial Day"),
+    (date(2026, 6, 19), "Juneteenth"),
+    (date(2026, 7, 4), "Independence Day"),
+    (date(2026, 9, 7), "Labor Day"),
+    (date(2026, 10, 12), "Columbus Day"),
+    (date(2026, 11, 3), "Election Day"),
+    (date(2026, 11, 11), "Veteran's Day"),
+    (date(2026, 11, 26), "Thanksgiving Day"),
+    (date(2026, 11, 27), "Day after Thanksgiving"),
+    (date(2026, 12, 24), "Christmas Eve"),
+    (date(2026, 12, 25), "Christmas Day"),
+]
+
+# Real Board of Trustees roster from orangepl.org/board_staff.php. position is
+# free text in the model/schema; the members page renders unknown values
+# verbatim, so the two municipal-alternate seats keep their real titles.
+BOARD_ROSTER = [
+    ("Angie Smith", "president"),
+    ("Theresa Mason", "vice_president"),
+    ("Karen Harris", "Superintendent's Alternate"),
+    ("Louis Copeland", "Mayor's Alternate"),
+    ("David McKnight", "member"),
+]
+
+# Second Thursday of each month at 6:30pm, the board's posted schedule.
+# Content mirrors the section structure of their published minutes (roll
+# call, public participation, finance report, director's report, motions,
+# adjournment) but with neutral demo business only -- no litigation,
+# personnel, or named public commenters from the real documents.
+BOARD_MEETING_DATES_2026 = [
+    date(2026, 1, 8), date(2026, 2, 12), date(2026, 3, 12), date(2026, 4, 9),
+    date(2026, 5, 14), date(2026, 6, 11), date(2026, 7, 9), date(2026, 8, 13),
+    date(2026, 9, 10), date(2026, 10, 8), date(2026, 11, 12), date(2026, 12, 10),
+]
+
+_LIBRARY_TZ = ZoneInfo("America/New_York")
+
+# (received, bill_list, director_highlight) per completed 2026 meeting, in
+# meeting order. Figures are demo-scale placeholders, not their real books.
+_MINUTES_FLAVOR = [
+    ("$62,000", "$13,200", "Winter reading challenge signups doubled over last year; "
+     "the Financial Literacy Series returns in February."),
+    ("$64,500", "$12,800", "Healthcare enrollment assistance sessions served 41 residents; "
+     "children's room attendance up 12% this quarter."),
+    ("$61,750", "$14,100", "Roof repair estimates under review; Family Movie Night "
+     "moved to the main hall to fit demand."),
+    ("$66,000", "$13,600", "Zumba and mindful yoga programs at capacity; summer "
+     "reading planning underway with Orange public schools."),
+    ("$63,200", "$12,400", "Juneteenth celebration planning finalized; new large-print "
+     "collection shelved in the reading room."),
+]
+
+
+def _minutes_sections(meeting_dt: datetime, flavor: tuple[str, str, str]) -> list[dict]:
+    received, bills, highlight = flavor
+    label = meeting_dt.strftime("%B %d, %Y")
+    return [
+        {"order": 1, "title": "Call to Order",
+         "content": f"The regular meeting of the Board of Trustees was called to order at "
+                    f"6:30pm on {label} at the Orange Public Library."},
+        {"order": 2, "title": "Roll Call",
+         "content": "All five trustees present. Quorum met."},
+        {"order": 3, "title": "Public Participation",
+         "content": "Residents shared appreciation for children's programming and asked "
+                    "about weekend hours. The board thanked attendees for their comments."},
+        {"order": 4, "title": "Finance Report",
+         "content": f"Received {received} this month. Bill list of {bills} reviewed and "
+                    f"processed. Payroll current."},
+        {"order": 5, "title": "Director's Report",
+         "content": highlight},
+        {"order": 6, "title": "Motions",
+         "content": "Motion to process the bill list: moved, seconded, and approved 5-0. "
+                    "Motion to approve the previous meeting's minutes: approved 5-0."},
+        {"order": 7, "title": "Adjournment",
+         "content": "Motion to adjourn moved and seconded; meeting adjourned at 8:00pm. "
+                    "Next meeting is the second Thursday of next month at 6:30pm."},
+    ]
+
+
+async def _seed_hours(db: AsyncSession) -> tuple[int, int]:
+    rows = {r.day_of_week: r for r in (await db.execute(select(LibraryHours))).scalars()}
+    for dow, open_t, close_t, closed in WEEKLY_HOURS:
+        row = rows.get(dow)
+        if row is None:
+            row = LibraryHours(day_of_week=dow)
+            db.add(row)
+        row.open_time = open_t
+        row.close_time = close_t
+        row.is_closed = closed
+    existing_dates = {
+        r.date for r in (await db.execute(select(LibraryHoursOverride))).scalars()
+    }
+    closures = 0
+    for d, reason in HOLIDAY_CLOSURES_2026:
+        if d not in existing_dates:
+            db.add(LibraryHoursOverride(date=d, is_closed=True, reason=reason))
+            closures += 1
+    await db.flush()
+    return len(WEEKLY_HOURS), closures
+
+
+async def _seed_board(db: AsyncSession) -> tuple[int, int]:
+    existing = (await db.execute(select(func.count()).select_from(BoardMember))).scalar_one()
+    if existing:
+        return 0, 0
+
+    for i, (name, position) in enumerate(BOARD_ROSTER):
+        db.add(BoardMember(
+            full_name=name,
+            position=position,
+            # Noon UTC so the month doesn't shift back a day (and a month)
+            # when the frontend renders it in a western-hemisphere timezone.
+            term_start_date=datetime(2024, 1, 1, 12, 0, tzinfo=timezone.utc),
+            is_current=True,
+            is_chair=(i == 0),
+        ))
+
+    present = [{"name": name, "title": position} for name, position in BOARD_ROSTER]
+    meetings = 0
+    completed = 0
+    for d in BOARD_MEETING_DATES_2026:
+        start = datetime(d.year, d.month, d.day, 18, 30, tzinfo=_LIBRARY_TZ)
+        meeting = BoardMeeting(
+            meeting_type="regular",
+            title=f"Board of Trustees Meeting: {d.strftime('%B %Y')}",
+            description="Regular monthly meeting of the Orange Public Library Board of "
+                        "Trustees. All meetings are open to the public.",
+            scheduled_date=start,
+            start_time=start,
+            end_time=start + timedelta(minutes=90),
+            location="Orange Public Library, 348 Main Street",
+            notice_status="posted",
+            notice_posted_at=start - timedelta(days=14),
+            public_comment_enabled=True,
+            accessibility_info="The meeting room is wheelchair accessible.",
+        )
+        is_completed = d < SEED_DATE.date() and completed < len(_MINUTES_FLAVOR)
+        if is_completed:
+            meeting.quorum_met = True
+            meeting.minutes_approved = True
+            meeting.minutes_approved_date = start + timedelta(days=28)
+            db.add(meeting)
+            await db.flush()
+            db.add(BoardMinutes(
+                meeting_id=meeting.id,
+                # Drafted the week after the meeting, so the minutes timeline
+                # groups under the meeting's month instead of the seed date.
+                created_at=start + timedelta(days=7),
+                status="approved",
+                sections=_minutes_sections(start, _MINUTES_FLAVOR[completed]),
+                meeting_called_to_order_at=start,
+                meeting_adjourned_at=start + timedelta(minutes=90),
+                members_present=present,
+                quorum_met=True,
+                quorum_count="5 of 5 members present",
+                approved=True,
+                approved_at=start + timedelta(days=28),
+                approval_vote_result="Approved 5-0",
+            ))
+            completed += 1
+        else:
+            db.add(meeting)
+        meetings += 1
+    await db.flush()
+    return len(BOARD_ROSTER), meetings
 
 
 async def _get_or_create_library(db: AsyncSession, branding: dict) -> tuple[LibrarySystem, Branch]:
@@ -252,6 +479,7 @@ async def _seed_branding(db: AsyncSession, branding: dict) -> None:
     row.hero_title = branding["hero_title"]
     row.hero_subtitle = branding["hero_subtitle"]
     row.tagline = branding["tagline"]
+    row.about_story = branding.get("about_story")
 
 
 async def _already_seeded(db: AsyncSession) -> bool:
@@ -299,6 +527,7 @@ async def _seed_catalog(db: AsyncSession, branch: Branch) -> list[CatalogItem]:
                 else None,
                 total_checkouts=(work["work_id"] * 3 + copy_n) % 40,
                 status=ItemStatus.available,
+                cover_url=work.get("cover_url"),
             )
             if item_type == ItemType.dvd:
                 item.director = work["author"]
@@ -714,6 +943,8 @@ async def seed_demo(db: AsyncSession, *, branding: dict = ORANGE) -> dict:
     registrations, waitlists = await _seed_event_registrations(db, events)
     announcements = await _seed_announcements(db)
     blog_posts = await _seed_blog(db)
+    hours_days, holiday_closures = await _seed_hours(db)
+    board_members, board_meetings = await _seed_board(db)
 
     await db.commit()
     return {
@@ -731,4 +962,8 @@ async def seed_demo(db: AsyncSession, *, branding: dict = ORANGE) -> dict:
         "waitlists": waitlists,
         "announcements": announcements,
         "blog_posts": blog_posts,
+        "hours_days": hours_days,
+        "holiday_closures": holiday_closures,
+        "board_members": board_members,
+        "board_meetings": board_meetings,
     }

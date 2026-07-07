@@ -224,6 +224,7 @@ const AdminSystemDashboardPage = lazyWithRetry(() => import('../pages/AdminSyste
 const AdminOutreachDashboardPage = lazyWithRetry(() => import('../pages/AdminOutreachDashboardPage'), 'staff-admin-outreach-dashboard-page')
 const AdminCirculationPolicyDashboardPage = lazyWithRetry(() => import('../pages/AdminCirculationPolicyDashboardPage'), 'staff-admin-circulation-policy-dashboard-page')
 const AdminLibraryConfigDashboardPage = lazyWithRetry(() => import('../pages/AdminLibraryConfigDashboardPage'), 'staff-admin-library-config-dashboard-page')
+const AdminBrandingPage = lazyWithRetry(() => import('../pages/AdminBrandingPage'), 'staff-admin-branding-page')
 
 function LessonRouteRedirect() {
   const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>()
@@ -392,6 +393,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/outreach" element={<Auth><AdminOutreachDashboardPage /></Auth>} />
       <Route path="admin/circulation-policy" element={<AdminAuth><AdminCirculationPolicyDashboardPage /></AdminAuth>} />
       <Route path="admin/library-config" element={<AdminAuth><AdminLibraryConfigDashboardPage /></AdminAuth>} />
+      <Route path="admin/branding" element={<AdminAuth><AdminBrandingPage /></AdminAuth>} />
       <Route path="admin/ai" element={<RequireFeature feature="ai_tools_enabled"><Auth><AdminAISettingsPage /></Auth></RequireFeature>} />
       <Route path="admin/ai/agents" element={<Navigate to="/staff/admin/ai#agents" replace />} />
       <Route path="admin/ai/training" element={<Navigate to="/staff/admin/ai#training" replace />} />
