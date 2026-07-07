@@ -11,6 +11,7 @@ from datetime import datetime, timezone, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi.testclient import TestClient
 
+from app.core.security import create_access_token
 from app.models.journey_instrumentation import (
     JourneyEvent,
     JourneyDropOff,
@@ -163,7 +164,9 @@ class TestJourneyAnalyticsEndpoints:
         """Test getting the complete analytics dashboard."""
         response = await client.get(
             "/api/v1/analytics/journeys",
-            headers={"Authorization": f"Bearer {staff_user.id}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email, role=staff_user.role)}"
+            },
             params={"hours": 24},
         )
 
@@ -190,7 +193,9 @@ class TestJourneyAnalyticsEndpoints:
         """Test getting funnel metrics for a specific journey."""
         response = await client.get(
             "/api/v1/analytics/journeys/search_to_hold/funnel",
-            headers={"Authorization": f"Bearer {staff_user.id}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email, role=staff_user.role)}"
+            },
             params={"hours": 24},
         )
 
@@ -223,7 +228,9 @@ class TestJourneyAnalyticsEndpoints:
         """Test filtering funnel by device type."""
         response = await client.get(
             "/api/v1/analytics/journeys/search_to_hold/funnel",
-            headers={"Authorization": f"Bearer {staff_user.id}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email, role=staff_user.role)}"
+            },
             params={"hours": 24, "device": "mobile"},
         )
 
@@ -244,7 +251,9 @@ class TestJourneyAnalyticsEndpoints:
         """Test getting drop-off analysis for a journey."""
         response = await client.get(
             "/api/v1/analytics/journeys/search_to_hold/dropoffs",
-            headers={"Authorization": f"Bearer {staff_user.id}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email, role=staff_user.role)}"
+            },
             params={"hours": 24},
         )
 
@@ -276,7 +285,9 @@ class TestJourneyAnalyticsEndpoints:
         """Test getting segmented metrics."""
         response = await client.get(
             "/api/v1/analytics/journeys/search_to_hold/segments",
-            headers={"Authorization": f"Bearer {staff_user.id}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email, role=staff_user.role)}"
+            },
             params={"hours": 24},
         )
 
@@ -304,7 +315,9 @@ class TestJourneyAnalyticsEndpoints:
         """Test getting active regression alerts."""
         response = await client.get(
             "/api/v1/analytics/journeys/alerts/active",
-            headers={"Authorization": f"Bearer {staff_user.id}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email, role=staff_user.role)}"
+            },
         )
 
         assert response.status_code == 200
@@ -329,7 +342,9 @@ class TestJourneyAnalyticsEndpoints:
         """Test filtering alerts by journey."""
         response = await client.get(
             "/api/v1/analytics/journeys/alerts/active",
-            headers={"Authorization": f"Bearer {staff_user.id}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email, role=staff_user.role)}"
+            },
             params={"journey_id": "search_to_hold"},
         )
 
@@ -349,7 +364,9 @@ class TestJourneyAnalyticsEndpoints:
         """Test requesting invalid journey type."""
         response = await client.get(
             "/api/v1/analytics/journeys/invalid_journey/funnel",
-            headers={"Authorization": f"Bearer {staff_user.id}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email, role=staff_user.role)}"
+            },
         )
 
         assert response.status_code == 404
@@ -376,7 +393,9 @@ class TestJourneyAnalyticsEndpoints:
         """Test analytics health check endpoint."""
         response = await client.get(
             "/api/v1/analytics/journeys/health",
-            headers={"Authorization": f"Bearer {staff_user.id}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email, role=staff_user.role)}"
+            },
         )
 
         assert response.status_code == 200
