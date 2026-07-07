@@ -42,26 +42,26 @@ function makeEvent(overrides: Partial<Event> = {}): Event {
 
 describe('buildEventIcs', () => {
   it('wraps a normal timed event in VCALENDAR/VEVENT with correct DTSTART/DTEND/SUMMARY/UID', () => {
-    const ics = buildEventIcs(makeEvent())
+    const ics = buildEventIcs(makeEvent(), { domain: 'library.example' })
 
     expect(ics).toContain('BEGIN:VCALENDAR')
     expect(ics).toContain('BEGIN:VEVENT')
     expect(ics).toContain('DTSTART:20260601T180000Z')
     expect(ics).toContain('DTEND:20260601T193000Z')
     expect(ics).toContain('SUMMARY:Summer Reading Kickoff')
-    expect(ics).toContain('UID:event-101@l30.org')
+    expect(ics).toContain('UID:event-101@library.example')
     expect(ics).toContain('END:VEVENT')
     expect(ics).toContain('END:VCALENDAR')
   })
 
   it('produces a stable UID across repeated calls for the same event', () => {
     const event = makeEvent()
-    const first = buildEventIcs(event)
-    const second = buildEventIcs(event)
+    const first = buildEventIcs(event, { domain: 'library.example' })
+    const second = buildEventIcs(event, { domain: 'library.example' })
 
     const uidOf = (block: string) => block.match(/UID:([^\r\n]+)/)?.[1]
     expect(uidOf(first)).toBe(uidOf(second))
-    expect(uidOf(first)).toBe('event-101@l30.org')
+    expect(uidOf(first)).toBe('event-101@library.example')
   })
 
   it('defaults to a 1-hour block and omits LOCATION/DESCRIPTION/CATEGORIES when an event has no end_time, description, location, or category', () => {

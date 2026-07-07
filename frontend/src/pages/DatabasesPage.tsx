@@ -302,7 +302,7 @@ export default function DatabasesPage(): React.ReactElement {
             computers.
           </p>
           <p>
-            <strong>Questions?</strong> Contact the Reference Desk at (555) 555-0130 or{' '}
+            <strong>Questions?</strong> Contact the Reference Desk at {branding.phone} or{' '}
             <a
               href={`mailto:${branding.contact_email}`}
               className="underline hover:no-underline"

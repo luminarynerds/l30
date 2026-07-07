@@ -11,6 +11,7 @@ import MeetingRecordingPlayer from "../../components/board/MeetingRecordingPlaye
 import { API_BASE } from '@/api/types'
 import { useTranslation, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface BoardMeeting {
   id: number;
@@ -58,6 +59,7 @@ const meetingTypeLabels: Record<string, string> = {
 
 export default function MeetingDetailPage() {
   const { t } = useTranslation()
+  const branding = useBranding()
   const { meetingId } = useParams();
   const [meeting, setMeeting] = useState<BoardMeeting | null>(null);
   const [brief, setBrief] = useState<MeetingBrief | null>(null);
@@ -141,8 +143,8 @@ export default function MeetingDetailPage() {
         : "https://schema.org/OfflineEventAttendanceMode",
       organizer: {
         "@type": "GovernmentOrganization",
-        name: "L30 Community Library",
-        url: "https://l30.org",
+        name: branding.library_name,
+        url: branding.domain || window.location.origin,
       },
     };
     if (location) jsonLd.location = location;
@@ -157,7 +159,7 @@ export default function MeetingDetailPage() {
     return () => {
       script.remove();
     };
-  }, [meeting]);
+  }, [meeting, branding.library_name, branding.domain]);
 
   const generateBrief = async () => {
     setGeneratingBrief(true);
