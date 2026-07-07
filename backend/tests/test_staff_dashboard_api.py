@@ -140,7 +140,7 @@ class TestDashboardMetricsLoading:
             user_id=patron.id,
             item_id=item.id,
             checked_out_at=datetime.now(timezone.utc),
-            due_date=date.today() + timedelta(days=14),
+            due_date=datetime.now(timezone.utc) + timedelta(days=14),
             status=CheckoutStatus.active
         )
         db_session.add(checkout)
@@ -162,7 +162,7 @@ class TestDashboardMetricsLoading:
             user_id=patron.id,
             item_id=item.id,
             checked_out_at=datetime.now(timezone.utc) - timedelta(days=30),
-            due_date=date.today() - timedelta(days=5),
+            due_date=datetime.now(timezone.utc) - timedelta(days=5),
             status=CheckoutStatus.active
         )
         db_session.add(checkout)
@@ -252,7 +252,7 @@ class TestDashboardMetricsLoading:
             user_id=patron.id,
             item_id=item.id,
             checked_out_at=datetime.now(timezone.utc),
-            due_date=date.today() + timedelta(days=14),
+            due_date=datetime.now(timezone.utc) + timedelta(days=14),
             status=CheckoutStatus.active
         )
         db_session.add(checkout)
@@ -403,7 +403,7 @@ class TestQuickActions:
             user_id=patron.id,
             item_id=item.id,
             checked_out_at=datetime.now(timezone.utc),
-            due_date=date.today() + timedelta(days=14),
+            due_date=datetime.now(timezone.utc) + timedelta(days=14),
             status=CheckoutStatus.active
         )
         db_session.add(checkout)
@@ -553,7 +553,7 @@ class TestRealTimeUpdates:
             user_id=patron.id,
             item_id=item.id,
             checked_out_at=datetime.now(timezone.utc),
-            due_date=date.today() + timedelta(days=14),
+            due_date=datetime.now(timezone.utc) + timedelta(days=14),
             status=CheckoutStatus.active
         )
         db_session.add(checkout)
