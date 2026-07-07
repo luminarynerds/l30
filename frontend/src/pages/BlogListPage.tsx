@@ -119,7 +119,7 @@ export default function BlogListPage(): React.ReactElement {
       {/* Header */}
       <div className="space-y-2 border-b-2 border-lsc-dark dark:border-lsc-cream pb-4">
         <p className="text-xs font-bold tracking-[0.18em] uppercase text-lsc-rose mb-1.5">THE <span className="normal-case">L30</span> BLOG</p>
-        <h1 className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold tracking-tight text-lsc-dark dark:text-lsc-cream">
           {t('blog.pageTitle')}
         </h1>
         <p className="text-base md:text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl">
@@ -198,9 +198,9 @@ export default function BlogListPage(): React.ReactElement {
                       </div>
                     )}
                   </div>
-                  <div className={`p-6`}>
+                  <div className="p-4 sm:p-6">
                     <span className="text-xs font-medium text-lsc-rose uppercase tracking-wider mb-2">Featured</span>
-                    <h2 className="font-serif text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-3 group-hover:text-lsc-rose transition-colors">
+                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-3 group-hover:text-lsc-rose transition-colors">
                       {featuredPost.title}
                     </h2>
                     {featuredPost.tldr && (
@@ -257,7 +257,7 @@ export default function BlogListPage(): React.ReactElement {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <nav className="flex items-center justify-center gap-4" aria-label="Blog pagination">
+        <nav className="flex flex-wrap items-center justify-center gap-3 sm:gap-4" aria-label="Blog pagination">
           <button
             onClick={() => handlePageChange(page - 1)}
             disabled={page <= 1}

@@ -48,7 +48,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
         <p className="inline-flex items-center rounded-full bg-lsc-rose/10 dark:bg-lsc-rose/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
           {t('browseSeries.badge', 'Series browser')}
         </p>
-        <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
           {t('browseSeries.heading', 'Browse Series')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg leading-relaxed max-w-3xl mx-auto">

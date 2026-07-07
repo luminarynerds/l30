@@ -344,7 +344,7 @@ export default function ContactPage(): React.ReactElement {
       <QuickContactCard />
 
       {/* Contact Info Cards */}
-      <section className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {/* Phone */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center mb-4">
