@@ -194,8 +194,8 @@ class TestCirculationQueryPerformance:
         for patron in patrons:
             start = time.time()
             stmt = select(Checkout).filter(
-                Checkout.patron_id == patron.id
-            ).order_by(Checkout.checkout_date.desc()).limit(100)
+                Checkout.user_id == patron.id
+            ).order_by(Checkout.checked_out_at.desc()).limit(100)
 
             result = await async_db.execute(stmt)
             checkouts = result.scalars().all()
@@ -209,13 +209,13 @@ class TestCirculationQueryPerformance:
         assert summary['avg_duration_ms'] < 150, "Checkout history should average < 150ms"
 
     async def test_active_checkouts_query(self, async_db: AsyncSession):
-        """Test finding active checkouts (status = 'checked_out')."""
+        """Test finding active checkouts (status = 'active')."""
         analyzer = DatabasePerformanceAnalyzer()
 
         for _ in range(20):
             start = time.time()
             stmt = select(Checkout).filter(
-                Checkout.status == 'checked_out'
+                Checkout.status == 'active'
             ).limit(1000)
 
             result = await async_db.execute(stmt)
@@ -238,7 +238,7 @@ class TestCirculationQueryPerformance:
             overdue_date = datetime.now() - timedelta(days=1)
 
             stmt = select(Checkout).filter(
-                (Checkout.status == 'checked_out') &
+                (Checkout.status == 'active') &
                 (Checkout.due_date < overdue_date)
             ).limit(5000)
 
@@ -340,11 +340,11 @@ class TestAggregationQueryPerformance:
                 func.count(Checkout.id).label('checkout_count'),
                 func.count(Hold.id).label('hold_count')
             ).outerjoin(
-                Checkout, User.id == Checkout.patron_id
+                Checkout, User.id == Checkout.user_id
             ).outerjoin(
                 Hold, User.id == Hold.user_id
             ).filter(
-                (Checkout.checkout_date >= thirty_days_ago) |
+                (Checkout.checked_out_at >= thirty_days_ago) |
                 (Hold.created_at >= thirty_days_ago)
             ).group_by(User.id).limit(1000)
 
@@ -448,7 +448,7 @@ class TestJoinPerformance:
             start = time.time()
 
             # Get checkouts
-            stmt = select(Checkout).filter(Checkout.patron_id == patron.id).limit(100)
+            stmt = select(Checkout).filter(Checkout.user_id == patron.id).limit(100)
             result = await async_db.execute(stmt)
             checkouts = result.scalars().all()
 
@@ -458,7 +458,7 @@ class TestJoinPerformance:
             holds = result.scalars().all()
 
             # Get fines
-            stmt = select(Fine).filter(Fine.patron_id == patron.id).limit(50)
+            stmt = select(Fine).filter(Fine.user_id == patron.id).limit(50)
             result = await async_db.execute(stmt)
             fines = result.scalars().all()
 
@@ -491,7 +491,7 @@ class TestIndexEffectiveness:
         # Common queries that should use indexes
         queries = [
             ("SELECT * FROM catalog_items WHERE isbn = ?", "isbn index"),
-            ("SELECT * FROM checkouts WHERE patron_id = ? AND status = ?", "patron_status index"),
+            ("SELECT * FROM checkouts WHERE user_id = ? AND status = ?", "patron_status index"),
             ("SELECT * FROM catalog_items WHERE title ILIKE ?", "title index"),
             ("SELECT * FROM checkouts WHERE due_date < ? AND status = ?", "due_date_status index"),
         ]
@@ -534,7 +534,7 @@ class TestBulkOperationPerformance:
 
             # Find overdue checkouts
             stmt = select(Checkout).filter(
-                (Checkout.status == 'checked_out') &
+                (Checkout.status == 'active') &
                 (Checkout.due_date < overdue_date)
             ).limit(1000)
 

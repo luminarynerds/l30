@@ -419,12 +419,16 @@ class TestCleanupJobLogs:
         """Test cleanup removes old logs."""
         now = datetime.now(timezone.utc)
 
-        # Create old execution log
+        # Create old execution log. cleanup_old_job_logs (job_failure_service.py)
+        # filters on `created_at`, not `started_at`/`completed_at` -- created_at
+        # is server_default=func.now(), so it must be set explicitly here or
+        # every row looks freshly-inserted (today) regardless of started_at.
         old_log = JobExecutionLog(
             job_id="cleanup_test",
             job_name="Cleanup Test",
             started_at=now - timedelta(days=100),
             completed_at=now - timedelta(days=100) + timedelta(seconds=10),
+            created_at=now - timedelta(days=100),
             success=True,
         )
         test_db.add(old_log)
@@ -446,6 +450,7 @@ class TestCleanupJobLogs:
             error_message="old error",
             status=FailedJobStatus.RESOLVED,
             resolved_at=now - timedelta(days=100),
+            created_at=now - timedelta(days=100),
         )
         test_db.add(old_failure)
 

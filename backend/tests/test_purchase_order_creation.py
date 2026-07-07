@@ -20,7 +20,7 @@ from app.models.acquisition import (
     Fund, FundStatus, Vendor, PurchaseOrder, PurchaseOrderStatus,
     PurchaseOrderItem
 )
-from app.models.user import User
+from app.models.user import User, UserRole
 
 
 @pytest.mark.asyncio
@@ -69,11 +69,24 @@ async def test_create_purchase_order_adult_fiction(db_session):
         db_session.add(fund)
         await db_session.flush()
 
-    # Setup: Get staff user
+    # Setup: Get or create staff user (UserRole values are lowercase StrEnum
+    # members, not "STAFF"/"ADMIN"; also can't assume one pre-exists in the
+    # per-test-truncated database).
     user_result = await db_session.execute(
-        select(User).where(User.role.in_(["STAFF", "ADMIN"])).limit(1)
+        select(User).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN])).limit(1)
     )
-    staff_user = user_result.scalar_one()
+    staff_user = user_result.scalar_one_or_none()
+    if not staff_user:
+        staff_user = User(
+            email="po-test-staff@example.com",
+            password_hash="hashed",
+            first_name="PO",
+            last_name="Staff",
+            role=UserRole.STAFF,
+            is_active=True,
+        )
+        db_session.add(staff_user)
+        await db_session.flush()
 
     # Test: Create purchase order
     po = PurchaseOrder(
@@ -223,7 +236,18 @@ async def test_po_line_item_calculations(db_session):
         await db_session.flush()
 
     user_result = await db_session.execute(select(User).limit(1))
-    user = user_result.scalar_one()
+    user = user_result.scalar_one_or_none()
+    if not user:
+        user = User(
+            email="po-calc-test-staff@example.com",
+            password_hash="hashed",
+            first_name="PO",
+            last_name="Calc",
+            role=UserRole.STAFF,
+            is_active=True,
+        )
+        db_session.add(user)
+        await db_session.flush()
 
     # Create PO and item
     po = PurchaseOrder(

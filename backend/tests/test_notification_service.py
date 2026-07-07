@@ -1,499 +1,390 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """
-TDD Tests for Notification Service
+Tests for the notification_service facade (app.services.notification_service).
 
-Tests the notification_service module for queuing and sending patron notifications.
-These tests follow TDD principles - write tests first, implement service second.
+REWRITTEN 2026-07 -- the module was consolidated by PR #611 ("Consolidate 7
+notification services into unified template-driven system"). `NotificationService`
+is now an alias for `UnifiedNotificationService`
+(app/services/notifications/__init__.py), a facade over per-domain services.
+There is no queue_checkout_receipt / queue_due_date_reminders /
+queue_overdue_notices / queue_hold_ready_notification /
+queue_hold_expiring_warnings / process_notification_queue on it any more --
+those don't exist as service methods today. Real circulation notifications
+are sent immediately (not queued) by the scheduler jobs in
+app/services/schedulers/circulation_jobs.py and notification_jobs.py, which
+render via CirculationNotificationService and gate delivery via
+app/services/notifications/preference_gate.should_send_email.
+
+This file now covers what the facade itself actually exposes:
+- Template rendering delegation (render_*_email)
+- Legacy preferences delegation (get_or_create_preferences/update_preferences)
+- SMS delegation (send_hold_ready_sms)
+
+The queue_notification/send_queued_notifications generic infra (still real,
+used by non-circulation notification types) and notification history are
+covered in tests/test_notification_verification.py -- not duplicated here.
+The current preference-gate mechanism (UserNotificationPreference,
+channel_preferences JSON) is covered here since nothing else exercises it.
 """
 
 import pytest
-from datetime import datetime, timedelta
-from decimal import Decimal
-from unittest.mock import AsyncMock, MagicMock, patch
+from datetime import datetime, timedelta, timezone
+from unittest.mock import AsyncMock, patch
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.user import User, UserRole
-from app.models.catalog import CatalogItem, ItemStatus
+from app.models.user import User
+from app.models.catalog import CatalogItem
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from app.models.fine import Fine, FineStatus, FineType
-from app.models.notification import (
-    NotificationPreferences,
-    NotificationQueue,
-    NotificationStatus,
-    NotificationType,
-    NotificationHistory,
-)
+from app.models.notification import NotificationPreferences
+from app.models.notification_preference import UserNotificationPreference
 
 
-class TestNotificationQueuing:
-    """Test notification queuing functionality"""
+class TestNotificationRenderingDelegation:
+    """The facade's render_*_email methods delegate to CirculationNotificationService."""
 
     @pytest.mark.asyncio
-    async def test_queues_checkout_receipt_notification(
+    async def test_render_checkout_receipt_email(
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
-        """Test that checkout receipt notification is queued"""
         from app.services.notification_service import NotificationService
-
-        service = NotificationService()
 
         checkout = Checkout(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             status=CheckoutStatus.active,
-            checked_out_at=datetime.now(),
-            due_date=datetime.now() + timedelta(days=21),
+            checked_out_at=datetime.now(timezone.utc),
+            due_date=datetime.now(timezone.utc) + timedelta(days=21),
         )
         test_db.add(checkout)
         await test_db.commit()
 
-        # Queue checkout receipt
-        await service.queue_checkout_receipt(test_db, checkout.id)
-
-        # Verify notification was queued
-        from sqlalchemy import select
-        result = await test_db.execute(
-            select(NotificationQueue).where(
-                NotificationQueue.user_id == test_patron.id,
-                NotificationQueue.notification_type == NotificationType.CHECKOUT_RECEIPT
-            )
+        subject, html = NotificationService.render_checkout_receipt_email(
+            user=test_patron, item=test_catalog_item, checkout=checkout
         )
-        notification = result.scalar_one_or_none()
 
-        assert notification is not None
-        assert notification.status == NotificationStatus.PENDING
-        assert notification.recipient_email == test_patron.email
-        assert test_catalog_item.title in notification.subject
+        assert test_catalog_item.title in subject
+        assert test_patron.first_name in html
 
     @pytest.mark.asyncio
-    async def test_queues_due_date_reminder_2_days_before(
+    async def test_render_due_date_reminder_email(
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
-        """Test that due date reminder is queued 2 days before due date"""
         from app.services.notification_service import NotificationService
 
-        service = NotificationService()
-
-        # Create checkout due in 2 days
         checkout = Checkout(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             status=CheckoutStatus.active,
-            checked_out_at=datetime.now() - timedelta(days=19),
-            due_date=datetime.now() + timedelta(days=2),
+            checked_out_at=datetime.now(timezone.utc) - timedelta(days=19),
+            due_date=datetime.now(timezone.utc) + timedelta(days=2),
         )
         test_db.add(checkout)
         await test_db.commit()
 
-        # Queue due date reminders
-        await service.queue_due_date_reminders(test_db)
-
-        # Verify notification was queued
-        from sqlalchemy import select
-        result = await test_db.execute(
-            select(NotificationQueue).where(
-                NotificationQueue.user_id == test_patron.id,
-                NotificationQueue.notification_type == NotificationType.DUE_DATE_REMINDER
-            )
+        subject, html = NotificationService.render_due_date_reminder_email(
+            user=test_patron, item=test_catalog_item, checkout=checkout, days_until_due=2
         )
-        notification = result.scalar_one_or_none()
 
-        assert notification is not None
-        assert notification.status == NotificationStatus.PENDING
-        assert test_catalog_item.title in notification.html_body
+        assert "remind" in subject.lower()
+        assert test_catalog_item.title in html
 
     @pytest.mark.asyncio
-    async def test_queues_overdue_notice_at_intervals(
+    async def test_render_overdue_notice_email(
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
-        """Test that overdue notices are queued at 1, 7, 14 day intervals"""
         from app.services.notification_service import NotificationService
 
-        service = NotificationService()
-
-        # Create overdue checkout (1 day overdue)
         checkout = Checkout(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             status=CheckoutStatus.overdue,
-            checked_out_at=datetime.now() - timedelta(days=22),
-            due_date=datetime.now() - timedelta(days=1),
+            checked_out_at=datetime.now(timezone.utc) - timedelta(days=22),
+            due_date=datetime.now(timezone.utc) - timedelta(days=1),
         )
         test_db.add(checkout)
         await test_db.commit()
 
-        # Queue overdue notices
-        await service.queue_overdue_notices(test_db)
-
-        # Verify 1-day overdue notification was queued
-        from sqlalchemy import select
-        result = await test_db.execute(
-            select(NotificationQueue).where(
-                NotificationQueue.user_id == test_patron.id,
-                NotificationQueue.notification_type == NotificationType.OVERDUE_NOTICE
-            )
+        subject, html = NotificationService.render_overdue_notice_email(
+            user=test_patron, item=test_catalog_item, checkout=checkout, days_overdue=1
         )
-        notification = result.scalar_one_or_none()
 
-        assert notification is not None
-        assert notification.status == NotificationStatus.PENDING
-        assert "overdue" in notification.subject.lower()
+        assert "overdue" in subject.lower()
+        assert test_catalog_item.title in html
 
     @pytest.mark.asyncio
-    async def test_queues_hold_ready_notification(
+    async def test_render_hold_ready_email(
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
-        """Test that hold ready notification is queued"""
         from app.services.notification_service import NotificationService
-
-        service = NotificationService()
 
         hold = Hold(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             status=HoldStatus.ready,
             position=1,
-            notified_at=datetime.now(),
-            expires_at=datetime.now() + timedelta(days=3),
+            notified_at=datetime.now(timezone.utc),
+            expires_at=datetime.now(timezone.utc) + timedelta(days=3),
         )
         test_db.add(hold)
         await test_db.commit()
 
-        # Queue hold ready notification
-        await service.queue_hold_ready_notification(test_db, hold.id)
-
-        # Verify notification was queued
-        from sqlalchemy import select
-        result = await test_db.execute(
-            select(NotificationQueue).where(
-                NotificationQueue.user_id == test_patron.id,
-                NotificationQueue.notification_type == NotificationType.HOLD_READY
-            )
+        subject, html = NotificationService.render_hold_ready_email(
+            user=test_patron, item=test_catalog_item, hold=hold
         )
-        notification = result.scalar_one_or_none()
 
-        assert notification is not None
-        assert notification.status == NotificationStatus.PENDING
-        assert test_catalog_item.title in notification.html_body
+        assert "ready" in subject.lower()
+        assert test_catalog_item.title in html
 
     @pytest.mark.asyncio
-    async def test_queues_hold_expiring_warning(
+    async def test_render_hold_expiring_email(
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
-        """Test that hold expiring warning is queued"""
         from app.services.notification_service import NotificationService
 
-        service = NotificationService()
-
-        # Hold expires in 2 days
         hold = Hold(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             status=HoldStatus.ready,
             position=1,
-            notified_at=datetime.now() - timedelta(days=1),
-            expires_at=datetime.now() + timedelta(days=2),
+            notified_at=datetime.now(timezone.utc) - timedelta(days=1),
+            expires_at=datetime.now(timezone.utc) + timedelta(days=2),
         )
         test_db.add(hold)
         await test_db.commit()
 
-        # Queue hold expiring warnings
-        await service.queue_hold_expiring_warnings(test_db)
-
-        # Verify notification was queued
-        from sqlalchemy import select
-        result = await test_db.execute(
-            select(NotificationQueue).where(
-                NotificationQueue.user_id == test_patron.id,
-                NotificationQueue.notification_type == NotificationType.HOLD_EXPIRING
-            )
+        subject, html = NotificationService.render_hold_expiring_email(
+            user=test_patron, item=test_catalog_item, hold=hold, days_until_expiry=2
         )
-        notification = result.scalar_one_or_none()
 
-        assert notification is not None
-        assert notification.status == NotificationStatus.PENDING
+        assert "expir" in subject.lower()
+        assert test_catalog_item.title in html
 
 
-class TestNotificationPreferences:
-    """Test notification preference handling"""
+class TestLegacyPreferencesDelegation:
+    """get_or_create_preferences/update_preferences delegate to PreferencesManager
+    (app/services/notifications/preferences.py), which still targets the
+    legacy NotificationPreferences model (per-toggle booleans), not the newer
+    UserNotificationPreference (channel_preferences JSON) used by
+    preference_gate.should_send_email below. Both are live in production."""
 
     @pytest.mark.asyncio
-    async def test_respects_user_notification_preferences_disabled(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
+    async def test_get_or_create_preferences_creates_defaults(
+        self, test_db: AsyncSession, test_patron: User
     ):
-        """Test that disabled preferences prevent notifications"""
         from app.services.notification_service import NotificationService
 
-        # Create preferences with checkout receipts disabled
+        prefs = await NotificationService.get_or_create_preferences(test_patron.id, test_db)
+
+        assert prefs is not None
+        assert prefs.user_id == test_patron.id
+        assert prefs.email_checkout_receipt is True  # model default
+
+    @pytest.mark.asyncio
+    async def test_get_or_create_preferences_returns_existing(
+        self, test_db: AsyncSession, test_patron: User
+    ):
+        from app.services.notification_service import NotificationService
+
+        existing = NotificationPreferences(
+            user_id=test_patron.id, email_overdue_notice=False
+        )
+        test_db.add(existing)
+        await test_db.commit()
+
+        prefs = await NotificationService.get_or_create_preferences(test_patron.id, test_db)
+
+        assert prefs.id == existing.id
+        assert prefs.email_overdue_notice is False
+
+    @pytest.mark.asyncio
+    async def test_update_preferences(self, test_db: AsyncSession, test_patron: User):
+        from app.services.notification_service import NotificationService
+
+        updated = await NotificationService.update_preferences(
+            test_patron.id,
+            {"email_hold_ready": False, "email_checkout_receipt": False},
+            test_db,
+        )
+
+        assert updated.email_hold_ready is False
+        assert updated.email_checkout_receipt is False
+
+
+class TestHoldReadySMSDelegation:
+    """CirculationNotificationService.send_hold_ready_sms, reached via the facade."""
+
+    @pytest.mark.asyncio
+    async def test_no_sms_when_sms_disabled_globally(
+        self, test_db: AsyncSession, test_patron: User
+    ):
+        from app.services.notification_service import NotificationService
+        from app.services.notifications import circulation as circulation_module
+
+        service = NotificationService()
+        assert circulation_module.settings.sms_enabled is False  # default
+
+        sent = await service.send_hold_ready_sms(
+            test_patron.id, "Test Book", "July 10", test_db
+        )
+
+        assert sent is False
+
+    @pytest.mark.asyncio
+    async def test_sms_queued_when_enabled_and_opted_in(
+        self, test_db: AsyncSession, test_patron: User, monkeypatch
+    ):
+        from app.services.notification_service import NotificationService
+        from app.services.notifications import circulation as circulation_module
+
+        monkeypatch.setattr(circulation_module.settings, "sms_enabled", True)
+
         prefs = NotificationPreferences(
             user_id=test_patron.id,
-            email_checkout_receipt=False,
-            email_due_date_reminder=True,
+            sms_notifications_enabled=True,
+            sms_phone_number="+15555550123",
+            sms_phone_verified=True,
+            sms_hold_ready=True,
         )
         test_db.add(prefs)
         await test_db.commit()
 
         service = NotificationService()
-
-        checkout = Checkout(
-            user_id=test_patron.id,
-            item_id=test_catalog_item.id,
-            status=CheckoutStatus.active,
-            checked_out_at=datetime.now(),
-            due_date=datetime.now() + timedelta(days=21),
-        )
-        test_db.add(checkout)
-        await test_db.commit()
-
-        # Try to queue checkout receipt
-        await service.queue_checkout_receipt(test_db, checkout.id)
-
-        # Verify notification was NOT queued
-        from sqlalchemy import select
-        result = await test_db.execute(
-            select(NotificationQueue).where(
-                NotificationQueue.user_id == test_patron.id,
-                NotificationQueue.notification_type == NotificationType.CHECKOUT_RECEIPT
+        with patch(
+            "app.services.sms_service.sms_service.queue_sms", new_callable=AsyncMock
+        ) as mock_queue:
+            sent = await service.send_hold_ready_sms(
+                test_patron.id, "Test Book", "July 10", test_db
             )
-        )
-        notification = result.scalar_one_or_none()
 
-        assert notification is None
+        assert sent is True
+        assert mock_queue.call_count == 1
 
     @pytest.mark.asyncio
-    async def test_respects_user_notification_preferences_enabled(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
+    async def test_no_sms_when_not_opted_in(
+        self, test_db: AsyncSession, test_patron: User, monkeypatch
     ):
-        """Test that enabled preferences allow notifications"""
         from app.services.notification_service import NotificationService
+        from app.services.notifications import circulation as circulation_module
 
-        # Create preferences with checkout receipts enabled
-        prefs = NotificationPreferences(
+        monkeypatch.setattr(circulation_module.settings, "sms_enabled", True)
+
+        # No NotificationPreferences row at all -- defaults to opted out (sms
+        # disabled by default, per app/models/notification.py).
+        service = NotificationService()
+        with patch(
+            "app.services.sms_service.sms_service.queue_sms", new_callable=AsyncMock
+        ) as mock_queue:
+            sent = await service.send_hold_ready_sms(
+                test_patron.id, "Test Book", "July 10", test_db
+            )
+
+        assert sent is False
+        assert mock_queue.call_count == 0
+
+
+class TestPreferenceGate:
+    """app.services.notifications.preference_gate.should_send_email -- the
+    real gate the circulation scheduler jobs call before sending patron
+    email (see app/services/schedulers/circulation_jobs.py:439)."""
+
+    @pytest.mark.asyncio
+    async def test_required_type_always_sends_even_when_disabled(
+        self, test_db: AsyncSession, test_patron: User
+    ):
+        from app.services.notifications.preference_gate import should_send_email
+
+        prefs = UserNotificationPreference(
             user_id=test_patron.id,
-            email_checkout_receipt=True,
+            channel_preferences={"hold_ready": {"email": False}},
         )
         test_db.add(prefs)
         await test_db.commit()
 
-        service = NotificationService()
+        # hold_ready is in REQUIRED_NOTIFICATION_TYPES -- always sends
+        assert await should_send_email(test_patron.id, "hold_ready", test_db) is True
 
-        checkout = Checkout(
-            user_id=test_patron.id,
-            item_id=test_catalog_item.id,
-            status=CheckoutStatus.active,
-            checked_out_at=datetime.now(),
-            due_date=datetime.now() + timedelta(days=21),
+    @pytest.mark.asyncio
+    async def test_no_preferences_row_defaults_to_send(
+        self, test_db: AsyncSession, test_patron: User
+    ):
+        from app.services.notifications.preference_gate import should_send_email
+
+        assert (
+            await should_send_email(test_patron.id, "event_reminder", test_db) is True
         )
-        test_db.add(checkout)
+
+    @pytest.mark.asyncio
+    async def test_channel_toggle_off_blocks_email(
+        self, test_db: AsyncSession, test_patron: User
+    ):
+        from app.services.notifications.preference_gate import should_send_email
+
+        prefs = UserNotificationPreference(
+            user_id=test_patron.id,
+            channel_preferences={"event_reminder": {"email": False}},
+        )
+        test_db.add(prefs)
         await test_db.commit()
 
-        # Queue checkout receipt
-        await service.queue_checkout_receipt(test_db, checkout.id)
+        assert (
+            await should_send_email(test_patron.id, "event_reminder", test_db) is False
+        )
 
-        # Verify notification WAS queued
+    @pytest.mark.asyncio
+    async def test_digest_mode_suppresses_and_enqueues(
+        self, test_db: AsyncSession, test_patron: User
+    ):
         from sqlalchemy import select
-        result = await test_db.execute(
-            select(NotificationQueue).where(
-                NotificationQueue.user_id == test_patron.id,
-                NotificationQueue.notification_type == NotificationType.CHECKOUT_RECEIPT
+        from app.models.notification import NotificationDigestQueue
+        from app.services.notifications.preference_gate import should_send_email
+
+        prefs = UserNotificationPreference(
+            user_id=test_patron.id, digest_enabled=True
+        )
+        test_db.add(prefs)
+        await test_db.commit()
+
+        result = await should_send_email(
+            test_patron.id,
+            "event_reminder",
+            test_db,
+            summary="Your event is tomorrow",
+            dedup_key="event:123",
+        )
+
+        assert result is False
+
+        digest_result = await test_db.execute(
+            select(NotificationDigestQueue).where(
+                NotificationDigestQueue.user_id == test_patron.id
             )
         )
-        notification = result.scalar_one_or_none()
-
-        assert notification is not None
+        digest_item = digest_result.scalar_one_or_none()
+        assert digest_item is not None
+        assert digest_item.summary == "Your event is tomorrow"
 
     @pytest.mark.asyncio
-    async def test_uses_default_preferences_if_not_set(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
+    async def test_quiet_hours_blocks_email(
+        self, test_db: AsyncSession, test_patron: User
     ):
-        """Test that default preferences are used if user hasn't set any"""
-        from app.services.notification_service import NotificationService
+        from app.services.notifications.preference_gate import should_send_email
 
-        # No preferences set - should use defaults (enabled)
-        service = NotificationService()
-
-        checkout = Checkout(
+        prefs = UserNotificationPreference(
             user_id=test_patron.id,
-            item_id=test_catalog_item.id,
-            status=CheckoutStatus.active,
-            checked_out_at=datetime.now(),
-            due_date=datetime.now() + timedelta(days=21),
+            quiet_hours_enabled=True,
+            quiet_hours_start="00:00",
+            quiet_hours_end="23:59",
+            quiet_hours_days=[0, 1, 2, 3, 4, 5, 6],
         )
-        test_db.add(checkout)
+        test_db.add(prefs)
         await test_db.commit()
 
-        # Queue checkout receipt
-        await service.queue_checkout_receipt(test_db, checkout.id)
-
-        # Verify notification WAS queued (default is enabled)
-        from sqlalchemy import select
-        result = await test_db.execute(
-            select(NotificationQueue).where(
-                NotificationQueue.user_id == test_patron.id,
-                NotificationQueue.notification_type == NotificationType.CHECKOUT_RECEIPT
+        now = datetime.now(timezone.utc)
+        assert (
+            await should_send_email(
+                test_patron.id, "event_reminder", test_db, now=now
             )
+            is False
         )
-        notification = result.scalar_one_or_none()
-
-        assert notification is not None
-
-
-class TestNotificationSending:
-    """Test notification sending functionality"""
-
-    @pytest.mark.asyncio
-    async def test_sends_queued_notifications_in_batches(
-        self, test_db: AsyncSession, test_patron: User
-    ):
-        """Test that queued notifications are sent in batches"""
-        from app.services.notification_service import NotificationService
-
-        # Create multiple queued notifications
-        notifications = []
-        for i in range(5):
-            notif = NotificationQueue(
-                user_id=test_patron.id,
-                notification_type=NotificationType.DUE_DATE_REMINDER,
-                status=NotificationStatus.PENDING,
-                recipient_email=test_patron.email,
-                subject=f"Test Subject {i}",
-                html_body=f"<p>Test body {i}</p>",
-                scheduled_for=datetime.now(),
-            )
-            test_db.add(notif)
-            notifications.append(notif)
-        await test_db.commit()
-
-        service = NotificationService()
-
-        # Mock email sending
-        with patch('app.services.notification_service.send_email_async', new_callable=AsyncMock) as mock_send:
-            mock_send.return_value = True
-
-            # Process notifications (batch size 10)
-            sent_count = await service.process_notification_queue(test_db, batch_size=10)
-
-            assert sent_count == 5
-            assert mock_send.call_count == 5
-
-        # Verify all notifications marked as sent
-        await test_db.refresh(notifications[0])
-        assert notifications[0].status == NotificationStatus.SENT
-
-    @pytest.mark.asyncio
-    async def test_retries_failed_notifications(
-        self, test_db: AsyncSession, test_patron: User
-    ):
-        """Test that failed notifications are retried"""
-        from app.services.notification_service import NotificationService
-
-        # Create notification
-        notif = NotificationQueue(
-            user_id=test_patron.id,
-            notification_type=NotificationType.DUE_DATE_REMINDER,
-            status=NotificationStatus.PENDING,
-            recipient_email=test_patron.email,
-            subject="Test Subject",
-            html_body="<p>Test body</p>",
-            scheduled_for=datetime.now(),
-            retry_count=0,
-        )
-        test_db.add(notif)
-        await test_db.commit()
-
-        service = NotificationService()
-
-        # Mock email sending to fail
-        with patch('app.services.notification_service.send_email_async', new_callable=AsyncMock) as mock_send:
-            mock_send.side_effect = Exception("Email send failed")
-
-            # Process notifications
-            sent_count = await service.process_notification_queue(test_db)
-
-            assert sent_count == 0
-
-        # Verify notification marked as failed with retry count incremented
-        await test_db.refresh(notif)
-        assert notif.status == NotificationStatus.FAILED
-        assert notif.retry_count == 1
-        assert notif.failure_reason is not None
-
-    @pytest.mark.asyncio
-    async def test_updates_notification_status_correctly(
-        self, test_db: AsyncSession, test_patron: User
-    ):
-        """Test that notification status is updated after sending"""
-        from app.services.notification_service import NotificationService
-
-        # Create notification
-        notif = NotificationQueue(
-            user_id=test_patron.id,
-            notification_type=NotificationType.CHECKOUT_RECEIPT,
-            status=NotificationStatus.PENDING,
-            recipient_email=test_patron.email,
-            subject="Test Subject",
-            html_body="<p>Test body</p>",
-            scheduled_for=datetime.now(),
-        )
-        test_db.add(notif)
-        await test_db.commit()
-
-        service = NotificationService()
-
-        # Mock email sending
-        with patch('app.services.notification_service.send_email_async', new_callable=AsyncMock) as mock_send:
-            mock_send.return_value = True
-
-            # Process notifications
-            await service.process_notification_queue(test_db)
-
-        # Verify notification status updated
-        await test_db.refresh(notif)
-        assert notif.status == NotificationStatus.SENT
-        assert notif.sent_at is not None
-
-        # Verify history record created
-        from sqlalchemy import select
-        result = await test_db.execute(
-            select(NotificationHistory).where(
-                NotificationHistory.user_id == test_patron.id,
-                NotificationHistory.notification_type == NotificationType.CHECKOUT_RECEIPT
-            )
-        )
-        history = result.scalar_one_or_none()
-
-        assert history is not None
-        assert history.success is True
-
-    @pytest.mark.asyncio
-    async def test_max_retries_limit(
-        self, test_db: AsyncSession, test_patron: User
-    ):
-        """Test that notifications stop retrying after max retries"""
-        from app.services.notification_service import NotificationService
-
-        # Create notification with high retry count
-        notif = NotificationQueue(
-            user_id=test_patron.id,
-            notification_type=NotificationType.DUE_DATE_REMINDER,
-            status=NotificationStatus.FAILED,
-            recipient_email=test_patron.email,
-            subject="Test Subject",
-            html_body="<p>Test body</p>",
-            scheduled_for=datetime.now(),
-            retry_count=5,  # Max retries exceeded
-        )
-        test_db.add(notif)
-        await test_db.commit()
-
-        service = NotificationService()
-
-        # Mock email sending
-        with patch('app.services.notification_service.send_email_async', new_callable=AsyncMock) as mock_send:
-            # Process notifications
-            sent_count = await service.process_notification_queue(test_db)
-
-            # Should not attempt to send
-            assert mock_send.call_count == 0
-            assert sent_count == 0

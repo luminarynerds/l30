@@ -656,8 +656,8 @@ class TestSensitiveSituationFlagging:
         masking — patterns that could be extended to teen patron safety.
         """
         from app.models.literacy_confidentiality import (
-            ConsentType,
-            ConsentStatus,
+            LiteracyConsentType as ConsentType,
+            LiteracyConsentStatus as ConsentStatus,
             LiteracyConfidentialityMask,
         )
         assert ConsentStatus.REVOKED.value == "revoked"

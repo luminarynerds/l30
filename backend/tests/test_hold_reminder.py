@@ -309,10 +309,14 @@ class TestEdgeCasesAndErrors:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that job doesn't crash if user was deleted"""
+        from sqlalchemy import text
         from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
-        # Create hold with non-existent user
+        # Create hold with non-existent user. holds.user_id is NOT NULL with
+        # ON DELETE RESTRICT (app/models/circulation.py), so a real orphan
+        # row can't be produced through a normal insert -- FK checks are
+        # disabled for this one INSERT to simulate legacy/corrupted data.
         hold = Hold(
             user_id=99999,  # User doesn't exist
             item_id=test_catalog_item.id,
@@ -321,6 +325,9 @@ class TestEdgeCasesAndErrors:
             expires_at=now + timedelta(days=1),
         )
         test_db.add(hold)
+        await test_db.execute(text("SET session_replication_role = replica"))
+        await test_db.commit()
+        await test_db.execute(text("SET session_replication_role = DEFAULT"))
         await test_db.commit()
 
         # Should not raise exception
@@ -336,9 +343,13 @@ class TestEdgeCasesAndErrors:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that job doesn't crash if item was deleted"""
+        from sqlalchemy import text
         from app.services.schedulers import send_hold_expiration_reminders
 
         now = datetime.now(timezone.utc)
+        # holds.item_id is NOT NULL with ON DELETE RESTRICT -- FK check
+        # disabled for this one INSERT (see comment in
+        # test_handle_missing_user_gracefully above).
         hold = Hold(
             user_id=test_patron.id,
             item_id=99999,  # Item doesn't exist
@@ -347,6 +358,9 @@ class TestEdgeCasesAndErrors:
             expires_at=now + timedelta(days=1),
         )
         test_db.add(hold)
+        await test_db.execute(text("SET session_replication_role = replica"))
+        await test_db.commit()
+        await test_db.execute(text("SET session_replication_role = DEFAULT"))
         await test_db.commit()
 
         with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:

@@ -307,17 +307,26 @@ class TestHoldExpiredSMSNotification:
         prefs = create_mock_prefs(hold_expired=False)
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
-            mock_email.return_value = True
+        # This test is about SMS gating (sms_hold_expired), not email
+        # preference gating -- mock the email-side gate directly so a
+        # MagicMock(spec=AsyncSession) with no configured query result
+        # doesn't make should_send_email's real DB round-trip blow up.
+        # Mirrors test_expired_sms_failure_does_not_affect_email_success
+        # below, which does the same for the same reason.
+        with patch('app.services.schedulers.circulation_jobs.should_send_email', new_callable=AsyncMock) as mock_gate:
+            mock_gate.return_value = True
 
-            with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
-                mock_get_prefs.return_value = prefs
+            with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
+                mock_email.return_value = True
 
-                with patch('app.services.sms_service.SMSService.queue_sms', new_callable=AsyncMock) as mock_queue_sms:
-                    result = await _send_hold_expired_notification(user, item, mock_db)
+                with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
+                    mock_get_prefs.return_value = prefs
 
-                    assert result is True
-                    assert not mock_queue_sms.called
+                    with patch('app.services.sms_service.SMSService.queue_sms', new_callable=AsyncMock) as mock_queue_sms:
+                        result = await _send_hold_expired_notification(user, item, mock_db)
+
+                        assert result is True
+                        assert not mock_queue_sms.called
 
     @pytest.mark.asyncio
     async def test_expired_sms_failure_does_not_affect_email_success(self):

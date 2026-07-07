@@ -18,13 +18,13 @@ from fastapi.testclient import TestClient
 class TestLoginFlow:
     """Integration tests for login endpoint edge cases."""
 
-    def test_login_returns_both_tokens(self, client, test_patron, test_user_data):
+    async def test_login_returns_both_tokens(self, client, test_patron, test_user_data):
         """Login should return both access and refresh tokens."""
         login_data = {
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
 
         assert response.status_code == 200
         data = response.json()
@@ -32,7 +32,7 @@ class TestLoginFlow:
         assert "refresh_token" in data
         assert data["token_type"] == "bearer"
 
-    def test_login_inactive_account(self, client, test_db, test_user_data):
+    async def test_login_inactive_account(self, client, test_db, test_user_data):
         """Login should fail for inactive accounts."""
         from app.core.security import hash_password
         from app.models.user import User, UserRole
@@ -54,23 +54,23 @@ class TestLoginFlow:
             "username": "inactive@example.com",
             "password": "TestPassword123!",
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
 
         assert response.status_code == 401
 
-    def test_login_email_case_insensitivity(self, client, test_patron, test_user_data):
+    async def test_login_email_case_insensitivity(self, client, test_patron, test_user_data):
         """Login should be case-insensitive for email."""
         # Test with uppercase email
         login_data = {
             "username": test_user_data["email"].upper(),
             "password": test_user_data["password"],
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
 
         # Either works (case insensitive) or correctly fails with 401
         assert response.status_code in [200, 401]
 
-    def test_login_increments_failed_attempts(
+    async def test_login_increments_failed_attempts(
         self, client, test_patron, test_user_data, test_db
     ):
         """Failed login should increment failed_login_attempts."""
@@ -84,7 +84,7 @@ class TestLoginFlow:
         }
 
         # Make a failed login attempt
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 401
 
         # Check that failed_login_attempts was incremented
@@ -95,7 +95,7 @@ class TestLoginFlow:
         user = result.scalar_one_or_none()
         assert user.failed_login_attempts >= 1
 
-    def test_login_resets_failed_attempts_on_success(
+    async def test_login_resets_failed_attempts_on_success(
         self, client, test_patron, test_user_data, test_db
     ):
         """Successful login should reset failed_login_attempts."""
@@ -116,7 +116,7 @@ class TestLoginFlow:
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 200
 
         # Check that failed_login_attempts was reset
@@ -127,7 +127,7 @@ class TestLoginFlow:
         user = result.scalar_one_or_none()
         assert user.failed_login_attempts == 0
 
-    def test_login_locked_account(self, client, test_patron, test_user_data, test_db):
+    async def test_login_locked_account(self, client, test_patron, test_user_data, test_db):
         """Login should fail for locked accounts with 423 status."""
         from sqlalchemy import select
 
@@ -146,12 +146,12 @@ class TestLoginFlow:
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
 
         assert response.status_code == 423
         assert "locked" in response.json()["detail"].lower()
 
-    def test_login_after_lockout_expires(
+    async def test_login_after_lockout_expires(
         self, client, test_patron, test_user_data, test_db
     ):
         """Login should succeed after lockout period expires."""
@@ -172,28 +172,28 @@ class TestLoginFlow:
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
 
         assert response.status_code == 200
         assert "access_token" in response.json()
 
-    def test_login_with_empty_password(self, client, test_patron, test_user_data):
+    async def test_login_with_empty_password(self, client, test_patron, test_user_data):
         """Login with empty password should fail."""
         login_data = {
             "username": test_user_data["email"],
             "password": "",
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
 
         assert response.status_code in [400, 401, 422]
 
-    def test_login_with_empty_email(self, client):
+    async def test_login_with_empty_email(self, client):
         """Login with empty email should fail."""
         login_data = {
             "username": "",
             "password": "TestPassword123!",
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
 
         assert response.status_code in [400, 401, 422]
 
@@ -202,38 +202,38 @@ class TestLoginFlow:
 class TestLogoutFlow:
     """Integration tests for logout endpoint edge cases."""
 
-    def test_logout_invalidates_session(self, client, test_patron, test_user_data):
+    async def test_logout_invalidates_session(self, client, test_patron, test_user_data):
         """Logout should invalidate the session."""
         # Login first
         login_data = {
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         assert login_response.status_code == 200
         access_token = login_response.json()["access_token"]
 
         # Logout
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/logout",
             headers={"Authorization": f"Bearer {access_token}"},
         )
         assert response.status_code == 200
 
-    def test_logout_without_token(self, client):
+    async def test_logout_without_token(self, client):
         """Logout without token should fail with 401."""
-        response = client.post("/api/v1/auth/logout")
+        response = await client.post("/api/v1/auth/logout")
         assert response.status_code == 401
 
-    def test_logout_with_invalid_token(self, client):
+    async def test_logout_with_invalid_token(self, client):
         """Logout with invalid token should fail."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/logout",
             headers={"Authorization": "Bearer invalid.token.here"},
         )
         assert response.status_code == 401
 
-    def test_logout_with_expired_token(self, client, test_patron, test_user_data):
+    async def test_logout_with_expired_token(self, client, test_patron, test_user_data):
         """Logout with expired token should fail."""
         from app.core.security import create_access_token
 
@@ -243,24 +243,24 @@ class TestLogoutFlow:
             expires_delta=timedelta(seconds=-1),
         )
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/logout",
             headers={"Authorization": f"Bearer {expired_token}"},
         )
         assert response.status_code == 401
 
-    def test_double_logout(self, client, test_patron, test_user_data):
+    async def test_double_logout(self, client, test_patron, test_user_data):
         """Double logout should handle gracefully."""
         # Login
         login_data = {
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         access_token = login_response.json()["access_token"]
 
         # First logout
-        response1 = client.post(
+        response1 = await client.post(
             "/api/v1/auth/logout",
             headers={"Authorization": f"Bearer {access_token}"},
         )
@@ -272,7 +272,7 @@ class TestLogoutFlow:
         mock_redis.exists = MagicMock(return_value=1)  # Token in revocation
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
-            response2 = client.post(
+            response2 = await client.post(
                 "/api/v1/auth/logout",
                 headers={"Authorization": f"Bearer {access_token}"},
             )
@@ -284,7 +284,7 @@ class TestLogoutFlow:
 class TestTokenRefreshFlow:
     """Integration tests for token refresh endpoint edge cases."""
 
-    def test_refresh_returns_new_access_token(
+    async def test_refresh_returns_new_access_token(
         self, client, test_patron, test_user_data
     ):
         """Token refresh should return new access token."""
@@ -293,12 +293,12 @@ class TestTokenRefreshFlow:
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         refresh_token = login_response.json()["refresh_token"]
         old_access_token = login_response.json()["access_token"]
 
         # Refresh
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/refresh",
             json={"refresh_token": refresh_token},
         )
@@ -310,39 +310,39 @@ class TestTokenRefreshFlow:
         # New access token should be different
         assert data["access_token"] != old_access_token
 
-    def test_refresh_with_invalid_token(self, client):
+    async def test_refresh_with_invalid_token(self, client):
         """Refresh with invalid token should fail."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/refresh",
             json={"refresh_token": "invalid-refresh-token"},
         )
         assert response.status_code == 401
 
-    def test_refresh_with_empty_token(self, client):
+    async def test_refresh_with_empty_token(self, client):
         """Refresh with empty token should fail."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/refresh",
             json={"refresh_token": ""},
         )
         assert response.status_code in [400, 401, 422]
 
-    def test_refresh_without_body(self, client):
+    async def test_refresh_without_body(self, client):
         """Refresh without request body should fail."""
-        response = client.post("/api/v1/auth/refresh")
+        response = await client.post("/api/v1/auth/refresh")
         assert response.status_code in [400, 422]
 
-    def test_refresh_token_not_reissued(self, client, test_patron, test_user_data):
+    async def test_refresh_token_not_reissued(self, client, test_patron, test_user_data):
         """Refresh should NOT issue new refresh token."""
         # Login
         login_data = {
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         original_refresh_token = login_response.json()["refresh_token"]
 
         # Refresh
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/refresh",
             json={"refresh_token": original_refresh_token},
         )
@@ -355,7 +355,7 @@ class TestTokenRefreshFlow:
             # If included, should be same token
             assert data["refresh_token"] == original_refresh_token
 
-    def test_refresh_after_logout_fails(
+    async def test_refresh_after_logout_fails(
         self, client, test_patron, test_user_data, test_db
     ):
         """Refresh should fail after logout (token revoked)."""
@@ -364,19 +364,19 @@ class TestTokenRefreshFlow:
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         access_token = login_response.json()["access_token"]
         refresh_token = login_response.json()["refresh_token"]
 
         # Logout
-        logout_response = client.post(
+        logout_response = await client.post(
             "/api/v1/auth/logout",
             headers={"Authorization": f"Bearer {access_token}"},
         )
         assert logout_response.status_code == 200
 
         # Try to refresh - should fail
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/refresh",
             json={"refresh_token": refresh_token},
         )
@@ -387,7 +387,7 @@ class TestTokenRefreshFlow:
 class TestProtectedEndpointsFlow:
     """Integration tests for protected endpoint access."""
 
-    def test_protected_endpoint_with_valid_token(
+    async def test_protected_endpoint_with_valid_token(
         self, client, test_patron, test_user_data
     ):
         """Protected endpoint should accept valid token."""
@@ -396,22 +396,22 @@ class TestProtectedEndpointsFlow:
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         access_token = login_response.json()["access_token"]
 
         # Access protected endpoint
-        response = client.get(
+        response = await client.get(
             "/api/v1/profile",
             headers={"Authorization": f"Bearer {access_token}"},
         )
         assert response.status_code == 200
 
-    def test_protected_endpoint_without_token(self, client):
+    async def test_protected_endpoint_without_token(self, client):
         """Protected endpoint should reject request without token."""
-        response = client.get("/api/v1/profile")
+        response = await client.get("/api/v1/profile")
         assert response.status_code == 401
 
-    def test_protected_endpoint_with_malformed_header(self, client):
+    async def test_protected_endpoint_with_malformed_header(self, client):
         """Protected endpoint should reject malformed auth header."""
         malformed_headers = [
             {"Authorization": "token123"},  # Missing Bearer prefix
@@ -421,10 +421,10 @@ class TestProtectedEndpointsFlow:
         ]
 
         for header in malformed_headers:
-            response = client.get("/api/v1/profile", headers=header)
+            response = await client.get("/api/v1/profile", headers=header)
             assert response.status_code in [401, 403, 422]
 
-    def test_protected_endpoint_with_expired_token(
+    async def test_protected_endpoint_with_expired_token(
         self, client, test_patron, test_user_data
     ):
         """Protected endpoint should reject expired token."""
@@ -435,13 +435,13 @@ class TestProtectedEndpointsFlow:
             expires_delta=timedelta(seconds=-1),
         )
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/profile",
             headers={"Authorization": f"Bearer {expired_token}"},
         )
         assert response.status_code == 401
 
-    def test_protected_endpoint_with_revoked_token(
+    async def test_protected_endpoint_with_revoked_token(
         self, client, test_patron, test_user_data
     ):
         """Protected endpoint should reject revoked token."""
@@ -454,7 +454,7 @@ class TestProtectedEndpointsFlow:
         mock_redis.exists = MagicMock(return_value=1)
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
-            response = client.get(
+            response = await client.get(
                 "/api/v1/profile",
                 headers={"Authorization": f"Bearer {token}"},
             )
@@ -465,18 +465,18 @@ class TestProtectedEndpointsFlow:
 class TestMeEndpointFlow:
     """Integration tests for /auth/me endpoint."""
 
-    def test_me_returns_user_info(self, client, test_patron, test_user_data):
+    async def test_me_returns_user_info(self, client, test_patron, test_user_data):
         """GET /auth/me should return current user info."""
         # Login
         login_data = {
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         access_token = login_response.json()["access_token"]
 
         # Get me
-        response = client.get(
+        response = await client.get(
             "/api/v1/auth/me",
             headers={"Authorization": f"Bearer {access_token}"},
         )
@@ -495,19 +495,19 @@ class TestMeEndpointFlow:
 class TestChangePasswordFlow:
     """Integration tests for password change endpoint."""
 
-    def test_change_password_success(self, client, test_patron, test_user_data):
+    async def test_change_password_success(self, client, test_patron, test_user_data):
         """Password change should work with correct current password."""
         # Login
         login_data = {
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         access_token = login_response.json()["access_token"]
 
         # Change password
         new_password = "NewSecurePassword123!"
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/change-password",
             headers={"Authorization": f"Bearer {access_token}"},
             json={
@@ -522,24 +522,24 @@ class TestChangePasswordFlow:
                 "username": test_user_data["email"],
                 "password": new_password,
             }
-            new_login = client.post("/api/v1/auth/login", data=login_data)
+            new_login = await client.post("/api/v1/auth/login", json=login_data)
             assert new_login.status_code == 200
         else:
             # Endpoint might not exist
             assert response.status_code in [400, 401, 404]
 
-    def test_change_password_wrong_current(self, client, test_patron, test_user_data):
+    async def test_change_password_wrong_current(self, client, test_patron, test_user_data):
         """Password change should fail with wrong current password."""
         # Login
         login_data = {
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         access_token = login_response.json()["access_token"]
 
         # Try to change password with wrong current password
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/change-password",
             headers={"Authorization": f"Bearer {access_token}"},
             json={
@@ -550,7 +550,7 @@ class TestChangePasswordFlow:
 
         assert response.status_code in [400, 401, 404]
 
-    def test_change_password_weak_new_password(
+    async def test_change_password_weak_new_password(
         self, client, test_patron, test_user_data
     ):
         """Password change should fail with weak new password."""
@@ -559,11 +559,11 @@ class TestChangePasswordFlow:
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         access_token = login_response.json()["access_token"]
 
         # Try to change to weak password
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/change-password",
             headers={"Authorization": f"Bearer {access_token}"},
             json={
@@ -579,18 +579,18 @@ class TestChangePasswordFlow:
 class TestSessionManagementFlow:
     """Integration tests for session management endpoints."""
 
-    def test_list_sessions(self, client, test_patron, test_user_data):
+    async def test_list_sessions(self, client, test_patron, test_user_data):
         """GET /auth/sessions should list active sessions."""
         # Login
         login_data = {
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         access_token = login_response.json()["access_token"]
 
         # Get sessions
-        response = client.get(
+        response = await client.get(
             "/api/v1/auth/sessions",
             headers={"Authorization": f"Bearer {access_token}"},
         )
@@ -605,7 +605,7 @@ class TestSessionManagementFlow:
             # Endpoint might not exist
             assert response.status_code in [401, 404]
 
-    def test_multiple_sessions_same_user(self, client, test_patron, test_user_data):
+    async def test_multiple_sessions_same_user(self, client, test_patron, test_user_data):
         """Multiple logins should create multiple sessions."""
         login_data = {
             "username": test_user_data["email"],
@@ -614,7 +614,7 @@ class TestSessionManagementFlow:
 
         tokens = []
         for _ in range(3):
-            response = client.post("/api/v1/auth/login", data=login_data)
+            response = await client.post("/api/v1/auth/login", json=login_data)
             assert response.status_code == 200
             tokens.append(response.json()["access_token"])
 

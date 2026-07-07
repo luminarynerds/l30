@@ -60,6 +60,10 @@ else
     _PGPW=$(docker exec l30-database sh -c 'echo $POSTGRES_PASSWORD')
     _RPW=$(docker exec l30-backend sh -c 'echo $REDIS_URL' | sed -E 's#redis://[^:]*:([^@]*)@.*#\1#')
     _ENC=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=""))' "$_RPW")
+    # Redis host port moves with compose changes (was 6381, now 6379) --
+    # derive it from the live container instead of hardcoding.
+    _RPORT=$(docker port l30-redis 6379/tcp 2>/dev/null | head -1 | awk -F: '{print $NF}')
+    _RPORT=${_RPORT:-6379}
     if [ -z "$_PGPW" ] || [ -z "$_ENC" ]; then
         echo "deploy-backend: could not derive test DB/redis creds; refusing to deploy ungated." >&2
         echo "Verify the suite another way, then use --skip-tests if genuinely necessary." >&2
@@ -72,7 +76,7 @@ else
       flock -w 7200 /tmp/l30_test_db.lock \
       env PYTHONPATH="$TREE/backend" PII_ENCRYPTION_ENABLED=false \
           DATABASE_URL="postgresql+asyncpg://l30:${_PGPW}@127.0.0.1:5435/l30_library" \
-          REDIS_URL="redis://:${_ENC}@127.0.0.1:6381/1" \
+          REDIS_URL="redis://:${_ENC}@127.0.0.1:${_RPORT}/1" \
           /opt/l30/backend/.venv/bin/pytest -q -p no:warnings --tb=line \
     ) || {
         echo "deploy-backend: TEST SUITE FAILED -- refusing to deploy a red tree." >&2

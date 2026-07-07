@@ -74,14 +74,14 @@ async def admin_client(test_db, test_admin):
 class TestPatronStatusEnum:
     """Test PatronStatus enum values and behavior."""
 
-    def test_patron_status_values(self):
+    async def test_patron_status_values(self):
         """Verify PatronStatus enum has expected values."""
         assert PatronStatus.ACTIVE == "active"
         assert PatronStatus.BLOCKED == "blocked"
         assert PatronStatus.SUSPENDED == "suspended"
         assert PatronStatus.DECEASED == "deceased"
 
-    def test_patron_status_is_string_enum(self):
+    async def test_patron_status_is_string_enum(self):
         """Verify PatronStatus is a string enum for JSON serialization."""
         assert isinstance(PatronStatus.DECEASED, str)
         assert PatronStatus.DECEASED.value == "deceased"
@@ -123,17 +123,17 @@ class TestUserDeceasedProperties:
         )
         return patron
 
-    def test_is_deceased_property(self, deceased_patron, active_patron):
+    async def test_is_deceased_property(self, deceased_patron, active_patron):
         """Test is_deceased property correctly identifies deceased patrons."""
         assert deceased_patron.is_deceased is True
         assert active_patron.is_deceased is False
 
-    def test_can_access_account_blocked_for_deceased(self, deceased_patron, active_patron):
+    async def test_can_access_account_blocked_for_deceased(self, deceased_patron, active_patron):
         """Test can_access_account returns False for deceased patrons."""
         assert deceased_patron.can_access_account is False
         assert active_patron.can_access_account is True
 
-    def test_can_circulate_blocked_for_deceased(self, deceased_patron, active_patron):
+    async def test_can_circulate_blocked_for_deceased(self, deceased_patron, active_patron):
         """Test can_circulate returns False for deceased patrons."""
         assert deceased_patron.can_circulate is False
         assert active_patron.can_circulate is True
@@ -527,19 +527,19 @@ class TestEstateOutstandingEndpoint:
 class TestPatronDeceasedErrorCode:
     """Test PATRON_DECEASED error code is properly defined."""
 
-    def test_error_code_exists(self):
+    async def test_error_code_exists(self):
         """Verify PATRON_DECEASED error code exists."""
         assert hasattr(ErrorCode, "PATRON_DECEASED")
         assert ErrorCode.PATRON_DECEASED == "PATRON_DECEASED"
 
-    def test_error_code_has_message(self):
+    async def test_error_code_has_message(self):
         """Verify PATRON_DECEASED has an error message."""
         from app.core.error_codes import ERROR_MESSAGES
 
         assert ErrorCode.PATRON_DECEASED in ERROR_MESSAGES
         assert "deceased" in ERROR_MESSAGES[ErrorCode.PATRON_DECEASED].lower()
 
-    def test_error_code_has_status(self):
+    async def test_error_code_has_status(self):
         """Verify PATRON_DECEASED maps to correct HTTP status."""
         from app.core.error_codes import ERROR_CODE_TO_STATUS
 

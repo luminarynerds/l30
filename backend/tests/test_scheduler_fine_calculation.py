@@ -29,7 +29,34 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.user import User, UserRole
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus
-from app.models.fine import Fine, FineStatus, FineType
+from app.models.fine import Fine, FinePolicy, FinePolicyType, FineStatus, FineType
+
+
+@pytest.fixture(autouse=True)
+async def _default_fine_policy(test_db: AsyncSession):
+    """Seed a catch-all FinePolicy so calculate_daily_overdue_fines has
+
+    apply_fine_policy (app/services/fine_policy_service.py) logs a warning
+    and no-ops when no active FinePolicy matches the checkout's item type
+    and the user's role. Without this, every test below would exercise the
+    "no policy configured" branch instead of real fine calculation.
+    """
+    policy = FinePolicy(
+        name="Test Daily Rate Policy",
+        policy_type=FinePolicyType.daily_rate,
+        applies_to_item_types="all",
+        applies_to_user_roles="all",
+        fine_per_day=Decimal("0.25"),
+        grace_period_hours=0,
+        minimum_fine_amount=Decimal("0.00"),
+        maximum_daily_fine=Decimal("50.00"),
+        maximum_cap=Decimal("50.00"),
+        is_active=True,
+        applies_on_weekends=True,
+        applies_on_holidays=True,
+    )
+    test_db.add(policy)
+    await test_db.commit()
 
 
 class TestFineCalculationBasics:
@@ -65,7 +92,7 @@ class TestFineCalculationBasics:
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout_id))
         fine = result.scalar_one_or_none()
         assert fine is not None
-        assert fine.status == FineStatus.pending
+        assert fine.status == FineStatus.unpaid
         assert fine.checkout_id == checkout_id
 
     @pytest.mark.asyncio
@@ -148,6 +175,9 @@ class TestFineCalculationBasics:
         with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
+        # Job runs in its own AsyncSessionLocal session; refresh identity map
+        # before re-reading the row test_db already holds.
+        test_db.expire_all()
         result = await test_db.execute(select(Checkout).where(Checkout.id == checkout_id))
         updated_checkout = result.scalar_one()
         assert updated_checkout.status == CheckoutStatus.overdue
@@ -164,21 +194,26 @@ class TestFineAccrual:
         from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
-        # Checkout due 7 days ago
+        # Checkout due 7 days ago, with a small safety margin under the 7*24h
+        # boundary so the wall-clock time elapsed between fixture setup and
+        # the job's own datetime.now(timezone.utc) call can't push
+        # calculate_overdue_days's ceil(overdue_hours / 24) up to 8 days.
         checkout = Checkout(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
             status=CheckoutStatus.active,
             checked_out_at=now - timedelta(days=25),
-            due_date=now - timedelta(days=7),
+            due_date=now - timedelta(days=7) + timedelta(minutes=1),
         )
         test_db.add(checkout)
         await test_db.commit()
 
+        checkout_id = checkout.id
+
         with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
-        result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout.id))
+        result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout_id))
         fine = result.scalar_one()
         # Daily rate is typically $0.25, so 7 days = $1.75
         expected_amount = Decimal("7") * Decimal("0.25")
@@ -221,6 +256,7 @@ class TestFineAccrual:
         with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
+        test_db.expire_all()
         result = await test_db.execute(select(Fine).where(Fine.id == fine1_id))
         fine2 = result.scalar_one()
 
@@ -237,7 +273,14 @@ class TestFineExemptions:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that children accounts use reading minutes instead of fines"""
+        from app.models.permission import RoleSettings
         from app.services.schedulers import calculate_daily_overdue_fines
+
+        # There's no per-user `is_child_account` column on User -- the
+        # reading-minutes-instead-of-fines behavior is a per-ROLE setting
+        # (RoleSettings.use_reading_minutes) looked up by apply_fine_policy.
+        role_settings = RoleSettings(role=UserRole.CHILD, use_reading_minutes=True)
+        test_db.add(role_settings)
 
         # Create child user
         child = User(
@@ -245,10 +288,9 @@ class TestFineExemptions:
             password_hash="hashed",
             first_name="Kid",
             last_name="Test",
-            role=UserRole.PATRON,
+            role=UserRole.CHILD,
             is_active=True,
             email_verified=True,
-            is_child_account=True,  # Key: child account
         )
         test_db.add(child)
         await test_db.commit()
@@ -286,9 +328,16 @@ class TestFineExemptions:
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
         """Test that fine-exempt users don't accrue fines"""
+        from app.models.permission import RoleSettings
         from app.services.schedulers import calculate_daily_overdue_fines
 
-        # Create fine-exempt user
+        # There's no per-user `fine_exempt` column on User -- exemption is a
+        # per-ROLE setting (RoleSettings.fine_exempt) looked up by
+        # apply_fine_policy.
+        role_settings = RoleSettings(role=UserRole.PATRON, fine_exempt=True)
+        test_db.add(role_settings)
+
+        # Create user in the now fine-exempt role
         patron = User(
             email="exempt@test.com",
             password_hash="hashed",
@@ -297,7 +346,6 @@ class TestFineExemptions:
             role=UserRole.PATRON,
             is_active=True,
             email_verified=True,
-            fine_exempt=True,  # Key: marked as exempt
         )
         test_db.add(patron)
         await test_db.commit()
@@ -330,11 +378,18 @@ class TestEdgeCasesAndErrors:
     async def test_handle_missing_user_gracefully(
         self, test_db: AsyncSession, test_catalog_item: CatalogItem
     ):
-        """Test that job doesn't crash if user was deleted"""
+        """Test that job doesn't crash if user was deleted.
+
+        checkouts.user_id is NOT NULL with ON DELETE RESTRICT (see
+        app/models/circulation.py), so a real orphan row can't be produced
+        through a normal insert -- FK checks are disabled for this one
+        INSERT (mirrors the bypass tests/conftest.py's test_db teardown uses
+        for cross-table cleanup) to simulate legacy/corrupted data.
+        """
+        from sqlalchemy import text
         from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
-        # Create checkout with non-existent user
         checkout = Checkout(
             user_id=99999,  # User doesn't exist
             item_id=test_catalog_item.id,
@@ -343,22 +398,35 @@ class TestEdgeCasesAndErrors:
             due_date=now - timedelta(days=5),
         )
         test_db.add(checkout)
+        await test_db.execute(text("SET session_replication_role = replica"))
+        await test_db.flush()
+        checkout_id = checkout.id  # capture before commit expires attributes
+        await test_db.commit()
+        await test_db.execute(text("SET session_replication_role = DEFAULT"))
         await test_db.commit()
 
         # Should not raise exception
         with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
-        # Checkout should be marked overdue even without user
-        result = await test_db.execute(select(Checkout).where(Checkout.id == checkout.id))
+        # calculate_daily_overdue_fines skips (does not mark overdue) when
+        # checkout.user is None -- it can't evaluate role-based exemptions
+        # without a user. The checkout is left untouched, not crashed.
+        test_db.expire_all()
+        result = await test_db.execute(select(Checkout).where(Checkout.id == checkout_id))
         updated = result.scalar_one()
-        assert updated.status == CheckoutStatus.overdue
+        assert updated.status == CheckoutStatus.active
 
     @pytest.mark.asyncio
     async def test_handle_missing_item_gracefully(
         self, test_db: AsyncSession, test_patron: User
     ):
-        """Test that job doesn't crash if item was deleted"""
+        """Test that job doesn't crash if item was deleted.
+
+        catalog_items has the same NOT NULL + ON DELETE RESTRICT shape as
+        the user FK above, so the FK check is disabled for this one INSERT.
+        """
+        from sqlalchemy import text
         from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
@@ -370,13 +438,19 @@ class TestEdgeCasesAndErrors:
             due_date=now - timedelta(days=5),
         )
         test_db.add(checkout)
+        await test_db.execute(text("SET session_replication_role = replica"))
+        await test_db.flush()
+        checkout_id = checkout.id  # capture before commit expires attributes
+        await test_db.commit()
+        await test_db.execute(text("SET session_replication_role = DEFAULT"))
         await test_db.commit()
 
         with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # Should mark as overdue but skip fine creation
-        result = await test_db.execute(select(Checkout).where(Checkout.id == checkout.id))
+        test_db.expire_all()
+        result = await test_db.execute(select(Checkout).where(Checkout.id == checkout_id))
         updated = result.scalar_one()
         assert updated.status == CheckoutStatus.overdue
 
@@ -412,6 +486,7 @@ class TestEdgeCasesAndErrors:
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):
         """Test that job continues if one checkout fails"""
+        from sqlalchemy import text
         from app.services.schedulers import calculate_daily_overdue_fines
 
         now = datetime.now(timezone.utc)
@@ -423,21 +498,30 @@ class TestEdgeCasesAndErrors:
             checked_out_at=now - timedelta(days=20),
             due_date=now - timedelta(days=5),
         )
+        # item_id=99999 doesn't exist -- FK check disabled for this one
+        # insert (catalog_items FK is NOT NULL + ON DELETE RESTRICT) to
+        # simulate a corrupted/orphaned row without violating the schema.
         checkout2 = Checkout(
             user_id=test_patron.id,
-            item_id=99999,  # This will cause error
+            item_id=99999,
             status=CheckoutStatus.active,
             checked_out_at=now - timedelta(days=20),
             due_date=now - timedelta(days=5),
         )
         test_db.add_all([checkout1, checkout2])
+        await test_db.execute(text("SET session_replication_role = replica"))
+        await test_db.flush()
+        checkout1_id = checkout1.id  # capture before commit expires attributes
+        await test_db.commit()
+        await test_db.execute(text("SET session_replication_role = DEFAULT"))
         await test_db.commit()
 
         with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
         # First checkout should still be processed
-        result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout1.id))
+        test_db.expire_all()
+        result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout1_id))
         fine1 = result.scalar_one_or_none()
         assert fine1 is not None
 
@@ -477,6 +561,7 @@ class TestIdempotency:
         with patch('app.core.email.send_email', new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
 
+        test_db.expire_all()
         result = await test_db.execute(select(Fine).where(Fine.checkout_id == checkout_id))
         fines2 = result.scalars().all()
 
