@@ -1,8 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import logging
+
 from pydantic_settings import BaseSettings
 from pydantic import Field, model_validator
 from functools import lru_cache
+
+logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
@@ -457,6 +461,20 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "WATERMARK_SECRET_SALT must be changed from default in production. "
                     'Generate with: python -c "import secrets; print(secrets.token_urlsafe(32))"'
+                )
+            if not self.token_encryption_key:
+                # Warn-only, not a hard fail: existing fork-and-gift installs
+                # never set this var, and hard-failing here would break their
+                # next rebuild. Falling back to SECRET_KEY is the documented
+                # dev/test behavior (encryption.py:_get_token_fernet); this
+                # just makes the fallback loud in production instead of silent.
+                logger.warning(
+                    "TOKEN_ENCRYPTION_KEY is not set in production. Stored vendor "
+                    "API credentials (SUSHI) are being encrypted under a key "
+                    "derived from SECRET_KEY instead of a dedicated secret. "
+                    "Generate one with: "
+                    'python -c "import secrets; print(secrets.token_urlsafe(32))" '
+                    "and set TOKEN_ENCRYPTION_KEY."
                 )
             if self.download_ip_hash_salt == "change-me-download-salt":
                 raise ValueError(

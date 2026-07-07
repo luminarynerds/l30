@@ -168,6 +168,32 @@ def test_production_rejects_placeholder_jwt_secret_key():
             Settings()
     with patch.dict(os.environ, {**base, "JWT_SECRET_KEY": ""}, clear=True):
         assert Settings().jwt_secret_key == ""
+# ---- C3: TOKEN_ENCRYPTION_KEY unset in production warns, does not hard-fail ----
+
+def test_production_warns_but_does_not_fail_when_token_encryption_key_unset(caplog):
+    """Existing fork-and-gift installs never set TOKEN_ENCRYPTION_KEY. Unlike
+    PII_HASH_KEY, this must WARN loudly, not raise -- hard-failing would break
+    their next rebuild (Sam's call, 2026-07 Fernet audit finding C3)."""
+    base = {
+        "ENVIRONMENT": "production",
+        "SECRET_KEY": "x" * 40,
+        "DATABASE_URL": "postgresql+asyncpg://u:p@h/db",
+        "PII_ENCRYPTION_ENABLED": "true",
+        "PII_ENCRYPTION_KEY": Fernet.generate_key().decode(),
+        "PII_HASH_KEY": "dedicated-hash-key",
+        "WATERMARK_SECRET_SALT": "realsalt",
+        "DOWNLOAD_IP_HASH_SALT": "realsalt2",
+    }
+    from app.core.config import Settings
+
+    with patch.dict(os.environ, {**base, "TOKEN_ENCRYPTION_KEY": ""}, clear=True):
+        with caplog.at_level("WARNING"):
+            settings = Settings()
+    assert settings.token_encryption_key == ""
+    assert any("TOKEN_ENCRYPTION_KEY" in rec.message for rec in caplog.records)
+
+    with patch.dict(os.environ, {**base, "TOKEN_ENCRYPTION_KEY": "dedicated-token-key"}, clear=True):
+        assert Settings().token_encryption_key == "dedicated-token-key"
 
 
 # ---- setup.sh must actually generate the PII_HASH_KEY it requires (fresh-install defect) ----
