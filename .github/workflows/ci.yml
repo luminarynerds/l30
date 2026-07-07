@@ -124,4 +124,10 @@ jobs:
       - name: Type-check delta (ratchet — blocks only NEW errors)
         run: node scripts/tsc-delta.mjs
       - name: Coverage floor (statements >= 43%, ratchet — never lowers)
+        env:
+          # Frontend tests assert library-local (US Eastern) time formatting;
+          # CI runners are UTC, so date-formatting tests (e.g. all-day event
+          # ranges) fail there while passing on Eastern-time dev machines.
+          # Pin TZ so the suite is deterministic and matches how it's authored.
+          TZ: America/New_York
         run: npm run test:coverage -- --run
