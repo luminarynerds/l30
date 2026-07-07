@@ -30,6 +30,13 @@ useDefault = true
 
 [allowlist]
 description = "L30 non-secret matches: test fixtures, generated caches, docs examples, UI/storage/feature-flag key constants, and hash-verified-dead .env history."
+commits = [
+  # a7a9afa4b (Jan 26 2026): apply_featured_migration.py hardcoded an LSC DB
+  # password, remediated to env-only by the Jan-27 security audit (#83).
+  # Hash-verified DEAD 2026-07-07 (matches no live deployment; LSC not running).
+  # Surgical per-commit allowlist so the current (clean) file stays scannable.
+  '''a7a9afa4beee4e5d470d5bf6c036678128d73ba0''',
+]
 paths = [
   '''backend/tests/''',
   '''backend/\.hypothesis/''',
