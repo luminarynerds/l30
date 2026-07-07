@@ -4,15 +4,33 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ReactNode } from 'react'
+import '@testing-library/jest-dom'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { getTranslation } from '@/i18n/translations'
 
 import EventSeriesPage from '@/pages/EventSeriesPage'
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: null, token: null }),
+}))
+
+// TurnstileWidget (rendered inside the bulk-register form) calls useTranslation()
+// from '@/i18n', which throws "useTranslation must be used within I18nProvider"
+// when there's no I18nProvider in the tree — this page's test Wrapper doesn't
+// include one. That throw unmounts the whole render (no error boundary here),
+// which is why the header/CTA assertions were timing out even though the page
+// itself renders plain English strings. Resolve through the real en dictionary
+// so any t(key, fallback) call behaves like production.
+vi.mock('@/i18n', () => ({
+  useTranslation: () => ({
+    t: (key: string, paramsOrFallback?: Record<string, unknown> | string) =>
+      typeof paramsOrFallback === 'string'
+        ? getTranslation(key, 'en', undefined, paramsOrFallback)
+        : getTranslation(key, 'en', paramsOrFallback),
+  }),
 }))
 
 vi.mock('@/hooks/usePageMeta', () => ({
