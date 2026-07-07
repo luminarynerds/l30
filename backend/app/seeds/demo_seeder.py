@@ -28,6 +28,7 @@ already present.
 from __future__ import annotations
 
 import json
+import os
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -76,8 +77,17 @@ SEED_DATE = datetime(2026, 6, 1, 12, 0, tzinfo=timezone.utc)
 _SEEDED_THRESHOLD = 2000
 
 # Fixed demo password for every synthetic patron/staff account -- never a
-# real credential, never used for a real library's admin.
+# real credential, never used for a real library's admin. This is public in
+# the repo, so it must only ever unlock LOW-privilege demo accounts (patrons,
+# staff, director) on a throwaway demo -- never a super_admin.
 DEMO_PASSWORD_HASH = hash_password("Demo-Patron-2026!")
+
+# The full-access super_admin demo login (Avery Sinclair) is opt-in and does
+# NOT use the shared demo password: a repo-known password on a super_admin is a
+# full takeover of any internet-facing demo. If DEMO_SUPERADMIN_PASSWORD is
+# unset, the account is not seeded at all (secure by default). Set it in the
+# instance .env to enable the whole-app demo login with a private password.
+_DEMO_SUPERADMIN_PASSWORD = os.environ.get("DEMO_SUPERADMIN_PASSWORD", "").strip()
 
 ORANGE: dict[str, Any] = {
     "library_name": "Orange Public Library",
@@ -139,7 +149,11 @@ ORANGE: dict[str, Any] = {
              "description": "More than 72,000 items, programs for every "
                             "generation, and a building that has anchored Main "
                             "Street for over a century."},
-        ]
+        ],
+        # The stock About page ships a fictional director's note ("Marlene W.").
+        # Never fabricate words for Orange's real (acting) director -- hide the
+        # section until their staff writes their own in the branding editor.
+        "hide_director_note": True,
     },
 }
 
@@ -575,12 +589,21 @@ async def _seed_patrons(db: AsyncSession, lib_sys: LibrarySystem) -> list[User]:
 async def _seed_staff(db: AsyncSession, lib_sys: LibrarySystem) -> list[User]:
     staff: list[User] = []
     for first, last, staff_role, role in STAFF:
+        if role == UserRole.SUPER_ADMIN:
+            # Secure by default: no full-access demo login unless the operator
+            # sets a private password. A super_admin with the repo-known demo
+            # password would be a takeover on any internet-facing demo.
+            if not _DEMO_SUPERADMIN_PASSWORD:
+                continue
+            password_hash = hash_password(_DEMO_SUPERADMIN_PASSWORD)
+        else:
+            password_hash = DEMO_PASSWORD_HASH
         email = f"{first.lower()}.{last.lower()}@orangepubliclibrary.example.org"
         user = User(
             first_name=first,
             last_name=last,
             email=email,
-            password_hash=DEMO_PASSWORD_HASH,
+            password_hash=password_hash,
             role=role,
             staff_role=staff_role,
             is_active=True,
@@ -724,14 +747,16 @@ BLOG_POSTS = [
      "sign up for programs, and see what's new -- all in one place. Have feedback? "
      "Tell us at the front desk. This is your library, and your website.",
      "A faster, friendlier home for everything the library offers.",
-     "Orange Public Library", "Staff", 4, 142, -10),
+     "Orange Public Library", "Staff", 4, 142, -10,
+     "/orange-exterior-hero.jpg"),
     ("Five great reads for a cozy weekend", "five-cozy-reads",
      "The evenings are getting cooler, which means it's the perfect time to curl up "
      "with a good book.\n\nOur staff pulled together a handful of favorites -- from a "
      "quiet family drama to a page-turning mystery. Stop by the Staff Picks shelf near "
      "the entrance, or ask any of us for a recommendation. We love talking books.",
      "Staff-picked comfort reads for the season.",
-     "Grace Ibeh", "Youth Services", 3, 89, -6),
+     "Grace Ibeh", "Youth Services", 3, 89, -6,
+     "/orange-interior-hero.jpg"),
     ("What's happening this summer at Orange", "summer-programs-roundup",
      "From bilingual storytimes to job-search help, this summer is packed.\n\n"
      "Highlights include our ESL Conversation Circle on Tuesdays, the Local Voices "
@@ -739,7 +764,8 @@ BLOG_POSTS = [
      "for programs that fill up fast. See the full calendar on our Events page -- we "
      "hope to see you here.",
      "Storytimes, author talks, ESL, and maker programs all summer.",
-     "Naomi Fischer", "Programs", 3, 64, -3),
+     "Naomi Fischer", "Programs", 3, 64, -3,
+     "/images/families-community.webp"),
 ]
 
 
@@ -906,13 +932,14 @@ async def _seed_announcements(db: AsyncSession) -> int:
 
 
 async def _seed_blog(db: AsyncSession) -> int:
-    for title, slug, body, tldr, author, role, rt, views, off in BLOG_POSTS:
+    for title, slug, body, tldr, author, role, rt, views, off, image in BLOG_POSTS:
         db.add(BlogPost(
             title=title, slug=slug, body=body, tldr=tldr,
             author_name=author, author_role=role,
             status=BlogPostStatus.published,
             published_at=SEED_DATE + timedelta(days=off),
             read_time_minutes=rt, view_count=views,
+            featured_image=image,
         ))
     await db.flush()
     return len(BLOG_POSTS)
