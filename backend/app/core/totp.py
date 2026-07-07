@@ -35,11 +35,40 @@ def generate_totp_secret() -> str:
     return pyotp.random_base32(length=32)
 
 
-def _get_totp_fernet() -> Fernet:
-    key_material = f"totp-encryption-{settings.secret_key}".encode()
+def _derive_fernet(secret_material: str) -> Fernet:
+    key_material = f"totp-encryption-{secret_material}".encode()
     key = hashlib.sha256(key_material).digest()
     fernet_key = base64.urlsafe_b64encode(key)
     return Fernet(fernet_key)
+
+
+def _get_totp_fernet() -> Fernet:
+    """Current TOTP encryption key. Keyed on TOTP_ENCRYPTION_KEY (dedicated
+    secret, so a SECRET_KEY compromise doesn't also let an attacker mint valid
+    2FA codes -- mirrors TOKEN_ENCRYPTION_KEY's split from encryption.py).
+    Falls back to the legacy SECRET_KEY-derived key when unset, so existing
+    deployments that haven't set the new var see no behavior change."""
+    return _derive_fernet(settings.totp_encryption_key or settings.secret_key)
+
+
+def _get_totp_fernet_previous() -> Fernet | None:
+    """Rotated-out TOTP_ENCRYPTION_KEY_PREVIOUS, for TOTP_ENCRYPTION_KEY
+    rotation (mirrors PII_ENCRYPTION_KEY_PREVIOUS)."""
+    if not settings.totp_encryption_key_previous:
+        return None
+    return _derive_fernet(settings.totp_encryption_key_previous)
+
+
+def _get_totp_fernet_legacy() -> Fernet | None:
+    """The pre-key-separation derivation (always SECRET_KEY-based). Only
+    relevant once TOTP_ENCRYPTION_KEY is set (and therefore differs from the
+    legacy derivation) -- lets already-enrolled users' secrets, encrypted
+    before the key split shipped, keep decrypting during migration.
+    Equivalent to _get_totp_fernet() when TOTP_ENCRYPTION_KEY is unset, so
+    it's skipped then to avoid a pointless duplicate attempt."""
+    if not settings.totp_encryption_key:
+        return None
+    return _derive_fernet(settings.secret_key)
 
 
 def encrypt_totp_secret(secret: str) -> str:
@@ -47,15 +76,43 @@ def encrypt_totp_secret(secret: str) -> str:
     return f.encrypt(secret.encode()).decode()
 
 
+def _decrypt_totp_secret_ex(encrypted: str) -> tuple[str, bool]:
+    """Decrypt trying the current key, then the previous (rotated-out) key,
+    then the legacy SECRET_KEY-derived key. Returns (plaintext, was_current).
+    Raises ValueError only once none of them can decrypt it."""
+    candidates = (
+        (_get_totp_fernet(), True),
+        (_get_totp_fernet_previous(), False),
+        (_get_totp_fernet_legacy(), False),
+    )
+    for fernet, is_current in candidates:
+        if fernet is None:
+            continue
+        try:
+            return fernet.decrypt(encrypted.encode()).decode(), is_current
+        except (InvalidToken, ValueError):
+            continue
+    # No legacy XOR-encrypted secrets exist (2FA has never been enabled for
+    # any account without going through one of the keys above), so exhausting
+    # every key is a hard error, not a fallback to a home-rolled XOR cipher.
+    raise ValueError("Failed to decrypt TOTP secret")
+
+
 def decrypt_totp_secret(encrypted: str) -> str:
-    f = _get_totp_fernet()
-    try:
-        return f.decrypt(encrypted.encode()).decode()
-    except (InvalidToken, ValueError) as e:
-        # No legacy XOR-encrypted secrets exist (2FA has never been enabled for
-        # any account), so a decryption failure is a hard error, not a fallback
-        # to a home-rolled XOR cipher.
-        raise ValueError("Failed to decrypt TOTP secret") from e
+    plaintext, _was_current = _decrypt_totp_secret_ex(encrypted)
+    return plaintext
+
+
+def decrypt_totp_secret_and_migrate(encrypted: str) -> tuple[str, str | None]:
+    """Like decrypt_totp_secret, but also returns fresh ciphertext to persist
+    when the secret was decrypted via the previous or legacy key (lazy
+    read-old-write-new migration to the current TOTP_ENCRYPTION_KEY). The
+    second element is None when the secret was already on the current key.
+    Raises ValueError if it can't be decrypted at all."""
+    plaintext, was_current = _decrypt_totp_secret_ex(encrypted)
+    if was_current:
+        return plaintext, None
+    return plaintext, encrypt_totp_secret(plaintext)
 
 
 def get_totp_uri(secret: str, email: str) -> str:

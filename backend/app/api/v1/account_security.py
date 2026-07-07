@@ -42,7 +42,7 @@ from ...core.security import (
 from ...core.totp import (
     MAX_2FA_ATTEMPTS,
     compute_device_hash,
-    decrypt_totp_secret,
+    decrypt_totp_secret_and_migrate,
     encrypt_totp_secret,
     generate_recovery_codes,
     generate_totp_secret,
@@ -86,6 +86,75 @@ def _mask_email(email: str) -> str:
         return '***'
     local, domain = email.rsplit('@', 1)
     return f"{local[0]}***@{domain}" if local else f"***@{domain}"
+
+
+async def _decrypt_totp_secret_or_degrade(
+    db: AsyncSession,
+    user: User,
+    request: Request,
+    *,
+    reset_totp_on_failure: bool,
+) -> str:
+    """Decrypt a user's TOTP secret for one of the 4 call sites that need it.
+
+    Never lets a decrypt failure raise past this point as a raw 500 (a
+    TOTP_ENCRYPTION_KEY/SECRET_KEY rotation must not crash login). Also
+    transparently persists a lazy read-old-write-new migration when the
+    secret was still encrypted under a previous/legacy key.
+
+    `reset_totp_on_failure=True` is for call sites where the caller has
+    already re-verified identity via password (disable/regenerate) or is
+    mid-enrollment (confirm) -- on failure it's safe to clear 2FA state and
+    tell the user to set it up again. `reset_totp_on_failure=False` is for
+    the bare login step (/2fa/verify), which has no fresher identity check
+    than the code itself -- on failure it must fail closed and point the
+    user at the recovery-code path instead of bypassing 2FA.
+    """
+    try:
+        secret, migrated_ciphertext = decrypt_totp_secret_and_migrate(user.totp_secret)
+    except ValueError:
+        logger.error(
+            "TOTP secret decrypt failed for user %d -- likely a TOTP_ENCRYPTION_KEY "
+            "or SECRET_KEY rotation left no working key",
+            user.id,
+        )
+        db.add(AuditLog(
+            admin_id=user.id,
+            target_user_id=user.id,
+            action=AuditAction.TWO_FA_VERIFY_FAILED,
+            details={"reason": "decrypt_failure", "totp_reset": reset_totp_on_failure},
+            ip_address=request.client.host if request.client else None,
+            user_agent=request.headers.get("user-agent", "")[:255],
+        ))
+        if reset_totp_on_failure:
+            user.totp_secret = None
+            user.totp_enabled = False
+            user.totp_confirmed_at = None
+            user.recovery_codes = None
+            await db.commit()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    "We couldn't verify your saved authentication method, so "
+                    "two-factor authentication has been reset. Please set it "
+                    "up again."
+                ),
+            ) from None
+        await db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=(
+                "We couldn't verify your authenticator code. Please sign in "
+                "using a recovery code, then set up two-factor authentication "
+                "again."
+            ),
+        ) from None
+
+    if migrated_ciphertext is not None:
+        user.totp_secret = migrated_ciphertext
+        await db.commit()
+
+    return secret
 
 
 # ─── 2FA Setup/Confirm/Disable ──────────────────────────────────────────────
@@ -144,7 +213,9 @@ async def confirm_2fa(
             detail="Please initiate 2FA setup first.",
         )
 
-    secret = decrypt_totp_secret(current_user.totp_secret)
+    secret = await _decrypt_totp_secret_or_degrade(
+        db, current_user, request, reset_totp_on_failure=True
+    )
     if not await verify_totp_code_once(secret, confirm_request.code, current_user.id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -193,7 +264,9 @@ async def disable_2fa(
             detail="Incorrect password.",
         )
 
-    secret = decrypt_totp_secret(current_user.totp_secret)
+    secret = await _decrypt_totp_secret_or_degrade(
+        db, current_user, request, reset_totp_on_failure=True
+    )
     if not await verify_totp_code_once(secret, disable_request.code, current_user.id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -290,7 +363,9 @@ async def verify_2fa_login(
             detail="Invalid session.",
         )
 
-    secret = decrypt_totp_secret(user.totp_secret)
+    secret = await _decrypt_totp_secret_or_degrade(
+        db, user, request, reset_totp_on_failure=False
+    )
     if not await verify_totp_code_once(secret, verify_request.code, user.id):
         attempts = increment_2fa_attempts(verify_request.pending_token)
         remaining = MAX_2FA_ATTEMPTS - attempts
@@ -519,7 +594,9 @@ async def regenerate_recovery_codes(
             detail="Incorrect password.",
         )
 
-    secret = decrypt_totp_secret(current_user.totp_secret)
+    secret = await _decrypt_totp_secret_or_degrade(
+        db, current_user, request, reset_totp_on_failure=True
+    )
     if not await verify_totp_code_once(secret, regen_request.code, current_user.id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
