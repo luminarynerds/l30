@@ -120,16 +120,16 @@ export default function SiteSearchPanel({
               <button
                 type="button"
                 onClick={() => handleSiteSuggestionClick(result)}
-                className="w-full text-left px-3 py-2 rounded-lg flex items-start gap-3 bg-[#2A2A28] hover:bg-[#333] transition-colors"
+                className="w-full text-left px-3 py-2 rounded-lg flex items-start gap-3 bg-earth-800 hover:bg-earth-700 transition-colors"
               >
-                <BookOpen aria-hidden="true" className="w-4 h-4 text-[#888] shrink-0 mt-0.5" />
+                <BookOpen aria-hidden="true" className="w-4 h-4 text-earth-400 shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-[#F5F5F0] font-medium truncate" title={result.title}>{result.title}</p>
+                  <p className="text-lsc-cream font-medium truncate" title={result.title}>{result.title}</p>
                   {result.snippet && (
-                    <p className="text-xs text-[#888] truncate" title={result.snippet}>{result.snippet}</p>
+                    <p className="text-xs text-earth-300 truncate" title={result.snippet}>{result.snippet}</p>
                   )}
                 </div>
-                <span className="text-xs uppercase tracking-wider text-[#666] shrink-0">
+                <span className="text-xs uppercase tracking-wider text-earth-300 shrink-0">
                   {t(
                     `components.headerSearch.siteType.${result.entity_type}`,
                     ENTITY_TYPE_LABELS[result.entity_type] ?? result.entity_type
@@ -142,7 +142,7 @@ export default function SiteSearchPanel({
       )}
 
       {!isFetchingSiteSuggestions && siteSuggestions.length === 0 && query.trim().length >= 2 && (
-        <p className="text-xs text-[#888]">
+        <p className="text-xs text-earth-300">
           {t('components.headerSearch.siteNoLiveResults', 'No quick matches. Press Enter to run a full search.')}
         </p>
       )}
@@ -150,7 +150,7 @@ export default function SiteSearchPanel({
       <button
         type="button"
         onClick={handleSubmit}
-        className="w-full flex items-center gap-3 px-4 py-3 bg-[#2A2A28] rounded-lg text-[#E2E2DE] hover:bg-[#333] transition-colors"
+        className="w-full flex items-center gap-3 px-4 py-3 bg-earth-800 rounded-lg text-earth-100 hover:bg-earth-700 transition-colors"
       >
         <Search aria-hidden="true" className="w-5 h-5" />
         <span>
@@ -162,7 +162,7 @@ export default function SiteSearchPanel({
       </button>
 
       {isFetchingSiteSuggestions && (
-        <p className="text-xs text-[#888]">{t('components.headerSearch.loadingSuggestions', 'Loading suggestions...')}</p>
+        <p className="text-xs text-earth-300">{t('components.headerSearch.loadingSuggestions', 'Loading suggestions...')}</p>
       )}
     </div>
   )

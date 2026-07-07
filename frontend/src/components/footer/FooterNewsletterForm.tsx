@@ -33,7 +33,7 @@ export function FooterNewsletterForm() {
   }, [email, status])
 
   return (
-    <div data-focus-hide className="border-t border-[#2A2A28] pt-6">
+    <div data-focus-hide className="border-t border-earth-800 pt-6">
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
         <form onSubmit={handleSubmit} className="flex gap-2 w-full sm:w-auto sm:max-w-md" noValidate>
           <label htmlFor="footer-newsletter-email" className="sr-only">{t('footer.emailPlaceholder')}</label>
@@ -50,7 +50,7 @@ export function FooterNewsletterForm() {
             disabled={status === 'submitting'}
             aria-invalid={status === 'invalid'}
             aria-describedby="footer-newsletter-status"
-            className="flex-1 min-w-0 bg-[#1a1a1a] text-white text-sm px-3 py-2 rounded-lg border border-[#2A2A28] placeholder:text-[#6B6B66] focus:outline-none focus:border-lsc-rose disabled:opacity-50"
+            className="flex-1 min-w-0 bg-earth-900 text-white text-sm px-3 py-2 rounded-lg border border-earth-800 placeholder:text-earth-300 focus:outline-none focus:border-lsc-rose disabled:opacity-50"
           />
           <button
             type="submit"
@@ -62,9 +62,9 @@ export function FooterNewsletterForm() {
         </form>
       </div>
       <p id="footer-newsletter-status" role="status" aria-live="polite" className="text-xs mt-2 min-h-[1rem]">
-        {status === 'success' && <span className="text-[#4ADE80]">{t('footer.subscribeSuccess')}</span>}
-        {status === 'invalid' && <span className="text-[#E8836A]">{t('footer.subscribeInvalid')}</span>}
-        {status === 'error' && <span className="text-[#E8836A]">{t('footer.subscribeError')}</span>}
+        {status === 'success' && <span className="text-status-success-400">{t('footer.subscribeSuccess')}</span>}
+        {status === 'invalid' && <span className="text-status-danger-300">{t('footer.subscribeInvalid')}</span>}
+        {status === 'error' && <span className="text-status-danger-300">{t('footer.subscribeError')}</span>}
       </p>
     </div>
   )

@@ -1817,7 +1817,11 @@
     "na": "N/A",
     "visitor": "Visitor",
     "facilitator": "Facilitator",
-    "moreCount": "more"
+    "moreCount": "more",
+    "turnstile": {
+      "checking": "Checking your browser before you can send…",
+      "error": "We couldn’t verify your browser. Refresh the page and try again."
+    }
   },
   "contact": {
     "address": "Address",
@@ -11005,7 +11009,7 @@
     "yearMeetingCountOne": "meeting",
     "yearMeetingCountOther": "meetings",
     "meetingInfoHeading": "Meeting Information",
-    "meetingInfoParagraph1": "Regular board meetings are typically held on the third Wednesday of each month at the {{libraryName}}. See the schedule above for exact dates, times, and any cancellations or special meetings.",
+    "meetingInfoParagraph1": "Regular board meetings are held monthly at the {{libraryName}}. See the schedule above for exact dates, times, and any cancellations or special meetings.",
     "meetingInfoParagraph2": "Meeting agendas are posted 72 hours before each meeting. Meeting minutes are available after approval by the board.",
     "statusCancelledAriaLabel": "Status: Cancelled",
     "joinVirtualMeeting": "Join Virtual Meeting",
@@ -18616,5 +18620,24 @@
     "theWholeCatalogStack": "The whole catalog stack",
     "titlesAvailable": "Titles Available",
     "yourPatronsWantIndieEbooks": "Your Patrons Want Indie eBooks"
+  },
+  "contentTranslations": {
+    "pageTitle": "Content translations",
+    "pageSubtitle": "Translate patron-facing rooms, tech help, legal topics, and discover shelves into Spanish. English is always shown for reference.",
+    "loadFailed": "Could not load content translations.",
+    "noGroups": "No translatable content found.",
+    "emptyGroup": "No records yet.",
+    "englishLabel": "English",
+    "spanishLabel": "Spanish",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Saved.",
+    "saveFailed": "Could not save this translation.",
+    "field": {
+      "name": "Name",
+      "title": "Title",
+      "description": "Description",
+      "schedule": "Schedule"
+    }
   }
 }

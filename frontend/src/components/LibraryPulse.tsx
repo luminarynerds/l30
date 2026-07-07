@@ -245,7 +245,7 @@ export default function LibraryPulse({
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mainBranch.address_line1}, ${mainBranch.city}, ${mainBranch.state} ${mainBranch.postal_code}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1.5 mt-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:outline-none rounded"
+                  className="group inline-flex items-center gap-1.5 mt-2 text-sm font-bold text-sage-700 dark:text-lsc-rose hover:text-sage-800 transition-colors focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:outline-none rounded"
                 >
                   {t('home.visitUs.getDirections')}
                   <ArrowRight className="w-4 h-4 motion-safe:group-hover:translate-x-1 motion-safe:transition-transform" aria-hidden="true" />
@@ -329,7 +329,7 @@ export default function LibraryPulse({
               {event && countdown && (
                 <Link
                   to={`/events/detail/${event.id}`}
-                  className={`flex items-center justify-between p-4 rounded-xl bg-earth-50 dark:bg-earth-900/40 border border-earth-100 dark:border-earth-700/50 group hover:border-sage-400 transition-all duration-300 ${normalAnnouncements.length > 0 ? 'mt-1' : ''}`}
+                  className={`flex items-center justify-between p-4 rounded-xl bg-lsc-white dark:bg-earth-900/40 border border-earth-100 dark:border-earth-700/50 group hover:border-sage-400 transition-all duration-300 ${normalAnnouncements.length > 0 ? 'mt-1' : ''}`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Calendar className="w-4 h-4 text-sage-600 flex-shrink-0" aria-hidden="true" />

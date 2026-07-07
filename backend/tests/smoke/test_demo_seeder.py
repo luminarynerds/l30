@@ -62,6 +62,15 @@ async def test_seed_demo_populates(fresh_schema_conn, monkeypatch):
         patron_count = await count(User, User.role.in_([UserRole.PATRON, UserRole.CHILD]))
         assert patron_count >= 50, f"expected >=50 fake patrons, got {patron_count}"
 
+        # Secure by default: the full-access super_admin demo login must NOT be
+        # seeded unless DEMO_SUPERADMIN_PASSWORD is set. A super_admin carrying
+        # the repo-known demo password would be a takeover on any public demo.
+        superadmin_count = await count(User, User.role == UserRole.SUPER_ADMIN)
+        assert superadmin_count == 0, (
+            "super_admin demo login must not be seeded without "
+            f"DEMO_SUPERADMIN_PASSWORD (got {superadmin_count})"
+        )
+
         event_count = await count(Event)
         assert event_count >= 20, f"expected >=20 events, got {event_count}"
 
@@ -87,6 +96,33 @@ async def test_seed_demo_populates(fresh_schema_conn, monkeypatch):
         second = await seed_demo(session)
         assert second["skipped"] is True
         assert await count(CatalogItem) == catalog_count
+    finally:
+        await session.close()
+        await engine.dispose()
+
+
+async def test_seed_demo_superadmin_optin(fresh_schema_conn, monkeypatch):
+    """With DEMO_SUPERADMIN_PASSWORD configured, the full-access super_admin
+    demo login is seeded -- with THAT password, never the shared demo hash."""
+    from app.core.security import verify_password
+    from app.models.user import User, UserRole
+    from app.seeds import demo_seeder
+    from app.seeds.demo_seeder import seed_demo
+
+    monkeypatch.setattr(demo_seeder, "_DEMO_SUPERADMIN_PASSWORD", "s3cret-operator-pw")
+
+    session, engine = await _seeded_session(fresh_schema_conn, monkeypatch)
+    try:
+        result = await seed_demo(session)
+        assert result["skipped"] is False
+
+        admin = (
+            await session.execute(select(User).where(User.role == UserRole.SUPER_ADMIN))
+        ).scalar_one()
+        assert admin.email == "avery.sinclair@orangepubliclibrary.example.org"
+        # Logs in with the configured private password, not the demo password.
+        assert verify_password("s3cret-operator-pw", admin.password_hash)
+        assert not verify_password("Demo-Patron-2026!", admin.password_hash)
     finally:
         await session.close()
         await engine.dispose()

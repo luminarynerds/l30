@@ -5,6 +5,7 @@ from enum import StrEnum
 
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text, text
 from sqlalchemy import Enum as SQLEnum
+from sqlalchemy.dialects.postgresql import JSONB
 from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
@@ -76,6 +77,7 @@ class TechHelpOption(TimestampMixin, Base):
     icon = Column(String(50))
     is_active = Column(Boolean, default=True, server_default=text('true'), nullable=False)
     sort_order = Column(Integer, default=0)
+    translations = Column(JSONB, nullable=False, server_default=text("'{}'"))
 
 
 class TechQuickLink(TimestampMixin, Base):

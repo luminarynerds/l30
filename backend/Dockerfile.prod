@@ -73,6 +73,15 @@ COPY --chown=appuser:appuser entrypoint.sh ./entrypoint.sh
 # Create audit log directory (writable by appuser)
 RUN mkdir -p /var/log/l30 && chown appuser:appuser /var/log/l30
 
+# Uploads mount point + cover-proxy cache dirs, created empty and appuser-owned.
+# Docker seeds a fresh named volume from the image directory (contents AND
+# ownership), so a new install's l30_uploads volume comes up writable by
+# appuser. Without this it mounts root-owned and the cover-image proxy 502s on
+# [Errno 13] Permission denied writing /app/uploads/cover_cache. (Existing
+# volumes predating this must be chowned once: `chown -R appuser /app/uploads`.)
+RUN mkdir -p /app/uploads/cover_cache /app/uploads/cover_resize_cache && \
+    chown -R appuser:appuser /app/uploads
+
 # Set Python path to use local packages
 ENV PATH=/home/appuser/.local/bin:$PATH \
     PYTHONUNBUFFERED=1 \

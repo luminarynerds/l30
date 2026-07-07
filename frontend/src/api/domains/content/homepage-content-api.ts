@@ -94,7 +94,10 @@ export interface IsOpenResponse {
 }
 
 export function getLibraryHours(): Promise<LibraryHoursResponse> {
-  return fetchApi<LibraryHoursResponse>('/library-hours')
+  // Trailing slash required: the backend route lives at "/" under the
+  // /library-hours prefix, and FastAPI's 307 redirect drops non-standard
+  // ports from the Location header, which kills the fetch on dev/demo hosts.
+  return fetchApi<LibraryHoursResponse>('/library-hours/')
 }
 
 export function getIsOpen(): Promise<IsOpenResponse> {

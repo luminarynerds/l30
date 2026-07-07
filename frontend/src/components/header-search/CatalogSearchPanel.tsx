@@ -237,8 +237,8 @@ export default function CatalogSearchPanel({
           className={clsx(
             'px-2.5 py-1 rounded-lg text-xs flex items-center gap-1',
             facetFilter === facet.value
-              ? 'bg-[#A86060] text-white'
-              : 'bg-[#2A2A28] text-[#AAA] hover:bg-[#333]'
+              ? 'bg-lsc-rose text-white'
+              : 'bg-earth-800 text-earth-300 hover:bg-earth-700'
           )}
         >
           <Filter aria-hidden="true" className="w-3 h-3" />
@@ -275,26 +275,26 @@ export default function CatalogSearchPanel({
                 className={clsx(
                   'w-full text-left px-3 py-2 rounded-lg flex items-center gap-3 transition-colors',
                   activeOptionIndex === idx
-                    ? 'bg-[#333] ring-2 ring-[#A86060]'
-                    : 'bg-[#2A2A28] hover:bg-[#333]'
+                    ? 'bg-earth-700 ring-2 ring-brand-300'
+                    : 'bg-earth-800 hover:bg-earth-700'
                 )}
               >
                 {suggestion.suggestion_type === 'author' ? (
-                  <User aria-hidden="true" className="w-4 h-4 text-[#A86060] shrink-0" />
+                  <User aria-hidden="true" className="w-4 h-4 text-brand-300 shrink-0" />
                 ) : (
-                  <BookOpen aria-hidden="true" className="w-4 h-4 text-[#888] shrink-0" />
+                  <BookOpen aria-hidden="true" className="w-4 h-4 text-earth-400 shrink-0" />
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="text-[#F5F5F0] font-medium truncate" title={suggestion.title ?? ''}>{suggestion.title}</p>
+                  <p className="text-lsc-cream font-medium truncate" title={suggestion.title ?? ''}>{suggestion.title}</p>
                   {suggestion.suggestion_type === 'title' && suggestion.author && (
-                    <p className="text-xs text-[#888] truncate" title={suggestion.author ?? ''}>{suggestion.author}</p>
+                    <p className="text-xs text-earth-300 truncate" title={suggestion.author ?? ''}>{suggestion.author}</p>
                   )}
                   {suggestion.suggestion_type === 'author' && suggestion.book_count && (
-                    <p className="text-xs text-[#888]">{suggestion.book_count} {t('components.headerSearch.itemsLabel', 'items')}</p>
+                    <p className="text-xs text-earth-300">{suggestion.book_count} {t('components.headerSearch.itemsLabel', 'items')}</p>
                   )}
                 </div>
                 {suggestion.item_type && (
-                  <span className="text-xs uppercase tracking-wider text-[#666] shrink-0">
+                  <span className="text-xs uppercase tracking-wider text-earth-300 shrink-0">
                     {suggestion.item_type}
                   </span>
                 )}
@@ -309,17 +309,17 @@ export default function CatalogSearchPanel({
 
       <button
         onClick={handleSubmit}
-        className="w-full flex items-center gap-3 px-4 py-3 bg-[#2A2A28] rounded-lg text-[#E2E2DE] hover:bg-[#333] transition-colors"
+        className="w-full flex items-center gap-3 px-4 py-3 bg-earth-800 rounded-lg text-earth-100 hover:bg-earth-700 transition-colors"
       >
         <Search aria-hidden="true" className="w-5 h-5" />
         <span>
           {t('components.headerSearch.searchCatalogFor', 'Search catalog for')} &ldquo;{query}&rdquo;
-          {facetFilter && <span className="text-[#A86060] ml-1">{t('components.headerSearch.in', 'in')} {facetFilter}s</span>}
+          {facetFilter && <span className="text-brand-200 ml-1">{t('components.headerSearch.in', 'in')} {facetFilter}s</span>}
         </span>
       </button>
 
       {isFetchingSuggestions && (
-        <p className="text-xs text-[#888]">{t('components.headerSearch.loadingSuggestions', 'Loading suggestions...')}</p>
+        <p className="text-xs text-earth-300">{t('components.headerSearch.loadingSuggestions', 'Loading suggestions...')}</p>
       )}
     </div>
   )

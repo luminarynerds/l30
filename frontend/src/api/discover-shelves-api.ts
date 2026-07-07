@@ -31,11 +31,16 @@ export interface DiscoverShelfDetail extends DiscoverShelfSummary {
 
 export async function getDiscoverShelves(
   audience?: ShelfAudience,
+  lang?: string,
 ): Promise<DiscoverShelfSummary[]> {
-  const qs = audience ? `?audience=${encodeURIComponent(audience)}` : ''
-  return fetchApi(`/discover/shelves${qs}`)
+  const params = new URLSearchParams()
+  if (audience) params.set('audience', audience)
+  if (lang && lang !== 'en') params.set('lang', lang)
+  const qs = params.toString()
+  return fetchApi(`/discover/shelves${qs ? `?${qs}` : ''}`)
 }
 
-export async function getDiscoverShelf(slug: string): Promise<DiscoverShelfDetail> {
-  return fetchApi(`/discover/shelves/${encodeURIComponent(slug)}`)
+export async function getDiscoverShelf(slug: string, lang?: string): Promise<DiscoverShelfDetail> {
+  const qs = lang && lang !== 'en' ? `?lang=${encodeURIComponent(lang)}` : ''
+  return fetchApi(`/discover/shelves/${encodeURIComponent(slug)}${qs}`)
 }

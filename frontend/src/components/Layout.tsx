@@ -73,7 +73,7 @@ const NavLink = memo(function NavLink({
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
         isActive
           ? 'nav-active bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light font-bold'
-          : 'text-[#3A3A37] dark:text-[#B8B8B2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
+          : 'text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-800/15 hover:text-earth-950 dark:hover:text-lsc-cream'
       )}
       aria-current={isActive ? 'page' : undefined}
       aria-keyshortcuts={shortcut || undefined}
