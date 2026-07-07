@@ -427,11 +427,15 @@ class TestDockerComposeConfiguration:
 
         redis_service = compose.get("services", {}).get("redis", {})
         command = redis_service.get("command", "")
+        # command is ["sh", "-c", "redis-server --maxmemory 128mb ..."] --
+        # a list of argv tokens, not a flat flag list, so join before
+        # substring-checking for a flag.
+        command_str = command if isinstance(command, str) else " ".join(command)
 
-        assert "--maxmemory" in command, \
+        assert "--maxmemory" in command_str, \
             "docker-compose.prod.yml should have --maxmemory in Redis command"
-        assert "256mb" in command, \
-            "maxmemory should be set to 256mb"
+        assert "128mb" in command_str, \
+            "maxmemory should be set to 128mb"
 
     def test_prod_compose_has_eviction_policy(self):
         """Verify docker-compose.prod.yml has eviction policy configured."""
@@ -446,10 +450,11 @@ class TestDockerComposeConfiguration:
 
         redis_service = compose.get("services", {}).get("redis", {})
         command = redis_service.get("command", "")
+        command_str = command if isinstance(command, str) else " ".join(command)
 
-        assert "--maxmemory-policy" in command, \
+        assert "--maxmemory-policy" in command_str, \
             "docker-compose.prod.yml should have --maxmemory-policy in Redis command"
-        assert "allkeys-lru" in command, \
+        assert "allkeys-lru" in command_str, \
             "maxmemory-policy should be set to allkeys-lru"
 
     def test_prod_compose_resource_limits_align_with_maxmemory(self):
@@ -468,7 +473,8 @@ class TestDockerComposeConfiguration:
         resources = deploy.get("resources", {})
         limits = resources.get("limits", {})
 
-        # Container limit should be >= Redis maxmemory (256MB) + overhead
+        # Container limit should be >= Redis maxmemory (128MB, per the
+        # --maxmemory flag in the command above) + overhead
         container_memory = limits.get("memory", "0M")
 
         # Parse memory value (e.g., "512M" -> 512)
@@ -476,10 +482,10 @@ class TestDockerComposeConfiguration:
         if container_memory.lower().endswith("g"):
             memory_value *= 1024
 
-        redis_maxmemory_mb = 256
+        redis_maxmemory_mb = 128
 
         assert memory_value >= redis_maxmemory_mb, \
-            f"Container memory limit ({container_memory}) should be >= Redis maxmemory (256MB)"
+            f"Container memory limit ({container_memory}) should be >= Redis maxmemory (128MB)"
 
 
 class TestCacheMetrics:

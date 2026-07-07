@@ -29,29 +29,50 @@ SCRIPTS_PATH = BACKEND_PATH / "scripts"
 
 @pytest.fixture(autouse=True)
 def _seed_learning_journeys():
-    """Actually run scripts/seed_learning_journeys.py before each test.
+    """Actually run the seed scripts before each test.
 
     This file's tests read from a bare AsyncSessionLocal() session (see the
     `db` fixture below), not the `test_db` fixture -- so nothing in this
     file itself seeds Carmen/Amir/Sofia. Every other test file's `test_db`
     fixture truncates all tables in its teardown (tests/conftest.py), so by
     the time this module runs there is no guarantee any of that data still
-    exists. Run the seed script for real (same subprocess pattern as
+    exists. Run the seed scripts for real (same subprocess pattern as
     tests/test_seed_idempotency.py) so the assertions below have something
     to find.
+
+    seed_learning_journeys.py's event-registration and checkout activities
+    (add_journey_activities) attach to *existing* catalog items/events/item
+    copies -- it doesn't create its own. In the real bootstrap order (see
+    scripts/seed_demo_master.py: CORE_SCRIPTS runs seed_test_accounts.py and
+    seed_comprehensive.py in Phase 1 and seed_inventory_operations.py in
+    Phase 4, all well before DEMO_SCRIPTS runs seed_learning_journeys.py in
+    Phase 9) that's fine, but run in isolation against a freshly-truncated
+    test DB there's nothing to attach to: no catalog items/events means no
+    enrollments/registrations, and seed_inventory_operations.py needs both
+    catalog items AND a staff/admin user to create any ItemCopy rows (it
+    bails with no-op if either is missing) -- without ItemCopy rows,
+    add_journey_activities' `if item_copy:` guard never fires, so no
+    checkouts. Seed accounts/catalog items/events/item-copies first to
+    match that real ordering.
     """
-    result = subprocess.run(
-        [sys.executable, str(SCRIPTS_PATH / "seed_learning_journeys.py")],
-        cwd=str(BACKEND_PATH),
-        capture_output=True,
-        text=True,
-        env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
-    )
-    if result.returncode != 0:
-        pytest.fail(
-            f"seed_learning_journeys.py failed (rc={result.returncode}): "
-            f"stdout={result.stdout[-2000:]} stderr={result.stderr[-2000:]}"
+    for script in (
+        "seed_test_accounts.py",
+        "seed_comprehensive.py",
+        "seed_inventory_operations.py",
+        "seed_learning_journeys.py",
+    ):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPTS_PATH / script)],
+            cwd=str(BACKEND_PATH),
+            capture_output=True,
+            text=True,
+            env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
         )
+        if result.returncode != 0:
+            pytest.fail(
+                f"{script} failed (rc={result.returncode}): "
+                f"stdout={result.stdout[-2000:]} stderr={result.stderr[-2000:]}"
+            )
 
 
 @pytest.mark.asyncio
@@ -130,7 +151,7 @@ class TestLearningJourneySeeding:
             course_obj = course.scalar_one_or_none()
             assert course_obj is not None
             # Course should be accessibility or digital literacy related
-            assert "Accessibility" in course_obj.name or "Digital" in course_obj.name
+            assert "Accessibility" in course_obj.title or "Digital" in course_obj.title
 
     async def test_amir_has_course_enrollments(self, db):
         """Test that Amir is enrolled in digital literacy courses."""
@@ -159,9 +180,9 @@ class TestLearningJourneySeeding:
             assert course_obj is not None
             # Course should be digital literacy or related
             assert (
-                "Digital" in course_obj.name
-                or "Internet" in course_obj.name
-                or "Productivity" in course_obj.name
+                "Digital" in course_obj.title
+                or "Internet" in course_obj.title
+                or "Productivity" in course_obj.title
             )
 
     async def test_sofia_has_course_enrollments(self, db):
@@ -191,10 +212,10 @@ class TestLearningJourneySeeding:
             assert course_obj is not None
             # Course should be makerspace or design related
             assert (
-                "Makerspace" in course_obj.name
-                or "Printer" in course_obj.name
-                or "Laser" in course_obj.name
-                or "CNC" in course_obj.name
+                "Makerspace" in course_obj.title
+                or "Printer" in course_obj.title
+                or "Laser" in course_obj.title
+                or "CNC" in course_obj.title
             )
 
     async def test_patrons_have_event_registrations(self, db):

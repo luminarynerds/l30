@@ -395,9 +395,11 @@ async def main():
                 print("   Run seed_comprehensive.py first to create catalog items.")
                 return 1
 
-            # Get staff users
+            # Get staff users. UserRole is a StrEnum with lowercase wire
+            # values ("staff", "admin"); the uppercase member-name literals
+            # never matched, so this always came back empty.
             users_result = await session.execute(
-                select(User).where(User.role.in_(["STAFF", "ADMIN"])).limit(5)
+                select(User).where(User.role.in_(["staff", "admin"])).limit(5)
             )
             staff_users = users_result.scalars().all()
 

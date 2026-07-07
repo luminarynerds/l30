@@ -292,6 +292,13 @@ async def seed_test_accounts():
                         db.add(guardian)
                         await db.flush()
                         guardian_id = guardian.id
+                        # Commit now, not just flush. A later account's
+                        # failure calls db.rollback(), which -- on a session
+                        # that only ever flushed -- would silently discard
+                        # this guardian (and every other account created
+                        # this run) along with it, even though each one
+                        # printed "CREATED" and never errored itself.
+                        await db.commit()
 
                         print(f"✓ CREATED: {email} (Guardian Account)")
                         print(f"  Name: {guardian.full_name}")
@@ -349,6 +356,12 @@ async def seed_test_accounts():
 
                 db.add(user)
                 await db.flush()  # Flush to get the ID
+                # Commit now, not just flush -- see the guardian-pass
+                # comment above. Without this, one bad account later in the
+                # loop calls db.rollback() and silently discards every
+                # account created earlier in the same run, even though they
+                # each printed "CREATED" and never raised.
+                await db.commit()
 
                 print(f"✓ CREATED: {email}")
                 print(f"  Name: {user.full_name}")
