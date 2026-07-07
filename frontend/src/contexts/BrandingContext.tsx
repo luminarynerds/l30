@@ -104,9 +104,19 @@ export interface AboutStoryEvent {
   description: string
 }
 
+export interface AboutStoryDirectorNote {
+  paragraphs: string[]
+  signature?: string
+}
+
 export interface AboutStory {
   intro?: string[]
   timeline?: AboutStoryEvent[]
+  /* Tenant-written "A Note From the Director"; absent = stock i18n copy. */
+  director_note?: AboutStoryDirectorNote | null
+  /* True hides the director-note section entirely (e.g. until a real
+     director writes one -- never ship fabricated words for a real person). */
+  hide_director_note?: boolean
 }
 
 interface BrandingContextType {
