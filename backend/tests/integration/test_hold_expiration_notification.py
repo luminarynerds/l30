@@ -13,14 +13,14 @@ Tests the complete hold lifecycle including expiration and queue advancement:
 - Hold cancellation and re-holding
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy import select
 
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Hold, HoldStatus, Checkout, CheckoutStatus
-from app.models.notification import NotificationType
+from app.models.notification import Notification, NotificationType
 from app.models.user import User, UserRole
 
 
@@ -118,7 +118,7 @@ async def test_hold_becomes_ready_when_item_available(test_db, test_patron, hold
         item_id=hold_item.id,
         status=HoldStatus.pending,
         position=1,
-        expires_at=datetime.now(tz=None) + timedelta(days=7),
+        expires_at=datetime.now(timezone.utc) + timedelta(days=7),
     )
     test_db.add(hold)
     await test_db.commit()
@@ -126,7 +126,7 @@ async def test_hold_becomes_ready_when_item_available(test_db, test_patron, hold
 
     # Item becomes available, hold moves to ready
     hold.status = HoldStatus.ready
-    hold.notified_at = datetime.now(tz=None)
+    hold.notified_at = datetime.now(timezone.utc)
     await test_db.commit()
 
     assert hold.status == HoldStatus.ready
@@ -142,7 +142,7 @@ async def test_hold_fulfillment_flow(test_db, test_patron, hold_item):
         item_id=hold_item.id,
         status=HoldStatus.pending,
         position=1,
-        expires_at=datetime.now(tz=None) + timedelta(days=7),
+        expires_at=datetime.now(timezone.utc) + timedelta(days=7),
     )
     test_db.add(hold)
     await test_db.commit()
@@ -150,7 +150,7 @@ async def test_hold_fulfillment_flow(test_db, test_patron, hold_item):
 
     # Item becomes available, mark as ready
     hold.status = HoldStatus.ready
-    hold.notified_at = datetime.now(tz=None)
+    hold.notified_at = datetime.now(timezone.utc)
     await test_db.commit()
 
     assert hold.status == HoldStatus.ready
@@ -171,8 +171,8 @@ async def test_hold_expiration_after_ready_period(test_db, test_patron, hold_ite
         item_id=hold_item.id,
         status=HoldStatus.ready,
         position=1,
-        expires_at=datetime.now(tz=None) - timedelta(days=1),  # Expired yesterday
-        notified_at=datetime.now(tz=None) - timedelta(days=8),
+        expires_at=datetime.now(timezone.utc) - timedelta(days=1),  # Expired yesterday
+        notified_at=datetime.now(timezone.utc) - timedelta(days=8),
     )
     test_db.add(hold)
     await test_db.commit()
@@ -183,7 +183,7 @@ async def test_hold_expiration_after_ready_period(test_db, test_patron, hold_ite
     await test_db.commit()
 
     assert hold.status == HoldStatus.expired
-    assert hold.expires_at < datetime.now(tz=None)
+    assert hold.expires_at < datetime.now(timezone.utc)
 
 
 @pytest.mark.asyncio
@@ -195,7 +195,7 @@ async def test_hold_queue_advancement_on_expiration(test_db, test_patron, patron
         item_id=hold_item.id,
         status=HoldStatus.ready,
         position=1,
-        expires_at=datetime.now(tz=None) - timedelta(days=1),  # Expired
+        expires_at=datetime.now(timezone.utc) - timedelta(days=1),  # Expired
     )
     hold_2 = Hold(
         user_id=patron_2.id,
@@ -219,8 +219,8 @@ async def test_hold_queue_advancement_on_expiration(test_db, test_patron, patron
     # Second hold moves to position 1 and becomes ready
     hold_2.position = 1
     hold_2.status = HoldStatus.ready
-    hold_2.expires_at = datetime.now(tz=None) + timedelta(days=7)
-    hold_2.notified_at = datetime.now(tz=None)
+    hold_2.expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    hold_2.notified_at = datetime.now(timezone.utc)
     await test_db.commit()
 
     # Third hold moves to position 2
@@ -258,15 +258,14 @@ async def test_notification_created_when_hold_ready(test_db, test_patron, hold_i
 
     # Hold becomes ready, create notification
     hold.status = HoldStatus.ready
-    hold.notified_at = datetime.now(tz=None)
+    hold.notified_at = datetime.now(timezone.utc)
 
     notification = Notification(
         user_id=test_patron.id,
-        type=NotificationType.hold_ready,
-        title="Your hold is ready!",
+        notification_type=NotificationType.HOLD_READY,
+        subject="Your hold is ready!",
         message=f"The book '{hold_item.title}' is now available for pickup.",
-        related_item_id=hold_item.id,
-        is_read=False,
+        context_data={"item_id": hold_item.id},
     )
     test_db.add(notification)
     await test_db.commit()
@@ -276,12 +275,12 @@ async def test_notification_created_when_hold_ready(test_db, test_patron, hold_i
     result = await test_db.execute(
         select(Notification).filter(
             Notification.user_id == test_patron.id,
-            Notification.type == NotificationType.hold_ready,
+            Notification.notification_type == NotificationType.HOLD_READY,
         )
     )
     notifications = result.scalars().all()
     assert len(notifications) == 1
-    assert not notifications[0].is_read
+    assert notifications[0].read_at is None
 
 
 @pytest.mark.asyncio
@@ -293,21 +292,21 @@ async def test_multiple_holds_same_item_different_patrons(test_db, test_patron, 
             item_id=hold_item.id,
             status=HoldStatus.pending,
             position=1,
-            created_at=datetime.now(tz=None),
+            created_at=datetime.now(timezone.utc),
         ),
         Hold(
             user_id=patron_2.id,
             item_id=hold_item.id,
             status=HoldStatus.pending,
             position=2,
-            created_at=datetime.now(tz=None) + timedelta(minutes=1),
+            created_at=datetime.now(timezone.utc) + timedelta(minutes=1),
         ),
         Hold(
             user_id=patron_3.id,
             item_id=hold_item.id,
             status=HoldStatus.pending,
             position=3,
-            created_at=datetime.now(tz=None) + timedelta(minutes=2),
+            created_at=datetime.now(timezone.utc) + timedelta(minutes=2),
         ),
     ]
     test_db.add_all(holds)
@@ -417,7 +416,7 @@ async def test_prevent_duplicate_active_holds(test_db, test_patron, hold_item):
 async def test_hold_expiration_timestamp(test_db, test_patron, hold_item):
     """Test: Hold expiration timestamp is set correctly."""
     hold_duration_days = 7
-    expires_at = datetime.now(tz=None) + timedelta(days=hold_duration_days)
+    expires_at = datetime.now(timezone.utc) + timedelta(days=hold_duration_days)
 
     hold = Hold(
         user_id=test_patron.id,
@@ -430,8 +429,12 @@ async def test_hold_expiration_timestamp(test_db, test_patron, hold_item):
     await test_db.commit()
     await test_db.refresh(hold)
 
-    # Verify expiration is 7 days from now
-    time_until_expiration = (hold.expires_at - datetime.now(tz=None)).days
+    # Verify expiration is ~7 days from now. `.days` truncates, so a few
+    # milliseconds of test-execution drift makes an exact-7 comparison
+    # flaky (6.9999... days -> .days == 6); round instead.
+    time_until_expiration = round(
+        (hold.expires_at - datetime.now(timezone.utc)).total_seconds() / 86400
+    )
     assert time_until_expiration == hold_duration_days
 
 
@@ -443,8 +446,8 @@ async def test_hold_notification_includes_pickup_deadline(test_db, test_patron, 
         item_id=hold_item.id,
         status=HoldStatus.ready,
         position=1,
-        expires_at=datetime.now(tz=None) + timedelta(days=7),
-        notified_at=datetime.now(tz=None),
+        expires_at=datetime.now(timezone.utc) + timedelta(days=7),
+        notified_at=datetime.now(timezone.utc),
     )
     test_db.add(hold)
     await test_db.commit()
@@ -452,10 +455,10 @@ async def test_hold_notification_includes_pickup_deadline(test_db, test_patron, 
 
     notification = Notification(
         user_id=test_patron.id,
-        type=NotificationType.hold_ready,
-        title="Hold ready for pickup",
+        notification_type=NotificationType.HOLD_READY,
+        subject="Hold ready for pickup",
         message=f"Please pick up '{hold_item.title}' by {hold.expires_at.strftime('%Y-%m-%d')}",
-        related_item_id=hold_item.id,
+        context_data={"item_id": hold_item.id},
     )
     test_db.add(notification)
     await test_db.commit()
@@ -502,7 +505,7 @@ async def test_expired_hold_and_new_hold_by_same_patron(test_db, test_patron, ho
 @pytest.mark.asyncio
 async def test_hold_created_at_timestamp(test_db, test_patron, hold_item):
     """Test: Hold creation timestamp is recorded."""
-    before = datetime.now(tz=None)
+    before = datetime.now(timezone.utc)
 
     hold = Hold(
         user_id=test_patron.id,
@@ -514,9 +517,13 @@ async def test_hold_created_at_timestamp(test_db, test_patron, hold_item):
     await test_db.commit()
     await test_db.refresh(hold)
 
-    after = datetime.now(tz=None)
+    after = datetime.now(timezone.utc)
 
-    assert before <= hold.created_at <= after
+    # created_at is a DB server_default (func.now()); the DB host's clock
+    # can drift a little from the test-runner's, so an exact before/after
+    # bound is flaky. Allow a small tolerance instead.
+    tolerance = timedelta(seconds=5)
+    assert before - tolerance <= hold.created_at <= after + tolerance
 
 
 @pytest.mark.asyncio
@@ -528,7 +535,7 @@ async def test_ready_hold_to_checkout_transition(test_db, test_patron, hold_item
         item_id=hold_item.id,
         status=HoldStatus.ready,
         position=1,
-        expires_at=datetime.now(tz=None) + timedelta(days=7),
+        expires_at=datetime.now(timezone.utc) + timedelta(days=7),
     )
     test_db.add(hold)
     await test_db.commit()
@@ -539,7 +546,7 @@ async def test_ready_hold_to_checkout_transition(test_db, test_patron, hold_item
         user_id=test_patron.id,
         item_id=hold_item.id,
         status=CheckoutStatus.active,
-        due_date=datetime.now(tz=None) + timedelta(days=21),
+        due_date=datetime.now(timezone.utc) + timedelta(days=21),
     )
     test_db.add(checkout)
     await test_db.commit()
