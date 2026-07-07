@@ -274,6 +274,17 @@ if [ -n "$STAGED_FE_ANY" ]; then
 fi
 
 # =============================================================================
+# Frontend tsc Delta (full-repo, warn-only locally — CI blocks on new errors)
+# =============================================================================
+if [ -n "$STAGED_FE_ANY" ]; then
+  if [ -f "frontend/.tsc-baseline.json" ]; then
+    echo ""
+    echo "🔎 Checking for NEW type errors repo-wide (tsc delta, warn-only)..."
+    ( cd frontend && node scripts/tsc-delta.mjs --warn ) || true
+  fi
+fi
+
+# =============================================================================
 # Backend Destyle Ratchet (internal-helper docstrings, warn-only)
 # =============================================================================
 # Scans staged backend/app/*.py for newly-introduced internal-helper
@@ -289,6 +300,68 @@ if [ -n "$STAGED_DESTYLE" ]; then
     ./backend/.venv/bin/python scripts/destyle/check_no_internal_docstrings.py $STAGED_DESTYLE || true
   else
     echo "⏭️  Skipping destyle ratchet (backend/.venv missing)"
+  fi
+fi
+
+# =============================================================================
+# Backend Format Check (ruff format --check, staged .py files)
+# =============================================================================
+STAGED_PY=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^backend/(app|tests)/.*\.py$' || true)
+if [ -n "$STAGED_PY" ]; then
+  echo ""
+  echo "🎨 Checking backend format (ruff format --check)..."
+  if command -v ruff >/dev/null 2>&1 || [ -x "backend/.venv/bin/ruff" ]; then
+    RUFF_BIN=$(command -v ruff || echo "backend/.venv/bin/ruff")
+    if ! "$RUFF_BIN" format --check $STAGED_PY; then
+      echo "❌ ruff format check FAILED"
+      echo "    Run: ruff format $STAGED_PY"
+      CHECKS_FAILED=1
+    else
+      echo "✅ ruff format check passed!"
+    fi
+  else
+    echo "⏭️  Skipping ruff format (ruff not installed)"
+  fi
+fi
+
+# =============================================================================
+# Backend Lint (ruff check, staged .py files)
+# =============================================================================
+if [ -n "$STAGED_PY" ]; then
+  echo ""
+  echo "🔍 Linting backend (ruff check)..."
+  RUFF_BIN=$(command -v ruff || echo "backend/.venv/bin/ruff")
+  if [ -x "$RUFF_BIN" ] || command -v ruff >/dev/null 2>&1; then
+    if ! "$RUFF_BIN" check $STAGED_PY; then
+      echo "❌ ruff check FAILED"
+      CHECKS_FAILED=1
+    else
+      echo "✅ ruff check passed!"
+    fi
+  else
+    echo "⏭️  Skipping ruff check (ruff not installed)"
+  fi
+fi
+
+# =============================================================================
+# Frontend Lint (eslint, staged .ts/.tsx files)
+# =============================================================================
+STAGED_ESLINT=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^frontend/src/.*\.(ts|tsx)$' || true)
+if [ -n "$STAGED_ESLINT" ]; then
+  echo ""
+  echo "🔍 Linting staged frontend files (eslint)..."
+  if [ -d "frontend/node_modules" ]; then
+    REL_ESLINT=$(echo "$STAGED_ESLINT" | sed 's|^frontend/||')
+    ( cd frontend && npx --no-install eslint $REL_ESLINT --report-unused-disable-directives )
+    ESLINT_EXIT=$?
+    if [ $ESLINT_EXIT -ne 0 ]; then
+      echo "❌ eslint FAILED"
+      CHECKS_FAILED=1
+    else
+      echo "✅ eslint passed!"
+    fi
+  else
+    echo "⏭️  Skipping eslint (frontend/node_modules missing on host)"
   fi
 fi
 
