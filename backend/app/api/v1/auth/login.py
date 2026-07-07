@@ -414,10 +414,15 @@ async def login(
     # Forced only when require_admin_2fa is on (default). Self-host/fork builds
     # turn it off so admins can log in without setting up an authenticator first;
     # 2FA is still available to opt into via account settings.
-    ADMIN_ROLES = {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}
+    # Roles that must run with 2FA. Keep in sync with
+    # account_security.MANDATORY_2FA_ROLES: LEGAL has standing access to
+    # law-enforcement request data, so it is forced here too. It was previously
+    # omitted from this set, leaving LEGAL accounts on password-only auth even
+    # though account_security already treated 2FA as mandatory for them.
+    MANDATORY_2FA_ROLES = {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.LEGAL}
     requires_2fa_setup = (
         settings.require_admin_2fa
-        and user.role in ADMIN_ROLES
+        and user.role in MANDATORY_2FA_ROLES
         and not user.totp_enabled
     )
 
