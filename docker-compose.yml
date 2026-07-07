@@ -146,7 +146,7 @@ services:
       - FROM_EMAIL=${FROM_EMAIL:-noreply@l30.org}
       - CORS_ORIGINS=${CORS_ORIGINS}
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama-zcuy-ollama-1:11434}
-      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:0.5b}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:3b}
       - DISABLE_AGENT_LLM=${DISABLE_AGENT_LLM:-1}
       - EMBEDDING_API_URL=${EMBEDDING_API_URL:-http://ollama-zcuy-ollama-1:11434/v1/embeddings}
       - EMBEDDING_MODEL=${EMBEDDING_MODEL:-nomic-embed-text}
