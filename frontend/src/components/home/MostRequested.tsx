@@ -37,7 +37,7 @@ export default function MostRequested() {
       >
         <span aria-hidden="true" className="w-2 flex-shrink-0 self-stretch rounded-full bg-lsc-rose" />
         <span className="flex min-w-0 flex-col gap-1">
-          <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-sage-600 dark:text-lsc-rose">
+          <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-sage-700 dark:text-lsc-rose">
             <BookOpen className="h-4 w-4" aria-hidden="true" />
             {t('home.mostRequested.label', 'Most requested')}
           </span>
