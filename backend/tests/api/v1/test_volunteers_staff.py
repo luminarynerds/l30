@@ -171,6 +171,37 @@ async def test_hour_log_queue_filters_by_status(test_db, test_patron, test_admin
     assert log_id in {e["id"] for e in verified_queue.json()["hour_logs"]}
 
 
+@pytest.mark.asyncio
+async def test_hour_log_queue_filters_by_rejected_status(test_db, test_patron, test_admin):
+    volunteer = await _make_volunteer(test_db, test_patron)
+    log_id = await _log_hours(test_patron, test_db, volunteer.id)
+
+    reject = await _request(
+        test_admin,
+        test_db,
+        "POST",
+        f"/api/v1/volunteers/hour-logs/{log_id}/reject",
+        {"reason": "duplicate entry"},
+    )
+    assert reject.status_code == 200, reject.text
+
+    default_queue = await _request(test_admin, test_db, "GET", "/api/v1/volunteers/hour-logs")
+    assert log_id not in {e["id"] for e in default_queue.json()["hour_logs"]}
+
+    rejected_queue = await _request(
+        test_admin, test_db, "GET", "/api/v1/volunteers/hour-logs?status=rejected"
+    )
+    assert log_id in {e["id"] for e in rejected_queue.json()["hour_logs"]}
+
+
+@pytest.mark.asyncio
+async def test_hour_log_queue_rejects_bogus_status(test_db, test_admin):
+    response = await _request(
+        test_admin, test_db, "GET", "/api/v1/volunteers/hour-logs?status=bogus"
+    )
+    assert response.status_code == 400, response.text
+
+
 # ============================================================================
 # POST /volunteers/hour-logs/{id}/reject
 # ============================================================================
