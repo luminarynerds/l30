@@ -5,6 +5,7 @@
 import React from "react"
 import { Loader2, CheckCircle, AlertTriangle } from "lucide-react"
 import { CheckInException, EXCEPTION_TYPES, getExceptionTypeLabel } from "@/api/book-drop-api"
+import { getCurrentLocale } from '@/i18n'
 
 interface BookDropExceptionsPanelProps {
   exceptions: CheckInException[]
@@ -16,7 +17,7 @@ interface BookDropExceptionsPanelProps {
 
 const formatDate = (dateStr: string | null) => {
   if (!dateStr) return "N/A"
-  return new Date(dateStr).toLocaleString("en-US", {
+  return new Date(dateStr).toLocaleString(getCurrentLocale(), {
     month: "short",
     day: "numeric",
     hour: "numeric",

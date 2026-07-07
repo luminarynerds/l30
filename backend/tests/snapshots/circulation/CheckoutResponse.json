@@ -1,5 +1,5 @@
 {
-  "$comment": "Auto-generated from app.schemas.circulation.CheckoutResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$comment": "Auto-generated from app.schemas.circulation.CheckoutResponse. Do not edit manually - run: python scripts/generate_snapshots.py",
   "$defs": {
     "CheckoutStatus": {
       "enum": [
@@ -63,6 +63,11 @@
     "renewal_count": {
       "default": 0,
       "title": "Renewal Count",
+      "type": "integer"
+    },
+    "renewals_remaining": {
+      "default": 0,
+      "title": "Renewals Remaining",
       "type": "integer"
     },
     "returned_at": {

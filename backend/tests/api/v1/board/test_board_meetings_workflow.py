@@ -281,30 +281,27 @@ class TestBoardMeetingFullWorkflow:
             assert len(agenda) == 4
             assert agenda[0]["title"] == "Call to Order"
 
-            # ─── Step 4: Add attendance records and check in members ───
-            attendance_ids = []
-            for user, bm in member_users[:4]:  # 4 of 5 members attend
-                resp = await client.post(
-                    f"/api/v1/board/meetings/{meeting_id}/attendance",
-                    json={"user_id": user.id},
-                )
-                assert resp.status_code == 200, f"Failed to add attendance: {resp.text}"
-                attendance_ids.append(resp.json()["id"])
+            # ─── Step 4: Check in members ───
+            # There's no standalone "create attendance record" endpoint --
+            # checkin/checkout/mark-absent each create the MeetingAttendance
+            # row as a side effect, keyed by meeting_id + user_id (query
+            # params, not a JSON body). See app/api/v1/board/attendance.py.
 
             # Check in the first 3 members as present
-            for att_id in attendance_ids[:3]:
+            for user, bm in member_users[:3]:
                 resp = await client.post(
-                    f"/api/v1/board/meetings/{meeting_id}/attendance/{att_id}/checkin",
-                    json={"attendance_status": "present"},
+                    f"/api/v1/board/meetings/{meeting_id}/attendance/checkin",
+                    params={"user_id": user.id, "status_value": "present"},
                 )
                 assert resp.status_code == 200, f"Failed to check in: {resp.text}"
                 assert resp.json()["attendance_status"] == "present"
                 assert resp.json()["checked_in_at"] is not None
 
             # Check in 4th member as tardy
+            tardy_user, _tardy_bm = member_users[3]
             resp = await client.post(
-                f"/api/v1/board/meetings/{meeting_id}/attendance/{attendance_ids[3]}/checkin",
-                json={"attendance_status": "tardy"},
+                f"/api/v1/board/meetings/{meeting_id}/attendance/checkin",
+                params={"user_id": tardy_user.id, "status_value": "tardy"},
             )
             assert resp.status_code == 200
             assert resp.json()["attendance_status"] == "tardy"
@@ -312,14 +309,8 @@ class TestBoardMeetingFullWorkflow:
             # Mark 5th member as absent (excused)
             absent_user, absent_bm = member_users[4]
             resp = await client.post(
-                f"/api/v1/board/meetings/{meeting_id}/attendance",
-                json={"user_id": absent_user.id},
-            )
-            assert resp.status_code == 200
-            absent_att_id = resp.json()["id"]
-
-            resp = await client.post(
-                f"/api/v1/board/meetings/{meeting_id}/attendance/{absent_att_id}/absent?excused=true&reason=Family%20emergency",
+                f"/api/v1/board/meetings/{meeting_id}/attendance/mark-absent",
+                params={"user_id": absent_user.id, "excused": "true", "reason": "Family emergency"},
             )
             assert resp.status_code == 200
 
@@ -481,8 +472,10 @@ class TestBoardMeetingFullWorkflow:
             assert "archived" in _error_message(resp).lower()
 
             # ─── Step 8: Check out an attendee early ───
+            early_leaver, _early_bm = member_users[2]
             resp = await client.post(
-                f"/api/v1/board/meetings/{meeting_id}/attendance/{attendance_ids[2]}/checkout",
+                f"/api/v1/board/meetings/{meeting_id}/attendance/checkout",
+                params={"user_id": early_leaver.id},
             )
             assert resp.status_code == 200
             checkout_data = resp.json()
@@ -491,7 +484,8 @@ class TestBoardMeetingFullWorkflow:
 
             # Cannot check out again
             resp = await client.post(
-                f"/api/v1/board/meetings/{meeting_id}/attendance/{attendance_ids[2]}/checkout",
+                f"/api/v1/board/meetings/{meeting_id}/attendance/checkout",
+                params={"user_id": early_leaver.id},
             )
             assert resp.status_code == 400
 
@@ -1027,9 +1021,12 @@ class TestMeetingCancellation:
             await test_db.refresh(meeting)
 
             user, bm = member_users[0]
+            # There is no plain "POST /attendance" create endpoint -- attendance
+            # rows come into being via checkin/checkout/mark-absent, which take
+            # user_id as a query param, not a JSON body (see attendance.py).
             resp = await staff_client.post(
-                f"/api/v1/board/meetings/{meeting.id}/attendance",
-                json={"user_id": user.id},
+                f"/api/v1/board/meetings/{meeting.id}/attendance/checkin",
+                params={"user_id": user.id},
             )
             assert resp.status_code == 400
             assert "cancelled" in _error_message(resp).lower()
@@ -1046,7 +1043,13 @@ class TestAttendanceEdgeCases:
     async def test_duplicate_attendance_rejected(
         self, test_db: AsyncSession, staff: User, member_users
     ):
-        """Cannot add duplicate attendance record for same user."""
+        """Cannot check in the same user for the same meeting twice.
+
+        There's no standalone "create attendance record" endpoint (attendance
+        rows are created as a side effect of checkin/checkout/mark-absent,
+        keyed by meeting_id + user_id -- see attendance.py), so "duplicate
+        attendance" surfaces as a duplicate check-in.
+        """
         staff_client = await _make_authed_client(test_db, staff)
         try:
             meeting = BoardMeeting(
@@ -1061,20 +1064,20 @@ class TestAttendanceEdgeCases:
 
             user, bm = member_users[0]
 
-            # First attendance record succeeds
+            # First check-in succeeds
             resp = await staff_client.post(
-                f"/api/v1/board/meetings/{meeting.id}/attendance",
-                json={"user_id": user.id},
+                f"/api/v1/board/meetings/{meeting.id}/attendance/checkin",
+                params={"user_id": user.id},
             )
             assert resp.status_code == 200
 
-            # Duplicate fails
+            # Duplicate check-in fails
             resp = await staff_client.post(
-                f"/api/v1/board/meetings/{meeting.id}/attendance",
-                json={"user_id": user.id},
+                f"/api/v1/board/meetings/{meeting.id}/attendance/checkin",
+                params={"user_id": user.id},
             )
             assert resp.status_code == 400
-            assert "already exists" in _error_message(resp)
+            assert "already checked in" in _error_message(resp).lower()
         finally:
             await staff_client.aclose()
             from app.main import app
@@ -1097,16 +1100,19 @@ class TestAttendanceEdgeCases:
             await test_db.refresh(meeting)
 
             user, bm = member_users[0]
+            # checkout_endpoint 404s if no attendance row exists at all, so
+            # first create one via mark-absent (no checked_in_at set) rather
+            # than checkin, to isolate the "not checked in yet" branch.
             resp = await staff_client.post(
-                f"/api/v1/board/meetings/{meeting.id}/attendance",
-                json={"user_id": user.id},
+                f"/api/v1/board/meetings/{meeting.id}/attendance/mark-absent",
+                params={"user_id": user.id},
             )
             assert resp.status_code == 200
-            att_id = resp.json()["id"]
 
             # Try to checkout without checkin
             resp = await staff_client.post(
-                f"/api/v1/board/meetings/{meeting.id}/attendance/{att_id}/checkout",
+                f"/api/v1/board/meetings/{meeting.id}/attendance/checkout",
+                params={"user_id": user.id},
             )
             assert resp.status_code == 400
             assert "not checked in" in _error_message(resp).lower()
@@ -1132,24 +1138,18 @@ class TestAttendanceEdgeCases:
             await test_db.refresh(meeting)
 
             user, bm = member_users[0]
-            resp = await staff_client.post(
-                f"/api/v1/board/meetings/{meeting.id}/attendance",
-                json={"user_id": user.id},
-            )
-            assert resp.status_code == 200
-            att_id = resp.json()["id"]
 
             # First checkin succeeds
             resp = await staff_client.post(
-                f"/api/v1/board/meetings/{meeting.id}/attendance/{att_id}/checkin",
-                json={"attendance_status": "present"},
+                f"/api/v1/board/meetings/{meeting.id}/attendance/checkin",
+                params={"user_id": user.id, "status_value": "present"},
             )
             assert resp.status_code == 200
 
             # Second checkin fails
             resp = await staff_client.post(
-                f"/api/v1/board/meetings/{meeting.id}/attendance/{att_id}/checkin",
-                json={"attendance_status": "present"},
+                f"/api/v1/board/meetings/{meeting.id}/attendance/checkin",
+                params={"user_id": user.id, "status_value": "present"},
             )
             assert resp.status_code == 400
             assert "already checked in" in _error_message(resp).lower()

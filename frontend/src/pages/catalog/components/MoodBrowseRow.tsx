@@ -12,42 +12,43 @@ interface MoodBrowseRowProps {
 }
 
 // Soft pastel palette — six cycling tones so the row reads as a coherent set.
+// Light-mode tints are the named `mood-*` tokens (tailwind.config.js).
 // Backgrounds chosen for WCAG AA contrast with text-lsc-dark in light mode
 // and lsc-cream in dark mode (verified at ~7:1 / ~8:1).
 const PALETTE = [
   {
-    bg: 'bg-[#ffe3e7] dark:bg-rose-900/30',
-    hoverBg: 'group-hover:bg-[#ffd1d8] dark:group-hover:bg-rose-900/50',
+    bg: 'bg-mood-rose dark:bg-rose-900/30',
+    hoverBg: 'group-hover:bg-mood-rose-hover dark:group-hover:bg-rose-900/50',
     icon: 'text-rose-700 dark:text-rose-200',
     chip: 'bg-white/70 text-rose-800 dark:bg-rose-950/60 dark:text-rose-100',
   },
   {
-    bg: 'bg-[#f1f6c5] dark:bg-yellow-900/25',
-    hoverBg: 'group-hover:bg-[#e7efaa] dark:group-hover:bg-yellow-900/45',
+    bg: 'bg-mood-lime dark:bg-yellow-900/25',
+    hoverBg: 'group-hover:bg-mood-lime-hover dark:group-hover:bg-yellow-900/45',
     icon: 'text-yellow-800 dark:text-yellow-100',
     chip: 'bg-white/70 text-yellow-900 dark:bg-yellow-950/60 dark:text-yellow-100',
   },
   {
-    bg: 'bg-[#ece1ff] dark:bg-purple-900/30',
-    hoverBg: 'group-hover:bg-[#dccaff] dark:group-hover:bg-purple-900/50',
+    bg: 'bg-mood-lilac dark:bg-purple-900/30',
+    hoverBg: 'group-hover:bg-mood-lilac-hover dark:group-hover:bg-purple-900/50',
     icon: 'text-purple-800 dark:text-purple-100',
     chip: 'bg-white/70 text-purple-900 dark:bg-purple-950/60 dark:text-purple-100',
   },
   {
-    bg: 'bg-[#feeac1] dark:bg-amber-900/25',
-    hoverBg: 'group-hover:bg-[#fcdba0] dark:group-hover:bg-amber-900/45',
+    bg: 'bg-mood-gold dark:bg-amber-900/25',
+    hoverBg: 'group-hover:bg-mood-gold-hover dark:group-hover:bg-amber-900/45',
     icon: 'text-amber-800 dark:text-amber-100',
     chip: 'bg-white/70 text-amber-900 dark:bg-amber-950/60 dark:text-amber-100',
   },
   {
-    bg: 'bg-[#d6f0df] dark:bg-emerald-900/25',
-    hoverBg: 'group-hover:bg-[#bee5cd] dark:group-hover:bg-emerald-900/45',
+    bg: 'bg-mood-mint dark:bg-emerald-900/25',
+    hoverBg: 'group-hover:bg-mood-mint-hover dark:group-hover:bg-emerald-900/45',
     icon: 'text-emerald-800 dark:text-emerald-100',
     chip: 'bg-white/70 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100',
   },
   {
-    bg: 'bg-[#d6e8ff] dark:bg-sky-900/25',
-    hoverBg: 'group-hover:bg-[#bcd8ff] dark:group-hover:bg-sky-900/45',
+    bg: 'bg-mood-sky dark:bg-sky-900/25',
+    hoverBg: 'group-hover:bg-mood-sky-hover dark:group-hover:bg-sky-900/45',
     icon: 'text-sky-800 dark:text-sky-100',
     chip: 'bg-white/70 text-sky-900 dark:bg-sky-950/60 dark:text-sky-100',
   },

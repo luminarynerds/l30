@@ -109,12 +109,21 @@ async def notification_supervisor_user(test_db):
 @pytest.fixture
 async def notification_branch(test_db):
     """Create branch for notification routing tests"""
+    from app.models.multi_branch import LibrarySystem
+
+    system = LibrarySystem(code="NOTIFSYS", name="Notification Test System")
+    test_db.add(system)
+    await test_db.commit()
+    await test_db.refresh(system)
+
     branch = Branch(
+        library_system_id=system.id,
+        code="NOTIFBR",
         name="Notification Test Branch",
-        address="100 Notif St",
+        address_line1="100 Notif St",
         city="Somewhere Up North",
         state="ON",
-        postal_code="M4D 4D4",
+        zip_code="M4D 4D4",
         phone="555-4000",
         email="notif_branch@library.local",
     )
@@ -145,7 +154,7 @@ async def manager_with_email_prefs(test_db, notification_manager_user):
 async def manager_with_sms_prefs(test_db, notification_supervisor_user):
     """Create manager with SMS notification preferences enabled"""
     # Add phone number to user
-    notification_supervisor_user.phone_number = "+15551234567"
+    notification_supervisor_user.phone = "+15551234567"
     test_db.add(notification_supervisor_user)
 
     prefs = PanicAlertNotificationPreferences(
@@ -348,10 +357,14 @@ class TestSMSNotifications:
                 alert_data=alert_data,
             )
 
-            # Check that phone number was included in log
+            # Check that the log references the phone -- by design the
+            # service only logs the last 4 digits (privacy: full numbers
+            # must never hit application logs), so check for that instead
+            # of the full E.164 number.
             info_calls = [str(call) for call in mock_logger.info.call_args_list]
+            last4 = manager_with_sms_prefs.phone[-4:]
             assert any(
-                manager_with_sms_prefs.phone_number in call
+                last4 in call
                 for call in info_calls
             )
 
@@ -595,12 +608,21 @@ class TestNotificationPreferenceFiltering:
     ):
         """Should NOT notify managers when alert branch doesn't match preferences"""
         # Create another branch
+        from app.models.multi_branch import LibrarySystem
+
+        other_system = LibrarySystem(code="OTHERSYS", name="Other Test System")
+        test_db.add(other_system)
+        await test_db.commit()
+        await test_db.refresh(other_system)
+
         other_branch = Branch(
+            library_system_id=other_system.id,
+            code="OTHERBR",
             name="Other Branch",
-            address="200 Other St",
+            address_line1="200 Other St",
             city="Somewhere Up North",
             state="ON",
-            postal_code="M5E 5E5",
+            zip_code="M5E 5E5",
             phone="555-5000",
             email="other@library.local",
         )

@@ -30,15 +30,15 @@ export default {
       colors: {
         // L30 — Nordic Cultural Institution palette
         // Deep plum base with dusty rose accent
-        'lsc-cream': 'rgb(240 236 240 / <alpha-value>)',   // Warm white (light mode base / dark text)
-        'lsc-dark': 'rgb(30 26 36 / <alpha-value>)',     // Deep plum (dark base)
+        'lsc-cream': 'rgb(var(--brand-surface-rgb, 240 236 240) / <alpha-value>)',   // Warm white (light mode base / dark text)
+        'lsc-dark': 'rgb(var(--brand-secondary-rgb, 30 26 36) / <alpha-value>)',     // Deep plum (dark base)
         'lsc-brown': 'rgb(42 37 48 / <alpha-value>)',    // Surface plum
         'lsc-rose': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',         // Dusty rose brand accent (WCAG AA)
         'lsc-rose-light': 'rgb(var(--accent-rose-light-rgb) / <alpha-value>)', // Lighter dusty rose (WCAG AA)
         'lsc-rose-dark': '#5C2E2E',                                        // Darkened rose hover/fill state (WCAG AA, ~11:1 with white text)
         'lsc-white': 'var(--card-white)',     // Card surface (theme-aware)
         'lsc-border': 'var(--border-light)', // Subtle border (theme-aware)
-        'lsc-header': 'rgb(30 26 36 / <alpha-value>)',       // Deep plum heading text (#1E1A24)
+        'lsc-header': 'rgb(var(--brand-secondary-rgb, 30 26 36) / <alpha-value>)',       // Deep plum heading text (#1E1A24)
         'lsc-blue': '#4A6E66',                             // Sage-teal (links, icons)
         'lsc-blue-light': '#7BA098',                       // Lighter sage for dark mode
         'lsc-green': '#7BA098',                            // Sage green (success states, buttons)
@@ -49,8 +49,8 @@ export default {
         'lsc-cream0': 'rgb(240 236 240 / 0)',              // Transparent cream (ring-lsc-cream0)
         'lsc-foundation-green': '#7BA098',  // Muted sage
         // Platform-neutral aliases (new code should use these)
-        'brand-cream': 'rgb(240 236 240 / <alpha-value>)',
-        'brand-dark': 'rgb(30 26 36 / <alpha-value>)',
+        'brand-cream': 'rgb(var(--brand-surface-rgb, 240 236 240) / <alpha-value>)',
+        'brand-dark': 'rgb(var(--brand-secondary-rgb, 30 26 36) / <alpha-value>)',
         'brand-surface': 'rgb(42 37 48 / <alpha-value>)',
         'brand-accent': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',
         'brand-accent-light': 'rgb(var(--accent-rose-light-rgb) / <alpha-value>)',
@@ -153,6 +153,18 @@ export default {
           800: '#4B7068',
           900: '#3B6058',
         },
+        // Mood-browse pastel tints (catalog MoodBrowseRow): six cycling
+        // light-mode card tones, each with a slightly deeper hover shade.
+        // Deliberate exception to the earth/rose system; named so they stay
+        // one palette instead of arbitrary per-file hex.
+        mood: {
+          'rose': '#ffe3e7', 'rose-hover': '#ffd1d8',
+          'lime': '#f1f6c5', 'lime-hover': '#e7efaa',
+          'lilac': '#ece1ff', 'lilac-hover': '#dccaff',
+          'gold': '#feeac1', 'gold-hover': '#fcdba0',
+          'mint': '#d6f0df', 'mint-hover': '#bee5cd',
+          'sky': '#d6e8ff', 'sky-hover': '#bcd8ff',
+        },
         education: {
           primary: '#7BA098',
           secondary: 'rgb(var(--accent-400-rgb) / <alpha-value>)',
@@ -184,7 +196,7 @@ export default {
       },
       fontFamily: {
         'sans': ['"Instrument Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-        'serif': ['"DM Serif Display"', 'Georgia', 'serif'],
+        'serif': ['var(--display, "DM Serif Display")', 'Georgia', 'serif'],
         'mono': ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {

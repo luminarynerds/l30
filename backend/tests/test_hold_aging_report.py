@@ -9,23 +9,23 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 
-def get_staff_token(client, test_staff_data):
+async def get_staff_token(client, test_staff_data):
     """Helper to get staff authentication token."""
     login_data = {
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
-def get_patron_token(client, test_user_data):
+async def get_patron_token(client, test_user_data):
     """Helper to get patron authentication token."""
     login_data = {
         "username": test_user_data["email"],
         "password": test_user_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -157,29 +157,30 @@ async def pending_hold_at_location(test_db, test_patron, test_catalog_item_with_
 class TestHoldAgingReportAccess:
     """Test access control for the hold aging report endpoint."""
 
-    def test_aging_report_requires_authentication(self, client):
+    async def test_aging_report_requires_authentication(self, client):
         """Test that the aging report requires authentication."""
-        response = client.get("/api/v1/circulation/holds/aging-report")
+        response = await client.get("/api/v1/circulation/holds/aging-report")
         assert response.status_code == 401
 
     async def test_aging_report_forbidden_for_patrons(
         self, client, test_patron, test_user_data
     ):
         """Test that patrons cannot access the aging report."""
-        token = get_patron_token(client, test_user_data)
-        response = client.get(
+        token = await get_patron_token(client, test_user_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 403
-        assert "staff" in response.json()["detail"].lower() or "admin" in response.json()["detail"].lower()
+        message = response.json()["error"]["message"]
+        assert "staff" in message.lower() or "admin" in message.lower()
 
     async def test_aging_report_allowed_for_staff(
         self, client, test_staff, test_staff_data
     ):
         """Test that staff can access the aging report."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -193,10 +194,10 @@ class TestHoldAgingReportAccess:
             "username": test_admin_data["email"],
             "password": test_admin_data["password"],
         }
-        login_response = client.post("/api/v1/auth/login", data=login_data)
+        login_response = await client.post("/api/v1/auth/login", json=login_data)
         token = login_response.json()["access_token"]
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -211,8 +212,8 @@ class TestHoldAgingReportCalculations:
         self, client, test_staff, test_staff_data
     ):
         """Test that report handles no pending holds gracefully."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -232,8 +233,8 @@ class TestHoldAgingReportCalculations:
         self, client, test_staff, test_staff_data, pending_hold_recent
     ):
         """Test aging report with a single recent hold."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -252,8 +253,8 @@ class TestHoldAgingReportCalculations:
         self, client, test_staff, test_staff_data, pending_hold_old
     ):
         """Test aging report with a single old hold (30+ days)."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -272,8 +273,8 @@ class TestHoldAgingReportCalculations:
         self, client, test_staff, test_staff_data
     ):
         """Test that bracket labels and ranges are correct."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -305,8 +306,8 @@ class TestHoldAgingReportFiltering:
         self, client, test_staff, test_staff_data, pending_hold_recent, test_catalog_item
     ):
         """Test filtering by item ID."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             f"/api/v1/circulation/holds/aging-report?item_id={test_catalog_item.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -320,8 +321,8 @@ class TestHoldAgingReportFiltering:
         self, client, test_staff, test_staff_data, pending_hold_recent
     ):
         """Test filtering by non-existent item returns empty results."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report?item_id=99999",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -335,8 +336,8 @@ class TestHoldAgingReportFiltering:
         self, client, test_staff, test_staff_data, pending_hold_at_location, test_catalog_item_with_location
     ):
         """Test filtering by location."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report?location=Main%20Library",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -350,8 +351,8 @@ class TestHoldAgingReportFiltering:
         self, client, test_staff, test_staff_data, pending_hold_at_location
     ):
         """Test filtering by non-existent location returns empty results."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report?location=Nonexistent%20Location",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -381,12 +382,13 @@ class TestHoldAgingReportFiltering:
         test_db.add(hold1)
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         # Filter for holds created in the last 7 days
         date_from = (now - timedelta(days=7)).isoformat()
-        response = client.get(
-            f"/api/v1/circulation/holds/aging-report?date_from={date_from}",
+        response = await client.get(
+            "/api/v1/circulation/holds/aging-report",
+            params={"date_from": date_from},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
@@ -399,13 +401,14 @@ class TestHoldAgingReportFiltering:
         self, client, test_staff, test_staff_data, pending_hold_at_location, test_catalog_item_with_location
     ):
         """Test combining multiple filters."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         now = datetime.now(timezone.utc)
         date_from = (now - timedelta(days=30)).isoformat()
 
-        response = client.get(
-            f"/api/v1/circulation/holds/aging-report?location=Main%20Library&date_from={date_from}",
+        response = await client.get(
+            "/api/v1/circulation/holds/aging-report",
+            params={"location": "Main Library", "date_from": date_from},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
@@ -423,8 +426,8 @@ class TestHoldAgingReportResponseStructure:
         self, client, test_staff, test_staff_data
     ):
         """Test that response contains all required fields."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -447,8 +450,8 @@ class TestHoldAgingReportResponseStructure:
         self, client, test_staff, test_staff_data
     ):
         """Test that each bracket has the correct structure."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -472,8 +475,8 @@ class TestHoldAgingReportResponseStructure:
         self, client, test_staff, test_staff_data, pending_hold_recent
     ):
         """Test that numeric fields have correct types."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/circulation/holds/aging-report",
             headers={"Authorization": f"Bearer {token}"},
         )

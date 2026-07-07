@@ -4,6 +4,7 @@
  */
 /* eslint-disable react-refresh/only-export-components */
 import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react"
+import { getCurrentLocale } from '@/i18n'
 
 export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -17,14 +18,14 @@ export function formatNumber(num: number): string {
 }
 
 export function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     month: "short",
     day: "numeric",
   })
 }
 
 export function formatShortDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     month: "short",
     day: "numeric",
     year: "2-digit",

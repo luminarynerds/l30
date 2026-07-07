@@ -64,7 +64,16 @@ async def get_branding_config(db: AsyncSession = Depends(get_db)):
         "hero_title": "",
         "hero_subtitle": "You belong here.",
         "tagline": "",
+        "logo_url": "",
+        "hero_image_url": "",
+        "display_font": "",
+        "body_font": "",
+        "secondary_color": "",
+        "surface_color": "",
+        "ink_color": "",
+        "nav_style": "default",
         "donate_config": branding.donate_config,
+        "about_story": None,
         # ND access fields -- None by default, overridden from DB row below
         "quiet_hours": None,
         "sensory_friendly_times": None,
@@ -77,6 +86,20 @@ async def get_branding_config(db: AsyncSession = Depends(get_db)):
             db_val = getattr(db_row, key, None)
             if db_val:
                 response[key] = db_val
+
+    # city/state/zip (and phone, when unset above) aren't LibraryBranding
+    # columns -- the library's own system record (setup wizard / seeder) is
+    # the source of truth over the stock file/env defaults.
+    from ...models.multi_branch import LibrarySystem
+
+    sys_row = (await db.execute(select(LibrarySystem).limit(1))).scalar_one_or_none()
+    if sys_row:
+        for key in ("city", "state", "zip_code"):
+            val = getattr(sys_row, key, None)
+            if val:
+                response[key] = val
+        if not (db_row and db_row.phone) and sys_row.phone:
+            response["phone"] = sys_row.phone
 
     return response
 

@@ -388,6 +388,7 @@ export function FederatedSearchBox({
                         <button
                           key={`popular-${search}`}
                           id={`suggestion-${index}`}
+                          tabIndex={-1}
                           onClick={() => handleSuggestionSelect(search)}
                           onMouseEnter={() => setSelectedSuggestionIndex(index)}
                           className={clsx(
@@ -427,6 +428,7 @@ export function FederatedSearchBox({
               <button
                 key={index}
                 id={`suggestion-${index}`}
+                tabIndex={-1}
                 onClick={() => handleSuggestionSelect(suggestion)}
                 onMouseEnter={() => setSelectedSuggestionIndex(index)}
                 className={clsx(

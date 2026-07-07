@@ -264,7 +264,7 @@ async def get_dashboard_stats(
                 AND DATE(returned_at) = :today) AS returns_today,
             (SELECT COUNT(*) FROM holds WHERE status = 'pending') AS pending_holds,
             (SELECT COUNT(*) FROM holds WHERE status = 'ready') AS ready_holds,
-            (SELECT COUNT(*) FROM users WHERE role = 'PATRON') AS total_patrons,
+            (SELECT COUNT(*) FROM users WHERE role = 'patron') AS total_patrons,
             (SELECT COUNT(DISTINCT user_id) FROM checkouts
                 WHERE checked_out_at >= :thirty_days_ago) AS active_patrons_30d,
             (SELECT COALESCE(SUM(amount), 0) FROM fines
@@ -276,6 +276,13 @@ async def get_dashboard_stats(
         )
         core = core_results.fetchone()
     except SQLAlchemyError:
+        # A failed statement leaves the whole transaction aborted in
+        # Postgres until rolled back -- without this, every later query on
+        # this session (the "independent" aux queries below, and anything
+        # else the caller does with this request's db session) would also
+        # raise InFailedSqlTransactionError, defeating the point of splitting
+        # these into independent try/excepts.
+        await db.rollback()
         logger.exception("Failed to load core dashboard stats")
         core = None
 
@@ -326,6 +333,10 @@ async def get_dashboard_stats(
             claims_returned_pending = ld[4] or 0
             lost_item_charges_outstanding = float(ld[5] or 0)
     except SQLAlchemyError:
+        # Roll back so the aborted transaction doesn't poison the next
+        # (independent) query block on this same session -- see the core
+        # stats except block above.
+        await db.rollback()
         logger.warning("Lost/damaged tables not available, defaulting to zero")
 
     # --- Outreach (auxiliary tables, may not exist) ---
@@ -356,6 +367,10 @@ async def get_dashboard_stats(
             overdue_bulk_checkouts = or_row[2] or 0
             deposits_held_total = float(or_row[3] or 0)
     except SQLAlchemyError:
+        # See the core stats except block above for why this rollback
+        # matters -- an aborted transaction otherwise poisons every later
+        # query on this session.
+        await db.rollback()
         logger.warning("Outreach tables not available, defaulting to zero")
 
     return DashboardStats(
@@ -484,6 +499,10 @@ async def get_dashboard_activity(
 
         return ActivityFeed(activities=activities)
     except SQLAlchemyError:
+        # See get_dashboard_stats' core-stats except block for why this
+        # rollback matters -- an aborted transaction otherwise poisons any
+        # later query on this same request's db session.
+        await db.rollback()
         logger.exception("Failed to load dashboard activity")
         return ActivityFeed(activities=[])
 

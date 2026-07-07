@@ -157,7 +157,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
 
   return (
 
-    <AdminShell title="Acquisition Vendors">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <AdminShell title="Acquisition Vendors">    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       <PageContainer width="wide" className="py-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">

@@ -93,10 +93,10 @@ async def test_security_gate_reader(test_db):
     return reader
 
 
-def get_staff_token(client, test_staff_data):
+async def get_staff_token(client, test_staff_data):
     """Helper to get staff authentication token."""
     # First register the staff user (if not exists)
-    response = client.post("/api/v1/auth/login", json={
+    response = await client.post("/api/v1/auth/login", json={
         "email": test_staff_data["email"],
         "password": test_staff_data["password"],
     })
@@ -105,9 +105,9 @@ def get_staff_token(client, test_staff_data):
     return None
 
 
-def get_admin_token(client, test_admin_data):
+async def get_admin_token(client, test_admin_data):
     """Helper to get admin authentication token."""
-    response = client.post("/api/v1/auth/login", json={
+    response = await client.post("/api/v1/auth/login", json={
         "email": test_admin_data["email"],
         "password": test_admin_data["password"],
     })
@@ -122,17 +122,17 @@ class TestRFIDReaderEndpoints:
     @pytest.mark.asyncio
     async def test_list_readers_requires_staff(self, client):
         """Test that listing readers requires staff authentication."""
-        response = client.get("/api/v1/rfid/readers")
+        response = await client.get("/api/v1/rfid/readers")
         assert response.status_code == 401
 
     @pytest.mark.asyncio
     async def test_list_readers_as_staff(self, client, test_staff, test_staff_data, test_rfid_reader):
         """Test listing readers as staff."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/rfid/readers",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -144,11 +144,11 @@ class TestRFIDReaderEndpoints:
     @pytest.mark.asyncio
     async def test_create_reader_requires_admin(self, client, test_staff, test_staff_data):
         """Test that creating a reader requires admin role."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/rfid/readers",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -163,11 +163,11 @@ class TestRFIDReaderEndpoints:
     @pytest.mark.asyncio
     async def test_create_reader_as_admin(self, client, test_admin, test_admin_data):
         """Test creating a reader as admin."""
-        token = get_admin_token(client, test_admin_data)
+        token = await get_admin_token(client, test_admin_data)
         if not token:
             pytest.skip("Could not get admin token")
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/rfid/readers",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -188,11 +188,11 @@ class TestRFIDReaderEndpoints:
     @pytest.mark.asyncio
     async def test_get_reader_details(self, client, test_staff, test_staff_data, test_rfid_reader):
         """Test getting reader details."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/rfid/readers/{test_rfid_reader.id}",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -208,11 +208,11 @@ class TestRFIDTagEndpoints:
     @pytest.mark.asyncio
     async def test_list_tags(self, client, test_staff, test_staff_data, test_rfid_tag):
         """Test listing RFID tags."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/rfid/tags",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -223,11 +223,11 @@ class TestRFIDTagEndpoints:
     @pytest.mark.asyncio
     async def test_get_tag_by_id(self, client, test_staff, test_staff_data, test_rfid_tag):
         """Test getting a tag by tag ID."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/rfid/tags/{test_rfid_tag.tag_id}",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -238,7 +238,7 @@ class TestRFIDTagEndpoints:
     @pytest.mark.asyncio
     async def test_program_tag(self, client, test_staff, test_staff_data, test_rfid_reader, test_item_copy_for_rfid):
         """Test programming a new RFID tag."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
@@ -246,7 +246,7 @@ class TestRFIDTagEndpoints:
         from app.models.inventory import ItemCopy, ItemCondition
         # Note: This requires creating a new item in the test
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/rfid/tags/program",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -257,17 +257,17 @@ class TestRFIDTagEndpoints:
             }
         )
         # May fail if tag already exists, which is expected in some test scenarios
-        assert response.status_code in [200, 400]
+        assert response.status_code in [201, 400]
 
     @pytest.mark.asyncio
     async def test_toggle_tag_security(self, client, test_staff, test_staff_data, test_rfid_tag):
         """Test toggling tag security bit."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
         # Desensitize
-        response = client.post(
+        response = await client.post(
             f"/api/v1/rfid/tags/{test_rfid_tag.tag_id}/security?security_bit=false",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -275,7 +275,7 @@ class TestRFIDTagEndpoints:
         assert response.json()["security_bit"] is False
 
         # Re-sensitize
-        response = client.post(
+        response = await client.post(
             f"/api/v1/rfid/tags/{test_rfid_tag.tag_id}/security?security_bit=true",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -292,11 +292,11 @@ class TestBatchOperations:
         test_rfid_reader, test_rfid_tag, test_catalog_item
     ):
         """Test batch checkout via RFID."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/rfid/batch-checkout",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -316,11 +316,11 @@ class TestBatchOperations:
         self, client, test_staff, test_staff_data, test_patron, test_rfid_reader
     ):
         """Test batch checkout with unknown tag."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/rfid/batch-checkout",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -339,11 +339,11 @@ class TestBatchOperations:
         self, client, test_staff, test_staff_data, test_rfid_reader, test_rfid_tag
     ):
         """Test batch checkin via RFID."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/rfid/batch-checkin",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -365,11 +365,11 @@ class TestSecurityAlerts:
         self, client, test_staff, test_staff_data, test_security_gate_reader, test_rfid_tag
     ):
         """Test creating a security alert from gate."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/rfid/security/alerts",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -379,7 +379,7 @@ class TestSecurityAlerts:
                 "description": "Test security alert",
             }
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         assert data["alert_type"] == "unauthorized_exit"
         assert data["is_resolved"] is False
@@ -387,11 +387,11 @@ class TestSecurityAlerts:
     @pytest.mark.asyncio
     async def test_list_security_alerts(self, client, test_staff, test_staff_data):
         """Test listing security alerts."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/rfid/security/alerts?is_resolved=false",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -404,12 +404,12 @@ class TestSecurityAlerts:
         self, client, test_staff, test_staff_data, test_security_gate_reader, test_rfid_tag
     ):
         """Test resolving a security alert."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
         # First create an alert
-        create_response = client.post(
+        create_response = await client.post(
             "/api/v1/rfid/security/alerts",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -424,7 +424,7 @@ class TestSecurityAlerts:
         alert_id = create_response.json()["id"]
 
         # Resolve it
-        response = client.post(
+        response = await client.post(
             f"/api/v1/rfid/security/alerts/{alert_id}/resolve",
             headers={"Authorization": f"Bearer {token}"},
             json={"resolution_notes": "Item was properly checked out, false alarm"}
@@ -441,11 +441,11 @@ class TestInventoryMode:
         self, client, test_staff, test_staff_data, test_rfid_reader
     ):
         """Test starting an inventory session."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/rfid/inventory/start",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -455,7 +455,7 @@ class TestInventoryMode:
                 "audit_name": "Test Inventory Scan",
             }
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         assert data["session_type"] == "inventory_scan"
         assert data["is_active"] is True
@@ -469,11 +469,11 @@ class TestShelfReading:
         self, client, test_staff, test_staff_data, test_rfid_reader
     ):
         """Test starting a shelf reading session."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/rfid/shelf-read/start",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -481,7 +481,7 @@ class TestShelfReading:
                 "target_location": "Adult Fiction A-1",
             }
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         assert data["session_type"] == "shelf_read"
         assert data["target_location"] == "Adult Fiction A-1"
@@ -495,11 +495,11 @@ class TestDashboard:
         self, client, test_staff, test_staff_data, test_rfid_reader, test_rfid_tag
     ):
         """Test getting dashboard statistics."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         if not token:
             pytest.skip("Could not get staff token")
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/rfid/dashboard",
             headers={"Authorization": f"Bearer {token}"}
         )

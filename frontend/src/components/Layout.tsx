@@ -73,7 +73,7 @@ const NavLink = memo(function NavLink({
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
         isActive
           ? 'nav-active bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light font-bold'
-          : 'text-[#3A3A37] dark:text-[#B8B8B2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
+          : 'text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-800/15 hover:text-earth-950 dark:hover:text-lsc-cream'
       )}
       aria-current={isActive ? 'page' : undefined}
       aria-keyshortcuts={shortcut || undefined}
@@ -432,8 +432,14 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 to="/"
                 className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors whitespace-normal"
               >
-                <BookOpen className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
-                {branding.library_short_name}
+                {branding.logo_url ? (
+                  <img src={branding.logo_url} alt={branding.library_name} className="h-9 w-auto max-w-[240px] object-contain" />
+                ) : (
+                  <>
+                    <BookOpen className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
+                    {branding.library_short_name}
+                  </>
+                )}
               </Link>
 
               {/* ─── Desktop Navigation ─── */}
@@ -595,9 +601,15 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 aria-label={t("errors.goHome")}
                 className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-lsc-dark dark:text-lsc-cream whitespace-normal"
               >
-                <BookOpen className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
-                <span className="hidden sm:inline">{t('components.layout.l30Library', 'L30 Library')}</span>
-                <span className="sm:hidden">{branding.library_short_name}</span>
+                {branding.logo_url ? (
+                  <img src={branding.logo_url} alt={branding.library_name} className="h-8 w-auto max-w-[180px] object-contain" />
+                ) : (
+                  <>
+                    <BookOpen className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
+                    <span className="hidden sm:inline">{t('components.layout.l30Library', 'L30 Library')}</span>
+                    <span className="sm:hidden">{branding.library_short_name}</span>
+                  </>
+                )}
               </Link>
               <div className="flex lg:hidden items-center gap-1">
                 {isStaffUser && <HeaderSOSButton variant="mobile" />}

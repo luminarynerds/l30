@@ -29,9 +29,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calendar, Clock, Award, Heart, Users, CheckCircle2, AlertCircle, TrendingUp, Gift } from 'lucide-react'
+import { Calendar, Clock, Award, CheckCircle2, AlertCircle, TrendingUp, Gift, MapPin } from 'lucide-react'
 import { volunteerApi } from '@/api/domains/admin/volunteer-api';
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import { getVolunteerRoles, getSkillLevels } from '@/api/staff-api/volunteers';
 import type { VolunteerRoleOption, SkillLevelOption } from '@/api/staff-api/volunteers';
 import { useTranslation} from '@/i18n'
@@ -49,14 +50,13 @@ interface Milestone {
 }
 
 interface VolunteerProfile {
-  user?: {
-    name: string
-  }
+  id: number
+  name?: string
   primary_role_category: string
   status: string
   phone?: string
   max_hours_per_week: number
-  created_at: string
+  joined_at?: string
   total_hours?: number
   total_shifts?: number
 }
@@ -73,6 +73,13 @@ interface Shift {
   status?: string
 }
 
+interface ShiftSignup {
+  id: number
+  shift_id: number
+  status: string
+  shift?: Shift
+}
+
 interface HourLog {
   id: number
   activity_type: string
@@ -83,10 +90,10 @@ interface HourLog {
 
 interface Training {
   id: number
-  training_type: string
+  training_type: string | null
   status: string
   completed_at?: string
-  due_at?: string
+  expires_at?: string
 }
 
 interface Skill {
@@ -112,6 +119,26 @@ interface Appreciation {
 // ============================================================================
 // Volunteer Dashboard Component
 // ============================================================================
+
+// Plain-language labels for HourLogStatus enum values.
+const HOUR_LOG_STATUS_LABELS: Record<string, string> = {
+  pending: 'Draft',
+  submitted: 'Awaiting verification',
+  verified: 'Verified',
+  rejected: 'Not approved',
+}
+
+// Plain-language labels for VolunteerStatus enum values.
+const VOLUNTEER_STATUS_LABELS: Record<string, string> = {
+  pending_background: 'Background check pending',
+  pending_training: 'Training pending',
+  pending_approval: 'Awaiting approval',
+  active: 'Active',
+  inactive: 'Inactive',
+  on_leave: 'On leave',
+  suspended: 'Suspended',
+  terminated: 'No longer volunteering',
+}
 
 export const VolunteerDashboard: React.FC = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -195,7 +222,7 @@ export const VolunteerDashboard: React.FC = () => {
         />
         <StatCard
           title="Status"
-          value={profile?.status || 'Unknown'}
+          value={VOLUNTEER_STATUS_LABELS[profile?.status ?? ''] ?? profile?.status ?? 'Unknown'}
           icon={<CheckCircle2 className="h-4 w-4" />}
           color="category"
         />
@@ -220,7 +247,7 @@ export const VolunteerDashboard: React.FC = () => {
             <div className="flex flex-wrap gap-2">
               {milestones.map((milestone: Milestone) => (
                 <Badge key={milestone.id} className="bg-status-warning-600">
-                  🎉 {milestone.milestone_type}
+                  {milestone.milestone_type.replace(/_/g, ' ')}
                 </Badge>
               ))}
             </div>
@@ -230,7 +257,7 @@ export const VolunteerDashboard: React.FC = () => {
 
       {/* Main Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6">
+        <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="shifts">Shifts</TabsTrigger>
           <TabsTrigger value="hours">Hours</TabsTrigger>
@@ -272,60 +299,30 @@ export const VolunteerDashboard: React.FC = () => {
 // ============================================================================
 
 const OverviewTab: React.FC<{ profile: VolunteerProfile }> = ({ profile }) => {
+  const rows: Array<[string, React.ReactNode]> = [
+    ['Name', profile?.name || '—'],
+    ['Primary role', <span key="role" className="capitalize">{(profile?.primary_role_category ?? '').replace(/_/g, ' ')}</span>],
+    ['Status', <Badge key="status">{VOLUNTEER_STATUS_LABELS[profile?.status ?? ''] ?? profile?.status}</Badge>],
+    ['Phone', profile?.phone || '—'],
+    ['Max hours/week', `${profile?.max_hours_per_week ?? '—'} hours`],
+    ['Joined', profile?.joined_at ? new Date(profile.joined_at).toLocaleDateString() : '—'],
+  ];
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>Profile Information</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Name:</span>
-            <span>{profile?.user?.name}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Primary Role:</span>
-            <span className="capitalize">{profile?.primary_role_category}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Status:</span>
-            <Badge>{profile?.status}</Badge>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Phone:</span>
-            <span>{profile?.phone}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Max Hours/Week:</span>
-            <span>{profile?.max_hours_per_week} hours</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Joined:</span>
-            <span>{profile?.created_at ? new Date(profile.created_at).toLocaleDateString() : "—"}</span>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Contact & Availability</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Button variant="outline" className="w-full">
-            <Heart className="h-4 w-4 mr-2" />
-            Emergency Contact Information
-          </Button>
-          <Button variant="outline" className="w-full">
-            <Calendar className="h-4 w-4 mr-2" />
-            Update Availability Preferences
-          </Button>
-          <Button variant="outline" className="w-full">
-            <Users className="h-4 w-4 mr-2" />
-            View Communications
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Profile Information</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <dl className="grid grid-cols-1 gap-x-10 gap-y-3 sm:grid-cols-2">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-2">
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="text-sm text-right">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </CardContent>
+    </Card>
   );
 };
 
@@ -339,15 +336,29 @@ interface ShiftsTabProps {
 
 const ShiftsTab: React.FC<ShiftsTabProps> = ({ availableRoles = [] }) => {
   const [showSignupDialog, setShowSignupDialog] = useState(false);
+  const [roleFilter, setRoleFilter] = useState('');
+  const queryClient = useQueryClient();
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { data: shifts, isLoading: _isLoading } = useQuery({
-    queryKey: ['volunteer', 'shifts', 'available'],
-    queryFn: () => volunteerApi.getAvailableShifts(),
+    queryKey: ['volunteer', 'shifts', 'available', roleFilter],
+    queryFn: () => volunteerApi.getAvailableShifts(roleFilter || undefined) as Promise<Shift[]>,
   });
 
   const { data: myShifts } = useQuery({
     queryKey: ['volunteer', 'shifts', 'my'],
     queryFn: () => volunteerApi.getMyShifts(),
+  });
+
+  const signupMutation = useMutation({
+    mutationFn: (shiftId: number) => volunteerApi.signupForShift(shiftId),
+    onSuccess: () => {
+      toast.success('Signed up for shift');
+      queryClient.invalidateQueries({ queryKey: ['volunteer', 'shifts'] });
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : 'Could not sign up for shift');
+    },
   });
 
   return (
@@ -357,7 +368,11 @@ const ShiftsTab: React.FC<ShiftsTabProps> = ({ availableRoles = [] }) => {
         <Button onClick={() => setShowSignupDialog(true)}>Find Shifts</Button>
       </div>
 
-      <ShiftList shifts={shifts || []} />
+      <ShiftList
+        shifts={shifts || []}
+        onSignup={(shiftId) => signupMutation.mutate(shiftId)}
+        signupPending={signupMutation.isPending}
+      />
 
       {myShifts && myShifts.length > 0 && (
         <Card>
@@ -366,15 +381,15 @@ const ShiftsTab: React.FC<ShiftsTabProps> = ({ availableRoles = [] }) => {
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {myShifts.map((shift: Shift) => (
-                <div key={shift.id} className="flex justify-between items-center p-2 border rounded">
+              {myShifts.map((signup: ShiftSignup) => (
+                <div key={signup.id} className="flex justify-between items-center p-2 border rounded">
                   <div>
-                    <p className="font-medium">{shift.title}</p>
+                    <p className="font-medium">{signup.shift?.title ?? '—'}</p>
                     <p className="text-sm text-muted-foreground">
-                      {parseDate(shift.shift_date)?.toLocaleDateString() ?? '-'} {shift.start_time}
+                      {parseDate(signup.shift?.shift_date ?? '')?.toLocaleDateString() ?? '-'} {signup.shift?.start_time}
                     </p>
                   </div>
-                  <Badge>{shift.status}</Badge>
+                  <Badge>{signup.status}</Badge>
                 </div>
               ))}
             </div>
@@ -382,12 +397,27 @@ const ShiftsTab: React.FC<ShiftsTabProps> = ({ availableRoles = [] }) => {
         </Card>
       )}
 
-      <ShiftSignupDialog open={showSignupDialog} onOpenChange={setShowSignupDialog} availableRoles={availableRoles} />
+      <ShiftSignupDialog
+        open={showSignupDialog}
+        onOpenChange={setShowSignupDialog}
+        availableRoles={availableRoles}
+        onSearch={(role) => {
+          setRoleFilter(role);
+          setShowSignupDialog(false);
+        }}
+      />
     </div>
   );
 };
 
-const ShiftList: React.FC<{ shifts: Shift[] }> = ({ shifts }) => {
+const ShiftList: React.FC<{
+  shifts: Shift[];
+  onSignup: (shiftId: number) => void;
+  signupPending?: boolean;
+}> = ({ shifts, onSignup, signupPending = false }) => {
+  if (shifts.length === 0) {
+    return <p className="text-sm text-muted-foreground">No open shifts right now. Check back soon.</p>;
+  }
   return (
     <div className="grid grid-cols-1 gap-3">
       {shifts.map((shift: Shift) => (
@@ -397,10 +427,21 @@ const ShiftList: React.FC<{ shifts: Shift[] }> = ({ shifts }) => {
               <div>
                 <h4 className="font-serif font-semibold">{shift.title}</h4>
                 <p className="text-sm text-muted-foreground">{shift.description}</p>
-                <div className="flex gap-4 mt-2 text-sm">
-                  <span>📅 {parseDate(shift.shift_date)?.toLocaleDateString() ?? '-'}</span>
-                  <span>🕐 {shift.start_time} - {shift.end_time}</span>
-                  <span>📍 {shift.location}</span>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                    {parseDate(shift.shift_date)?.toLocaleDateString() ?? '-'}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    {shift.start_time} – {shift.end_time}
+                  </span>
+                  {shift.location && (
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      {shift.location}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-2">
                   <span className="text-sm">
@@ -408,7 +449,9 @@ const ShiftList: React.FC<{ shifts: Shift[] }> = ({ shifts }) => {
                   </span>
                 </div>
               </div>
-              <Button size="sm">Sign Up</Button>
+              <Button size="sm" disabled={signupPending} onClick={() => onSignup(shift.id)}>
+                Sign Up
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -421,12 +464,14 @@ interface ShiftSignupDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   availableRoles?: VolunteerRoleOption[];
+  onSearch: (roleFilter: string) => void;
 }
 
 const ShiftSignupDialog: React.FC<ShiftSignupDialogProps> = ({
   open,
   onOpenChange,
   availableRoles = [],
+  onSearch,
 }) => {
   const { t } = useTranslation()
   const [roleFilter, setRoleFilter] = useState('');
@@ -460,7 +505,7 @@ const ShiftSignupDialog: React.FC<ShiftSignupDialogProps> = ({
               )}
             </SelectContent>
           </Select>
-          <Button className="w-full">Search Shifts</Button>
+          <Button className="w-full" onClick={() => onSearch(roleFilter)}>Search Shifts</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -517,17 +562,22 @@ const HoursTab: React.FC = () => {
             <CardTitle>Recent Logs</CardTitle>
           </CardHeader>
           <CardContent>
+            {hourLogs.logs.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                No hours logged yet. Use "Log Hours" above to record your first shift.
+              </p>
+            )}
             <div className="space-y-2">
               {hourLogs.logs.map((log: HourLog) => (
                 <div key={log.id} className="flex justify-between items-center p-2 border rounded">
                   <div>
-                    <p className="font-medium">{log.activity_type}</p>
+                    <p className="font-medium capitalize">{log.activity_type.replace(/_/g, ' ')}</p>
                     <p className="text-sm text-muted-foreground">{log.date}</p>
                   </div>
                   <div className="text-right">
                     <p className="font-semibold">{log.hours}h</p>
                     <Badge variant={log.status === 'verified' ? 'default' : 'outline'}>
-                      {log.status}
+                      {HOUR_LOG_STATUS_LABELS[log.status] ?? log.status}
                     </Badge>
                   </div>
                 </div>
@@ -547,12 +597,46 @@ const HourLogDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => 
   onOpenChange,
 }) => {
   const { t } = useTranslation()
+  const queryClient = useQueryClient();
   const [formData, setFormData] = useState({
-    date: new Date().toISOString().split('T')[0],
+    date: new Date().toISOString().slice(0, 10),
     hours: '',
     activity_type: 'shift_work',
     description: '',
   });
+
+  // Same query the dashboard runs; served from cache.
+  const { data: profile } = useQuery({
+    queryKey: ['volunteer', 'profile'],
+    queryFn: () => volunteerApi.getVolunteerProfile(),
+  });
+
+  const logMutation = useMutation({
+    mutationFn: () =>
+      volunteerApi.logHours(profile.id, {
+        log_date: formData.date,
+        hours: parseFloat(formData.hours),
+        activity_type: formData.activity_type,
+        description: formData.description || undefined,
+      }),
+    onSuccess: () => {
+      toast.success('Hours logged — staff will verify them soon');
+      queryClient.invalidateQueries({ queryKey: ['volunteer', 'hours'] });
+      setFormData({
+        date: new Date().toISOString().slice(0, 10),
+        hours: '',
+        activity_type: 'shift_work',
+        description: '',
+      });
+      onOpenChange(false);
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : 'Could not log hours');
+    },
+  });
+
+  const hoursValue = parseFloat(formData.hours);
+  const canSubmit = Boolean(profile?.id) && !Number.isNaN(hoursValue) && hoursValue > 0 && !logMutation.isPending;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -606,7 +690,9 @@ const HourLogDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => 
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             />
           </div>
-          <Button className="w-full">Log Hours</Button>
+          <Button className="w-full" disabled={!canSubmit} onClick={() => logMutation.mutate()}>
+            {logMutation.isPending ? 'Logging…' : 'Log Hours'}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -631,16 +717,21 @@ const TrainingTab: React.FC = () => {
         <CardDescription>{t('components.volunteerManagement.trackYourTrainingCompletionAnd')}</CardDescription>
       </CardHeader>
       <CardContent>
+        {(!trainings || trainings.length === 0) && (
+          <p className="text-sm text-muted-foreground">
+            No training assigned yet. Staff will add any required training here.
+          </p>
+        )}
         <div className="space-y-3">
           {trainings?.map((training: Training) => (
             <div key={training.id} className="flex items-center justify-between p-3 border rounded">
               <div className="flex-1">
-                <p className="font-medium">{training.training_type}</p>
+                <p className="font-medium">{training.training_type ?? 'Training'}</p>
                 <p className="text-sm text-muted-foreground">
                   {training.status === 'completed' ? (
-                    <>Completed {new Date(training.completed_at ?? '').toLocaleDateString()}</>
+                    <>Completed {training.completed_at ? new Date(training.completed_at).toLocaleDateString() : '—'}</>
                   ) : (
-                    <>Due {new Date(training.due_at ?? '').toLocaleDateString()}</>
+                    <>Expires {training.expires_at ? new Date(training.expires_at).toLocaleDateString() : '—'}</>
                   )}
                 </p>
               </div>
@@ -682,7 +773,7 @@ const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
         <Button onClick={() => setShowSkillDialog(true)}>Add Skill</Button>
       </div>
 
-      {skills && skills.length > 0 && (
+      {skills && skills.length > 0 ? (
         <Card>
           <CardContent className="pt-4">
             <div className="flex flex-wrap gap-2">
@@ -694,6 +785,10 @@ const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
             </div>
           </CardContent>
         </Card>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          No skills yet. Add one so staff can match you to volunteer opportunities.
+        </p>
       )}
 
       {matches && matches.length > 0 && (
@@ -712,7 +807,6 @@ const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
                       Matched: {match.matched_skills.join(', ')}
                     </p>
                   </div>
-                  <Button size="sm" variant="outline">View</Button>
                 </div>
               </div>
             ))}
@@ -736,6 +830,39 @@ const AddSkillDialog: React.FC<AddSkillDialogProps> = ({
   onOpenChange,
   availableSkillLevels = [],
 }) => {
+  const queryClient = useQueryClient();
+  const [skillName, setSkillName] = useState('');
+  const [proficiency, setProficiency] = useState('intermediate');
+  const [description, setDescription] = useState('');
+
+  const { data: profile } = useQuery({
+    queryKey: ['volunteer', 'profile'],
+    queryFn: () => volunteerApi.getVolunteerProfile(),
+  });
+
+  const addMutation = useMutation({
+    mutationFn: () =>
+      volunteerApi.addSkill(profile.id, {
+        skill_name: skillName.trim(),
+        proficiency_level: proficiency,
+        description: description.trim() || undefined,
+      }),
+    onSuccess: () => {
+      toast.success('Skill added');
+      queryClient.invalidateQueries({ queryKey: ['volunteer', 'skills'] });
+      queryClient.invalidateQueries({ queryKey: ['volunteer', 'skill-matches'] });
+      setSkillName('');
+      setProficiency('intermediate');
+      setDescription('');
+      onOpenChange(false);
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof Error ? err.message : 'Could not add skill');
+    },
+  });
+
+  const canSubmit = Boolean(profile?.id) && skillName.trim().length > 0 && !addMutation.isPending;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -743,8 +870,12 @@ const AddSkillDialog: React.FC<AddSkillDialogProps> = ({
           <DialogTitle>Add a Skill</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <Input placeholder={t('placeholder.volunteerManagement.skillName')} />
-          <Select defaultValue="intermediate">
+          <Input
+            placeholder={t('placeholder.volunteerManagement.skillName')}
+            value={skillName}
+            onChange={(e) => setSkillName(e.target.value)}
+          />
+          <Select value={proficiency} onValueChange={setProficiency}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -765,8 +896,14 @@ const AddSkillDialog: React.FC<AddSkillDialogProps> = ({
               )}
             </SelectContent>
           </Select>
-          <Textarea placeholder={t('placeholder.volunteerManagement.describeYourExperience')} />
-          <Button className="w-full">Add Skill</Button>
+          <Textarea
+            placeholder={t('placeholder.volunteerManagement.describeYourExperience')}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <Button className="w-full" disabled={!canSubmit} onClick={() => addMutation.mutate()}>
+            {addMutation.isPending ? 'Adding…' : 'Add Skill'}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -814,7 +951,10 @@ const RecognitionTab: React.FC = () => {
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground">{t('components.volunteerManagement.noRecognitionYetKeepUp')}</p>
+            <div className="py-6 text-center">
+              <p className="font-medium text-foreground">{t('components.volunteerManagement.noRecognitionYet', 'No recognition yet.')}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{t('components.volunteerManagement.keepUpGreatWork', 'Keep up the great work!')}</p>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -832,22 +972,23 @@ const StatCard: React.FC<{
   icon: React.ReactNode;
   color: string;
 }> = ({ title, value, icon, color }) => {
+  // Keys match what callers pass (accent/success/category/warning).
   const colorClasses = {
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
-    green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300',
-    purple: 'bg-category-50 dark:bg-category-900/20 text-category-700 dark:text-category-300',
-    orange: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300',
+    accent: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
+    success: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300',
+    category: 'bg-category-50 dark:bg-category-900/20 text-category-700 dark:text-category-300',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300',
   };
 
   return (
     <Card className={colorClasses[color as keyof typeof colorClasses]}>
       <CardContent className="pt-6">
         <div className="flex items-center justify-between">
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-medium opacity-70">{title}</p>
-            <p className="text-3xl font-bold mt-2">{value}</p>
+            <p className="text-2xl font-bold mt-2 leading-tight break-words capitalize">{value}</p>
           </div>
-          <div className="opacity-50">{icon}</div>
+          <div className="opacity-50 shrink-0">{icon}</div>
         </div>
       </CardContent>
     </Card>

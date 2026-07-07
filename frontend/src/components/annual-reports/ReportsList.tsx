@@ -9,6 +9,7 @@ import { AnnualReport, exportAsExcel, downloadFile } from '../../api/annual-repo
 import { useAuth } from '../../contexts/AuthContext'
 import ReportDetailsModal from './ReportDetailsModal'
 import FinanceEntryModal from './FinanceEntryModal'
+import { getCurrentLocale } from '@/i18n'
 
 interface ReportsListProps {
   reports: AnnualReport[]
@@ -52,7 +53,7 @@ export default function ReportsList({
     if (!dateString) return "N/A"
     const date = new Date(dateString)
     if (isNaN(date.getTime())) return "N/A"
-    return date.toLocaleDateString("en-US", {
+    return date.toLocaleDateString(getCurrentLocale(), {
       year: "numeric",
       month: "short",
       day: "numeric",

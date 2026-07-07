@@ -546,7 +546,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
   // Render patron mode
   if (mode === 'patron') {
     return (
-      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4">
+      <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4">
         <div className="max-w-2xl mx-auto">
           <button
             onClick={() => navigate('/staff')}
@@ -695,7 +695,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       : null;
 
     return (
-      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4">
+      <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
@@ -845,7 +845,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
   if (mode === 'done') {
     return (
 
-    <AdminShell title="Fast Checkout">      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 flex items-center">
+    <AdminShell title="Fast Checkout">      <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 p-4 flex items-center">
         <div className="max-w-2xl mx-auto w-full">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
             <div className="mb-6">

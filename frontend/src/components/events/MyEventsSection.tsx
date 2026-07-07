@@ -10,6 +10,7 @@ import { Calendar, MapPin, Clock, X, ChevronRight, CalendarCheck, CalendarClock 
 import type { StoredRegistration } from '@/hooks/useEventPersonalization'
 import type { Event } from '@/api/api'
 import { downloadICalEvent } from '@/utils/calendarExport'
+import { getCurrentLocale } from '@/i18n'
 
 interface MyEventsSectionProps {
   registrations: StoredRegistration[]
@@ -21,7 +22,7 @@ interface MyEventsSectionProps {
 
 function formatTime(dateStr: string): string {
   const date = new Date(dateStr)
-  return date.toLocaleTimeString('en-US', {
+  return date.toLocaleTimeString(getCurrentLocale(), {
     hour: 'numeric',
     minute: '2-digit',
   })
@@ -29,7 +30,7 @@ function formatTime(dateStr: string): string {
 
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr)
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(getCurrentLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -120,7 +121,7 @@ export default function MyEventsSection({
                   <span className={`text-xs font-medium ${
                     isToday ? 'text-white/90' : 'text-lsc-rose dark:text-lsc-rose-light'
                   }`}>
-                    {new Date(registration.eventStartTime).toLocaleDateString('en-US', { month: 'short' })}
+                    {new Date(registration.eventStartTime).toLocaleDateString(getCurrentLocale(), { month: 'short' })}
                   </span>
                   <span className={`block text-lg font-bold ${
                     isToday ? 'text-white' : 'text-lsc-dark dark:text-lsc-cream'

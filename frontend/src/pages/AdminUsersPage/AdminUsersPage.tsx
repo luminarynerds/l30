@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import React, { useState } from 'react'
+import React, { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useRequireRole } from '@/hooks/useRequireRole'
 import { AdminShell } from '../../components/shells'
 import {
@@ -26,6 +26,8 @@ import { useTranslation } from '@/i18n'
 // Tab types
 type AdminTab = 'users' | 'roles'
 
+const TABS: AdminTab[] = ['users', 'roles']
+
 export default function AdminUsersPage(): React.ReactElement {
   const { t } = useTranslation()
   const { isAuthorized } = useRequireRole('systemAdmin')
@@ -33,6 +35,37 @@ export default function AdminUsersPage(): React.ReactElement {
   // Active tab state
   const [activeTab, setActiveTab] = useState<AdminTab>('users')
   const [showInviteModal, setShowInviteModal] = useState(false)
+
+  const baseId = useId()
+  const tabId = (tab: AdminTab) => `${baseId}-${tab}-tab`
+  const panelId = (tab: AdminTab) => `${baseId}-${tab}-panel`
+
+  const tabRefs = useRef<Partial<Record<AdminTab, HTMLButtonElement | null>>>({})
+
+  const focusTab = (tab: AdminTab) => {
+    setActiveTab(tab)
+    requestAnimationFrame(() => {
+      tabRefs.current[tab]?.focus()
+    })
+  }
+
+  const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const currentIndex = TABS.indexOf(activeTab)
+    let nextIndex: number | null = null
+    if (e.key === 'ArrowRight') {
+      nextIndex = (currentIndex + 1) % TABS.length
+    } else if (e.key === 'ArrowLeft') {
+      nextIndex = (currentIndex - 1 + TABS.length) % TABS.length
+    } else if (e.key === 'Home') {
+      nextIndex = 0
+    } else if (e.key === 'End') {
+      nextIndex = TABS.length - 1
+    }
+    if (nextIndex !== null) {
+      e.preventDefault()
+      focusTab(TABS[nextIndex]!)
+    }
+  }
 
   // Hooks
   const usersAdmin = useUsersAdmin()
@@ -64,9 +97,15 @@ export default function AdminUsersPage(): React.ReactElement {
         {/* Tabs */}
         <div role="tablist" aria-label={t('aria.adminUsers.tablistLabel', 'User management sections')} className="flex gap-1 mb-6 bg-lsc-white dark:bg-earth-800 rounded-xl p-1.5 border border-lsc-border dark:border-earth-700 w-fit">
           <button
+            ref={(el) => { tabRefs.current.users = el }}
+            id={tabId('users')}
             role="tab"
+            type="button"
             aria-selected={activeTab === 'users'}
+            aria-controls={panelId('users')}
+            tabIndex={activeTab === 'users' ? 0 : -1}
             onClick={() => setActiveTab('users')}
+            onKeyDown={handleTabKeyDown}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
               activeTab === 'users'
                 ? 'bg-lsc-rose text-white shadow-md'
@@ -77,9 +116,15 @@ export default function AdminUsersPage(): React.ReactElement {
             Users
           </button>
           <button
+            ref={(el) => { tabRefs.current.roles = el }}
+            id={tabId('roles')}
             role="tab"
+            type="button"
             aria-selected={activeTab === 'roles'}
+            aria-controls={panelId('roles')}
+            tabIndex={activeTab === 'roles' ? 0 : -1}
             onClick={() => setActiveTab('roles')}
+            onKeyDown={handleTabKeyDown}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
               activeTab === 'roles'
                 ? 'bg-lsc-rose text-white shadow-md'
@@ -93,12 +138,26 @@ export default function AdminUsersPage(): React.ReactElement {
 
         {/* Users Tab Content */}
         {activeTab === 'users' && (
-          <UsersTab usersAdmin={usersAdmin} onInviteStaff={() => setShowInviteModal(true)} />
+          <div
+            role="tabpanel"
+            id={panelId('users')}
+            aria-labelledby={tabId('users')}
+            tabIndex={0}
+          >
+            <UsersTab usersAdmin={usersAdmin} onInviteStaff={() => setShowInviteModal(true)} />
+          </div>
         )}
 
         {/* Roles & Permissions Tab Content */}
         {activeTab === 'roles' && (
-          <RolesPermissionsTab rolesPermissions={rolesPermissions} />
+          <div
+            role="tabpanel"
+            id={panelId('roles')}
+            aria-labelledby={tabId('roles')}
+            tabIndex={0}
+          >
+            <RolesPermissionsTab rolesPermissions={rolesPermissions} />
+          </div>
         )}
 
         {/* Modals */}

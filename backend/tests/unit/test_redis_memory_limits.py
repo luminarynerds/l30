@@ -14,6 +14,7 @@ import asyncio
 import json
 import logging
 import os
+from pathlib import Path
 from typing import Optional
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -184,7 +185,14 @@ class TestCacheGracefulDegradation:
 
         with patch("app.core.cache.get_redis") as mock_get_redis:
             mock_redis = AsyncMock()
-            mock_redis.scan_iter = AsyncMock(side_effect=ConnectionError("Redis unavailable"))
+            # scan_iter is a sync method returning an async iterator (real
+            # redis-py: `async for k in client.scan_iter(...)`, no await on
+            # the call itself). Mocking it as AsyncMock made the call return
+            # a coroutine, and `async for` on a bare coroutine raises
+            # TypeError before the intended ConnectionError ever fires.
+            # A plain MagicMock with side_effect raises at call time instead,
+            # which is what invalidate_cache's `async for` actually observes.
+            mock_redis.scan_iter = MagicMock(side_effect=ConnectionError("Redis unavailable"))
             mock_get_redis.return_value = mock_redis
 
             # Should return 0 instead of raising
@@ -410,7 +418,9 @@ class TestDockerComposeConfiguration:
         """Verify docker-compose.prod.yml has maxmemory configured."""
         import yaml
 
-        compose_path = "/home/user/lsc/docker-compose.prod.yml"
+        compose_path = str(
+            Path(__file__).resolve().parents[3] / "docker-compose.prod.yml"
+        )
 
         with open(compose_path, "r") as f:
             compose = yaml.safe_load(f)
@@ -427,7 +437,9 @@ class TestDockerComposeConfiguration:
         """Verify docker-compose.prod.yml has eviction policy configured."""
         import yaml
 
-        compose_path = "/home/user/lsc/docker-compose.prod.yml"
+        compose_path = str(
+            Path(__file__).resolve().parents[3] / "docker-compose.prod.yml"
+        )
 
         with open(compose_path, "r") as f:
             compose = yaml.safe_load(f)
@@ -444,7 +456,9 @@ class TestDockerComposeConfiguration:
         """Verify container memory limits are >= Redis maxmemory."""
         import yaml
 
-        compose_path = "/home/user/lsc/docker-compose.prod.yml"
+        compose_path = str(
+            Path(__file__).resolve().parents[3] / "docker-compose.prod.yml"
+        )
 
         with open(compose_path, "r") as f:
             compose = yaml.safe_load(f)

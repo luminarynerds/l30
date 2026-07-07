@@ -9,7 +9,7 @@ import { MessageCircle, Radio, Clock, Archive, Users, MessageSquare, AlertCircle
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { getAmaSessions, type AmaSession, type AmaSessionStatus } from '@/api/domains/content/ama-api'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 
 type StatusFilter = 'all' | 'live' | 'upcoming' | 'archived'
 
@@ -28,7 +28,7 @@ function filterToApiStatus(filter: StatusFilter): string | undefined {
 
 function formatSessionDate(dateStr: string): string {
   const date = new Date(dateStr)
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(getCurrentLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -38,7 +38,7 @@ function formatSessionDate(dateStr: string): string {
 
 function formatSessionTime(dateStr: string): string {
   const date = new Date(dateStr)
-  return date.toLocaleTimeString('en-US', {
+  return date.toLocaleTimeString(getCurrentLocale(), {
     hour: 'numeric',
     minute: '2-digit',
   })

@@ -19,6 +19,14 @@ class _ScalarResult:
     def scalar_one_or_none(self):
         return self._value
 
+    def scalars(self):
+        # Some closure workflows issue a list-shaped query (e.g. holds for
+        # notification fan-out) after the initial single-row lookup this
+        # stub is normally set up for. Default to "no rows" so those
+        # incidental queries don't blow up tests that only care about the
+        # single-row result.
+        return _ScalarsResult([])
+
 
 class _ScalarsResult:
     def __init__(self, values):
@@ -118,7 +126,7 @@ async def test_update_closure_ignores_non_updatable_fields(service, mock_db, sam
 async def test_get_patrons_with_holds_maps_missing_user_and_item(service, mock_db, sample_closure):
     hold_with_data = SimpleNamespace(
         user_id=11,
-        user=SimpleNamespace(name="Ana", email="ana@example.org"),
+        user=SimpleNamespace(full_name="Ana", email="ana@example.org"),
         item=SimpleNamespace(title="Dune"),
         created_at=datetime(2025, 1, 5, 10, 30, tzinfo=timezone.utc),
     )

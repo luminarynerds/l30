@@ -5,6 +5,7 @@
 import { useState, useEffect } from 'react'
 import { Leaf, TrendingDown, TrendingUp, BarChart3, Loader2 } from 'lucide-react'
 import api from '@/lib/api-client'
+import { getCurrentLocale } from '@/i18n'
 
 interface MonthlyData {
   month: string
@@ -135,7 +136,7 @@ export function CarbonMetricsCard() {
                   key={i}
                   className="flex-1 bg-status-success-200 dark:bg-status-success-800 rounded-t"
                   style={{ height: `${Math.max(height, 4)}%` }}
-                  title={`${new Date(m.month).toLocaleDateString('en-US', { month: 'short' })}: ${(m.total_co2_grams / 1000).toFixed(2)}kg`}
+                  title={`${new Date(m.month).toLocaleDateString(getCurrentLocale(), { month: 'short' })}: ${(m.total_co2_grams / 1000).toFixed(2)}kg`}
                 />
               )
             })}

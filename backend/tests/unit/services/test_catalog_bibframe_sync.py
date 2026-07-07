@@ -65,6 +65,8 @@ class TestBibframeSchemaInvariants:
             model_cls(**{bad_kwarg: "x"})
 
     def test_bibframe_instance_accepts_isbn_13_kwarg(self):
+        # `language` belongs to BibframeWork (bf:language), not
+        # BibframeInstance -- it was never a valid kwarg here.
         instance = BibframeInstance(
             work_id=1,
             title="Test",
@@ -72,7 +74,6 @@ class TestBibframeSchemaInvariants:
             instance_type=InstanceType.print,
             carrier_type=CarrierType.volume,
             media_type=MediaType.unmediated,
-            language="eng",
         )
         assert instance.isbn_13 == "9780123456789"
 

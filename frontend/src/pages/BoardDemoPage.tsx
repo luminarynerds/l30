@@ -141,7 +141,7 @@ export default function BoardDemoPage(): React.ReactElement {
   }, [toggleFullscreen, showOverview])
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <div ref={containerRef} className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       {showOverview && (
         <OverviewGridModal
           currentScene={currentScene}

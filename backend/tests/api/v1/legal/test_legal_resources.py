@@ -617,8 +617,14 @@ class TestLegalClinicScheduling:
         assert data["clinic_id"] == legal_clinic.id
         assert data["name"] == "Jane Doe"
 
-    async def test_cancel_clinic_registration(self, client: AsyncClient, legal_clinic):
-        """DELETE /legal/clinics/registrations/{id} should cancel a registration."""
+    async def test_cancel_clinic_registration(self, client: AsyncClient, legal_clinic, staff_headers):
+        """DELETE /legal/clinics/registrations/{id} should cancel a registration.
+
+        Anonymous registration is allowed, but cancellation requires ownership
+        or staff role (app/api/v1/legal/clinics.py::cancel_registration) -- an
+        anonymous registrant here has no account to authenticate as, so cancel
+        as staff.
+        """
         # First register
         registration_data = {
             "name": "John Cancel",
@@ -634,7 +640,8 @@ class TestLegalClinicScheduling:
 
         # Then cancel
         cancel_response = await client.delete(
-            f"/api/v1/legal/clinics/registrations/{reg_id}"
+            f"/api/v1/legal/clinics/registrations/{reg_id}",
+            headers=staff_headers,
         )
         assert cancel_response.status_code == 204
 

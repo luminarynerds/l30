@@ -21,11 +21,11 @@ import {
   checkISBNInCatalog,
 } from '../../api/domains/admin/acquisition-api'
 import type { CatalogCheckResult } from '../../api/domains/admin/acquisition-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 function formatDate(iso: string | null): string {
   if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return new Date(iso).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 export function RequestsPanel({ token }: { token: string | null }) {

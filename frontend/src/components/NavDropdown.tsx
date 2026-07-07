@@ -295,7 +295,7 @@ export default function NavDropdown({
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
           hasActiveChild
             ? 'nav-active bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light font-bold'
-            : 'text-[#3A3A37] dark:text-[#B8B8B2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
+            : 'text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-800/15 hover:text-earth-950 dark:hover:text-lsc-cream'
         )}
         aria-expanded={isOpen}
         aria-controls={panelId}
@@ -307,7 +307,7 @@ export default function NavDropdown({
           aria-hidden="true"
           strokeWidth={2.5}
           className={clsx(
-            'w-3.5 h-3.5 text-[#3A3A37] dark:text-[#B8B8B2]',
+            'w-3.5 h-3.5 text-earth-700 dark:text-earth-300',
             'motion-safe:transition-transform motion-safe:duration-200',
             isOpen && 'rotate-180'
           )}

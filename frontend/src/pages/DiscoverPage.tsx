@@ -11,12 +11,13 @@ import { Link } from 'react-router-dom'
 import CatalogShelf from '@/pages/catalog/components/CatalogShelf'
 import { getNewArrivals } from '@/api/domains/catalog/catalog-api'
 import { getDiscoverShelves, type DiscoverShelfSummary } from '@/api/discover-shelves-api'
-import { t } from '@/i18n'
+import { t, useLanguage } from '@/i18n'
 
 function ShelfDoorways(): React.ReactElement | null {
+  const { language } = useLanguage()
   const { data } = useQuery({
-    queryKey: ['discover-shelves'],
-    queryFn: () => getDiscoverShelves(),
+    queryKey: ['discover-shelves', language],
+    queryFn: () => getDiscoverShelves(undefined, language),
     staleTime: 5 * 60 * 1000,
   })
   const shelves = (data ?? []).filter((s: DiscoverShelfSummary) => s.item_count > 0)
@@ -29,12 +30,12 @@ function ShelfDoorways(): React.ReactElement | null {
       </h2>
       <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 list-none p-0">
         {shelves.map((shelf) => {
-          const count = `${shelf.item_count} title${shelf.item_count === 1 ? '' : 's'}`
+          const count = t('discover.shelves.titleCount', { count: shelf.item_count })
           return (
             <li key={shelf.id}>
               <Link
                 to={`/catalog?shelf=${encodeURIComponent(shelf.slug)}`}
-                aria-label={`${shelf.title} shelf, ${count}`}
+                aria-label={t('discover.shelves.shelfAria', { title: shelf.title, count: shelf.item_count })}
                 className="flex flex-col gap-1.5 h-full rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 hover:-translate-y-0.5 motion-reduce:transform-none transition-transform focus-ring"
               >
                 <span className="font-serif font-bold text-lsc-rose">{shelf.title}</span>
@@ -104,7 +105,7 @@ export default function DiscoverPage(): React.ReactElement {
     <div className="max-w-6xl mx-auto px-6 py-10 md:py-12 space-y-12">
       <header className="space-y-2">
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          Discover
+          {t('discover.pageTitle', 'Discover')}
         </h1>
         <p className="text-earth-600 dark:text-cream-400 max-w-2xl">
           {t('discover.intro', 'Start here. See what just landed, follow a reader shelf, or head straight to the full catalog.')}

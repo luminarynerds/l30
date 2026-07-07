@@ -32,7 +32,7 @@ class TestConcurrentCheckout:
         self, test_db: AsyncSession, test_patron, test_catalog_item
     ):
         """Test that same user cannot checkout same item twice concurrently."""
-        from app.api.v1.circulation import checkout_item
+        from app.services.unified_circulation_service import checkout_item
         from app.schemas.circulation import CheckoutCreate
 
         # Simulate two concurrent checkout attempts
@@ -223,7 +223,7 @@ class TestConcurrentFineCalculation:
         """Test that overdue fine calculation is idempotent under concurrent access."""
         from sqlalchemy import func, select
 
-        from app.api.v1.circulation import check_and_create_overdue_fine
+        from app.services.fine_service import check_and_create_overdue_fine
 
         # Create overdue checkout
         checkout = Checkout(

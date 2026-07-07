@@ -35,7 +35,7 @@ def _make_user(user_id=42):
 class TestPatronFinePrivacy:
 
     @pytest.mark.asyncio
-    async def test_patron_fines_excludes_staff_fields(self, test_db, test_patron):
+    async def test_patron_fines_excludes_staff_fields(self, test_db, test_patron, test_staff):
         from httpx import AsyncClient, ASGITransport
         from app.core.database import get_db
         from app.api.v1.auth.helpers import get_current_user
@@ -51,7 +51,7 @@ class TestPatronFinePrivacy:
             amount_paid=Decimal("0.00"),
             description="Overdue by 3 day(s)",
             notes="Staff note: patron was out of town",
-            waived_by_id=99,
+            waived_by_id=test_staff.id,
         )
         test_db.add(fine)
         await test_db.commit()

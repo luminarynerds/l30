@@ -50,7 +50,7 @@ import {
   type DueRemindersResponse,
 } from '../api/interlibrary-loan-api'
 import { listBranches, type Branch } from '../api/branch-api'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { clean } from '@/lib/utils'
 import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
@@ -76,10 +76,47 @@ const STATUS_COLORS: Record<ILLRequestStatus, string> = {
   lost: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
 }
 
+const STATUS_LABEL_KEYS: Record<ILLRequestStatus, string> = {
+  pending: 'interlibraryLoan.statusPending',
+  searching: 'interlibraryLoan.statusSearching',
+  located: 'interlibraryLoan.statusLocated',
+  not_found: 'interlibraryLoan.statusNotFound',
+  submitted: 'interlibraryLoan.statusSubmitted',
+  approved: 'interlibraryLoan.statusApproved',
+  denied: 'interlibraryLoan.statusDenied',
+  in_transit: 'interlibraryLoan.statusInTransit',
+  received: 'interlibraryLoan.statusReceived',
+  checked_out: 'interlibraryLoan.statusCheckedOut',
+  returned: 'interlibraryLoan.statusReturned',
+  return_in_transit: 'interlibraryLoan.statusReturnInTransit',
+  completed: 'interlibraryLoan.statusCompleted',
+  cancelled: 'interlibraryLoan.statusCancelled',
+  lost: 'interlibraryLoan.statusLost',
+}
+
+const STATUS_FALLBACKS: Record<ILLRequestStatus, string> = {
+  pending: 'Pending',
+  searching: 'Searching',
+  located: 'Located',
+  not_found: 'Not Found',
+  submitted: 'Submitted',
+  approved: 'Approved',
+  denied: 'Denied',
+  in_transit: 'In Transit',
+  received: 'Received',
+  checked_out: 'Checked Out',
+  returned: 'Returned',
+  return_in_transit: 'Return In Transit',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+  lost: 'Lost',
+}
+
 function StatusBadge({ status }: { status: ILLRequestStatus }) {
-  const label = status.replace(/_/g, ' ')
+  const { t } = useTranslation()
+  const label = t(STATUS_LABEL_KEYS[status], STATUS_FALLBACKS[status])
   return (
-    <span role="status" className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${STATUS_COLORS[status] || 'bg-earth-100 text-earth-800 dark:text-earth-100'}`}>
+    <span role="status" className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[status] || 'bg-earth-100 text-earth-800 dark:text-earth-100'}`}>
       {label}
     </span>
   )
@@ -88,7 +125,7 @@ function StatusBadge({ status }: { status: ILLRequestStatus }) {
 function formatDate(d: string | null): string {
   if (!d) return '--'
   const safe = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d + 'T12:00:00' : d
-  return new Date(safe).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return new Date(safe).toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 // ==================== Patron: Request Form ====================
@@ -145,19 +182,19 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-md p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-          Request from Another Library
+          {t('interlibraryLoan.requestFromAnotherLibrary', 'Request from Another Library')}
         </h3>
         <button onClick={onClose} className="text-earth-600 hover:text-earth-600 dark:text-earth-200 dark:hover:text-earth-300">
           <X className="w-5 h-5" />
         </button>
       </div>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-        We don't have it? We'll get it for you! Fill in the details below and we'll search partner libraries.
+        {t('interlibraryLoan.weDontHaveItWell', "We don't have it? We'll get it for you! Fill in the details below and we'll search partner libraries.")}
       </p>
 
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title *</label>
+          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('interlibraryLoan.titleLabel', 'Title *')}</label>
           <input
             type="text"
             value={title}
@@ -168,7 +205,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author</label>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('interlibraryLoan.authorLabel', 'Author')}</label>
             <input
               type="text"
               value={author}
@@ -178,7 +215,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">ISBN</label>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('interlibraryLoan.isbnLabel', 'ISBN')}</label>
             <input
               type="text"
               value={isbn}
@@ -189,7 +226,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Need by date</label>
+          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('interlibraryLoan.needByDateLabel', 'Need by date')}</label>
           <input
             type="date"
             value={neededBy}
@@ -198,20 +235,20 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Pickup Branch</label>
+          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('interlibraryLoan.pickupBranchLabel', 'Pickup Branch')}</label>
           <select
             value={pickupBranchId}
             onChange={(e) => setPickupBranchId(e.target.value ? Number(e.target.value) : '')}
             className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
-            <option value="">Select a branch (optional)</option>
+            <option value="">{t('interlibraryLoan.selectABranchOptional', 'Select a branch (optional)')}</option>
             {branches.map((b) => (
               <option key={b.id} value={b.id}>{b.name}</option>
             ))}
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Notes</label>
+          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">{t('interlibraryLoan.notesLabel', 'Notes')}</label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -227,7 +264,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
             <div className="flex items-center gap-2 mb-2">
               <Search className="w-4 h-4 text-brand-500" />
               <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
-                Partner Library Availability
+                {t('interlibraryLoan.partnerLibraryAvailability', 'Partner Library Availability')}
               </span>
               {isSearching && <Loader2 className="w-4 h-4 motion-safe:animate-spin text-brand-500" />}
             </div>
@@ -240,7 +277,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
                       <span className="text-lsc-dark dark:text-lsc-cream">{r.partner_library_name}</span>
                     </div>
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                      ~{r.estimated_delivery_days} days {r.lending_fee > 0 ? `($${r.lending_fee})` : '(free)'}
+                      {t('interlibraryLoan.estimatedDeliveryDays', { days: r.estimated_delivery_days })} {r.lending_fee > 0 ? `($${r.lending_fee})` : t('interlibraryLoan.free', '(free)')}
                     </span>
                   </li>
                 ))}
@@ -248,7 +285,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
             ) : (
               !isSearching && (
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  No results yet. Keep typing to search partner catalogs.
+                  {t('interlibraryLoan.noResultsYetKeepTyping', 'No results yet. Keep typing to search partner catalogs.')}
                 </p>
               )
             )}
@@ -265,7 +302,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
           ) : (
             <Send className="w-4 h-4" />
           )}
-          Submit Request
+          {t('interlibraryLoan.submitRequestBtn', 'Submit Request')}
         </button>
       </div>
     </div>
@@ -281,6 +318,7 @@ function PatronRequestCard({
   request: ILLPatronView
   token: string
 }) {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
   const queryClient = useQueryClient()
 
@@ -300,7 +338,7 @@ function PatronRequestCard({
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">
           <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream truncate">
-            {request.title || 'Untitled Request'}
+            {request.title || t('interlibraryLoan.untitledRequest', 'Untitled Request')}
           </h4>
           {request.author && (
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{request.author}</p>
@@ -312,12 +350,12 @@ function PatronRequestCard({
       <div className="mt-3 flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         <span className="flex items-center gap-1">
           <Clock className="w-3 h-3" />
-          Requested {formatDate(request.created_at)}
+          {t('interlibraryLoan.requestedOn', { date: formatDate(request.created_at) })}
         </span>
         {request.due_date && !['completed', 'cancelled', 'lost'].includes(request.status) && (
           <span className="flex items-center gap-1">
             <AlertCircle className="w-3 h-3" />
-            Due {formatDate(request.due_date)}
+            {t('interlibraryLoan.dueOn', { date: formatDate(request.due_date) })}
           </span>
         )}
       </div>
@@ -330,7 +368,9 @@ function PatronRequestCard({
         className="mt-2 flex items-center gap-1 text-xs text-brand-600 dark:text-brand-400 hover:underline"
       >
         {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-        {expanded ? 'Hide' : 'Show'} tracking updates ({request.tracking_updates.length})
+        {expanded
+          ? t('interlibraryLoan.hideTrackingUpdates', { count: request.tracking_updates.length })
+          : t('interlibraryLoan.showTrackingUpdates', { count: request.tracking_updates.length })}
       </button>
 
       {expanded && request.tracking_updates.length > 0 && (
@@ -351,7 +391,7 @@ function PatronRequestCard({
           className="mt-3 text-xs text-status-danger-600 dark:text-status-danger-400 hover:underline flex items-center gap-1"
         >
           {cancelMutation.isPending ? <Loader2 className="w-3 h-3 motion-safe:animate-spin" /> : <XCircle className="w-3 h-3" />}
-          Cancel request
+          {t('interlibraryLoan.cancelRequestBtn', 'Cancel request')}
         </button>
       )}
     </div>
@@ -361,24 +401,25 @@ function PatronRequestCard({
 // ==================== Staff: Dashboard Cards ====================
 
 function FillRateCard({ report }: { report: ILLFillRateReport }) {
+  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-4">
       <div className="flex items-center gap-2 mb-3">
         <BarChart3 className="w-5 h-5 text-brand-500" />
-        <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Fill Rate</h3>
+        <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{t('interlibraryLoan.fillRateTitle', 'Fill Rate')}</h3>
       </div>
       <div className="text-3xl font-bold text-brand-600 dark:text-brand-400">
         {report.fill_rate_percent}%
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-        <div>Total: {report.total_requests}</div>
-        <div>Filled: {report.filled_requests}</div>
-        <div>Unfilled: {report.unfilled_requests}</div>
-        <div>Cancelled: {report.cancelled_requests}</div>
+        <div>{t('interlibraryLoan.totalLabel', { count: report.total_requests })}</div>
+        <div>{t('interlibraryLoan.filledLabel', { count: report.filled_requests })}</div>
+        <div>{t('interlibraryLoan.unfilledLabel', { count: report.unfilled_requests })}</div>
+        <div>{t('interlibraryLoan.cancelledLabel', { count: report.cancelled_requests })}</div>
       </div>
       {report.average_turnaround_days && (
         <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-          Avg turnaround: {report.average_turnaround_days} days
+          {t('interlibraryLoan.avgTurnaround', { days: report.average_turnaround_days })}
         </p>
       )}
     </div>
@@ -386,35 +427,36 @@ function FillRateCard({ report }: { report: ILLFillRateReport }) {
 }
 
 function ReciprocalCard({ dashboard }: { dashboard: ReciprocallLendingDashboard }) {
+  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-4">
       <div className="flex items-center gap-2 mb-3">
         <ArrowLeftRight className="w-5 h-5 text-brand-500" />
-        <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Reciprocal Lending</h3>
+        <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{t('interlibraryLoan.reciprocalLendingTitle', 'Reciprocal Lending')}</h3>
       </div>
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div>
-          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Partners</div>
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('interlibraryLoan.partnersLabel', 'Partners')}</div>
           <div className="font-semibold text-lsc-dark dark:text-lsc-cream">
             {dashboard.active_partners}/{dashboard.total_partners}
           </div>
         </div>
         <div>
-          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Net Cost</div>
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('interlibraryLoan.netCostLabel', 'Net Cost')}</div>
           <div className="font-semibold text-lsc-dark dark:text-lsc-cream">${dashboard.net_cost}</div>
         </div>
         <div>
-          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Borrowed</div>
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('interlibraryLoan.borrowedLabel', 'Borrowed')}</div>
           <div className="font-semibold text-lsc-dark dark:text-lsc-cream">{dashboard.total_items_borrowed}</div>
         </div>
         <div>
-          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Lent</div>
+          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('interlibraryLoan.lentLabel', 'Lent')}</div>
           <div className="font-semibold text-lsc-dark dark:text-lsc-cream">{dashboard.total_items_lent}</div>
         </div>
       </div>
       {dashboard.partner_stats.length > 0 && (
         <div className="mt-3 space-y-2">
-          <h4 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">By Partner</h4>
+          <h4 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('interlibraryLoan.byPartnerLabel', 'By Partner')}</h4>
           {dashboard.partner_stats.map((ps) => (
             <div
               key={ps.partner_library_id}
@@ -422,7 +464,7 @@ function ReciprocalCard({ dashboard }: { dashboard: ReciprocallLendingDashboard 
             >
               <span className="text-lsc-dark/70 dark:text-lsc-cream/70 truncate">{ps.partner_library_name}</span>
               <span className="text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap ml-2">
-                B:{ps.items_borrowed} L:{ps.items_lent} ({ps.fill_rate_percent}%)
+                {t('interlibraryLoan.borrowedLentAbbrev', { borrowed: ps.items_borrowed, lent: ps.items_lent, percent: ps.fill_rate_percent })}
               </span>
             </div>
           ))}
@@ -433,20 +475,21 @@ function ReciprocalCard({ dashboard }: { dashboard: ReciprocallLendingDashboard 
 }
 
 function DueRemindersCard({ reminders }: { reminders: DueRemindersResponse }) {
+  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-4">
       <div className="flex items-center gap-2 mb-3">
         <Clock className="w-5 h-5 text-status-warning-500" />
-        <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Due Date Alerts</h3>
+        <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{t('interlibraryLoan.dueDateAlertsTitle', 'Due Date Alerts')}</h3>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="text-center p-3 rounded-lg bg-status-warning-50 dark:bg-status-warning-900/20">
           <div className="text-2xl font-bold text-status-warning-600 dark:text-status-warning-400">{reminders.upcoming_count}</div>
-          <div className="text-xs text-status-warning-700 dark:text-status-warning-300">Due Soon</div>
+          <div className="text-xs text-status-warning-700 dark:text-status-warning-300">{t('interlibraryLoan.dueSoonLabel', 'Due Soon')}</div>
         </div>
         <div className="text-center p-3 rounded-lg bg-status-danger-50 dark:bg-status-danger-900/20">
           <div className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">{reminders.overdue_count}</div>
-          <div className="text-xs text-status-danger-700 dark:text-status-danger-300">Overdue</div>
+          <div className="text-xs text-status-danger-700 dark:text-status-danger-300">{t('interlibraryLoan.overdueLabel', 'Overdue')}</div>
         </div>
       </div>
     </div>
@@ -529,7 +572,7 @@ function StaffRequestRow({
               onClick={() => autoSearchMutation.mutate()}
               disabled={autoSearchMutation.isPending}
               className="p-1 rounded text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-900/30"
-              title="Auto-search partners"
+              title={t('interlibraryLoan.autoSearchPartnersTitle', 'Auto-search partners')}
             >
               {autoSearchMutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
             </button>
@@ -538,7 +581,7 @@ function StaffRequestRow({
             <button
               onClick={() => advanceStatus('in_transit')}
               className="p-1 rounded text-lsc-rose dark:text-lsc-rose-light hover:bg-earth-50 dark:hover:bg-earth-800/30"
-              title="Mark as shipped"
+              title={t('interlibraryLoan.markAsShippedTitle', 'Mark as shipped')}
             >
               <Truck className="w-4 h-4" />
             </button>
@@ -547,7 +590,7 @@ function StaffRequestRow({
             <button
               onClick={() => advanceStatus('received')}
               className="p-1 rounded text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-900/30"
-              title="Mark as received"
+              title={t('interlibraryLoan.markAsReceivedTitle', 'Mark as received')}
             >
               <Package className="w-4 h-4" />
             </button>
@@ -566,7 +609,7 @@ function StaffRequestRow({
               <button
                 onClick={() => advanceStatus('returned')}
                 className="p-1 rounded text-status-warning-600 hover:bg-status-warning-50 dark:hover:bg-status-warning-900/30"
-                title="Patron returned"
+                title={t('interlibraryLoan.patronReturnedTitle', 'Patron returned')}
               >
                 <CheckCircle className="w-4 h-4" />
               </button>
@@ -574,7 +617,7 @@ function StaffRequestRow({
                 onClick={() => renewMutation.mutate()}
                 disabled={renewMutation.isPending || request.renewal_count >= request.max_renewals}
                 className="p-1 rounded text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-900/30 disabled:opacity-30"
-                title="Renew"
+                title={t('interlibraryLoan.renewTitle', 'Renew')}
               >
                 <RefreshCw className="w-4 h-4" />
               </button>
@@ -603,7 +646,7 @@ function StaffRequestRow({
             <button
               onClick={() => advanceStatus('completed')}
               className="p-1 rounded text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/30"
-              title="Mark completed"
+              title={t('interlibraryLoan.markCompletedTitle', 'Mark completed')}
             >
               <CheckCircle className="w-4 h-4" />
             </button>
@@ -680,37 +723,37 @@ export default function InterlibraryLoanPage() {
       <PageContainer className="py-12 text-center">
         <BookOpen className="w-12 h-12 text-brand-500 mx-auto mb-4" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Interlibrary Loan
+          {t('interlibraryLoan.pageTitle', 'Interlibrary Loan')}
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-          Please sign in to request items from other libraries.
+          {t('interlibraryLoan.signInToRequestItems', 'Please sign in to request items from other libraries.')}
         </p>
       </PageContainer>
     )
   }
 
   const tabs = [
-    { id: 'my-requests' as Tab, label: 'My Requests', icon: BookOpen },
+    { id: 'my-requests' as Tab, label: t('interlibraryLoan.tabMyRequests', 'My Requests'), icon: BookOpen },
     ...(isStaff
       ? [
-          { id: 'staff-requests' as Tab, label: 'All Requests', icon: Package },
-          { id: 'partners' as Tab, label: 'Partner Libraries', icon: Building2 },
-          { id: 'reports' as Tab, label: 'Reports & Dashboard', icon: BarChart3 },
+          { id: 'staff-requests' as Tab, label: t('interlibraryLoan.tabAllRequests', 'All Requests'), icon: Package },
+          { id: 'partners' as Tab, label: t('interlibraryLoan.tabPartnerLibraries', 'Partner Libraries'), icon: Building2 },
+          { id: 'reports' as Tab, label: t('interlibraryLoan.tabReportsDashboard', 'Reports & Dashboard'), icon: BarChart3 },
         ]
       : []),
   ]
 
   return (
 
-    <AdminShell title="Interlibrary Loan">    <PageContainer className="py-8">
+    <AdminShell title={t('interlibraryLoan.pageTitle', 'Interlibrary Loan')}>    <PageContainer className="py-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Interlibrary Loan
+            {t('interlibraryLoan.pageTitle', 'Interlibrary Loan')}
           </h1>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-            Borrow materials from partner libraries
+            {t('interlibraryLoan.pageSubtitle', 'Borrow materials from partner libraries')}
           </p>
         </div>
         <button
@@ -718,7 +761,7 @@ export default function InterlibraryLoanPage() {
           className="flex items-center gap-2 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
-          New Request
+          {t('interlibraryLoan.newRequestBtn', 'New Request')}
         </button>
       </div>
 
@@ -762,13 +805,13 @@ export default function InterlibraryLoanPage() {
             <div className="text-center py-12">
               <BookOpen className="w-10 h-10 text-earth-300 dark:text-earth-600 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                No interlibrary loan requests yet.
+                {t('interlibraryLoan.noRequestsYet', 'No interlibrary loan requests yet.')}
               </p>
               <button
                 onClick={() => setShowNewForm(true)}
                 className="mt-3 text-sm text-brand-600 dark:text-brand-400 hover:underline"
               >
-                Request an item from another library
+                {t('interlibraryLoan.requestFromAnotherLibraryLink', 'Request an item from another library')}
               </button>
             </div>
           )}
@@ -784,19 +827,19 @@ export default function InterlibraryLoanPage() {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
-              <option value="">Active requests</option>
-              <option value="pending">Pending</option>
-              <option value="searching">Searching</option>
-              <option value="located">Located</option>
-              <option value="submitted">Submitted</option>
-              <option value="approved">Approved</option>
-              <option value="in_transit">In Transit</option>
-              <option value="received">Received</option>
-              <option value="checked_out">Checked Out</option>
-              <option value="returned">Returned</option>
-              <option value="return_in_transit">Return In Transit</option>
-              <option value="completed">Completed</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="">{t('interlibraryLoan.filterActiveRequests', 'Active requests')}</option>
+              <option value="pending">{t(STATUS_LABEL_KEYS.pending, STATUS_FALLBACKS.pending)}</option>
+              <option value="searching">{t(STATUS_LABEL_KEYS.searching, STATUS_FALLBACKS.searching)}</option>
+              <option value="located">{t(STATUS_LABEL_KEYS.located, STATUS_FALLBACKS.located)}</option>
+              <option value="submitted">{t(STATUS_LABEL_KEYS.submitted, STATUS_FALLBACKS.submitted)}</option>
+              <option value="approved">{t(STATUS_LABEL_KEYS.approved, STATUS_FALLBACKS.approved)}</option>
+              <option value="in_transit">{t(STATUS_LABEL_KEYS.in_transit, STATUS_FALLBACKS.in_transit)}</option>
+              <option value="received">{t(STATUS_LABEL_KEYS.received, STATUS_FALLBACKS.received)}</option>
+              <option value="checked_out">{t(STATUS_LABEL_KEYS.checked_out, STATUS_FALLBACKS.checked_out)}</option>
+              <option value="returned">{t(STATUS_LABEL_KEYS.returned, STATUS_FALLBACKS.returned)}</option>
+              <option value="return_in_transit">{t(STATUS_LABEL_KEYS.return_in_transit, STATUS_FALLBACKS.return_in_transit)}</option>
+              <option value="completed">{t(STATUS_LABEL_KEYS.completed, STATUS_FALLBACKS.completed)}</option>
+              <option value="cancelled">{t(STATUS_LABEL_KEYS.cancelled, STATUS_FALLBACKS.cancelled)}</option>
             </select>
           </div>
 
@@ -809,12 +852,12 @@ export default function InterlibraryLoanPage() {
               <table className="w-full text-left">
                 <thead className="bg-earth-50 dark:bg-earth-750">
                   <tr>
-                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Title</th>
-                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Status</th>
-                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Partner</th>
-                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Due</th>
-                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Cost</th>
-                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th>
+                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">{t('interlibraryLoan.tableHeaderTitle', 'Title')}</th>
+                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">{t('interlibraryLoan.tableHeaderStatus', 'Status')}</th>
+                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">{t('interlibraryLoan.tableHeaderPartner', 'Partner')}</th>
+                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">{t('interlibraryLoan.tableHeaderDue', 'Due')}</th>
+                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">{t('interlibraryLoan.tableHeaderCost', 'Cost')}</th>
+                    <th className="px-4 py-3 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">{t('interlibraryLoan.tableHeaderActions', 'Actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -826,7 +869,7 @@ export default function InterlibraryLoanPage() {
             </div>
           ) : (
             <p className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
-              No ILL requests found.
+              {t('interlibraryLoan.noIllRequestsFound', 'No ILL requests found.')}
             </p>
           )}
         </div>
@@ -862,20 +905,20 @@ export default function InterlibraryLoanPage() {
                     </p>
                   )}
                   <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <div>Lending fee: ${p.lending_fee}</div>
-                    <div>Loan: {p.max_loan_days} days</div>
-                    <div>Renewals: {p.max_renewals}</div>
+                    <div>{t('interlibraryLoan.lendingFeeLabel', { fee: p.lending_fee })}</div>
+                    <div>{t('interlibraryLoan.loanDaysLabel', { days: p.max_loan_days })}</div>
+                    <div>{t('interlibraryLoan.renewalsLabel', { count: p.max_renewals })}</div>
                     <div>
                       {p.reciprocal_agreement ? (
-                        <span className="text-status-success-600 dark:text-status-success-400">Reciprocal</span>
+                        <span className="text-status-success-600 dark:text-status-success-400">{t('interlibraryLoan.reciprocalBadge', 'Reciprocal')}</span>
                       ) : (
-                        'No agreement'
+                        t('interlibraryLoan.noAgreementLabel', 'No agreement')
                       )}
                     </div>
                   </div>
                   {p.contact_name && (
                     <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                      Contact: {p.contact_name} {p.contact_email ? `(${p.contact_email})` : ''}
+                      {t('interlibraryLoan.contactInfo', { name: p.contact_name, email: p.contact_email ? `(${p.contact_email})` : '' })}
                     </p>
                   )}
                 </div>
@@ -883,7 +926,7 @@ export default function InterlibraryLoanPage() {
             </div>
           ) : (
             <p className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
-              No partner libraries configured yet.
+              {t('interlibraryLoan.noPartnerLibrariesConfigured', 'No partner libraries configured yet.')}
             </p>
           )}
         </div>

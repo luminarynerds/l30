@@ -21,7 +21,7 @@ import {
   Info
 } from 'lucide-react'
 import api from '@/lib/api-client'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
 
 type ServiceStatus = 'operational' | 'degraded' | 'outage' | 'maintenance' | 'unknown'
@@ -123,7 +123,7 @@ function getStatusLabel(status: ServiceStatus): string {
 }
 
 function formatDateTime(date: Date): string {
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString(getCurrentLocale(), {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',

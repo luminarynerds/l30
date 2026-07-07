@@ -20,6 +20,7 @@ import MyHoursPanel from "../panels/MyHoursPanel"
 import ClockInOutButton from "../panels/ClockInOutButton"
 import { fairSchedulingApi } from "@/api/fair-scheduling-api"
 import { getTimesheetToday } from "@/api/domains/staff/staff-presence-api"
+import { getCurrentLocale } from '@/i18n'
 
 const LIBRARY_TIMEZONE = "America/New_York"
 const HANDOFF_WINDOW_MIN = 30
@@ -44,7 +45,7 @@ function useNearShiftEnd(): boolean {
   }, [data])
 
   if (!todayShift) return false
-  const nowStr = new Date().toLocaleString("en-US", { timeZone: LIBRARY_TIMEZONE })
+  const nowStr = new Date().toLocaleString(getCurrentLocale(), { timeZone: LIBRARY_TIMEZONE })
   const now = new Date(nowStr)
   const [hh, mm, ss] = todayShift.scheduled_end.split(":").map(Number)
   const end = new Date(now)

@@ -134,33 +134,53 @@ export default function AboutLibraryContent(): React.ReactElement {
   const { isFeatureEnabled } = useOrganizationFeatures()
   usePageTitle(t('about.aboutTheLibrary'))
 
-  const timelineEvents: TimelineEvent[] = useMemo(() => [
-    {
-      year: '1952',
-      title: t('about.timeline.1952.title'),
-      description: t('about.opensInADonatedStorefront'),
-    },
-    {
-      year: '1985',
-      title: t('about.timeline.1985.title'),
-      description: t('about.movesIntoOurCurrentBuilding'),
-    },
-    {
-      year: '1997',
-      title: t('about.timeline.1997.title'),
-      description: t('about.timeline.1997.description'),
-    },
-    {
-      year: '2020',
-      title: t('about.timeline.2020.title'),
-      description: t('about.curbsidePickupVirtualStoryTimes'),
-    },
-    {
-      year: '2026',
-      title: t('about.timeline.2026.title'),
-      description: t('about.toolLendingLegalClinicsWorkforce'),
-    },
-  ], [t]);
+  // Tenant-set story (Admin > Branding) wins; the stock i18n timeline is
+  // only a fallback for installs that haven't written their own yet.
+  const tenantTimeline = branding.about_story?.timeline
+  const tenantIntro = branding.about_story?.intro
+  const tenantNote = branding.about_story?.director_note
+  const directorNote =
+    tenantNote && tenantNote.paragraphs && tenantNote.paragraphs.length > 0 ? tenantNote : null
+  const storyIntro: string[] =
+    tenantIntro && tenantIntro.length > 0
+      ? tenantIntro
+      : [t('about.storyParagraph1'), t('about.storyParagraph2')]
+  const timelineEvents: TimelineEvent[] = useMemo(() => {
+    if (tenantTimeline && tenantTimeline.length > 0) {
+      return tenantTimeline.map((e) => ({
+        year: e.year,
+        title: e.title,
+        description: e.description,
+      }))
+    }
+    return [
+      {
+        year: '1952',
+        title: t('about.timeline.1952.title'),
+        description: t('about.opensInADonatedStorefront'),
+      },
+      {
+        year: '1985',
+        title: t('about.timeline.1985.title'),
+        description: t('about.movesIntoOurCurrentBuilding'),
+      },
+      {
+        year: '1997',
+        title: t('about.timeline.1997.title'),
+        description: t('about.timeline.1997.description'),
+      },
+      {
+        year: '2020',
+        title: t('about.timeline.2020.title'),
+        description: t('about.curbsidePickupVirtualStoryTimes'),
+      },
+      {
+        year: '2026',
+        title: t('about.timeline.2026.title'),
+        description: t('about.toolLendingLegalClinicsWorkforce'),
+      },
+    ]
+  }, [t, tenantTimeline]);
 
   const { data: staffBios, isLoading: staffLoading } = useQuery({
     queryKey: ['staffBios'],
@@ -244,12 +264,14 @@ export default function AboutLibraryContent(): React.ReactElement {
                   {t('about.howWeGotHere')}
                 </h2>
               </div>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
-                {t('about.storyParagraph1')}
-              </p>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
-                {t('about.storyParagraph2')}
-              </p>
+              {storyIntro.map((paragraph, i) => (
+                <p
+                  key={i}
+                  className={`text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed ${i < storyIntro.length - 1 ? 'mb-4' : ''}`}
+                >
+                  {paragraph}
+                </p>
+              ))}
             </div>
             <div className="space-y-4">
               {timelineEvents.map((event) => (
@@ -270,28 +292,49 @@ export default function AboutLibraryContent(): React.ReactElement {
         </div>
       </section>
 
-      {/* A Note From the Director */}
-      <section aria-labelledby="about-director" className="py-10 bg-earth-50 dark:bg-earth-900">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="flex items-start gap-6">
-            <div className="flex-shrink-0 w-12 h-12 bg-lsc-rose/10 rounded-full flex items-center justify-center mt-1">
-              <Heart className="w-6 h-6 text-lsc-rose" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 id="about-director" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-                {t('about.directorNote')}
-              </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-3">
-                {t('about.directorNoteParagraph1')}
-              </p>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
-                {t('about.directorNoteParagraph2')}
-              </p>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 font-medium italic">— Marlene W., Director</p>
+      {/* A Note From the Director -- tenant note from branding, stock i18n
+          fallback, or hidden entirely via about_story.hide_director_note. */}
+      {!branding.about_story?.hide_director_note && (
+        <section aria-labelledby="about-director" className="py-10 bg-earth-50 dark:bg-earth-900">
+          <div className="container mx-auto px-4 max-w-3xl">
+            <div className="flex items-start gap-6">
+              <div className="flex-shrink-0 w-12 h-12 bg-lsc-rose/10 rounded-full flex items-center justify-center mt-1">
+                <Heart className="w-6 h-6 text-lsc-rose" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 id="about-director" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+                  {t('about.directorNote')}
+                </h2>
+                {directorNote ? (
+                  <>
+                    {directorNote.paragraphs.map((paragraph, i) => (
+                      <p
+                        key={i}
+                        className={`text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed ${i < directorNote.paragraphs.length - 1 ? 'mb-3' : ''}`}
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
+                    {directorNote.signature && (
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 font-medium italic">— {directorNote.signature}</p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-3">
+                      {t('about.directorNoteParagraph1')}
+                    </p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
+                      {t('about.directorNoteParagraph2')}
+                    </p>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 font-medium italic">— Marlene W., Director</p>
+                  </>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* By the Numbers -- live stats */}
       <section aria-labelledby="about-stats" className="py-10 bg-sage-100 dark:bg-sage-900">

@@ -43,9 +43,9 @@ def patron_token(test_patron):
 class TestLockUserEndpoint:
     """Test the lock user endpoint."""
 
-    def test_lock_user_endpoint_success(self, client: TestClient, test_admin, test_patron, admin_token):
+    async def test_lock_user_endpoint_success(self, client: TestClient, test_admin, test_patron, admin_token):
         """Test that lock user endpoint works for admin."""
-        response = client.post(
+        response = await client.post(
             f"/api/v1/users/{test_patron.id}/lock",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -55,7 +55,7 @@ class TestLockUserEndpoint:
         assert data["id"] == test_patron.id
         assert data["locked_until"] is not None
 
-    def test_lock_user_prevents_login(self, client: TestClient, test_admin, admin_token, test_db):
+    async def test_lock_user_prevents_login(self, client: TestClient, test_admin, admin_token, test_db):
         """Test that a locked user cannot login."""
         # Create a user to lock
         from app.core.security import hash_password
@@ -72,47 +72,47 @@ class TestLockUserEndpoint:
         test_db.add(user)
         # We need to commit synchronously in this context
         import asyncio
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(user))
+        await test_db.commit()
+        await test_db.refresh(user)
 
         # Lock the user
-        lock_response = client.post(
+        lock_response = await client.post(
             f"/api/v1/users/{user.id}/lock",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
         assert lock_response.status_code == status.HTTP_200_OK
 
         # Try to login as the locked user
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
-            data={"username": "tolock@example.com", "password": "TestPassword123!"},
+            json={"username": "tolock@example.com", "password": "TestPassword123!"},
         )
 
         # Should be rejected with 423 Locked status
         assert login_response.status_code == status.HTTP_423_LOCKED
 
-    def test_lock_user_requires_admin(self, client: TestClient, test_patron, patron_token):
+    async def test_lock_user_requires_admin(self, client: TestClient, test_patron, patron_token):
         """Test that non-admin users cannot lock accounts."""
-        response = client.post(
+        response = await client.post(
             f"/api/v1/users/{test_patron.id}/lock",
             headers={"Authorization": f"Bearer {patron_token}"},
         )
 
         assert response.status_code in [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN]
 
-    def test_cannot_lock_own_account(self, client: TestClient, test_admin, admin_token):
+    async def test_cannot_lock_own_account(self, client: TestClient, test_admin, admin_token):
         """Test that admin cannot lock their own account."""
-        response = client.post(
+        response = await client.post(
             f"/api/v1/users/{test_admin.id}/lock",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "own account" in response.json()["detail"].lower()
+        assert "own account" in response.json()["error"]["message"].lower()
 
-    def test_lock_nonexistent_user(self, client: TestClient, admin_token):
+    async def test_lock_nonexistent_user(self, client: TestClient, admin_token):
         """Test locking a non-existent user returns 404."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/users/99999/lock",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -124,17 +124,17 @@ class TestLockUserEndpoint:
 class TestUnlockUserEndpoint:
     """Test the unlock user endpoint."""
 
-    def test_unlock_user_endpoint_success(self, client: TestClient, test_admin, test_patron, admin_token, test_db):
+    async def test_unlock_user_endpoint_success(self, client: TestClient, test_admin, test_patron, admin_token, test_db):
         """Test that unlock user endpoint works for admin."""
         import asyncio
 
         # First lock the user
         test_patron.locked_until = datetime.now(timezone.utc) + timedelta(days=100)
         test_patron.failed_login_attempts = 5
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
+        await test_db.commit()
 
         # Now unlock
-        response = client.post(
+        response = await client.post(
             f"/api/v1/users/{test_patron.id}/unlock",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -144,7 +144,7 @@ class TestUnlockUserEndpoint:
         assert data["id"] == test_patron.id
         assert data["locked_until"] is None
 
-    def test_unlock_user_allows_login(self, client: TestClient, test_admin, admin_token, test_db):
+    async def test_unlock_user_allows_login(self, client: TestClient, test_admin, admin_token, test_db):
         """Test that an unlocked user can login again."""
         from app.core.security import hash_password
         import asyncio
@@ -162,50 +162,50 @@ class TestUnlockUserEndpoint:
             failed_login_attempts=5,
         )
         test_db.add(user)
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(user))
+        await test_db.commit()
+        await test_db.refresh(user)
 
         # Verify login fails while locked
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
-            data={"username": "tounlock@example.com", "password": "TestPassword123!"},
+            json={"username": "tounlock@example.com", "password": "TestPassword123!"},
         )
         assert login_response.status_code == status.HTTP_423_LOCKED
 
         # Unlock the user
-        unlock_response = client.post(
+        unlock_response = await client.post(
             f"/api/v1/users/{user.id}/unlock",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
         assert unlock_response.status_code == status.HTTP_200_OK
 
         # Now login should succeed
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
-            data={"username": "tounlock@example.com", "password": "TestPassword123!"},
+            json={"username": "tounlock@example.com", "password": "TestPassword123!"},
         )
         assert login_response.status_code == status.HTTP_200_OK
 
-    def test_unlock_user_requires_admin(self, client: TestClient, test_patron, patron_token):
+    async def test_unlock_user_requires_admin(self, client: TestClient, test_patron, patron_token):
         """Test that non-admin users cannot unlock accounts."""
-        response = client.post(
+        response = await client.post(
             f"/api/v1/users/{test_patron.id}/unlock",
             headers={"Authorization": f"Bearer {patron_token}"},
         )
 
         assert response.status_code in [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN]
 
-    def test_unlock_clears_failed_attempts(self, client: TestClient, test_admin, test_patron, admin_token, test_db):
+    async def test_unlock_clears_failed_attempts(self, client: TestClient, test_admin, test_patron, admin_token, test_db):
         """Test that unlocking also clears failed login attempts."""
         import asyncio
 
         # Set failed attempts
         test_patron.failed_login_attempts = 10
         test_patron.locked_until = datetime.now(timezone.utc) + timedelta(days=1)
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
+        await test_db.commit()
 
         # Unlock
-        response = client.post(
+        response = await client.post(
             f"/api/v1/users/{test_patron.id}/unlock",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -213,7 +213,7 @@ class TestUnlockUserEndpoint:
         assert response.status_code == status.HTTP_200_OK
 
         # Refresh from DB to verify
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(test_patron))
+        await test_db.refresh(test_patron)
         assert test_patron.failed_login_attempts == 0
         assert test_patron.locked_until is None
 
@@ -222,18 +222,18 @@ class TestUnlockUserEndpoint:
 class TestUserListEndpoint:
     """Test the list users endpoint."""
 
-    def test_list_users_requires_admin(self, client: TestClient, patron_token):
+    async def test_list_users_requires_admin(self, client: TestClient, patron_token):
         """Test that listing users requires admin role."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/users",
             headers={"Authorization": f"Bearer {patron_token}"},
         )
 
         assert response.status_code in [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN]
 
-    def test_list_users_success(self, client: TestClient, admin_token):
+    async def test_list_users_success(self, client: TestClient, admin_token):
         """Test that admin can list users."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/users",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -244,10 +244,10 @@ class TestUserListEndpoint:
         assert "total" in data
         assert isinstance(data["users"], list)
 
-    def test_list_users_with_filters(self, client: TestClient, admin_token):
+    async def test_list_users_with_filters(self, client: TestClient, admin_token):
         """Test that user list can be filtered by role."""
-        response = client.get(
-            "/api/v1/users?role=PATRON",
+        response = await client.get(
+            "/api/v1/users?role=patron",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
@@ -255,16 +255,16 @@ class TestUserListEndpoint:
         data = response.json()
         # All returned users should be patrons
         for user in data["users"]:
-            assert user["role"] == "PATRON"
+            assert user["role"] == "patron"
 
 
 @pytest.mark.integration
 class TestUserDeactivation:
     """Test user deactivation endpoint."""
 
-    def test_deactivate_user_success(self, client: TestClient, test_admin, test_patron, admin_token):
+    async def test_deactivate_user_success(self, client: TestClient, test_admin, test_patron, admin_token):
         """Test that admin can deactivate a user."""
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/users/{test_patron.id}",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -272,9 +272,9 @@ class TestUserDeactivation:
         assert response.status_code == status.HTTP_200_OK
         assert "deactivated" in response.json()["message"].lower()
 
-    def test_cannot_deactivate_own_account(self, client: TestClient, test_admin, admin_token):
+    async def test_cannot_deactivate_own_account(self, client: TestClient, test_admin, admin_token):
         """Test that admin cannot deactivate their own account."""
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/users/{test_admin.id}",
             headers={"Authorization": f"Bearer {admin_token}"},
         )

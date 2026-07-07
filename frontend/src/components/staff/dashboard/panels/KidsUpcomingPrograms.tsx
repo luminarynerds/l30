@@ -4,6 +4,7 @@
  */
 import { useTone } from '@/contexts/ToneContext'
 import type { KidsProgramSummary } from '@/api/staff-api/kids-dashboard'
+import { getCurrentLocale } from '@/i18n'
 
 const AUDIENCE_LABELS: Record<string, string> = {
   children: 'KIDS',
@@ -13,7 +14,7 @@ const AUDIENCE_LABELS: Record<string, string> = {
 }
 
 function formatDate(dateStr: string): string {
-  return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', {
+  return new Date(dateStr + 'T00:00:00').toLocaleDateString(getCurrentLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

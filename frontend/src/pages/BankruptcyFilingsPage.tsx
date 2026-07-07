@@ -13,7 +13,7 @@ import {
   type BankruptcyCourt,
   type BankruptcySearchResponse,
 } from '@/api/domains/reference/bankruptcy-api'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 
 const DATE_RANGE_OPTIONS = [
   { label: '7 days', value: 7 },
@@ -82,7 +82,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
 
   const formatDate = (dateStr: string | null): string => {
     if (!dateStr) return 'N/A'
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

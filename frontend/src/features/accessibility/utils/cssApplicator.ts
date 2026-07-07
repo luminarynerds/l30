@@ -38,12 +38,50 @@ import {
   ALL_COLOR_BLIND_MODE_CLASSES,
 } from '../config/theme.config';
 
+// Theme class application, kept separate so it can be re-asserted even on a
+// settings-cache hit. If anything else strips the theme class from <html>
+// while settings are unchanged, the cache would otherwise make the loss
+// permanent — the page then renders the :root dark tokens with light-mode
+// markup (unreadable dark-on-dark cards).
+function applyThemeClass(settings: AccessibilitySettings): void {
+  const root = document.documentElement;
+
+  if (settings.theme === 'dark') {
+    root.classList.add('dark');
+    root.classList.remove('light', 'high-contrast');
+  } else if (settings.theme === 'high-contrast') {
+    root.classList.remove('dark', 'light');
+    root.classList.add('high-contrast');
+  } else if (settings.theme === 'system') {
+    // Detect system preference
+    const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (systemPrefersDark) {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    } else {
+      root.classList.add('light');
+      root.classList.remove('dark');
+    }
+    root.classList.remove('high-contrast');
+  } else {
+    // Light theme
+    root.classList.add('light');
+    root.classList.remove('dark', 'high-contrast');
+  }
+  // Also support highContrast boolean setting for backwards compatibility
+  if (settings.highContrast && settings.theme !== 'high-contrast') {
+    root.classList.add('high-contrast');
+  }
+}
+
 export function applyThemeClasses(settings: AccessibilitySettings): void {
   // Create a hash of the current settings to detect changes
   const settingsHash = JSON.stringify(settings);
 
-  // If settings haven't changed, skip the expensive DOM operations
+  // If settings haven't changed, skip the expensive DOM operations — but
+  // always re-assert the theme class, which must survive external removal.
   if (themeCache === settingsHash) {
+    applyThemeClass(settings);
     return;
   }
 
@@ -71,32 +109,7 @@ export function applyThemeClasses(settings: AccessibilitySettings): void {
 
   // Theme
   // Explicitly handle light/dark/high-contrast/system themes to ensure proper class management
-  if (settings.theme === 'dark') {
-    root.classList.add('dark');
-    root.classList.remove('light', 'high-contrast');
-  } else if (settings.theme === 'high-contrast') {
-    root.classList.remove('dark', 'light');
-    root.classList.add('high-contrast');
-  } else if (settings.theme === 'system') {
-    // Detect system preference
-    const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (systemPrefersDark) {
-      root.classList.add('dark');
-      root.classList.remove('light');
-    } else {
-      root.classList.add('light');
-      root.classList.remove('dark');
-    }
-    root.classList.remove('high-contrast');
-  } else {
-    // Light theme
-    root.classList.add('light');
-    root.classList.remove('dark', 'high-contrast');
-  }
-  // Also support highContrast boolean setting for backwards compatibility
-  if (settings.highContrast && settings.theme !== 'high-contrast') {
-    root.classList.add('high-contrast');
-  }
+  applyThemeClass(settings);
 
   // Reduce Motion
   root.classList.toggle('reduce-motion', settings.reduceMotion);
@@ -204,8 +217,7 @@ export function applyThemeClasses(settings: AccessibilitySettings): void {
     loadTheme('colorblind').catch((e) => Sentry.captureException(e instanceof Error ? e : new Error(String(e))));
   }
 
-  // Language
-  root.setAttribute('lang', settings.language);
+  // Language: owned by I18nContext (document.documentElement.lang), not set here.
 
   // Plain Language (simplify jargon)
   root.classList.toggle('plain-language', settings.plainLanguage);

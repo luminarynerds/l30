@@ -18,7 +18,7 @@ import {
 import api from "../../api/api";
 import { getAccessToken } from "../../utils/tokenStore";
 import toast from "react-hot-toast";
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import type { BoardReport, ReportStats } from '../../components/board/BoardReportTypes'
 import { KeyMetricsCards } from '../../components/board/KeyMetricsCards'
 import { CirculationChart } from '../../components/board/CirculationChart'
@@ -147,7 +147,7 @@ export default function BoardReportsPage() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       year: "numeric",
       month: "short",
       day: "numeric",

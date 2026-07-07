@@ -64,7 +64,6 @@ input, textarea, select { font-family: inherit; }
   --border-medium: #4A4550;
   --border-subtle: #3A3540;
   --text-heading: #F0ECF0;
-  --accent-amber: #8B5E5E;
   --bg-subtle: #252030;
   --bg-muted: #2A2530;
   --dark-card-bg: #252030;
@@ -77,7 +76,6 @@ input, textarea, select { font-family: inherit; }
   --bg-dark: #1E1A24;
   --bg-purple: #2A2530;
   --accent-green: #7BA098;
-  --accent-purple: #8B5E5E;
   --text-primary-light: #F0ECF0;
   --text-primary-dark: #1E1A24;
   --focus-bg-dark: #2A2530;
@@ -95,12 +93,22 @@ input, textarea, select { font-family: inherit; }
 }
 
 @layer base {
+/* Contain full-bleed breakouts (e.g. the tenant hero photo, sized 100vw) so a
+   viewport slightly wider than the content area can't spawn a horizontal
+   scrollbar. Applied to html because html is the scroll container here; `clip`
+   (not `hidden`) avoids creating a scroll container, so position:sticky and the
+   sticky header keep working. */
+html {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #1E1A24;
-  color: #F0ECF0;
-  border-color: #4A4550;
+  background-color: var(--bg-cream);
+  color: var(--text-dark);
+  border-color: var(--border-medium);
+  overflow-x: clip;
 }
 /* WCAG 1.4.12 — ensure headings have comfortable line-height */
 h1, h2, h3, h4, h5, h6 {
@@ -111,19 +119,28 @@ h1, h2, h3, h4, h5, h6 {
 @layer base {
   .light body,
   .light #root {
-    background-color: #FAF8FA;
-    color: #1E1A24;
+    background-color: var(--bg-cream);
+    color: var(--text-dark);
   }
   .light {
-    color: #1E1A24;
+    color: var(--text-dark);
   }
 }
 
 /* ============================================================================
    Light mode support (toggled via class)
+
+   The :root:where(...) fallback also applies these tokens when <html> carries
+   no theme class at all. The :root block above holds dark tokens, so a page
+   that loses its theme class mid-session (applicator hiccup, third-party
+   script) would otherwise render dark cards under light-mode text — an
+   unreadable hybrid. Class-less must degrade to light, the public default.
+   :where() keeps specificity at (0,1,0) so this block still loses to any
+   later equal-specificity override, exactly like the bare .light selector.
    ============================================================================ */
 
-.light {
+.light,
+:root:where(:not(.dark):not(.high-contrast)) {
   color-scheme: light;
   --bg-cream: #FAF8FA;
   --text-dark: #1E1A24;
@@ -151,7 +168,10 @@ h1, h2, h3, h4, h5, h6 {
   --accent-rose-rgb: 122 64 64;
   --accent-rose-light-rgb: 139 80 80;
   --card-white: #FFFFFF;
-  --border-light: #E0DCE4;
+  /* Tenant themes derive --brand-border-rgb from surface+ink (BrandingContext);
+     the fallback is the stock cool-gray border. Scoped to .light so dark and
+     high-contrast keep their own values. */
+  --border-light: rgb(var(--brand-border-rgb, 224 220 228));
   --text-muted: #6E6A76;
   --text-muted-light: #706C78;
   --bg-subtle: #F0ECF0;
@@ -220,8 +240,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .high-contrast body,
 .high-contrast #root {
-  background-color: #FFFFFF;
-  color: #000000;
+  background-color: var(--bg-cream);
+  color: var(--text-dark);
 }
 
 /* Force all text to maximum contrast */
@@ -278,6 +298,49 @@ h1, h2, h3, h4, h5, h6 {
 .high-contrast .border-earth-200,
 .high-contrast .border-earth-300 {
   border-color: #000000 !important;
+}
+
+/* Header search overlay (.header-search-panel): an always-dark panel that
+   renders inside <header>. The light-HC rules above force header buttons and
+   earth-* text toward black, which would land on this dark chrome (measured
+   1.23:1 live 2026-07-06), so flip the whole panel light instead. The
+   .dark.high-contrast combo needs no companion: the panel is already dark
+   and the dark-HC text rules lighten its text. */
+.high-contrast:not(.dark) .header-search-panel {
+  background-color: #FFFFFF !important;
+  border-color: #000000 !important;
+}
+.high-contrast:not(.dark) .header-search-panel .bg-earth-800 {
+  background-color: #F0F0F0 !important;
+}
+.high-contrast:not(.dark) .header-search-panel .bg-earth-700,
+.high-contrast:not(.dark) .header-search-panel .hover\:bg-earth-700:hover {
+  background-color: #DDDDDD !important;
+}
+.high-contrast:not(.dark) .header-search-panel .bg-earth-600 {
+  background-color: #CCCCCC !important;
+}
+.high-contrast:not(.dark) .header-search-panel .text-lsc-cream {
+  color: #000000 !important;
+}
+.high-contrast:not(.dark) .header-search-panel .text-earth-100,
+.high-contrast:not(.dark) .header-search-panel .text-earth-200,
+.high-contrast:not(.dark) .header-search-panel .text-earth-300,
+.high-contrast:not(.dark) .header-search-panel .text-earth-400 {
+  color: #222222 !important;
+}
+.high-contrast:not(.dark) .header-search-panel .placeholder\:text-earth-300::placeholder {
+  color: #333333 !important;
+}
+.high-contrast:not(.dark) .header-search-panel .text-brand-200,
+.high-contrast:not(.dark) .header-search-panel .text-brand-300 {
+  color: var(--accent-rose) !important;
+}
+/* Active scope/facet chips: keep white label on the rose fill (the generic
+   `.high-contrast header button` rule would force it black, 3.86:1 on the
+   HC rose). Applies in both light-HC and dark-HC. */
+.high-contrast .header-search-panel button.bg-lsc-rose {
+  color: #FFFFFF !important;
 }
 
 /* Forest/sage palette overrides for high contrast */
@@ -380,6 +443,19 @@ h1, h2, h3, h4, h5, h6 {
   color: #CCCCFF !important;
 }
 
+/* The footer's earth-* text/border utilities would be forced dark by the
+   global light-HC rules above; pin them light on the forced-black footer. */
+.high-contrast footer .text-earth-300,
+.high-contrast footer .text-earth-400 {
+  color: #FFFFFF !important;
+}
+.high-contrast footer .border-earth-100,
+.high-contrast footer .border-earth-500,
+.high-contrast footer .border-earth-700,
+.high-contrast footer .border-earth-800 {
+  border-color: #FFFFFF !important;
+}
+
 /* Status badges */
 .high-contrast .bg-status-success-100 { background-color: #CCFFCC !important; }
 .high-contrast .bg-status-danger-100 { background-color: #FFCCCC !important; }
@@ -446,8 +522,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .dark.high-contrast body,
 .dark.high-contrast #root {
-  background-color: #000000;
-  color: #FFFFFF;
+  background-color: var(--bg-cream);
+  color: var(--text-dark);
 }
 
 /* Muted text -> near-white (was forced #222 on a dark surface) */
@@ -966,30 +1042,34 @@ textarea:focus-visible,
    ============================================================================ */
 
 ::selection {
-  background-color: #8B5E5E;
+  background-color: var(--accent-rose);
   color: #1E1A24;
 }
 
 .light ::selection {
-  background-color: #A86060;
+  background-color: var(--accent-rose);
   color: #FFFFFF;
 }
 
 /* ============================================================================
    L30 Identity Overrides
    Remap blue/violet/purple/indigo/cyan to dusty rose palette.
+   Rose values route through the accent vars so the remaps follow per-library
+   branding and the mode-specific accent ramps (light/dark/high-contrast)
+   instead of pinning the stock dark-mode rose. Greens stay on the static
+   lsc-green value like the token itself.
    ============================================================================ */
 
 /* --- Background colors: blue/violet/purple/indigo → dusty rose --- */
 .bg-status-info-500, .bg-status-info-600, .bg-indigo-500, .bg-indigo-600,
 .bg-violet-500, .bg-violet-600, .bg-category-500, .bg-category-600 {
-  background-color: #8B5E5E !important;
+  background-color: rgb(var(--accent-rose-rgb)) !important;
 }
 .bg-status-info-400, .bg-indigo-400, .bg-violet-400, .bg-category-400 {
-  background-color: #D49898 !important;
+  background-color: rgb(var(--accent-rose-light-rgb)) !important;
 }
 .bg-status-info-700, .bg-indigo-700, .bg-violet-700, .bg-category-700 {
-  background-color: #904E4E !important;
+  background-color: rgb(var(--accent-600-rgb)) !important;
 }
 .bg-cyan-500, .bg-cyan-600, .bg-teal-500, .bg-teal-600 {
   background-color: #7BA098 !important;
@@ -1000,17 +1080,17 @@ textarea:focus-visible,
 .hover\:bg-indigo-600:hover, .hover\:bg-indigo-700:hover,
 .hover\:bg-violet-600:hover, .hover\:bg-violet-700:hover,
 .hover\:bg-category-600:hover, .hover\:bg-category-700:hover {
-  background-color: #904E4E !important;
+  background-color: rgb(var(--accent-600-rgb)) !important;
 }
 
 /* --- Border colors --- */
 .border-status-info-500, .border-status-info-600, .border-indigo-500, .border-indigo-600,
 .border-violet-500, .border-violet-600, .border-category-500, .border-category-600,
 .border-violet-400, .border-violet-300 {
-  border-color: #8B5E5E !important;
+  border-color: rgb(var(--accent-rose-rgb)) !important;
 }
 .hover\:border-violet-400:hover, .hover\:border-status-info-500:hover {
-  border-color: #8B5E5E !important;
+  border-color: rgb(var(--accent-rose-rgb)) !important;
 }
 
 /* --- Ring colors --- */
@@ -1030,30 +1110,30 @@ textarea:focus-visible,
 /* --- Gradient stops --- */
 .from-violet-400, .from-violet-500, .from-violet-600,
 .from-blue-500, .from-blue-600, .from-indigo-500, .from-indigo-600 {
-  --tw-gradient-from: #8B5E5E !important;
+  --tw-gradient-from: rgb(var(--accent-rose-rgb)) !important;
 }
 .to-violet-400, .to-cyan-400, .to-cyan-500, .to-cyan-600,
 .to-blue-500, .to-blue-600, .to-indigo-500 {
   --tw-gradient-to: #7BA098 !important;
 }
 .via-violet-200, .via-violet-300 {
-  --tw-gradient-via: #D49898 !important;
+  --tw-gradient-via: rgb(var(--accent-rose-light-rgb)) !important;
 }
 
 /* --- Shadow colors (glow effects → subtle rose) --- */
 .shadow-violet-500\/20, .shadow-violet-500\/30,
 .shadow-blue-500\/20, .shadow-blue-500\/30 {
-  --tw-shadow-color: rgba(212, 160, 160, 0.12) !important;
+  --tw-shadow-color: rgb(var(--accent-rose-light-rgb) / 0.12) !important;
 }
 
 /* --- Dark mode variants for the above --- */
 .dark .bg-status-info-500, .dark .bg-status-info-600, .dark .bg-indigo-500, .dark .bg-indigo-600,
 .dark .bg-violet-500, .dark .bg-violet-600, .dark .bg-category-500, .dark .bg-category-600 {
-  background-color: #8B5E5E !important;
+  background-color: rgb(var(--accent-rose-rgb)) !important;
 }
 
 .dark .border-status-info-500, .dark .border-violet-400, .dark .border-violet-500 {
-  border-color: #8B5E5E !important;
+  border-color: rgb(var(--accent-rose-rgb)) !important;
 }
 .dark .border-status-info-200, .dark .border-violet-200, .dark .border-violet-300 {
   border-color: #4A3545 !important;
@@ -1198,6 +1278,20 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
 /* ============================================================================
    L30 Specific — editorial flourishes
    ============================================================================ */
+
+/* Ken Burns: slow zoom toward the building's upper-right focal point on the
+   tenant hero photo. Purely decorative. The global reduced-motion reset above
+   (@media prefers-reduced-motion + .reduce-motion toggle) disables this, so
+   motion-sensitive patrons get a static, slightly-zoomed frame. */
+@keyframes l30-ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+.l30-ken-burns {
+  transform-origin: 65% 35%;
+  animation: l30-ken-burns 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
 
 /* Subtle grain texture overlay for depth */
 .l30-grain::before {

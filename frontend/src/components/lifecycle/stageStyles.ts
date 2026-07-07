@@ -15,6 +15,7 @@ import {
   FileText,
 } from "lucide-react"
 import type { LifecycleStage } from "../../api/lifecycle-api"
+import { getCurrentLocale } from '@/i18n'
 
 export const STAGE_ICONS: Record<LifecycleStage, ElementType> = {
   selection: ListChecks,
@@ -41,7 +42,7 @@ export const STAGE_COLORS: Record<LifecycleStage, { bg: string; text: string; bo
 }
 
 export function formatLifecycleDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleString("en-US", {
+  return new Date(dateStr).toLocaleString(getCurrentLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",

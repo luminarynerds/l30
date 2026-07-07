@@ -5,6 +5,7 @@
 import { useState, useCallback } from 'react'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
+import { useTranslation } from '@/i18n'
 
 interface Room {
   id: number
@@ -44,6 +45,7 @@ interface Booking {
 export type { Room, Booking }
 
 export function useRoomBookings() {
+  const { t, language } = useTranslation()
   const [rooms, setRooms] = useState<Room[]>([])
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(false)
@@ -56,21 +58,22 @@ export function useRoomBookings() {
       let url = `${API_BASE}/rooms?`
       if (filters?.room_type) url += `room_type=${filters.room_type}&`
       if (filters?.min_capacity) url += `min_capacity=${filters.min_capacity}&`
+      if (language !== 'en') url += `lang=${encodeURIComponent(language)}&`
       const data = await api.get(url)
       setRooms(data.items || [])
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to load rooms')
+      setError(err instanceof Error ? err.message : t('roomBooking.failedToLoadRooms', 'Failed to load rooms'))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [language]) // eslint-disable-line react-hooks/exhaustive-deps -- t intentionally excluded, matches existing pattern
 
   const fetchBookings = useCallback(async (page = 1) => {
     try {
       const data = await api.get(`${API_BASE}/rooms/my/reservations?upcoming_only=false&page=${page}`)
       setBookings(data.items || [])
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to load bookings')
+      setError(err instanceof Error ? err.message : t('roomBooking.failedToLoadBookings', 'Failed to load bookings'))
     }
   }, [])
 

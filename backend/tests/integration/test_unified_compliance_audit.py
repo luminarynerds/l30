@@ -41,7 +41,7 @@ from app.models.unified_compliance_audit import (
 async def compliance_requirement(test_db, test_admin):
     """Create a test compliance requirement."""
     req = ComplianceRequirement(
-        organization_id=test_admin.organization_id or 1,
+        organization_id=1,  # User has no organization_id -- single-tenant app
         regulation_type=RegulationType.CIPA,
         requirement_code="CIPA-001",
         requirement_title="Internet content filtering for minors",
@@ -89,7 +89,7 @@ async def compliance_violation(test_db, compliance_requirement):
 async def compliance_incident(test_db, test_admin):
     """Create a test compliance incident."""
     incident = ComplianceIncident(
-        organization_id=test_admin.organization_id or 1,
+        organization_id=1,  # User has no organization_id -- single-tenant app
         incident_number="INC-20260207-TEST01",
         category=IncidentCategory.unauthorized_access,
         severity=ComplianceIncidentSeverity.major,
@@ -112,7 +112,7 @@ async def audit_entries(test_db, test_admin):
     """Create a chain of test audit entries."""
     from app.services.unified_compliance_service import UnifiedComplianceService
 
-    org_id = test_admin.organization_id or 1
+    org_id = 1  # User has no organization_id -- single-tenant app
     entries = []
     for i in range(3):
         entry = await UnifiedComplianceService.create_audit_entry(
@@ -135,7 +135,7 @@ async def audit_entries(test_db, test_admin):
 async def retention_rule(test_db, test_admin):
     """Create a test retention policy rule."""
     rule = RetentionPolicyRule(
-        organization_id=test_admin.organization_id or 1,
+        organization_id=1,  # User has no organization_id -- single-tenant app
         rule_name="Delete old checkout history",
         rule_description="Remove checkout records older than 3 years",
         data_category=DataCategory.checkout_history,
@@ -161,7 +161,7 @@ async def staff_access_entries(test_db, test_staff, test_patron):
     entries = []
     for i in range(3):
         entry = StaffAccessLog(
-            organization_id=test_staff.organization_id or 1,
+            organization_id=1,  # User has no organization_id -- single-tenant app
             staff_id=test_staff.id,
             staff_role="STAFF",
             access_type=AccessType.view,
@@ -209,12 +209,12 @@ def _get_patron_headers(test_patron):
 class TestComplianceDashboard:
     """Tests for the compliance officer dashboard endpoint."""
 
-    def test_dashboard_returns_200_for_staff(
+    async def test_dashboard_returns_200_for_staff(
         self, client, test_staff
     ):
         """Staff should be able to access the dashboard."""
         headers = _get_staff_headers(test_staff)
-        response = client.get("/api/v1/unified-compliance/dashboard", headers=headers)
+        response = await client.get("/api/v1/unified-compliance/dashboard", headers=headers)
         assert response.status_code == 200
         data = response.json()["data"]
         assert "compliance_score" in data
@@ -225,17 +225,17 @@ class TestComplianceDashboard:
         assert "law_enforcement" in data
         assert "upcoming_deadlines" in data
 
-    def test_dashboard_returns_401_without_auth(self, client):
+    async def test_dashboard_returns_401_without_auth(self, client):
         """Unauthenticated requests should be rejected."""
-        response = client.get("/api/v1/unified-compliance/dashboard")
+        response = await client.get("/api/v1/unified-compliance/dashboard")
         assert response.status_code in (401, 403)
 
-    def test_dashboard_returns_403_for_patron(
+    async def test_dashboard_returns_403_for_patron(
         self, client, test_patron
     ):
         """Patrons should not be able to access the dashboard."""
         headers = _get_patron_headers(test_patron)
-        response = client.get("/api/v1/unified-compliance/dashboard", headers=headers)
+        response = await client.get("/api/v1/unified-compliance/dashboard", headers=headers)
         assert response.status_code == 403
 
 
@@ -246,20 +246,20 @@ class TestComplianceDashboard:
 class TestComplianceRequirements:
     """Tests for compliance requirement CRUD."""
 
-    def test_list_requirements_empty(self, client, test_staff):
+    async def test_list_requirements_empty(self, client, test_staff):
         """Empty requirements list should return valid response."""
         headers = _get_staff_headers(test_staff)
-        response = client.get("/api/v1/unified-compliance/requirements", headers=headers)
+        response = await client.get("/api/v1/unified-compliance/requirements", headers=headers)
         assert response.status_code == 200
         data = response.json()["data"]
         assert "items" in data
         assert "total" in data
         assert data["total"] >= 0
 
-    def test_create_requirement_as_admin(self, client, test_admin):
+    async def test_create_requirement_as_admin(self, client, test_admin):
         """Admin should be able to create a compliance requirement."""
         headers = _get_admin_headers(test_admin)
-        response = client.post(
+        response = await client.post(
             "/api/v1/unified-compliance/requirements",
             headers=headers,
             json={
@@ -274,10 +274,10 @@ class TestComplianceRequirements:
         assert response.status_code == 200
         assert response.json()["data"]["id"] > 0
 
-    def test_create_requirement_as_staff_fails(self, client, test_staff):
+    async def test_create_requirement_as_staff_fails(self, client, test_staff):
         """Staff (non-admin) should not be able to create requirements."""
         headers = _get_staff_headers(test_staff)
-        response = client.post(
+        response = await client.post(
             "/api/v1/unified-compliance/requirements",
             headers=headers,
             json={
@@ -289,12 +289,12 @@ class TestComplianceRequirements:
         )
         assert response.status_code == 403
 
-    def test_list_requirements_with_filter(
+    async def test_list_requirements_with_filter(
         self, client, test_staff, compliance_requirement
     ):
         """Requirements can be filtered by regulation type."""
         headers = _get_staff_headers(test_staff)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/requirements",
             headers=headers,
             params={"regulation_type": "cipa"},
@@ -305,12 +305,12 @@ class TestComplianceRequirements:
         for item in data["items"]:
             assert item["regulation_type"] == "cipa"
 
-    def test_verify_requirement(
+    async def test_verify_requirement(
         self, client, test_staff, compliance_requirement
     ):
         """Staff should be able to verify a requirement."""
         headers = _get_staff_headers(test_staff)
-        response = client.post(
+        response = await client.post(
             f"/api/v1/unified-compliance/requirements/{compliance_requirement.id}/verify",
             headers=headers,
         )
@@ -318,12 +318,12 @@ class TestComplianceRequirements:
         data = response.json()["data"]
         assert "next_verification_due" in data
 
-    def test_verify_nonexistent_requirement_returns_404(
+    async def test_verify_nonexistent_requirement_returns_404(
         self, client, test_staff
     ):
         """Verifying non-existent requirement should return 404."""
         headers = _get_staff_headers(test_staff)
-        response = client.post(
+        response = await client.post(
             "/api/v1/unified-compliance/requirements/99999/verify",
             headers=headers,
         )
@@ -337,10 +337,10 @@ class TestComplianceRequirements:
 class TestAuditTrail:
     """Tests for the immutable audit trail."""
 
-    def test_query_audit_trail(self, client, test_staff, audit_entries):
+    async def test_query_audit_trail(self, client, test_staff, audit_entries):
         """Staff should be able to query the audit trail."""
         headers = _get_staff_headers(test_staff)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/audit-trail",
             headers=headers,
         )
@@ -349,12 +349,12 @@ class TestAuditTrail:
         assert "items" in data
         assert "total" in data
 
-    def test_audit_trail_entries_have_hash(
+    async def test_audit_trail_entries_have_hash(
         self, client, test_staff, audit_entries
     ):
         """Audit trail entries should include truncated hash."""
         headers = _get_staff_headers(test_staff)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/audit-trail",
             headers=headers,
         )
@@ -364,13 +364,13 @@ class TestAuditTrail:
             assert "entry_hash" in items[0]
             assert items[0]["entry_hash"].endswith("...")
 
-    def test_verify_audit_integrity_admin_only(
+    async def test_verify_audit_integrity_admin_only(
         self, client, test_admin, test_staff, audit_entries
     ):
         """Only admin should be able to verify audit integrity."""
         # Admin should work
         admin_headers = _get_admin_headers(test_admin)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/audit-trail/verify-integrity",
             headers=admin_headers,
         )
@@ -381,7 +381,7 @@ class TestAuditTrail:
 
         # Staff should fail
         staff_headers = _get_staff_headers(test_staff)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/audit-trail/verify-integrity",
             headers=staff_headers,
         )
@@ -395,19 +395,19 @@ class TestAuditTrail:
 class TestComplianceScan:
     """Tests for automated compliance scanning."""
 
-    def test_scan_requires_admin(self, client, test_staff):
+    async def test_scan_requires_admin(self, client, test_staff):
         """Scanning should require admin role."""
         headers = _get_staff_headers(test_staff)
-        response = client.post(
+        response = await client.post(
             "/api/v1/unified-compliance/scan",
             headers=headers,
         )
         assert response.status_code == 403
 
-    def test_scan_returns_results(self, client, test_admin):
+    async def test_scan_returns_results(self, client, test_admin):
         """Admin should be able to run a compliance scan."""
         headers = _get_admin_headers(test_admin)
-        response = client.post(
+        response = await client.post(
             "/api/v1/unified-compliance/scan",
             headers=headers,
         )
@@ -426,12 +426,12 @@ class TestComplianceScan:
 class TestViolations:
     """Tests for compliance violation management."""
 
-    def test_list_violations(
+    async def test_list_violations(
         self, client, test_staff, compliance_violation
     ):
         """Staff should be able to list violations."""
         headers = _get_staff_headers(test_staff)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/violations",
             headers=headers,
         )
@@ -439,12 +439,12 @@ class TestViolations:
         data = response.json()["data"]
         assert data["total"] >= 1
 
-    def test_list_violations_filter_by_severity(
+    async def test_list_violations_filter_by_severity(
         self, client, test_staff, compliance_violation
     ):
         """Violations can be filtered by severity."""
         headers = _get_staff_headers(test_staff)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/violations",
             headers=headers,
             params={"severity": "high"},
@@ -453,12 +453,12 @@ class TestViolations:
         for item in response.json()["data"]["items"]:
             assert item["severity"] == "high"
 
-    def test_update_violation_status(
+    async def test_update_violation_status(
         self, client, test_staff, compliance_violation
     ):
         """Staff should be able to update violation status."""
         headers = _get_staff_headers(test_staff)
-        response = client.put(
+        response = await client.put(
             f"/api/v1/unified-compliance/violations/{compliance_violation.id}",
             headers=headers,
             json={
@@ -476,10 +476,10 @@ class TestViolations:
 class TestRetentionRules:
     """Tests for data retention policy rules."""
 
-    def test_list_retention_rules(self, client, test_staff, retention_rule):
+    async def test_list_retention_rules(self, client, test_staff, retention_rule):
         """Staff should be able to list retention rules."""
         headers = _get_staff_headers(test_staff)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/retention-rules",
             headers=headers,
         )
@@ -487,10 +487,10 @@ class TestRetentionRules:
         data = response.json()["data"]
         assert data["total"] >= 1
 
-    def test_create_retention_rule_as_admin(self, client, test_admin):
+    async def test_create_retention_rule_as_admin(self, client, test_admin):
         """Admin should be able to create retention rules."""
         headers = _get_admin_headers(test_admin)
-        response = client.post(
+        response = await client.post(
             "/api/v1/unified-compliance/retention-rules",
             headers=headers,
             json={
@@ -506,10 +506,10 @@ class TestRetentionRules:
         assert response.status_code == 200
         assert response.json()["data"]["id"] > 0
 
-    def test_enforce_retention_requires_admin(self, client, test_staff):
+    async def test_enforce_retention_requires_admin(self, client, test_staff):
         """Retention enforcement should require admin role."""
         headers = _get_staff_headers(test_staff)
-        response = client.post(
+        response = await client.post(
             "/api/v1/unified-compliance/retention-rules/enforce",
             headers=headers,
         )
@@ -523,23 +523,23 @@ class TestRetentionRules:
 class TestStaffAccessLogs:
     """Tests for staff data access log querying."""
 
-    def test_query_staff_access_requires_admin(
+    async def test_query_staff_access_requires_admin(
         self, client, test_staff
     ):
         """Staff access logs should require admin role."""
         headers = _get_staff_headers(test_staff)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/staff-access",
             headers=headers,
         )
         assert response.status_code == 403
 
-    def test_query_staff_access_as_admin(
+    async def test_query_staff_access_as_admin(
         self, client, test_admin, staff_access_entries
     ):
         """Admin should be able to query staff access logs."""
         headers = _get_admin_headers(test_admin)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/staff-access",
             headers=headers,
         )
@@ -548,12 +548,12 @@ class TestStaffAccessLogs:
         assert "items" in data
         assert "total" in data
 
-    def test_staff_access_summary_as_admin(
+    async def test_staff_access_summary_as_admin(
         self, client, test_admin, staff_access_entries
     ):
         """Admin should be able to get staff access summary."""
         headers = _get_admin_headers(test_admin)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/staff-access/summary",
             headers=headers,
         )
@@ -562,12 +562,12 @@ class TestStaffAccessLogs:
         assert "total_accesses" in data
         assert "by_category" in data
 
-    def test_filter_flagged_access(
+    async def test_filter_flagged_access(
         self, client, test_admin, staff_access_entries
     ):
         """Admin should be able to filter for flagged accesses."""
         headers = _get_admin_headers(test_admin)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/staff-access",
             headers=headers,
             params={"is_flagged": True},
@@ -584,10 +584,10 @@ class TestStaffAccessLogs:
 class TestIncidents:
     """Tests for compliance incident reporting and management."""
 
-    def test_list_incidents(self, client, test_staff, compliance_incident):
+    async def test_list_incidents(self, client, test_staff, compliance_incident):
         """Staff should be able to list incidents."""
         headers = _get_staff_headers(test_staff)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/incidents",
             headers=headers,
         )
@@ -595,10 +595,10 @@ class TestIncidents:
         data = response.json()["data"]
         assert data["total"] >= 1
 
-    def test_create_incident(self, client, test_staff):
+    async def test_create_incident(self, client, test_staff):
         """Staff should be able to report an incident."""
         headers = _get_staff_headers(test_staff)
-        response = client.post(
+        response = await client.post(
             "/api/v1/unified-compliance/incidents",
             headers=headers,
             json={
@@ -613,12 +613,12 @@ class TestIncidents:
         data = response.json()["data"]
         assert data["incident_number"].startswith("INC-")
 
-    def test_update_incident_status(
+    async def test_update_incident_status(
         self, client, test_staff, compliance_incident
     ):
         """Staff should be able to update incident status."""
         headers = _get_staff_headers(test_staff)
-        response = client.put(
+        response = await client.put(
             f"/api/v1/unified-compliance/incidents/{compliance_incident.id}/status",
             headers=headers,
             json={
@@ -636,10 +636,10 @@ class TestIncidents:
 class TestReports:
     """Tests for compliance report generation."""
 
-    def test_generate_report_requires_admin(self, client, test_staff):
+    async def test_generate_report_requires_admin(self, client, test_staff):
         """Report generation should require admin role."""
         headers = _get_staff_headers(test_staff)
-        response = client.post(
+        response = await client.post(
             "/api/v1/unified-compliance/reports/generate",
             headers=headers,
             json={
@@ -650,10 +650,10 @@ class TestReports:
         )
         assert response.status_code == 403
 
-    def test_generate_board_executive_report(self, client, test_admin):
+    async def test_generate_board_executive_report(self, client, test_admin):
         """Admin should be able to generate a board executive report."""
         headers = _get_admin_headers(test_admin)
-        response = client.post(
+        response = await client.post(
             "/api/v1/unified-compliance/reports/generate",
             headers=headers,
             json={
@@ -668,10 +668,10 @@ class TestReports:
         assert "title" in data
         assert "compliance_score" in data
 
-    def test_list_reports(self, client, test_staff):
+    async def test_list_reports(self, client, test_staff):
         """Staff should be able to list reports."""
         headers = _get_staff_headers(test_staff)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/reports",
             headers=headers,
         )
@@ -680,12 +680,12 @@ class TestReports:
         assert "items" in data
         assert "total" in data
 
-    def test_get_report_detail(self, client, test_admin):
+    async def test_get_report_detail(self, client, test_admin):
         """Generated report should be retrievable by ID."""
         headers = _get_admin_headers(test_admin)
 
         # Generate a report first
-        gen_response = client.post(
+        gen_response = await client.post(
             "/api/v1/unified-compliance/reports/generate",
             headers=headers,
             json={
@@ -698,7 +698,7 @@ class TestReports:
         report_id = gen_response.json()["data"]["id"]
 
         # Retrieve it
-        response = client.get(
+        response = await client.get(
             f"/api/v1/unified-compliance/reports/{report_id}",
             headers=headers,
         )
@@ -708,10 +708,10 @@ class TestReports:
         assert data["report_type"] == "incident_summary"
         assert "report_data" in data
 
-    def test_get_nonexistent_report_returns_404(self, client, test_staff):
+    async def test_get_nonexistent_report_returns_404(self, client, test_staff):
         """Requesting non-existent report should return 404."""
         headers = _get_staff_headers(test_staff)
-        response = client.get(
+        response = await client.get(
             "/api/v1/unified-compliance/reports/99999",
             headers=headers,
         )

@@ -114,7 +114,7 @@ export default function BlogListPage(): React.ReactElement {
   const gridPosts = showFeatured ? posts.slice(1) : posts
 
   return (
-    <div className="bg-[#ece6ec] dark:bg-transparent -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 rounded-xl min-h-screen">
+    <div className="bg-cream-100 dark:bg-transparent -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 rounded-xl min-h-screen">
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Header */}
       <div className="space-y-2 border-b-2 border-lsc-dark dark:border-lsc-cream pb-4">
@@ -186,7 +186,7 @@ export default function BlogListPage(): React.ReactElement {
             >
               <Link to={`/blog/${featuredPost.slug}`} className="block no-underline">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 border-l-4 border-l-lsc-rose overflow-hidden hover:shadow-lg transition-shadow [&_img]:mix-blend-multiply [&_img]:dark:mix-blend-normal">
-                  <div className={`aspect-[16/9] md:aspect-[5/2] overflow-hidden bg-[#efe6ee] dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700`}>
+                  <div className={`aspect-[16/9] md:aspect-[5/2] overflow-hidden bg-cream-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700`}>
                     {featuredPost.featured_image ? (
                       <img src={featuredPost.featured_image} alt="" className="w-full h-full object-cover" />
                     ) : (

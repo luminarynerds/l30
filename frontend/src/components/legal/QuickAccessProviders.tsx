@@ -4,12 +4,14 @@
  */
 import { ExternalLink, MapPin, Phone, Scale } from 'lucide-react'
 import type { LegalProviderSummary } from '@/api/legal-api'
+import { useTranslation } from '@/i18n'
 
 interface QuickAccessProvidersProps {
   providers: LegalProviderSummary[]
 }
 
 export default function QuickAccessProviders({ providers }: QuickAccessProvidersProps): React.ReactElement | null {
+  const { t } = useTranslation()
   if (providers.length === 0) return null
 
   return (
@@ -17,10 +19,10 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
       <div className="flex items-center gap-2 mb-6">
         <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
-          Quick Access to Legal Help
+          {t('components.legal.quickAccessProviders.quickAccessToLegalHelp', 'Quick Access to Legal Help')}
         </h2>
       </div>
-      <ul className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 list-none p-0 m-0" role="list" aria-label="Legal service providers">
+      <ul className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 list-none p-0 m-0" role="list" aria-label={t('aria.legalResources.legalServiceProviders', 'Legal service providers')}>
         {providers.slice(0, 4).map((provider) => (
           <li
             key={provider.id}
@@ -48,8 +50,11 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
                 </p>
               )}
               {provider.virtual_services && (
-                <span className="inline-block px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded text-xs" title="Phone and video consultations available">
-                  Phone & Video Available
+                <span
+                  className="inline-block px-2 py-0.5 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 rounded text-xs"
+                  title={t('components.legal.quickAccessProviders.phoneAndVideoConsultations', 'Phone and video consultations available')}
+                >
+                  {t('components.legal.quickAccessProviders.phoneAndVideoAvailable', 'Phone & Video Available')}
                 </span>
               )}
             </div>

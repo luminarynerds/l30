@@ -73,6 +73,14 @@ export interface Branding {
   zip_code: string
   primary_color: string
   accent_color: string
+  logo_url: string
+  hero_image_url: string
+  display_font: string
+  body_font: string
+  secondary_color: string
+  surface_color: string
+  ink_color: string
+  nav_style: string
   card_prefix: string
   product_name: string
   product_tagline: string
@@ -84,9 +92,31 @@ export interface Branding {
   mastodon_url: string
   seasonal_callout_active: boolean
   donate_config?: DonateConfig
+  about_story?: AboutStory | null
   quiet_hours?: string | null
   sensory_friendly_times?: string | null
   low_stim_seating?: string | null
+}
+
+export interface AboutStoryEvent {
+  year: string
+  title: string
+  description: string
+}
+
+export interface AboutStoryDirectorNote {
+  paragraphs: string[]
+  signature?: string
+}
+
+export interface AboutStory {
+  intro?: string[]
+  timeline?: AboutStoryEvent[]
+  /* Tenant-written "A Note From the Director"; absent = stock i18n copy. */
+  director_note?: AboutStoryDirectorNote | null
+  /* True hides the director-note section entirely (e.g. until a real
+     director writes one -- never ship fabricated words for a real person). */
+  hide_director_note?: boolean
 }
 
 interface BrandingContextType {
@@ -116,6 +146,14 @@ const DEFAULT_BRANDING: Branding = {
   zip_code: '',
   primary_color: '#8B5E5E',
   accent_color: '#D49898',
+  logo_url: '',
+  hero_image_url: '',
+  display_font: '',
+  body_font: '',
+  secondary_color: '',
+  surface_color: '',
+  ink_color: '',
+  nav_style: '',
   card_prefix: '',
   product_name: '',
   product_tagline: '',
@@ -208,6 +246,42 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       root.style.setProperty(`--accent-${shade}-rgb`, rgb)
     }
   }, [branding.primary_color, branding.accent_color, isDark])
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (branding.surface_color) {
+      root.style.setProperty('--brand-surface-rgb', hexToRgb(branding.surface_color))
+      // Light-mode border tone: surface nudged ~15% toward ink, so borders
+      // share the brand's temperature instead of the stock cool gray. The
+      // .light block in index.css consumes this with a stock fallback;
+      // dark/high-contrast define their own --border-light and are unaffected.
+      const ink = branding.ink_color || '#1E1A24'
+      const mix = (a: string, b: string, t: number): string => {
+        const pa = hexToRgb(a).split(' ').map(Number)
+        const pb = hexToRgb(b).split(' ').map(Number)
+        return pa.map((v, i) => Math.round(v + ((pb[i] ?? 0) - v) * t)).join(' ')
+      }
+      root.style.setProperty('--brand-border-rgb', mix(branding.surface_color, ink, 0.15))
+    } else {
+      root.style.removeProperty('--brand-surface-rgb')
+      root.style.removeProperty('--brand-border-rgb')
+    }
+    if (branding.secondary_color) {
+      root.style.setProperty('--brand-secondary-rgb', hexToRgb(branding.secondary_color))
+    } else {
+      root.style.removeProperty('--brand-secondary-rgb')
+    }
+    if (branding.ink_color) {
+      root.style.setProperty('--brand-ink-rgb', hexToRgb(branding.ink_color))
+    } else {
+      root.style.removeProperty('--brand-ink-rgb')
+    }
+    if (branding.display_font) {
+      root.style.setProperty('--display', `'${branding.display_font}', 'DM Serif Display', Georgia, serif`)
+    } else {
+      root.style.removeProperty('--display')
+    }
+  }, [branding.surface_color, branding.secondary_color, branding.ink_color, branding.display_font])
 
   const contextValue = useMemo(() => ({
     branding,

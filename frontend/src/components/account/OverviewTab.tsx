@@ -5,7 +5,7 @@
 import { Book, Clock, DollarSign, AlertCircle, Loader2, RefreshCw, BookMarked, BookOpen, ClipboardList, ChevronRight, MapPin, CheckCircle } from 'lucide-react'
 import { ContextualHelp } from '../ContextualHelp'
 import { Link } from 'react-router-dom'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import type { Checkout, Hold } from '../../services/api'
 import type { EbookBorrow } from '@/api/indie-catalog-api'
 import type { MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
@@ -424,8 +424,8 @@ export function OverviewTab({
                     <div className="flex items-center gap-2">
                       <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full ${
                         item.type === 'library'
-                          ? 'bg-[#e0f2fe] text-[#075985] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd]'
-                          : 'bg-[#ede9fe] text-[#5b21b6] dark:bg-[#4c1d95]/50 dark:text-[#c4b5fd]'
+                          ? 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/50 dark:text-status-info-300'
+                          : 'bg-category-100 text-category-800 dark:bg-category-900/50 dark:text-category-300'
                       }`}>
                         {item.type === 'library' ? t('account.book') : t('account.ebook')}
                       </span>
@@ -501,7 +501,7 @@ export function OverviewTab({
                         isToday ? 'bg-lsc-rose text-white' : 'bg-lsc-cream dark:bg-earth-700'
                       }`}>
                         <span className={`text-xs font-medium ${isToday ? 'text-white/90' : 'text-lsc-rose'}`}>
-                          {eventDate.toLocaleDateString('en-US', { month: 'short' })}
+                          {eventDate.toLocaleDateString(getCurrentLocale(), { month: 'short' })}
                         </span>
                         <span className={`block text-lg font-bold ${isToday ? 'text-white' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                           {eventDate.getDate()}
@@ -514,7 +514,7 @@ export function OverviewTab({
                         <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                           <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3" />
-                            {eventDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                            {eventDate.toLocaleTimeString(getCurrentLocale(), { hour: 'numeric', minute: '2-digit' })}
                           </span>
                           {reg.event_location && (
                             <span className="flex items-center gap-1 truncate" title={reg.event_location}>

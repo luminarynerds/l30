@@ -231,8 +231,8 @@ export default function StaffSearchPanel({
   return (
     <div className="space-y-3">
       {didYouMean && (
-        <button type="button" onClick={() => setQuery(didYouMean)} className="flex items-center gap-2 text-sm text-[#CCC] hover:text-white">
-          <Sparkles className="w-4 h-4 text-[#A86060]" aria-hidden="true" />
+        <button type="button" onClick={() => setQuery(didYouMean)} className="flex items-center gap-2 text-sm text-earth-200 hover:text-white">
+          <Sparkles className="w-4 h-4 text-brand-300" aria-hidden="true" />
           {t('components.headerSearch.didYouMean', 'Did you mean')} <span className="font-semibold">{didYouMean}</span>?
         </button>
       )}
@@ -240,17 +240,17 @@ export default function StaffSearchPanel({
       {/* Navigation / Pages results */}
       {filteredNavResults.length > 0 && (
         <div className="mb-4">
-          <h4 className="text-xs font-medium text-[#888] uppercase tracking-wider mb-2">{t('components.headerSearch.pagesAndTools', 'Pages & Tools')}</h4>
+          <h4 className="text-xs font-medium text-earth-300 uppercase tracking-wider mb-2">{t('components.headerSearch.pagesAndTools', 'Pages & Tools')}</h4>
           <ul className="space-y-1">
             {filteredNavResults.slice(0, 5).map((nav) => (
               <li key={nav.route}>
                 <button
                   type="button"
                   onClick={() => handleNavClick(nav.route)}
-                  className="w-full text-left px-3 py-2 bg-[#2A2A28] hover:bg-[#333] rounded-lg"
+                  className="w-full text-left px-3 py-2 bg-earth-800 hover:bg-earth-700 rounded-lg"
                 >
-                  <p className="text-[#F5F5F0] font-medium">{nav.title}</p>
-                  <p className="text-xs text-[#999]">{t('components.headerSearch.resultTypePage', 'Page')} &bull; {nav.description}</p>
+                  <p className="text-lsc-cream font-medium">{nav.title}</p>
+                  <p className="text-xs text-earth-300">{t('components.headerSearch.resultTypePage', 'Page')} &bull; {nav.description}</p>
                 </button>
               </li>
             ))}
@@ -260,7 +260,7 @@ export default function StaffSearchPanel({
 
       {/* Data results */}
       {isStaffSearching ? (
-        <p className="text-sm text-[#999]">{t('components.headerSearch.searchingPatronsItemsOrdersAnd')}</p>
+        <p className="text-sm text-earth-300">{t('components.headerSearch.searchingPatronsItemsOrdersAnd')}</p>
       ) : filteredStaffResults.length > 0 ? (
         <ul className="space-y-2">
           {filteredStaffResults.slice(0, 20).map((result) => (
@@ -268,16 +268,16 @@ export default function StaffSearchPanel({
               <button
                 type="button"
                 onClick={() => handleResultClick(result.route)}
-                className="w-full text-left px-3 py-2 bg-[#2A2A28] hover:bg-[#333] rounded-lg"
+                className="w-full text-left px-3 py-2 bg-earth-800 hover:bg-earth-700 rounded-lg"
               >
-                <p className="text-[#F5F5F0] font-medium">{result.title}</p>
-                <p className="text-xs text-[#999]">{t(`components.headerSearch.typeLabel.${result.type}`, TYPE_LABELS[result.type])} • {result.subtitle}</p>
+                <p className="text-lsc-cream font-medium">{result.title}</p>
+                <p className="text-xs text-earth-300">{t(`components.headerSearch.typeLabel.${result.type}`, TYPE_LABELS[result.type])} • {result.subtitle}</p>
               </button>
             </li>
           ))}
         </ul>
       ) : filteredNavResults.length === 0 ? (
-        <p className="text-sm text-[#999]">{t('components.headerSearch.noResultsYetTryBarcode')}</p>
+        <p className="text-sm text-earth-300">{t('components.headerSearch.noResultsYetTryBarcode')}</p>
       ) : null}
     </div>
   )

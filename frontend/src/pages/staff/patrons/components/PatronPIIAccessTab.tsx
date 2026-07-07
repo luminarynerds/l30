@@ -138,7 +138,9 @@ export function PatronPIIAccessTab({ patronId }: PatronPIIAccessTabProps) {
       <div role="status" aria-live="polite" className="sr-only">
         {loading
           ? t("staffPatrons.piiAccess.loading")
-          : t("staffPatrons.piiAccess.resultCount", { count: String(entries.length) })}
+          : error
+            ? t("staffPatrons.piiAccess.loadFailed", "Failed to load PII access events.")
+            : t("staffPatrons.piiAccess.resultCount", { count: String(entries.length) })}
       </div>
 
       {loading && (

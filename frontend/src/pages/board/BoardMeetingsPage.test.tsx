@@ -2,13 +2,18 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import '@testing-library/jest-dom'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
-// Mock i18n so we don't need loadLanguage('en'); page only uses t() for
-// search input placeholders, which this test doesn't trigger.
+// Mock i18n so we don't need loadLanguage('en'). The page calls t(key, fallback)
+// for its static copy; mimic the real translator's untranslated-key behavior by
+// returning the fallback when given one so assertions can match visible English.
 vi.mock('@/i18n', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  getCurrentLocale: () => 'en-US',
+  useTranslation: () => ({
+    t: (key: string, fallback?: string) => (typeof fallback === 'string' ? fallback : key),
+  }),
 }))
 
 // BoardMeetingsPage uses useBranding(); stub to a minimal value so the
@@ -155,14 +160,15 @@ describe('BoardMeetingsPage cards', () => {
     expect(screen.queryByLabelText(/has recording/i)).toBeNull()
   })
 
-  it('shows the corrected cadence copy (third Wednesday, no second-Monday claim)', async () => {
+  it('shows generic cadence copy (no hardcoded weekday claim)', async () => {
     mockGet.mockResolvedValue([])
     render(<BoardMeetingsPage />)
     await screen.findByRole('heading', { name: /meeting information/i })
     expect(
-      screen.getByText(/third wednesday of\s+each month/i),
+      screen.getByText(/held monthly at/i),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/second monday/i)).toBeNull()
+    // A tenant's board picks its own day; product copy must not claim one.
+    expect(screen.queryByText(/wednesday|tuesday|monday|thursday/i)).toBeNull()
     expect(screen.queryByText(/6:00 PM/i)).toBeNull()
   })
 

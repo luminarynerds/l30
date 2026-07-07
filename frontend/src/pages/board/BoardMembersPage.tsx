@@ -9,7 +9,7 @@ import api from "../../api/api";
 import BoardMemberGallery from "../../components/board/BoardMemberGallery";
 import { API_BASE } from '@/api/types'
 import { useBranding } from '@/contexts/BrandingContext'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
 
 interface BoardMember {
@@ -54,7 +54,7 @@ const positionLabels: Record<string, string> = {
 };
 
 function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString("en-US", {
+  return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
     year: "numeric",
     month: "long",
   });
@@ -195,7 +195,7 @@ export default function BoardMembersPage() {
                     className="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
                   />
                 )}
-                <h3 className="font-serif text-lg font-semibold text-center text-lsc-dark dark:text-lsc-cream">{member.full_name}</h3>
+                <h2 className="font-serif text-lg font-semibold text-center text-lsc-dark dark:text-lsc-cream">{member.full_name}</h2>
                 <div className="text-center mt-1">
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300">
                     {positionLabels[member.position] || member.position}
@@ -249,8 +249,7 @@ export default function BoardMembersPage() {
       <div className="mt-12 bg-lsc-cream dark:bg-earth-700/50 rounded-xl p-6">
         <h2 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About the Board</h2>
         <p className="text-earth-600 dark:text-earth-200 mb-4">
-          Board meetings are open to the public and typically held on the second
-          Tuesday of each month. Check our{" "}
+          Board meetings are open to the public and held monthly. Check our{" "}
           <a href="/board/meetings" className="text-lsc-rose hover:underline">
             meeting schedule
           </a>{" "}

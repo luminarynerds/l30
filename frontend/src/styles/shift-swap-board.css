@@ -6,6 +6,56 @@
  * Shift Swap Board Styles
  */
 
+/* Semantic status colors, aligned with the tailwind status-* token values
+   (status-danger-800/100, status-success-600, etc.). The hand-rolled class
+   names in this file are invisible to the utility-class overrides in
+   index.css, so dark and high-contrast values are declared here explicitly. */
+:root {
+  --sw-danger-text: #991b1b;         /* status-danger-800 */
+  --sw-danger-bg: #fee2e2;           /* status-danger-100 */
+  --sw-danger-border: #fca5a5;       /* status-danger-300 */
+  --sw-danger-solid: #dc2626;        /* status-danger-600, white text passes AA */
+  --sw-success-text: #14532d;        /* status-success-800 */
+  --sw-success-bg: #dcfce7;          /* status-success-100 */
+  --sw-success-solid: #15803d;       /* status-success-600, white text passes AA */
+  --sw-success-solid-hover: #166534; /* status-success-700 */
+  --sw-warning-text: #92400e;        /* status-warning-800 */
+  --sw-warning-bg: #fef3c7;          /* status-warning-100 */
+}
+
+.dark {
+  --sw-danger-text: #D49898;
+  --sw-danger-bg: rgba(212, 160, 160, 0.15);
+  --sw-danger-border: rgba(212, 160, 160, 0.4);
+  --sw-success-text: #93b8b0;
+  --sw-success-bg: rgba(123, 160, 152, 0.15);
+  --sw-warning-text: #fbbf24;
+  --sw-warning-bg: rgba(251, 191, 36, 0.12);
+}
+
+.high-contrast {
+  --sw-danger-text: #AA0000;
+  --sw-danger-bg: #FFE0E0;
+  --sw-danger-border: #AA0000;
+  --sw-danger-solid: #AA0000;
+  --sw-success-text: #005500;
+  --sw-success-bg: #CCFFCC;
+  --sw-success-solid: #005500;
+  --sw-success-solid-hover: #003300;
+  --sw-warning-text: #664400;
+  --sw-warning-bg: #FFF8CC;
+}
+
+.dark.high-contrast {
+  --sw-danger-text: #FFB3B3;
+  --sw-danger-bg: #330000;
+  --sw-danger-border: #FFB3B3;
+  --sw-success-text: #B3FFB3;
+  --sw-success-bg: #003300;
+  --sw-warning-text: #FFE599;
+  --sw-warning-bg: #332800;
+}
+
 .shift-swap-board {
   max-width: 87.5rem;
   margin: 0 auto;
@@ -46,9 +96,9 @@
 }
 
 .alert-error {
-  background-color: rgba(231, 76, 60, 0.1);
-  color: #c33;
-  border: 1px solid rgba(231, 76, 60, 0.25);
+  background-color: var(--sw-danger-bg);
+  color: var(--sw-danger-text);
+  border: 1px solid var(--sw-danger-border);
 }
 
 .alert .close {
@@ -197,12 +247,12 @@
 }
 
 .partial-info {
-  background: rgba(133, 100, 4, 0.15);
+  background: var(--sw-warning-bg);
   padding: 8px 12px;
   border-radius: 4px;
   margin-bottom: 10px;
   font-size: 0.8125rem;
-  color: #856404;
+  color: var(--sw-warning-text);
 }
 
 .branch-info {
@@ -252,13 +302,13 @@
 }
 
 .badge-green {
-  background: rgba(46, 125, 50, 0.15);
-  color: #2e7d32;
+  background: var(--sw-success-bg);
+  color: var(--sw-success-text);
 }
 
 .badge-yellow {
-  background: rgba(230, 81, 0, 0.15);
-  color: #e65100;
+  background: var(--sw-warning-bg);
+  color: var(--sw-warning-text);
 }
 
 .badge-blue {
@@ -272,8 +322,8 @@
 }
 
 .badge-red {
-  background: rgba(231, 76, 60, 0.1);
-  color: #c33;
+  background: var(--sw-danger-bg);
+  color: var(--sw-danger-text);
 }
 
 .claims-badge {
@@ -558,7 +608,7 @@
 }
 
 .tooltip-content li.warning {
-  color: #e74c3c;
+  color: var(--sw-danger-text);
   font-weight: bold;
 }
 
@@ -579,7 +629,7 @@
   position: absolute;
   top: -5px;
   right: -5px;
-  background: #e74c3c;
+  background: var(--sw-danger-solid);
   color: white;
   border-radius: 50%;
   width: 20px;
@@ -1017,7 +1067,7 @@
   height: 20px;
   padding: 0 6px;
   margin-left: 6px;
-  background: #e74c3c;
+  background: var(--sw-danger-solid);
   color: white;
   border-radius: 10px;
   font-size: 0.6875rem;
@@ -1026,13 +1076,13 @@
 
 /* Quick Claim Buttons */
 .btn-take-it {
-  background: #27AE60;
+  background: var(--sw-success-solid);
   color: white;
   font-weight: bold;
 }
 
 .btn-take-it:hover:not(:disabled) {
-  background: #229954;
+  background: var(--sw-success-solid-hover);
 }
 
 .btn-help {
@@ -1104,7 +1154,7 @@
 }
 
 .match-card-accepted {
-  border-left: 4px solid #27AE60;
+  border-left: 4px solid var(--sw-success-solid);
 }
 
 .match-card-past {
@@ -1199,8 +1249,8 @@
 
 .match-listing-partial {
   font-size: 0.75rem;
-  color: #856404;
-  background: rgba(133, 100, 4, 0.15);
+  color: var(--sw-warning-text);
+  background: var(--sw-warning-bg);
   padding: 4px 8px;
   border-radius: 4px;
   margin-top: 6px;
@@ -1228,13 +1278,13 @@
 }
 
 .btn-accept {
-  background: #27AE60;
+  background: var(--sw-success-solid);
   color: white;
   font-weight: bold;
 }
 
 .btn-accept:hover:not(:disabled) {
-  background: #229954;
+  background: var(--sw-success-solid-hover);
 }
 
 .btn-reject {

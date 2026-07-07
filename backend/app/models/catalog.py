@@ -292,8 +292,11 @@ class CatalogItem(Base, TimestampMixin):
     # Circulation statistics
     total_checkouts = Column(Integer, default=0, nullable=False, index=True)
 
-    # Full-text search vector (maintained by trigger, not ORM)
-    search_tsv = Column(TSVECTOR, nullable=True)
+    # Full-text search vector (maintained by trigger, not ORM). Postgres
+    # gets the real TSVECTOR; SQLite (used by several app/tests fixtures
+    # that spin up an in-memory schema via Base.metadata.create_all) gets
+    # a plain Text column instead of failing to compile the type at all.
+    search_tsv = Column(TSVECTOR().with_variant(Text(), "sqlite"), nullable=True)
 
     __table_args__ = (
         CheckConstraint(

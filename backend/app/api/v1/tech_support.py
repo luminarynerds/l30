@@ -4,11 +4,12 @@
 
 from typing import List, Optional
 from datetime import datetime
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.content_i18n import translated
 from ...core.database import get_db
 from ...models.tech_support import (
     TechHelpResource, TechClass, TechHelpOption, TechQuickLink, TechFacility
@@ -89,14 +90,29 @@ class TechFacilitySectionOut(BaseModel):
 # ---------- Endpoints ----------
 
 @router.get("/help-options", response_model=List[HelpOptionOut])
-async def get_help_options(db: AsyncSession = Depends(get_db)):
+async def get_help_options(
+    lang: Optional[str] = Query(None, max_length=10),
+    db: AsyncSession = Depends(get_db),
+):
     """Get available tech support help options."""
     result = await db.execute(
         select(TechHelpOption)
         .where(TechHelpOption.is_active == True)
         .order_by(TechHelpOption.sort_order)
     )
-    return result.scalars().all()
+    options = result.scalars().all()
+    return [
+        HelpOptionOut(
+            id=o.id,
+            title=translated(o, "title", lang),
+            description=translated(o, "description", lang),
+            schedule=translated(o, "schedule", lang),
+            location=o.location,
+            phone=o.phone,
+            icon=o.icon,
+        )
+        for o in options
+    ]
 
 
 @router.get("/resources", response_model=List[TechResourceOut])
