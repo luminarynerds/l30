@@ -39,14 +39,19 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v6
       with:
-        python-version: '3.11'
+        # Matches Dockerfile.prod (python:3.12-slim) and ci.yml/drift-check.yml.
+        # 3.11 broke collection of app/api/v1/stanza_import.py and
+        # tests/test_data/messy/manifest.py, which use PEP 701 nested-quote
+        # f-strings that are only valid on 3.12+ (both files parse and run
+        # fine on prod's 3.12 runtime).
+        python-version: '3.12'
         cache: 'pip'
 
     - name: Install dependencies
       run: |
         cd backend
         pip install -e .
-        pip install pytest pytest-asyncio pytest-cov aiosqlite jsonschema faker
+        pip install pytest pytest-asyncio pytest-cov aiosqlite jsonschema faker hypothesis
 
     - name: Initialize database schema
       env:
@@ -90,12 +95,36 @@ jobs:
         cd backend
         python scripts/generate_snapshots.py --check
 
+    - name: Create pytest database (l30_test)
+      # backend/tests/conftest.py derives its own test database name by
+      # swapping the last path segment of DATABASE_URL for "l30_test" --
+      # it never honors the "lsc_test" name used by the rest of this
+      # workflow (and can't be told not to: many tests hardcode "l30_test"
+      # in assertions/docstrings, e.g. test_alembic_migrations.py,
+      # test_book_club_import_endpoint.py, test_events.py). Without this
+      # database existing, pytest's own availability check fails and the
+      # harness silently falls back to file-based SQLite for the whole
+      # run -- masking every Postgres-specific behavior (ICU collation,
+      # pgvector, JSONB/array columns) the suite is meant to exercise.
+      # Mirrors the already-working pattern in ci.yml's backend-smoke job.
+      env:
+        PGPASSWORD: test_password
+      run: |
+        psql -h localhost -U lsc -d lsc_test -tc \
+          "SELECT 1 FROM pg_database WHERE datname = 'l30_test'" | grep -q 1 || \
+          psql -h localhost -U lsc -d lsc_test -c "CREATE DATABASE l30_test;"
+        psql -h localhost -U lsc -d l30_test \
+          -c "CREATE EXTENSION IF NOT EXISTS vector;" \
+          -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;" \
+          -c "CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+
     - name: Run pytest
       env:
         DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
         REDIS_URL: redis://localhost:6379/0
         SECRET_KEY: test-secret-key-do-not-use
         PII_ENCRYPTION_ENABLED: "false"
+        TEST_REQUIRE_POSTGRES: "1"
       run: |
         cd backend
         python -m pytest tests/ -v --cov=app --cov-report=xml --cov-report=term-missing
