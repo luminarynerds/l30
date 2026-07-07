@@ -255,22 +255,15 @@ class TestSettingsValidation:
         assert "http://localhost:3000" in origins
         assert "https://example.com:8443" in origins
 
-    def test_learning_certificate_verify_url_uses_configured_public_api_base(self):
-        """Test learning certificate verify URL uses configured public API base."""
-        from app.core.config import Settings
-
-        settings = Settings(
-            DATABASE_URL="postgresql://user:pass@localhost:5432/test",
-            SECRET_KEY="test-secret",
-            public_api_base_url="https://staging.l30.org/",
-        )
-
-        verify_url = settings.learning_certificate_verify_url("LSC-ABC12345")
-        assert (
-            verify_url
-            == "https://staging.l30.org/api/v1/learning/certificates/LSC-ABC12345/verify"
-        )
-
+    # test_learning_certificate_verify_url_uses_configured_public_api_base
+    # deleted (wave 4 / slice M): Settings.learning_certificate_verify_url()
+    # and public_api_base_url no longer exist anywhere in app/core/config.py
+    # or app code. The printed-certificate verify link
+    # (app/api/v1/learning_certificates.py) now builds its URL from
+    # `frontend_base` + "/verify/{certificate_number}" instead -- covered by
+    # tests/test_certificate_service.py and tests/api/v1/test_learning_
+    # certificates.py. This test targeted a superseded code path, not a
+    # regression to restore.
 
 
 @pytest.mark.unit
