@@ -134,6 +134,42 @@ def test_production_requires_pii_hash_key():
         assert Settings().pii_hash_key == "dedicated-hash-key"
 
 
+# ---- production must refuse the published CHANGE_ME placeholder as a signing key ----
+
+_PROD_BASE = {
+    "ENVIRONMENT": "production",
+    "DATABASE_URL": "postgresql+asyncpg://u:p@h/db",
+    "PII_ENCRYPTION_ENABLED": "false",
+    "PII_HASH_KEY": "dedicated-hash-key",
+    "WATERMARK_SECRET_SALT": "realsalt",
+    "DOWNLOAD_IP_HASH_SALT": "realsalt2",
+}
+
+
+def test_production_rejects_placeholder_secret_key():
+    """The .env.dist placeholder is public; booting production with it would let
+    anyone forge admin JWTs (signing_key falls back to SECRET_KEY)."""
+    from app.core.config import Settings
+    with patch.dict(os.environ, {**_PROD_BASE, "SECRET_KEY": "CHANGE_ME"}, clear=True):
+        with pytest.raises(ValueError, match="SECRET_KEY"):
+            Settings()
+    # A real secret boots fine.
+    with patch.dict(os.environ, {**_PROD_BASE, "SECRET_KEY": "s" * 48}, clear=True):
+        assert Settings().secret_key == "s" * 48
+
+
+def test_production_rejects_placeholder_jwt_secret_key():
+    """If a dedicated JWT signing key is set, it also must not be the placeholder;
+    empty is fine (signing falls back to the now-guarded SECRET_KEY)."""
+    from app.core.config import Settings
+    base = {**_PROD_BASE, "SECRET_KEY": "s" * 48}
+    with patch.dict(os.environ, {**base, "JWT_SECRET_KEY": "CHANGE_ME"}, clear=True):
+        with pytest.raises(ValueError, match="JWT_SECRET_KEY"):
+            Settings()
+    with patch.dict(os.environ, {**base, "JWT_SECRET_KEY": ""}, clear=True):
+        assert Settings().jwt_secret_key == ""
+
+
 # ---- setup.sh must actually generate the PII_HASH_KEY it requires (fresh-install defect) ----
 
 def test_setup_sh_generates_pii_hash_key(tmp_path):

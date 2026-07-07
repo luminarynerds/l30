@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -90,6 +90,13 @@ async def create_admin_account(
     payload: AdminAccountCreate,
     db: AsyncSession = Depends(get_db),
 ) -> SetupResponse:
+    # Serialize concurrent bootstrap attempts. Two requests hitting the setup
+    # window could both pass is_setup_required() (admin count == 0) and each
+    # insert a SUPER_ADMIN. A transaction-scoped advisory lock (released on
+    # commit) makes the check-and-insert atomic with no schema change. Postgres
+    # only; the SQLite test DB is single-connection and has no such race.
+    if db.bind is not None and db.bind.dialect.name == "postgresql":
+        await db.execute(text("SELECT pg_advisory_xact_lock(4030201)"))
     if not await is_setup_required(db) or await is_setup_complete(db):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
