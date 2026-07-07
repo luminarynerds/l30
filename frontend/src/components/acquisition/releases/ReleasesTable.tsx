@@ -12,6 +12,8 @@ const SOURCE_LABELS: Record<string, string> = {
   libraryreads: "LibraryReads",
   lj_prepub: "LJ Prepub",
   editorial_rss: "Editorial",
+  indie_mastodon: "Indie (Mastodon)",
+  indie_itchio: "Indie (itch.io)",
 }
 
 function sourceLabel(source: string): string {

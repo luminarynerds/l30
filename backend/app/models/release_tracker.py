@@ -39,6 +39,8 @@ class ReleaseSource(StrEnum):
     LIBRARYREADS = "libraryreads"
     LJ_PREPUB = "lj_prepub"
     EDITORIAL_RSS = "editorial_rss"
+    INDIE_MASTODON = "indie_mastodon"
+    INDIE_ITCHIO = "indie_itchio"
 
 
 class ProfileType(StrEnum):

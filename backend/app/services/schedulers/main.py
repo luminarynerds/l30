@@ -99,6 +99,7 @@ from .ban_tracker_jobs import (
 from .release_ingestion_jobs import process_release_ingestion
 from .editorial_release_jobs import process_editorial_release_ingestion
 from .editorial_rss_jobs import process_editorial_rss_ingestion
+from .indie_release_jobs import process_indie_release_ingestion, process_recruitment_digest
 from .embedding_jobs import backfill_catalog_embeddings
 from .community_metrics_jobs import generate_community_metrics_snapshots
 from .indie_lending_jobs import (
@@ -731,6 +732,26 @@ def init_scheduler() -> None:
         CronTrigger(day_of_week=1, hour=5, minute=0),
         id="weekly_editorial_rss_ingestion",
         name="Weekly Editorial RSS Ingestion",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Weekly indie release ingestion (Mastodon buzz + itch.io) — Wednesdays 5:00 AM
+    scheduler.add_job(
+        process_indie_release_ingestion,
+        CronTrigger(day_of_week=2, hour=5, minute=0),
+        id="weekly_indie_release_ingestion",
+        name="Weekly Indie Release Ingestion",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Weekly MetisLib recruitment digest — Wednesdays 6:00 AM (after the ingest above)
+    scheduler.add_job(
+        process_recruitment_digest,
+        CronTrigger(day_of_week=2, hour=6, minute=0),
+        id="weekly_recruitment_digest",
+        name="Weekly Recruitment Digest",
         replace_existing=True,
         misfire_grace_time=3600,
     )

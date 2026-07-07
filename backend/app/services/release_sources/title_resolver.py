@@ -12,9 +12,16 @@ from app.services.google_books_fetcher import GoogleBooksFetcher
 logger = get_logger(__name__)
 
 
-async def resolve(title: str, author: str) -> EditorialTitle:
-    """Resolve {title, author} to an EditorialTitle (source=editorial_rss, is_featured=False).
-    Best Google Books match supplies isbn_13/release_date/publisher; no match -> title-only."""
+async def resolve(
+    title: str,
+    author: str,
+    source: str = ReleaseSource.EDITORIAL_RSS.value,
+    source_url: str | None = None,
+    blurb_credit: str | None = None,
+) -> EditorialTitle:
+    """Resolve {title, author} to an EditorialTitle for `source` (default editorial_rss,
+    is_featured=False). Best Google Books match supplies isbn_13/release_date/publisher;
+    no match -> title-only."""
     query = f"{title} {author}".strip()
     try:
         results = await GoogleBooksFetcher().search_books(query, max_results=5)
@@ -25,7 +32,9 @@ async def resolve(title: str, author: str) -> EditorialTitle:
         m = results[0]
         if fuzz.ratio(title.lower(), (m.title or "").lower()) >= 80:
             return EditorialTitle(
-                source=ReleaseSource.EDITORIAL_RSS.value,
+                source=source,
+                source_url=source_url,
+                blurb_credit=blurb_credit,
                 title=m.title or title,
                 author_name=(m.authors[0] if m.authors else author) or None,
                 isbn_13=m.isbn_13,
@@ -37,7 +46,9 @@ async def resolve(title: str, author: str) -> EditorialTitle:
                 is_featured=False,
             )
     return EditorialTitle(
-        source=ReleaseSource.EDITORIAL_RSS.value,
+        source=source,
+        source_url=source_url,
+        blurb_credit=blurb_credit,
         title=title,
         author_name=author or None,
         isbn_13=None,
