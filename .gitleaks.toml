@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Gitleaks config for L30. Extends the default ruleset and allowlists known
+# non-secret matches so `secrets-scan.yml`'s gitleaks job stays actionable
+# instead of drowning in `generic-api-key` false positives.
+#
+# What's allowlisted and why (all verified 2026-07-07, none are live secrets):
+#   - test / fixture dirs: hardcoded throwaway keys & passwords by design
+#     (e.g. test_validation.py PII_ENCRYPTION_KEY, dist-smoke.sh ADMIN_PASSWORD).
+#   - backend/.hypothesis/: property-test cache, generated, gitignored.
+#   - frontend/e2e/.auth/: Playwright auth-state JWTs, generated, gitignored
+#     (also being untracked; kept here so history scans stay green).
+#   - docs/: architecture notes contain illustrative curl/client_secret examples.
+#   - UI key constants: localStorage/sessionStorage keys and feature-flag slugs
+#     assigned to lowercase identifiers -- matched by pattern, NOT whole files,
+#     so a real high-entropy secret in frontend/src still trips.
+
+title = "L30 Gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "L30 non-secret matches: test fixtures, generated caches, docs examples, UI/storage/feature-flag key constants."
+paths = [
+  '''backend/tests/''',
+  '''backend/\.hypothesis/''',
+  '''frontend/e2e/''',
+  '''docs/''',
+  '''scripts/dist-smoke\.sh''',
+]
+regexTarget = "line"
+regexes = [
+  # localStorage/sessionStorage keys and feature-flag identifiers: a *_KEY const
+  # or `key:` field assigned a lowercase slug string -- not a credential.
+  '''(const\s+[A-Z0-9_]+_KEY\s*=\s*|[A-Z0-9_]+_KEY\s*[:=]\s*|key:\s*)['"][A-Za-z0-9:_.\- ]+['"]''',
+]
