@@ -282,8 +282,14 @@ class EventUpdate(StrictInputSchema):
         if self.is_virtual is True and self.virtual_link is None:
             raise ValueError("virtual_link is required when is_virtual is true")
 
-        # Only validate series field consistency if at least one series field is being updated
-        if self.series_id is not None or self.series_name is not None:
+        # Partial update: only enforce pairing when BOTH fields are present
+        # in this payload. A patch touching just one of them (the other
+        # left unset) inherits the persisted value for the untouched side,
+        # so it must not be forced into the create-time "both or neither"
+        # rule -- mirrors validate_age_range's partial-update handling below.
+        series_id_set = "series_id" in self.model_fields_set
+        series_name_set = "series_name" in self.model_fields_set
+        if series_id_set and series_name_set:
             if bool(self.series_id) != bool(self.series_name):
                 raise ValueError("series_id and series_name must be provided together")
 
