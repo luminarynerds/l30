@@ -100,8 +100,8 @@ const STATIC_COMMANDS: StaticCommand[] = [
   // Equipment & tech
   { id: 'nav-rfid', label: 'RFID Management', description: 'RFID operations', url: '/staff/rfid' },
   { id: 'nav-sip2', label: 'SIP2 Terminal', description: 'SIP2 management', url: '/staff/sip2' },
-  { id: 'nav-streaming', label: 'Streaming', description: 'Manage streaming media services', url: '/staff/streaming', keywords: ['streaming', 'video', 'media', 'palace'] },
-  { id: 'nav-equipment', label: 'Equipment', description: 'Manage library equipment checkout', url: '/staff/equipment', keywords: ['equipment', 'device', 'checkout', 'laptop', 'hotspot'] },
+  { id: 'nav-streaming', label: 'Streaming', description: 'Manage streaming media services', url: '/staff/streaming', keywords: ['streaming', 'video', 'media', 'palace'], featureFlag: 'streaming_enabled' },
+  { id: 'nav-equipment', label: 'Equipment', description: 'Manage library equipment checkout', url: '/staff/equipment', keywords: ['equipment', 'device', 'checkout', 'laptop', 'hotspot'], featureFlag: 'tech_services_enabled' },
   { id: 'nav-print', label: 'Print Management', description: 'Manage print jobs and printers', url: '/staff/print', keywords: ['print', 'printer', 'queue'] },
   // Marketing
   { id: 'nav-marketing', label: 'Marketing', description: 'Marketing campaigns and materials', url: '/staff/marketing', keywords: ['marketing', 'campaign', 'promotion'] },
