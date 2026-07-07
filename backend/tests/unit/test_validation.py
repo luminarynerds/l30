@@ -200,6 +200,10 @@ class TestSettingsValidation:
             CORS_ORIGINS="https://example.com,http://localhost:3000",
             PII_ENCRYPTION_ENABLED=True,
             PII_HASH_KEY="test-pii-hash-key-not-for-prod-use",
+            # Production-mode Settings now also reject default salts
+            # (added after these CORS tests were written).
+            WATERMARK_SECRET_SALT="test-watermark-salt-not-for-prod-use",
+            DOWNLOAD_IP_HASH_SALT="test-download-salt-not-for-prod-use",
             # A valid 32-byte urlsafe-base64 Fernet key. The original
             # literal here was that same key base64-encoded a second time
             # by mistake (decodes to 44 bytes, not 32); Settings' own
@@ -220,6 +224,10 @@ class TestSettingsValidation:
             CORS_ORIGINS="http://example.com",
             PII_ENCRYPTION_ENABLED=True,
             PII_HASH_KEY="test-pii-hash-key-not-for-prod-use",
+            # Production-mode Settings now also reject default salts
+            # (added after these CORS tests were written).
+            WATERMARK_SECRET_SALT="test-watermark-salt-not-for-prod-use",
+            DOWNLOAD_IP_HASH_SALT="test-download-salt-not-for-prod-use",
             PII_ENCRYPTION_KEY="qyHVfH5VKovJgeKS2oFRwbnalQ0ftAXs40CX3JfnP8k=",
         )
         with pytest.raises(ValueError, match="must use HTTPS in production"):
@@ -236,6 +244,10 @@ class TestSettingsValidation:
             CORS_ORIGINS="https://example.com,https://api.example.com",
             PII_ENCRYPTION_ENABLED=True,
             PII_HASH_KEY="test-pii-hash-key-not-for-prod-use",
+            # Production-mode Settings now also reject default salts
+            # (added after these CORS tests were written).
+            WATERMARK_SECRET_SALT="test-watermark-salt-not-for-prod-use",
+            DOWNLOAD_IP_HASH_SALT="test-download-salt-not-for-prod-use",
             PII_ENCRYPTION_KEY="qyHVfH5VKovJgeKS2oFRwbnalQ0ftAXs40CX3JfnP8k=",
         )
         # Should not raise
