@@ -1,4 +1,6 @@
 import json
+
+import httpx
 import pytest
 from app.services.release_sources import ollama_extractor
 
@@ -35,3 +37,15 @@ async def test_extract_titles_handles_bad_json(monkeypatch):
         async def post(self, *a, **k): return FakeResp()
     monkeypatch.setattr(ollama_extractor.httpx, "AsyncClient", FakeClient)
     assert await ollama_extractor.extract_titles("x") == []
+
+
+@pytest.mark.asyncio
+async def test_extract_titles_raises_on_transport_failure(monkeypatch):
+    class FakeClient:
+        def __init__(self, *a, **k): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def post(self, *a, **k): raise httpx.ReadTimeout("slow model")
+    monkeypatch.setattr(ollama_extractor.httpx, "AsyncClient", FakeClient)
+    with pytest.raises(ollama_extractor.OllamaUnavailableError):
+        await ollama_extractor.extract_titles("a long listicle body")

@@ -73,3 +73,15 @@ async def test_one_tag_down_does_not_abort(monkeypatch):
     monkeypatch.setattr(src, "extract_announcement", fake_extract)
     out = await src.collect_buzzed_posts(seen_urls=set(), tags=["indieauthor", "newrelease"])
     assert [p["url"] for p in out] == ["https://m/ok"]
+
+
+@pytest.mark.asyncio
+async def test_extraction_failure_skips_toot_without_marking(monkeypatch):
+    async def fake_timeline(tag, max_pages=5):
+        return [_toot("https://m/defer", favs=5)]
+    async def fake_extract(text):
+        raise RuntimeError("ollama down")
+    monkeypatch.setattr(src, "fetch_tag_timeline", fake_timeline)
+    monkeypatch.setattr(src, "extract_announcement", fake_extract)
+    out = await src.collect_buzzed_posts(seen_urls=set(), tags=["indieauthor"])
+    assert out == []  # toot deferred to next run, not consumed
