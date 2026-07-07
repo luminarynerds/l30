@@ -13,6 +13,11 @@
  */
 import type { Event } from '@/api/api'
 
+export interface IcsOptions {
+  libraryName?: string
+  domain?: string
+}
+
 /** ICS wants UTC stamps as YYYYMMDDTHHMMSSZ. */
 function toIcsUtc(date: Date): string {
   return date.toISOString().replace(/[-:]|\.\d{3}/g, '')
@@ -59,20 +64,29 @@ function eventDetailUrl(event: Event): string {
   return path
 }
 
-export function buildEventIcs(event: Event): string {
+function defaultDomain(): string {
+  if (typeof window !== 'undefined' && window.location?.host) {
+    return window.location.host
+  }
+  return 'example.com'
+}
+
+export function buildEventIcs(event: Event, options: IcsOptions = {}): string {
   const start = new Date(event.start_time)
   const end = event.end_time
     ? new Date(event.end_time)
     : new Date(start.getTime() + 60 * 60 * 1000) // default 1h when end is unknown
+  const libraryName = options.libraryName?.trim() || 'Library'
+  const domain = options.domain?.trim() || defaultDomain()
 
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//L30 Community Library//Events//EN',
+    `PRODID:-//${escapeIcsText(libraryName)}//Events//EN`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:event-${event.id}@l30.org`,
+    `UID:event-${event.id}@${domain}`,
     `DTSTAMP:${toIcsUtc(new Date())}`,
     `DTSTART:${toIcsUtc(start)}`,
     `DTEND:${toIcsUtc(end)}`,
@@ -101,8 +115,8 @@ function icsFilename(event: Event): string {
 }
 
 /** Generate and trigger a download of the event's .ics file. */
-export function downloadEventIcs(event: Event): void {
-  const blob = new Blob([buildEventIcs(event)], { type: 'text/calendar;charset=utf-8' })
+export function downloadEventIcs(event: Event, options: IcsOptions = {}): void {
+  const blob = new Blob([buildEventIcs(event, options)], { type: 'text/calendar;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

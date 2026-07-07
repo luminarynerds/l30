@@ -15,12 +15,6 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getLibraryHours, getIsOpen, type DayHours } from '@/api/domains/content/homepage-content-api'
 import { useBranding } from '@/contexts/BrandingContext'
-import {
-  LIBRARY_ADDRESS,
-  LIBRARY_CITY,
-  LIBRARY_STATE,
-  LIBRARY_ZIP,
-} from '@/constants/contact'
 
 interface LibraryHoursHeroProps {
   /** Override the hours summary string (e.g., for orgs without staffed hours data) */
@@ -126,15 +120,8 @@ export default function LibraryHoursHero({
   ]
     .filter(Boolean)
     .join(', ')
-  const canonicalAddress = [
-    LIBRARY_ADDRESS,
-    [LIBRARY_CITY, LIBRARY_STATE].filter(Boolean).join(', '),
-    LIBRARY_ZIP,
-  ]
-    .filter(Boolean)
-    .join(', ')
   const resolvedAddress =
-    address ?? (composedBrandingAddress || canonicalAddress)
+    address ?? (composedBrandingAddress || null)
 
   const resolvedPhone = phone ?? branding.phone ?? ''
 
@@ -178,10 +165,12 @@ export default function LibraryHoursHero({
             <p className="ml-[52px] text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed">
               {summary}
             </p>
-            <p className="ml-[52px] mt-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex items-start gap-2">
-              <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
-              <span>{resolvedAddress}</span>
-            </p>
+            {resolvedAddress && (
+              <p className="ml-[52px] mt-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex items-start gap-2">
+                <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                <span>{resolvedAddress}</span>
+              </p>
+            )}
             {resolvedPhone && (
               <p className="ml-[52px] mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-2">
                 <Phone className="w-4 h-4 flex-shrink-0" aria-hidden="true" />

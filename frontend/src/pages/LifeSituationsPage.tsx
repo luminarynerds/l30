@@ -328,41 +328,6 @@ export default function LifeSituationsPage(): React.ReactElement {
             </div>
           ))}
         </div>
-
-        {/* Local Services Summary */}
-        <div className="mt-6 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-4">Local Services Directory</h3>
-          <div className="grid sm:grid-cols-2 gap-4">
-            {[
-              { name: 'Community Food Bank', phone: '(555) 555-0130', hours: 'Tue, Thu: 10 AM - 4 PM, Sat: 9 AM - 12 PM', tags: ['Food Hampers', 'Baby Supplies', 'Pet Food'] },
-              { name: 'Community Health Centre', phone: '(555) 555-0130', hours: 'Mon-Fri: 8 AM - 6 PM', tags: ['Medical', 'Dental', 'Mental Health'] },
-              { name: 'Senior Services Centre', phone: '(555) 555-0130', hours: 'Mon-Fri: 9 AM - 4 PM', tags: ['Meals', 'Transportation', 'Social Programs'] },
-              { name: 'Youth Drop-In Centre', phone: '(555) 555-0130', hours: 'Mon-Sat: 3 PM - 9 PM', tags: ['Homework Help', 'Recreation', 'Counseling'] },
-            ].map((service) => (
-              <div
-                key={service.name}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
-              >
-                <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">{service.name}</h4>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 flex items-center gap-1 mb-1">
-                  <Phone aria-hidden="true" className="w-3 h-3" />
-                  {service.phone}
-                </p>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-2">{service.hours}</p>
-                <div className="flex flex-wrap gap-1">
-                  {service.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-rose dark:text-lsc-rose-light rounded-full text-xs"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* Bottom CTA */}

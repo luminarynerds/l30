@@ -99,7 +99,7 @@ function ClinicNotifyForm(): React.ReactElement {
         <span id="clinic-notify-consent-desc" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           {t(
             'components.legal.clinicsTab.iAgreeToReceive',
-            'I agree to receive a one-time email notification from Little Schitt Creek Library when a free legal clinic is scheduled. Your email is used only for this purpose and deleted after notification is sent.',
+            'I agree to receive a one-time email notification from our library when a free legal clinic is scheduled. Your email is used only for this purpose and deleted after notification is sent.',
           )}
         </span>
       </label>

@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 import { getAgentIcon } from "../utils/icons";
 import { getUserMessage } from "../lib/api-client";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { CONTACT_EMAIL, LIBRARY_PHONE, LIBRARY_PHONE_TEL } from "../constants/contact";
+import { useBranding } from "@/contexts/BrandingContext";
 import { t } from '@/i18n'
 
 // Using LibraryAgent from API - see library-agents-api.ts
@@ -54,6 +54,7 @@ interface ChatSession {
 
 export default function AskLibrarianPage() {
   usePageTitle(t('navigation.askALibrarian', 'Ask a Librarian'))
+  const branding = useBranding();
   const [agents, setAgents] = useState<LibraryAgent[]>([]);
   const [chatSession, setChatSession] = useState<ChatSession | null>(null);
   const [inputMessage, setInputMessage] = useState("");
@@ -332,23 +333,23 @@ export default function AskLibrarianPage() {
               </p>
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <a
-                  href={`tel:${LIBRARY_PHONE_TEL}`}
+                  href={`tel:${branding.phone.replace(/\D/g,'')}`}
                   className="flex items-center gap-3 rounded-lg border border-lsc-border dark:border-earth-700 px-4 py-3 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border/30 dark:hover:bg-earth-700 transition focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 >
                   <Phone className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light shrink-0" aria-hidden="true" />
                   <span className="flex flex-col">
                     <span className="font-semibold">{t('askLibrarian.callUs', 'Call us')}</span>
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{LIBRARY_PHONE}</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{branding.phone}</span>
                   </span>
                 </a>
                 <a
-                  href={`mailto:${CONTACT_EMAIL}`}
+                  href={`mailto:${branding.contact_email}`}
                   className="flex items-center gap-3 rounded-lg border border-lsc-border dark:border-earth-700 px-4 py-3 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border/30 dark:hover:bg-earth-700 transition focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 >
                   <Mail className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light shrink-0" aria-hidden="true" />
                   <span className="flex flex-col">
                     <span className="font-semibold">{t('askLibrarian.emailUs', 'Email us')}</span>
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 break-all">{CONTACT_EMAIL}</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 break-all">{branding.contact_email}</span>
                   </span>
                 </a>
                 <a
