@@ -150,6 +150,7 @@ dev = [
     "hypothesis>=6.100",  # tests/property/
     "libcst>=1.1.0",  # AST refactor scripts (scripts/destyle/)
     "ruff>=0.6.0",
+    "mypy>=1.10",
 ]
 
 # ============================================================================
@@ -217,3 +218,11 @@ ignore = []
 
 [tool.ruff.lint.per-file-ignores]
 "backend/tests/**/*.py" = []
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+exclude = ["migrations", "tests/quarantine"]
+# Deliberately loose (no --strict, no disallow-untyped-defs) — this is a
+# regression gate on a ratcheted baseline, not a type-safety mandate. Tighten
+# only after the baseline is drained.
