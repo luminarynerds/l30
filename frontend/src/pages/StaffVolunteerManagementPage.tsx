@@ -697,10 +697,11 @@ function HourLogsTab() {
                 <strong>{rejectTarget.volunteer_name || `Volunteer #${rejectTarget.volunteer_id}`}</strong>?
               </p>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label htmlFor="hour-log-reject-reason" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                   Reason for rejection
                 </label>
                 <textarea
+                  id="hour-log-reject-reason"
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   rows={3}
@@ -715,7 +716,7 @@ function HourLogsTab() {
         confirmVariant="danger"
         confirmDisabled={rejectReason.trim() === ''}
         onConfirm={() =>
-          { if (rejectTarget) rejectMut.mutate({ id: rejectTarget.id, reason: rejectReason }) }
+          { if (rejectTarget) rejectMut.mutate({ id: rejectTarget.id, reason: rejectReason.trim() }) }
         }
         onCancel={() => {
           setRejectTarget(null)
