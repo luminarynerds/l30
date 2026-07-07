@@ -165,3 +165,6 @@ docker-compose.dist.local.yml
 # to change the template)
 branding.json
 **/._*
+
+# virtualenvs (incl. worktree symlinks to the shared venv)
+.venv
