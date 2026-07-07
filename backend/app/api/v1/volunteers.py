@@ -1072,15 +1072,20 @@ async def log_volunteer_hours(
 
 @router.get("/hour-logs", dependencies=[Depends(require_staff)])
 async def list_hour_logs_queue(
-    status: str = Query("submitted"),
+    status_filter: str = Query("submitted", alias="status"),
     db: AsyncSession = Depends(get_db),
 ):
     """Cross-volunteer hour-log queue for staff review, joined to the
     volunteer's user record so staff know whose hours they're looking at."""
+    try:
+        HourLogStatus(status_filter)  # 400 on junk, not a DB error
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
+
     result = await db.execute(
         select(GeneralVolunteerHourLog)
         .options(selectinload(GeneralVolunteerHourLog.volunteer).selectinload(Volunteer.user))
-        .where(GeneralVolunteerHourLog.status == status)
+        .where(GeneralVolunteerHourLog.status == status_filter)
         .order_by(GeneralVolunteerHourLog.log_date.desc())
     )
     logs = result.scalars().all()
