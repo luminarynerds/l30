@@ -11,6 +11,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.rate_limit import limiter
 from ...core.turnstile import verify_turnstile
 from ...models.user import User, UserRole
 from ...schemas.acquisition_rationale import AcquisitionRationaleRead
@@ -125,6 +126,7 @@ async def get_public_stats(
     response_model=PublicReconsiderationResponse,
     status_code=status.HTTP_201_CREATED,
 )
+@limiter.limit("10/hour")
 async def submit_reconsideration_request(  # noqa: role-check -- public reconsideration request intake, Turnstile-gated
     request: Request,
     request_data: PublicReconsiderationRequest,
