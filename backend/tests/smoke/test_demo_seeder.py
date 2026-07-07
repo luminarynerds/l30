@@ -39,6 +39,7 @@ async def test_seed_demo_populates(fresh_schema_conn, monkeypatch):
     from app.models.catalog import CatalogItem
     from app.models.circulation import Checkout, Hold
     from app.models.event import Event
+    from app.core.security import verify_password
     from app.models.library_branding import LibraryBranding
     from app.models.user import User, UserRole
     from app.seeds.demo_seeder import seed_demo
@@ -61,6 +62,19 @@ async def test_seed_demo_populates(fresh_schema_conn, monkeypatch):
 
         patron_count = await count(User, User.role.in_([UserRole.PATRON, UserRole.CHILD]))
         assert patron_count >= 50, f"expected >=50 fake patrons, got {patron_count}"
+
+        # Different login per role: a patron's password is not a staff's. Default
+        # base is "demo-2026" (no DEMO_LOGIN_PASSWORD set in the test env).
+        a_patron = (
+            await session.execute(select(User).where(User.role == UserRole.PATRON).limit(1))
+        ).scalar_one()
+        a_staff = (
+            await session.execute(select(User).where(User.role == UserRole.STAFF).limit(1))
+        ).scalar_one()
+        assert verify_password("demo-2026-patron", a_patron.password_hash)
+        assert verify_password("demo-2026-staff", a_staff.password_hash)
+        # Crucially, the patron credential does NOT unlock a staff account.
+        assert not verify_password("demo-2026-patron", a_staff.password_hash)
 
         # Secure by default: the full-access super_admin demo login must NOT be
         # seeded unless DEMO_SUPERADMIN_PASSWORD is set. A super_admin carrying
@@ -120,9 +134,11 @@ async def test_seed_demo_superadmin_optin(fresh_schema_conn, monkeypatch):
             await session.execute(select(User).where(User.role == UserRole.SUPER_ADMIN))
         ).scalar_one()
         assert admin.email == "avery.sinclair@orangepubliclibrary.example.org"
-        # Logs in with the configured private password, not the demo password.
+        # Logs in with the configured private password, not any role's demo
+        # password (the super_admin must never share the low-privilege creds).
         assert verify_password("s3cret-operator-pw", admin.password_hash)
-        assert not verify_password("Demo-Patron-2026!", admin.password_hash)
+        assert not verify_password("demo-2026-admin", admin.password_hash)
+        assert not verify_password("demo-2026-staff", admin.password_hash)
     finally:
         await session.close()
         await engine.dispose()
