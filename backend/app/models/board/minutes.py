@@ -59,7 +59,6 @@ class BoardMinutes(Base, TimestampMixin, AuditMixin):
     unsealed_at = Column(DateTime(timezone=True), nullable=True)
     unsealed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     unseal_reason = Column(Text, nullable=True)
-    sealed_sections_encrypted = Column(Text, nullable=True)  # Fernet-encrypted JSON
 
     # Records retention
     is_permanent = Column(Boolean, default=True)
