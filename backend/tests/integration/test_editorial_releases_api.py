@@ -64,3 +64,28 @@ async def test_ingest_editorial_lj_requires_sheet_id(staff_client):
 async def test_librarian_releases_rejects_bad_source(staff_client):
     resp = await staff_client.get("/api/v1/releases/librarian/releases?source=garbage")
     assert resp.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_source_filter_accepts_indie_sources(staff_client):
+    for source in ("indie_mastodon", "indie_itchio"):
+        resp = await staff_client.get(f"/api/v1/releases/librarian/releases?source={source}")
+        assert resp.status_code == 200, resp.text
+
+
+@pytest.mark.asyncio
+async def test_ingest_editorial_indie_sources(staff_client, monkeypatch):
+    from app.schemas.release_tracker import IngestionStats
+    import app.services.indie_release_ingestion as coord
+    calls = []
+    async def fake_ingest(db, sources=None):
+        calls.append(sources)
+        return IngestionStats(authors_scanned=0, books_found=1, books_added=1,
+                              books_updated=0, duplicates_skipped=0, errors=0)
+    monkeypatch.setattr(coord, "ingest_indie", fake_ingest)
+    for source in ("indie_mastodon", "indie_itchio"):
+        resp = await staff_client.post("/api/v1/releases/librarian/ingest-editorial",
+                                       json={"source": source})
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["books_added"] == 1
+    assert calls == [["indie_mastodon"], ["indie_itchio"]]
