@@ -140,8 +140,20 @@ class TestPolicies:
 
 
 class TestDemoWipe:
-    """Tests for POST /api/v1/setup/demo/wipe."""
+    """Tests for POST /api/v1/setup/demo/wipe.
 
+    SECURITY DECISION (report-only, not fixed here): this endpoint doesn't
+    exist. app/api/v1/admin_data_export.py:8 states outright "The actual
+    wipe of a library system's data is deliberately NOT in this [module]"
+    -- _wipe_instructions() returns manual/CLI instructions instead of
+    exposing a destructive action over HTTP. grep across app/api/ confirms
+    no route registers "/wipe" or "demo/wipe" anywhere. These tests
+    predate that removal. Not resurrecting an HTTP-triggerable data-wipe
+    endpoint to make a test pass -- flagging for a maintainer decision on
+    whether the tests should just be deleted.
+    """
+
+    @pytest.mark.skip(reason="POST /api/v1/setup/demo/wipe was deliberately removed (see class docstring)")
     @pytest.mark.asyncio
     async def test_wipe_requires_exact_confirmation(self, client: AsyncClient):
         response = await client.post("/api/v1/setup/demo/wipe", json={
@@ -149,6 +161,7 @@ class TestDemoWipe:
         })
         assert response.status_code == 422
 
+    @pytest.mark.skip(reason="POST /api/v1/setup/demo/wipe was deliberately removed (see class docstring)")
     @pytest.mark.asyncio
     async def test_wipe_rejects_empty_confirmation(self, client: AsyncClient):
         response = await client.post("/api/v1/setup/demo/wipe", json={

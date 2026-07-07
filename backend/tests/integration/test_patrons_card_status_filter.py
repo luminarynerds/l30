@@ -32,7 +32,7 @@ from app.models.user import User, UserRole
 # Pure-function tests - run independently of DB / app fixtures
 # ============================================================================
 
-def test_card_status_today_bounds_uses_utc_date():
+async def test_card_status_today_bounds_uses_utc_date():
     fixed = datetime(2026, 5, 17, 14, 30, 0, tzinfo=timezone.utc)
     today_start, plus_30d_end, plus_90d_end = _card_status_today_bounds(fixed)
     assert today_start == datetime(2026, 5, 17, 0, 0, 0, tzinfo=timezone.utc)
@@ -40,11 +40,11 @@ def test_card_status_today_bounds_uses_utc_date():
     assert plus_90d_end == datetime(2026, 8, 15, 23, 59, 59, 999999, tzinfo=timezone.utc)
 
 
-def test_card_status_clause_any_returns_none():
+async def test_card_status_clause_any_returns_none():
     assert _card_status_clause(CardStatusFilter.any) is None
 
 
-def test_card_status_clause_other_values_return_clause():
+async def test_card_status_clause_other_values_return_clause():
     for value in (
         CardStatusFilter.active,
         CardStatusFilter.expiring_30d,

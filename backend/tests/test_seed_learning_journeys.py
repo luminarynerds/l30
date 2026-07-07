@@ -6,6 +6,11 @@ Test suite for seed_learning_journeys.py
 Tests that learning journey seed script works correctly and produces
 expected data structures for Carmen, Amir, and Sofia.
 """
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 import asyncio
 from datetime import datetime, timezone
@@ -16,6 +21,37 @@ from app.models.user import User, UserRole, PatronStatus
 from app.models.learning import Enrollment, Course
 from app.models.event_registration import EventRegistration
 from app.models.circulation import Checkout
+
+
+BACKEND_PATH = Path(__file__).parent.parent
+SCRIPTS_PATH = BACKEND_PATH / "scripts"
+
+
+@pytest.fixture(autouse=True)
+def _seed_learning_journeys():
+    """Actually run scripts/seed_learning_journeys.py before each test.
+
+    This file's tests read from a bare AsyncSessionLocal() session (see the
+    `db` fixture below), not the `test_db` fixture -- so nothing in this
+    file itself seeds Carmen/Amir/Sofia. Every other test file's `test_db`
+    fixture truncates all tables in its teardown (tests/conftest.py), so by
+    the time this module runs there is no guarantee any of that data still
+    exists. Run the seed script for real (same subprocess pattern as
+    tests/test_seed_idempotency.py) so the assertions below have something
+    to find.
+    """
+    result = subprocess.run(
+        [sys.executable, str(SCRIPTS_PATH / "seed_learning_journeys.py")],
+        cwd=str(BACKEND_PATH),
+        capture_output=True,
+        text=True,
+        env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
+    )
+    if result.returncode != 0:
+        pytest.fail(
+            f"seed_learning_journeys.py failed (rc={result.returncode}): "
+            f"stdout={result.stdout[-2000:]} stderr={result.stderr[-2000:]}"
+        )
 
 
 @pytest.mark.asyncio

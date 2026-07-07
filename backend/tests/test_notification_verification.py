@@ -115,7 +115,7 @@ class TestEmailNotificationTypes:
             user=test_patron,
             item=test_catalog_item,
             hold=hold,
-            expires_in_days=2,
+            days_until_expiry=2,
         )
 
         assert "expir" in subject.lower()
@@ -260,7 +260,7 @@ class TestUnsubscribeTokens:
             email=test_patron.email,
             email_type="notification",
             user_id=test_patron.id,
-            email_category="OVERDUE_NOTICE",
+            email_category="overdue_notice",
         )
 
         prefs = NotificationPreferences(
@@ -451,7 +451,8 @@ class TestNotificationQueueAndProcessing:
         """Test that queue_notification creates a pending notification record"""
         from app.services.notification_service import NotificationService
 
-        notification = await NotificationService.queue_notification(
+        service = NotificationService()
+        notification = await service.queue_notification(
             user_id=test_patron.id,
             notification_type=NotificationType.DUE_DATE_REMINDER,
             recipient_email=test_patron.email,
@@ -484,12 +485,13 @@ class TestNotificationQueueAndProcessing:
         test_db.add(notif)
         await test_db.commit()
 
+        service = NotificationService()
         with patch(
-            "app.services.notification_service.send_email", new_callable=AsyncMock
+            "app.services.notifications.base.send_email", new_callable=AsyncMock
         ) as mock_send:
             mock_send.return_value = True
 
-            result = await NotificationService.send_queued_notifications(test_db)
+            result = await service.send_queued_notifications(test_db)
 
         assert result["processed"] > 0
         assert result["sent"] > 0
@@ -514,12 +516,13 @@ class TestNotificationQueueAndProcessing:
         test_db.add(notif)
         await test_db.commit()
 
+        service = NotificationService()
         with patch(
-            "app.services.notification_service.send_email", new_callable=AsyncMock
+            "app.services.notifications.base.send_email", new_callable=AsyncMock
         ) as mock_send:
             mock_send.return_value = False
 
-            await NotificationService.send_queued_notifications(test_db)
+            await service.send_queued_notifications(test_db)
 
         await test_db.refresh(notif)
         # Retry count should be incremented
@@ -548,12 +551,13 @@ class TestNotificationHistory:
         test_db.add(notif)
         await test_db.commit()
 
+        service = NotificationService()
         with patch(
-            "app.services.notification_service.send_email", new_callable=AsyncMock
+            "app.services.notifications.base.send_email", new_callable=AsyncMock
         ) as mock_send:
             mock_send.return_value = True
 
-            await NotificationService.send_queued_notifications(test_db)
+            await service.send_queued_notifications(test_db)
 
         # Verify history record was created
         result = await test_db.execute(
@@ -588,12 +592,13 @@ class TestNotificationHistory:
         test_db.add(notif)
         await test_db.commit()
 
+        service = NotificationService()
         with patch(
-            "app.services.notification_service.send_email", new_callable=AsyncMock
+            "app.services.notifications.base.send_email", new_callable=AsyncMock
         ) as mock_send:
             mock_send.return_value = True
 
-            await NotificationService.send_queued_notifications(test_db)
+            await service.send_queued_notifications(test_db)
 
         result = await test_db.execute(
             select(NotificationHistory).where(
@@ -669,7 +674,10 @@ class TestEmailDeliverability:
         invalid_email = "not-an-email"
 
         try:
-            validate_email(valid_email)
+            # check_deliverability=False: the test runner has no outbound
+            # DNS/MX access, matching production's validate_email_allow_test
+            # (app/schemas/user.py) which disables the same check.
+            validate_email(valid_email, check_deliverability=False)
             valid_is_valid = True
         except EmailNotValidError:
             valid_is_valid = False
@@ -677,7 +685,7 @@ class TestEmailDeliverability:
         assert valid_is_valid
 
         try:
-            validate_email(invalid_email)
+            validate_email(invalid_email, check_deliverability=False)
             invalid_is_valid = True
         except EmailNotValidError:
             invalid_is_valid = False

@@ -20,6 +20,7 @@ from app.models.board import (
     DocumentStatus, AttendanceStatus, MinutesStatus
 )
 from app.models.board_audit_log import BoardAuditLog, BoardAuditAction
+from app.core.security import create_access_token
 from app.models.user import User
 
 
@@ -34,6 +35,8 @@ class TestDocumentEndpointsAuditLogging:
         doc = BoardDocument(
             title="Test Document",
             document_type="agenda",
+            filename="test-document.pdf",
+            file_path="/board-documents/test-document.pdf",
             is_public=True,
             view_count=0
         )
@@ -63,6 +66,8 @@ class TestDocumentEndpointsAuditLogging:
         doc = BoardDocument(
             title="Draft Document",
             document_type="agenda",
+            filename="draft-document.pdf",
+            file_path="/board-documents/draft-document.pdf",
             status=DocumentStatus.DRAFT.value,
             is_public=False
         )
@@ -73,7 +78,7 @@ class TestDocumentEndpointsAuditLogging:
         # Publish document
         response = await client.post(
             f"/api/v1/board/documents/{doc.id}/publish",
-            headers={"Authorization": f"Bearer {staff_user.token}"}
+            headers={"Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email)}"}
         )
         assert response.status_code == 200
 
@@ -97,6 +102,8 @@ class TestDocumentEndpointsAuditLogging:
         doc = BoardDocument(
             title="Publishable Document",
             document_type="agenda",
+            filename="publishable-document.pdf",
+            file_path="/board-documents/publishable-document.pdf",
             status=DocumentStatus.PUBLISHED.value,
             is_public=True
         )
@@ -107,7 +114,7 @@ class TestDocumentEndpointsAuditLogging:
         # Archive document
         response = await client.post(
             f"/api/v1/board/documents/{doc.id}/archive",
-            headers={"Authorization": f"Bearer {staff_user.token}"}
+            headers={"Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email)}"}
         )
         assert response.status_code == 200
 
@@ -141,7 +148,7 @@ class TestAttendanceEndpointsAuditLogging:
         response = await client.post(
             f"/api/v1/board/meetings/{meeting.id}/attendance/checkin",
             params={"user_id": board_member.id},
-            headers={"Authorization": f"Bearer {staff_user.token}"}
+            headers={"Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email)}"}
         )
         assert response.status_code == 200
 
@@ -177,7 +184,7 @@ class TestAttendanceEndpointsAuditLogging:
         response = await client.post(
             f"/api/v1/board/meetings/{meeting.id}/attendance/checkout",
             params={"user_id": board_member.id},
-            headers={"Authorization": f"Bearer {staff_user.token}"}
+            headers={"Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email)}"}
         )
         assert response.status_code == 200
 
@@ -204,7 +211,7 @@ class TestAttendanceEndpointsAuditLogging:
         response = await client.post(
             f"/api/v1/board/meetings/{meeting.id}/attendance/mark-absent",
             params={"user_id": board_member.id, "excused": True, "reason": "Medical appointment"},
-            headers={"Authorization": f"Bearer {staff_user.token}"}
+            headers={"Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email)}"}
         )
         assert response.status_code == 200
 
@@ -239,7 +246,7 @@ class TestMeetingMinutesAuditLogging:
         response = await client.post(
             f"/api/v1/board/meetings/{meeting.id}/cancel",
             params={"reason": "Emergency closure due to facility issue"},
-            headers={"Authorization": f"Bearer {staff_user.token}"}
+            headers={"Authorization": f"Bearer {create_access_token(subject=staff_user.id, email=staff_user.email)}"}
         )
         assert response.status_code == 200
 
@@ -255,7 +262,7 @@ class TestMeetingMinutesAuditLogging:
         assert "Emergency closure" in log_entry.details["reason"]
 
     @pytest.mark.asyncio
-    async def test_get_minutes_logs_view(self, client: AsyncClient, db: AsyncSession):
+    async def test_get_minutes_logs_view(self, client: AsyncClient, db: AsyncSession, staff_user: User):
         """GET /minutes should log MINUTES_VIEWED."""
         # Create meeting and minutes
         meeting = BoardMeeting(title="Test Meeting", scheduled_date=datetime.now(timezone.utc))
@@ -264,7 +271,7 @@ class TestMeetingMinutesAuditLogging:
 
         minutes = BoardMinutes(
             meeting_id=meeting.id,
-            created_by_id=1,
+            created_by_id=staff_user.id,
             status=MinutesStatus.APPROVED.value
         )
         db.add(minutes)
@@ -304,7 +311,7 @@ class TestMeetingMinutesAuditLogging:
         response = await client.post(
             f"/api/v1/board/meetings/{meeting.id}/minutes/approve",
             params={"vote_result": "Approved 7-0"},
-            headers={"Authorization": f"Bearer {admin_user.token}"}
+            headers={"Authorization": f"Bearer {create_access_token(subject=admin_user.id, email=admin_user.email)}"}
         )
         assert response.status_code == 200
 

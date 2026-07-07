@@ -121,7 +121,7 @@ async def get_patron_token(client, email, password):
         "username": email,
         "password": password,
     }
-    response = await client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 

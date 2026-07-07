@@ -64,10 +64,11 @@ class TestChildToAdultTransitionBasics:
         child_id = child.id
 
         # Run transition job
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
-        # Verify transition
+        # Verify transition (job runs in its own session; refresh identity map)
+        test_db.expire_all()
         result = await test_db.execute(select(User).where(User.id == child_id))
         updated_user = result.scalar_one()
         assert updated_user.role == UserRole.PATRON
@@ -97,7 +98,7 @@ class TestChildToAdultTransitionBasics:
         child_id = child.id
 
         # Run transition job
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # Verify no transition
@@ -129,9 +130,10 @@ class TestChildToAdultTransitionBasics:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
+        test_db.expire_all()
         result = await test_db.execute(select(User).where(User.id == child_id))
         updated_user = result.scalar_one()
         assert updated_user.role == UserRole.PATRON
@@ -169,9 +171,10 @@ class TestParentalConsentClearing:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
+        test_db.expire_all()
         result = await test_db.execute(select(User).where(User.id == child_id))
         updated_user = result.scalar_one()
 
@@ -211,9 +214,10 @@ class TestReadingMinutesHandling:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
+        test_db.expire_all()
         result = await test_db.execute(select(User).where(User.id == child_id))
         updated_user = result.scalar_one()
 
@@ -264,9 +268,10 @@ class TestReadingMinutesHandling:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
+        test_db.expire_all()
         result = await test_db.execute(select(User).where(User.id == child_id))
         updated_user = result.scalar_one()
 
@@ -302,7 +307,7 @@ class TestAuditLogging:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # Check audit log
@@ -316,8 +321,8 @@ class TestAuditLogging:
 
         assert audit_log is not None
         assert audit_log.admin_id is None  # System automated
-        assert audit_log.details["previous_role"] == "CHILD"
-        assert audit_log.details["new_role"] == "PATRON"
+        assert audit_log.details["previous_role"] == "child"
+        assert audit_log.details["new_role"] == "patron"
         assert audit_log.details["reading_minutes_forgiven"] == 30
         assert audit_log.details["parental_consent_cleared"] == True
 
@@ -346,7 +351,7 @@ class TestNotifications:
         test_db.add(child)
         await test_db.commit()
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True) as mock_email:
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True) as mock_email:
             await process_child_to_adult_transitions()
 
             # Verify email was sent to the patron
@@ -392,7 +397,7 @@ class TestNotifications:
         test_db.add(child)
         await test_db.commit()
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True) as mock_email:
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True) as mock_email:
             await process_child_to_adult_transitions()
 
             # Verify email was sent to parent
@@ -460,9 +465,10 @@ class TestConfigurableTransitionAge:
         child18_id = child18.id
         child21_id = child21.id
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
+        test_db.expire_all()
         # Check 18-year-old still CHILD
         result18 = await test_db.execute(select(User).where(User.id == child18_id))
         user18 = result18.scalar_one()
@@ -515,7 +521,7 @@ class TestDisabledTransitions:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # User should still be CHILD
@@ -546,7 +552,7 @@ class TestEdgeCases:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         result = await test_db.execute(select(User).where(User.id == child_id))
@@ -573,7 +579,7 @@ class TestEdgeCases:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         result = await test_db.execute(select(User).where(User.id == child_id))
@@ -601,9 +607,10 @@ class TestEdgeCases:
         await test_db.refresh(child)
         child_id = child.id
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
+        test_db.expire_all()
         result = await test_db.execute(select(User).where(User.id == child_id))
         user = result.scalar_one()
         assert user.patron_type == "adult"
@@ -633,19 +640,21 @@ class TestIdempotency:
         child_id = child.id
 
         # Run first time
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # Check user is now PATRON
+        test_db.expire_all()
         result = await test_db.execute(select(User).where(User.id == child_id))
         user = result.scalar_one()
         assert user.role == UserRole.PATRON
 
         # Run second time
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             await process_child_to_adult_transitions()
 
         # Should still be PATRON (no CHILD -> PATRON -> PATRON transition)
+        test_db.expire_all()
         result = await test_db.execute(select(User).where(User.id == child_id))
         user = result.scalar_one()
         assert user.role == UserRole.PATRON
@@ -683,7 +692,7 @@ class TestLogging:
             test_db.add(child)
         await test_db.commit()
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock, return_value=True):
+        with patch('app.services.schedulers.patron_lifecycle_jobs.send_email', new_callable=AsyncMock, return_value=True):
             with patch('app.services.job_failure_service.logger') as mock_logger:
                 await process_child_to_adult_transitions()
 

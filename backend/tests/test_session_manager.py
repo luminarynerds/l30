@@ -12,7 +12,7 @@ Tests cover:
 
 import pytest
 from datetime import datetime, timedelta, timezone
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 from fastapi import HTTPException
 
@@ -202,6 +202,12 @@ class TestExtendSession:
     @pytest.mark.asyncio
     async def test_extend_session_success(self):
         """Extending a session updates the end time and increments extensions_used."""
+        # session_manager.extend_session queries the reservation itself
+        # (with_for_update, to lock against concurrent extension) rather
+        # than delegating to get_current_session, so the mock must configure
+        # db.execute directly -- patching get_current_session has no effect
+        # here (see TestGetCurrentSession above for where that patch target
+        # would actually apply).
         db = _mock_db()
         reservation = _make_reservation(patron_id=1, extensions_used=0)
         computer = _make_computer(
@@ -213,14 +219,14 @@ class TestExtendSession:
 
         original_end = reservation.reserved_end_time
 
-        with patch.object(
-            session_manager, "get_current_session", return_value=reservation
-        ):
-            db.get.return_value = computer
+        result_mock = MagicMock()
+        result_mock.scalar_one_or_none.return_value = reservation
+        db.execute.return_value = result_mock
+        db.get.return_value = computer
 
-            _ = await session_manager.extend_session(
-                db, patron_id=1, extra_minutes=30
-            )
+        _ = await session_manager.extend_session(
+            db, patron_id=1, extra_minutes=30
+        )
 
         expected_end = original_end + timedelta(minutes=30)
         assert reservation.reserved_end_time == expected_end
@@ -236,11 +242,12 @@ class TestExtendSession:
         """Extending when there is no active session raises 404."""
         db = _mock_db()
 
-        with patch.object(
-            session_manager, "get_current_session", return_value=None
-        ):
-            with pytest.raises(HTTPException) as exc_info:
-                await session_manager.extend_session(db, patron_id=1)
+        result_mock = MagicMock()
+        result_mock.scalar_one_or_none.return_value = None
+        db.execute.return_value = result_mock
+
+        with pytest.raises(HTTPException) as exc_info:
+            await session_manager.extend_session(db, patron_id=1)
 
         assert exc_info.value.status_code == 404
 
@@ -255,13 +262,13 @@ class TestExtendSession:
             max_extensions_per_day=2,
         )
 
-        with patch.object(
-            session_manager, "get_current_session", return_value=reservation
-        ):
-            db.get.return_value = computer
+        result_mock = MagicMock()
+        result_mock.scalar_one_or_none.return_value = reservation
+        db.execute.return_value = result_mock
+        db.get.return_value = computer
 
-            with pytest.raises(HTTPException) as exc_info:
-                await session_manager.extend_session(db, patron_id=1)
+        with pytest.raises(HTTPException) as exc_info:
+            await session_manager.extend_session(db, patron_id=1)
 
         assert exc_info.value.status_code == 400
         assert "maximum" in exc_info.value.detail.lower()
@@ -273,13 +280,13 @@ class TestExtendSession:
         reservation = _make_reservation(patron_id=1, extensions_used=0)
         computer = _make_computer(computer_id=1, is_extendable=False)
 
-        with patch.object(
-            session_manager, "get_current_session", return_value=reservation
-        ):
-            db.get.return_value = computer
+        result_mock = MagicMock()
+        result_mock.scalar_one_or_none.return_value = reservation
+        db.execute.return_value = result_mock
+        db.get.return_value = computer
 
-            with pytest.raises(HTTPException) as exc_info:
-                await session_manager.extend_session(db, patron_id=1)
+        with pytest.raises(HTTPException) as exc_info:
+            await session_manager.extend_session(db, patron_id=1)
 
         assert exc_info.value.status_code == 400
 
@@ -295,16 +302,21 @@ class TestEndSession:
     @pytest.mark.asyncio
     async def test_end_session_success(self):
         """Ending a session sets status to completed and frees the computer."""
+        # session_manager.end_session queries both the reservation and the
+        # computer itself (each with_for_update, to lock rows before
+        # mutating them) rather than delegating to get_current_session /
+        # db.get, so db.execute needs two distinct results in sequence.
         db = _mock_db()
         reservation = _make_reservation(patron_id=1, computer_id=3)
         computer = _make_computer(computer_id=3, status=ComputerStatus.in_use)
 
-        with patch.object(
-            session_manager, "get_current_session", return_value=reservation
-        ):
-            db.get.return_value = computer
+        reservation_result = MagicMock()
+        reservation_result.scalar_one_or_none.return_value = reservation
+        computer_result = MagicMock()
+        computer_result.scalar_one_or_none.return_value = computer
+        db.execute.side_effect = [reservation_result, computer_result]
 
-            _ = await session_manager.end_session(db, patron_id=1)
+        _ = await session_manager.end_session(db, patron_id=1)
 
         assert reservation.status == ComputerReservationStatus.completed
         assert reservation.actual_end_time is not None
@@ -318,11 +330,12 @@ class TestEndSession:
         """Ending when there is no active session raises 404."""
         db = _mock_db()
 
-        with patch.object(
-            session_manager, "get_current_session", return_value=None
-        ):
-            with pytest.raises(HTTPException) as exc_info:
-                await session_manager.end_session(db, patron_id=1)
+        result_mock = MagicMock()
+        result_mock.scalar_one_or_none.return_value = None
+        db.execute.return_value = result_mock
+
+        with pytest.raises(HTTPException) as exc_info:
+            await session_manager.end_session(db, patron_id=1)
 
         assert exc_info.value.status_code == 404
 
@@ -358,11 +371,18 @@ class TestExpireSessions:
         scalars_mock = MagicMock()
         scalars_mock.all.return_value = [r1, r2]
         result_mock.scalars.return_value = scalars_mock
-        db.execute.return_value = result_mock
 
         comp1 = _make_computer(computer_id=1, status=ComputerStatus.in_use)
         comp2 = _make_computer(computer_id=2, status=ComputerStatus.in_use)
-        db.get.side_effect = [comp1, comp2]
+        comp1_result = MagicMock()
+        comp1_result.scalar_one_or_none.return_value = comp1
+        comp2_result = MagicMock()
+        comp2_result.scalar_one_or_none.return_value = comp2
+
+        # expire_sessions issues one execute() for the expired-reservations
+        # query, then one more execute() per reservation to lock/fetch its
+        # computer (it does not use db.get for this).
+        db.execute.side_effect = [result_mock, comp1_result, comp2_result]
 
         count = await session_manager.expire_sessions(db)
 
