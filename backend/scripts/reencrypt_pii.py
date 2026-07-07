@@ -32,6 +32,7 @@ import asyncio
 import logging
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 # Ensure the backend package is importable
@@ -85,23 +86,28 @@ def _needs_rotation(raw_ciphertext: str, fernet_new) -> bool:
 def _rotate_transparent_string(raw_ciphertext: str, fernet_old) -> str:
     """Decrypt a TRANSPARENT_STRING_COLUMNS value with the previous key.
 
-    Returns plaintext for the caller to write back through the ORM attribute
-    -- the EncryptedString TypeDecorator re-encrypts it under the current key
-    on flush. Raises (InvalidToken or similar) if the previous key can't
-    decrypt it either.
+    Returns plaintext for the caller to write back via a Core-level
+    `update().values()` (see `_flush_batch`), NOT an ORM attribute
+    assignment -- the EncryptedString TypeDecorator re-encrypts it under the
+    current key when that UPDATE is flushed. Do not substitute an ORM
+    attribute assignment here: if the decrypted plaintext happens to match
+    the in-memory value SQLAlchemy already has loaded, dirty-tracking would
+    treat the assignment as a no-op and silently skip the re-encrypt. The
+    Core UPDATE always executes regardless of the value. Raises (InvalidToken
+    or similar) if the previous key can't decrypt it either.
     """
     return fernet_old.decrypt(raw_ciphertext.encode()).decode()
 
 
-def _rotate_transparent_date(raw_ciphertext: str, fernet_old) -> "date":
+def _rotate_transparent_date(raw_ciphertext: str, fernet_old) -> date:
     """Same as `_rotate_transparent_string` but for the EncryptedDate
     ISO-string path (date_of_birth): decrypts to an ISO date string with the
-    previous key, then parses it to a `date` for the caller to write back.
+    previous key, then parses it to a `date` for the caller to write back
+    (same Core-UPDATE path, same ORM-assignment caveat -- see
+    `_rotate_transparent_string`).
     """
-    from datetime import date as _date
-
     iso_plain = fernet_old.decrypt(raw_ciphertext.encode()).decode()
-    return _date.fromisoformat(iso_plain)
+    return date.fromisoformat(iso_plain)
 
 
 async def reencrypt(dry_run: bool) -> None:
@@ -161,7 +167,7 @@ async def reencrypt(dry_run: bool) -> None:
         for user in users:
             total_processed += 1
             record_changed = False
-            record_failed = False
+            failed_columns: list[str] = []
             updates: dict = {}
 
             for col in PII_COLUMNS:
@@ -189,7 +195,7 @@ async def reencrypt(dry_run: bool) -> None:
                         col,
                         e,
                     )
-                    record_failed = True
+                    failed_columns.append(col)
 
             # Populate phone_hash and phone_last4 from decrypted phone
             raw_phone = getattr(user, '_phone', None)
@@ -228,7 +234,7 @@ async def reencrypt(dry_run: bool) -> None:
                         col,
                         e,
                     )
-                    record_failed = True
+                    failed_columns.append(col)
 
             # date_of_birth: EncryptedDate TypeDecorator -- ISO-string handling,
             # not the raw string path the phone/address columns use above.
@@ -244,14 +250,26 @@ async def reencrypt(dry_run: bool) -> None:
                         TRANSPARENT_DATE_COLUMN,
                         e,
                     )
-                    record_failed = True
+                    failed_columns.append(TRANSPARENT_DATE_COLUMN)
 
-            if record_changed:
+            if failed_columns:
+                # Any column failing means the row is not fully rotated, even
+                # if other columns on it succeeded -- those successes are
+                # still real and get written back so re-runs converge, but
+                # the row must not be counted as clean.
+                total_failed += 1
+                if not dry_run:
+                    batch_updates.append({"user_id": user.id, **updates})
+                logger.error(
+                    "User %d: PARTIAL rotation, columns %s still on old key "
+                    "-- counted as FAILED",
+                    user.id,
+                    failed_columns,
+                )
+            elif record_changed:
                 total_reencrypted += 1
                 if not dry_run:
                     batch_updates.append({"user_id": user.id, **updates})
-            elif record_failed:
-                total_failed += 1
             else:
                 total_already_current += 1
 
@@ -276,6 +294,14 @@ async def reencrypt(dry_run: bool) -> None:
             "Run with --execute to apply re-encryption to %d records.",
             total_reencrypted,
         )
+
+    if not dry_run and total_failed > 0:
+        logger.error(
+            "%d record(s) failed to fully rotate -- do NOT decommission the "
+            "old key. See ERROR lines above for the affected users/columns.",
+            total_failed,
+        )
+        sys.exit(1)
 
 
 async def _fetch_transparent_raw(session) -> dict:
