@@ -68,7 +68,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       className={
         hasHero
           ? '-mt-8 relative pt-28 pb-4'
-          : 'relative overflow-hidden max-w-5xl mx-auto pt-2 pb-4 px-6 rounded-xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60'
+          : 'relative overflow-hidden max-w-5xl mx-auto pt-2 pb-4 px-4 sm:px-6 rounded-xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60'
       }
     >
       {/* Tenant hero image (e.g. a photo of the library building). When set it
@@ -93,14 +93,14 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="l30-grain" aria-hidden="true" />
       )}
 
-      <div className={hasHero ? 'relative z-10 max-w-6xl mx-auto px-6' : 'relative z-10'}>
+      <div className={hasHero ? 'relative z-10 max-w-6xl mx-auto px-4 sm:px-6' : 'relative z-10'}>
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
         <p className="font-mono text-xs normal-case text-lsc-rose dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
           {branding.tagline || t('home.hero.tagline')}
         </p>
 
-        <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
+        <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
           {displayTitle.split('<br/>').map((line, i) => (
             <React.Fragment key={i}>
               {line.split(/(<em>.*?<\/em>)/g).map((segment, j) => {
@@ -138,13 +138,13 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             {t('home.hero.searchLabel')}
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-5 flex items-center pointer-events-none">
+            <div className="absolute inset-y-0 left-4 sm:left-5 flex items-center pointer-events-none">
               <Search className="h-5 w-5 text-earth-600 dark:text-earth-400" aria-hidden="true" />
             </div>
             <input
               type="search"
               id="search"
-              className="block w-full pl-14 pr-32 py-5 rounded-xl border border-lsc-border dark:border-earth-700/50 bg-lsc-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-600 dark:placeholder:text-earth-400 focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-rose focus:border-sage-400 dark:focus:border-lsc-rose/50 focus:outline-none motion-safe:transition-colors duration-300"
+              className="block w-full pl-12 sm:pl-14 pr-24 sm:pr-32 py-4 sm:py-5 rounded-xl border border-lsc-border dark:border-earth-700/50 bg-lsc-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-600 dark:placeholder:text-earth-400 focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-rose focus:border-sage-400 dark:focus:border-lsc-rose/50 focus:outline-none motion-safe:transition-colors duration-300"
               placeholder={t('home.hero.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -153,7 +153,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             <button
               onClick={handleSearch}
               type="button"
-              className="absolute right-3 top-3 bottom-3 px-6 bg-lsc-dark dark:bg-lsc-cream hover:bg-lsc-dark/90 dark:hover:bg-lsc-cream/90 text-white dark:text-lsc-dark rounded-xl font-medium focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-safe:transition-colors duration-300 motion-safe:active:scale-95"
+              className="absolute right-2 sm:right-3 top-2 sm:top-3 bottom-2 sm:bottom-3 px-4 sm:px-6 bg-lsc-dark dark:bg-lsc-cream hover:bg-lsc-dark/90 dark:hover:bg-lsc-cream/90 text-white dark:text-lsc-dark rounded-xl font-medium focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-safe:transition-colors duration-300 motion-safe:active:scale-95"
             >
               {t('home.hero.searchButton')}
             </button>
