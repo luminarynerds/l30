@@ -42,18 +42,19 @@ async def vector_conn():
         return
     try:
         # Start from a clean slate so this test proves creation, not reuse.
-        # DATABASE_URL in CI/dev points at the shared app test DB, which
-        # already has tables (text_embeddings, author_embeddings) with
-        # vector-typed columns depending on the extension -- dropping it
-        # there would require CASCADE, which would destroy those columns
-        # for the rest of the suite. Skip loudly rather than doing that or
-        # silently passing against a DB that was never actually reset.
+        # If the extension has dependent objects (embedding columns/tables), we
+        # are pointed at a real/shared database, not an isolated CI vector DB.
+        # Refuse the destructive drop and skip loudly rather than CASCADE away
+        # production embeddings. Point TEST_VECTOR_DATABASE_URL at a dedicated
+        # pgvector database to actually exercise this path.
         try:
             await conn.execute("DROP EXTENSION IF EXISTS vector")
-        except asyncpg.exceptions.DependentObjectsStillExistError as e:
+        except asyncpg.exceptions.DependentObjectsStillExistError:
             pytest.skip(
-                f"DATABASE_URL points at a DB with existing vector-dependent "
-                f"tables; cannot reset to a clean slate for this smoke test: {e}"
+                "pgvector extension has dependent objects on this database; "
+                "refusing a destructive DROP on a shared/real DB. Set "
+                "TEST_VECTOR_DATABASE_URL to an isolated pgvector database to run "
+                "this smoke test."
             )
         yield conn
     finally:

@@ -41,3 +41,18 @@ async def test_extract_itch_book(monkeypatch):
     payload = json.dumps({"is_book": False, "title": "", "author": ""})
     monkeypatch.setattr(ox, "_transport_for_tests", _fake_transport(payload), raising=False)
     assert await ox.extract_itch_book("A platformer game") is None
+
+
+def _raising_transport():
+    def handler(request):
+        raise httpx.ReadTimeout("slow model")
+    return httpx.MockTransport(handler)
+
+
+@pytest.mark.asyncio
+async def test_classifiers_raise_on_transport_failure(monkeypatch):
+    monkeypatch.setattr(ox, "_transport_for_tests", _raising_transport(), raising=False)
+    with pytest.raises(ox.OllamaUnavailableError):
+        await ox.extract_announcement("my new book is out")
+    with pytest.raises(ox.OllamaUnavailableError):
+        await ox.extract_itch_book("a prose zine")

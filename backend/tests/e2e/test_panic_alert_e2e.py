@@ -27,7 +27,7 @@ from app.models.panic_alert import (
     PanicAlertNotificationPreferences,
 )
 from app.models.user import User, UserRole
-from app.models.branch import Branch
+from app.models.multi_branch import Branch, LibrarySystem
 from app.services.panic_alert_service import PanicAlertService
 from app.schemas.panic_alert import PanicAlertCreate
 from app.core.datetime_utils import utc_now
@@ -120,9 +120,8 @@ async def manager_diana(test_db):
 
 @pytest.fixture
 async def library_system(test_db):
-    from app.models.multi_branch import LibrarySystem
-
-    system = LibrarySystem(name="Test Library System", code="TLS")
+    """Create the parent library system for branch fixtures"""
+    system = LibrarySystem(code="LSC", name="Test Library System")
     test_db.add(system)
     await test_db.commit()
     await test_db.refresh(system)
@@ -134,7 +133,7 @@ async def downtown_branch(test_db, library_system):
     """Create Downtown branch"""
     branch = Branch(
         library_system_id=library_system.id,
-        code="DOWNTOWN",
+        code="DT",
         name="Downtown Branch",
         address_line1="123 Main St",
         city="Somewhere Up North",
@@ -154,7 +153,7 @@ async def eastside_branch(test_db, library_system):
     """Create Eastside branch"""
     branch = Branch(
         library_system_id=library_system.id,
-        code="EASTSIDE",
+        code="ES",
         name="Eastside Branch",
         address_line1="456 Oak Ave",
         city="Somewhere Up North",

@@ -44,3 +44,15 @@ async def test_collect_new_posts_caps_per_run(monkeypatch):
     monkeypatch.setattr(src, "extract_titles", fake_extract)
     out = await src.collect_new_posts(seen_urls=set(), feeds=[("millions", "u")], max_posts=12)
     assert len(out) == 12
+
+
+@pytest.mark.asyncio
+async def test_collect_new_posts_skips_posts_when_extractor_down(monkeypatch):
+    async def fake_fetch_feed(url):
+        return [{"url": "https://m/depressed", "title": "T", "body": "b"}]
+    async def fake_extract(text):
+        raise RuntimeError("ollama down")
+    monkeypatch.setattr(src, "fetch_feed", fake_fetch_feed)
+    monkeypatch.setattr(src, "extract_titles", fake_extract)
+    out = await src.collect_new_posts(seen_urls=set(), feeds=[("millions", "u")])
+    assert out == []  # post NOT returned -> never marked processed -> retried next run
