@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
+import html as html_lib
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
@@ -44,23 +45,28 @@ async def _compute_window(db: AsyncSession) -> list[TrackerBook]:
 def _render(books: list[TrackerBook], capped: bool) -> str:
     rows = []
     for b in books:
-        author = b.author.name if b.author else "Unknown"
+        # title/author/source_url originate from public social posts relayed by the
+        # LLM extractor -- escape everything external before it touches email HTML.
+        author = html_lib.escape(b.author.name if b.author else "Unknown")
+        title = html_lib.escape(b.title)
         meta = " -- ".join(
             part
             for part in (
-                _SOURCE_LABELS.get(b.source, b.source),
-                b.blurb_credit or "",
-                f"ISBN {b.isbn_13}" if b.isbn_13 else "unresolved (not in Google Books yet)",
-                str(b.release_date) if b.release_date else "",
+                _SOURCE_LABELS.get(b.source, html_lib.escape(b.source)),
+                html_lib.escape(b.blurb_credit or ""),
+                f"ISBN {html_lib.escape(b.isbn_13)}" if b.isbn_13 else "unresolved (not in Google Books yet)",
+                html_lib.escape(str(b.release_date)) if b.release_date else "",
             )
             if part
         )
         evidence = (
-            f'<a href="{b.source_url}">source post</a>' if b.source_url else "no source link"
+            f'<a href="{html_lib.escape(b.source_url, quote=True)}">source post</a>'
+            if b.source_url
+            else "no source link"
         )
         rows.append(
             f'<li style="margin: 10px 0; color: {COLORS["body"]};">'
-            f"<strong>{b.title}</strong> by {author}<br>"
+            f"<strong>{title}</strong> by {author}<br>"
             f'<span style="font-size: 13px;">{meta} -- {evidence}</span></li>'
         )
     cap_note = (

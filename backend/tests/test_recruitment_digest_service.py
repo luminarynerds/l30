@@ -64,6 +64,24 @@ async def test_sends_digest_with_buzz_evidence(test_db, monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_digest_escapes_external_html(test_db, monkeypatch):
+    monkeypatch.setattr(svc, "_recipient", lambda: "sam@l30.org")
+    captured = {}
+    async def fake_send(*, to_email, subject, html_content, categories=None, **kw):
+        captured["html"] = html_content
+        return True
+    monkeypatch.setattr(svc, "send_email", fake_send)
+    await _seed(
+        test_db, "<img src=x onerror=alert(1)>", ReleaseSource.INDIE_MASTODON.value, days_ago=1,
+        source_url='https://m/x" onmouseover="alert(1)',
+    )
+    assert await svc.send_recruitment_digest(test_db) is True
+    assert "<img" not in captured["html"]
+    assert "&lt;img" in captured["html"]
+    assert 'onmouseover="alert' not in captured["html"]
+
+
+@pytest.mark.asyncio
 async def test_dry_run_does_not_send(test_db, monkeypatch):
     monkeypatch.setattr(svc, "_recipient", lambda: "sam@l30.org")
     async def fake_send(**kw):
