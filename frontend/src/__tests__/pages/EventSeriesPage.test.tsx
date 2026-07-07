@@ -12,6 +12,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { getTranslation } from '@/i18n/translations'
 
 import EventSeriesPage from '@/pages/EventSeriesPage'
+import { I18nProvider } from '@/i18n/I18nContext'
+import { BrandingProvider } from '@/contexts/BrandingContext'
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: null, token: null }),
@@ -44,11 +46,15 @@ function buildWrapper(queryClient: QueryClient, initialPath: string) {
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={[initialPath]}>
-          <Routes>
-            <Route path="/events/series/:seriesId" element={children} />
-          </Routes>
-        </MemoryRouter>
+        <BrandingProvider>
+          <I18nProvider>
+            <MemoryRouter initialEntries={[initialPath]}>
+              <Routes>
+                <Route path="/events/series/:seriesId" element={children} />
+              </Routes>
+            </MemoryRouter>
+          </I18nProvider>
+        </BrandingProvider>
       </QueryClientProvider>
     )
   }
