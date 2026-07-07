@@ -64,3 +64,10 @@ async def test_ingest_editorial_lj_requires_sheet_id(staff_client):
 async def test_librarian_releases_rejects_bad_source(staff_client):
     resp = await staff_client.get("/api/v1/releases/librarian/releases?source=garbage")
     assert resp.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_source_filter_accepts_indie_sources(staff_client):
+    for source in ("indie_mastodon", "indie_itchio"):
+        resp = await staff_client.get(f"/api/v1/releases/librarian/releases?source={source}")
+        assert resp.status_code == 200, resp.text
