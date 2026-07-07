@@ -76,11 +76,27 @@ SEED_DATE = datetime(2026, 6, 1, 12, 0, tzinfo=timezone.utc)
 # the catalog as already populated and skips (see _already_seeded).
 _SEEDED_THRESHOLD = 2000
 
-# Fixed demo password for every synthetic patron/staff account -- never a
-# real credential, never used for a real library's admin. This is public in
-# the repo, so it must only ever unlock LOW-privilege demo accounts (patrons,
-# staff, director) on a throwaway demo -- never a super_admin.
-DEMO_PASSWORD_HASH = hash_password("Demo-Patron-2026!")
+# Demo logins use a DIFFERENT password per role, so one leaked credential
+# doesn't unlock every role and the demo reads realistically. The base comes
+# from DEMO_LOGIN_PASSWORD (set it to a private value on any internet-facing
+# demo); it defaults to a documented dev value for local/throwaway installs.
+# Each role's password is "{base}-{role}", so by default:
+#   patron -> demo-2026-patron   child -> demo-2026-kid    staff -> demo-2026-staff
+#   library admin -> demo-2026-admin   director -> demo-2026-director
+# The full-access super_admin is handled separately (opt-in) -- see below.
+_DEMO_LOGIN_BASE = os.environ.get("DEMO_LOGIN_PASSWORD", "").strip() or "demo-2026"
+_DEMO_ROLE_SLUG = {
+    UserRole.PATRON: "patron",
+    UserRole.CHILD: "kid",
+    UserRole.STAFF: "staff",
+    UserRole.LIBRARY_ADMIN: "admin",
+    UserRole.DIRECTOR: "director",
+}
+# Hash each role's password once at import -- bcrypt is expensive, never per row.
+_DEMO_ROLE_HASHES = {
+    role: hash_password(f"{_DEMO_LOGIN_BASE}-{slug}")
+    for role, slug in _DEMO_ROLE_SLUG.items()
+}
 
 # The full-access super_admin demo login (Avery Sinclair) is opt-in and does
 # NOT use the shared demo password: a repo-known password on a super_admin is a
@@ -570,7 +586,7 @@ async def _seed_patrons(db: AsyncSession, lib_sys: LibrarySystem) -> list[User]:
             first_name=first,
             last_name=last,
             email=email,
-            password_hash=DEMO_PASSWORD_HASH,
+            password_hash=_DEMO_ROLE_HASHES[role],
             role=role,
             is_active=True,
             email_verified=True,
@@ -597,7 +613,7 @@ async def _seed_staff(db: AsyncSession, lib_sys: LibrarySystem) -> list[User]:
                 continue
             password_hash = hash_password(_DEMO_SUPERADMIN_PASSWORD)
         else:
-            password_hash = DEMO_PASSWORD_HASH
+            password_hash = _DEMO_ROLE_HASHES[role]
         email = f"{first.lower()}.{last.lower()}@orangepubliclibrary.example.org"
         user = User(
             first_name=first,
