@@ -18,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.rate_limit import limiter
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, EventRegistrationStatus
 from ...schemas.event_series import (
@@ -126,6 +127,7 @@ async def get_series(series_id: str, db: AsyncSession = Depends(get_db)):
     response_model=SeriesRegistrationResponse,
     status_code=status.HTTP_201_CREATED,
 )
+@limiter.limit("20/hour")
 async def register_for_series(  # noqa: role-check -- public series registration, Turnstile-gated
     request: Request,
     series_id: str,
