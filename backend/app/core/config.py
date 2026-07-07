@@ -476,6 +476,20 @@ class Settings(BaseSettings):
                     'python -c "import secrets; print(secrets.token_urlsafe(32))" '
                     "and set TOKEN_ENCRYPTION_KEY."
                 )
+            if not self.totp_encryption_key:
+                # Warn-only, not a hard fail: existing fork-and-gift installs
+                # never set this var, and hard-failing here would break their
+                # next rebuild. Falling back to SECRET_KEY is the documented
+                # dev/test behavior (totp.py:_get_totp_fernet); this just
+                # makes the fallback loud in production instead of silent.
+                logger.warning(
+                    "TOTP_ENCRYPTION_KEY is not set in production. Stored 2FA "
+                    "TOTP secrets are being encrypted under a key derived "
+                    "from SECRET_KEY instead of a dedicated secret. "
+                    "Generate one with: "
+                    'python -c "import secrets; print(secrets.token_urlsafe(32))" '
+                    "and set TOTP_ENCRYPTION_KEY."
+                )
             if self.download_ip_hash_salt == "change-me-download-salt":
                 raise ValueError(
                     "DOWNLOAD_IP_HASH_SALT must be changed from default in production. "

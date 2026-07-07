@@ -79,7 +79,14 @@ def encrypt_totp_secret(secret: str) -> str:
 def _decrypt_totp_secret_ex(encrypted: str) -> tuple[str, bool]:
     """Decrypt trying the current key, then the previous (rotated-out) key,
     then the legacy SECRET_KEY-derived key. Returns (plaintext, was_current).
-    Raises ValueError only once none of them can decrypt it."""
+    Raises ValueError once none of them can decrypt it, or immediately if
+    `encrypted` isn't even a decryptable-shaped string (e.g. None from a
+    data-integrity edge where totp_enabled=True but totp_secret is unset) --
+    callers rely on ValueError being the single failure mode this raises, so
+    a malformed/missing input must not surface as a bare AttributeError/
+    TypeError instead."""
+    if not isinstance(encrypted, str) or not encrypted:
+        raise ValueError("Failed to decrypt TOTP secret")
     candidates = (
         (_get_totp_fernet(), True),
         (_get_totp_fernet_previous(), False),

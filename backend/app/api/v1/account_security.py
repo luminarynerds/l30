@@ -94,6 +94,7 @@ async def _decrypt_totp_secret_or_degrade(
     request: Request,
     *,
     reset_totp_on_failure: bool,
+    call_site: str = "unknown",
 ) -> str:
     """Decrypt a user's TOTP secret for one of the 4 call sites that need it.
 
@@ -109,6 +110,10 @@ async def _decrypt_totp_secret_or_degrade(
     the bare login step (/2fa/verify), which has no fresher identity check
     than the code itself -- on failure it must fail closed and point the
     user at the recovery-code path instead of bypassing 2FA.
+
+    `call_site` identifies which of the 4 callers is asking, so a decrypt-
+    failure audit-log wave can be traced back to (e.g.) a login spike vs. a
+    disable/regenerate spike instead of every call site looking identical.
     """
     try:
         secret, migrated_ciphertext = decrypt_totp_secret_and_migrate(user.totp_secret)
@@ -122,7 +127,11 @@ async def _decrypt_totp_secret_or_degrade(
             admin_id=user.id,
             target_user_id=user.id,
             action=AuditAction.TWO_FA_VERIFY_FAILED,
-            details={"reason": "decrypt_failure", "totp_reset": reset_totp_on_failure},
+            details={
+                "reason": "decrypt_failure",
+                "totp_reset": reset_totp_on_failure,
+                "call_site": call_site,
+            },
             ip_address=request.client.host if request.client else None,
             user_agent=request.headers.get("user-agent", "")[:255],
         ))
@@ -214,7 +223,7 @@ async def confirm_2fa(
         )
 
     secret = await _decrypt_totp_secret_or_degrade(
-        db, current_user, request, reset_totp_on_failure=True
+        db, current_user, request, reset_totp_on_failure=True, call_site="confirm_2fa"
     )
     if not await verify_totp_code_once(secret, confirm_request.code, current_user.id):
         raise HTTPException(
@@ -265,7 +274,7 @@ async def disable_2fa(
         )
 
     secret = await _decrypt_totp_secret_or_degrade(
-        db, current_user, request, reset_totp_on_failure=True
+        db, current_user, request, reset_totp_on_failure=True, call_site="disable_2fa"
     )
     if not await verify_totp_code_once(secret, disable_request.code, current_user.id):
         raise HTTPException(
@@ -364,7 +373,7 @@ async def verify_2fa_login(
         )
 
     secret = await _decrypt_totp_secret_or_degrade(
-        db, user, request, reset_totp_on_failure=False
+        db, user, request, reset_totp_on_failure=False, call_site="verify_2fa_login"
     )
     if not await verify_totp_code_once(secret, verify_request.code, user.id):
         attempts = increment_2fa_attempts(verify_request.pending_token)
@@ -595,7 +604,7 @@ async def regenerate_recovery_codes(
         )
 
     secret = await _decrypt_totp_secret_or_degrade(
-        db, current_user, request, reset_totp_on_failure=True
+        db, current_user, request, reset_totp_on_failure=True, call_site="regenerate_recovery_codes"
     )
     if not await verify_totp_code_once(secret, regen_request.code, current_user.id):
         raise HTTPException(
