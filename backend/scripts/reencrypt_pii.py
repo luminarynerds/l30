@@ -14,7 +14,10 @@ Requires PII_ENCRYPTION_KEY (new) and PII_ENCRYPTION_KEY_PREVIOUS (old) to be se
 
 This script:
 1. Connects to the database using the app's async engine.
-2. Iterates over all User records with non-null phone, address, or email fields.
+2. Iterates over every User record, covering all encrypted PII columns:
+   phone, addresses, parental/recovery email (EncryptedPIIField descriptor
+   columns) plus email, first_name, last_name, date_of_birth (EncryptedString/
+   EncryptedDate TypeDecorator columns).
 3. For each record, attempts to decrypt with the previous (old) key and
    re-encrypt with the current (new) key.
 4. In dry-run mode, just counts records that need re-encryption.
@@ -43,8 +46,11 @@ logger = logging.getLogger(__name__)
 
 BATCH_SIZE = 100
 
-# PII columns on the User model that may contain encrypted data.
-# Raw storage column names (descriptors would auto-decrypt; we need raw ciphertext).
+# PII columns backed by the EncryptedPIIField descriptor pattern: the raw
+# Column stores ciphertext under a "_"-prefixed attribute name, and
+# encryption/decryption happens manually in Python (not at the SQLAlchemy
+# type level), so getattr(user, col) returns raw ciphertext even after a
+# normal ORM load.
 PII_COLUMNS = [
     "_phone",
     "_emergency_contact_phone",
@@ -55,6 +61,47 @@ PII_COLUMNS = [
     "_parental_consent_email",
     "_recovery_email",
 ]
+
+# Columns backed by the EncryptedString/EncryptedDate TypeDecorator instead:
+# the ORM transparently decrypts on load and encrypts on write, so
+# getattr(user, col) after a normal ORM load already returns PLAINTEXT --
+# there is no raw-ciphertext attribute to read via the ORM. Rotation for
+# these reads raw ciphertext via an untyped SQL query (`_fetch_transparent_raw`)
+# and writes back PLAINTEXT through a Core UPDATE, letting the TypeDecorator
+# re-encrypt it under the current key on flush.
+TRANSPARENT_STRING_COLUMNS = ["email", "first_name", "last_name"]
+TRANSPARENT_DATE_COLUMN = "date_of_birth"
+
+
+def _needs_rotation(raw_ciphertext: str, fernet_new) -> bool:
+    """True if `raw_ciphertext` does NOT already decrypt under the current key."""
+    try:
+        fernet_new.decrypt(raw_ciphertext.encode())
+        return False
+    except Exception:
+        return True
+
+
+def _rotate_transparent_string(raw_ciphertext: str, fernet_old) -> str:
+    """Decrypt a TRANSPARENT_STRING_COLUMNS value with the previous key.
+
+    Returns plaintext for the caller to write back through the ORM attribute
+    -- the EncryptedString TypeDecorator re-encrypts it under the current key
+    on flush. Raises (InvalidToken or similar) if the previous key can't
+    decrypt it either.
+    """
+    return fernet_old.decrypt(raw_ciphertext.encode()).decode()
+
+
+def _rotate_transparent_date(raw_ciphertext: str, fernet_old) -> "date":
+    """Same as `_rotate_transparent_string` but for the EncryptedDate
+    ISO-string path (date_of_birth): decrypts to an ISO date string with the
+    previous key, then parses it to a `date` for the caller to write back.
+    """
+    from datetime import date as _date
+
+    iso_plain = fernet_old.decrypt(raw_ciphertext.encode()).decode()
+    return _date.fromisoformat(iso_plain)
 
 
 async def reencrypt(dry_run: bool) -> None:
@@ -89,8 +136,7 @@ async def reencrypt(dry_run: bool) -> None:
         sys.exit(1)
 
     # Import DB machinery after path setup
-    from sqlalchemy import or_, select, update
-    from sqlalchemy.ext.asyncio import AsyncSession
+    from sqlalchemy import select
 
     from app.core.database import AsyncSessionLocal
     from app.models.user import User
@@ -101,19 +147,14 @@ async def reencrypt(dry_run: bool) -> None:
     total_failed = 0
 
     async with AsyncSessionLocal() as session:
-        # Count total rows that have at least one PII column populated
-        filters = or_(
-            User._phone.isnot(None),
-            User._address.isnot(None),
-            User._address_line1.isnot(None),
-            User._address_line2.isnot(None),
-            User._recovery_email.isnot(None),
-        )
-        result = await session.execute(
-            select(User).where(filters).order_by(User.id)
-        )
+        # email/first_name/last_name are NOT NULL on every User row, so a
+        # rotation-complete run has to cover every user, not just the subset
+        # with legacy phone/address fields populated.
+        result = await session.execute(select(User).order_by(User.id))
         users = result.scalars().all()
-        logger.info("Found %d user records with PII fields to inspect.", len(users))
+        logger.info("Found %d user records to inspect.", len(users))
+
+        transparent_raw = await _fetch_transparent_raw(session)
 
         batch_updates: list[dict] = []
 
@@ -169,6 +210,42 @@ async def reencrypt(dry_run: bool) -> None:
                     updates['phone_last4'] = new_last4
                     record_changed = True
 
+            # email/first_name/last_name: TypeDecorator columns, raw ciphertext
+            # came from the separate untyped fetch, not from the ORM object.
+            raw_cols = transparent_raw.get(user.id, {})
+            for col in TRANSPARENT_STRING_COLUMNS:
+                value = raw_cols.get(col)
+                if value is None or not _needs_rotation(value, fernet_new):
+                    continue
+
+                try:
+                    updates[col] = _rotate_transparent_string(value, fernet_old)
+                    record_changed = True
+                except Exception as e:
+                    logger.warning(
+                        "User %d: failed to decrypt '%s' with either key: %s",
+                        user.id,
+                        col,
+                        e,
+                    )
+                    record_failed = True
+
+            # date_of_birth: EncryptedDate TypeDecorator -- ISO-string handling,
+            # not the raw string path the phone/address columns use above.
+            dob_value = raw_cols.get(TRANSPARENT_DATE_COLUMN)
+            if dob_value is not None and _needs_rotation(dob_value, fernet_new):
+                try:
+                    updates[TRANSPARENT_DATE_COLUMN] = _rotate_transparent_date(dob_value, fernet_old)
+                    record_changed = True
+                except Exception as e:
+                    logger.warning(
+                        "User %d: failed to decrypt '%s' with either key: %s",
+                        user.id,
+                        TRANSPARENT_DATE_COLUMN,
+                        e,
+                    )
+                    record_failed = True
+
             if record_changed:
                 total_reencrypted += 1
                 if not dry_run:
@@ -199,6 +276,23 @@ async def reencrypt(dry_run: bool) -> None:
             "Run with --execute to apply re-encryption to %d records.",
             total_reencrypted,
         )
+
+
+async def _fetch_transparent_raw(session) -> dict:
+    """Fetch raw (still-encrypted) values for the TypeDecorator-backed columns.
+
+    A plain `select(User)` auto-decrypts these via `process_result_value`, so
+    getting the actual ciphertext requires an untyped SQL query that bypasses
+    the column's SQLAlchemy type entirely.
+    """
+    from sqlalchemy import text
+
+    cols = ", ".join(["id", *TRANSPARENT_STRING_COLUMNS, TRANSPARENT_DATE_COLUMN])
+    result = await session.execute(text(f"SELECT {cols} FROM users"))
+    raw: dict = {}
+    for row in result.mappings():
+        raw[row["id"]] = dict(row)
+    return raw
 
 
 async def _flush_batch(
