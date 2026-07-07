@@ -139,7 +139,11 @@ ORANGE: dict[str, Any] = {
              "description": "More than 72,000 items, programs for every "
                             "generation, and a building that has anchored Main "
                             "Street for over a century."},
-        ]
+        ],
+        # The stock About page ships a fictional director's note ("Marlene W.").
+        # Never fabricate words for Orange's real (acting) director -- hide the
+        # section until their staff writes their own in the branding editor.
+        "hide_director_note": True,
     },
 }
 
@@ -724,14 +728,16 @@ BLOG_POSTS = [
      "sign up for programs, and see what's new -- all in one place. Have feedback? "
      "Tell us at the front desk. This is your library, and your website.",
      "A faster, friendlier home for everything the library offers.",
-     "Orange Public Library", "Staff", 4, 142, -10),
+     "Orange Public Library", "Staff", 4, 142, -10,
+     "/orange-exterior-hero.jpg"),
     ("Five great reads for a cozy weekend", "five-cozy-reads",
      "The evenings are getting cooler, which means it's the perfect time to curl up "
      "with a good book.\n\nOur staff pulled together a handful of favorites -- from a "
      "quiet family drama to a page-turning mystery. Stop by the Staff Picks shelf near "
      "the entrance, or ask any of us for a recommendation. We love talking books.",
      "Staff-picked comfort reads for the season.",
-     "Grace Ibeh", "Youth Services", 3, 89, -6),
+     "Grace Ibeh", "Youth Services", 3, 89, -6,
+     "/orange-interior-hero.jpg"),
     ("What's happening this summer at Orange", "summer-programs-roundup",
      "From bilingual storytimes to job-search help, this summer is packed.\n\n"
      "Highlights include our ESL Conversation Circle on Tuesdays, the Local Voices "
@@ -739,7 +745,8 @@ BLOG_POSTS = [
      "for programs that fill up fast. See the full calendar on our Events page -- we "
      "hope to see you here.",
      "Storytimes, author talks, ESL, and maker programs all summer.",
-     "Naomi Fischer", "Programs", 3, 64, -3),
+     "Naomi Fischer", "Programs", 3, 64, -3,
+     "/images/families-community.webp"),
 ]
 
 
@@ -906,13 +913,14 @@ async def _seed_announcements(db: AsyncSession) -> int:
 
 
 async def _seed_blog(db: AsyncSession) -> int:
-    for title, slug, body, tldr, author, role, rt, views, off in BLOG_POSTS:
+    for title, slug, body, tldr, author, role, rt, views, off, image in BLOG_POSTS:
         db.add(BlogPost(
             title=title, slug=slug, body=body, tldr=tldr,
             author_name=author, author_role=role,
             status=BlogPostStatus.published,
             published_at=SEED_DATE + timedelta(days=off),
             read_time_minutes=rt, view_count=views,
+            featured_image=image,
         ))
     await db.flush()
     return len(BLOG_POSTS)
