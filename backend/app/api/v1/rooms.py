@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.content_i18n import translated
 from ...core.database import get_db
 from ...core.pagination_config import PaginationDefaults
 from ...core.rate_limit import limiter
@@ -33,6 +34,14 @@ router = APIRouter(prefix="/rooms", tags=["rooms"])
 # Public Room Browsing
 # ============================================================================
 
+def _room_response(room: Room, lang: str | None = None) -> RoomResponse:
+    resp = RoomResponse.model_validate(room)
+    if lang:
+        resp.name = translated(room, "name", lang)
+        resp.description = translated(room, "description", lang)
+    return resp
+
+
 @router.get("", response_model=RoomListResponse)
 @limiter.limit("60/minute")
 async def list_rooms(
@@ -41,6 +50,7 @@ async def list_rooms(
     branch_id: int | None = Query(None, description="Filter by branch"),
     min_capacity: int | None = Query(None, ge=1, description="Minimum capacity"),
     amenity: str | None = Query(None, description="Required amenity"),
+    lang: str | None = Query(None, max_length=10),
     page: int = Query(1, ge=1),
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
@@ -88,7 +98,7 @@ async def list_rooms(
     rooms = result.scalars().all()
 
     return {
-        "items": [RoomResponse.model_validate(r) for r in rooms],
+        "items": [_room_response(r, lang) for r in rooms],
         "total": total,
         "page": page,
         "per_page": per_page,
@@ -771,6 +781,7 @@ async def remove_from_waitlist(
 async def get_room(
     request: Request,
     room_id: int,
+    lang: str | None = Query(None, max_length=10),
     db: AsyncSession = Depends(get_db),
 ):
     """Get details for a specific room."""
@@ -781,7 +792,7 @@ async def get_room(
     if not room:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
 
-    return RoomResponse.model_validate(room)
+    return _room_response(room, lang)
 
 
 @router.get("/{room_id}/availability", response_model=RoomAvailabilityResponse)

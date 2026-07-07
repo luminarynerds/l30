@@ -218,13 +218,14 @@ export async function getLegalTopics(params?: {
   is_featured?: boolean
   offset?: number
   limit?: number
-}): Promise<LegalTopicListResponse> {
+}, lang?: string): Promise<LegalTopicListResponse> {
   const searchParams = new URLSearchParams()
   if (params?.parent_id !== undefined) searchParams.set('parent_id', String(params.parent_id))
   if (params?.is_active !== undefined) searchParams.set('is_active', String(params.is_active))
   if (params?.is_featured !== undefined) searchParams.set('is_featured', String(params.is_featured))
   if (params?.offset !== undefined) searchParams.set('offset', String(params.offset))
   if (params?.limit !== undefined) searchParams.set('limit', String(params.limit))
+  if (lang && lang !== 'en') searchParams.set('lang', lang)
 
   const query = searchParams.toString()
   return fetchApi<LegalTopicListResponse>(`/legal/topics${query ? `?${query}` : ''}`)

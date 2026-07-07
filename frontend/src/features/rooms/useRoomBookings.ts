@@ -45,7 +45,7 @@ interface Booking {
 export type { Room, Booking }
 
 export function useRoomBookings() {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const [rooms, setRooms] = useState<Room[]>([])
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(false)
@@ -58,6 +58,7 @@ export function useRoomBookings() {
       let url = `${API_BASE}/rooms?`
       if (filters?.room_type) url += `room_type=${filters.room_type}&`
       if (filters?.min_capacity) url += `min_capacity=${filters.min_capacity}&`
+      if (language !== 'en') url += `lang=${encodeURIComponent(language)}&`
       const data = await api.get(url)
       setRooms(data.items || [])
     } catch (err: unknown) {
@@ -65,7 +66,7 @@ export function useRoomBookings() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [language]) // eslint-disable-line react-hooks/exhaustive-deps -- t intentionally excluded, matches existing pattern
 
   const fetchBookings = useCallback(async (page = 1) => {
     try {

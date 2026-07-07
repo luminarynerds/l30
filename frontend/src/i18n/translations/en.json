@@ -18620,5 +18620,24 @@
     "theWholeCatalogStack": "The whole catalog stack",
     "titlesAvailable": "Titles Available",
     "yourPatronsWantIndieEbooks": "Your Patrons Want Indie eBooks"
+  },
+  "contentTranslations": {
+    "pageTitle": "Content translations",
+    "pageSubtitle": "Translate patron-facing rooms, tech help, legal topics, and discover shelves into Spanish. English is always shown for reference.",
+    "loadFailed": "Could not load content translations.",
+    "noGroups": "No translatable content found.",
+    "emptyGroup": "No records yet.",
+    "englishLabel": "English",
+    "spanishLabel": "Spanish",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Saved.",
+    "saveFailed": "Could not save this translation.",
+    "field": {
+      "name": "Name",
+      "title": "Title",
+      "description": "Description",
+      "schedule": "Schedule"
+    }
   }
 }
