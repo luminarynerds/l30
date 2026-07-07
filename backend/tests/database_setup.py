@@ -11,7 +11,7 @@ import asyncio
 import os
 import sys
 from pathlib import Path
-from sqlalchemy import text, ARRAY, JSON, LargeBinary, Text, create_engine
+from sqlalchemy import text, ARRAY, JSON, LargeBinary, MetaData, Text, create_engine
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.dialects.postgresql import JSONB, BYTEA, TSVECTOR
@@ -74,6 +74,15 @@ def _swap_sqlite_unsupported_types(base) -> None:
     targets SQLite -- the swap is one-way and would break production
     semantics if applied to the real Postgres engine.
 
+    NEVER call this from an individual test module. The mutation is
+    process-global and permanent: once it runs, every Postgres-bound test
+    later in the same pytest invocation compiles ARRAY/JSONB binds as JSON
+    and TSVECTOR as text, failing with DatatypeMismatchError. Three indie
+    test modules did exactly that and turned the 2026-07-07 deploy-gate
+    full-suite run into a ~1.6k-failure cascade. A test module that needs a
+    private SQLite engine should create only its own portable tables via
+    ``Base.metadata.create_all(conn, tables=[...])`` instead.
+
     Currently swaps:
       - JSONB  -> JSON
       - ARRAY  -> JSON      (array semantics lost; tests must not rely on them)
@@ -108,6 +117,28 @@ def _swap_sqlite_unsupported_types(base) -> None:
                 if cast_re.search(src):
                     cleaned = cast_re.sub("", src)
                     column.server_default = text(cleaned)
+
+
+def sqlite_compat_metadata_clone(base) -> MetaData:
+    """Deep-copy ``base.metadata`` and make the COPY SQLite-compatible.
+
+    For test modules that need a private SQLite engine with the full schema:
+    create tables from the returned MetaData (``clone.create_all``) instead of
+    calling the in-place helpers above on the live metadata. The ORM keeps
+    compiling statements from the untouched live metadata, so Postgres-bound
+    tests running later in the same process are unaffected (see the warning
+    on ``_swap_sqlite_unsupported_types``).
+    """
+    from types import SimpleNamespace
+
+    clone = MetaData()
+    for table in base.metadata.tables.values():
+        table.to_metadata(clone)
+    shim = SimpleNamespace(metadata=clone)
+    _dedup_indexes(shim)
+    _drop_postgres_only_indexes(shim)
+    _swap_sqlite_unsupported_types(shim)
+    return clone
 
 
 def _ensure_enum_types(base, engine) -> None:
