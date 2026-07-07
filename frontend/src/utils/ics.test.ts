@@ -109,14 +109,14 @@ describe('buildEventIcs', () => {
 describe('downloadEventIcs', () => {
   let createObjectURLSpy: ReturnType<typeof vi.spyOn>
   let revokeObjectURLSpy: ReturnType<typeof vi.spyOn>
-  let clickSpy: ReturnType<typeof vi.fn>
+  let clickSpy: ReturnType<typeof vi.fn<() => void>>
 
   beforeEach(() => {
     createObjectURLSpy = vi
       .spyOn(URL, 'createObjectURL')
       .mockReturnValue('blob:mock-url')
     revokeObjectURLSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
-    clickSpy = vi.fn()
+    clickSpy = vi.fn<() => void>()
     const realCreateElement = document.createElement.bind(document)
     vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
       const el = realCreateElement(tag)
