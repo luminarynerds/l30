@@ -73,6 +73,27 @@ async def _cleanup_rate_limiter_memory():
         logger.error("Rate limiter cleanup failed: %s", e, exc_info=True)
 
 
+async def _pen_america_weekly_sync() -> None:
+    """Weekly cron wrapper for the PEN America banned-books sync.
+
+    Runs PenAmericaSyncService.sync() in its own DB session, then flushes
+    the ban_tracker and book_challenges public stats caches so fresh totals
+    show up within seconds of a sync completing. A crash here must not take
+    down the scheduler, so exceptions are logged and swallowed rather than
+    propagated.
+    """
+    from ..core.cache import invalidate_cache
+    from ..services.pen_america_sync_service import PenAmericaSyncService
+
+    try:
+        async with AsyncSessionLocal() as db:
+            await PenAmericaSyncService.sync(db)
+        await invalidate_cache("ban_tracker:stats*")
+        await invalidate_cache("book_challenges:stats*")
+    except Exception:
+        logger.exception("PEN America weekly sync failed")
+
+
 def init_scheduler() -> AsyncIOScheduler:
     global scheduler
 

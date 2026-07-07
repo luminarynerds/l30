@@ -76,7 +76,7 @@ class TestCheckoutQuickAction:
             headers={"Authorization": f"Bearer {token}"}
         )
 
-        assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED]
+        assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED], response.text
         data = response.json()
 
         # Verify checkout was created
@@ -161,7 +161,7 @@ class TestCheckoutQuickAction:
             user_id=patron.id,
             item_id=item.id,
             checked_out_at=datetime.now(timezone.utc),
-            due_date=date.today() + timedelta(days=14),
+            due_date=datetime.now(timezone.utc) + timedelta(days=14),
             status=CheckoutStatus.active
         )
         db_session.add(checkout1)
@@ -174,11 +174,13 @@ class TestCheckoutQuickAction:
             headers={"Authorization": f"Bearer {token}"}
         )
 
-        # Should either fail or check out a different copy
+        # Should either fail (a duplicate active checkout is a 409 Conflict;
+        # some validation paths raise 400) or check out a different copy
         assert response.status_code in [
             status.HTTP_200_OK,
             status.HTTP_201_CREATED,
-            status.HTTP_400_BAD_REQUEST
+            status.HTTP_400_BAD_REQUEST,
+            status.HTTP_409_CONFLICT,
         ]
 
     async def test_checkout_updates_dashboard_metrics(
@@ -190,6 +192,14 @@ class TestCheckoutQuickAction:
         item
     ):
         """Verify checkout updates dashboard metrics"""
+        # Capture identifiers before any request. The dashboard/stats call
+        # below can expire ORM attributes on `patron`/`item` (commit inside
+        # the request's own session); re-accessing `.id`/`.barcode` afterward
+        # triggers a lazy DB reload with no active greenlet, which raises
+        # sqlalchemy.exc.MissingGreenlet in plain sync test code.
+        patron_id = patron.id
+        item_barcode = item.barcode
+
         # Get baseline
         response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
@@ -199,8 +209,8 @@ class TestCheckoutQuickAction:
 
         # Perform checkout
         await client.post(
-            f"/api/v1/staff/patrons/{patron.id}/quick-checkout",
-            json={"barcode": item.barcode},
+            f"/api/v1/staff/patrons/{patron_id}/quick-checkout",
+            json={"barcode": item_barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -233,7 +243,7 @@ class TestCheckinQuickAction:
             user_id=patron.id,
             item_id=item.id,
             checked_out_at=datetime.now(timezone.utc),
-            due_date=date.today() + timedelta(days=14),
+            due_date=datetime.now(timezone.utc) + timedelta(days=14),
             status=CheckoutStatus.active
         )
         db_session.add(checkout)
@@ -246,7 +256,7 @@ class TestCheckinQuickAction:
             headers={"Authorization": f"Bearer {token}"}
         )
 
-        assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED]
+        assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED], response.text
 
     async def test_checkin_action_fails_with_invalid_item(self, client, token):
         """Verify checkin fails with invalid item"""
@@ -294,11 +304,16 @@ class TestCheckinQuickAction:
             user_id=patron.id,
             item_id=item.id,
             checked_out_at=datetime.now(timezone.utc),
-            due_date=date.today() + timedelta(days=14),
+            due_date=datetime.now(timezone.utc) + timedelta(days=14),
             status=CheckoutStatus.active
         )
         db_session.add(checkout)
         await db_session.commit()
+
+        # Capture before any request -- see comment in
+        # test_checkout_updates_dashboard_metrics on why `item.barcode`
+        # can't be re-accessed after the dashboard/stats call.
+        item_barcode = item.barcode
 
         # Get baseline
         response1 = await client.get(
@@ -310,7 +325,7 @@ class TestCheckinQuickAction:
         # Perform checkin
         await client.post(
             "/api/v1/staff/checkin-barcode",
-            params={"barcode": item.barcode},
+            params={"barcode": item_barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -334,7 +349,7 @@ class TestCheckinQuickAction:
     ):
         """Verify checkin calculates fines for overdue items"""
         # Create overdue checkout
-        overdue_due_date = date.today() - timedelta(days=5)
+        overdue_due_date = datetime.now(timezone.utc) - timedelta(days=5)
         checkout = Checkout(
             user_id=patron.id,
             item_id=item.id,
@@ -352,7 +367,7 @@ class TestCheckinQuickAction:
             headers={"Authorization": f"Bearer {token}"}
         )
 
-        assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED]
+        assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED], response.text
 
 
 @pytest.mark.asyncio
@@ -554,7 +569,7 @@ class TestQuickActionPerformance:
         )
         elapsed = time.time() - start
 
-        assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED]
+        assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED], response.text
         # Should complete in under 2 seconds
         assert elapsed < 2.0
 
@@ -574,7 +589,7 @@ class TestQuickActionPerformance:
             user_id=patron.id,
             item_id=item.id,
             checked_out_at=datetime.now(timezone.utc),
-            due_date=date.today() + timedelta(days=14),
+            due_date=datetime.now(timezone.utc) + timedelta(days=14),
             status=CheckoutStatus.active
         )
         db_session.add(checkout)
@@ -588,7 +603,7 @@ class TestQuickActionPerformance:
         )
         elapsed = time.time() - start
 
-        assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED]
+        assert response.status_code in [status.HTTP_200_OK, status.HTTP_201_CREATED], response.text
         # Should complete in under 2 seconds
         assert elapsed < 2.0
 
