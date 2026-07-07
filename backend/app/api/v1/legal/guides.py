@@ -12,6 +12,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ....core.content_i18n import translated
 from ....core.database import get_db
 from ....models.user import User
 from ....schemas.legal import (
@@ -72,6 +73,7 @@ async def list_topics(
     parent_id: Optional[int] = Query(None, description="Filter by parent topic ID"),
     is_active: bool = Query(True, description="Filter by active status"),
     is_featured: Optional[bool] = Query(None, description="Filter by featured status"),
+    lang: Optional[str] = Query(None, max_length=10),
     offset: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: AsyncSession = Depends(get_db)
@@ -92,23 +94,25 @@ async def list_topics(
         total=total,
         limit=limit,
         offset=offset,
-        mapper=_topic_to_response,
+        mapper=lambda t: _topic_to_response(t, lang),
     )
 
 
 @router.get("/topics/tree", response_model=list[LegalTopicTreeResponse])
 async def get_topic_tree(
     is_active: bool = Query(True),
+    lang: Optional[str] = Query(None, max_length=10),
     db: AsyncSession = Depends(get_db)
 ):
     """Get the complete hierarchical topic tree."""
     topics = await legal_service.get_topic_tree(db, is_active=is_active)
-    return [_topic_to_tree_response(t) for t in topics]
+    return [_topic_to_tree_response(t, lang) for t in topics]
 
 
 @router.get("/topics/{topic_id}", response_model=LegalTopicResponse)
 async def get_topic(
     topic_id: int,
+    lang: Optional[str] = Query(None, max_length=10),
     db: AsyncSession = Depends(get_db)
 ):
     """Get a specific legal topic by ID."""
@@ -120,12 +124,13 @@ async def get_topic(
     # Increment view count (async, non-blocking)
     await legal_service.increment_topic_views(db, topic_id)
 
-    return _topic_to_response(topic)
+    return _topic_to_response(topic, lang)
 
 
 @router.get("/topics/slug/{slug}", response_model=LegalTopicResponse)
 async def get_topic_by_slug(
     slug: str,
+    lang: Optional[str] = Query(None, max_length=10),
     db: AsyncSession = Depends(get_db)
 ):
     """Get a specific legal topic by slug."""
@@ -135,7 +140,7 @@ async def get_topic_by_slug(
     )
 
     await legal_service.increment_topic_views(db, topic.id)
-    return _topic_to_response(topic)
+    return _topic_to_response(topic, lang)
 
 
 @router.post("/topics", response_model=LegalTopicResponse, status_code=status.HTTP_201_CREATED)
@@ -493,12 +498,12 @@ async def _resolve_content_titles(
 
 # ============================================================================
 
-def _topic_to_response(topic) -> dict:
+def _topic_to_response(topic, lang: Optional[str] = None) -> dict:
     return {
         "id": topic.id,
-        "name": topic.name,
+        "name": translated(topic, "name", lang),
         "slug": topic.slug,
-        "description": topic.description,
+        "description": translated(topic, "description", lang),
         "parent_id": topic.parent_id,
         "display_order": topic.display_order,
         "icon": topic.icon,
@@ -515,9 +520,9 @@ def _topic_to_response(topic) -> dict:
     }
 
 
-def _topic_to_tree_response(topic) -> dict:
-    response = _topic_to_response(topic)
-    response["children"] = [_topic_to_tree_response(c) for c in topic.children]
+def _topic_to_tree_response(topic, lang: Optional[str] = None) -> dict:
+    response = _topic_to_response(topic, lang)
+    response["children"] = [_topic_to_tree_response(c, lang) for c in topic.children]
     return response
 
 

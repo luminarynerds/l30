@@ -41,6 +41,9 @@ class LibraryBranding(Base):
     # intro, testimonials, tax note). Null/empty => donate page hides configurable
     # sections. See DonatePage.tsx DonateConfig for the shape.
     donate_config = Column(JSON, nullable=True)
+    # About page "Our Story" timeline: {"timeline": [{"year","title","description"}]}
+    # Null -> the frontend keeps its stock i18n timeline.
+    about_story = Column(JSON, nullable=True)
     # Sensory / ND access info shown on the public homepage. All three are
     # optional -- NULL hides the field entirely (no empty placeholders shown).
     quiet_hours = Column(Text, nullable=True)

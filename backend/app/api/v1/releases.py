@@ -678,6 +678,12 @@ async def ingest_editorial(
         if not request.sheet_id:
             raise HTTPException(status_code=400, detail="sheet_id is required for lj_prepub")
         titles = await LJPrepubSource().fetch_from_sheet_id(request.sheet_id)
+    elif request.source in (ReleaseSource.INDIE_MASTODON.value, ReleaseSource.INDIE_ITCHIO.value):
+        # Module import (not function) so tests can monkeypatch ingest_indie at call time;
+        # the coordinator commits its own dedup marks, so return its stats directly.
+        from app.services import indie_release_ingestion
+
+        return await indie_release_ingestion.ingest_indie(db, sources=[request.source])
     else:
         raise HTTPException(status_code=400, detail=f"Unsupported source: {request.source}")
 

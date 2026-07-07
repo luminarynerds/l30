@@ -11,6 +11,13 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 // moment is visually continuous with the library a director just toured.
 // Styling is self-contained here so it does not touch the product design system.
 //
+// A11Y-MODE EXEMPTION (Sam-approved 2026-07-06): because everything below is
+// inline `style` from the C palette, the site display modes (high-contrast,
+// dark, dyslexia, colorblind) intentionally do not restyle this page. That is
+// acceptable for a marketing/sales surface whose default-mode contrast is
+// verified below; if this ever becomes patron-critical UI, rewire C to the
+// CSS custom properties in index.css instead.
+//
 // Color roles are contrast-gated (computed against cream #F0ECF0 / plum #1E1A24):
 //   roseText #7A4040 -> rose text on cream (6.82:1, AA)
 //   roseFill #8B5E5E -> cream text on rose fill (4.65:1, AA); NOT for text on the

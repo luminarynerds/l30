@@ -160,14 +160,15 @@ describe('BoardMeetingsPage cards', () => {
     expect(screen.queryByLabelText(/has recording/i)).toBeNull()
   })
 
-  it('shows the corrected cadence copy (third Wednesday, no second-Monday claim)', async () => {
+  it('shows generic cadence copy (no hardcoded weekday claim)', async () => {
     mockGet.mockResolvedValue([])
     render(<BoardMeetingsPage />)
     await screen.findByRole('heading', { name: /meeting information/i })
     expect(
-      screen.getByText(/third wednesday of\s+each month/i),
+      screen.getByText(/held monthly at/i),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/second monday/i)).toBeNull()
+    // A tenant's board picks its own day; product copy must not claim one.
+    expect(screen.queryByText(/wednesday|tuesday|monday|thursday/i)).toBeNull()
     expect(screen.queryByText(/6:00 PM/i)).toBeNull()
   })
 

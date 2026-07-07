@@ -24,7 +24,7 @@ export default function BoardMinutesPage() {
           Back to Board
         </Link>
 
-        <MinutesSection token={token} userRole={userRole} />
+        <MinutesSection token={token} userRole={userRole} headingLevel="h1" />
       </PageContainer>
     </div>
   </>

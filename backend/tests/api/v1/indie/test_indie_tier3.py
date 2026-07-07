@@ -28,22 +28,18 @@ async def tier3_db():
         IndieEbook,
         IndieEbookBorrow,
     )
-    from tests.database_setup import (
-        _dedup_indexes,
-        _drop_postgres_only_indexes,
-        _swap_sqlite_unsupported_types,
-    )
+    from tests.database_setup import sqlite_compat_metadata_clone
 
-    _dedup_indexes(Base)
-    _drop_postgres_only_indexes(Base)
-    _swap_sqlite_unsupported_types(Base)
-
+    # DDL from a SQLite-compatible CLONE of the metadata. Never call the
+    # in-place swap helpers from a test module: they mutate the shared
+    # Base.metadata one-way, poisoning every Postgres-bound test later in
+    # the same pytest process (the 2026-07-07 deploy-gate cascade).
     engine = create_async_engine(
         "sqlite+aiosqlite:////tmp/indie_tier3_test.db",
         connect_args={"check_same_thread": False},
     )
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(sqlite_compat_metadata_clone(Base).create_all)
 
     Session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 

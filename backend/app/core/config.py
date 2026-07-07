@@ -215,6 +215,9 @@ class Settings(BaseSettings):
     ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
     google_books_api_key: str | None = Field(default=None, alias="GOOGLE_BOOKS_API_KEY")
 
+    # MetisLib recruitment digest recipient; unset -> weekly digest job no-ops
+    recruitment_digest_email: str | None = Field(default=None, alias="RECRUITMENT_DIGEST_EMAIL")
+
 
     # OCLC Submission Queue
     oclc_enabled: bool = Field(default=False, alias="OCLC_ENABLED")

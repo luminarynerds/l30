@@ -189,7 +189,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
         <DropdownMenu.Trigger asChild>
           <button
             type="button"
-            className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 rounded-full text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 hover:text-[#111111] dark:hover:text-[#F5F5F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+            className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 rounded-full text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-800/10 hover:text-earth-950 dark:hover:text-lsc-cream transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
             aria-label={unreadCount > 0
               ? t('notificationsDropdown.ariaLabelWithCount', { count: unreadCount })
               : t('notificationsDropdown.ariaLabel')}

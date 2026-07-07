@@ -46,6 +46,14 @@ const sampleBranding: Branding = {
   zip_code: '00000',
   primary_color: '#8B5E5E',
   accent_color: '#D49898',
+  logo_url: '',
+  hero_image_url: '',
+  display_font: '',
+  body_font: '',
+  secondary_color: '',
+  surface_color: '',
+  ink_color: '',
+  nav_style: '',
   card_prefix: 'TL',
   product_name: '',
   product_tagline: '',
@@ -115,5 +123,35 @@ describe('AdminBrandingPage', () => {
 
     await waitFor(() => expect(mockToastError).toHaveBeenCalledWith('boom'))
     expect(mockRefetch).not.toHaveBeenCalled()
+  })
+
+  it('saves hide_director_note when "Hide the section" is chosen', async () => {
+    const user = userEvent.setup()
+    render(<AdminBrandingPage />)
+
+    await user.click(screen.getByRole('radio', { name: /hide the section/i }))
+    await user.click(screen.getByRole('button', { name: /save changes/i }))
+
+    await waitFor(() => expect(mockPut).toHaveBeenCalledTimes(1))
+    const [, payload] = mockPut.mock.calls[0]!
+    expect(payload.about_story).toEqual({ intro: [], timeline: [], hide_director_note: true })
+  })
+
+  it('saves a custom director note with paragraphs and signature', async () => {
+    const user = userEvent.setup()
+    render(<AdminBrandingPage />)
+
+    await user.click(screen.getByRole('radio', { name: /write our own/i }))
+    await user.type(screen.getByLabelText(/note text/i), 'First paragraph.\n\nSecond paragraph.')
+    await user.type(screen.getByLabelText(/signature/i), 'Jane Doe, Director')
+    await user.click(screen.getByRole('button', { name: /save changes/i }))
+
+    await waitFor(() => expect(mockPut).toHaveBeenCalledTimes(1))
+    const [, payload] = mockPut.mock.calls[0]!
+    expect(payload.about_story.director_note).toEqual({
+      paragraphs: ['First paragraph.', 'Second paragraph.'],
+      signature: 'Jane Doe, Director',
+    })
+    expect(payload.about_story.hide_director_note).toBeUndefined()
   })
 })

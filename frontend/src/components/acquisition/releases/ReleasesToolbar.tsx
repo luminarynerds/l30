@@ -64,6 +64,8 @@ export default function ReleasesToolbar({
         <option value="libraryreads">LibraryReads</option>
         <option value="lj_prepub">LJ Prepub Alert</option>
         <option value="editorial_rss">Editorial feed</option>
+        <option value="indie_mastodon">Indie: Mastodon buzz</option>
+        <option value="indie_itchio">Indie: itch.io</option>
       </select>
 
       <select

@@ -19,25 +19,19 @@ async def catalog_db():
     from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
     from sqlalchemy.orm import sessionmaker
     from app.core.database import Base
-    from app.models.indie_ebook_borrow import IndieEbook  # noqa: F401 -- registers table
-    from tests.database_setup import (
-        _dedup_indexes,
-        _drop_postgres_only_indexes,
-        _swap_sqlite_unsupported_types,
-    )
+    from app.models.indie_ebook_borrow import IndieEbook
+    from tests.database_setup import sqlite_compat_metadata_clone
 
-    # Make the full model metadata SQLite-compatible (TSVECTOR/JSONB/BYTEA -> portable
-    # types, drop Postgres-only GIN indexes) before create_all -- same as the shared harness.
-    _dedup_indexes(Base)
-    _drop_postgres_only_indexes(Base)
-    _swap_sqlite_unsupported_types(Base)
-
+    # DDL from a SQLite-compatible CLONE of the metadata. Never call the
+    # in-place swap helpers from a test module: they mutate the shared
+    # Base.metadata one-way, poisoning every Postgres-bound test later in
+    # the same pytest process (the 2026-07-07 deploy-gate cascade).
     engine = create_async_engine(
         "sqlite+aiosqlite:////tmp/indie_catalog_test.db",
         connect_args={"check_same_thread": False},
     )
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(sqlite_compat_metadata_clone(Base).create_all)
 
     Session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     async with Session() as session:

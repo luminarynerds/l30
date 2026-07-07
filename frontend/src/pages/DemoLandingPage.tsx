@@ -15,16 +15,16 @@ export default function DemoLandingPage(): React.ReactElement {
     <div className="min-h-screen">
       {/* Hero */}
       <section className="relative overflow-hidden py-20 lg:py-32">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#1E1A24] via-[#2A2530] to-[#1E1A24]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-earth-900 via-earth-800 to-earth-900" />
         <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-[#8B5E5E] rounded-full blur-[128px]" />
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#7BA098] rounded-full blur-[128px]" />
+          <div className="absolute top-20 left-10 w-72 h-72 bg-lsc-rose rounded-full blur-[128px]" />
+          <div className="absolute bottom-20 right-10 w-96 h-96 bg-lsc-green rounded-full blur-[128px]" />
         </div>
 
         <PageContainer className="relative text-center">
           <div className="flex items-center justify-center gap-2 mb-6">
-            <BookOpen className="w-8 h-8 text-[#8B5E5E]" aria-hidden="true" />
-            <span className="text-[#8B5E5E] font-semibold text-lg tracking-wide uppercase">L30</span>
+            <BookOpen className="w-8 h-8 text-brand-300" aria-hidden="true" />
+            <span className="text-brand-300 font-semibold text-lg tracking-wide uppercase">L30</span>
           </div>
 
           <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-lsc-cream mb-6 motion-safe:animate-hero-fade-up-0">
@@ -46,7 +46,7 @@ export default function DemoLandingPage(): React.ReactElement {
               <div className="space-y-3">
                 <a
                   href="/catalog"
-                  className="w-full flex items-center justify-center gap-2 bg-[#8B5E5E] hover:bg-[#6E4A4A] text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 min-h-[44px]"
+                  className="w-full flex items-center justify-center gap-2 bg-lsc-rose hover:bg-brand-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 min-h-[44px]"
                 >
                   <BookOpen className="w-5 h-5" aria-hidden="true" />
                   Explore the Library
@@ -64,7 +64,7 @@ export default function DemoLandingPage(): React.ReactElement {
       </section>
 
       {/* Stackable spine */}
-      <section className="py-20 bg-earth-50 dark:bg-[#1E1A24]">
+      <section className="py-20 bg-earth-50 dark:bg-earth-900">
         <PageContainer>
           <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-4">
             Start with two things. Stack the rest at your pace.
@@ -150,7 +150,7 @@ export default function DemoLandingPage(): React.ReactElement {
       </section>
 
       {/* Constants — two things never toggle off */}
-      <section className="py-20 bg-earth-50 dark:bg-[#1E1A24]">
+      <section className="py-20 bg-earth-50 dark:bg-earth-900">
         <PageContainer>
           <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-12">
             Two things never toggle off.
@@ -158,8 +158,8 @@ export default function DemoLandingPage(): React.ReactElement {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
-              <div className="w-12 h-12 rounded-lg bg-[#7BA098]/10 flex items-center justify-center mb-4">
-                <Server className="w-6 h-6 text-[#7BA098]" aria-hidden="true" />
+              <div className="w-12 h-12 rounded-lg bg-lsc-green/10 flex items-center justify-center mb-4">
+                <Server className="w-6 h-6 text-lsc-green" aria-hidden="true" />
               </div>
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Your server, your data.
@@ -170,8 +170,8 @@ export default function DemoLandingPage(): React.ReactElement {
             </div>
 
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
-              <div className="w-12 h-12 rounded-lg bg-[#8B5E5E]/10 flex items-center justify-center mb-4">
-                <Accessibility className="w-6 h-6 text-[#8B5E5E]" aria-hidden="true" />
+              <div className="w-12 h-12 rounded-lg bg-lsc-rose/10 flex items-center justify-center mb-4">
+                <Accessibility className="w-6 h-6 text-lsc-rose" aria-hidden="true" />
               </div>
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Accessibility, always on.
@@ -197,7 +197,7 @@ export default function DemoLandingPage(): React.ReactElement {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
             <a
               href="/catalog"
-              className="inline-flex items-center justify-center gap-2 bg-[#8B5E5E] hover:bg-[#6E4A4A] text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 min-h-[44px]"
+              className="inline-flex items-center justify-center gap-2 bg-lsc-rose hover:bg-brand-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 min-h-[44px]"
             >
               Browse the live catalog →
             </a>
@@ -215,7 +215,7 @@ export default function DemoLandingPage(): React.ReactElement {
       </section>
 
       {/* Attribute strip */}
-      <section className="py-12 bg-earth-50 dark:bg-[#1E1A24]">
+      <section className="py-12 bg-earth-50 dark:bg-earth-900">
         <PageContainer>
           <p className="text-center text-sm text-earth-600 dark:text-earth-400">
             Open-source · Self-hosted · Multi-language · WCAG AA

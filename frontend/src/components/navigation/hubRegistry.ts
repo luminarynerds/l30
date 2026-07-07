@@ -262,6 +262,7 @@ const RAW_HUBS: RawHub[] = [
           { label: 'Reading Programs', to: '/staff/admin/reading-programs', description: 'Reading challenges and tracking' },
           { label: 'EDI Settings', to: '/staff/admin/edi', description: 'Electronic data interchange' },
           { label: 'Legal Resources', to: '/staff/admin/legal', description: 'Legal aid clinics, providers, forms, and guides for patrons' },
+          { label: 'Content Translations', to: '/staff/admin/content-translations', description: 'Spanish translations for rooms, tech help, legal topics, and discover shelves' },
         ],
       },
       {

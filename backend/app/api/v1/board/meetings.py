@@ -48,6 +48,36 @@ router = APIRouter(prefix="/board/meetings", tags=["meetings"])
 
 
 # ============ Public Endpoints ============
+#
+# These endpoints have no auth dependency by design -- they back the public
+# transparency pages (BoardMeetingsPage / MeetingDetailPage, no RequireAuth
+# wrapper). They must still respect notice-status gating: unposted/draft
+# meetings and executive-session details are not for public consumption.
+# Board staff/members (checked via `_is_board_privileged`) see everything,
+# matching the access level they already have on the write endpoints below.
+
+_PUBLIC_NOTICE_STATUSES = ("posted", "published")
+_BOARD_STAFF_ROLES = (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR)
+
+
+async def _is_board_privileged(current_user: Optional[User], db: AsyncSession) -> bool:
+    """True if the caller may see draft/unposted meetings and executive-session fields."""
+    if current_user is None:
+        return False
+    if current_user.role in _BOARD_STAFF_ROLES:
+        return True
+    result = await db.execute(
+        select(BoardMember).where(
+            BoardMember.user_id == current_user.id, BoardMember.is_current == True
+        )
+    )
+    return result.scalar_one_or_none() is not None
+
+
+def _redact_executive_session(response) -> None:
+    """Strip executive-session fields from a response model in place."""
+    response.has_executive_session = False
+    response.executive_session_reason = None
 
 
 @router.get("/search", response_model=MeetingSearchResponse)
@@ -61,6 +91,7 @@ async def search_meetings(
     committee_id: Optional[int] = Query(None, description="Filter by committee ID"),
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
+    current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -70,11 +101,15 @@ async def search_meetings(
     Supports filtering by meeting type, status, date range, recording availability,
     and committee. Returns paginated results.
     """
+    privileged = await _is_board_privileged(current_user, db)
+
     # Build the base query — use a subquery approach so we can distinct on meetings
     # that match agenda item text without duplicating rows.
     base_query = select(BoardMeeting)
 
     filters = []
+    if not privileged:
+        filters.append(BoardMeeting.notice_status.in_(_PUBLIC_NOTICE_STATUSES))
 
     # Full-text search across meeting fields and agenda items
     if q and q.strip():
@@ -167,31 +202,44 @@ async def search_meetings(
     result = await db.execute(paginated_query)
     meetings = result.scalars().all()
 
-    return MeetingSearchResponse(
+    response = MeetingSearchResponse(
         results=meetings,
         total=total,
         skip=skip,
         limit=limit,
     )
+    if not privileged:
+        for item in response.results:
+            _redact_executive_session(item)
+    return response
 
 
 @router.get("", response_model=List[BoardMeetingListItem])
 async def get_public_meetings(
     upcoming_only: bool = Query(False, description="Only return upcoming meetings"),
     limit: int = Query(20, ge=1, le=100),
+    current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
     """Get public meeting schedule.
 
     Surfaces minutes/recording/agenda-packet URLs so meeting cards can render
     artifact badges without a follow-up fetch per meeting.
+
+    Unprivileged callers (unauthenticated or non-board-staff) only ever see
+    meetings whose notice has been posted/published, and never see
+    executive-session details.
     """
+    privileged = await _is_board_privileged(current_user, db)
+
     # selectinload(minutes) is required: meeting.minutes is touched during
     # response build, which 500s with MissingGreenlet on lazy-load.
     query = select(BoardMeeting).options(
         selectinload(BoardMeeting.agenda_items),
         selectinload(BoardMeeting.minutes),
     ).where(or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)))
+    if not privileged:
+        query = query.where(BoardMeeting.notice_status.in_(_PUBLIC_NOTICE_STATUSES))
     if upcoming_only:
         query = query.where(BoardMeeting.scheduled_date >= datetime.now(timezone.utc))
     query = query.order_by(BoardMeeting.scheduled_date.desc()).limit(limit)
@@ -203,13 +251,16 @@ async def get_public_meetings(
     responses = []
     for meeting in meetings:
         list_item = BoardMeetingListItem.model_validate(meeting)
-        sorted_items = sorted(meeting.agenda_items, key=lambda x: x.sort_order)[:3]
+        if not privileged:
+            _redact_executive_session(list_item)
+        agenda_source = meeting.agenda_items if (privileged or meeting.agenda_published_at) else []
+        sorted_items = sorted(agenda_source, key=lambda x: x.sort_order)[:3]
         list_item.agenda_preview = [
             AgendaPreviewItem(title=ai.title, item_number=ai.item_number)
             for ai in sorted_items
         ]
         minutes = meeting.minutes  # eager-loaded above
-        if minutes is not None and minutes.approved:
+        if minutes is not None and minutes.approved and (not minutes.is_sealed or privileged):
             list_item.minutes_url = f"/board/meetings/{meeting.id}#minutes"
             list_item.recording_url = minutes.recording_url or None
         # agenda_packet_url: no direct FK on BoardMeeting today; see PR notes.
@@ -237,6 +288,7 @@ async def meetings_ical_feed(db: AsyncSession = Depends(get_db)):
         select(BoardMeeting)
         .where(
             or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)),
+            BoardMeeting.notice_status.in_(_PUBLIC_NOTICE_STATUSES),
         )
         .order_by(BoardMeeting.scheduled_date)
     )
@@ -300,6 +352,7 @@ async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
         select(BoardMeeting)
         .where(
             or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)),
+            BoardMeeting.notice_status.in_(_PUBLIC_NOTICE_STATUSES),
         )
         .order_by(BoardMeeting.scheduled_date.desc())
         .limit(50)
@@ -350,8 +403,21 @@ async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/{meeting_id}", response_model=BoardMeetingResponse)
-async def get_public_meeting(meeting_id: int, db: AsyncSession = Depends(get_db)):
-    """Get a specific meeting."""
+async def get_public_meeting(
+    meeting_id: int,
+    current_user: Optional[User] = Depends(get_current_user_optional),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a specific meeting.
+
+    Unprivileged callers (unauthenticated or non-board-staff) only get
+    meetings whose notice has been posted/published, with executive-session
+    fields redacted and no agenda preview for an unpublished agenda. A
+    draft/unposted meeting 404s for these callers rather than leaking its
+    existence.
+    """
+    privileged = await _is_board_privileged(current_user, db)
+
     # Eager-load agenda_items so we can build agenda_preview without a lazy-load
     # MissingGreenlet, matching the list endpoint contract (first 3 by sort_order).
     query = (
@@ -359,13 +425,18 @@ async def get_public_meeting(meeting_id: int, db: AsyncSession = Depends(get_db)
         .options(selectinload(BoardMeeting.agenda_items))
         .where(BoardMeeting.id == meeting_id)
     )
+    if not privileged:
+        query = query.where(BoardMeeting.notice_status.in_(_PUBLIC_NOTICE_STATUSES))
     result = await db.execute(query)
     meeting = result.scalar_one_or_none()
     if meeting is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting not found")
 
     response = BoardMeetingResponse.model_validate(meeting)
-    sorted_items = sorted(meeting.agenda_items, key=lambda x: x.sort_order)[:3]
+    if not privileged:
+        _redact_executive_session(response)
+    agenda_source = meeting.agenda_items if (privileged or meeting.agenda_published_at) else []
+    sorted_items = sorted(agenda_source, key=lambda x: x.sort_order)[:3]
     response.agenda_preview = [
         AgendaPreviewItem(title=ai.title, item_number=ai.item_number)
         for ai in sorted_items
@@ -374,8 +445,34 @@ async def get_public_meeting(meeting_id: int, db: AsyncSession = Depends(get_db)
 
 
 @router.get("/{meeting_id}/agenda", response_model=List[AgendaItemResponse])
-async def get_meeting_agenda(meeting_id: int, db: AsyncSession = Depends(get_db)):
-    """Get agenda items for a meeting."""
+async def get_meeting_agenda(
+    meeting_id: int,
+    current_user: Optional[User] = Depends(get_current_user_optional),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get agenda items for a meeting.
+
+    Unprivileged callers only get items for a meeting whose notice has been
+    posted/published (404 otherwise, to avoid confirming a draft meeting's
+    existence), and only once its agenda has actually been published.
+    """
+    privileged = await _is_board_privileged(current_user, db)
+
+    if not privileged:
+        meeting_result = await db.execute(
+            select(BoardMeeting.agenda_published_at).where(
+                and_(
+                    BoardMeeting.id == meeting_id,
+                    BoardMeeting.notice_status.in_(_PUBLIC_NOTICE_STATUSES),
+                )
+            )
+        )
+        row = meeting_result.first()
+        if row is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting not found")
+        if row[0] is None:
+            return []
+
     query = (
         select(AgendaItem)
         .where(AgendaItem.meeting_id == meeting_id)

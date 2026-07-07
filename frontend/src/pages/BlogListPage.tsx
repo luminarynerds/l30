@@ -114,12 +114,12 @@ export default function BlogListPage(): React.ReactElement {
   const gridPosts = showFeatured ? posts.slice(1) : posts
 
   return (
-    <div className="bg-[#ece6ec] dark:bg-transparent -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 rounded-xl min-h-screen">
+    <div className="bg-cream-100 dark:bg-transparent -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 rounded-xl min-h-screen">
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Header */}
       <div className="space-y-2 border-b-2 border-lsc-dark dark:border-lsc-cream pb-4">
         <p className="text-xs font-bold tracking-[0.18em] uppercase text-lsc-rose mb-1.5">THE <span className="normal-case">L30</span> BLOG</p>
-        <h1 className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold tracking-tight text-lsc-dark dark:text-lsc-cream">
           {t('blog.pageTitle')}
         </h1>
         <p className="text-base md:text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl">
@@ -186,7 +186,7 @@ export default function BlogListPage(): React.ReactElement {
             >
               <Link to={`/blog/${featuredPost.slug}`} className="block no-underline">
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 border-l-4 border-l-lsc-rose overflow-hidden hover:shadow-lg transition-shadow [&_img]:mix-blend-multiply [&_img]:dark:mix-blend-normal">
-                  <div className={`aspect-[16/9] md:aspect-[5/2] overflow-hidden bg-[#efe6ee] dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700`}>
+                  <div className={`aspect-[16/9] md:aspect-[5/2] overflow-hidden bg-cream-100 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700`}>
                     {featuredPost.featured_image ? (
                       <img src={featuredPost.featured_image} alt="" className="w-full h-full object-cover" />
                     ) : (
@@ -198,9 +198,9 @@ export default function BlogListPage(): React.ReactElement {
                       </div>
                     )}
                   </div>
-                  <div className={`p-6`}>
+                  <div className="p-4 sm:p-6">
                     <span className="text-xs font-medium text-lsc-rose uppercase tracking-wider mb-2">Featured</span>
-                    <h2 className="font-serif text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-3 group-hover:text-lsc-rose transition-colors">
+                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-3 group-hover:text-lsc-rose transition-colors">
                       {featuredPost.title}
                     </h2>
                     {featuredPost.tldr && (
@@ -257,7 +257,7 @@ export default function BlogListPage(): React.ReactElement {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <nav className="flex items-center justify-center gap-4" aria-label="Blog pagination">
+        <nav className="flex flex-wrap items-center justify-center gap-3 sm:gap-4" aria-label="Blog pagination">
           <button
             onClick={() => handlePageChange(page - 1)}
             disabled={page <= 1}

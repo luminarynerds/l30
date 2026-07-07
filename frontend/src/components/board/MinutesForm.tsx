@@ -5,7 +5,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
-import type { MeetingMinutes, BoardMeeting, MinutesFormData } from './MinutesSection'
+import { attendeeName, type MeetingMinutes, type BoardMeeting, type MinutesFormData } from './MinutesSection'
 import { useTranslation} from '@/i18n'
 
 interface MinutesFormProps {
@@ -36,13 +36,13 @@ export default function MinutesForm({
   })
 
   const [membersPresentText, setMembersPresentText] = useState(
-    (minutes?.members_present || []).join('\n')
+    (minutes?.members_present || []).map(attendeeName).join('\n')
   )
   const [membersAbsentText, setMembersAbsentText] = useState(
-    (minutes?.members_absent || []).join('\n')
+    (minutes?.members_absent || []).map(attendeeName).join('\n')
   )
   const [guestsPresentText, setGuestsPresentText] = useState(
-    (minutes?.guests_present || []).join('\n')
+    (minutes?.guests_present || []).map(attendeeName).join('\n')
   )
 
   const [errors, setErrors] = useState<Record<string, string>>({})

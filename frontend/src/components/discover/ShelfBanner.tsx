@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import { BookOpen, Sparkles, X } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { getDiscoverShelf } from '@/api/discover-shelves-api'
+import { useLanguage } from '@/i18n'
 
 interface Props {
   slug: string
@@ -38,9 +39,10 @@ function ShelfItemCover({ src }: { src: string | null }): React.ReactElement {
 }
 
 export default function ShelfBanner({ slug, onClear }: Props): React.ReactElement | null {
+  const { language } = useLanguage()
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['discover-ra-shelf', slug],
-    queryFn: () => getDiscoverShelf(slug),
+    queryKey: ['discover-ra-shelf', slug, language],
+    queryFn: () => getDiscoverShelf(slug, language),
     staleTime: 5 * 60 * 1000,
     retry: false,
   })

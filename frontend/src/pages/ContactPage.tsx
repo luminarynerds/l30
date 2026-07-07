@@ -26,6 +26,7 @@ import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
 import { submitContactMessage, type SupportTicketResponse } from '@/api/support-api'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 type SubjectGroup = 'help' | 'borrow' | 'youth' | 'civic' | 'concern' | 'other'
 
@@ -87,6 +88,7 @@ export default function ContactPage(): React.ReactElement {
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [ticket, setTicket] = useState<SupportTicketResponse | null>(null)
+  const [turnstileToken, setTurnstileToken] = useState('')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [showErrorSummary, setShowErrorSummary] = useState(false)
 
@@ -201,6 +203,7 @@ export default function ContactPage(): React.ReactElement {
         category: effectiveCategory,
         isAnonymous: effectiveAnonymous,
         websiteUrl: formData.website || undefined,
+        turnstileToken: turnstileToken || undefined,
         timestamp: new Date().toISOString(),
       })
       setTicket(res)
@@ -341,7 +344,7 @@ export default function ContactPage(): React.ReactElement {
       <QuickContactCard />
 
       {/* Contact Info Cards */}
-      <section className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {/* Phone */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center mb-4">
@@ -766,10 +769,12 @@ export default function ContactPage(): React.ReactElement {
           )}
 
           {!isRecordsRequest && (
+            <div className="space-y-4">
+              <TurnstileWidget onVerify={setTurnstileToken} />
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose text-white font-medium rounded-xl transition-colors min-h-[44px]"
+              disabled={isSubmitting || !turnstileToken}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose disabled:opacity-60 text-white font-medium rounded-xl transition-colors min-h-[44px]"
             >
               {isSubmitting ? (
                 <>
@@ -783,6 +788,7 @@ export default function ContactPage(): React.ReactElement {
                 </>
               )}
             </button>
+            </div>
           )}
         </form>
       </section>

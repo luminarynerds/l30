@@ -102,7 +102,7 @@ function LegalJumpNav(): React.ReactElement {
 
 
 export default function LegalResourcesPage(): React.ReactElement {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const [jumpAnnouncement, setJumpAnnouncement] = useState('')
   const [guidesLimit, setGuidesLimit] = useState(6)
@@ -110,8 +110,8 @@ export default function LegalResourcesPage(): React.ReactElement {
   const [triageKey, setTriageKey] = useState(0)
 
   const { data: topicsData, isLoading: topicsLoading } = useQuery({
-    queryKey: ['legal-topics'],
-    queryFn: () => getLegalTopics({ is_active: true, limit: 50 }),
+    queryKey: ['legal-topics', language],
+    queryFn: () => getLegalTopics({ is_active: true, limit: 50 }, language),
   })
 
   const { data: guidesData, isLoading: guidesLoading } = useQuery({
