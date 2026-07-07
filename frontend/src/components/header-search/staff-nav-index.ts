@@ -364,6 +364,13 @@ export const staffNavIndex: StaffNavEntry[] = [
     keywords: ['home delivery', 'homebound', 'delivery', 'shut-in', 'volunteer'],
     category: 'tools',
   },
+  {
+    title: 'Volunteers',
+    description: 'Applications, roster, shifts, and hour logs',
+    route: '/staff/volunteers',
+    keywords: ['volunteers', 'volunteer', 'shifts', 'hours', 'roster', 'applications', 'hour log'],
+    category: 'tools',
+  },
 ]
 
 export function searchStaffNav(query: string): StaffNavEntry[] {

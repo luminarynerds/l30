@@ -21,6 +21,7 @@ import {
   Target,
   ScrollText,
   Clock,
+  Users,
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
 import NavigationHub, { type HubCategory, type HubItem } from "../components/navigation/NavigationHub";
@@ -60,6 +61,7 @@ export default function LibraryHubPage() {
           { label: t("libraryHub.items.makerspace.label"), to: "/staff/makerspace", description: t("libraryHub.items.makerspace.description"), icon: Package, featureFlag: "makerspace_enabled" },
           { label: t("libraryHub.items.rooms.label"), to: "/staff/rooms", description: t("libraryHub.items.rooms.description"), icon: DoorOpen, featureFlag: "meeting_rooms_enabled" },
           { label: t("libraryHub.items.legalHelp.label"), to: "/staff/admin/legal", description: t("libraryHub.items.legalHelp.description"), icon: Scale, featureFlag: "legal_services_enabled" },
+          { label: t("libraryHub.items.volunteers.label"), to: "/staff/volunteers", description: t("libraryHub.items.volunteers.description"), icon: Users, featureFlag: "volunteers_enabled" },
         ],
       },
       {

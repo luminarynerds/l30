@@ -3243,6 +3243,10 @@
         "label": "Legal Help",
         "description": "Legal aid clinics and resources"
       },
+      "volunteers": {
+        "label": "Volunteers",
+        "description": "Volunteer applications, roster, shifts, and hour logs"
+      },
       "training": {
         "label": "Training",
         "description": "Staff training modules"

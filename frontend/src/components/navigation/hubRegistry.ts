@@ -99,6 +99,7 @@ const RAW_HUBS: RawHub[] = [
           { label: 'Makerspace', to: '/staff/makerspace', description: 'Equipment and workshop scheduling', featureFlag: 'makerspace_enabled' },
           { label: 'Rooms', to: '/staff/rooms', description: 'Meeting room reservations', featureFlag: 'meeting_rooms_enabled' },
           { label: 'Legal Help', to: '/staff/admin/legal', description: 'Legal aid clinics and resources', featureFlag: 'legal_services_enabled' },
+          { label: 'Volunteers', to: '/staff/volunteers', description: 'Volunteer applications, roster, shifts, and hour logs', featureFlag: 'volunteers_enabled' },
         ],
       },
       {

@@ -3243,6 +3243,10 @@
         "label": "Ayuda legal",
         "description": "Clínicas y recursos de asistencia legal"
       },
+      "volunteers": {
+        "label": "Voluntarios",
+        "description": "Solicitudes de voluntariado, turnos y horas registradas"
+      },
       "training": {
         "label": "Capacitación",
         "description": "Módulos de capacitación del personal"
