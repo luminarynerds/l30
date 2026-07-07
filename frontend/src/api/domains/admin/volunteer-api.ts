@@ -135,6 +135,14 @@ export interface VolunteerRecognition {
   certificate_url?: string
 }
 
+// Plain-language labels for HourLogStatus enum values.
+export const HOUR_LOG_STATUS_LABELS: Record<string, string> = {
+  pending: 'Draft',
+  submitted: 'Awaiting verification',
+  verified: 'Verified',
+  rejected: 'Not approved',
+}
+
 // Plain-language labels for VolunteerRoleCategory enum values.
 export const ROLE_CATEGORY_LABELS: Record<string, string> = {
   delivery: 'Delivery',
