@@ -6,7 +6,10 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { AdminShell } from '../components/shells/AdminShell'
 import { volunteerApi } from '@/api/domains/admin/volunteer-api'
+import { ROLE_CATEGORY_LABELS } from '@/api/domains/admin/volunteer-api'
+import type { StaffShift, ShiftCreateData, ShiftUpdateData } from '@/api/domains/admin/volunteer-api'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { ShiftFormModal } from '@/components/volunteers/ShiftFormModal'
 import toast from 'react-hot-toast'
 import {
   Users,
@@ -16,6 +19,10 @@ import {
   XCircle,
   Loader2,
   UserCheck,
+  Calendar,
+  Plus,
+  Pencil,
+  Ban,
 } from 'lucide-react'
 
 interface ApplicationItem {
@@ -350,7 +357,188 @@ function RosterTab() {
   )
 }
 
-type Tab = 'applications' | 'roster'
+function ShiftsTab() {
+  const queryClient = useQueryClient()
+  const [showCreate, setShowCreate] = useState(false)
+  const [editTarget, setEditTarget] = useState<StaffShift | null>(null)
+  const [cancelTarget, setCancelTarget] = useState<StaffShift | null>(null)
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['volunteer-shifts-staff'],
+    queryFn: () => volunteerApi.listShiftsStaff({ includeCancelled: true }),
+  })
+
+  const invalidateShifts = () => queryClient.invalidateQueries({ queryKey: ['volunteer-shifts-staff'] })
+
+  const createMut = useMutation({
+    mutationFn: (payload: ShiftCreateData) => volunteerApi.createShift(payload),
+    onSuccess: () => {
+      toast.success('Shift created')
+      invalidateShifts()
+      setShowCreate(false)
+    },
+    onError: () => toast.error('Failed to create shift'),
+  })
+
+  const updateMut = useMutation({
+    mutationFn: ({ id, updates }: { id: number; updates: ShiftUpdateData }) =>
+      volunteerApi.updateShift(id, updates),
+    onSuccess: () => {
+      toast.success('Shift updated')
+      invalidateShifts()
+      setEditTarget(null)
+    },
+    onError: () => toast.error('Failed to update shift'),
+  })
+
+  const cancelMut = useMutation({
+    mutationFn: (id: number) => volunteerApi.cancelShift(id),
+    onSuccess: () => {
+      toast.success('Shift cancelled')
+      invalidateShifts()
+      setCancelTarget(null)
+    },
+    onError: () => toast.error('Failed to cancel shift'),
+  })
+
+  const shifts: StaffShift[] = data?.shifts ?? []
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <div className="flex justify-end p-4 border-b border-lsc-border dark:border-earth-700">
+        <button
+          onClick={() => setShowCreate(true)}
+          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          New Shift
+        </button>
+      </div>
+
+      {shifts.length === 0 ? (
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+          <Calendar className="w-10 h-10 mx-auto mb-3 opacity-40" />
+          <p className="font-medium">No shifts yet</p>
+          <p className="text-sm mt-1">Create a shift to open it up for volunteer sign-up.</p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-lsc-border dark:border-earth-700">
+                <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Shift</th>
+                <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Role</th>
+                <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Date</th>
+                <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Time</th>
+                <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Spots</th>
+                <th className="text-right py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shifts.map((shift) => (
+                <tr key={shift.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
+                  <td className="py-3 px-4 text-lsc-dark dark:text-lsc-cream font-medium">
+                    <div className="flex items-center gap-2">
+                      {shift.title}
+                      {shift.cancelled && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400">
+                          Cancelled
+                        </span>
+                      )}
+                    </div>
+                    {shift.location && (
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{shift.location}</p>
+                    )}
+                  </td>
+                  <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+                    {ROLE_CATEGORY_LABELS[shift.role_category] ?? shift.role_category}
+                  </td>
+                  <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
+                    {new Date(shift.shift_date).toLocaleDateString()}
+                  </td>
+                  <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
+                    {shift.start_time}&ndash;{shift.end_time}
+                  </td>
+                  <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70 tabular-nums">
+                    {shift.volunteers_signed_up}/{shift.volunteers_needed}
+                  </td>
+                  <td className="py-3 px-4 text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        onClick={() => setEditTarget(shift)}
+                        aria-label={`Edit ${shift.title}`}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600 transition-colors"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                      {!shift.cancelled && (
+                        <button
+                          onClick={() => setCancelTarget(shift)}
+                          aria-label={`Cancel ${shift.title}`}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-status-danger-600 text-white hover:bg-status-danger-700 transition-colors"
+                        >
+                          <Ban className="w-3.5 h-3.5" />
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {showCreate && (
+        <ShiftFormModal
+          onClose={() => setShowCreate(false)}
+          onSave={(data) => createMut.mutate(data as ShiftCreateData)}
+          saving={createMut.isPending}
+        />
+      )}
+
+      {editTarget && (
+        <ShiftFormModal
+          onClose={() => setEditTarget(null)}
+          onSave={(data) => updateMut.mutate({ id: editTarget.id, updates: data })}
+          saving={updateMut.isPending}
+          initial={editTarget}
+        />
+      )}
+
+      <ConfirmDialog
+        isOpen={!!cancelTarget}
+        title="Cancel Shift"
+        message={
+          cancelTarget ? (
+            <>
+              Cancel <strong>{cancelTarget.title}</strong> on{' '}
+              {new Date(cancelTarget.shift_date).toLocaleDateString()}? Existing sign-ups and
+              hour history are kept -- this just takes the shift off the open sign-up list.
+            </>
+          ) : ''
+        }
+        confirmText="Cancel Shift"
+        confirmVariant="danger"
+        onConfirm={() => { if (cancelTarget) cancelMut.mutate(cancelTarget.id) }}
+        onCancel={() => setCancelTarget(null)}
+        loading={cancelMut.isPending}
+      />
+    </>
+  )
+}
+
+type Tab = 'applications' | 'roster' | 'shifts'
 
 export default function StaffVolunteerManagementPage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<Tab>('applications')
@@ -363,6 +551,7 @@ export default function StaffVolunteerManagementPage(): React.ReactElement {
   const tabs: { key: Tab; label: string; icon: React.ElementType }[] = [
     { key: 'applications', label: 'Applications', icon: ClipboardList },
     { key: 'roster', label: 'Active Volunteers', icon: UserCheck },
+    { key: 'shifts', label: 'Shifts', icon: Calendar },
   ]
 
   return (
@@ -409,6 +598,7 @@ export default function StaffVolunteerManagementPage(): React.ReactElement {
         <div className="p-0">
           {activeTab === 'applications' && <ApplicationsTab />}
           {activeTab === 'roster' && <RosterTab />}
+          {activeTab === 'shifts' && <ShiftsTab />}
         </div>
       </div>
     </AdminShell>
