@@ -123,3 +123,5 @@ jobs:
         run: npm run build
       - name: Type-check delta (ratchet — blocks only NEW errors)
         run: node scripts/tsc-delta.mjs
+      - name: Coverage floor (statements >= 43%, ratchet — never lowers)
+        run: npm run test:coverage -- --run
