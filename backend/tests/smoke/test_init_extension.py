@@ -42,7 +42,19 @@ async def vector_conn():
         return
     try:
         # Start from a clean slate so this test proves creation, not reuse.
-        await conn.execute("DROP EXTENSION IF EXISTS vector")
+        # DATABASE_URL in CI/dev points at the shared app test DB, which
+        # already has tables (text_embeddings, author_embeddings) with
+        # vector-typed columns depending on the extension -- dropping it
+        # there would require CASCADE, which would destroy those columns
+        # for the rest of the suite. Skip loudly rather than doing that or
+        # silently passing against a DB that was never actually reset.
+        try:
+            await conn.execute("DROP EXTENSION IF EXISTS vector")
+        except asyncpg.exceptions.DependentObjectsStillExistError as e:
+            pytest.skip(
+                f"DATABASE_URL points at a DB with existing vector-dependent "
+                f"tables; cannot reset to a clean slate for this smoke test: {e}"
+            )
         yield conn
     finally:
         await conn.close()
