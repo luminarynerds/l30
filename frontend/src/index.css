@@ -129,9 +129,18 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ============================================================================
    Light mode support (toggled via class)
+
+   The :root:where(...) fallback also applies these tokens when <html> carries
+   no theme class at all. The :root block above holds dark tokens, so a page
+   that loses its theme class mid-session (applicator hiccup, third-party
+   script) would otherwise render dark cards under light-mode text — an
+   unreadable hybrid. Class-less must degrade to light, the public default.
+   :where() keeps specificity at (0,1,0) so this block still loses to any
+   later equal-specificity override, exactly like the bare .light selector.
    ============================================================================ */
 
-.light {
+.light,
+:root:where(:not(.dark):not(.high-contrast)) {
   color-scheme: light;
   --bg-cream: #FAF8FA;
   --text-dark: #1E1A24;

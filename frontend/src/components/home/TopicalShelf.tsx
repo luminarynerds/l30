@@ -91,7 +91,7 @@ export default function TopicalShelf({ shelf }: TopicalShelfProps): React.ReactE
         <div>
           <Link
             to={shelf.view_all_href}
-            className="inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded-sm"
+            className="inline-flex items-center gap-2 text-sm font-bold text-sage-700 dark:text-lsc-rose hover:text-sage-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded-sm"
           >
             {t('home.shelves.seeMore', 'See more')} <span aria-hidden="true">→</span>
           </Link>
