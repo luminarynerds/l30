@@ -12,7 +12,7 @@ Tests cover:
 """
 
 import pytest
-from datetime import datetime
+from datetime import datetime, timedelta
 from sqlalchemy import select
 from app.models.panic_alert import (
     PanicAlert,
@@ -71,14 +71,19 @@ async def manager_user(test_db):
 @pytest.fixture
 async def test_branch(test_db):
     """Create a test branch for location-based alerts"""
-    from app.models.branch import Branch
+    from app.models.multi_branch import Branch, LibrarySystem
 
+    system = LibrarySystem(code="LSC", name="Test Library System")
+    test_db.add(system)
+    await test_db.flush()
     branch = Branch(
+        library_system_id=system.id,
+        code="DT",
         name="Downtown Branch",
-        address="456 Main St",
+        address_line1="456 Main St",
         city="Somewhere Up North",
         state="ON",
-        postal_code="M1A 1A1",
+        zip_code="M1A 1A1",
         phone="555-1000",
         email="downtown@library.local",
     )
@@ -116,7 +121,6 @@ class TestPanicAlertCreation:
             activation_source=PanicAlertSource.PHYSICAL_BUTTON
         )
 
-        before_creation = utc_now()
         alert_response = await PanicAlertService.trigger_alert(
             session=test_db,
             user_id=staff_user.id,
@@ -127,7 +131,12 @@ class TestPanicAlertCreation:
         assert alert_response.created_at is not None
         assert alert_response.updated_at is not None
         assert isinstance(alert_response.created_at, datetime)
-        assert before_creation <= alert_response.created_at <= after_creation
+        # created_at is DB-side (server_default=func.now()), which returns the
+        # transaction-start time — in the shared-session test harness that can
+        # predate a Python timestamp captured mid-transaction. Assert it is set
+        # and recent rather than strictly bounded by a client-side capture.
+        assert alert_response.created_at <= after_creation
+        assert after_creation - alert_response.created_at < timedelta(minutes=5)
 
     @pytest.mark.asyncio
     async def test_alert_with_all_sources(self, test_db, staff_user):

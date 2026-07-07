@@ -60,8 +60,8 @@ VALID_PAYLOAD = {
 def _feature_enabled():
     """Treat the banned-books feature as enabled for these tests."""
     with patch(
-        "app.api.v1.book_challenges._check_banned_books_feature",
-        new=AsyncMock(return_value=None),
+        "app.api.v1.feature_guards.OrganizationFeaturesService.is_feature_enabled",
+        new=AsyncMock(return_value=True),
     ) as m:
         yield m
 
@@ -111,7 +111,7 @@ async def test_submit_rejects_invalid_turnstile_with_no_db_writes(
         resp = await client.post(SUBMIT_URL, json=VALID_PAYLOAD)
 
     assert resp.status_code == 400
-    assert "Captcha" in resp.json().get("detail", "")
+    assert "Captcha" in resp.json()["error"]["message"]
 
     after = (await test_db.execute(select(BookChallenge))).scalars().all()
     assert len(after) == before_count
@@ -137,9 +137,11 @@ async def test_submit_rolls_back_when_intake_note_fails(
         new=AsyncMock(return_value=True),
     ):
         with patch.object(bc_model.BookChallengeNote, "__init__", boom):
-            resp = await client.post(SUBMIT_URL, json=VALID_PAYLOAD)
-
-    assert resp.status_code == 500
+            # The test client (ASGITransport) re-raises unhandled app exceptions
+            # rather than surfacing the 500 a real server would return, so assert
+            # the failure propagates, then verify the challenge row rolled back.
+            with pytest.raises(RuntimeError, match="simulated intake-note failure"):
+                await client.post(SUBMIT_URL, json=VALID_PAYLOAD)
 
     after_count = len(
         (await test_db.execute(select(BookChallenge))).scalars().all()
