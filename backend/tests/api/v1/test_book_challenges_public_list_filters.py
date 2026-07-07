@@ -65,8 +65,8 @@ def _bypass_feature_gate():
     organization_features row.
     """
     with patch(
-        "app.api.v1.book_challenges._check_banned_books_feature",
-        new=AsyncMock(return_value=None),
+        "app.api.v1.feature_guards.OrganizationFeaturesService.is_feature_enabled",
+        new=AsyncMock(return_value=True),
     ):
         yield
 
