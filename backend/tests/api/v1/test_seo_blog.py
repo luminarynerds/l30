@@ -314,7 +314,7 @@ def test_required_placeholders_unchanged_by_blog_routes():
     update _REQUIRED_PLACEHOLDERS at the same time.
     """
     expected = {
-        "<title>L30 - Community Library</title>",
+        "<title>Library</title>",
         'og:title" content="L30. A complete library system. Free, open-source, yours."',
         'og:description" content="Tour a full working demo library. The community is fictional. The software is real."',
         'twitter:title" content="L30. A complete library system. Free, open-source, yours."',
