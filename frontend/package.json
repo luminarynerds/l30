@@ -104,7 +104,7 @@
     "@axe-core/react": "4.12.1",
     "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.58.2",
-    "@storybook/addon-a11y": "^8.6.17",
+    "@storybook/addon-a11y": "^8.6.18",
     "@storybook/addon-essentials": "^8.6.18",
     "@storybook/addon-interactions": "^8.6.18",
     "@storybook/addon-links": "^8.6.17",
