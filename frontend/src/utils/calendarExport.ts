@@ -33,6 +33,7 @@ export interface ICalEventOptions {
    * action on registered events.
    */
   alarms?: boolean
+  libraryName?: string
 }
 
 function buildReminderAlarms(): string[] {
@@ -58,11 +59,12 @@ export function generateICalEvent(event: Event, options: ICalEventOptions = {}):
 
   const uid = `event-${event.id}@example.com`
   const created = new Date().toISOString().replace(/-|:|\.\d{3}/g, '')
+  const libraryName = options.libraryName?.trim() || 'Library'
 
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//L30 Community Library//Events//EN',
+    `PRODID:-//${escapeICalText(libraryName)}//Events//EN`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -94,8 +96,13 @@ export function generateICalEvent(event: Event, options: ICalEventOptions = {}):
   return lines.join('\r\n')
 }
 
-export function generateICalFeed(events: Event[], title = 'Library Events'): string {
+export function generateICalFeed(
+  events: Event[],
+  title = 'Library Events',
+  options: Pick<ICalEventOptions, 'libraryName'> = {}
+): string {
   const now = new Date().toISOString().replace(/-|:|\.\d{3}/g, '')
+  const libraryName = options.libraryName?.trim() || 'Library'
 
   const eventBlocks = events.map(event => {
     const startDate = new Date(event.start_time)
@@ -129,7 +136,7 @@ export function generateICalFeed(events: Event[], title = 'Library Events'): str
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//L30 Community Library//Events//EN',
+    `PRODID:-//${escapeICalText(libraryName)}//Events//EN`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeICalText(title)}`,
@@ -152,8 +159,12 @@ export function downloadICalEvent(event: Event, options: ICalEventOptions = {}):
   URL.revokeObjectURL(url)
 }
 
-export function downloadICalFeed(events: Event[], filename = 'library-events.ics'): void {
-  const icalContent = generateICalFeed(events)
+export function downloadICalFeed(
+  events: Event[],
+  filename = 'library-events.ics',
+  options: Pick<ICalEventOptions, 'libraryName'> = {}
+): void {
+  const icalContent = generateICalFeed(events, undefined, options)
   const blob = new Blob([icalContent], { type: 'text/calendar;charset=utf-8' })
   const url = URL.createObjectURL(blob)
 

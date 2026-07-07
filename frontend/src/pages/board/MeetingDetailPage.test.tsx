@@ -15,6 +15,17 @@ vi.mock('@/lib/sentry-lazy', () => ({
   captureException: vi.fn(),
 }))
 
+// The meeting JSON-LD organizer now reads library name/domain from branding;
+// mock the hook so the page renders without a BrandingProvider.
+vi.mock('@/contexts/BrandingContext', () => ({
+  useBranding: () => ({
+    library_name: 'Test Library',
+    phone: '555-123-4567',
+    contact_email: 'hello@testlibrary.example',
+    domain: 'testlibrary.example',
+  }),
+}))
+
 const mockGet = vi.fn()
 const mockPost = vi.fn()
 vi.mock('../../api/api', () => ({
