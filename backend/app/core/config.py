@@ -338,6 +338,13 @@ class Settings(BaseSettings):
     # Kept separate from SECRET_KEY so a session-signing key compromise does not
     # also expose stored vendor credentials. Falls back to secret_key in dev/test.
     token_encryption_key: str = Field(default="", alias="TOKEN_ENCRYPTION_KEY")
+    # Dedicated key for encrypting TOTP (2FA) secrets. Kept separate from
+    # SECRET_KEY so a session-signing key compromise does not also let an
+    # attacker mint valid 2FA codes. Falls back to the legacy SECRET_KEY-derived
+    # key when unset (no regression for existing installs). _PREVIOUS supports
+    # rotation the same way PII_ENCRYPTION_KEY_PREVIOUS does.
+    totp_encryption_key: str = Field(default="", alias="TOTP_ENCRYPTION_KEY")
+    totp_encryption_key_previous: str = Field(default="", alias="TOTP_ENCRYPTION_KEY_PREVIOUS")
 
     # Audit Logging
     # Immutable audit log for security-critical events (logins, payments, permission changes)
