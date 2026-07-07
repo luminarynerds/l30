@@ -73,7 +73,7 @@ function TranslationRecordCard({ contentType, record }: RecordCardProps): React.
                 <span className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   {label} — {t('contentTranslations.englishLabel', 'English')}
                 </span>
-                <p className="text-sm px-3 py-2 bg-lsc-cream/30 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded whitespace-pre-wrap min-h-[2.5rem]">
+                <p className="text-sm text-lsc-ink dark:text-earth-100 px-3 py-2 bg-lsc-cream/30 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded whitespace-pre-wrap min-h-[2.5rem]">
                   {field.source}
                 </p>
               </div>
