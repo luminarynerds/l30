@@ -49,6 +49,14 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-leaflet"
         update-types: ["version-update:semver-major"]
+      # Storybook majors must move in lockstep across every @storybook/*
+      # package (v9 absorbed addon-essentials into core). Dependabot bumps
+      # them one at a time, which breaks 'npm run storybook' while CI stays
+      # green (CI never builds storybook). Upgrade by hand, all together.
+      - dependency-name: "storybook"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@storybook/*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
