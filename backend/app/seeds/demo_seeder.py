@@ -28,6 +28,7 @@ already present.
 from __future__ import annotations
 
 import json
+import os
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -76,8 +77,17 @@ SEED_DATE = datetime(2026, 6, 1, 12, 0, tzinfo=timezone.utc)
 _SEEDED_THRESHOLD = 2000
 
 # Fixed demo password for every synthetic patron/staff account -- never a
-# real credential, never used for a real library's admin.
+# real credential, never used for a real library's admin. This is public in
+# the repo, so it must only ever unlock LOW-privilege demo accounts (patrons,
+# staff, director) on a throwaway demo -- never a super_admin.
 DEMO_PASSWORD_HASH = hash_password("Demo-Patron-2026!")
+
+# The full-access super_admin demo login (Avery Sinclair) is opt-in and does
+# NOT use the shared demo password: a repo-known password on a super_admin is a
+# full takeover of any internet-facing demo. If DEMO_SUPERADMIN_PASSWORD is
+# unset, the account is not seeded at all (secure by default). Set it in the
+# instance .env to enable the whole-app demo login with a private password.
+_DEMO_SUPERADMIN_PASSWORD = os.environ.get("DEMO_SUPERADMIN_PASSWORD", "").strip()
 
 ORANGE: dict[str, Any] = {
     "library_name": "Orange Public Library",
@@ -579,12 +589,21 @@ async def _seed_patrons(db: AsyncSession, lib_sys: LibrarySystem) -> list[User]:
 async def _seed_staff(db: AsyncSession, lib_sys: LibrarySystem) -> list[User]:
     staff: list[User] = []
     for first, last, staff_role, role in STAFF:
+        if role == UserRole.SUPER_ADMIN:
+            # Secure by default: no full-access demo login unless the operator
+            # sets a private password. A super_admin with the repo-known demo
+            # password would be a takeover on any internet-facing demo.
+            if not _DEMO_SUPERADMIN_PASSWORD:
+                continue
+            password_hash = hash_password(_DEMO_SUPERADMIN_PASSWORD)
+        else:
+            password_hash = DEMO_PASSWORD_HASH
         email = f"{first.lower()}.{last.lower()}@orangepubliclibrary.example.org"
         user = User(
             first_name=first,
             last_name=last,
             email=email,
-            password_hash=DEMO_PASSWORD_HASH,
+            password_hash=password_hash,
             role=role,
             staff_role=staff_role,
             is_active=True,
