@@ -23,18 +23,11 @@ on:
       - 'backend/app/api/v1/board/public.py'
       - 'backend/app/api/v1/board/main.py'
       - 'backend/tests/test_board_endpoint_authz_regression.py'
+  # No paths filter here (unlike the push trigger above): a path-filtered
+  # pull_request workflow never posts a status on PRs that don't touch those
+  # paths, so GitHub shows "expected — waiting for status" forever and it can
+  # never be marked a required check. Run on every PR; it's cheap (~6 min).
   pull_request:
-    paths:
-      - 'backend/app/models/organization_features.py'
-      - 'backend/app/services/organization_features_service.py'
-      - 'backend/app/api/v1/feature_guards.py'
-      - 'backend/app/api/v1/registry.py'
-      - 'backend/app/api/v1/privacy/**'
-      - 'backend/tests/contract/test_off_button_matrix.py'
-      - 'backend/app/api/v1/board/meetings.py'
-      - 'backend/app/api/v1/board/public.py'
-      - 'backend/app/api/v1/board/main.py'
-      - 'backend/tests/test_board_endpoint_authz_regression.py'
 
 jobs:
   off-button-contract:
