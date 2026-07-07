@@ -55,15 +55,60 @@ export interface VolunteerAvailability {
   notes?: string
 }
 
-export interface VolunteerShift {
+/** Payload for POST /shifts. Field names/requiredness mirror ShiftCreateRequest. */
+export interface ShiftCreateData {
+  title: string
   role_category: string
   shift_date: string
   start_time: string
   end_time: string
-  location?: string
+  duration_hours: number
   description?: string
-  max_volunteers?: number
+  location?: string
+  volunteers_needed?: number
   required_skills?: string[]
+}
+
+/** Payload for PATCH /shifts/{id}. All fields optional (partial update). */
+export interface ShiftUpdateData {
+  title?: string
+  role_category?: string
+  shift_date?: string
+  start_time?: string
+  end_time?: string
+  duration_hours?: number
+  description?: string
+  location?: string
+  volunteers_needed?: number
+  required_skills?: string[]
+}
+
+/** Row shape returned by GET /shifts/staff. */
+export interface StaffShift {
+  id: number
+  title: string
+  description?: string | null
+  role_category: string
+  shift_date: string
+  start_time: string
+  end_time: string
+  location?: string | null
+  volunteers_needed: number
+  volunteers_signed_up: number
+  spots_available: number
+  cancelled: boolean
+}
+
+/** Row shape returned by GET /hour-logs (staff queue). */
+export interface PendingHourLog {
+  id: number
+  volunteer_id: number
+  volunteer_name: string | null
+  log_date: string
+  hours: number
+  activity_type: string
+  description?: string | null
+  status: string
 }
 
 export interface HourLog {
@@ -88,6 +133,21 @@ export interface VolunteerRecognition {
   awarded_date: string
   awarded_by?: number
   certificate_url?: string
+}
+
+// Plain-language labels for VolunteerRoleCategory enum values.
+export const ROLE_CATEGORY_LABELS: Record<string, string> = {
+  delivery: 'Delivery',
+  programming: 'Programming',
+  tech_support: 'Tech Support',
+  shelving: 'Shelving',
+  reader_advisory: 'Reader Advisory',
+  administrative: 'Administrative',
+  patron_services: 'Patron Services',
+  community_outreach: 'Community Outreach',
+  cataloging: 'Cataloging',
+  makerspace: 'Makerspace',
+  other: 'Other',
 }
 
 export const volunteerApi = {
@@ -259,8 +319,22 @@ export const volunteerApi = {
   /**
    * Create a volunteer shift (staff only)
    */
-  createShift: async (shiftData: VolunteerShift) => {
+  createShift: async (shiftData: ShiftCreateData) => {
     return await api.post(`${BASE_URL}/shifts`, shiftData);
+  },
+
+  /**
+   * Edit a volunteer shift (partial update, staff only)
+   */
+  updateShift: async (shiftId: number, updates: ShiftUpdateData) => {
+    return await api.patch(`${BASE_URL}/shifts/${shiftId}`, updates);
+  },
+
+  /**
+   * Soft-cancel a shift; signups/history are kept (staff only)
+   */
+  cancelShift: async (shiftId: number) => {
+    return await api.post(`${BASE_URL}/shifts/${shiftId}/cancel`);
   },
 
   /**
@@ -273,6 +347,26 @@ export const volunteerApi = {
     // Backend wraps the list in a pagination envelope; callers want the array.
     const response = await api.get(`${BASE_URL}/shifts?${params}`);
     return response?.shifts ?? [];
+  },
+
+  /**
+   * List shifts for staff management (staff only). Unlike getAvailableShifts,
+   * can optionally include cancelled shifts.
+   */
+  listShiftsStaff: async (opts?: {
+    roleCategory?: string
+    fromDate?: string
+    includeCancelled?: boolean
+    page?: number
+    limit?: number
+  }) => {
+    const params = new URLSearchParams();
+    if (opts?.roleCategory) params.append('role_category', opts.roleCategory);
+    if (opts?.fromDate) params.append('from_date', opts.fromDate);
+    if (opts?.includeCancelled) params.append('include_cancelled', 'true');
+    if (opts?.page) params.append('page', String(opts.page));
+    if (opts?.limit) params.append('limit', String(opts.limit));
+    return await api.get(`${BASE_URL}/shifts/staff?${params}`);
   },
 
   /**
@@ -337,6 +431,25 @@ export const volunteerApi = {
       {
         verification_notes: verificationNotes,
       }
+    );
+  },
+
+  /**
+   * Cross-volunteer hour-log queue for staff review (staff only)
+   */
+  listPendingHourLogs: async (status: string = 'submitted') => {
+    const params = new URLSearchParams();
+    params.append('status', status);
+    return await api.get(`${BASE_URL}/hour-logs?${params}`);
+  },
+
+  /**
+   * Reject a submitted hour log; requires a reason (staff only)
+   */
+  rejectHours: async (logId: number, reason: string) => {
+    return await api.post(
+      `${BASE_URL}/hour-logs/${logId}/reject`,
+      { reason }
     );
   },
 
