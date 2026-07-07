@@ -192,12 +192,12 @@ export default function ConfirmDialog({
               >
                 {title}
               </h2>
-              <p
+              <div
                 id={descriptionId}
                 className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm"
               >
                 {message}
-              </p>
+              </div>
             </div>
 
             {/* Buttons */}
