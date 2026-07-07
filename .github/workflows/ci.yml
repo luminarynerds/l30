@@ -100,7 +100,7 @@ jobs:
         run: npm run lint:i18n
       - name: Translation catalogs complete (en/es parity)
         run: node ../scripts/validate-translations.js
-      # tsc --noEmit intentionally skipped: main carries a known ~25-error
-      # baseline. Gate on the production build instead.
       - name: Build
         run: npm run build
+      - name: Type-check delta (ratchet — blocks only NEW errors)
+        run: node scripts/tsc-delta.mjs
