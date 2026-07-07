@@ -69,6 +69,25 @@ jobs:
           PII_ENCRYPTION_ENABLED: 'false'
         run: pytest -m smoke tests/smoke -q
 
+  backend-typecheck-delta:
+    name: Backend type-check (ratchet)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: backend/pyproject.toml
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          pip install -e .
+          pip install mypy
+      - name: mypy delta (blocks only NEW errors)
+        working-directory: backend
+        run: python scripts/mypy_delta.py
+
   frontend:
     name: Frontend build
     runs-on: ubuntu-latest
