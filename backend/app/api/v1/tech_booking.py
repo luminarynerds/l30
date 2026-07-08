@@ -303,6 +303,41 @@ async def get_my_impact_summary(
     return ImpactSummaryResponse(**impact)
 
 
+# ============================================================================
+# Availability
+# ============================================================================
+
+@router.get("/availability", response_model=AvailabilityResponse)
+@limiter.limit("60/minute")
+async def get_availability(
+    request: Request,
+    topic: str | None = Query(None, description="Filter by topic"),
+    date_start: str | None = Query(None, description="Start date (YYYY-MM-DD)"),
+    date_end: str | None = Query(None, description="End date (YYYY-MM-DD)"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get available time slots for tech assistance booking."""
+    from datetime import datetime as dt
+
+    start = None
+    end = None
+    if date_start:
+        start = dt.fromisoformat(date_start + "T00:00:00+00:00")
+    if date_end:
+        end = dt.fromisoformat(date_end + "T23:59:59+00:00")
+
+    slots = await tech_booking_service.get_available_slots(
+        db, topic=topic, date_start=start, date_end=end
+    )
+
+    return AvailabilityResponse(
+        slots=[AvailabilitySlot(**s) for s in slots],
+        topic=topic,
+        date_range_start=date_start or "",
+        date_range_end=date_end or "",
+    )
+
+
 @router.get("/{booking_id}", response_model=BookingDetailResponse)
 @limiter.limit("60/minute")
 async def get_booking_details(
@@ -524,41 +559,6 @@ async def record_impact(
     await db.refresh(impact)
 
     return TechSkillImpactResponse.model_validate(impact)
-
-
-# ============================================================================
-# Availability
-# ============================================================================
-
-@router.get("/availability", response_model=AvailabilityResponse)
-@limiter.limit("60/minute")
-async def get_availability(
-    request: Request,
-    topic: str | None = Query(None, description="Filter by topic"),
-    date_start: str | None = Query(None, description="Start date (YYYY-MM-DD)"),
-    date_end: str | None = Query(None, description="End date (YYYY-MM-DD)"),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get available time slots for tech assistance booking."""
-    from datetime import datetime as dt
-
-    start = None
-    end = None
-    if date_start:
-        start = dt.fromisoformat(date_start + "T00:00:00+00:00")
-    if date_end:
-        end = dt.fromisoformat(date_end + "T23:59:59+00:00")
-
-    slots = await tech_booking_service.get_available_slots(
-        db, topic=topic, date_start=start, date_end=end
-    )
-
-    return AvailabilityResponse(
-        slots=[AvailabilitySlot(**s) for s in slots],
-        topic=topic,
-        date_range_start=date_start or "",
-        date_range_end=date_end or "",
-    )
 
 
 # ============================================================================
