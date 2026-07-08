@@ -53,10 +53,12 @@ vi.mock('@/i18n', async () => {
 
 // Mock the API surface so the page never hits the network.
 const getSessionMock = vi.fn()
+const updateSessionMock = vi.fn()
+const completeSessionMock = vi.fn()
 vi.mock('@/api/parent-onboarding-api', () => ({
   getSession: (id: number) => getSessionMock(id),
-  updateSession: vi.fn(),
-  completeSession: vi.fn(),
+  updateSession: (id: number, data: unknown) => updateSessionMock(id, data),
+  completeSession: (id: number, data: unknown) => completeSessionMock(id, data),
 }))
 
 import ParentOnboardingSessionPage, {
@@ -70,7 +72,25 @@ beforeAll(async () => {
 beforeEach(() => {
   captureExceptionMock.mockReset()
   getSessionMock.mockReset()
+  updateSessionMock.mockReset()
+  completeSessionMock.mockReset()
 })
+
+const baseSession = {
+  id: 42,
+  patron_id: 7,
+  staff_id: null,
+  branch_id: 1,
+  status: 'scheduled',
+  scheduled_at: '2026-06-01T00:00:00Z',
+  completed_at: null,
+  baby_age_months: null,
+  languages_spoken: [],
+  family_situation_notes: 'existing notes',
+  needs_identified: [],
+  services_referred: [],
+  welcome_packet_id: null,
+}
 
 function renderPage(id = '42') {
   const client = new QueryClient({
@@ -147,40 +167,70 @@ describe('ParentOnboardingSessionPage shell + a11y', () => {
     )
   })
 
-  it('wires location/notes/status labels to their inputs via htmlFor', async () => {
-    getSessionMock.mockResolvedValue({
-      id: 42,
-      patron_id: 7,
-      patron_name: 'Patron Seven',
-      coordinator_id: null,
-      coordinator_name: null,
-      session_type: 'initial_visit',
-      scheduled_date: '2026-06-01',
-      scheduled_time: null,
-      duration_minutes: 45,
-      location: 'Branch Room A',
-      notes: 'existing notes',
-      status: 'scheduled',
-      outcomes: null,
-      resources_provided: null,
-      referrals_made: null,
-      follow_up_date: null,
-    })
+  it('wires notes/status labels to their inputs via htmlFor', async () => {
+    getSessionMock.mockResolvedValue(baseSession)
     const { default: userEvent } = await import('@testing-library/user-event')
     const user = userEvent.setup()
     renderPage()
 
-    // Click Edit to expose the location/notes/status inputs.
+    // Click Edit to expose the notes/status inputs.
     const editBtn = await screen.findByRole('button', { name: /^edit$/i })
     await user.click(editBtn)
 
-    const locationInput = screen.getByLabelText(/Location/i) as HTMLInputElement
     const notesTextarea = screen.getByLabelText(/^Notes$/i) as HTMLTextAreaElement
     const statusSelect = screen.getByLabelText(/^Status$/i) as HTMLSelectElement
 
-    expect(locationInput.id).toBe('session-location')
     expect(notesTextarea.id).toBe('session-notes')
     expect(statusSelect.id).toBe('session-status')
+  })
+
+  it('Save sends family_situation_notes/status -- not the legacy notes/location fields', async () => {
+    getSessionMock.mockResolvedValue(baseSession)
+    updateSessionMock.mockResolvedValue(baseSession)
+    const { default: userEvent } = await import('@testing-library/user-event')
+    const user = userEvent.setup()
+    renderPage()
+
+    const editBtn = await screen.findByRole('button', { name: /^edit$/i })
+    await user.click(editBtn)
+
+    const notesTextarea = screen.getByLabelText(/^Notes$/i) as HTMLTextAreaElement
+    await user.clear(notesTextarea)
+    await user.type(notesTextarea, 'updated family notes')
+
+    const saveBtn = screen.getByRole('button', { name: /save/i })
+    await user.click(saveBtn)
+
+    await waitFor(() => expect(updateSessionMock).toHaveBeenCalledTimes(1))
+    // Exact-match: any stray legacy field (notes/location) would fail this.
+    expect(updateSessionMock).toHaveBeenCalledWith(42, {
+      family_situation_notes: 'updated family notes',
+      status: 'scheduled',
+    })
+  })
+
+  it('Mark Complete sends only family_situation_notes -- not the legacy outcome fields', async () => {
+    getSessionMock.mockResolvedValue(baseSession)
+    completeSessionMock.mockResolvedValue({ ...baseSession, status: 'completed' })
+    const { default: userEvent } = await import('@testing-library/user-event')
+    const user = userEvent.setup()
+    renderPage()
+
+    const completeBtn = await screen.findByRole('button', { name: /complete/i })
+    await user.click(completeBtn)
+
+    const outcomesTextarea = screen.getByLabelText(/outcomes/i) as HTMLTextAreaElement
+    await user.type(outcomesTextarea, 'Referred to WIC.')
+
+    const markCompleteBtn = screen.getByRole('button', { name: /mark complete/i })
+    await user.click(markCompleteBtn)
+
+    await waitFor(() => expect(completeSessionMock).toHaveBeenCalledTimes(1))
+    // Exact-match: any stray legacy field (outcomes/resources_provided/
+    // referrals_made/follow_up_date) would fail this.
+    expect(completeSessionMock).toHaveBeenCalledWith(42, {
+      family_situation_notes: 'Referred to WIC.',
+    })
   })
 
   it('captureException receives a scrubbed payload (no response body) on query error', async () => {
