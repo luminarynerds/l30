@@ -16,12 +16,12 @@
 #   - UI key constants: localStorage/sessionStorage keys and feature-flag slugs
 #     assigned to lowercase identifiers -- matched by pattern, NOT whole files,
 #     so a real high-entropy secret in frontend/src still trips.
-#   - dead .env* files in history: .env.production/.dist/backups/etc. committed
-#     Jan 2026, removed from HEAD, now gitignored. Every secret in them was
-#     hash-verified DEAD on 2026-07-07 (differs from every live deployment;
-#     vendor keys were empty placeholders). Allowlisted so the scan is green;
-#     these blobs are ALSO being purged from history, after which the .env
-#     entries below become redundant and should be removed.
+#
+# The historical .env* / backups/ blobs that once needed path allowlists were
+# purged from git history on 2026-07-08 (git-filter-repo; every secret in them
+# had already been hash-verified dead + rotated on 2026-07-07). Those path
+# entries are gone -- there is nothing left to allowlist. .env.dist / .env.example
+# templates at HEAD scan clean on their own.
 
 title = "L30 Gitleaks config"
 
@@ -50,12 +50,6 @@ paths = [
   '''scripts/dist-smoke\.sh''',
   '''scripts/clean_secrets_from_history\.sh''',
   '''backend/extract_all_models\.py''',
-  # hash-verified-dead .env* files (see header); also being purged from history
-  '''^\.env\.''',
-  '''^backups/''',
-  '''frontend/\.env\.''',
-  '''monitoring/\.env''',
-  '''webinar/\.env''',
 ]
 regexTarget = "line"
 regexes = [
