@@ -87,7 +87,7 @@ Rate limiting (slowapi) is integrated but intentionally disabled for the current
 
 ## Security History
 
-Production .env files containing secrets were previously committed to git history. The history has been purged and affected credentials (database passwords, API keys) were rotated. We would appreciate the team verifying the purge was thorough and advising on any additional remediation.
+Production `.env` files containing secrets were committed to git history in January 2026. On 2026-07-07 every affected credential (database passwords, API keys, JWT/PII encryption keys) was hash-verified against every live deployment and confirmed already rotated -- the leaked values match nothing in production; vendor keys were empty placeholders. On 2026-07-08 the offending blobs were removed from all git history with `git-filter-repo` and verified by a full-history gitleaks scan (0 findings across every commit and branch). Note: GitHub retains old objects in pull-request refs (`refs/pull/*`) that a force-push cannot rewrite, so a fully public release should be published from a fresh repository rather than by flipping this one public.
 
 ## Delegated Work
 
