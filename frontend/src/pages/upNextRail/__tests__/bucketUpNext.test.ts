@@ -6,18 +6,20 @@
  *
  * Notes:
  *   - `now` is injected so we don't depend on system clock or fake timers.
- *   - Dates are bare YYYY-MM-DD strings: parseDate (under test transitively)
- *     treats those as local midnight, so all comparisons are local-calendar-day.
- *   - Coordinator scoping uses `coordinator_id` for sessions/assignments and
- *     `visitor_id` for visits.
+ *   - Datetime strings are local-naive ISO (no Z suffix) so parseDate treats
+ *     them as local time and the assertions are timezone-stable.
+ *   - Fixtures use the dashboard SUMMARY shapes the backend actually sends
+ *     (ParentOnboardingSessionSummary / CareAssignmentSummary /
+ *     ParentHomeVisitSummary). Owner scoping: `staff_id` for sessions,
+ *     `coordinator_id` for assignments, `visitor_id` for visits.
  */
 import { describe, it, expect } from 'vitest'
 import { bucketUpNext } from '../bucketUpNext'
 import type {
   ParentOnboardingDashboard,
-  ParentOnboardingSession,
-  CareCoordinatorAssignment,
-  ParentHomeVisit,
+  ParentOnboardingSessionSummary,
+  CareAssignmentSummary,
+  ParentHomeVisitSummary,
 } from '@/api/parent-onboarding-api'
 
 const ME = 200
@@ -41,35 +43,34 @@ function emptyDashboard(): ParentOnboardingDashboard {
   }
 }
 
-function session(overrides: Partial<ParentOnboardingSession> & { id: number }): ParentOnboardingSession {
+function session(
+  overrides: Partial<ParentOnboardingSessionSummary> & { id: number },
+): ParentOnboardingSessionSummary {
   return {
     patron_id: 1,
     patron_name: 'Test Patron',
-    coordinator_id: ME,
+    staff_id: ME,
     status: 'scheduled',
-    session_type: 'intake',
-    scheduled_date: '2026-05-25',
-    created_at: '2026-05-01T00:00:00',
+    scheduled_date: '2026-05-25T10:00:00',
     ...overrides,
-  } as ParentOnboardingSession
+  }
 }
 
 function assignment(
-  overrides: Partial<CareCoordinatorAssignment> & { id: number },
-): CareCoordinatorAssignment {
+  overrides: Partial<CareAssignmentSummary> & { id: number },
+): CareAssignmentSummary {
   return {
     patron_id: 1,
     patron_name: 'Test Patron',
     coordinator_id: ME,
-    status: 'active',
     risk_level: 'medium',
-    check_in_frequency: 'weekly',
-    assigned_at: '2026-05-01',
     ...overrides,
-  } as CareCoordinatorAssignment
+  }
 }
 
-function visit(overrides: Partial<ParentHomeVisit> & { id: number }): ParentHomeVisit {
+function visit(
+  overrides: Partial<ParentHomeVisitSummary> & { id: number },
+): ParentHomeVisitSummary {
   return {
     patron_id: 1,
     patron_name: 'Test Patron',
@@ -77,10 +78,8 @@ function visit(overrides: Partial<ParentHomeVisit> & { id: number }): ParentHome
     purpose: 'check_in',
     status: 'scheduled',
     scheduled_date: '2026-05-25',
-    follow_up_needed: false,
-    created_at: '2026-05-01T00:00:00',
     ...overrides,
-  } as ParentHomeVisit
+  }
 }
 
 describe('bucketUpNext', () => {
@@ -88,9 +87,9 @@ describe('bucketUpNext', () => {
     const dashboard: ParentOnboardingDashboard = {
       ...emptyDashboard(),
       recent_sessions: [
-        session({ id: 1, scheduled_date: '2026-05-25' }), // today
-        session({ id: 2, scheduled_date: '2026-05-22' }), // overdue
-        session({ id: 3, scheduled_date: '2026-05-28' }), // this week
+        session({ id: 1, scheduled_date: '2026-05-25T10:00:00' }), // today
+        session({ id: 2, scheduled_date: '2026-05-22T10:00:00' }), // overdue
+        session({ id: 3, scheduled_date: '2026-05-28T10:00:00' }), // this week
       ],
       overdue_assignments: [
         assignment({ id: 10, next_check_in_due: '2026-05-25' }), // today
@@ -113,12 +112,14 @@ describe('bucketUpNext', () => {
     expect(buckets.thisWeek.map((i) => i.key)).toEqual(['visit:20', 'session:3'])
   })
 
-  it('filters out items belonging to other coordinators / visitors', () => {
+  it('scopes sessions by staff_id, assignments by coordinator_id, visits by visitor_id', () => {
     const dashboard: ParentOnboardingDashboard = {
       ...emptyDashboard(),
       recent_sessions: [
-        session({ id: 1, coordinator_id: ME, scheduled_date: '2026-05-25' }),
-        session({ id: 2, coordinator_id: OTHER, scheduled_date: '2026-05-25' }),
+        session({ id: 1, staff_id: ME, scheduled_date: '2026-05-25T10:00:00' }),
+        session({ id: 2, staff_id: OTHER, scheduled_date: '2026-05-25T10:00:00' }),
+        // Ownerless sessions (staff_id SET NULL) belong to nobody's rail.
+        session({ id: 3, staff_id: null, scheduled_date: '2026-05-25T10:00:00' }),
       ],
       overdue_assignments: [
         assignment({ id: 10, coordinator_id: ME, next_check_in_due: '2026-05-20' }),
@@ -137,6 +138,61 @@ describe('bucketUpNext', () => {
     expect(buckets.thisWeek.map((i) => i.key)).toEqual(['visit:20'])
   })
 
+  it('populates the rail from a payload shaped exactly like the backend dashboard (regression: rail was always empty)', () => {
+    // Mirrors ParentOnboardingDashboardService.get_dashboard()'s dict shape.
+    // Before the staff_id/coordinator_id/visitor_id fields existed on the
+    // summaries, every filter compared against undefined and dropped
+    // EVERYTHING - the rail rendered empty for every coordinator, always.
+    const dashboard: ParentOnboardingDashboard = {
+      active_families: 3,
+      upcoming_sessions: 1,
+      overdue_check_ins: 1,
+      active_childcare_sessions: 0,
+      active_connection_groups: 2,
+      pending_enrollments: 0,
+      upcoming_home_visits: 1,
+      recent_sessions: [
+        {
+          id: 42,
+          patron_id: 7,
+          patron_name: 'Jordan Reyes',
+          staff_id: ME,
+          scheduled_date: '2026-05-25T15:30:00',
+          status: 'scheduled',
+        },
+      ],
+      overdue_assignments: [
+        {
+          id: 9,
+          patron_id: 8,
+          patron_name: 'Sam Okafor',
+          coordinator_id: ME,
+          next_check_in_due: '2026-05-21',
+          risk_level: 'high',
+        },
+      ],
+      upcoming_visits: [
+        {
+          id: 5,
+          patron_id: 9,
+          patron_name: 'Ada Lin',
+          visitor_id: ME,
+          visitor_name: 'Me Myself',
+          scheduled_date: '2026-05-27',
+          scheduled_time: '11:00',
+          purpose: 'check_in',
+          status: 'confirmed',
+        },
+      ],
+    }
+
+    const buckets = bucketUpNext(dashboard, { currentUserId: ME, now: NOW })
+    expect(buckets.overdue.map((i) => i.key)).toEqual(['assignment:9'])
+    expect(buckets.today.map((i) => i.key)).toEqual(['session:42'])
+    expect(buckets.today[0]?.time).toBe('15:30')
+    expect(buckets.thisWeek.map((i) => i.key)).toEqual(['visit:5'])
+  })
+
   it('returns empty buckets when nothing matches', () => {
     const buckets = bucketUpNext(emptyDashboard(), { currentUserId: ME, now: NOW })
     expect(buckets.overdue).toEqual([])
@@ -144,27 +200,30 @@ describe('bucketUpNext', () => {
     expect(buckets.thisWeek).toEqual([])
   })
 
-  it('sorts within Today by scheduled_time ascending, untimed last', () => {
+  it('sorts within Today by the datetime-derived time ascending; untimed assignments last', () => {
     const dashboard: ParentOnboardingDashboard = {
       ...emptyDashboard(),
       recent_sessions: [
-        session({ id: 1, scheduled_date: '2026-05-25', scheduled_time: '14:00' }),
-        session({ id: 2, scheduled_date: '2026-05-25', scheduled_time: '09:30' }),
-        session({ id: 3, scheduled_date: '2026-05-25' }), // no time -> last
+        session({ id: 1, scheduled_date: '2026-05-25T14:00:00' }),
+        session({ id: 2, scheduled_date: '2026-05-25T09:30:00' }),
+      ],
+      overdue_assignments: [
+        // Assignments carry no time-of-day; they sort after timed items.
+        assignment({ id: 3, next_check_in_due: '2026-05-25' }),
       ],
     }
 
     const buckets = bucketUpNext(dashboard, { currentUserId: ME, now: NOW })
-    expect(buckets.today.map((i) => i.key)).toEqual(['session:2', 'session:1', 'session:3'])
+    expect(buckets.today.map((i) => i.key)).toEqual(['session:2', 'session:1', 'assignment:3'])
   })
 
   it('uses stable tiebreaker on identical sortKey so order is deterministic across re-renders', () => {
     const dashboard: ParentOnboardingDashboard = {
       ...emptyDashboard(),
       recent_sessions: [
-        session({ id: 5, scheduled_date: '2026-05-25', scheduled_time: '10:00' }),
-        session({ id: 3, scheduled_date: '2026-05-25', scheduled_time: '10:00' }),
-        session({ id: 9, scheduled_date: '2026-05-25', scheduled_time: '10:00' }),
+        session({ id: 5, scheduled_date: '2026-05-25T10:00:00' }),
+        session({ id: 3, scheduled_date: '2026-05-25T10:00:00' }),
+        session({ id: 9, scheduled_date: '2026-05-25T10:00:00' }),
       ],
     }
 
@@ -179,10 +238,10 @@ describe('bucketUpNext', () => {
     const dashboard: ParentOnboardingDashboard = {
       ...emptyDashboard(),
       recent_sessions: [
-        session({ id: 1, status: 'completed', scheduled_date: '2026-05-25' }),
-        session({ id: 2, status: 'cancelled', scheduled_date: '2026-05-25' }),
-        session({ id: 3, status: 'no_show', scheduled_date: '2026-05-25' }),
-        session({ id: 4, status: 'scheduled', scheduled_date: '2026-05-25' }),
+        session({ id: 1, status: 'completed', scheduled_date: '2026-05-25T10:00:00' }),
+        session({ id: 2, status: 'cancelled', scheduled_date: '2026-05-25T10:00:00' }),
+        session({ id: 3, status: 'no_show', scheduled_date: '2026-05-25T10:00:00' }),
+        session({ id: 4, status: 'scheduled', scheduled_date: '2026-05-25T10:00:00' }),
       ],
       upcoming_visits: [
         visit({ id: 10, status: 'completed', scheduled_date: '2026-05-25' }),
@@ -199,9 +258,9 @@ describe('bucketUpNext', () => {
     const dashboard: ParentOnboardingDashboard = {
       ...emptyDashboard(),
       recent_sessions: [
-        session({ id: 1, scheduled_date: '2026-06-15' }), // far future
-        session({ id: 2, scheduled_date: '2026-06-02' }), // day 8
-        session({ id: 3, scheduled_date: '2026-06-01' }), // day 7 - included
+        session({ id: 1, scheduled_date: '2026-06-15T10:00:00' }), // far future
+        session({ id: 2, scheduled_date: '2026-06-02T10:00:00' }), // day 8
+        session({ id: 3, scheduled_date: '2026-06-01T10:00:00' }), // day 7 - included
       ],
     }
     const buckets = bucketUpNext(dashboard, { currentUserId: ME, now: NOW })
@@ -226,7 +285,12 @@ describe('bucketUpNext', () => {
     const dashboard: ParentOnboardingDashboard = {
       ...emptyDashboard(),
       recent_sessions: [
-        session({ id: 1, patron_id: 99, patron_name: undefined, scheduled_date: '2026-05-25' }),
+        session({
+          id: 1,
+          patron_id: 99,
+          patron_name: undefined,
+          scheduled_date: '2026-05-25T10:00:00',
+        }),
       ],
     }
     const buckets = bucketUpNext(dashboard, { currentUserId: ME, now: NOW })

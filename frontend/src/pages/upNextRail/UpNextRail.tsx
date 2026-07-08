@@ -112,11 +112,6 @@ function RailRow({ item, t }: { item: RailItem; t: UpNextRailProps['t'] }) {
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               {label}
             </span>
-            {item.entity === 'session' && item.sessionType && (
-              <span className="text-xs italic text-lsc-dark/60 dark:text-lsc-cream/60">
-                {item.sessionType.replace(/_/g, ' ')}
-              </span>
-            )}
             {item.entity === 'visit' && item.visitPurpose && (
               <span className="text-xs italic text-lsc-dark/60 dark:text-lsc-cream/60">
                 {item.visitPurpose.replace(/_/g, ' ')}

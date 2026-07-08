@@ -167,27 +167,24 @@ const dashboardFixture = {
   active_connection_groups: 5,
   pending_enrollments: 1,
   upcoming_home_visits: 2,
+  // Summary shape (ParentOnboardingSessionSummary): owner is staff_id and
+  // scheduled_date is a full ISO datetime -- there is no scheduled_time field.
   recent_sessions: [
     {
       id: 50,
       patron_id: 500,
       patron_name: 'Today Patron',
-      coordinator_id: COORDINATOR_ID,
+      staff_id: COORDINATOR_ID,
       status: 'scheduled',
-      session_type: 'intake',
-      scheduled_date: TODAY,
-      scheduled_time: '09:30',
-      created_at: '2026-05-01T00:00:00',
+      scheduled_date: `${TODAY}T09:30:00`,
     },
     {
       id: 51,
       patron_id: 501,
       patron_name: 'Other Coordinator Patron',
-      coordinator_id: 999, // different coordinator: must NOT appear
+      staff_id: 999, // different staff member: must NOT appear
       status: 'scheduled',
-      session_type: 'intake',
-      scheduled_date: TODAY,
-      created_at: '2026-05-01T00:00:00',
+      scheduled_date: `${TODAY}T10:00:00`,
     },
   ],
   overdue_assignments: [

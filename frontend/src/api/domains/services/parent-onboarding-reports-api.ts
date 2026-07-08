@@ -17,7 +17,48 @@ import { triggerBlobDownload } from './parent-onboarding-download'
 // Types (reports-only)
 // ============================================================================
 
-import type { ParentOnboardingSession, CareCoordinatorAssignment, ParentHomeVisit } from './parent-onboarding-api'
+import type { ParentOnboardingStatus, RiskLevel } from './parent-onboarding-sessions-api'
+import type { HomeVisitPurpose, HomeVisitStatus } from './parent-onboarding-home-visits-api'
+
+// Dashboard list items are SUMMARY shapes (ParentOnboardingSessionSummary /
+// CareAssignmentSummary / ParentHomeVisitSummary in
+// backend/app/schemas/parent_onboarding.py), NOT the full entity responses.
+// The rail previously typed these as the full shapes and filtered on fields
+// the payload never carried, which silently emptied the Up Next rail.
+
+export interface ParentOnboardingSessionSummary {
+  id: number
+  patron_id: number
+  patron_name?: string | null
+  /** Owning staff member; the Up Next rail scopes by this. */
+  staff_id?: number | null
+  /** Full ISO datetime (serialized from the model's scheduled_at). */
+  scheduled_date: string
+  status: ParentOnboardingStatus
+}
+
+export interface CareAssignmentSummary {
+  id: number
+  patron_id: number
+  patron_name?: string | null
+  /** Owning coordinator; the Up Next rail scopes by this. */
+  coordinator_id?: number | null
+  next_check_in_due?: string | null
+  risk_level: RiskLevel
+}
+
+export interface ParentHomeVisitSummary {
+  id: number
+  patron_id: number
+  patron_name?: string | null
+  /** Visiting staff member; the Up Next rail scopes by this. */
+  visitor_id?: number | null
+  visitor_name?: string | null
+  scheduled_date: string
+  scheduled_time?: string | null
+  purpose: HomeVisitPurpose
+  status: HomeVisitStatus
+}
 
 export interface ParentOnboardingDashboard {
   active_families: number
@@ -27,9 +68,9 @@ export interface ParentOnboardingDashboard {
   active_connection_groups: number
   pending_enrollments: number
   upcoming_home_visits: number
-  recent_sessions: ParentOnboardingSession[]
-  overdue_assignments: CareCoordinatorAssignment[]
-  upcoming_visits: ParentHomeVisit[]
+  recent_sessions: ParentOnboardingSessionSummary[]
+  overdue_assignments: CareAssignmentSummary[]
+  upcoming_visits: ParentHomeVisitSummary[]
 }
 
 export type WeeklySummaryExportFormat = 'csv' | 'pdf'
