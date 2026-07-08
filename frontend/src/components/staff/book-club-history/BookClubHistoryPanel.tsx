@@ -172,10 +172,10 @@ export default function BookClubHistoryPanel({
                   </td>
                   <td
                     className="px-4 py-2 align-top text-earth-700 dark:text-earth-300"
-                    // ts_headline returns <b>...</b> wrapped fragments; safe
-                    // by construction (server-side Postgres FTS, user query
-                    // is plainto_tsquery-escaped). Mirrors how the catalog
-                    // search renders snippets.
+                    // Safe: the server HTML-escapes the patron-authored body
+                    // BEFORE ts_headline highlights it, so the snippet is escaped
+                    // text plus ts_headline's own <b> tags (see book_club_service
+                    // search_discussions). The stored-XSS guard lives server-side.
                     dangerouslySetInnerHTML={{ __html: hit.snippet }}
                   />
                   <td className="px-4 py-2 align-top text-earth-600 dark:text-earth-400">

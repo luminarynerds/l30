@@ -654,7 +654,11 @@ async def search_discussions(
             d.created_at AS created_at,
             ts_headline(
                 'english',
-                d.body,
+                -- HTML-escape the patron-authored body BEFORE highlighting so the
+                -- snippet is escaped text + ts_headline's own <b> tags. The client
+                -- renders this via dangerouslySetInnerHTML, so this is the
+                -- stored-XSS guard (ts_headline itself does not escape the body).
+                replace(replace(replace(d.body, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'),
                 plainto_tsquery('english', :q),
                 'MaxFragments=2,MaxWords=15,MinWords=3'
             ) AS snippet,
