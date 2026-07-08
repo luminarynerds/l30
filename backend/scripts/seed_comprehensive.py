@@ -365,8 +365,8 @@ async def seed_all():
                     continue
 
                 await session.execute(text(
-                    "INSERT INTO events (title, description, start_time, end_time, location, audience, category, max_attendees, registration_required, is_published, series_id, series_name, share_count, image_url) "
-                    "VALUES (:t, :d, :st, :et, :l, :a, :c, :m, :r, true, :sid, :sn, 0, :img)"
+                    "INSERT INTO events (title, description, start_time, end_time, location, audience, category, event_type, max_attendees, registration_required, is_published, series_id, series_name, share_count, image_url) "
+                    "VALUES (:t, :d, :st, :et, :l, :a, :c, :etype, :m, :r, true, :sid, :sn, 0, :img)"
                 ), {
                     "t": event_data["title"],
                     "d": event_data["description"],
@@ -375,6 +375,7 @@ async def seed_all():
                     "l": event_data["location"],
                     "a": event_data.get("audience", "All Ages"),
                     "c": event_data.get("category", event_data["event_type"]),  # Use category field if provided, otherwise use event_type
+                    "etype": event_data["event_type"],  # events.event_type is NOT NULL at the DB level
                     "m": event_data["max_participants"],
                     "r": event_data.get("requires_registration", False),
                     "sid": event_data.get("series_id"),
@@ -395,12 +396,19 @@ async def seed_all():
                     continue
 
                 await session.execute(text(
-                    "INSERT INTO announcements (title, content, priority, active, starts_at, ends_at, show_on_homepage, show_banner, dismissible) "
-                    "VALUES (:t, :c, :p, true, :sd, :ed, true, :sb, true)"
+                    "INSERT INTO announcements (title, content, category, priority, status, active, pinned, starts_at, ends_at, show_on_homepage, show_banner, dismissible) "
+                    "VALUES (:t, :c, :cat, :p, :st, true, false, :sd, :ed, true, :sb, true)"
                 ), {
                     "t": ann_data["title"],
                     "c": ann_data["content"],
+                    "cat": ann_data.get("category", "general"),
                     "p": ann_data["priority"],
+                    # announcements.category/status/pinned are NOT NULL with
+                    # no DB-level default (only an ORM-level
+                    # Column(default=...), which a raw SQL INSERT bypasses)
+                    # -- publish immediately so seeded announcements
+                    # actually show up.
+                    "st": ann_data.get("status", "published"),
                     "sd": ann_data.get("start_date"),
                     "ed": ann_data.get("end_date"),
                     "sb": ann_data["priority"] in ["urgent", "important"]

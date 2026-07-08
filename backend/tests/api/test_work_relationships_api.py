@@ -54,7 +54,10 @@ class TestWorkRelationshipsAPI:
 
         # Create relationship via API
         response = await client.post(
-            "/api/v1/work-relationships",
+            # Trailing slash matches the route (@router.post("/")); httpx
+            # doesn't follow redirects by default, so the bare path would
+            # get a 307 instead of the real response.
+            "/api/v1/work-relationships/",
             headers={"Authorization": f"Bearer {staff_token}"},
             json={
                 "source_work_id": manga.id,
@@ -377,7 +380,10 @@ class TestWorkRelationshipsAPI:
     ):
         """Test that non-staff users cannot create relationships."""
         response = await client.post(
-            "/api/v1/work-relationships",
+            # Trailing slash matches the route (@router.post("/")); httpx
+            # doesn't follow redirects by default, so the bare path would
+            # get a 307 instead of the real response.
+            "/api/v1/work-relationships/",
             headers={"Authorization": f"Bearer {user_token}"},
             json={
                 "source_work_id": 1,

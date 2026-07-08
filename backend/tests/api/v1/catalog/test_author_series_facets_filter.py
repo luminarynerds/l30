@@ -14,6 +14,7 @@ Tests cover:
 import pytest
 from httpx import AsyncClient
 
+from app.core.cache import invalidate_catalog_cache
 from app.models.catalog import (
     CatalogItem,
     CatalogingStatus,
@@ -172,6 +173,12 @@ async def test_author_facet_aggregation_excludes_null_and_empty(
     await _seed_item(db_session, title="C", author=None)
     await _seed_item(db_session, title="D", author="   ")
     await db_session.commit()
+    # The search endpoint caches its response (including facets) in Redis
+    # keyed by query params; since tests write directly via the ORM
+    # (bypassing the API create path that normally invalidates this cache
+    # on writes), a same-shaped request from an earlier test can return a
+    # stale cached facets payload. Invalidate before requesting.
+    await invalidate_catalog_cache()
 
     resp = await client.get(
         "/api/v1/catalog/search", params={"include_facets": "true"}
@@ -194,6 +201,11 @@ async def test_series_facet_aggregation_excludes_null_and_empty(
     await _seed_item(db_session, title="C", series_name=None)
     await _seed_item(db_session, title="D", series_name=" ")
     await db_session.commit()
+    # See test_author_facet_aggregation_excludes_null_and_empty above: this
+    # test issues the identical request (same query params -> same cache
+    # key), so without invalidating first it can be served the other
+    # test's stale cached facets response.
+    await invalidate_catalog_cache()
 
     resp = await client.get(
         "/api/v1/catalog/search", params={"include_facets": "true"}

@@ -95,7 +95,9 @@ async def test_verify_invalid_returns_404(client: AsyncClient):
     """Unknown cert_number → 404 with a clear detail message."""
     resp = await client.get(VERIFY_URL.format(cert_number="INVALID"))
     assert resp.status_code == 404, resp.text
-    assert "not found" in resp.json()["detail"].lower()
+    data = resp.json()
+    error_message = data.get("detail") or data.get("error", {}).get("message", "")
+    assert "not found" in error_message.lower()
 
 
 async def test_verify_valid_no_auth(client: AsyncClient, test_db: AsyncSession):

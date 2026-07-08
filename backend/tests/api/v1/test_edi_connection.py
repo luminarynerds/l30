@@ -12,13 +12,17 @@ Verifies:
 """
 
 import json
+from unittest.mock import AsyncMock, patch
+
 import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security import create_access_token
 from app.models.acquisition import Vendor
 from app.models.edi import VendorEDIProfile, EDIStandard, TransportProtocol
 from app.models.user import User, UserRole
+from app.services.edi.edi_transport import TransportResult
 
 
 @pytest.mark.integration
@@ -46,14 +50,10 @@ class TestEDIConnection:
         vendor = Vendor(
             name="Ingram Book Company",
             code="INGRAM",
-            address="One Ingram Boulevard",
-            city="La Vergne",
-            state="TN",
-            zip_code="37086",
-            country="USA",
+            address="One Ingram Boulevard, La Vergne, TN 37086, USA",
             contact_name="EDI Support",
-            contact_email="edi@ingrambook.com",
-            contact_phone="1-800-937-0100",
+            email="edi@ingrambook.com",
+            phone="1-800-937-0100",
             is_active=True,
         )
         test_db.add(vendor)
@@ -98,14 +98,10 @@ class TestEDIConnection:
         vendor = Vendor(
             name="Test Vendor Wrong Creds",
             code="TEST_WRONG",
-            address="123 Test St",
-            city="Test City",
-            state="TS",
-            zip_code="12345",
-            country="USA",
+            address="123 Test St, Test City, TS 12345, USA",
             contact_name="Test Contact",
-            contact_email="test@example.com",
-            contact_phone="555-0100",
+            email="test@example.com",
+            phone="555-0100",
             is_active=True,
         )
         test_db.add(vendor)
@@ -148,7 +144,9 @@ class TestEDIConnection:
         response = await client.post(
             "/api/v1/edi/test-connection",
             json={"vendor_id": ingram_vendor.id},
-            headers={"Authorization": f"Bearer {self._get_test_token()}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=admin_user.id, email=admin_user.email, role=admin_user.role)}"
+            },
         )
 
         assert response.status_code in [200, 502, 503, 504]  # Allow connection errors
@@ -198,11 +196,26 @@ class TestEDIConnection:
         vendor_with_wrong_credentials: Vendor,
     ):
         """Test that connection with wrong credentials fails with descriptive error."""
-        response = await client.post(
-            "/api/v1/edi/test-connection",
-            json={"vendor_id": vendor_with_wrong_credentials.id},
-            headers={"Authorization": f"Bearer {self._get_test_token()}"},
-        )
+        # The test environment has no outbound network access, so the real
+        # SFTP handshake is mocked to deterministically simulate an
+        # authentication failure rather than a DNS/connection failure.
+        with patch(
+            "app.services.edi.edi_transport.EDITransport.test_connection",
+            new=AsyncMock(
+                return_value=TransportResult(
+                    success=False,
+                    message="Authentication failed: invalid credentials",
+                    error="Authentication failed: invalid credentials",
+                )
+            ),
+        ):
+            response = await client.post(
+                "/api/v1/edi/test-connection",
+                json={"vendor_id": vendor_with_wrong_credentials.id},
+                headers={
+                    "Authorization": f"Bearer {create_access_token(subject=admin_user.id, email=admin_user.email, role=admin_user.role)}"
+                },
+            )
 
         # Connection should fail
         assert response.status_code in [200, 502]
@@ -230,11 +243,23 @@ class TestEDIConnection:
         vendor_with_wrong_credentials: Vendor,
     ):
         """Test that wrong credentials produce descriptive error messages."""
-        response = await client.post(
-            "/api/v1/edi/test-connection",
-            json={"vendor_id": vendor_with_wrong_credentials.id},
-            headers={"Authorization": f"Bearer {self._get_test_token()}"},
-        )
+        with patch(
+            "app.services.edi.edi_transport.EDITransport.test_connection",
+            new=AsyncMock(
+                return_value=TransportResult(
+                    success=False,
+                    message="Authentication failed: invalid credentials",
+                    error="Authentication failed: invalid credentials",
+                )
+            ),
+        ):
+            response = await client.post(
+                "/api/v1/edi/test-connection",
+                json={"vendor_id": vendor_with_wrong_credentials.id},
+                headers={
+                    "Authorization": f"Bearer {create_access_token(subject=admin_user.id, email=admin_user.email, role=admin_user.role)}"
+                },
+            )
 
         data = response.json()
 
@@ -270,12 +295,15 @@ class TestEDIConnection:
         response = await client.post(
             "/api/v1/edi/test-connection",
             json={"vendor_id": 99999},
-            headers={"Authorization": f"Bearer {self._get_test_token()}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=admin_user.id, email=admin_user.email, role=admin_user.role)}"
+            },
         )
 
         assert response.status_code == 404
         data = response.json()
-        assert "not found" in data.get("detail", "").lower()
+        error_message = data.get("detail") or data.get("error", {}).get("message", "")
+        assert "not found" in error_message.lower()
 
     @pytest.mark.asyncio
     async def test_latency_is_measured(
@@ -285,7 +313,9 @@ class TestEDIConnection:
         response = await client.post(
             "/api/v1/edi/test-connection",
             json={"vendor_id": ingram_vendor.id},
-            headers={"Authorization": f"Bearer {self._get_test_token()}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=admin_user.id, email=admin_user.email, role=admin_user.role)}"
+            },
         )
 
         data = response.json()
@@ -307,7 +337,9 @@ class TestEDIConnection:
         response = await client.post(
             "/api/v1/edi/test-connection",
             json={"vendor_id": ingram_vendor.id},
-            headers={"Authorization": f"Bearer {self._get_test_token()}"},
+            headers={
+                "Authorization": f"Bearer {create_access_token(subject=admin_user.id, email=admin_user.email, role=admin_user.role)}"
+            },
         )
 
         data = response.json()
@@ -348,11 +380,6 @@ class TestEDIConnection:
         assert profile.auto_process_responses is True
         assert profile.is_test_mode is True
 
-    def _get_test_token(self) -> str:
-        """Get a test JWT token."""
-        # This is a placeholder - in real tests, this would generate a valid token
-        return "test-token"
-
 
 @pytest.mark.integration
 class TestEDIConnectionEdgeCases:
@@ -365,14 +392,10 @@ class TestEDIConnectionEdgeCases:
         vendor = Vendor(
             name="Test Invalid Protocol",
             code="TEST_INVALID",
-            address="123 Test St",
-            city="Test City",
-            state="TS",
-            zip_code="12345",
-            country="USA",
+            address="123 Test St, Test City, TS 12345, USA",
             contact_name="Test Contact",
-            contact_email="test@example.com",
-            contact_phone="555-0100",
+            email="test@example.com",
+            phone="555-0100",
             is_active=True,
         )
         test_db.add(vendor)
@@ -403,14 +426,10 @@ class TestEDIConnectionEdgeCases:
         vendor = Vendor(
             name="Test Empty Creds",
             code="TEST_EMPTY",
-            address="123 Test St",
-            city="Test City",
-            state="TS",
-            zip_code="12345",
-            country="USA",
+            address="123 Test St, Test City, TS 12345, USA",
             contact_name="Test Contact",
-            contact_email="test@example.com",
-            contact_phone="555-0100",
+            email="test@example.com",
+            phone="555-0100",
             is_active=True,
         )
         test_db.add(vendor)
