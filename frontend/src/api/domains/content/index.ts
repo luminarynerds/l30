@@ -17,7 +17,6 @@ export * from './book-clubs-api'
 export * from './book-challenges-api'
 export * from './collections-api'
 export * from './streaming-api'
-export * from './download-tracking-api'
 export * from './contentFlagService'
 export * from './reviews-api'
 
