@@ -322,8 +322,9 @@ function ApplicationsTab() {
         }
         confirmText="Reject Application"
         confirmVariant="danger"
+        confirmDisabled={rejectReason.trim() === ''}
         onConfirm={() =>
-          { if (rejectTarget) rejectMut.mutate({ id: rejectTarget.id, reason: rejectReason }) }
+          { if (rejectTarget) rejectMut.mutate({ id: rejectTarget.id, reason: rejectReason.trim() }) }
         }
         onCancel={() => {
           setRejectTarget(null)
