@@ -24,6 +24,17 @@ vi.mock('react-hot-toast', () => ({
 // irrelevant here. Stub it so the page renders without a BrandingProvider.
 vi.mock('@/hooks/usePageTitle', () => ({ usePageTitle: vi.fn() }))
 
+// The page now reads library phone/email from branding for its contact links;
+// mock the hook so it renders without a BrandingProvider (same reason as above).
+vi.mock('@/contexts/BrandingContext', () => ({
+  useBranding: () => ({
+    library_name: 'Test Library',
+    phone: '555-123-4567',
+    contact_email: 'hello@testlibrary.example',
+    domain: 'testlibrary.example',
+  }),
+}))
+
 import AskLibrarianPage from '../AskLibrarianPage'
 
 const agent = {

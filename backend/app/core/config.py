@@ -456,6 +456,25 @@ class Settings(BaseSettings):
                     "DOWNLOAD_IP_HASH_SALT must be changed from default in production. "
                     'Generate with: python -c "import secrets; print(secrets.token_urlsafe(32))"'
                 )
+            # SECRET_KEY signs session/JWT tokens. The shipped .env.dist placeholder
+            # is public, so booting production with it lets anyone forge admin tokens
+            # (create_access_token falls back to SECRET_KEY when JWT_SECRET_KEY is
+            # unset). Fail closed, same as the salts above.
+            if self.secret_key == "CHANGE_ME":
+                raise ValueError(
+                    "SECRET_KEY must be changed from the placeholder in production. "
+                    "The .env.dist value 'CHANGE_ME' is public and would let an attacker "
+                    "forge admin session tokens. Run ./setup.sh (it generates one), or set "
+                    'it with: python -c "import secrets; print(secrets.token_urlsafe(48))"'
+                )
+            # The dedicated JWT signing key is optional (empty falls back to SECRET_KEY),
+            # but if set it must not be the placeholder either.
+            if self.jwt_secret_key == "CHANGE_ME":
+                raise ValueError(
+                    "JWT_SECRET_KEY must be changed from the placeholder in production, "
+                    "or left empty to sign with SECRET_KEY. The placeholder 'CHANGE_ME' "
+                    'is public. Generate with: python -c "import secrets; print(secrets.token_urlsafe(48))"'
+                )
         return self
 
     @property

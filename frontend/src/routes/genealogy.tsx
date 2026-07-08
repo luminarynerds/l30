@@ -54,7 +54,7 @@ export function renderGenealogyRoutesFragment(): React.ReactElement {
   return (
     <>
       <Route path="genealogy" element={withFeature('genealogy_enabled', <GenealogyPage />)} />
-      <Route path="genealogy/training" element={withFeature('training_modules_enabled', <GenealogyTrainingPage />)} />
+      <Route path="genealogy/training" element={withFeature('genealogy_enabled', <GenealogyTrainingPage />)} />
       <Route path="genealogy/inquiry" element={withFeature('genealogy_enabled', <GenealogyInquiryPage />)} />
       <Route path="genealogy/ask-genealogist" element={withFeature('genealogy_enabled', <AskGenealogyPage />)} />
       <Route path="genealogy/archives" element={withFeature('genealogy_enabled', <CommunityArchivesPage />)} />

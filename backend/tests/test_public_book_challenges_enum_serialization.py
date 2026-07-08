@@ -101,7 +101,7 @@ async def test_public_list_emits_lowercase_enum_values(app_with_router: FastAPI)
 
     with patch(
         "app.api.v1.book_challenges.BookChallengeService.list_public_challenges",
-        new=AsyncMock(return_value=rows),
+        new=AsyncMock(return_value=(rows, len(rows))),
     ):
         async with AsyncClient(
             transport=ASGITransport(app=app_with_router), base_url="http://test"
@@ -109,16 +109,16 @@ async def test_public_list_emits_lowercase_enum_values(app_with_router: FastAPI)
             resp = await client.get("/api/v1/book-challenges/public?limit=10")
 
     assert resp.status_code == 200, resp.text
-    payload = resp.json()
-    assert len(payload) == 2
+    items = resp.json()["items"]
+    assert len(items) == 2
 
     # Primary regression guards: lowercase value, no class prefix.
-    assert payload[0]["primary_reason"] == "political_viewpoint"
-    assert payload[0]["outcome"] == "retained"
-    assert payload[1]["primary_reason"] == "lgbtq_content"
-    assert payload[1]["outcome"] == "pending"
+    assert items[0]["primary_reason"] == "political_viewpoint"
+    assert items[0]["outcome"] == "retained"
+    assert items[1]["primary_reason"] == "lgbtq_content"
+    assert items[1]["outcome"] == "pending"
 
-    for item in payload:
+    for item in items:
         assert "ChallengeReason." not in item["primary_reason"]
         assert "ChallengeOutcome." not in item["outcome"]
         # Lowercase invariant (matches frontend CHALLENGE_*_LABELS keys).
@@ -151,7 +151,7 @@ async def test_public_list_handles_raw_string_enum_fallback(app_with_router: Fas
 
     with patch(
         "app.api.v1.book_challenges.BookChallengeService.list_public_challenges",
-        new=AsyncMock(return_value=rows),
+        new=AsyncMock(return_value=(rows, len(rows))),
     ):
         async with AsyncClient(
             transport=ASGITransport(app=app_with_router), base_url="http://test"
@@ -159,6 +159,6 @@ async def test_public_list_handles_raw_string_enum_fallback(app_with_router: Fas
             resp = await client.get("/api/v1/book-challenges/public?limit=10")
 
     assert resp.status_code == 200, resp.text
-    payload = resp.json()
-    assert payload[0]["primary_reason"] == "political_viewpoint"
-    assert payload[0]["outcome"] == "retained"
+    items = resp.json()["items"]
+    assert items[0]["primary_reason"] == "political_viewpoint"
+    assert items[0]["outcome"] == "retained"

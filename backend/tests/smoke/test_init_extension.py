@@ -42,7 +42,20 @@ async def vector_conn():
         return
     try:
         # Start from a clean slate so this test proves creation, not reuse.
-        await conn.execute("DROP EXTENSION IF EXISTS vector")
+        # If the extension has dependent objects (embedding columns/tables), we
+        # are pointed at a real/shared database, not an isolated CI vector DB.
+        # Refuse the destructive drop and skip loudly rather than CASCADE away
+        # production embeddings. Point TEST_VECTOR_DATABASE_URL at a dedicated
+        # pgvector database to actually exercise this path.
+        try:
+            await conn.execute("DROP EXTENSION IF EXISTS vector")
+        except asyncpg.exceptions.DependentObjectsStillExistError:
+            pytest.skip(
+                "pgvector extension has dependent objects on this database; "
+                "refusing a destructive DROP on a shared/real DB. Set "
+                "TEST_VECTOR_DATABASE_URL to an isolated pgvector database to run "
+                "this smoke test."
+            )
         yield conn
     finally:
         await conn.close()

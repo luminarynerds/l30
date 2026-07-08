@@ -135,7 +135,7 @@ export default function BannedBooksPage() {
               {t('bannedBooks.ourCommitment', 'Our Commitment')}
             </h2>
             <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
-              {t('bannedBooks.l30CommunityLibraryIsCommitted', "L30 Community Library is committed to providing materials that represent diverse viewpoints on a wide range of topics. We support the freedom to read and oppose censorship. When materials are challenged, we follow a fair and transparent review process guided by the American Library Association's Library Bill of Rights.")}
+              {t('bannedBooks.l30CommunityLibraryIsCommitted', "Our library is committed to providing materials that represent diverse viewpoints on a wide range of topics. We support the freedom to read and oppose censorship. When materials are challenged, we follow a fair and transparent review process guided by the American Library Association's Library Bill of Rights.")}
             </p>
           </div>
         </div>
