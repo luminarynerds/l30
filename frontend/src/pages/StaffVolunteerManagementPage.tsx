@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { AdminShell } from '../components/shells/AdminShell'
 import { volunteerApi } from '@/api/domains/admin/volunteer-api'
@@ -634,6 +634,16 @@ function HourLogsTab() {
   const logs: PendingHourLog[] = data?.hour_logs ?? []
   const total: number = data?.total ?? logs.length
   const limit: number = data?.limit ?? logs.length
+
+  // Verify/reject shrinks the queue out from under a paged-in view: clearing
+  // the last item on page 2+ would otherwise refetch to an empty page and
+  // strand staff behind the "no hours pending" empty state with 50 real
+  // items sitting on page 1 and no way back. Step back one page instead.
+  useEffect(() => {
+    if (!isLoading && logs.length === 0 && page > 1) {
+      setPage((p) => Math.max(1, p - 1))
+    }
+  }, [isLoading, logs.length, page])
 
   if (isLoading) {
     return (
