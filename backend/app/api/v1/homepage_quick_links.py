@@ -64,6 +64,23 @@ async def create_quick_link(
     return link
 
 
+@router.put("/reorder")
+async def reorder_quick_links(
+    body: ReorderRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff — bulk reorder quick links."""
+    for item in body.items:
+        await db.execute(
+            update(HomepageQuickLink)
+            .where(HomepageQuickLink.id == item.id)
+            .values(sort_order=item.sort_order)
+        )
+    await db.commit()
+    return {"status": "reordered", "count": len(body.items)}
+
+
 @router.put("/{link_id}", response_model=QuickLinkResponse)
 async def update_quick_link(
     link_id: int,
@@ -104,20 +121,3 @@ async def delete_quick_link(
     await db.delete(link)
     await db.commit()
     return None
-
-
-@router.put("/reorder")
-async def reorder_quick_links(
-    body: ReorderRequest,
-    current_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """Staff — bulk reorder quick links."""
-    for item in body.items:
-        await db.execute(
-            update(HomepageQuickLink)
-            .where(HomepageQuickLink.id == item.id)
-            .values(sort_order=item.sort_order)
-        )
-    await db.commit()
-    return {"status": "reordered", "count": len(body.items)}

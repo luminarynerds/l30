@@ -289,55 +289,6 @@ async def list_my_claims(
     return PatronClaimsListResponse(claims=claims, total=total)
 
 
-@router.get("/{claim_id}", response_model=PatronClaimResponse)
-async def get_claim_details(
-    claim_id: int,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Get details of a specific claims returned dispute.
-
-    Only shows claims that belong to the current patron.
-    """
-    result = await db.execute(
-        select(ClaimsReturnedDispute)
-        .options(
-            selectinload(ClaimsReturnedDispute.checkout).selectinload(Checkout.item)
-        )
-        .where(ClaimsReturnedDispute.id == claim_id)
-    )
-    dispute = result.scalar_one_or_none()
-
-    if not dispute:
-        raise HTTPException(status_code=404, detail="Claim not found")
-
-    if dispute.patron_id != current_user.id:
-        raise HTTPException(status_code=403, detail="You can only view your own claims")
-
-    item_title = "Unknown"
-    item_author = None
-    if dispute.checkout and dispute.checkout.item:
-        item_title = dispute.checkout.item.title
-        item_author = dispute.checkout.item.author
-
-    return PatronClaimResponse(
-        id=dispute.id,
-        checkout_id=dispute.checkout_id,
-        item_title=item_title,
-        item_author=item_author,
-        status=dispute.status,
-        status_display=_get_status_display(dispute.status),
-        patron_statement=dispute.patron_statement,
-        claimed_return_date=dispute.claimed_return_date,
-        claimed_return_location=dispute.claimed_return_location,
-        filed_at=dispute.filed_at,
-        resolution=dispute.resolution,
-        resolution_reason=dispute.resolution_reason,
-        credit_amount=dispute.credit_amount,
-    )
-
-
 @router.get("/eligible-checkouts", response_model=List[dict])
 async def get_eligible_checkouts(
     current_user: User = Depends(get_current_user),
@@ -392,6 +343,55 @@ async def get_eligible_checkouts(
             })
 
     return eligible
+
+
+@router.get("/{claim_id}", response_model=PatronClaimResponse)
+async def get_claim_details(
+    claim_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get details of a specific claims returned dispute.
+
+    Only shows claims that belong to the current patron.
+    """
+    result = await db.execute(
+        select(ClaimsReturnedDispute)
+        .options(
+            selectinload(ClaimsReturnedDispute.checkout).selectinload(Checkout.item)
+        )
+        .where(ClaimsReturnedDispute.id == claim_id)
+    )
+    dispute = result.scalar_one_or_none()
+
+    if not dispute:
+        raise HTTPException(status_code=404, detail="Claim not found")
+
+    if dispute.patron_id != current_user.id:
+        raise HTTPException(status_code=403, detail="You can only view your own claims")
+
+    item_title = "Unknown"
+    item_author = None
+    if dispute.checkout and dispute.checkout.item:
+        item_title = dispute.checkout.item.title
+        item_author = dispute.checkout.item.author
+
+    return PatronClaimResponse(
+        id=dispute.id,
+        checkout_id=dispute.checkout_id,
+        item_title=item_title,
+        item_author=item_author,
+        status=dispute.status,
+        status_display=_get_status_display(dispute.status),
+        patron_statement=dispute.patron_statement,
+        claimed_return_date=dispute.claimed_return_date,
+        claimed_return_location=dispute.claimed_return_location,
+        filed_at=dispute.filed_at,
+        resolution=dispute.resolution,
+        resolution_reason=dispute.resolution_reason,
+        credit_amount=dispute.credit_amount,
+    )
 
 
 def _get_status_display(status: ClaimDisputeStatus) -> str:

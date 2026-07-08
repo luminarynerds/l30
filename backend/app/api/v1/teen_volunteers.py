@@ -43,6 +43,34 @@ async def list_teen_volunteers(
     return items
 
 
+@router.get("/advisory-board")
+async def list_advisory_board(
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List teen advisory board members."""
+    result = await db.execute(
+        select(
+            TeenAdvisoryBoardMember,
+            User.first_name,
+            User.last_name,
+        )
+        .join(TeenVolunteer, TeenAdvisoryBoardMember.volunteer_id == TeenVolunteer.id)
+        .join(User, TeenVolunteer.user_id == User.id)
+        .order_by(TeenAdvisoryBoardMember.id)
+    )
+    rows = result.all()
+    items = []
+    for member, first_name, last_name in rows:
+        d = {c.name: getattr(member, c.name) for c in member.__table__.columns}
+        d["volunteer_name"] = f"{first_name or ''} {last_name or ''}".strip()
+        for k, v in d.items():
+            if hasattr(v, "isoformat"):
+                d[k] = v.isoformat()
+        items.append(d)
+    return items
+
+
 @router.get("/{volunteer_id}")
 async def get_teen_volunteer(
     volunteer_id: int,
@@ -90,31 +118,3 @@ async def approve_teen_volunteer(
     await db.flush()
 
     return {"message": "Teen volunteer approved", "id": tv.id}
-
-
-@router.get("/advisory-board")
-async def list_advisory_board(
-    current_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """List teen advisory board members."""
-    result = await db.execute(
-        select(
-            TeenAdvisoryBoardMember,
-            User.first_name,
-            User.last_name,
-        )
-        .join(TeenVolunteer, TeenAdvisoryBoardMember.volunteer_id == TeenVolunteer.id)
-        .join(User, TeenVolunteer.user_id == User.id)
-        .order_by(TeenAdvisoryBoardMember.id)
-    )
-    rows = result.all()
-    items = []
-    for member, first_name, last_name in rows:
-        d = {c.name: getattr(member, c.name) for c in member.__table__.columns}
-        d["volunteer_name"] = f"{first_name or ''} {last_name or ''}".strip()
-        for k, v in d.items():
-            if hasattr(v, "isoformat"):
-                d[k] = v.isoformat()
-        items.append(d)
-    return items
