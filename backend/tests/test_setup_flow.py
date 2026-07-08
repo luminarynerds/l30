@@ -116,6 +116,67 @@ class TestBranding:
         assert response.status_code == 422
 
 
+class TestWizardBrandingGoesLive:
+    """Wizard writes must take effect on GET /api/v1/branding — the live,
+    LibraryBranding-DB-backed path. branding.json only feeds boot-time
+    defaults, so a wizard that writes the file but not the DB row leaves the
+    site showing stock branding."""
+
+    @pytest.mark.asyncio
+    async def test_branding_step_reflected_live(self, client: AsyncClient):
+        resp = await client.post("/api/v1/setup/branding", json={
+            "primary_color": "#123456",
+            "accent_color": "#654321",
+            "hero_title": "Welcome to Maple Falls",
+            "tagline": "Books for all",
+        })
+        assert resp.status_code == 200
+        live = (await client.get("/api/v1/branding")).json()
+        assert live["primary_color"] == "#123456"
+        assert live["accent_color"] == "#654321"
+        assert live["hero_title"] == "Welcome to Maple Falls"
+        assert live["tagline"] == "Books for all"
+
+    @pytest.mark.asyncio
+    async def test_library_info_identity_reflected_live(self, client: AsyncClient):
+        resp = await client.post("/api/v1/setup/library-info", json={
+            "name": "Maple Falls Public Library",
+            "code": "MFPL",
+            "email": "hello@maplefalls.example",
+            "address": "1 Library Way",
+        })
+        assert resp.status_code == 200
+        live = (await client.get("/api/v1/branding")).json()
+        assert live["library_name"] == "Maple Falls Public Library"
+        assert live["contact_email"] == "hello@maplefalls.example"
+        assert live["address_line1"] == "1 Library Way"
+
+    @pytest.mark.asyncio
+    async def test_domain_step_reflected_live(self, client: AsyncClient):
+        resp = await client.post("/api/v1/setup/domain", json={
+            "domain": "library.maplefalls.example",
+        })
+        assert resp.status_code == 200
+        live = (await client.get("/api/v1/branding")).json()
+        assert live["domain"] == "library.maplefalls.example"
+
+    @pytest.mark.asyncio
+    async def test_logo_stored_under_uploads_mount_and_reflected_live(
+        self, client: AsyncClient, tmp_path, monkeypatch
+    ):
+        """The logo must land under the /uploads StaticFiles mount (the old
+        /app/static/branding location had no route) and set logo_url."""
+        monkeypatch.setenv("STORAGE_LOCAL_PATH", str(tmp_path))
+        resp = await client.post(
+            "/api/v1/setup/branding/logo",
+            files={"file": ("logo.png", b"\x89PNG-fake-bytes", "image/png")},
+        )
+        assert resp.status_code == 200
+        assert (tmp_path / "branding" / "logo.png").exists()
+        live = (await client.get("/api/v1/branding")).json()
+        assert live["logo_url"] == "/uploads/branding/logo.png"
+
+
 class TestPolicies:
     """Tests for POST /api/v1/setup/policies."""
 
