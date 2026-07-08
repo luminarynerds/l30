@@ -85,6 +85,7 @@ class ParentOnboardingDashboardService:
                 "id": s.id,
                 "patron_id": s.patron_id,
                 "patron_name": f"{s.patron.first_name} {s.patron.last_name}".strip() if s.patron else None,
+                "staff_id": s.staff_id,
                 "scheduled_date": s.scheduled_at,
                 "status": s.status,
             }
@@ -114,6 +115,7 @@ class ParentOnboardingDashboardService:
                 "id": a.id,
                 "patron_id": a.patron_id,
                 "patron_name": f"{a.patron.first_name} {a.patron.last_name}".strip() if a.patron else None,
+                "coordinator_id": a.coordinator_id,
                 "next_check_in_due": last_ci.next_check_in_date if last_ci else None,
                 "risk_level": a.risk_level,
             })
@@ -137,6 +139,7 @@ class ParentOnboardingDashboardService:
                 "id": v.id,
                 "patron_id": v.patron_id,
                 "patron_name": f"{v.patron.first_name} {v.patron.last_name}".strip() if v.patron else None,
+                "visitor_id": v.visitor_id,
                 "visitor_name": f"{v.visitor.first_name} {v.visitor.last_name}".strip() if v.visitor else None,
                 "scheduled_date": v.scheduled_date,
                 "scheduled_time": v.scheduled_time,

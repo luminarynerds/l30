@@ -13,8 +13,10 @@
  * resolved via the page's existing `parseDate` helper plus en-CA locale to
  * get an ISO YYYY-MM-DD key).
  *
- * Coordinator scoping (open question 4 in the spec):
- *   - sessions: included when `coordinator_id == currentUserId`
+ * Coordinator scoping (open question 4 in the spec), by the OWNER column each
+ * summary actually carries (see the Summary schemas in
+ * backend/app/schemas/parent_onboarding.py):
+ *   - sessions: included when `staff_id == currentUserId`
  *   - assignments: included when `coordinator_id == currentUserId`
  *   - visits: included when `visitor_id == currentUserId`
  *
@@ -24,9 +26,9 @@
  */
 import type {
   ParentOnboardingDashboard,
-  ParentOnboardingSession,
-  CareCoordinatorAssignment,
-  ParentHomeVisit,
+  ParentOnboardingSessionSummary,
+  CareAssignmentSummary,
+  ParentHomeVisitSummary,
   RiskLevel,
 } from '@/api/parent-onboarding-api'
 import { parseDate } from '@/utils/format-utils'
@@ -49,8 +51,6 @@ export interface RailItem {
   status?: string
   /** Risk level for assignments only. */
   riskLevel?: RiskLevel
-  /** Freeform session_type for sessions only. */
-  sessionType?: string
   /** Visit purpose for visits only (e.g. 'intake'). */
   visitPurpose?: string
   /** Lower numbers sort earlier within a bucket. Untimed items go last. */
@@ -85,24 +85,28 @@ function timeToMinutes(time: string | undefined): number {
   return hh * 60 + mm
 }
 
-function sessionToItem(s: ParentOnboardingSession): RailItem | null {
+function sessionToItem(s: ParentOnboardingSessionSummary): RailItem | null {
   const parsed = parseDate(s.scheduled_date)
   if (!parsed) return null
+  // The summary's scheduled_date is a full ISO datetime; derive the local
+  // HH:MM from it (there is no separate scheduled_time field).
+  const hh = String(parsed.getHours()).padStart(2, '0')
+  const mm = String(parsed.getMinutes()).padStart(2, '0')
+  const time = `${hh}:${mm}`
   return {
     key: `session:${s.id}`,
     entity: 'session',
     patronId: s.patron_id,
     patronName: s.patron_name ?? `Patron #${s.patron_id}`,
     date: localISODate(parsed),
-    time: s.scheduled_time,
+    time,
     link: `/staff/parent-onboarding/sessions/${s.id}`,
     status: s.status,
-    sessionType: s.session_type,
-    sortKey: timeToMinutes(s.scheduled_time),
+    sortKey: timeToMinutes(time),
   }
 }
 
-function assignmentToItem(a: CareCoordinatorAssignment): RailItem | null {
+function assignmentToItem(a: CareAssignmentSummary): RailItem | null {
   if (!a.next_check_in_due) return null
   const parsed = parseDate(a.next_check_in_due)
   if (!parsed) return null
@@ -118,7 +122,7 @@ function assignmentToItem(a: CareCoordinatorAssignment): RailItem | null {
   }
 }
 
-function visitToItem(v: ParentHomeVisit): RailItem | null {
+function visitToItem(v: ParentHomeVisitSummary): RailItem | null {
   const parsed = parseDate(v.scheduled_date)
   if (!parsed) return null
   return {
@@ -127,11 +131,11 @@ function visitToItem(v: ParentHomeVisit): RailItem | null {
     patronId: v.patron_id,
     patronName: v.patron_name ?? `Patron #${v.patron_id}`,
     date: localISODate(parsed),
-    time: v.scheduled_time,
+    time: v.scheduled_time ?? undefined,
     link: `/staff/parent-onboarding/home-visits/${v.id}`,
     status: v.status,
     visitPurpose: v.purpose,
-    sortKey: timeToMinutes(v.scheduled_time),
+    sortKey: timeToMinutes(v.scheduled_time ?? undefined),
   }
 }
 
@@ -156,11 +160,12 @@ export function bucketUpNext(
 
   const items: RailItem[] = []
 
-  // Sessions: scope by coordinator_id, drop completed/cancelled/no_show that
-  // happen to be in the recent_sessions list (the dashboard caps at "recent",
-  // which can include yesterday's completed work - we don't want that on Up Next).
+  // Sessions: scope by staff_id (the owner column the summary actually
+  // carries), drop completed/cancelled/no_show that happen to be in the
+  // recent_sessions list (the dashboard caps at "recent", which can include
+  // yesterday's completed work - we don't want that on Up Next).
   for (const s of dashboard.recent_sessions) {
-    if (s.coordinator_id !== currentUserId) continue
+    if (s.staff_id !== currentUserId) continue
     if (COMPLETED_STATUSES.has(s.status)) continue
     const item = sessionToItem(s)
     if (item) items.push(item)

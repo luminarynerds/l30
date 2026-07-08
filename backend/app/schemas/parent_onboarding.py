@@ -1043,6 +1043,8 @@ class ParentOnboardingSessionSummary(BaseModel):
     id: int
     patron_id: int
     patron_name: Optional[str] = None
+    # Owning staff member -- the Up Next rail scopes by this.
+    staff_id: Optional[int] = None
     scheduled_date: datetime
     status: ParentOnboardingStatus
 
@@ -1051,6 +1053,8 @@ class CareAssignmentSummary(BaseModel):
     id: int
     patron_id: int
     patron_name: Optional[str] = None
+    # Owning coordinator -- the Up Next rail scopes by this.
+    coordinator_id: Optional[int] = None
     next_check_in_due: Optional[date] = None
     risk_level: RiskLevel
 
@@ -1059,6 +1063,8 @@ class ParentHomeVisitSummary(BaseModel):
     id: int
     patron_id: int
     patron_name: Optional[str] = None
+    # Visiting staff member -- the Up Next rail scopes by this.
+    visitor_id: Optional[int] = None
     visitor_name: Optional[str] = None
     scheduled_date: date
     scheduled_time: Optional[str] = None
