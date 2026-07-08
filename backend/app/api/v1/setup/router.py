@@ -11,14 +11,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.logging import get_logger
-from app.core.security import hash_password
+from app.core.security import create_access_token, hash_password
 from app.models.ai_config import AIConfiguration
 from app.models.library_branding import LibraryBranding
 from app.models.multi_branch import Branch, BranchStatus, BranchType, LibrarySystem, SystemSettings
 from app.models.user import User, UserRole
-from app.services.setup_service import is_demo_mode, is_setup_complete, is_setup_required, require_setup_not_complete
+from app.services.setup_service import is_demo_mode, is_setup_complete, is_setup_required
 
-from app.api.v1.dependencies import require_admin
+from app.api.v1.dependencies import get_current_user_optional, require_admin
 from app.api.v1.organization_features import PRESETS, _serialize_features
 from app.services.organization_features_service import OrganizationFeaturesService
 from app.services.plan_analyze_service import MAX_BYTES, analyze_sample
@@ -53,6 +53,39 @@ def _branding_path() -> Path:
         if p.exists():
             return p
     return _BRANDING_CANDIDATES[1]  # default to /app/branding.json
+
+
+async def require_setup_access(
+    db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_current_user_optional),
+) -> None:
+    """Gate for setup-wizard endpoints.
+
+    - 404 once setup is complete (bootstrap-only surface, same as the old
+      require_setup_not_complete).
+    - Open during the pre-admin bootstrap window: there is no account to
+      authenticate against yet, and whoever reaches a fresh install first
+      owns it (standard first-run model).
+    - Admin-only once a founding admin exists. Without this, every wizard
+      endpoint (branding, policies, domain, demo load, feature presets,
+      /setup/complete itself) stays writable by ANY anonymous caller until
+      the wizard is marked complete -- and demo instances intentionally
+      never mark it complete.
+    """
+    if await is_setup_complete(db):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    if await is_setup_required(db):
+        return
+    if current_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required",
+        )
+    if current_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
 
 
 def _write_branding_json(updates: dict) -> None:
@@ -158,10 +191,24 @@ async def create_admin_account(
     )
     db.add(user)
     await db.commit()
-    return SetupResponse(success=True, message="Admin account created")
+
+    # Auto-login the founding admin: the remaining wizard steps are
+    # admin-gated (require_setup_access), and a login round-trip here would
+    # hit the Turnstile check with no widget in the wizard. Safe to mint:
+    # this endpoint 409s whenever any admin already exists.
+    access_token = create_access_token(
+        subject=user.id,
+        email=user.email,
+        role=user.role.value if hasattr(user.role, "value") else str(user.role),
+    )
+    return SetupResponse(
+        success=True,
+        message="Admin account created",
+        access_token=access_token,
+    )
 
 
-@router.post("/library-info", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
+@router.post("/library-info", response_model=SetupResponse, dependencies=[Depends(require_setup_access)])
 async def save_library_info(
     payload: LibraryInfoCreate,
     db: AsyncSession = Depends(get_db),
@@ -237,7 +284,7 @@ async def save_library_info(
     return SetupResponse(success=True, message="Library info saved")
 
 
-@router.post("/branding", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
+@router.post("/branding", response_model=SetupResponse, dependencies=[Depends(require_setup_access)])
 async def save_branding(
     payload: BrandingCreate,
     db: AsyncSession = Depends(get_db),
@@ -258,7 +305,7 @@ async def save_branding(
     return SetupResponse(success=True, message="Branding saved")
 
 
-@router.post("/branding/logo", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
+@router.post("/branding/logo", response_model=SetupResponse, dependencies=[Depends(require_setup_access)])
 async def upload_logo(
     file: UploadFile = File(...),
     db: AsyncSession = Depends(get_db),
@@ -300,7 +347,7 @@ async def upload_logo(
     return SetupResponse(success=True, message="Logo uploaded")
 
 
-@router.post("/policies", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
+@router.post("/policies", response_model=SetupResponse, dependencies=[Depends(require_setup_access)])
 async def save_policies(
     payload: PoliciesCreate,
     db: AsyncSession = Depends(get_db),
@@ -332,7 +379,7 @@ async def save_policies(
     return SetupResponse(success=True, message="Policies saved")
 
 
-@router.post("/domain", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
+@router.post("/domain", response_model=SetupResponse, dependencies=[Depends(require_setup_access)])
 async def save_domain(
     payload: DomainUpdate,
     db: AsyncSession = Depends(get_db),
@@ -343,13 +390,12 @@ async def save_domain(
     return SetupResponse(success=True, message="Domain saved")
 
 
-@router.post("/demo/load", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
+@router.post("/demo/load", response_model=SetupResponse, dependencies=[Depends(require_setup_access)])
 async def load_demo_data(db: AsyncSession = Depends(get_db)) -> SetupResponse:
-    # Intentionally not gated on is_setup_required(): demo data and a real
-    # founding admin account must be able to coexist during the wizard (e.g.
-    # create the admin first, then load sample data to explore the system).
-    # require_setup_not_complete already prevents this from running once the
-    # wizard has been marked complete.
+    # Demo data and a real founding admin account must be able to coexist
+    # during the wizard (e.g. create the admin first, then load sample data
+    # to explore the system) -- require_setup_access allows that: open
+    # pre-admin, admin-token-gated after, 404 once the wizard is complete.
     #
     # ORM-driven (app.seeds.demo_seeder) rather than a raw-SQL seed file --
     # see docs/dist-install-characterization.md §6 for why the old
@@ -363,7 +409,7 @@ async def load_demo_data(db: AsyncSession = Depends(get_db)) -> SetupResponse:
     return SetupResponse(success=True, message=message)
 
 
-@router.post("/features", dependencies=[Depends(require_setup_not_complete)])
+@router.post("/features", dependencies=[Depends(require_setup_access)])
 async def save_features(
     payload: FeaturesCreate,
     db: AsyncSession = Depends(get_db),
@@ -392,7 +438,7 @@ async def save_features(
     return _serialize_features(features)
 
 
-@router.post("/complete", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
+@router.post("/complete", response_model=SetupResponse, dependencies=[Depends(require_setup_access)])
 async def complete_setup(db: AsyncSession = Depends(get_db)) -> SetupResponse:
     result = await db.execute(select(SystemSettings).limit(1))
     settings_row = result.scalar_one_or_none()
@@ -408,7 +454,7 @@ async def complete_setup(db: AsyncSession = Depends(get_db)) -> SetupResponse:
     return SetupResponse(success=True, message="Setup complete")
 
 
-@router.post("/policies/extract", dependencies=[Depends(require_setup_not_complete)])
+@router.post("/policies/extract", dependencies=[Depends(require_setup_access)])
 async def extract_policies(file: UploadFile = File(...)):
     """Upload a policy document and extract circulation values via AI."""
     from app.services.policy_extraction import extract_policies_from_document
@@ -435,7 +481,7 @@ async def extract_policies(file: UploadFile = File(...)):
         raise HTTPException(status_code=502, detail=f"AI extraction failed: {str(e)}") from e
 
 
-@router.get('/update-status')
+@router.get('/update-status', dependencies=[Depends(require_setup_access)])
 async def get_update_status():
     from app.services.update_checker import get_cached_update_info
     info = get_cached_update_info()
@@ -443,7 +489,7 @@ async def get_update_status():
 
 
 @router.post("/plan/analyze", response_model=PlanAnalyzeResponse,
-             dependencies=[Depends(require_setup_not_complete)])
+             dependencies=[Depends(require_setup_access)])
 async def analyze_plan_sample(
     source_system: str = Form("csv"),
     file: UploadFile = File(...),
@@ -459,7 +505,7 @@ async def analyze_plan_sample(
         raise HTTPException(status_code=400, detail=str(e)) from e
 
 
-@router.post("/ai", dependencies=[Depends(require_setup_not_complete)])
+@router.post("/ai", dependencies=[Depends(require_setup_access)])
 async def save_ai_prefs(
     payload: AiPrefsCreate,
     db: AsyncSession = Depends(get_db),

@@ -116,6 +116,100 @@ class TestBranding:
         assert response.status_code == 422
 
 
+class TestSetupAuthGate:
+    """Once a founding admin exists, /setup/* (except /status and /admin's
+    own self-gate) requires an authenticated admin. Pre-admin bootstrap stays
+    open — there is nothing to authenticate against yet."""
+
+    async def _create_admin(self, client: AsyncClient) -> str:
+        resp = await client.post("/api/v1/setup/admin", json={
+            "first_name": "Founding",
+            "last_name": "Admin",
+            "email": "founder@test.org",
+            "password": "securepass123",
+        })
+        assert resp.status_code == 201
+        token = resp.json()["access_token"]
+        assert token, "/setup/admin must return an access token for the founding admin"
+        return token
+
+    @pytest.mark.asyncio
+    async def test_pre_admin_bootstrap_window_is_open(self, client: AsyncClient):
+        """No admin yet: wizard endpoints accept unauthenticated calls."""
+        resp = await client.post("/api/v1/setup/branding", json={
+            "primary_color": "#111111",
+            "accent_color": "#222222",
+        })
+        assert resp.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_unauthenticated_blocked_after_admin_exists(self, client: AsyncClient):
+        await self._create_admin(client)
+        for path, payload in [
+            ("/api/v1/setup/branding", {"primary_color": "#111111", "accent_color": "#222222"}),
+            ("/api/v1/setup/library-info", {"name": "Hijack Library", "code": "HL"}),
+            ("/api/v1/setup/domain", {"domain": "evil.example"}),
+            ("/api/v1/setup/demo/load", {}),
+            ("/api/v1/setup/complete", {}),
+        ]:
+            resp = await client.post(path, json=payload)
+            assert resp.status_code == 401, (
+                f"{path} must 401 for anonymous callers once an admin exists, got {resp.status_code}"
+            )
+
+    @pytest.mark.asyncio
+    async def test_founding_admin_token_allows_wizard_steps(
+        self, client: AsyncClient, monkeypatch
+    ):
+        # No Redis in the test env: revocation fail-secure would reject every
+        # token. Revocation is orthogonal to the gate under test.
+        from app.core import security
+        monkeypatch.setattr(security, "is_token_revoked", lambda _t: False)
+
+        token = await self._create_admin(client)
+        headers = {"Authorization": f"Bearer {token}"}
+        resp = await client.post("/api/v1/setup/branding", headers=headers, json={
+            "primary_color": "#333333",
+            "accent_color": "#444444",
+        })
+        assert resp.status_code == 200
+        resp = await client.post("/api/v1/setup/library-info", headers=headers, json={
+            "name": "Founded Library",
+            "code": "FL",
+        })
+        assert resp.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_non_admin_token_forbidden(self, client: AsyncClient, test_db, monkeypatch):
+        """A patron token must not pass the gate."""
+        from app.core import security
+        from app.core.security import create_access_token, hash_password
+        from app.models.user import User, UserRole
+
+        monkeypatch.setattr(security, "is_token_revoked", lambda _t: False)
+
+        await self._create_admin(client)
+        patron = User(
+            first_name="Pat",
+            last_name="Ron",
+            email="patron@test.org",
+            password_hash=hash_password("securepass123"),
+            role=UserRole.PATRON,
+            is_active=True,
+            email_verified=True,
+        )
+        test_db.add(patron)
+        await test_db.commit()
+        await test_db.refresh(patron)
+        token = create_access_token(subject=patron.id, email=patron.email, role="patron")
+        resp = await client.post(
+            "/api/v1/setup/branding",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"primary_color": "#555555", "accent_color": "#666666"},
+        )
+        assert resp.status_code == 403
+
+
 class TestWizardBrandingGoesLive:
     """Wizard writes must take effect on GET /api/v1/branding — the live,
     LibraryBranding-DB-backed path. branding.json only feeds boot-time
