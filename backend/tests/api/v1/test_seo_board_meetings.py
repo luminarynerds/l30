@@ -93,19 +93,29 @@ async def test_og_type_is_article_for_meetings(client, sample_meeting):
 
 
 
+def _find_jsonld_payload(html: str, expected_type: str) -> dict:
+    """The rendered shell always carries the base template's own
+    Organization/WebSite JSON-LD <script> ahead of any per-page block
+    _inject_meta appends before </head>. Scan every JSON-LD block for the
+    one matching ``expected_type`` rather than assuming there's only one."""
+    for m in re.finditer(
+        r'<script type="application/ld\+json">(.*?)</script>',
+        html,
+        re.DOTALL,
+    ):
+        payload = json.loads(m.group(1).replace("<\\/", "</"))
+        if payload.get("@type") == expected_type:
+            return payload
+    raise AssertionError(f"No JSON-LD block with @type={expected_type!r} found")
+
+
 @pytest.mark.asyncio
 async def test_jsonld_event_present_and_parses(client, sample_meeting):
     """Response must include a schema.org Event JSON-LD <script> with valid JSON."""
     resp = await client.get(f"/api/v1/seo/board/meetings/{sample_meeting.id}")
     assert resp.status_code == 200
 
-    m = re.search(
-        r'<script type="application/ld\+json">(.*?)</script>',
-        resp.text,
-        re.DOTALL,
-    )
-    assert m is not None, "No JSON-LD script tag found"
-    payload = json.loads(m.group(1).replace("<\\/", "</"))  # un-escape closing-tag protection
+    payload = _find_jsonld_payload(resp.text, "Event")
     assert payload["@context"] == "https://schema.org"
     assert payload["@type"] == "Event"
     assert payload["name"] == sample_meeting.title
@@ -130,8 +140,7 @@ async def test_jsonld_cancelled_meeting_emits_cancelled_status(client, test_db):
 
     resp = await client.get(f"/api/v1/seo/board/meetings/{cancelled.id}")
     assert resp.status_code == 200
-    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', resp.text, re.DOTALL)
-    payload = json.loads(m.group(1).replace("<\\/", "</"))
+    payload = _find_jsonld_payload(resp.text, "Event")
     assert payload["eventStatus"] == "https://schema.org/EventCancelled"
 
 
@@ -151,8 +160,7 @@ async def test_jsonld_virtual_meeting_emits_virtual_location(client, test_db):
 
     resp = await client.get(f"/api/v1/seo/board/meetings/{virtual.id}")
     assert resp.status_code == 200
-    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', resp.text, re.DOTALL)
-    payload = json.loads(m.group(1).replace("<\\/", "</"))
+    payload = _find_jsonld_payload(resp.text, "Event")
     assert payload["eventAttendanceMode"] == "https://schema.org/OnlineEventAttendanceMode"
     assert payload["location"]["@type"] == "VirtualLocation"
     assert payload["location"]["url"] == "https://zoom.us/j/123456789"
@@ -174,12 +182,20 @@ async def test_jsonld_xss_safe_closing_script_tag(client, test_db):
     resp = await client.get(f"/api/v1/seo/board/meetings/{sneaky.id}")
     assert resp.status_code == 200
 
-    # The raw closing-script sequence must NOT appear inside the JSON-LD payload region.
-    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', resp.text, re.DOTALL)
-    assert m is not None
-    assert "</script>" not in m.group(1), "JSON-LD payload contains an unescaped </script>"
-    # And the escape form must be present
-    assert "<\\/script>" in m.group(1)
+    # The raw closing-script sequence must NOT appear inside ANY JSON-LD
+    # payload region (the base template's own Organization/WebSite block is
+    # also on the page; check every block, not just the first).
+    blocks = list(re.finditer(
+        r'<script type="application/ld\+json">(.*?)</script>', resp.text, re.DOTALL
+    ))
+    assert blocks, "No JSON-LD script tag found"
+    escaped_found = False
+    for m in blocks:
+        assert "</script>" not in m.group(1), "JSON-LD payload contains an unescaped </script>"
+        if "<\\/script>" in m.group(1):
+            escaped_found = True
+    # And the escape form must be present in the Event block specifically
+    assert escaped_found, "No JSON-LD block contained the escaped </script> sequence"
 
 
 @pytest.mark.asyncio

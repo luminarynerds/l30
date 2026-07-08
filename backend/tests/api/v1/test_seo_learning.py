@@ -357,16 +357,24 @@ async def test_seo_course_detail_jsonld_xss_safe_closing_script_tag(client, test
     resp = await client.get(f"/api/v1/seo/learn/course/{sneaky.id}")
     assert resp.status_code == 200
 
-    # Pull every JSON-LD block raw and confirm none contain a literal </script>
-    for m in re.finditer(
+    # Pull every JSON-LD block raw and confirm none contain a literal
+    # </script> (the base template's own Organization/WebSite block is also
+    # on the page and never contains the escape sequence, so only require
+    # it on at least one block -- the Course one).
+    blocks = list(re.finditer(
         r'<script type="application/ld\+json">(.*?)</script>',
         resp.text,
         re.DOTALL,
-    ):
+    ))
+    assert blocks, "No JSON-LD script tag found"
+    escaped_found = False
+    for m in blocks:
         assert "</script>" not in m.group(1), (
             "JSON-LD payload contains an unescaped </script>"
         )
-        assert "<\\/script>" in m.group(1)
+        if "<\\/script>" in m.group(1):
+            escaped_found = True
+    assert escaped_found, "No JSON-LD block contained the escaped </script> sequence"
 
 
 @pytest.mark.asyncio

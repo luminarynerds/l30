@@ -18,6 +18,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.board import BoardMeeting
 from app.models.public_records_request import (
     PublicRecordsAuditLog,
     PublicRecordsRequest,
@@ -91,7 +92,17 @@ async def test_public_submit_creates_request_with_meeting_link(
     client: AsyncClient, test_db: AsyncSession, mock_bt
 ):
     """POST with meeting_id stores the value on the row."""
-    payload = {**VALID_PAYLOAD, "meeting_id": 99}
+    meeting = BoardMeeting(
+        meeting_type="regular",
+        title="Meeting Link Test Meeting",
+        scheduled_date=datetime.now(timezone.utc),
+        is_cancelled=False,
+    )
+    test_db.add(meeting)
+    await test_db.commit()
+    await test_db.refresh(meeting)
+
+    payload = {**VALID_PAYLOAD, "meeting_id": meeting.id}
     with patch(
         "app.api.v1.public_records.verify_turnstile",
         new=AsyncMock(return_value=True),

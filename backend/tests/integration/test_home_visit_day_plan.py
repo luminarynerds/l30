@@ -26,6 +26,7 @@ from app.models.parent_onboarding import (
     HomeVisitAccessNotes, HomeVisitGeocodeCache, HomeVisitPurpose,
     HomeVisitStatus, ParentHomeVisit,
 )
+from app.models.user import User, UserRole
 
 
 async def _make_visit(
@@ -169,13 +170,25 @@ async def test_day_plan_endpoint_scopes_by_current_user(
         scheduled_time="09:00",
         geocoded_lat=39.91, geocoded_lng=-83.81,
     )
-    # One visit assigned to someone else (must NOT show up). Use a
-    # made-up visitor_id; we just need a non-test_staff value.
-    other_visitor_id = test_staff.id + 9999
+    # One visit assigned to someone else (must NOT show up). visitor_id
+    # FKs to users.id, so this needs a real second staff user, not a
+    # made-up numeric offset.
+    other_staff = User(
+        email="other-visitor@test.local",
+        password_hash="hashed",
+        first_name="Other",
+        last_name="Visitor",
+        role=UserRole.STAFF,
+        is_active=True,
+    )
+    test_db.add(other_staff)
+    await test_db.commit()
+    await test_db.refresh(other_staff)
+
     other_visit = await _make_visit(
         test_db,
         patron_id=test_patron.id,
-        visitor_id=other_visitor_id,
+        visitor_id=other_staff.id,
         scheduled_date=today,
         scheduled_time="10:00",
         geocoded_lat=39.92, geocoded_lng=-83.82,

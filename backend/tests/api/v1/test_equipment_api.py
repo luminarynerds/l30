@@ -12,7 +12,6 @@ Tests equipment CRUD operations:
 import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
-from decimal import Decimal
 
 from app.models.equipment import (
     Equipment,
@@ -43,25 +42,18 @@ class TestEquipmentCreate:
     """Test creating equipment via POST /equipment."""
 
     async def test_create_equipment_success(
-        self, client: AsyncClient, db: AsyncSession, test_staff: User
+        self, staff_client: AsyncClient, db: AsyncSession, test_staff: User
     ):
         """Test successfully creating equipment."""
         payload = {
-            "type": "LAPTOP",
+            "equipment_type": "laptop",
             "name": "Dell Latitude 5520",
-            "serial": "DL5520-001",
+            "serial_number": "DL5520-001",
             "barcode": "EQP-DL5520-001",
         }
 
-        # Login as staff
-        login_response = await client.post(
-            "/api/v1/auth/login",
-            json={"email": "staff@example.com", "password": "hashed"},
-        )
-        assert login_response.status_code in [200, 401]  # May fail if no password set
-
         # Create equipment
-        response = await client.post("/api/v1/equipment", json=payload)
+        response = await staff_client.post("/api/v1/equipment", json=payload)
 
         # Equipment creation should work (201 Created or 200 OK)
         assert response.status_code in [201, 200]
@@ -73,12 +65,12 @@ class TestEquipmentCreate:
         assert data["condition"] == "good"
 
     async def test_create_equipment_with_all_fields(
-        self, client: AsyncClient, db: AsyncSession
+        self, staff_client: AsyncClient, db: AsyncSession
     ):
         """Test creating equipment with all optional fields."""
         payload = {
             "name": "MacBook Pro 14",
-            "equipment_type": "LAPTOP",
+            "equipment_type": "laptop",
             "description": "Apple MacBook Pro 14-inch",
             "serial_number": "MBP-14-2024-001",
             "barcode": "EQP-MBP-14-001",
@@ -87,16 +79,16 @@ class TestEquipmentCreate:
             "model_year": 2024,
             "requires_agreement": True,
             "max_checkout_days": 14,
-            "fine_per_day": Decimal("10.00"),
+            "fine_per_day": "10.00",
             "max_renewals": 2,
             "deposit_required": True,
-            "deposit_amount": Decimal("500.00"),
-            "replacement_cost": Decimal("2000.00"),
-            "purchase_price": Decimal("1500.00"),
+            "deposit_amount": "500.00",
+            "replacement_cost": "2000.00",
+            "purchase_price": "1500.00",
             "location": "Main Branch",
         }
 
-        response = await client.post("/api/v1/equipment", json=payload)
+        response = await staff_client.post("/api/v1/equipment", json=payload)
         assert response.status_code in [201, 200]
         data = response.json()
         assert data["name"] == "MacBook Pro 14"
@@ -181,7 +173,7 @@ class TestEquipmentUpdate:
     """Test updating equipment via PATCH /equipment/{id}."""
 
     async def test_update_equipment_condition(
-        self, client: AsyncClient, db: AsyncSession
+        self, staff_client: AsyncClient, db: AsyncSession
     ):
         """Test updating equipment condition to GOOD."""
         # Create equipment
@@ -201,7 +193,7 @@ class TestEquipmentUpdate:
         payload = {
             "condition": "good",
         }
-        response = await client.patch(
+        response = await staff_client.patch(
             f"/api/v1/equipment/{equipment.id}", json=payload
         )
         assert response.status_code == 200
@@ -210,7 +202,7 @@ class TestEquipmentUpdate:
         assert data["id"] == equipment.id
 
     async def test_update_equipment_status(
-        self, client: AsyncClient, db: AsyncSession
+        self, staff_client: AsyncClient, db: AsyncSession
     ):
         """Test updating equipment status."""
         # Create equipment
@@ -230,7 +222,7 @@ class TestEquipmentUpdate:
         payload = {
             "status": "in_maintenance",
         }
-        response = await client.patch(
+        response = await staff_client.patch(
             f"/api/v1/equipment/{equipment.id}", json=payload
         )
         assert response.status_code == 200
@@ -238,7 +230,7 @@ class TestEquipmentUpdate:
         assert data["status"] == "in_maintenance"
 
     async def test_update_equipment_multiple_fields(
-        self, client: AsyncClient, db: AsyncSession
+        self, staff_client: AsyncClient, db: AsyncSession
     ):
         """Test updating multiple equipment fields."""
         # Create equipment
@@ -261,7 +253,7 @@ class TestEquipmentUpdate:
             "location": "North Branch",
             "notes": "Recently serviced",
         }
-        response = await client.patch(
+        response = await staff_client.patch(
             f"/api/v1/equipment/{equipment.id}", json=payload
         )
         assert response.status_code == 200
@@ -270,12 +262,12 @@ class TestEquipmentUpdate:
         assert data["location"] == "North Branch"
         assert data["notes"] == "Recently serviced"
 
-    async def test_update_nonexistent_equipment(self, client: AsyncClient):
+    async def test_update_nonexistent_equipment(self, staff_client: AsyncClient):
         """Test updating equipment that does not exist."""
         payload = {
             "condition": "good",
         }
-        response = await client.patch("/api/v1/equipment/9999", json=payload)
+        response = await staff_client.patch("/api/v1/equipment/9999", json=payload)
         assert response.status_code == 404
 
 
@@ -283,23 +275,23 @@ class TestEquipmentIntegration:
     """Integration tests for equipment endpoints."""
 
     async def test_create_list_update_workflow(
-        self, client: AsyncClient, db: AsyncSession
+        self, staff_client: AsyncClient, db: AsyncSession
     ):
         """Test complete workflow: create, list, update equipment."""
         # Step 1: Create equipment
         create_payload = {
             "name": "Dell Latitude 5520",
-            "equipment_type": "LAPTOP",
+            "equipment_type": "laptop",
             "serial_number": "DL5520-001",
             "barcode": "EQP-DL5520-001",
         }
-        create_response = await client.post("/api/v1/equipment", json=create_payload)
+        create_response = await staff_client.post("/api/v1/equipment", json=create_payload)
         assert create_response.status_code in [201, 200]
         created = create_response.json()
         equipment_id = created["id"]
 
         # Step 2: List equipment and verify it appears
-        list_response = await client.get(
+        list_response = await staff_client.get(
             "/api/v1/equipment?equipment_type=laptop"
         )
         assert list_response.status_code == 200
@@ -311,7 +303,7 @@ class TestEquipmentIntegration:
         update_payload = {
             "condition": "good",
         }
-        update_response = await client.patch(
+        update_response = await staff_client.patch(
             f"/api/v1/equipment/{equipment_id}", json=update_payload
         )
         assert update_response.status_code == 200

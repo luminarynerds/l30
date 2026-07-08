@@ -307,19 +307,19 @@ class TestSuspensionStatusCheck:
 
     async def test_auto_lift_expired_suspension(self, test_db, test_patron):
         """Test that expired suspensions are auto-lifted during status check."""
-        from app.services.suspension_service import (
-            suspend_patron,
-            check_patron_suspension_status,
-        )
+        from app.services.suspension_service import check_patron_suspension_status
 
-        # Suspend with past expiry date
-        await suspend_patron(
-            patron=test_patron,
-            db=test_db,
-            reason="Test suspension",
-            suspended_by_id=None,
-            suspended_until=datetime.now(timezone.utc) - timedelta(hours=1),
-        )
+        # suspend_patron() always sets suspended_at=now, so it can't produce a
+        # suspended_until in the past without violating
+        # ck_user_suspended_until_after_suspended_at. Construct the
+        # already-expired state directly instead.
+        test_patron.patron_status = PatronStatus.SUSPENDED
+        test_patron.suspension_reason = "Test suspension"
+        test_patron.suspended_at = datetime.now(timezone.utc) - timedelta(hours=2)
+        test_patron.suspended_until = datetime.now(timezone.utc) - timedelta(hours=1)
+        test_patron.is_active = False
+        test_db.add(test_patron)
+        await test_db.flush()
 
         # Check status should auto-lift
         can_circulate, reason, error_code = await check_patron_suspension_status(

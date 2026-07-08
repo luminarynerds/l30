@@ -4,7 +4,7 @@
 from datetime import date
 from enum import StrEnum
 from typing import Optional
-from sqlalchemy import Column, String, Integer, Float, DateTime, Date, ForeignKey, Boolean, Text, Enum as SQLEnum, func
+from sqlalchemy import Column, String, Integer, Float, DateTime, Date, ForeignKey, Boolean, Text, Enum as SQLEnum, UniqueConstraint, func
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -114,9 +114,15 @@ class PTOApproval(Base):
 
 class PTOBalance(Base):
     __tablename__ = "pto_balance"
+    # One balance row per (user, PTO type, accrual year). The old unique=True on
+    # user_id alone made the year-rollover in pto_service (and per-type balances)
+    # impossible: the second row for the same user violated the index.
+    __table_args__ = (
+        UniqueConstraint("user_id", "pto_type", "year", name="uq_pto_balance_user_type_year"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     pto_type = Column(SQLEnum(PTOType, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Accrual tracking

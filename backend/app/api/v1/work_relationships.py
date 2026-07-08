@@ -26,7 +26,7 @@ from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from .auth import get_current_user
 from ...core.rate_limit import limiter
-from ...models.user import User
+from ...models.user import User, UserRole
 from ...models.work_relationships import (
     WorkRelationship, RelationshipType, RelationshipDirection,
     FormatSuggestion, CrossFormatDiscovery
@@ -44,6 +44,9 @@ from ...services.work_relationship_service import WorkRelationshipService
 
 router = APIRouter(prefix="/work-relationships", tags=["Work Relationships"])
 
+# Mirrors require_staff in app/api/v1/dependencies.py; User has no is_staff attribute.
+_STAFF_ROLES = (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.LEGAL)
+
 
 @router.post(
     "/",
@@ -60,7 +63,7 @@ async def create_relationship(
 ):
     """Create a new work relationship."""
     # Verify user is staff/librarian
-    if not current_user.is_staff:
+    if current_user.role not in _STAFF_ROLES:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only staff can create work relationships"
@@ -236,7 +239,7 @@ async def create_suggestion(
 ):
     """Create a format suggestion."""
     # Verify user is staff/librarian
-    if not current_user.is_staff:
+    if current_user.role not in _STAFF_ROLES:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only staff can create suggestions"
@@ -321,7 +324,7 @@ async def update_relationship(
     """Update a work relationship."""
     from sqlalchemy import select
 
-    if not current_user.is_staff:
+    if current_user.role not in _STAFF_ROLES:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only staff can update relationships"
@@ -354,7 +357,7 @@ async def delete_relationship(
     current_user: User = Depends(get_current_user)
 ):
     """Delete a work relationship."""
-    if not current_user.is_staff:
+    if current_user.role not in _STAFF_ROLES:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only staff can delete relationships"

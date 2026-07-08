@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for event-attendance reading-program credit (rp_event_credit_001)."""
 
+import uuid
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -83,6 +84,7 @@ async def session_for_event(test_db, event):
         session_name=event.title,
         session_date=date.today(),
         status=AttendanceSessionStatus.OPEN,
+        qr_code_token=str(uuid.uuid4()).replace("-", "")[:24],
     )
     test_db.add(s)
     await test_db.commit()

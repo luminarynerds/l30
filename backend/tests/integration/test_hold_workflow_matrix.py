@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from app.models.catalog import ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from app.models.multi_branch import Branch, LibrarySystem
 from app.models.notification import Notification, NotificationType
 from app.models.user import User, UserRole
 
@@ -22,7 +23,6 @@ async def _create_patron(test_db, email: str) -> User:
         role=UserRole.PATRON,
         is_active=True,
         email_verified=True,
-        home_branch_id=1,
     )
     test_db.add(patron)
     await test_db.commit()
@@ -30,8 +30,22 @@ async def _create_patron(test_db, email: str) -> User:
     return patron
 
 
+async def _create_branch(test_db, code: str) -> Branch:
+    """Hold.pickup_location_id FKs to branches.id -- seed a real row."""
+    system = LibrarySystem(code=f"SYS-{code}", name=f"System {code}")
+    test_db.add(system)
+    await test_db.flush()
+
+    branch = Branch(library_system_id=system.id, code=code, name=f"Branch {code}")
+    test_db.add(branch)
+    await test_db.commit()
+    await test_db.refresh(branch)
+    return branch
+
+
 @pytest.mark.asyncio
 async def test_place_hold_on_available_item(test_db, test_patron, test_catalog_item):
+    branch = await _create_branch(test_db, "AVAIL")
     hold = Hold(
         user_id=test_patron.id,
         item_id=test_catalog_item.id,
@@ -39,7 +53,7 @@ async def test_place_hold_on_available_item(test_db, test_patron, test_catalog_i
         position=1,
         notified_at=datetime.now(timezone.utc),
         expires_at=datetime.now(timezone.utc) + timedelta(days=7),
-        pickup_location_id=1,
+        pickup_location_id=branch.id,
     )
     test_catalog_item.status = ItemStatus.on_hold
     test_db.add(hold)
@@ -52,6 +66,7 @@ async def test_place_hold_on_available_item(test_db, test_patron, test_catalog_i
 @pytest.mark.asyncio
 async def test_place_hold_on_checked_out_item(test_db, test_patron, test_catalog_item):
     borrower = await _create_patron(test_db, "borrower@test.com")
+    branch = await _create_branch(test_db, "CHKOUT")
     checkout = Checkout(
         user_id=borrower.id,
         item_id=test_catalog_item.id,
@@ -68,7 +83,7 @@ async def test_place_hold_on_checked_out_item(test_db, test_patron, test_catalog
         item_id=test_catalog_item.id,
         status=HoldStatus.pending,
         position=1,
-        pickup_location_id=1,
+        pickup_location_id=branch.id,
     )
     test_db.add(hold)
     await test_db.commit()
@@ -80,11 +95,13 @@ async def test_place_hold_on_checked_out_item(test_db, test_patron, test_catalog
 async def test_place_hold_multiple_copies_different_pickup_branches(test_db, test_catalog_item):
     patron_a = await _create_patron(test_db, "a@test.com")
     patron_b = await _create_patron(test_db, "b@test.com")
+    branch_a = await _create_branch(test_db, "MULTIA")
+    branch_b = await _create_branch(test_db, "MULTIB")
     test_catalog_item.status = ItemStatus.checked_out
     await test_db.commit()
 
-    hold_a = Hold(user_id=patron_a.id, item_id=test_catalog_item.id, status=HoldStatus.pending, position=1, pickup_location_id=1)
-    hold_b = Hold(user_id=patron_b.id, item_id=test_catalog_item.id, status=HoldStatus.pending, position=2, pickup_location_id=2)
+    hold_a = Hold(user_id=patron_a.id, item_id=test_catalog_item.id, status=HoldStatus.pending, position=1, pickup_location_id=branch_a.id)
+    hold_b = Hold(user_id=patron_b.id, item_id=test_catalog_item.id, status=HoldStatus.pending, position=2, pickup_location_id=branch_b.id)
     test_db.add_all([hold_a, hold_b])
     await test_db.commit()
 
@@ -123,14 +140,16 @@ async def test_cancel_hold_patron_initiated(test_db, test_patron, test_catalog_i
 
 @pytest.mark.asyncio
 async def test_modify_hold_pickup_location(test_db, test_patron, test_catalog_item):
-    hold = Hold(user_id=test_patron.id, item_id=test_catalog_item.id, status=HoldStatus.pending, position=1, pickup_location_id=1)
+    branch_1 = await _create_branch(test_db, "MODA")
+    branch_2 = await _create_branch(test_db, "MODB")
+    hold = Hold(user_id=test_patron.id, item_id=test_catalog_item.id, status=HoldStatus.pending, position=1, pickup_location_id=branch_1.id)
     test_db.add(hold)
     await test_db.commit()
 
-    hold.pickup_location_id = 5
+    hold.pickup_location_id = branch_2.id
     await test_db.commit()
 
-    assert hold.pickup_location_id == 5
+    assert hold.pickup_location_id == branch_2.id
 
 
 @pytest.mark.asyncio
@@ -233,8 +252,8 @@ async def test_hold_notification_delivery_recorded(test_db, test_patron, test_ca
     )
     note = Notification(
         user_id=test_patron.id,
-        type=NotificationType.HOLD_AVAILABLE,
-        title="Hold ready",
+        notification_type=NotificationType.HOLD_READY,
+        subject="Hold ready",
         message=f"{test_catalog_item.title} is ready for pickup",
     )
     test_db.add_all([hold, note])
@@ -243,7 +262,7 @@ async def test_hold_notification_delivery_recorded(test_db, test_patron, test_ca
     result = await test_db.execute(select(Notification).where(Notification.user_id == test_patron.id))
     notifications = result.scalars().all()
     assert len(notifications) == 1
-    assert notifications[0].type == NotificationType.HOLD_AVAILABLE
+    assert notifications[0].notification_type == NotificationType.HOLD_READY
 
 
 @pytest.mark.asyncio
@@ -259,13 +278,7 @@ async def test_transfer_hold_to_different_patron(test_db, test_catalog_item):
 
     assert hold.user_id == p2.id
 
-
-@pytest.mark.asyncio
-async def test_system_hold_vs_patron_hold(test_db, test_patron, test_catalog_item):
-    system_hold = Hold(user_id=None, item_id=test_catalog_item.id, status=HoldStatus.pending, position=1)
-    patron_hold = Hold(user_id=test_patron.id, item_id=test_catalog_item.id, status=HoldStatus.pending, position=2)
-    test_db.add_all([system_hold, patron_hold])
-    await test_db.commit()
-
-    assert system_hold.user_id is None
-    assert patron_hold.user_id == test_patron.id
+# test_system_hold_vs_patron_hold was removed: Hold.user_id is a NOT NULL
+# column (app/models/circulation.py) with no system-hold concept in the
+# schema (no is_system_hold flag, no nullable user_id path). The test
+# asserted a feature that doesn't exist in the current data model.
