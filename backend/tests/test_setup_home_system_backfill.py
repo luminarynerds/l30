@@ -8,9 +8,9 @@ TDD tests for two home_library_system_id gaps:
 import pytest
 
 from app.api.v1.auth import get_current_user
+from app.api.v1.setup.router import require_setup_access
 from app.main import app
 from app.models.user import User, UserRole
-from app.services.setup_service import require_setup_not_complete
 
 
 # ---------------------------------------------------------------------------
@@ -22,11 +22,11 @@ from app.services.setup_service import require_setup_not_complete
 def admin_client_no_org(client, test_admin):
     """Admin client; test_admin starts with home_library_system_id=None."""
     app.dependency_overrides[get_current_user] = lambda: test_admin
-    # Bypass require_setup_not_complete (no SystemSettings row in test DB)
-    app.dependency_overrides[require_setup_not_complete] = lambda: None
+    # Bypass require_setup_access (no SystemSettings row in test DB)
+    app.dependency_overrides[require_setup_access] = lambda: None
     yield client
     app.dependency_overrides.pop(get_current_user, None)
-    app.dependency_overrides.pop(require_setup_not_complete, None)
+    app.dependency_overrides.pop(require_setup_access, None)
 
 
 @pytest.mark.asyncio
