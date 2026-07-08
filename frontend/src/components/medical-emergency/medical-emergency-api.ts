@@ -22,46 +22,46 @@ export const medicalEmergencyApi = {
   },
 
   callEmergencyServices: async (alertId: number, etaMinutes?: number) => {
-    return await fetchApi<MedicalEmergencyAlert>(`/api/v1/staff/medical-emergency/${alertId}/call-911`, {
+    return await fetchApi<MedicalEmergencyAlert>(`/staff/medical-emergency/${alertId}/call-911`, {
       method: 'POST',
       body: { alert_id: alertId, eta_minutes: etaMinutes },
     });
   },
 
   getResponsePackage: async (alertId: number) => {
-    return await fetchApi<ResponsePackage>(`/api/v1/staff/medical-emergency/${alertId}/response-package`);
+    return await fetchApi<ResponsePackage>(`/staff/medical-emergency/${alertId}/response-package`);
   },
 
   getActiveEmergencies: async (branchId?: number) => {
     const params = new URLSearchParams();
     if (branchId) params.append('branch_id', String(branchId));
     const queryString = params.toString();
-    return await fetchApi<ActiveEmergenciesResponse>(`/api/v1/staff/medical-emergency/active${queryString ? `?${queryString}` : ''}`);
+    return await fetchApi<ActiveEmergenciesResponse>(`/staff/medical-emergency/active${queryString ? `?${queryString}` : ''}`);
   },
 
   getTrainedStaff: async (branchId?: number) => {
     const params = new URLSearchParams();
     if (branchId) params.append('branch_id', String(branchId));
     const queryString = params.toString();
-    return await fetchApi<TrainedStaff[]>(`/api/v1/staff/medical-training/staff${queryString ? `?${queryString}` : ''}`);
+    return await fetchApi<TrainedStaff[]>(`/staff/medical-training/staff${queryString ? `?${queryString}` : ''}`);
   },
 
   getAEDLocations: async (branchId?: number) => {
     const params = new URLSearchParams();
     if (branchId) params.append('branch_id', String(branchId));
     const queryString = params.toString();
-    return await fetchApi<AEDLocation[]>(`/api/v1/staff/aed-locations${queryString ? `?${queryString}` : ''}`);
+    return await fetchApi<AEDLocation[]>(`/staff/aed-locations${queryString ? `?${queryString}` : ''}`);
   },
 
   getFirstAidKits: async (branchId?: number) => {
     const params = new URLSearchParams();
     if (branchId) params.append('branch_id', String(branchId));
     const queryString = params.toString();
-    return await fetchApi<FirstAidKit[]>(`/api/v1/staff/first-aid-kit-locations${queryString ? `?${queryString}` : ''}`);
+    return await fetchApi<FirstAidKit[]>(`/staff/first-aid-kit-locations${queryString ? `?${queryString}` : ''}`);
   },
 
   resolveEmergency: async (alertId: number, status: string) => {
-    return await fetchApi<MedicalEmergencyAlert>(`/api/v1/staff/medical-emergency/${alertId}/resolve`, {
+    return await fetchApi<MedicalEmergencyAlert>(`/staff/medical-emergency/${alertId}/resolve`, {
       method: 'POST',
       body: { status },
     });
@@ -69,7 +69,7 @@ export const medicalEmergencyApi = {
 
   recordAEDUsage: async (alertId: number, aedLocationId: number) => {
     return await fetchApi<void>(
-      `/api/v1/staff/medical-emergency/${alertId}/record-aed-usage?aed_location_id=${aedLocationId}`,
+      `/staff/medical-emergency/${alertId}/record-aed-usage?aed_location_id=${aedLocationId}`,
       { method: 'POST' }
     );
   },
