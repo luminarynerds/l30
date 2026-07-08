@@ -202,6 +202,39 @@ async def test_hour_log_queue_rejects_bogus_status(test_db, test_admin):
     assert response.status_code == 400, response.text
 
 
+@pytest.mark.asyncio
+async def test_hour_log_queue_paginates(test_db, test_patron, test_admin):
+    volunteer = await _make_volunteer(test_db, test_patron)
+    second_user = await _make_second_patron(test_db)
+    volunteer_b = await _make_volunteer(test_db, second_user)
+
+    log_a = await _log_hours(test_patron, test_db, volunteer.id, log_date="2026-07-01")
+    log_b = await _log_hours(second_user, test_db, volunteer_b.id, log_date="2026-07-02")
+
+    page_1 = await _request(
+        test_admin, test_db, "GET", "/api/v1/volunteers/hour-logs?limit=1&page=1"
+    )
+    assert page_1.status_code == 200, page_1.text
+    body_1 = page_1.json()
+    assert body_1["total"] == 2
+    assert body_1["page"] == 1
+    assert body_1["limit"] == 1
+    assert len(body_1["hour_logs"]) == 1
+    assert body_1["hour_logs"][0]["id"] == log_b  # log_date desc
+
+    page_2 = await _request(
+        test_admin, test_db, "GET", "/api/v1/volunteers/hour-logs?limit=1&page=2"
+    )
+    assert page_2.status_code == 200, page_2.text
+    body_2 = page_2.json()
+    assert body_2["total"] == 2
+    assert len(body_2["hour_logs"]) == 1
+    assert body_2["hour_logs"][0]["id"] == log_a
+
+    ids_seen = {body_1["hour_logs"][0]["id"], body_2["hour_logs"][0]["id"]}
+    assert ids_seen == {log_a, log_b}
+
+
 # ============================================================================
 # POST /volunteers/hour-logs/{id}/reject
 # ============================================================================
@@ -281,6 +314,35 @@ async def test_reject_nonexistent_log_is_404(test_db, test_admin):
         {"reason": "not found"},
     )
     assert response.status_code == 404, response.text
+
+
+@pytest.mark.asyncio
+async def test_reject_hour_log_stamps_rejected_by_and_rejected_at(
+    test_db, test_patron, test_admin
+):
+    volunteer = await _make_volunteer(test_db, test_patron)
+    log_id = await _log_hours(test_patron, test_db, volunteer.id)
+
+    response = await _request(
+        test_admin,
+        test_db,
+        "POST",
+        f"/api/v1/volunteers/hour-logs/{log_id}/reject",
+        {"reason": "Not a valid activity"},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["rejected_at"] is not None
+
+    from sqlalchemy import select
+    from app.models.volunteer import GeneralVolunteerHourLog
+
+    log = (
+        await test_db.execute(
+            select(GeneralVolunteerHourLog).where(GeneralVolunteerHourLog.id == log_id)
+        )
+    ).scalar_one()
+    assert log.rejected_by_id == test_admin.id
+    assert log.rejected_at is not None
 
 
 # ============================================================================
@@ -370,6 +432,44 @@ async def test_cancel_nonexistent_shift_is_404(test_db, test_admin):
         test_admin, test_db, "POST", "/api/v1/volunteers/shifts/999999/cancel"
     )
     assert response.status_code == 404, response.text
+
+
+# ============================================================================
+# role_category validation on shift listing endpoints
+# ============================================================================
+
+@pytest.mark.asyncio
+async def test_list_available_shifts_rejects_bogus_role_category(test_db, test_admin):
+    response = await _request(
+        test_admin, test_db, "GET", "/api/v1/volunteers/shifts?role_category=not-a-role"
+    )
+    assert response.status_code == 400, response.text
+
+
+@pytest.mark.asyncio
+async def test_list_available_shifts_valid_role_category_filters(test_db, test_admin):
+    await _make_shift(test_db, role_category="shelving")
+    programming_shift = await _make_shift(
+        test_db, title="Storytime", role_category="programming"
+    )
+
+    response = await _request(
+        test_admin, test_db, "GET", "/api/v1/volunteers/shifts?role_category=programming"
+    )
+    assert response.status_code == 200, response.text
+    ids = {s["id"] for s in response.json()["shifts"]}
+    assert ids == {programming_shift.id}
+
+
+@pytest.mark.asyncio
+async def test_list_shifts_staff_rejects_bogus_role_category(test_db, test_admin):
+    response = await _request(
+        test_admin,
+        test_db,
+        "GET",
+        "/api/v1/volunteers/shifts/staff?role_category=not-a-role",
+    )
+    assert response.status_code == 400, response.text
 
 
 # ============================================================================

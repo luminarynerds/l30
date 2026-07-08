@@ -632,10 +632,13 @@ class HourLogService:
         db: AsyncSession,
         log: GeneralVolunteerHourLog,
         reason: str,
+        rejector_id: int,
     ) -> GeneralVolunteerHourLog:
         # Deliberately does NOT touch Volunteer.total_hours (only verify does).
         log.status = HourLogStatus.rejected
         log.rejected_reason = reason
+        log.rejected_by_id = rejector_id
+        log.rejected_at = datetime.now(timezone.utc)
         await db.commit()
         await db.refresh(log)
         return log
