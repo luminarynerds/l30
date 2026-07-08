@@ -92,7 +92,7 @@ export function TabsList({
       role="tablist"
       onKeyDown={handleKeyDown}
       className={cn(
-        'flex w-full flex-wrap items-end gap-1 border-b border-border',
+        'flex w-full flex-wrap items-end gap-1 border-b border-lsc-border dark:border-earth-700',
         className
       )}
       {...props}
@@ -130,8 +130,8 @@ export function TabsTrigger({
         '-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-accent focus-visible:ring-offset-2 rounded-t-sm',
         isActive
-          ? 'border-lsc-accent text-foreground'
-          : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border',
+          ? 'border-lsc-accent text-lsc-dark dark:text-lsc-cream'
+          : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-700',
         className
       )}
       onClick={(e) => {
