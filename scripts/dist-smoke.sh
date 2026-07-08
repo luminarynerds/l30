@@ -227,7 +227,9 @@ fi
 # =============================================================================
 echo ""
 info "Step 6: POST /api/v1/setup/demo/load"
-demo_resp="$(chost -w '\n%{http_code}' -X POST "${BASE}/api/v1/setup/demo/load")"
+# Admin-gated once the founding admin exists (require_setup_access)
+demo_resp="$(chost -w '\n%{http_code}' -X POST "${BASE}/api/v1/setup/demo/load" \
+    -H "Authorization: Bearer ${admin_token}")"
 demo_code="$(echo "$demo_resp" | tail -1)"
 if [ "$demo_code" = "200" ]; then
     pass "Demo data load -> 200 ($(echo "$demo_resp" | head -1))"
