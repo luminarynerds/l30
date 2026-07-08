@@ -75,6 +75,33 @@ export interface ParentOnboardingSession {
   updated_at?: string;
 }
 
+// ============================================================================
+// Session detail (matches ParentOnboardingSessionResponse in
+// backend/app/schemas/parent_onboarding.py -- the actual columns on
+// parent_onboarding_sessions). Used by the session detail page's
+// get/update/complete calls. Deliberately NOT the same shape as
+// `ParentOnboardingSession` above, which reflects the dashboard's
+// recent_sessions summary and predates this reconciliation.
+// ============================================================================
+
+export interface ParentOnboardingSessionDetail {
+  id: number;
+  patron_id: number;
+  staff_id?: number | null;
+  branch_id: number;
+  status: ParentOnboardingStatus;
+  scheduled_at: string;
+  completed_at?: string | null;
+  baby_age_months?: number | null;
+  languages_spoken: string[];
+  family_situation_notes?: string | null;
+  needs_identified: Record<string, unknown>[];
+  services_referred: Record<string, unknown>[];
+  welcome_packet_id?: number | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
 export interface CareCoordinatorAssignment {
   id: number;
   patron_id: number;
@@ -141,22 +168,31 @@ export async function listSessions(params?: {
   return api.get(`${API_BASE}/parent-onboarding/sessions${buildQueryString(params)}`);
 }
 
-export async function getSession(id: number): Promise<ParentOnboardingSession> {
+export async function getSession(id: number): Promise<ParentOnboardingSessionDetail> {
   return api.get(`${API_BASE}/parent-onboarding/sessions/${id}`);
 }
 
-export async function updateSession(id: number, data: Partial<ParentOnboardingSession>): Promise<ParentOnboardingSession> {
-  return api.patch<ParentOnboardingSession>(`${API_BASE}/parent-onboarding/sessions/${id}`, data);
+export async function updateSession(id: number, data: {
+  staff_id?: number | null;
+  scheduled_at?: string;
+  status?: ParentOnboardingStatus;
+  baby_age_months?: number | null;
+  languages_spoken?: string[];
+  family_situation_notes?: string | null;
+  needs_identified?: Record<string, unknown>[];
+  services_referred?: Record<string, unknown>[];
+  welcome_packet_id?: number | null;
+}): Promise<ParentOnboardingSessionDetail> {
+  return api.patch<ParentOnboardingSessionDetail>(`${API_BASE}/parent-onboarding/sessions/${id}`, data);
 }
 
 export async function completeSession(id: number, data: {
-  outcomes?: string;
-  resources_provided?: string[];
-  referrals_made?: string[];
-  follow_up_date?: string;
-  notes?: string;
-}): Promise<ParentOnboardingSession> {
-  return api.post<ParentOnboardingSession>(`${API_BASE}/parent-onboarding/sessions/${id}/complete`, data);
+  family_situation_notes?: string | null;
+  needs_identified?: Record<string, unknown>[];
+  services_referred?: Record<string, unknown>[];
+  welcome_packet_id?: number | null;
+}): Promise<ParentOnboardingSessionDetail> {
+  return api.post<ParentOnboardingSessionDetail>(`${API_BASE}/parent-onboarding/sessions/${id}/complete`, data);
 }
 
 // ============================================================================

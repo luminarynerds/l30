@@ -13825,32 +13825,21 @@
       "cancel": "Cancel",
       "markComplete": "Mark Complete",
       "unassigned": "Unassigned",
-      "notSet": "Not set",
       "noNotes": "No notes",
-      "minutes": "{count} min",
       "detailsHeading": "Session Details",
       "outcomesHeading": "Session Outcomes",
       "loadError": "Failed to load session",
-      "delimiterHint": "Separate multiple entries with the pipe character |",
       "fields": {
         "patron": "Patron",
-        "coordinator": "Coordinator",
+        "staff": "Staff",
         "date": "Date",
-        "duration": "Duration",
-        "location": "Location",
-        "sessionType": "Session Type",
+        "branch": "Branch",
         "notes": "Notes",
         "status": "Status",
-        "outcomes": "Outcomes",
-        "resources": "Resources Provided",
-        "referrals": "Referrals Made",
-        "followUpDate": "Follow-up Date",
-        "additionalNotes": "Additional Notes"
+        "outcomes": "Outcomes"
       },
       "placeholders": {
-        "outcomes": "Describe the session outcomes...",
-        "resources": "Pipe-separated list of resources provided",
-        "referrals": "Pipe-separated list of referrals"
+        "outcomes": "Describe the session outcomes..."
       },
       "toast": {
         "updateSuccess": "Session updated",

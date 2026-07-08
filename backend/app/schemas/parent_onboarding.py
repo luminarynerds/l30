@@ -43,7 +43,7 @@ class ParentOnboardingSessionUpdate(StrictInputSchema):
     welcome_packet_id: Optional[int] = None
 
 
-class ParentOnboardingSessionComplete(BaseModel):
+class ParentOnboardingSessionComplete(StrictInputSchema):
     family_situation_notes: Optional[str] = Field(None, max_length=5000)
     needs_identified: list = []
     services_referred: list = []
