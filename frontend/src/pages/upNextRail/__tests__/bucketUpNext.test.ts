@@ -12,6 +12,11 @@
  *     (ParentOnboardingSessionSummary / CareAssignmentSummary /
  *     ParentHomeVisitSummary). Owner scoping: `staff_id` for sessions,
  *     `coordinator_id` for assignments, `visitor_id` for visits.
+ *   - `staff_id`/`visitor_id` are optional-and-never-auto-assigned at
+ *     creation (unassigned is the common case, not an edge case), so null
+ *     there is visible to every coordinator's rail, not excluded from it.
+ *     `coordinator_id` is required at assignment creation, so it stays
+ *     strict -- see the scoping comment atop bucketUpNext.ts.
  */
 import { describe, it, expect } from 'vitest'
 import { bucketUpNext } from '../bucketUpNext'
@@ -118,7 +123,8 @@ describe('bucketUpNext', () => {
       recent_sessions: [
         session({ id: 1, staff_id: ME, scheduled_date: '2026-05-25T10:00:00' }),
         session({ id: 2, staff_id: OTHER, scheduled_date: '2026-05-25T10:00:00' }),
-        // Ownerless sessions (staff_id SET NULL) belong to nobody's rail.
+        // Unassigned sessions (staff_id null) are visible on every
+        // coordinator's rail, not just their own -- see file-level note.
         session({ id: 3, staff_id: null, scheduled_date: '2026-05-25T10:00:00' }),
       ],
       overdue_assignments: [
@@ -134,8 +140,39 @@ describe('bucketUpNext', () => {
     const buckets = bucketUpNext(dashboard, { currentUserId: ME, now: NOW })
 
     expect(buckets.overdue.map((i) => i.key)).toEqual(['assignment:10'])
-    expect(buckets.today.map((i) => i.key)).toEqual(['session:1'])
+    expect(buckets.today.map((i) => i.key).sort()).toEqual(['session:1', 'session:3'])
     expect(buckets.thisWeek.map((i) => i.key)).toEqual(['visit:20'])
+  })
+
+  it('keeps unassigned sessions and visits visible to every coordinator, but stays strict for assignments', () => {
+    const dashboard: ParentOnboardingDashboard = {
+      ...emptyDashboard(),
+      recent_sessions: [
+        session({ id: 1, staff_id: null, scheduled_date: '2026-05-25T10:00:00' }),
+        session({ id: 2, staff_id: OTHER, scheduled_date: '2026-05-25T10:00:00' }),
+        session({ id: 3, staff_id: ME, scheduled_date: '2026-05-25T10:00:00' }),
+      ],
+      overdue_assignments: [
+        // coordinator_id is required at creation; a null here isn't the
+        // common "not yet assigned" case, so it stays excluded, not shown.
+        assignment({ id: 10, coordinator_id: null, next_check_in_due: '2026-05-20' }),
+      ],
+      upcoming_visits: [
+        visit({ id: 20, visitor_id: null, scheduled_date: '2026-05-25' }),
+        visit({ id: 21, visitor_id: OTHER, scheduled_date: '2026-05-25' }),
+        visit({ id: 22, visitor_id: ME, scheduled_date: '2026-05-25' }),
+      ],
+    }
+
+    const buckets = bucketUpNext(dashboard, { currentUserId: ME, now: NOW })
+
+    expect(buckets.today.map((i) => i.key).sort()).toEqual([
+      'session:1',
+      'session:3',
+      'visit:20',
+      'visit:22',
+    ])
+    expect(buckets.overdue).toEqual([])
   })
 
   it('populates the rail from a payload shaped exactly like the backend dashboard (regression: rail was always empty)', () => {

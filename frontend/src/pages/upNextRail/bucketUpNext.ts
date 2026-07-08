@@ -16,9 +16,19 @@
  * Coordinator scoping (open question 4 in the spec), by the OWNER column each
  * summary actually carries (see the Summary schemas in
  * backend/app/schemas/parent_onboarding.py):
- *   - sessions: included when `staff_id == currentUserId`
- *   - assignments: included when `coordinator_id == currentUserId`
- *   - visits: included when `visitor_id == currentUserId`
+ *   - sessions: included when `staff_id == currentUserId` OR `staff_id` is
+ *     null/unassigned. `ParentOnboardingSessionCreate.staff_id` is optional
+ *     and never auto-assigned to the creating staffer, so unassigned is the
+ *     common case, not an edge case -- treating it as excluded would empty
+ *     the rail for everyone all over again, just one field later.
+ *   - assignments: included when `coordinator_id == currentUserId`, strict.
+ *     `CareCoordinatorAssignmentCreate.coordinator_id` is required, so every
+ *     assignment has an owner from creation; it only ever goes null via the
+ *     FK's `ON DELETE SET NULL` when that staff account is deleted, which
+ *     isn't a case where "show it to everyone" is the right fallback.
+ *   - visits: included when `visitor_id == currentUserId` OR `visitor_id` is
+ *     null/unassigned, same reasoning as sessions --
+ *     `ParentHomeVisitCreate.visitor_id` is optional and never auto-assigned.
  *
  * Visits where `visitor_id != coordinator_id` cannot be cross-listed onto the
  * coordinator's rail without a backend lookup (ParentHomeVisit has no
@@ -161,17 +171,21 @@ export function bucketUpNext(
   const items: RailItem[] = []
 
   // Sessions: scope by staff_id (the owner column the summary actually
-  // carries), drop completed/cancelled/no_show that happen to be in the
-  // recent_sessions list (the dashboard caps at "recent", which can include
-  // yesterday's completed work - we don't want that on Up Next).
+  // carries), including unassigned (staff_id == null) sessions so they stay
+  // visible to every coordinator rather than vanish for everyone -- see the
+  // scoping note above. Also drop completed/cancelled/no_show that happen to
+  // be in the recent_sessions list (the dashboard caps at "recent", which
+  // can include yesterday's completed work - we don't want that on Up Next).
   for (const s of dashboard.recent_sessions) {
-    if (s.staff_id !== currentUserId) continue
+    if (s.staff_id != null && s.staff_id !== currentUserId) continue
     if (COMPLETED_STATUSES.has(s.status)) continue
     const item = sessionToItem(s)
     if (item) items.push(item)
   }
 
-  // Assignments: scope by coordinator_id. The dashboard hands these to us as
+  // Assignments: scope by coordinator_id, strict -- creation requires a
+  // coordinator, so there's no "unassigned is the common case" story here
+  // (see the scoping note above). The dashboard hands these to us as
   // "overdue" but they can also include due-today rows; bucketing decides
   // which header they land under.
   for (const a of dashboard.overdue_assignments) {
@@ -180,9 +194,10 @@ export function bucketUpNext(
     if (item) items.push(item)
   }
 
-  // Visits: scope by visitor_id == currentUserId. See note above re: cross-listing.
+  // Visits: scope by visitor_id, including unassigned (visitor_id == null)
+  // visits, same reasoning as sessions -- see the scoping note above.
   for (const v of dashboard.upcoming_visits) {
-    if (v.visitor_id !== currentUserId) continue
+    if (v.visitor_id != null && v.visitor_id !== currentUserId) continue
     if (COMPLETED_STATUSES.has(v.status)) continue
     const item = visitToItem(v)
     if (item) items.push(item)
