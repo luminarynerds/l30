@@ -432,6 +432,29 @@ class ShiftService:
         return shift
 
     @staticmethod
+    async def update_shift(
+        db: AsyncSession,
+        shift: VolunteerShift,
+        updates: dict,
+    ) -> VolunteerShift:
+        for key, value in updates.items():
+            setattr(shift, key, value)
+        await db.commit()
+        await db.refresh(shift)
+        return shift
+
+    @staticmethod
+    async def cancel_shift(
+        db: AsyncSession,
+        shift: VolunteerShift,
+    ) -> VolunteerShift:
+        # Soft-cancel: signups/history are kept, patron-facing list hides it.
+        shift.cancelled = True
+        await db.commit()
+        await db.refresh(shift)
+        return shift
+
+    @staticmethod
     async def signup_for_shift(
         db: AsyncSession,
         shift_id: int,
@@ -600,6 +623,19 @@ class HourLogService:
             volunteer.total_hours += log.hours
             volunteer.last_active_at = datetime.now(timezone.utc)
 
+        await db.commit()
+        await db.refresh(log)
+        return log
+
+    @staticmethod
+    async def reject_hours(
+        db: AsyncSession,
+        log: GeneralVolunteerHourLog,
+        reason: str,
+    ) -> GeneralVolunteerHourLog:
+        # Deliberately does NOT touch Volunteer.total_hours (only verify does).
+        log.status = HourLogStatus.rejected
+        log.rejected_reason = reason
         await db.commit()
         await db.refresh(log)
         return log

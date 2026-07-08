@@ -21,6 +21,8 @@ export interface ConfirmDialogProps {
   /** Alias for onCancel */
   onClose?: () => void
   loading?: boolean
+  /** Disable the confirm button (e.g. a required field hasn't been filled in yet) */
+  confirmDisabled?: boolean
 }
 
 export default function ConfirmDialog({
@@ -35,6 +37,7 @@ export default function ConfirmDialog({
   onCancel: onCancelProp,
   onClose,
   loading: externalLoading,
+  confirmDisabled = false,
 }: ConfirmDialogProps): React.ReactElement | null {
   const confirmText = confirmTextProp ?? confirmLabel ?? 'Yes, proceed'
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -92,6 +95,7 @@ export default function ConfirmDialog({
   if (!isOpen) return null
 
   const isLoading = loading || externalLoading
+  const isConfirmDisabled = isLoading || confirmDisabled
 
   const getVariantStyles = () => {
     switch (confirmVariant) {
@@ -188,12 +192,12 @@ export default function ConfirmDialog({
               >
                 {title}
               </h2>
-              <p
+              <div
                 id={descriptionId}
                 className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm"
               >
                 {message}
-              </p>
+              </div>
             </div>
 
             {/* Buttons */}
@@ -209,7 +213,7 @@ export default function ConfirmDialog({
               <button
                 ref={confirmButtonRef}
                 onClick={handleConfirm}
-                disabled={isLoading}
+                disabled={isConfirmDisabled}
                 className={`flex-1 px-4 py-2.5 sm:py-2 rounded-lg text-white disabled:opacity-50 disabled:cursor-not-allowed font-medium ${variants.bg} ${reduceMotion ? '' : 'transition-colors'}`}
               >
                 {confirmText}
