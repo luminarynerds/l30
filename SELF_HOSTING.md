@@ -35,9 +35,12 @@ If you need to modify the code, clone the repository and build locally:
 ```bash
 git clone https://github.com/luminarynerds/l30.git
 cd l30
-cp .env.example .env.prod
+./setup.sh
+cp .env .env.prod
 
-# Edit .env.prod with your values (see Environment Variables below)
+# Review .env.prod and adjust anything setup.sh didn't ask about (see
+# Environment Variables below). .env.example is a stub, not a working
+# config -- don't use it.
 nano .env.prod
 
 # Build and start everything
@@ -91,7 +94,7 @@ The `.env.example` file documents all 60+ variables. Most have sensible defaults
 | `REDIS_PASSWORD` | Required in production; also referenced in `REDIS_URL` |
 | `REDIS_URL` | `redis://:yourvalue@redis:6379/0` |
 | `SECRET_KEY` | Min 48 chars. Generate with `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` |
-| `JWT_SECRET` | Same generation method as SECRET_KEY |
+| `JWT_SECRET_KEY` | Same generation method as SECRET_KEY |
 | `PII_ENCRYPTION_KEY` | Fernet key. Generate with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` |
 | `FRONTEND_URL` | Full URL of your frontend (e.g. `https://yourlibrary.org`) |
 | `CORS_ORIGINS` | Comma-separated list of allowed origins |
@@ -228,7 +231,7 @@ images does not trigger this requirement. See the LICENSE file for details.
 
 Before going live:
 
-- [ ] Generate unique values for `SECRET_KEY`, `JWT_SECRET`, `DB_PASSWORD`, `REDIS_PASSWORD`, and `PII_ENCRYPTION_KEY`. Never reuse the example values. (The `setup.sh` script does this automatically.)
+- [ ] Generate unique values for `SECRET_KEY`, `JWT_SECRET_KEY`, `DB_PASSWORD`, `REDIS_PASSWORD`, and `PII_ENCRYPTION_KEY`. Never reuse the example values. (The `setup.sh` script does this automatically.)
 - [ ] Set `PII_ENCRYPTION_ENABLED=true` (required for patron data protection).
 - [ ] Set `DEBUG=false` and `API_DOCS_ENABLED=false`.
 - [ ] Set `CORS_ORIGINS` to only your domain(s). Do not use `*`.

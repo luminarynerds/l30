@@ -120,7 +120,7 @@ echo "Generating secrets..."
 DB_PASSWORD=$(openssl rand -base64 32 | tr -d '=/+' | head -c 32)
 REDIS_PASSWORD=$(openssl rand -base64 32 | tr -d '=/+' | head -c 48)
 SECRET_KEY=$(openssl rand -base64 48)
-JWT_SECRET=$(openssl rand -base64 48)
+JWT_SECRET_KEY=$(openssl rand -base64 48)
 PII_ENCRYPTION_KEY=$(openssl rand -base64 32)
 PII_HASH_KEY=$(openssl rand -hex 32)
 WATERMARK_SECRET_SALT=$(openssl rand -base64 32)
@@ -142,7 +142,7 @@ portable_sed_i "s|CORS_ORIGINS=https://your-library.example.com,https://www.your
 portable_sed_i "s|DB_PASSWORD=CHANGE_ME|DB_PASSWORD=${DB_PASSWORD}|" .env
 portable_sed_i "s|REDIS_PASSWORD=CHANGE_ME|REDIS_PASSWORD=${REDIS_PASSWORD}|" .env
 portable_sed_i "s|SECRET_KEY=CHANGE_ME|SECRET_KEY=${SECRET_KEY}|" .env
-portable_sed_i "s|JWT_SECRET=CHANGE_ME|JWT_SECRET=${JWT_SECRET}|" .env
+portable_sed_i "s|JWT_SECRET_KEY=CHANGE_ME|JWT_SECRET_KEY=${JWT_SECRET_KEY}|" .env
 portable_sed_i "s|PII_ENCRYPTION_KEY=CHANGE_ME|PII_ENCRYPTION_KEY=${PII_ENCRYPTION_KEY}|" .env
 portable_sed_i "s|PII_HASH_KEY=CHANGE_ME|PII_HASH_KEY=${PII_HASH_KEY}|" .env
 portable_sed_i "s|WATERMARK_SECRET_SALT=CHANGE_ME|WATERMARK_SECRET_SALT=${WATERMARK_SECRET_SALT}|" .env
