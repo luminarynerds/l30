@@ -51,7 +51,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
     return date.toISOString().split("T")[0] ?? ''
   })
   const [periodEnd, setPeriodEnd] = useState(() => new Date().toISOString().split("T")[0] ?? '')
-  const [periodType, setPeriodType] = useState<PeriodType>("MONTHLY")
+  const [periodType, setPeriodType] = useState<PeriodType>("monthly")
   const [branchLocation, setBranchLocation] = useState<string>("")
 
   const [isExporting, setIsExporting] = useState(false)
@@ -190,11 +190,11 @@ export default function UsageStatisticsPage(): React.ReactElement {
                   onChange={(e) => setPeriodType(e.target.value as PeriodType)}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 >
-                  <option value="DAILY">Daily</option>
-                  <option value="WEEKLY">Weekly</option>
-                  <option value="MONTHLY">Monthly</option>
-                  <option value="QUARTERLY">Quarterly</option>
-                  <option value="YEARLY">Yearly</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="yearly">Yearly</option>
                 </select>
               </div>
               <div>
