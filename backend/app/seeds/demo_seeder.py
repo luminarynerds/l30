@@ -108,6 +108,57 @@ _DEMO_ROLE_HASHES = {
 # instance .env to enable the whole-app demo login with a private password.
 _DEMO_SUPERADMIN_PASSWORD = os.environ.get("DEMO_SUPERADMIN_PASSWORD", "").strip()
 
+# ---------------------------------------------------------------------------
+# Demo identity profiles.
+#
+# FICTIONAL (Little Schitt Creek) is the DEFAULT: a fork's /setup/demo/load
+# must never seed another real library's board roster, phone number, street
+# address, or history. ORANGE (a real library, the onboarding program's
+# case #1) is opt-in via DEMO_PROFILE=orange -- set only on orange-demo.
+# ---------------------------------------------------------------------------
+
+# Matches the established fictional universe in frontend/src/constants/contact.ts
+# and the stock About page (which already ships the LSC timeline + director's
+# note, so this profile deliberately omits about_story).
+FICTIONAL: dict[str, Any] = {
+    "library_name": "Little Schitt Creek Library",
+    "code": "LSCL",
+    "email": "hello@example.com",
+    "phone": "(555) 123-4566",
+    "address_line1": "123 Main Street",
+    "city": "Schitt Creek",
+    "state": "OH",
+    "zip_code": "44101",
+    # Stock L30 identity palette (LibraryBranding column defaults).
+    "primary_color": "#E89B44",
+    "accent_color": "#8B5E5E",
+    "logo_url": "",
+    "hero_image_url": "",
+    "display_font": "",
+    "body_font": "",
+    "secondary_color": "",
+    "surface_color": "",
+    "ink_color": "",
+    "nav_style": "default",
+    "hero_title": "Welcome to the Little Schitt Creek Library",
+    "hero_subtitle": "You belong here.",
+    "tagline": "A little library with a lot going on.",
+    # Entirely fictional trustees -- no real person shares these seats.
+    "board_roster": [
+        ("Rosalind Beck", "president"),
+        ("Harold Osei", "vice_president"),
+        ("June Castellanos", "treasurer"),
+        ("Miriam Zhao", "member"),
+        ("Gus Pemberton", "member"),
+    ],
+    "staff_email_domain": "littleschittcreek.example.org",
+    "blog_images": [
+        "/images/history/library-modern.webp",
+        "/images/families-community.webp",
+        "/images/families-community.webp",
+    ],
+}
+
 ORANGE: dict[str, Any] = {
     "library_name": "Orange Public Library",
     "code": "ORPL",
@@ -174,7 +225,34 @@ ORANGE: dict[str, Any] = {
         # section until their staff writes their own in the branding editor.
         "hide_director_note": True,
     },
+    # Real Board of Trustees roster from orangepl.org/board_staff.php. position
+    # is free text in the model/schema; the members page renders unknown values
+    # verbatim, so the two municipal-alternate seats keep their real titles.
+    "board_roster": [
+        ("Angie Smith", "president"),
+        ("Theresa Mason", "vice_president"),
+        ("Karen Harris", "Superintendent's Alternate"),
+        ("Louis Copeland", "Mayor's Alternate"),
+        ("David McKnight", "member"),
+    ],
+    "staff_email_domain": "orangepubliclibrary.example.org",
+    "blog_images": [
+        "/orange-exterior-hero.jpg",
+        "/orange-interior-hero.jpg",
+        "/images/families-community.webp",
+    ],
 }
+
+DEMO_PROFILES: dict[str, dict[str, Any]] = {
+    "fictional": FICTIONAL,
+    "orange": ORANGE,
+}
+
+
+def _default_profile() -> dict[str, Any]:
+    """Resolve the seed identity from DEMO_PROFILE (default: fictional)."""
+    key = os.environ.get("DEMO_PROFILE", "").strip().lower() or "fictional"
+    return DEMO_PROFILES.get(key, FICTIONAL)
 
 _ITEM_TYPE_MAP = {
     "book": ItemType.book,
@@ -243,7 +321,7 @@ EVENT_TEMPLATES = [
     ("VITA Free Tax Help", "Community", "Adults", 30, 9),
     ("Friends of the Library Book Sale", "Community", "All ages", 33, 10),
     ("Summer Reading Kickoff Party", "Program", "Children", 36, 11),
-    ("Orange's Corner Open Mic Poetry", "Program", "Adults", 39, 19),
+    ("Open Mic Poetry Night", "Program", "Adults", 39, 19),
     ("Family Movie Night", "Program", "All ages", 42, 18),
     ("Board Game Night", "Club", "All ages", 45, 17),
     ("Coding Club for Kids", "Club", "Children", 48, 15),
@@ -257,8 +335,9 @@ EVENT_TEMPLATES = [
     ("Preschool Craft & Play", "Story Time", "Children", 72, 10),
 ]
 
-# Real posted schedule from orangepl.org (fetched 2026-07-06). day_of_week
-# uses the JS convention (0=Sunday) to match the /library-hours API.
+# Typical small-library week (based on Orange's posted schedule; generic
+# enough for any profile). day_of_week uses the JS convention (0=Sunday) to
+# match the /library-hours API.
 WEEKLY_HOURS = [
     (0, None, None, True),            # Sunday: closed
     (1, time(9), time(18), False),    # Monday
@@ -269,7 +348,7 @@ WEEKLY_HOURS = [
     (6, time(9), time(14), False),    # Saturday
 ]
 
-# orangepl.org/holidays.php closure list mapped onto 2026 dates.
+# Typical US public-library holiday closure list mapped onto 2026 dates.
 HOLIDAY_CLOSURES_2026 = [
     (date(2026, 1, 1), "New Year's Day"),
     (date(2026, 1, 19), "Martin Luther King Jr.'s Birthday"),
@@ -289,18 +368,7 @@ HOLIDAY_CLOSURES_2026 = [
     (date(2026, 12, 25), "Christmas Day"),
 ]
 
-# Real Board of Trustees roster from orangepl.org/board_staff.php. position is
-# free text in the model/schema; the members page renders unknown values
-# verbatim, so the two municipal-alternate seats keep their real titles.
-BOARD_ROSTER = [
-    ("Angie Smith", "president"),
-    ("Theresa Mason", "vice_president"),
-    ("Karen Harris", "Superintendent's Alternate"),
-    ("Louis Copeland", "Mayor's Alternate"),
-    ("David McKnight", "member"),
-]
-
-# Second Thursday of each month at 6:30pm, the board's posted schedule.
+# Second Thursday of each month at 6:30pm, a typical posted board schedule.
 # Content mirrors the section structure of their published minutes (roll
 # call, public participation, finance report, director's report, motions,
 # adjournment) but with neutral demo business only -- no litigation,
@@ -323,19 +391,21 @@ _MINUTES_FLAVOR = [
     ("$61,750", "$14,100", "Roof repair estimates under review; Family Movie Night "
      "moved to the main hall to fit demand."),
     ("$66,000", "$13,600", "Zumba and mindful yoga programs at capacity; summer "
-     "reading planning underway with Orange public schools."),
+     "reading planning underway with the local public schools."),
     ("$63,200", "$12,400", "Juneteenth celebration planning finalized; new large-print "
      "collection shelved in the reading room."),
 ]
 
 
-def _minutes_sections(meeting_dt: datetime, flavor: tuple[str, str, str]) -> list[dict]:
+def _minutes_sections(
+    meeting_dt: datetime, flavor: tuple[str, str, str], library_name: str
+) -> list[dict]:
     received, bills, highlight = flavor
     label = meeting_dt.strftime("%B %d, %Y")
     return [
         {"order": 1, "title": "Call to Order",
          "content": f"The regular meeting of the Board of Trustees was called to order at "
-                    f"6:30pm on {label} at the Orange Public Library."},
+                    f"6:30pm on {label} at the {library_name}."},
         {"order": 2, "title": "Roll Call",
          "content": "All five trustees present. Quorum met."},
         {"order": 3, "title": "Public Participation",
@@ -377,12 +447,14 @@ async def _seed_hours(db: AsyncSession) -> tuple[int, int]:
     return len(WEEKLY_HOURS), closures
 
 
-async def _seed_board(db: AsyncSession) -> tuple[int, int]:
+async def _seed_board(db: AsyncSession, branding: dict) -> tuple[int, int]:
     existing = (await db.execute(select(func.count()).select_from(BoardMember))).scalar_one()
     if existing:
         return 0, 0
 
-    for i, (name, position) in enumerate(BOARD_ROSTER):
+    roster = branding["board_roster"]
+    library_name = branding["library_name"]
+    for i, (name, position) in enumerate(roster):
         db.add(BoardMember(
             full_name=name,
             position=position,
@@ -393,7 +465,7 @@ async def _seed_board(db: AsyncSession) -> tuple[int, int]:
             is_chair=(i == 0),
         ))
 
-    present = [{"name": name, "title": position} for name, position in BOARD_ROSTER]
+    present = [{"name": name, "title": position} for name, position in roster]
     meetings = 0
     completed = 0
     for d in BOARD_MEETING_DATES_2026:
@@ -401,12 +473,12 @@ async def _seed_board(db: AsyncSession) -> tuple[int, int]:
         meeting = BoardMeeting(
             meeting_type="regular",
             title=f"Board of Trustees Meeting: {d.strftime('%B %Y')}",
-            description="Regular monthly meeting of the Orange Public Library Board of "
+            description=f"Regular monthly meeting of the {library_name} Board of "
                         "Trustees. All meetings are open to the public.",
             scheduled_date=start,
             start_time=start,
             end_time=start + timedelta(minutes=90),
-            location="Orange Public Library, 348 Main Street",
+            location=f"{library_name}, {branding['address_line1']}",
             notice_status="posted",
             notice_posted_at=start - timedelta(days=14),
             public_comment_enabled=True,
@@ -425,7 +497,7 @@ async def _seed_board(db: AsyncSession) -> tuple[int, int]:
                 # groups under the meeting's month instead of the seed date.
                 created_at=start + timedelta(days=7),
                 status="approved",
-                sections=_minutes_sections(start, _MINUTES_FLAVOR[completed]),
+                sections=_minutes_sections(start, _MINUTES_FLAVOR[completed], library_name),
                 meeting_called_to_order_at=start,
                 meeting_adjourned_at=start + timedelta(minutes=90),
                 members_present=present,
@@ -440,7 +512,7 @@ async def _seed_board(db: AsyncSession) -> tuple[int, int]:
             db.add(meeting)
         meetings += 1
     await db.flush()
-    return len(BOARD_ROSTER), meetings
+    return len(roster), meetings
 
 
 async def _get_or_create_library(db: AsyncSession, branding: dict) -> tuple[LibrarySystem, Branch]:
@@ -489,9 +561,13 @@ async def _get_or_create_library(db: AsyncSession, branding: dict) -> tuple[Libr
 async def _seed_branding(db: AsyncSession, branding: dict) -> None:
     result = await db.execute(select(LibraryBranding).where(LibraryBranding.id == 1))
     row = result.scalar_one_or_none()
-    if row is None:
-        row = LibraryBranding(id=1)
-        db.add(row)
+    if row is not None:
+        # A real library already branded this install (setup wizard / admin
+        # PUT /branding). Loading demo data must not clobber their identity
+        # with the demo profile's.
+        return
+    row = LibraryBranding(id=1)
+    db.add(row)
     row.library_name = branding["library_name"]
     row.library_short_name = branding["code"]
     row.domain = branding.get("domain", "")
@@ -526,7 +602,7 @@ def _isbn_for(work_id: int) -> str:
     return f"978{(1000000 + work_id * 97) % 10000000:07d}"
 
 
-async def _seed_catalog(db: AsyncSession, branch: Branch) -> list[CatalogItem]:
+async def _seed_catalog(db: AsyncSession, branch: Branch, code: str) -> list[CatalogItem]:
     works = json.loads(FIXTURE_PATH.read_text())
     items: list[CatalogItem] = []
     barcode_n = 0
@@ -553,7 +629,7 @@ async def _seed_catalog(db: AsyncSession, branch: Branch) -> list[CatalogItem]:
                 cataloging_status=CatalogingStatus.CATALOGED,
                 cataloged_at=SEED_DATE,
                 location=work["category"].replace("_", " ").title(),
-                barcode=f"ORPL{barcode_n:07d}",
+                barcode=f"{code}{barcode_n:07d}",
                 is_large_print=(item_type == ItemType.book and copy_n % 5 == 4),
                 binding=(BookBinding.hardback if copy_n % 2 == 0 else BookBinding.paperback)
                 if item_type == ItemType.book
@@ -575,7 +651,7 @@ async def _seed_catalog(db: AsyncSession, branch: Branch) -> list[CatalogItem]:
     return items
 
 
-async def _seed_patrons(db: AsyncSession, lib_sys: LibrarySystem) -> list[User]:
+async def _seed_patrons(db: AsyncSession, lib_sys: LibrarySystem, code: str) -> list[User]:
     patrons: list[User] = []
     count = 60
     for i in range(count):
@@ -594,7 +670,7 @@ async def _seed_patrons(db: AsyncSession, lib_sys: LibrarySystem) -> list[User]:
             is_active=True,
             email_verified=True,
             patron_status=PatronStatus.ACTIVE,
-            library_card=f"ORPL{200000 + i}",
+            library_card=f"{code}{200000 + i}",
             home_library_system_id=lib_sys.id,
             date_of_birth=dob,
             card_type="full",
@@ -605,7 +681,9 @@ async def _seed_patrons(db: AsyncSession, lib_sys: LibrarySystem) -> list[User]:
     return patrons
 
 
-async def _seed_staff(db: AsyncSession, lib_sys: LibrarySystem) -> list[User]:
+async def _seed_staff(
+    db: AsyncSession, lib_sys: LibrarySystem, email_domain: str
+) -> list[User]:
     staff: list[User] = []
     for first, last, staff_role, role in STAFF:
         if role == UserRole.SUPER_ADMIN:
@@ -617,7 +695,7 @@ async def _seed_staff(db: AsyncSession, lib_sys: LibrarySystem) -> list[User]:
             password_hash = hash_password(_DEMO_SUPERADMIN_PASSWORD)
         else:
             password_hash = _DEMO_ROLE_HASHES[role]
-        email = f"{first.lower()}.{last.lower()}@orangepubliclibrary.example.org"
+        email = f"{first.lower()}.{last.lower()}@{email_domain}"
         user = User(
             first_name=first,
             last_name=last,
@@ -770,32 +848,31 @@ ANNOUNCEMENTS = [
 ]
 
 # (title, slug, body, tldr, author_first_last_or_name, role, read_time, views, day_offset)
+# {library_name}/{city} are filled from the active profile at seed time;
+# featured images come from the profile's blog_images list (same order).
 BLOG_POSTS = [
     ("Welcome to our new library website", "welcome-new-website",
-     "We're thrilled to unveil the new Orange Public Library website. It's faster, "
+     "We're thrilled to unveil the new {library_name} website. It's faster, "
      "easier to search, and works beautifully on your phone.\n\nBrowse the catalog, "
      "sign up for programs, and see what's new -- all in one place. Have feedback? "
      "Tell us at the front desk. This is your library, and your website.",
      "A faster, friendlier home for everything the library offers.",
-     "Orange Public Library", "Staff", 4, 142, -10,
-     "/orange-exterior-hero.jpg"),
+     "{library_name}", "Staff", 4, 142, -10),
     ("Five great reads for a cozy weekend", "five-cozy-reads",
      "The evenings are getting cooler, which means it's the perfect time to curl up "
      "with a good book.\n\nOur staff pulled together a handful of favorites -- from a "
      "quiet family drama to a page-turning mystery. Stop by the Staff Picks shelf near "
      "the entrance, or ask any of us for a recommendation. We love talking books.",
      "Staff-picked comfort reads for the season.",
-     "Grace Ibeh", "Youth Services", 3, 89, -6,
-     "/orange-interior-hero.jpg"),
-    ("What's happening this summer at Orange", "summer-programs-roundup",
+     "Grace Ibeh", "Youth Services", 3, 89, -6),
+    ("What's happening this summer at {city}", "summer-programs-roundup",
      "From bilingual storytimes to job-search help, this summer is packed.\n\n"
      "Highlights include our ESL Conversation Circle on Tuesdays, the Local Voices "
      "author series, and a brand-new Maker Monday for teens. Registration is open now "
      "for programs that fill up fast. See the full calendar on our Events page -- we "
      "hope to see you here.",
      "Storytimes, author talks, ESL, and maker programs all summer.",
-     "Naomi Fischer", "Programs", 3, 64, -3,
-     "/images/families-community.webp"),
+     "Naomi Fischer", "Programs", 3, 64, -3),
 ]
 
 
@@ -947,7 +1024,7 @@ async def _seed_event_registrations(db: AsyncSession, events: list[Event]) -> tu
     return regs, waits
 
 
-async def _seed_announcements(db: AsyncSession) -> int:
+async def _seed_announcements(db: AsyncSession, branding: dict) -> int:
     for title, content, summary, category, priority, banner, off in ANNOUNCEMENTS:
         db.add(Announcement(
             title=title, content=content, summary=summary, category=category,
@@ -955,39 +1032,47 @@ async def _seed_announcements(db: AsyncSession) -> int:
             active=True, pinned=(off == -20), show_on_homepage=True,
             show_banner=banner, dismissible=True,
             published_at=SEED_DATE + timedelta(days=off),
-            created_by_name="Orange Public Library",
+            created_by_name=branding["library_name"],
         ))
     await db.flush()
     return len(ANNOUNCEMENTS)
 
 
-async def _seed_blog(db: AsyncSession) -> int:
-    for title, slug, body, tldr, author, role, rt, views, off, image in BLOG_POSTS:
+async def _seed_blog(db: AsyncSession, branding: dict) -> int:
+    fills = {"library_name": branding["library_name"], "city": branding["city"]}
+    images = branding["blog_images"]
+    for i, (title, slug, body, tldr, author, role, rt, views, off) in enumerate(BLOG_POSTS):
         db.add(BlogPost(
-            title=title, slug=slug, body=body, tldr=tldr,
-            author_name=author, author_role=role,
+            title=title.format(**fills), slug=slug,
+            body=body.format(**fills), tldr=tldr.format(**fills),
+            author_name=author.format(**fills), author_role=role,
             status=BlogPostStatus.published,
             published_at=SEED_DATE + timedelta(days=off),
             read_time_minutes=rt, view_count=views,
-            featured_image=image,
+            featured_image=images[i % len(images)],
         ))
     await db.flush()
     return len(BLOG_POSTS)
 
 
-async def seed_demo(db: AsyncSession, *, branding: dict = ORANGE) -> dict:
+async def seed_demo(db: AsyncSession, *, branding: dict | None = None) -> dict:
     """Populate a fresh install with a realistic demo dataset.
 
-    Idempotent-ish: see module docstring and ``_already_seeded``.
+    The seed identity defaults to the FICTIONAL Little Schitt Creek profile;
+    set DEMO_PROFILE=orange (or pass ``branding=ORANGE``) for the Orange
+    demo instance. Idempotent-ish: see module docstring and ``_already_seeded``.
     """
+    if branding is None:
+        branding = _default_profile()
+
     if await _already_seeded(db):
         return {"skipped": True, "reason": "catalog already seeded"}
 
     lib_sys, branch = await _get_or_create_library(db, branding)
     await _seed_branding(db, branding)
-    items = await _seed_catalog(db, branch)
-    patrons = await _seed_patrons(db, lib_sys)
-    staff = await _seed_staff(db, lib_sys)
+    items = await _seed_catalog(db, branch, branding["code"])
+    patrons = await _seed_patrons(db, lib_sys, branding["code"])
+    staff = await _seed_staff(db, lib_sys, branding["staff_email_domain"])
     events = await _seed_events(db, branch)
     checkouts, holds = await _seed_circulation(db, items, patrons, branch)
 
@@ -998,10 +1083,10 @@ async def seed_demo(db: AsyncSession, *, branding: dict = ORANGE) -> dict:
     reviews = await _seed_reviews(db, items, patrons, staff)
     staff_picks = await _seed_staff_picks(db, items, staff)
     registrations, waitlists = await _seed_event_registrations(db, events)
-    announcements = await _seed_announcements(db)
-    blog_posts = await _seed_blog(db)
+    announcements = await _seed_announcements(db, branding)
+    blog_posts = await _seed_blog(db, branding)
     hours_days, holiday_closures = await _seed_hours(db)
-    board_members, board_meetings = await _seed_board(db)
+    board_members, board_meetings = await _seed_board(db, branding)
 
     await db.commit()
     return {
