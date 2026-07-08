@@ -9,6 +9,7 @@ injected for crawlers and social media previews.
 Used by nginx: bot user-agents get proxied here instead of the static SPA.
 """
 import json
+import re
 from app.core.logging import get_logger
 from pathlib import Path
 from typing import Optional
@@ -36,29 +37,16 @@ router = APIRouter(tags=["seo"])
 # Cache the template HTML in memory
 _INDEX_HTML: Optional[str] = None
 
-# Substrings that _inject_meta will try to .replace() on the fetched shell.
-# If any of these aren't in the shell, the corresponding meta-tag injection
-# silently no-ops in production. The drift check below logs ERROR on each
-# miss so monitoring catches Vite/index.html regressions early.
-#
-# Note: ``<div id="root">`` is used by _inject_meta's body_hero_html param
-# (e.g. the /discover and /banned-books templates) to anchor server-rendered
-# body content before React mounts. Adding new body-injecting handlers needs
-# both head- and body-side placeholders in this tuple so the drift validator
-# covers the body-content path too.
+# Structural anchors _inject_meta depends on in the fetched shell. Meta/link
+# tags are matched by tag SHAPE (attribute key), not by their current content,
+# and are inserted before </head> when absent — so a tenant editing
+# frontend/index.html copy cannot silently break SSR injection. Only these
+# anchors are load-bearing: ``</head>`` (insertion point for meta/JSON-LD/
+# preloads) and ``<div id="root">`` (body_hero_html anchor for e.g. the
+# /discover and /banned-books templates). ``<title>`` is checked as an
+# early-warning that the fetched document is a real SPA shell.
 _REQUIRED_PLACEHOLDERS: tuple[str, ...] = (
-    "<title>Library</title>",
-    'og:title" content="L30. A complete library system. Free, open-source, yours."',
-    'og:description" content="Tour a full working demo library. The community is fictional. The software is real."',
-    'twitter:title" content="L30. A complete library system. Free, open-source, yours."',
-    'twitter:description" content="Tour a full working demo library. The community is fictional. The software is real."',
-    'name="description" content="L30 Library - Search the catalog, reserve a room, check your holds, find events."',
-    'og:url" content="https://l30.org/"',
-    'og:type" content="website"',
-    '<link rel="canonical" href="https://l30.org/" />',
-    '<meta name="robots" content="index, follow" />',
-    'og:image" content="https://l30.org/og-image.png"',
-    'twitter:image" content="https://l30.org/og-image.png"',
+    "<title>",
     "</head>",
     '<div id="root">',
 )
@@ -70,8 +58,8 @@ def _validate_template_placeholders(html: str) -> None:
         return
     logger.error(
         "SSR template drift: %d expected placeholder string(s) not found in the served "
-        "frontend shell. _inject_meta replacements will silently no-op for these. "
-        "Verify frontend/index.html source matches the replace targets in seo_meta.py. "
+        "frontend shell. Head/body injection anchored on these will silently no-op. "
+        "Verify the served frontend shell is a real SPA index.html. "
         "Missing: %s",
         len(missing),
         ", ".join(repr(p[:60]) for p in missing),
@@ -105,32 +93,73 @@ async def _get_index_html() -> str:
     except Exception as e:  # noqa: BLE001  # frontend index fetch best-effort — fall back to minimal SEO
         logger.warning("Could not fetch index.html from frontend: %s", e)
 
-    # Minimal SEO-only fallback (crawlers only need meta tags)
-    _INDEX_HTML = """<!DOCTYPE html>
+    # Minimal SEO-only fallback (crawlers only need meta tags). Derived from
+    # settings so a forked deployment never advertises another library's
+    # identity when the SPA shell is unreachable.
+    settings = get_settings()
+    base = settings.frontend_url.rstrip("/")
+    library = _escape(settings.library_name)
+    tagline = f"Search the catalog, reserve a room, check your holds, find events at {library}."
+    _INDEX_HTML = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="L30 Library - Search the catalog, reserve a room, check your holds, find events." />
+<meta name="description" content="{tagline}" />
 <title>Library</title>
-<meta property="og:site_name" content="L30 Library">
+<meta property="og:site_name" content="{library}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://l30.org/">
-<meta property="og:title" content="L30. A complete library system. Free, open-source, yours.">
-<meta property="og:description" content="Tour a full working demo library. The community is fictional. The software is real.">
-<meta property="og:image" content="https://l30.org/og-image.png">
+<meta property="og:url" content="{base}/">
+<meta property="og:title" content="{library}">
+<meta property="og:description" content="{tagline}">
+<meta property="og:image" content="{base}/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="L30. A complete library system. Free, open-source, yours.">
-<meta name="twitter:description" content="Tour a full working demo library. The community is fictional. The software is real.">
-<meta name="twitter:image" content="https://l30.org/og-image.png">
-<link rel="alternate" type="text/calendar" title="L30 Library Events" href="/api/v1/events/calendar.ics" />
-<link rel="canonical" href="https://l30.org/" />
+<meta name="twitter:title" content="{library}">
+<meta name="twitter:description" content="{tagline}">
+<meta name="twitter:image" content="{base}/og-image.png">
+<link rel="alternate" type="text/calendar" title="{library} Events" href="/api/v1/events/calendar.ics" />
+<link rel="canonical" href="{base}/" />
 <meta name="robots" content="index, follow" />
 </head>
 <body><div id="root"></div></body>
 </html>"""
     _validate_template_placeholders(_INDEX_HTML)
     return _INDEX_HTML
+
+
+def _set_tag(html: str, pattern: str, replacement_tag: str) -> str:
+    """Replace the first tag matching ``pattern`` with ``replacement_tag``,
+    inserting the tag before ``</head>`` when the shell has no match.
+
+    Matching is structural (tag shape, not current content), so tenant edits
+    to frontend/index.html copy can't silently no-op the injection. The
+    lambda replacement avoids re.sub backslash-escape interpretation of the
+    injected content.
+    """
+    new_html, n = re.subn(
+        pattern, lambda _m: replacement_tag, html, count=1, flags=re.DOTALL
+    )
+    if n:
+        return new_html
+    return html.replace("</head>", f"  {replacement_tag}\n  </head>", 1)
+
+
+def _meta_pattern(attr: str, key: str) -> str:
+    """Pattern for ``<meta {attr}="{key}" content="...">`` in either
+    attribute order, single- or double-quoted."""
+    key_re = re.escape(key)
+    return (
+        rf'<meta\s+{attr}=["\']{key_re}["\']\s+content=["\'][^"\']*["\']\s*/?>'
+        rf'|<meta\s+content=["\'][^"\']*["\']\s+{attr}=["\']{key_re}["\']\s*/?>'
+    )
+
+
+def _set_meta(html: str, attr: str, key: str, value: str) -> str:
+    return _set_tag(
+        html,
+        _meta_pattern(attr, key),
+        f'<meta {attr}="{key}" content="{_escape(value)}" />',
+    )
 
 
 async def _inject_meta(
@@ -147,56 +176,24 @@ async def _inject_meta(
     article_meta: Optional[dict] = None,
 ) -> str:
     html = await _get_index_html()
-    html = html.replace(
-        "<title>Library</title>",
-        f"<title>{_escape(title)}</title>",
-    )
-    html = html.replace(
-        'og:title" content="L30. A complete library system. Free, open-source, yours."',
-        f'og:title" content="{_escape(title)}"',
-    )
-    html = html.replace(
-        'og:description" content="Tour a full working demo library. The community is fictional. The software is real."',
-        f'og:description" content="{_escape(description)}"',
-    )
-    html = html.replace(
-        'twitter:title" content="L30. A complete library system. Free, open-source, yours."',
-        f'twitter:title" content="{_escape(title)}"',
-    )
-    html = html.replace(
-        'twitter:description" content="Tour a full working demo library. The community is fictional. The software is real."',
-        f'twitter:description" content="{_escape(description)}"',
-    )
-    html = html.replace(
-        'name="description" content="L30 Library - Search the catalog, reserve a room, check your holds, find events."',
-        f'name="description" content="{_escape(description)}"',
-    )
-    html = html.replace(
-        'og:url" content="https://l30.org/"',
-        f'og:url" content="{_escape(canonical_url)}"',
-    )
-    html = html.replace(
-        'og:type" content="website"',
-        f'og:type" content="{_escape(og_type)}"',
-    )
-    html = html.replace(
-        '<link rel="canonical" href="https://l30.org/" />',
+    html = _set_tag(html, r"<title>.*?</title>", f"<title>{_escape(title)}</title>")
+    html = _set_meta(html, "property", "og:title", title)
+    html = _set_meta(html, "property", "og:description", description)
+    html = _set_meta(html, "name", "twitter:title", title)
+    html = _set_meta(html, "name", "twitter:description", description)
+    html = _set_meta(html, "name", "description", description)
+    html = _set_meta(html, "property", "og:url", canonical_url)
+    html = _set_meta(html, "property", "og:type", og_type)
+    html = _set_tag(
+        html,
+        r'<link\s+rel=["\']canonical["\']\s+href=["\'][^"\']*["\']\s*/?>',
         f'<link rel="canonical" href="{_escape(canonical_url)}" />',
     )
     if robots:
-        html = html.replace(
-            '<meta name="robots" content="index, follow" />',
-            f'<meta name="robots" content="{_escape(robots)}" />',
-        )
+        html = _set_meta(html, "name", "robots", robots)
     if image:
-        html = html.replace(
-            'og:image" content="https://l30.org/og-image.png"',
-            f'og:image" content="{_escape(image)}"',
-        )
-        html = html.replace(
-            'twitter:image" content="https://l30.org/og-image.png"',
-            f'twitter:image" content="{_escape(image)}"',
-        )
+        html = _set_meta(html, "property", "og:image", image)
+        html = _set_meta(html, "name", "twitter:image", image)
     if json_ld:
         payload = json.dumps(json_ld, ensure_ascii=False).replace("</", "<\\/")
         ld_tag = f'<script type="application/ld+json">{payload}</script>'
