@@ -21,7 +21,16 @@ export interface ConfirmDialogProps {
   /** Alias for onCancel */
   onClose?: () => void
   loading?: boolean
-  /** Disable the confirm button (e.g. a required field hasn't been filled in yet) */
+  /**
+   * Disable the confirm button (e.g. a required field hasn't been filled in
+   * yet). Defaults to false -- if `message` embeds an input the caller
+   * treats as required (a reject-reason textarea, say), wiring the matching
+   * `confirmDisabled` is on the call site. `message` is a plain
+   * `React.ReactNode`, so nothing here type-checks that pairing; a call site
+   * that adds a "required" field to its message and forgets `confirmDisabled`
+   * compiles clean and just lets an empty submit through (see the Applications
+   * tab reject-reason parity fix, 2026-07-08).
+   */
   confirmDisabled?: boolean
 }
 
