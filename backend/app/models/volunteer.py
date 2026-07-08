@@ -669,10 +669,18 @@ class GeneralVolunteerHourLog(Base):
     verification_notes = Column(Text, nullable=True)
     rejected_reason = Column(Text, nullable=True)
 
+    # Rejection
+    rejected_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True
+    )
+    rejected_at = Column(DateTime(timezone=True), nullable=True)
+
     # Relationships
     volunteer = relationship("Volunteer", backref="hour_logs")
     shift_signup = relationship("ShiftSignup", backref="hour_logs")
-    verified_by = relationship("User")
+    verified_by = relationship("User", foreign_keys=[verified_by_id])
+    rejected_by = relationship("User", foreign_keys=[rejected_by_id])
 
     __table_args__ = (
         Index("ix_general_volunteer_hour_logs_volunteer_date", "volunteer_id", "log_date"),

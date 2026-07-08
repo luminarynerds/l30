@@ -807,6 +807,36 @@ async def create_shift(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
+def _serialize_shift(shift: VolunteerShift, *, staff: bool = False) -> dict:
+    """Response shaping shared by the patron-facing /shifts list and the
+    staff /shifts/staff list. Staff variant adds role_category + cancelled."""
+    data = {
+        "id": shift.id,
+        "title": shift.title,
+        "description": shift.description,
+        "shift_date": shift.shift_date,
+        "start_time": shift.start_time,
+        "end_time": shift.end_time,
+        "location": shift.location,
+        "volunteers_needed": shift.volunteers_needed,
+        "volunteers_signed_up": shift.volunteers_signed_up,
+        "spots_available": max(0, shift.volunteers_needed - shift.volunteers_signed_up),
+    }
+    if staff:
+        data["role_category"] = shift.role_category
+        data["cancelled"] = bool(shift.cancelled)
+    return data
+
+
+def _validate_role_category(role_category: Optional[str]) -> None:
+    if role_category is None:
+        return
+    try:
+        VolunteerRoleCategory(role_category)  # 400 on junk, not a DB error
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
+
+
 @router.get("/shifts")
 async def list_available_shifts(
     role_category: Optional[str] = Query(None),
@@ -816,6 +846,8 @@ async def list_available_shifts(
     db: AsyncSession = Depends(get_db),
 ):
     """List available volunteer shifts."""
+    _validate_role_category(role_category)
+
     # isnot(True), not == False: legacy/raw-inserted rows have NULL cancelled,
     # and NULL == False filters them out — every seeded shift was invisible.
     query = select(VolunteerShift).where(VolunteerShift.cancelled.isnot(True))
@@ -838,21 +870,7 @@ async def list_available_shifts(
     shifts = result.scalars().all()
 
     return {
-        "shifts": [
-            {
-                "id": shift.id,
-                "title": shift.title,
-                "description": shift.description,
-                "shift_date": shift.shift_date,
-                "start_time": shift.start_time,
-                "end_time": shift.end_time,
-                "location": shift.location,
-                "volunteers_needed": shift.volunteers_needed,
-                "volunteers_signed_up": shift.volunteers_signed_up,
-                "spots_available": max(0, shift.volunteers_needed - shift.volunteers_signed_up)
-            }
-            for shift in shifts
-        ],
+        "shifts": [_serialize_shift(shift) for shift in shifts],
         "total": total,
         "page": page,
         "limit": limit,
@@ -870,6 +888,8 @@ async def list_shifts_staff(
 ):
     """Staff shift list. Unlike the patron-facing /shifts, can optionally
     include cancelled shifts."""
+    _validate_role_category(role_category)
+
     query = select(VolunteerShift)
     if not include_cancelled:
         query = query.where(VolunteerShift.cancelled.isnot(True))
@@ -890,23 +910,7 @@ async def list_shifts_staff(
     shifts = result.scalars().all()
 
     return {
-        "shifts": [
-            {
-                "id": shift.id,
-                "title": shift.title,
-                "description": shift.description,
-                "role_category": shift.role_category,
-                "shift_date": shift.shift_date,
-                "start_time": shift.start_time,
-                "end_time": shift.end_time,
-                "location": shift.location,
-                "volunteers_needed": shift.volunteers_needed,
-                "volunteers_signed_up": shift.volunteers_signed_up,
-                "spots_available": max(0, shift.volunteers_needed - shift.volunteers_signed_up),
-                "cancelled": bool(shift.cancelled),
-            }
-            for shift in shifts
-        ],
+        "shifts": [_serialize_shift(shift, staff=True) for shift in shifts],
         "total": total,
         "page": page,
         "limit": limit,
@@ -1073,6 +1077,8 @@ async def log_volunteer_hours(
 @router.get("/hour-logs", dependencies=[Depends(require_staff)])
 async def list_hour_logs_queue(
     status_filter: str = Query("submitted", alias="status"),
+    page: int = Query(1, ge=1),
+    limit: int = Query(50, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
     """Cross-volunteer hour-log queue for staff review, joined to the
@@ -1082,12 +1088,21 @@ async def list_hour_logs_queue(
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
-    result = await db.execute(
+    query = (
         select(GeneralVolunteerHourLog)
         .options(selectinload(GeneralVolunteerHourLog.volunteer).selectinload(Volunteer.user))
         .where(GeneralVolunteerHourLog.status == status_filter)
-        .order_by(GeneralVolunteerHourLog.log_date.desc())
     )
+
+    # Get total count
+    count_query = select(func.count()).select_from(query.subquery())
+    total = (await db.execute(count_query)).scalar_one()
+
+    # Paginate
+    offset = (page - 1) * limit
+    query = query.order_by(GeneralVolunteerHourLog.log_date.desc()).offset(offset).limit(limit)
+
+    result = await db.execute(query)
     logs = result.scalars().all()
 
     return {
@@ -1107,6 +1122,9 @@ async def list_hour_logs_queue(
             }
             for log in logs
         ],
+        "total": total,
+        "page": page,
+        "limit": limit,
     }
 
 
@@ -1147,6 +1165,7 @@ class RejectHourLogRequest(BaseModel):
 async def reject_hours(
     log_id: int,
     payload: RejectHourLogRequest,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Reject a submitted hour log. Requires a reason; does not touch
@@ -1157,11 +1176,14 @@ async def reject_hours(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Only submitted hour logs can be rejected (current status: {log.status})",
         )
-    log = await HourLogService.reject_hours(db=db, log=log, reason=payload.reason)
+    log = await HourLogService.reject_hours(
+        db=db, log=log, reason=payload.reason, rejector_id=current_user.id
+    )
     return {
         "id": log.id,
         "status": log.status,
         "rejected_reason": log.rejected_reason,
+        "rejected_at": log.rejected_at,
         "message": "Hours rejected",
     }
 
