@@ -100,11 +100,13 @@ async def test_seed_demo_populates(fresh_schema_conn, monkeypatch):
         missing_hash = await count(User, User.email_hash.is_(None))
         assert missing_hash == 0, "every seeded user must have email_hash populated"
 
+        # Default profile is the FICTIONAL Little Schitt Creek universe: a
+        # fork's demo load must never seed a real library's identity.
         branding_row = (
             await session.execute(select(LibraryBranding).where(LibraryBranding.id == 1))
         ).scalar_one_or_none()
         assert branding_row is not None
-        assert branding_row.library_name == "Orange Public Library"
+        assert branding_row.library_name == "Little Schitt Creek Library"
 
         # Re-running must not duplicate the catalog (idempotency gate).
         second = await seed_demo(session)
@@ -133,12 +135,42 @@ async def test_seed_demo_superadmin_optin(fresh_schema_conn, monkeypatch):
         admin = (
             await session.execute(select(User).where(User.role == UserRole.SUPER_ADMIN))
         ).scalar_one()
-        assert admin.email == "avery.sinclair@orangepubliclibrary.example.org"
+        assert admin.email == "avery.sinclair@littleschittcreek.example.org"
         # Logs in with the configured private password, not any role's demo
         # password (the super_admin must never share the low-privilege creds).
         assert verify_password("s3cret-operator-pw", admin.password_hash)
         assert not verify_password("demo-2026-admin", admin.password_hash)
         assert not verify_password("demo-2026-staff", admin.password_hash)
+    finally:
+        await session.close()
+        await engine.dispose()
+
+
+async def test_seed_demo_orange_profile_optin(fresh_schema_conn, monkeypatch):
+    """DEMO_PROFILE=orange seeds the Orange Public Library identity (used only
+    on orange-demo); every board member comes from the Orange roster."""
+    from app.models.board import BoardMember
+    from app.models.library_branding import LibraryBranding
+    from app.seeds.demo_seeder import ORANGE, seed_demo
+
+    monkeypatch.setenv("DEMO_PROFILE", "orange")
+
+    session, engine = await _seeded_session(fresh_schema_conn, monkeypatch)
+    try:
+        result = await seed_demo(session)
+        assert result["skipped"] is False
+
+        branding_row = (
+            await session.execute(select(LibraryBranding).where(LibraryBranding.id == 1))
+        ).scalar_one()
+        assert branding_row.library_name == "Orange Public Library"
+        assert branding_row.card_prefix == "ORPL"
+
+        names = {
+            m.full_name
+            for m in (await session.execute(select(BoardMember))).scalars()
+        }
+        assert names == {name for name, _ in ORANGE["board_roster"]}
     finally:
         await session.close()
         await engine.dispose()
