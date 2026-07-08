@@ -88,21 +88,24 @@ export async function buildSubmitSequence(
   aiPrefs: PlanAi,
   api: typeof fetchApi,
 ): Promise<void> {
-  await api('/setup/admin', { method: 'POST', body: JSON.stringify({
+  // /setup/admin returns an access token for the founding admin: once an
+  // admin exists, the remaining setup endpoints require admin auth.
+  const created = await api<{ access_token?: string }>('/setup/admin', { method: 'POST', body: JSON.stringify({
     first_name: config.admin_first_name, last_name: config.admin_last_name,
     email: config.admin_email, password: config.admin_password }) })
-  await api('/setup/library-info', { method: 'POST', body: JSON.stringify({
+  const token = created?.access_token
+  await api('/setup/library-info', { method: 'POST', token, body: JSON.stringify({
     name: config.library_name, code: config.library_short_name || config.library_name.slice(0, 20),
     email: config.contact_email || null, phone: config.phone || null, address: config.address_line1 || null }) })
-  await api('/setup/branding', { method: 'POST', body: JSON.stringify({
+  await api('/setup/branding', { method: 'POST', token, body: JSON.stringify({
     primary_color: config.primary_color, accent_color: config.accent_color,
     hero_title: config.hero_title || `Welcome to ${config.library_name}`, tagline: config.tagline || null }) })
-  await api('/setup/features', { method: 'POST', body: JSON.stringify({
+  await api('/setup/features', { method: 'POST', token, body: JSON.stringify({
     preset: config.feature_preset, overrides: config.feature_overrides }) })
-  await api('/setup/ai', { method: 'POST', body: JSON.stringify({
+  await api('/setup/ai', { method: 'POST', token, body: JSON.stringify({
     model: aiPrefs.model, temperature: aiPrefs.temperature,
     system_prompt: aiPrefs.system_prompt, guardrails: aiPrefs.guardrails }) })
-  await api('/setup/complete', { method: 'POST' })
+  await api('/setup/complete', { method: 'POST', token })
 }
 
 export default function SetupWizardPage(): React.ReactElement {

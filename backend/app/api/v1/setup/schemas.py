@@ -68,6 +68,10 @@ class DemoWipeRequest(BaseModel):
 class SetupResponse(BaseModel):
     success: bool
     message: str
+    # Only set by POST /setup/admin: auto-login for the founding admin so the
+    # wizard can call the admin-gated remaining steps without a Turnstile'd
+    # login round-trip.
+    access_token: str | None = None
 
 
 class SetupProgressStep(BaseModel):

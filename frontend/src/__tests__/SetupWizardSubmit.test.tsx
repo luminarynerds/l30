@@ -2,7 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const calls: any[] = []
 vi.mock('@/lib/api-client', () => ({
-  fetchApi: vi.fn(async (path: string, opts?: any) => { calls.push({ path, opts }); return {} }),
+  fetchApi: vi.fn(async (path: string, opts?: any) => {
+    calls.push({ path, opts })
+    // /setup/admin returns the founding admin's access token
+    return path === '/setup/admin' ? { access_token: 'founding-admin-token' } : {}
+  }),
 }))
 
 import { buildSubmitSequence } from '@/pages/SetupWizardPage'
@@ -34,6 +38,11 @@ describe('setup wizard submit sequence', () => {
     ])
     const admin = JSON.parse(calls[0].opts.body)
     expect(admin).toEqual(expect.objectContaining({ first_name: 'Moira', last_name: 'Rose', email: 'moira@scpl.test' }))
+    // Every post-admin step carries the founding admin's token (the
+    // endpoints are admin-gated once an admin account exists)
+    for (const c of calls.slice(1)) {
+      expect(c.opts.token, `${c.path} must send the founding admin token`).toBe('founding-admin-token')
+    }
     const feats = JSON.parse(calls[3].opts.body)
     expect(feats).toEqual({ preset: 'small_library', overrides: { events_enabled: true } })
     const ai = JSON.parse(calls[4].opts.body)
