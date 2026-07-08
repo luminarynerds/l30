@@ -755,6 +755,67 @@ async def get_my_deliveries(
     )
 
 
+@router.get("/deliveries/my/upcoming")
+async def get_my_upcoming_deliveries(
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get upcoming deliveries for mobile dashboard."""
+    # Get patron's enrollment
+    enrollment_result = await db.execute(
+        select(HomeDeliveryEnrollment)
+        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
+    )
+    enrollment = enrollment_result.scalar_one_or_none()
+
+    if not enrollment:
+        return {"upcoming": [], "next_delivery": None}
+
+    # Get upcoming deliveries (scheduled in the future)
+    from datetime import date as date_type
+    today = date_type.today()
+
+    result = await db.execute(
+        select(Delivery)
+        .options(joinedload(Delivery.route))
+        .where(
+            Delivery.enrollment_id == enrollment.id,
+            Delivery.scheduled_date >= today,
+            Delivery.status.in_([
+                DeliveryStatus.scheduled,
+                DeliveryStatus.items_selected,
+                DeliveryStatus.packed,
+                DeliveryStatus.out_for_delivery
+            ])
+        )
+        .order_by(Delivery.scheduled_date.asc())
+        .limit(5)
+    )
+    deliveries = result.unique().scalars().all()
+
+    upcoming = []
+    for d in deliveries:
+        time_window = None
+        if d.scheduled_time_start and d.scheduled_time_end:
+            time_window = f"{d.scheduled_time_start} - {d.scheduled_time_end}"
+
+        upcoming.append({
+            "id": d.id,
+            "scheduled_date": d.scheduled_date,
+            "time_window": time_window,
+            "status": d.status,
+            "items_count": d.items_count or 0,
+            "is_out_for_delivery": d.status == DeliveryStatus.out_for_delivery
+        })
+
+    return {
+        "upcoming": upcoming,
+        "next_delivery": upcoming[0] if upcoming else None,
+        "enrollment_status": enrollment.status,
+        "total_deliveries": enrollment.total_deliveries
+    }
+
+
 @router.get("/deliveries/my/{delivery_id}", response_model=DeliveryDetailResponse)
 async def get_my_delivery(
     delivery_id: int,
@@ -969,67 +1030,6 @@ async def track_my_delivery(
         "is_out_for_delivery": delivery.status == DeliveryStatus.out_for_delivery,
         "can_reschedule": delivery.status in [DeliveryStatus.scheduled, DeliveryStatus.items_selected],
         "timeline": timeline
-    }
-
-
-@router.get("/deliveries/my/upcoming")
-async def get_my_upcoming_deliveries(
-    current_user: User = Depends(require_authenticated),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get upcoming deliveries for mobile dashboard."""
-    # Get patron's enrollment
-    enrollment_result = await db.execute(
-        select(HomeDeliveryEnrollment)
-        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
-    )
-    enrollment = enrollment_result.scalar_one_or_none()
-
-    if not enrollment:
-        return {"upcoming": [], "next_delivery": None}
-
-    # Get upcoming deliveries (scheduled in the future)
-    from datetime import date as date_type
-    today = date_type.today()
-
-    result = await db.execute(
-        select(Delivery)
-        .options(joinedload(Delivery.route))
-        .where(
-            Delivery.enrollment_id == enrollment.id,
-            Delivery.scheduled_date >= today,
-            Delivery.status.in_([
-                DeliveryStatus.scheduled,
-                DeliveryStatus.items_selected,
-                DeliveryStatus.packed,
-                DeliveryStatus.out_for_delivery
-            ])
-        )
-        .order_by(Delivery.scheduled_date.asc())
-        .limit(5)
-    )
-    deliveries = result.unique().scalars().all()
-
-    upcoming = []
-    for d in deliveries:
-        time_window = None
-        if d.scheduled_time_start and d.scheduled_time_end:
-            time_window = f"{d.scheduled_time_start} - {d.scheduled_time_end}"
-
-        upcoming.append({
-            "id": d.id,
-            "scheduled_date": d.scheduled_date,
-            "time_window": time_window,
-            "status": d.status,
-            "items_count": d.items_count or 0,
-            "is_out_for_delivery": d.status == DeliveryStatus.out_for_delivery
-        })
-
-    return {
-        "upcoming": upcoming,
-        "next_delivery": upcoming[0] if upcoming else None,
-        "enrollment_status": enrollment.status,
-        "total_deliveries": enrollment.total_deliveries
     }
 
 

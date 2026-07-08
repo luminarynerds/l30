@@ -251,6 +251,58 @@ async def list_my_bookings(
     return [TechAssistanceBookingListResponse.model_validate(b) for b in bookings]
 
 
+@router.get("/history", response_model=PatronBookingHistoryResponse)
+@limiter.limit("60/minute")
+async def get_booking_history(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Get patron's booking history with session notes for continuity.
+
+    Returns all past bookings with their notes, resources, and impact data
+    so staff can prepare for future sessions.
+    """
+    bookings = await tech_booking_service.get_patron_booking_history(
+        db, current_user.id, limit=50
+    )
+
+    # Load related data for each booking
+    detail_responses = []
+    topics_covered = set()
+    for b in bookings:
+        await db.refresh(b, ["session_notes", "resources", "follow_ups", "impact_tracking", "assigned_staff"])
+        detail_responses.append(BookingDetailResponse.model_validate(b))
+        topics_covered.add(b.topic)
+
+    # Get impact summary
+    impact = await tech_booking_service.get_impact_summary(db, current_user.id)
+
+    return PatronBookingHistoryResponse(
+        bookings=detail_responses,
+        total_sessions=len(bookings),
+        topics_covered=list(topics_covered),
+        impact_summary=ImpactSummaryResponse(**impact),
+    )
+
+
+# ============================================================================
+# Impact Summary
+# ============================================================================
+
+@router.get("/impact-summary", response_model=ImpactSummaryResponse)
+@limiter.limit("60/minute")
+async def get_my_impact_summary(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get patron's skill impact summary across all sessions."""
+    impact = await tech_booking_service.get_impact_summary(db, current_user.id)
+    return ImpactSummaryResponse(**impact)
+
+
 @router.get("/{booking_id}", response_model=BookingDetailResponse)
 @limiter.limit("60/minute")
 async def get_booking_details(
@@ -554,62 +606,6 @@ async def cancel_booking(
     await db.commit()
 
     return {"message": "Booking cancelled successfully", "booking_id": booking.id}
-
-
-# ============================================================================
-# Patron History and Continuity
-# ============================================================================
-
-@router.get("/history", response_model=PatronBookingHistoryResponse)
-@limiter.limit("60/minute")
-async def get_booking_history(
-    request: Request,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """
-    Get patron's booking history with session notes for continuity.
-
-    Returns all past bookings with their notes, resources, and impact data
-    so staff can prepare for future sessions.
-    """
-    bookings = await tech_booking_service.get_patron_booking_history(
-        db, current_user.id, limit=50
-    )
-
-    # Load related data for each booking
-    detail_responses = []
-    topics_covered = set()
-    for b in bookings:
-        await db.refresh(b, ["session_notes", "resources", "follow_ups", "impact_tracking", "assigned_staff"])
-        detail_responses.append(BookingDetailResponse.model_validate(b))
-        topics_covered.add(b.topic)
-
-    # Get impact summary
-    impact = await tech_booking_service.get_impact_summary(db, current_user.id)
-
-    return PatronBookingHistoryResponse(
-        bookings=detail_responses,
-        total_sessions=len(bookings),
-        topics_covered=list(topics_covered),
-        impact_summary=ImpactSummaryResponse(**impact),
-    )
-
-
-# ============================================================================
-# Impact Summary
-# ============================================================================
-
-@router.get("/impact-summary", response_model=ImpactSummaryResponse)
-@limiter.limit("60/minute")
-async def get_my_impact_summary(
-    request: Request,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get patron's skill impact summary across all sessions."""
-    impact = await tech_booking_service.get_impact_summary(db, current_user.id)
-    return ImpactSummaryResponse(**impact)
 
 
 # ============================================================================

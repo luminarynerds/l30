@@ -160,6 +160,86 @@ async def list_skills(
     return enriched_skills
 
 
+# ============ GAP ANALYSIS ============
+
+
+@router.get("/skills/gap-analysis", response_model=GapAnalysisResponse)
+async def get_skill_gap_analysis(
+    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    """
+    Compare user current skill levels to role requirements.
+    Returns skills with gaps and recommended courses.
+    """
+    if not is_staff_or_admin(current_user):
+        raise HTTPException(
+            status_code=403, detail="Staff access required for gap analysis"
+        )
+
+    role_name = str(current_user.role)
+
+    requirements_result = await db.execute(
+        select(RoleRequiredSkill)
+        .options(selectinload(RoleRequiredSkill.skill))
+        .where(RoleRequiredSkill.role == role_name)
+    )
+    requirements = requirements_result.scalars().all()
+
+    if not requirements:
+        return GapAnalysisResponse(
+            total_skills_required=0, skills_at_level=0, skills_with_gaps=0, gaps=[]
+        )
+
+    user_skills_result = await db.execute(
+        select(UserSkill).where(UserSkill.user_id == current_user.id)
+    )
+    user_skills = {
+        us.skill_id: us.current_level for us in user_skills_result.scalars().all()
+    }
+
+    gaps = []
+    skills_at_level = 0
+
+    for req in requirements:
+        current_level = user_skills.get(req.skill_id, 0)
+        gap_size = req.required_level - current_level
+
+        if gap_size <= 0:
+            skills_at_level += 1
+            continue
+
+        if req.is_mandatory and gap_size >= 3:
+            priority = "high"
+        elif req.is_mandatory or gap_size >= 2:
+            priority = "medium"
+        else:
+            priority = "low"
+
+        gaps.append(
+            SkillGap(
+                skill_id=req.skill_id,
+                skill_name=req.skill.name,
+                skill_category=req.skill.category,
+                current_level=current_level,
+                required_level=req.required_level,
+                gap_size=gap_size,
+                is_mandatory=req.is_mandatory,
+                priority=priority,
+                recommended_courses=[],
+            )
+        )
+
+    priority_order = {"high": 0, "medium": 1, "low": 2}
+    gaps.sort(key=lambda x: (priority_order[x.priority], -x.gap_size))
+
+    return GapAnalysisResponse(
+        total_skills_required=len(requirements),
+        skills_at_level=skills_at_level,
+        skills_with_gaps=len(gaps),
+        gaps=gaps,
+    )
+
+
 @router.get("/skills/{skill_id}", response_model=SkillResponse)
 async def get_skill(
     skill_id: int,
@@ -291,86 +371,6 @@ async def delete_skill(
     await db.commit()
 
     return {"message": "Skill deactivated"}
-
-
-# ============ GAP ANALYSIS ============
-
-
-@router.get("/skills/gap-analysis", response_model=GapAnalysisResponse)
-async def get_skill_gap_analysis(
-    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
-):
-    """
-    Compare user current skill levels to role requirements.
-    Returns skills with gaps and recommended courses.
-    """
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(
-            status_code=403, detail="Staff access required for gap analysis"
-        )
-
-    role_name = str(current_user.role)
-
-    requirements_result = await db.execute(
-        select(RoleRequiredSkill)
-        .options(selectinload(RoleRequiredSkill.skill))
-        .where(RoleRequiredSkill.role == role_name)
-    )
-    requirements = requirements_result.scalars().all()
-
-    if not requirements:
-        return GapAnalysisResponse(
-            total_skills_required=0, skills_at_level=0, skills_with_gaps=0, gaps=[]
-        )
-
-    user_skills_result = await db.execute(
-        select(UserSkill).where(UserSkill.user_id == current_user.id)
-    )
-    user_skills = {
-        us.skill_id: us.current_level for us in user_skills_result.scalars().all()
-    }
-
-    gaps = []
-    skills_at_level = 0
-
-    for req in requirements:
-        current_level = user_skills.get(req.skill_id, 0)
-        gap_size = req.required_level - current_level
-
-        if gap_size <= 0:
-            skills_at_level += 1
-            continue
-
-        if req.is_mandatory and gap_size >= 3:
-            priority = "high"
-        elif req.is_mandatory or gap_size >= 2:
-            priority = "medium"
-        else:
-            priority = "low"
-
-        gaps.append(
-            SkillGap(
-                skill_id=req.skill_id,
-                skill_name=req.skill.name,
-                skill_category=req.skill.category,
-                current_level=current_level,
-                required_level=req.required_level,
-                gap_size=gap_size,
-                is_mandatory=req.is_mandatory,
-                priority=priority,
-                recommended_courses=[],
-            )
-        )
-
-    priority_order = {"high": 0, "medium": 1, "low": 2}
-    gaps.sort(key=lambda x: (priority_order[x.priority], -x.gap_size))
-
-    return GapAnalysisResponse(
-        total_skills_required=len(requirements),
-        skills_at_level=skills_at_level,
-        skills_with_gaps=len(gaps),
-        gaps=gaps,
-    )
 
 
 # ============ SKILLS SUMMARY (current user) ============

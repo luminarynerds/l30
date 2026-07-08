@@ -116,6 +116,72 @@ async def update_my_volunteer_profile(
 
 
 # ============================================================================
+# My Hours (Volunteer Self-Service)
+# ============================================================================
+
+@router.get("/my-hours", response_model=VolunteerHourLogListResponse)
+async def get_my_hours(
+    start_date: Optional[date] = Query(None),
+    end_date: Optional[date] = Query(None),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get current user's volunteer hours."""
+    # Get volunteer profile
+    volunteer_result = await db.execute(
+        select(DeliveryVolunteer)
+        .where(DeliveryVolunteer.user_id == current_user.id)
+    )
+    volunteer = volunteer_result.scalar_one_or_none()
+
+    if not volunteer:
+        return VolunteerHourLogListResponse(logs=[], total=0, total_hours=0, limit=limit, offset=offset)
+
+    query = select(VolunteerHourLog).where(VolunteerHourLog.volunteer_id == volunteer.id)
+    count_query = select(func.count(VolunteerHourLog.id)).where(
+        VolunteerHourLog.volunteer_id == volunteer.id
+    )
+    hours_query = select(func.sum(VolunteerHourLog.hours)).where(
+        VolunteerHourLog.volunteer_id == volunteer.id
+    )
+
+    if start_date:
+        query = query.where(VolunteerHourLog.date >= start_date)
+        count_query = count_query.where(VolunteerHourLog.date >= start_date)
+        hours_query = hours_query.where(VolunteerHourLog.date >= start_date)
+    if end_date:
+        query = query.where(VolunteerHourLog.date <= end_date)
+        count_query = count_query.where(VolunteerHourLog.date <= end_date)
+        hours_query = hours_query.where(VolunteerHourLog.date <= end_date)
+
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    total_hours_result = await db.execute(hours_query)
+    total_hours = total_hours_result.scalar() or 0
+
+    query = query.order_by(VolunteerHourLog.date.desc()).limit(limit).offset(offset)
+    result = await db.execute(query)
+    logs = result.scalars().all()
+
+    return VolunteerHourLogListResponse(
+        logs=[
+            VolunteerHourLogResponse(
+                **{k: v for k, v in log.__dict__.items() if not k.startswith("_")},
+                volunteer_name=current_user.full_name
+            )
+            for log in logs
+        ],
+        total=total,
+        total_hours=round(total_hours, 2),
+        limit=limit,
+        offset=offset
+    )
+
+
+# ============================================================================
 # Staff Volunteer Management
 # ============================================================================
 
@@ -563,72 +629,6 @@ async def verify_volunteer_hours(
         **{k: v for k, v in log.__dict__.items() if not k.startswith("_")},
         volunteer_name=log.volunteer.user.full_name if log.volunteer and log.volunteer.user else None,
         verified_by_name=staff_user.full_name
-    )
-
-
-# ============================================================================
-# My Hours (Volunteer Self-Service)
-# ============================================================================
-
-@router.get("/my-hours", response_model=VolunteerHourLogListResponse)
-async def get_my_hours(
-    start_date: Optional[date] = Query(None),
-    end_date: Optional[date] = Query(None),
-    limit: int = Query(50, ge=1, le=200),
-    offset: int = Query(0, ge=0),
-    current_user: User = Depends(require_authenticated),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get current user's volunteer hours."""
-    # Get volunteer profile
-    volunteer_result = await db.execute(
-        select(DeliveryVolunteer)
-        .where(DeliveryVolunteer.user_id == current_user.id)
-    )
-    volunteer = volunteer_result.scalar_one_or_none()
-
-    if not volunteer:
-        return VolunteerHourLogListResponse(logs=[], total=0, total_hours=0, limit=limit, offset=offset)
-
-    query = select(VolunteerHourLog).where(VolunteerHourLog.volunteer_id == volunteer.id)
-    count_query = select(func.count(VolunteerHourLog.id)).where(
-        VolunteerHourLog.volunteer_id == volunteer.id
-    )
-    hours_query = select(func.sum(VolunteerHourLog.hours)).where(
-        VolunteerHourLog.volunteer_id == volunteer.id
-    )
-
-    if start_date:
-        query = query.where(VolunteerHourLog.date >= start_date)
-        count_query = count_query.where(VolunteerHourLog.date >= start_date)
-        hours_query = hours_query.where(VolunteerHourLog.date >= start_date)
-    if end_date:
-        query = query.where(VolunteerHourLog.date <= end_date)
-        count_query = count_query.where(VolunteerHourLog.date <= end_date)
-        hours_query = hours_query.where(VolunteerHourLog.date <= end_date)
-
-    total_result = await db.execute(count_query)
-    total = total_result.scalar() or 0
-
-    total_hours_result = await db.execute(hours_query)
-    total_hours = total_hours_result.scalar() or 0
-
-    query = query.order_by(VolunteerHourLog.date.desc()).limit(limit).offset(offset)
-    result = await db.execute(query)
-    logs = result.scalars().all()
-
-    return VolunteerHourLogListResponse(
-        logs=[
-            VolunteerHourLogResponse(
-                **{k: v for k, v in log.__dict__.items() if not k.startswith("_")},
-                volunteer_name=current_user.full_name
-            )
-            for log in logs
-        ],
-        total=total,
-        total_hours=round(total_hours, 2),
-        limit=limit,
-        offset=offset
     )
 
 
