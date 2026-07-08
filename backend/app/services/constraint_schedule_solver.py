@@ -298,7 +298,7 @@ class ConstraintScheduleSolver:
     ) -> Dict[int, Dict]:
         from app.models.staff_schedule_fairness import ScheduleBalanceMetrics
 
-        fairness = {}
+        fairness: Dict[int, Dict] = {}
         for staff_id in staff_ids:
             metrics = self.db.query(ScheduleBalanceMetrics).filter(
                 and_(

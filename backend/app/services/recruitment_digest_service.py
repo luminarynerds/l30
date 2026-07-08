@@ -48,19 +48,19 @@ def _render(books: list[TrackerBook], capped: bool) -> str:
         # title/author/source_url originate from public social posts relayed by the
         # LLM extractor -- escape everything external before it touches email HTML.
         author = html_lib.escape(b.author.name if b.author else "Unknown")
-        title = html_lib.escape(b.title)
+        title = html_lib.escape(str(b.title))
         meta = " -- ".join(
             part
             for part in (
-                _SOURCE_LABELS.get(b.source, html_lib.escape(b.source)),
-                html_lib.escape(b.blurb_credit or ""),
-                f"ISBN {html_lib.escape(b.isbn_13)}" if b.isbn_13 else "unresolved (not in Google Books yet)",
+                _SOURCE_LABELS.get(str(b.source), html_lib.escape(str(b.source))),
+                html_lib.escape(str(b.blurb_credit or "")),
+                f"ISBN {html_lib.escape(str(b.isbn_13))}" if b.isbn_13 else "unresolved (not in Google Books yet)",
                 html_lib.escape(str(b.release_date)) if b.release_date else "",
             )
             if part
         )
         evidence = (
-            f'<a href="{html_lib.escape(b.source_url, quote=True)}">source post</a>'
+            f'<a href="{html_lib.escape(str(b.source_url), quote=True)}">source post</a>'
             if b.source_url
             else "no source link"
         )

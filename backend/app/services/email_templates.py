@@ -73,7 +73,7 @@ def render_vendor_email(po: PurchaseOrder) -> str:
     # Escape vendor- and config-derived fields: this email body is raw HTML.
     lib = html.escape(settings.library_name)
     vendor = html.escape(po.vendor.name if po.vendor else "Vendor")
-    po_number = html.escape(po.po_number)
+    po_number = html.escape(str(po.po_number))
     contact_email = html.escape(branding.contact_email or "")
     phone = html.escape(branding.phone or "")
     total = f"{po.total_amount:.2f}"
