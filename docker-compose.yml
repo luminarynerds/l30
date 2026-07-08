@@ -138,7 +138,7 @@ services:
       - DATABASE_URL=postgresql+asyncpg://${DB_USER:-lsc}:${DB_PASSWORD}@database:5432/${DB_NAME:-lsc_library}
       - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
       - SECRET_KEY=${SECRET_KEY}
-      - JWT_SECRET=${JWT_SECRET}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
       - DEBUG=false
       - ENVIRONMENT=production
       - LOG_LEVEL=${LOG_LEVEL:-INFO}

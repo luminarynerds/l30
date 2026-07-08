@@ -28,7 +28,7 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://l30:test@localhost:5432/l30_library
       REDIS_URL: redis://localhost:6379/0
       SECRET_KEY: test-secret-key-for-ci
-      JWT_SECRET: test-jwt-secret-for-ci
+      JWT_SECRET_KEY: test-jwt-secret-for-ci
       ENVIRONMENT: testing
       PII_ENCRYPTION_ENABLED: "false"
 

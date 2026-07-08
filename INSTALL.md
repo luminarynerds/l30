@@ -138,60 +138,18 @@ cd l30
 
 ## Step 5: Configure your library
 
-Copy the example files:
+Run the same setup script used in Path A. It generates all your secrets
+automatically and asks for your library name, domain, and contact email:
 
 ```
-cp .env.example .env.prod
+./setup.sh
+cp .env .env.prod
 cp branding.json.example branding.json
 ```
 
-Generate your secure values. Run each command, copy the output, and paste
-it into .env.prod in the next step:
-
-```
-# Generate a database credential
-openssl rand -base64 32
-
-# Generate a cache credential
-openssl rand -base64 32
-
-# Generate a secret key
-openssl rand -base64 48
-
-# Generate a JWT secret
-openssl rand -base64 48
-
-# Generate an encryption key (requires python3)
-python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-```
-
-If the last command fails, install the dependency first:
-```
-pip3 install cryptography
-```
-
-Now edit the config file:
-
-```
-nano .env.prod
-```
-
-Find and update these lines (use Ctrl+W to search in nano):
-
-| Find this line | Replace with |
-|----------------|-------------|
-| `DATABASE_URL=postgresql+asyncpg://lsc:GENERATE_STRONG_DB_...` | Use your generated database credential in the URL |
-| `REDIS_PASSWORD=GENERATE_STRONG...` | Paste your generated cache credential |
-| `REDIS_URL=redis://:GENERATE_STRONG...` | Same cache credential after the colon |
-| `SECRET_KEY=GENERATE_SECRET...` | Paste your generated secret key |
-| `JWT_SECRET=GENERATE_JWT...` | Paste your generated JWT secret |
-| `PII_ENCRYPTION_KEY=GENERATE_FERNET...` | Paste your generated encryption key |
-| `FRONTEND_URL=https://...` | `https://yourlibrary.org` |
-| `CORS_ORIGINS=https://yourdomain...` | `https://yourlibrary.org` |
-| `FROM_EMAIL=noreply@l30.org` | `noreply@yourlibrary.org` |
-| `EMAIL_DOMAIN=...` | `yourlibrary.org` |
-
-Save with Ctrl+O, Enter, Ctrl+X.
+`docker-compose.prod.yml` (used in Step 6 below) loads its variables from
+`.env.prod`, so the `cp .env .env.prod` step matters -- don't skip it.
+(`.env.example` is a stub, not a working config -- don't use it.)
 
 Now edit your library branding:
 

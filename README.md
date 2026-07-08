@@ -48,10 +48,14 @@ librarians) or [SELF_HOSTING.md](SELF_HOSTING.md) (for sysadmins).
 ```bash
 git clone https://github.com/luminarynerds/l30.git
 cd l30
-cp .env.example .env.prod
+./setup.sh
+cp .env .env.prod
 ```
 
-> `docker-compose.yml` loads backend variables from `.env.prod`.
+> `docker-compose.yml` loads backend variables from `.env.prod`. `./setup.sh`
+> generates `.env` from `.env.dist` with secrets auto-generated; copy it to
+> `.env.prod` for this compose file to pick up. (`.env.example` is a stub,
+> not a working config -- don't use it.)
 
 ### 2) Start the stack
 
