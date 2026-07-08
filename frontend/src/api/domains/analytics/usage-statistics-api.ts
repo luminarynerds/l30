@@ -155,7 +155,8 @@ export interface IMLSSurveyData {
   }
 }
 
-export type PeriodType = "DAILY" | "WEEKLY" | "MONTHLY" | "QUARTERLY" | "YEARLY"
+// Values are the backend PeriodType StrEnum values (schemas/usage_statistics.py) — lowercase.
+export type PeriodType = "daily" | "weekly" | "monthly" | "quarterly" | "yearly"
 export type ExportFormat = "csv" | "xlsx" | "pdf"
 
 // API Functions
@@ -163,7 +164,7 @@ export type ExportFormat = "csv" | "xlsx" | "pdf"
 export async function fetchDashboard(
   periodStart: string,
   periodEnd: string,
-  periodType: PeriodType = "MONTHLY",
+  periodType: PeriodType = "monthly",
   branchLocation?: string
 ): Promise<UsageStatisticsDashboard> {
   const params = new URLSearchParams({
@@ -179,7 +180,7 @@ export async function fetchDashboard(
 export async function fetchCirculationSummary(
   periodStart: string,
   periodEnd: string,
-  periodType: PeriodType = "MONTHLY",
+  periodType: PeriodType = "monthly",
   branchLocation?: string
 ): Promise<CirculationStatisticsSummary> {
   const params = new URLSearchParams({
@@ -206,7 +207,7 @@ export async function fetchCollectionSummary(
 export async function fetchPatronSummary(
   periodStart: string,
   periodEnd: string,
-  periodType: PeriodType = "MONTHLY",
+  periodType: PeriodType = "monthly",
   branchLocation?: string
 ): Promise<PatronStatisticsSummary> {
   const params = new URLSearchParams({
@@ -222,7 +223,7 @@ export async function fetchPatronSummary(
 export async function fetchProgramSummary(
   periodStart: string,
   periodEnd: string,
-  periodType: PeriodType = "MONTHLY",
+  periodType: PeriodType = "monthly",
   branchLocation?: string
 ): Promise<ProgramStatisticsSummary> {
   const params = new URLSearchParams({
