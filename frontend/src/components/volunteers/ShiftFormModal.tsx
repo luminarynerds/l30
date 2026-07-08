@@ -6,30 +6,23 @@ import { useState } from 'react'
 import { XCircle, Loader2 } from 'lucide-react'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { ROLE_CATEGORY_LABELS } from '@/api/domains/admin/volunteer-api'
-import type { StaffShift } from '@/api/domains/admin/volunteer-api'
+import type { StaffShift, ShiftCreateData, ShiftUpdateData } from '@/api/domains/admin/volunteer-api'
 
 const ROLE_CATEGORY_OPTIONS = Object.entries(ROLE_CATEGORY_LABELS)
 
-export interface ShiftFormSubmitData {
-  title: string
-  role_category: string
-  shift_date: string
-  start_time: string
-  end_time: string
-  duration_hours?: number
-  description?: string
-  location?: string
-  volunteers_needed: number
-}
-
-interface ShiftFormModalProps {
+interface ShiftFormModalProps<T extends ShiftCreateData | ShiftUpdateData = ShiftCreateData> {
   onClose: () => void
-  onSave: (data: ShiftFormSubmitData) => void
+  onSave: (data: T) => void
   saving: boolean
   initial?: StaffShift
 }
 
-export function ShiftFormModal({ onClose, onSave, saving, initial }: ShiftFormModalProps) {
+export function ShiftFormModal<T extends ShiftCreateData | ShiftUpdateData = ShiftCreateData>({
+  onClose,
+  onSave,
+  saving,
+  initial,
+}: ShiftFormModalProps<T>) {
   const isEdit = Boolean(initial)
   const [form, setForm] = useState({
     title: initial?.title ?? '',
@@ -52,10 +45,11 @@ export function ShiftFormModal({ onClose, onSave, saving, initial }: ShiftFormMo
     form.shift_date !== '' &&
     form.start_time !== '' &&
     form.end_time !== '' &&
+    form.volunteers_needed >= 1 &&
     (isEdit || Number(form.duration_hours) > 0)
 
   const handleSave = () => {
-    const data: ShiftFormSubmitData = {
+    const base = {
       title: form.title.trim(),
       role_category: form.role_category,
       shift_date: form.shift_date,
@@ -65,10 +59,14 @@ export function ShiftFormModal({ onClose, onSave, saving, initial }: ShiftFormMo
       location: form.location.trim() || undefined,
       volunteers_needed: form.volunteers_needed,
     }
-    if (!isEdit) {
-      data.duration_hours = Number(form.duration_hours)
+    // The generic T is fixed per call site (create vs. edit never share an
+    // instance), so this is the one place that has to assert it -- the
+    // isEdit branch below is what actually keeps the two shapes honest.
+    if (isEdit) {
+      onSave(base as T)
+    } else {
+      onSave({ ...base, duration_hours: Number(form.duration_hours) } as T)
     }
-    onSave(data)
   }
 
   return (
@@ -121,6 +119,9 @@ export function ShiftFormModal({ onClose, onSave, saving, initial }: ShiftFormMo
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
                 min={1}
               />
+              {form.volunteers_needed < 1 && (
+                <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">Needs at least 1 volunteer.</p>
+              )}
             </div>
           </div>
           <div className={`grid grid-cols-1 gap-4 ${isEdit ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
@@ -155,7 +156,11 @@ export function ShiftFormModal({ onClose, onSave, saving, initial }: ShiftFormMo
               />
             </div>
           </div>
-          {!isEdit && (
+          {isEdit ? (
+            <p className="text-sm text-lsc-dark/70 dark:text-earth-50/70">
+              Duration is set when the shift is created.
+            </p>
+          ) : (
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Duration (hours) *</label>
               <input
@@ -167,6 +172,9 @@ export function ShiftFormModal({ onClose, onSave, saving, initial }: ShiftFormMo
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
                 min={0.25}
               />
+              {form.duration_hours !== '' && Number(form.duration_hours) <= 0 && (
+                <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">Duration must be greater than 0.</p>
+              )}
             </div>
           )}
           <div>

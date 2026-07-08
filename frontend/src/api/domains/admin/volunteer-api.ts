@@ -445,9 +445,11 @@ export const volunteerApi = {
   /**
    * Cross-volunteer hour-log queue for staff review (staff only)
    */
-  listPendingHourLogs: async (status: string = 'submitted') => {
+  listPendingHourLogs: async (status: string = 'submitted', opts?: { page?: number; limit?: number }) => {
     const params = new URLSearchParams();
     params.append('status', status);
+    if (opts?.page) params.append('page', String(opts.page));
+    if (opts?.limit) params.append('limit', String(opts.limit));
     return await api.get(`${BASE_URL}/hour-logs?${params}`);
   },
 
