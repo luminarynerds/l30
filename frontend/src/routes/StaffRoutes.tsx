@@ -39,7 +39,6 @@ const RFIDSimulatorPage = lazyWithRetry(() => import('../pages/RFIDSimulatorPage
 const StaffFeatureFlagsPage = lazyWithRetry(() => import('../components/staff/StaffFeatureFlagsPage'), 'staff-staff-feature-flags-page')
 const StaffLibraryVisitsPage = lazyWithRetry(() => import('../components/staff/StaffLibraryVisitsPage'), 'staff-staff-library-visits-page')
 const StaffStreamingPage = lazyWithRetry(() => import('../pages/StaffStreamingPage'), 'staff-staff-streaming-page')
-const StaffDownloadMonitorPage = lazyWithRetry(() => import('../pages/StaffDownloadMonitorPage'), 'staff-staff-download-monitor-page')
 const StreamingReportsPage = lazyWithRetry(() => import('../pages/StreamingReportsPage'), 'staff-streaming-reports-page')
 const StaffPanicAlertsPage = lazyWithRetry(() => import('../pages/StaffPanicAlertsPage'), 'staff-staff-panic-alerts-page')
 const StaffMedicalEmergencyPage = lazyWithRetry(() => import('../pages/StaffMedicalEmergencyPage'), 'staff-staff-medical-emergency-page')
@@ -276,7 +275,6 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="library-visits" element={<RequireFeature feature="learning_platform_enabled"><Auth><StaffLibraryVisitsPage /></Auth></RequireFeature>} />
       <Route path="streaming" element={<RequireFeature feature="streaming_enabled"><Auth><StaffStreamingPage /></Auth></RequireFeature>} />
       <Route path="streaming/reports" element={<RequireFeature feature="streaming_enabled"><Auth><StreamingReportsPage /></Auth></RequireFeature>} />
-      <Route path="downloads" element={<Auth><StaffDownloadMonitorPage /></Auth>} />
       <Route path="panic-alerts" element={<RequireFeature feature="emergency_services_enabled"><Auth><StaffPanicAlertsPage /></Auth></RequireFeature>} />
       <Route path="medical-emergency" element={<RequireFeature feature="emergency_services_enabled"><Auth><StaffMedicalEmergencyPage /></Auth></RequireFeature>} />
       <Route path="knowledge-base" element={<Auth><StaffKnowledgeBase /></Auth>} />
