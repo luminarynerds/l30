@@ -183,12 +183,12 @@ async def test_event_detail_emits_event_and_breadcrumb_jsonld(client, sample_eve
     assert "Event" in types
     assert "BreadcrumbList" in types
 
-    event_ld = next(e for e in entries if e["@type"] == "Event")
+    event_ld = next(e for e in entries if e.get("@type") == "Event")
     assert event_ld["name"] == sample_event.title
     assert event_ld["location"]["@type"] == "Place"
     assert event_ld["location"]["name"] == "Main Branch — Children's Room"
 
-    crumbs = next(e for e in entries if e["@type"] == "BreadcrumbList")
+    crumbs = next(e for e in entries if e.get("@type") == "BreadcrumbList")
     names = [item["name"] for item in crumbs["itemListElement"]]
     assert names == ["Home", "Events", sample_event.title]
 
@@ -220,7 +220,7 @@ async def test_event_detail_virtual_emits_virtual_location(client, test_db):
     resp = await client.get(f"/api/v1/seo/events/{virtual.id}")
     assert resp.status_code == 200
     entries = _extract_jsonld_blocks(resp.text)
-    event_ld = next(e for e in entries if e["@type"] == "Event")
+    event_ld = next(e for e in entries if e.get("@type") == "Event")
     assert event_ld["eventAttendanceMode"] == "https://schema.org/OnlineEventAttendanceMode"
     assert event_ld["location"]["@type"] == "VirtualLocation"
     assert event_ld["location"]["url"] == "https://meet.example.com/abc"

@@ -33,6 +33,9 @@ def validate_email_allow_test(value: str) -> str:
     import re
     from email_validator import validate_email, EmailNotValidError
 
+    if not isinstance(value, str):
+        raise ValueError("Invalid email: must be a string")
+
     lower = value.lower()
     if any(tld in lower for tld in _RFC2606_RESERVED_TLDS):
         # Do basic email format validation with regex

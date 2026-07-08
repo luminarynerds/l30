@@ -13,6 +13,7 @@ from app.models.reading import (
     ReadingProgram,
     ReadingProgramType,
 )
+from app.services.organization_features_service import OrganizationFeaturesService
 
 
 @pytest.fixture
@@ -24,6 +25,9 @@ async def features_booklist_on(test_db):
     test_db.add(feat)
     await test_db.commit()
     await test_db.refresh(feat)
+    # Redis caches an org-features snapshot across tests; invalidate so
+    # this test's DB row is what gets read/re-cached.
+    await OrganizationFeaturesService.invalidate_cache()
     return feat
 
 
@@ -36,6 +40,7 @@ async def features_booklist_off(test_db):
     test_db.add(feat)
     await test_db.commit()
     await test_db.refresh(feat)
+    await OrganizationFeaturesService.invalidate_cache()
     return feat
 
 

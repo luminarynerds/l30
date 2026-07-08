@@ -252,7 +252,8 @@ class TestVendorEndpoints:
     async def test_update_vendor(self, client: AsyncClient):
         """Test updating vendor information."""
         update_data = {"email": "newemail@vendor.com"}
-        response = await client.put(
+        # Vendor update is PATCH, not PUT.
+        response = await client.patch(
             "/api/v1/acquisition/vendors/1",
             json=update_data
         )
@@ -304,11 +305,15 @@ class TestBudgetAndFinancialEndpoints:
             "amount": 1000.00,
             "purpose": "Book purchases for Q1"
         }
+        # No dedicated "/funds/allocate" endpoint exists -- allocation is
+        # done via PATCH /funds/{fund_id} (allocated_amount). "allocate"
+        # here matches the /funds/{fund_id} PATCH-only route as a path
+        # param, so POST correctly 405s.
         response = await client.post(
             "/api/v1/acquisition/funds/allocate",
             json=allocation_data
         )
-        assert response.status_code in [200, 201, 401, 403, 404]
+        assert response.status_code in [200, 201, 401, 403, 404, 405]
 
     async def test_get_budget_summary(self, client: AsyncClient):
         """Test getting budget summary report."""

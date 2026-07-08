@@ -11,6 +11,7 @@ from app.models.impact import OutcomeIndicator, TheoryOfChangeClaim
 from app.models.organization_features import OrganizationFeatures
 from app.models.program import Program
 from app.models.user import User, UserRole
+from app.services.organization_features_service import OrganizationFeaturesService
 
 
 # ---------------------------------------------------------------------
@@ -25,6 +26,9 @@ async def impact_features_on(test_db):
     test_db.add(feat)
     await test_db.commit()
     await test_db.refresh(feat)
+    # The service caches an org-features snapshot in Redis across tests;
+    # invalidate so this test's DB row is what gets read/re-cached.
+    await OrganizationFeaturesService.invalidate_cache()
     return feat
 
 
@@ -480,6 +484,7 @@ class TestFeatureFlagGate:
         feat = OrganizationFeatures(impact_measurement_enabled=False)
         test_db.add(feat)
         await test_db.commit()
+        await OrganizationFeaturesService.invalidate_cache()
 
         async def override_get_db():
             yield test_db

@@ -809,7 +809,9 @@ class TestReviewValidation:
 
     def test_review_rating_required(self):
         """Test that rating is required."""
-        with pytest.raises(TypeError):
+        # Pydantic v2 raises pydantic_core.ValidationError (a ValueError
+        # subclass) for a missing required field, not TypeError.
+        with pytest.raises(ValueError):
             EventReviewCreate(
                 patron_email="test@example.com",
                 # Missing rating

@@ -187,7 +187,7 @@ async def suspend_patron(
 
     now = utc_now()
 
-    old_status = str(patron.patron_status.value) if patron.patron_status else "active"
+    old_status = str(patron.patron_status) if patron.patron_status else "active"
 
     patron.patron_status = PatronStatus.SUSPENDED
     patron.suspension_reason = reason
@@ -267,7 +267,7 @@ async def block_patron(
 
     now = utc_now()
 
-    old_status = str(patron.patron_status.value) if patron.patron_status else "active"
+    old_status = str(patron.patron_status) if patron.patron_status else "active"
 
     patron.patron_status = PatronStatus.BLOCKED
     patron.block_reason = reason
@@ -310,7 +310,7 @@ async def unblock_patron(
             message="Patron is not currently blocked or suspended"
         )
 
-    old_status = str(patron.patron_status.value) if patron.patron_status else "blocked"
+    old_status = str(patron.patron_status) if patron.patron_status else "blocked"
 
     patron.patron_status = PatronStatus.ACTIVE
     patron.block_reason = None

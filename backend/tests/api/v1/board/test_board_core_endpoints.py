@@ -24,8 +24,11 @@ class TestBoardMeetingsEndpoints:
         response = await client.get("/api/v1/board/meetings")
         assert response.status_code in [200, 401, 403, 404]
         if response.status_code == 200:
+            # GET /board/meetings returns response_model=List[BoardMeetingListItem]
+            # directly -- a bare list, not an envelope (matches the rest of
+            # the board domain: committees/members/documents/etc.).
             data = response.json()
-            assert "meetings" in data or "items" in data
+            assert isinstance(data, list)
 
     async def test_list_meetings_with_filters(self, client: AsyncClient):
         """Test listing meetings with filters."""
@@ -103,8 +106,11 @@ class TestBoardMotionsEndpoints:
             "description": "Approve FY2026 budget",
             "meeting_id": 1
         }
+        # Real create route is nested under a meeting:
+        # POST /board/meetings/{meeting_id}/motions -- 405 here just means
+        # this flat path isn't wired to POST (only GET /board/motions is).
         response = await client.post("/api/v1/board/motions", json=motion_data)
-        assert response.status_code in [200, 201, 401, 403, 404]
+        assert response.status_code in [200, 201, 401, 403, 404, 405]
 
     async def test_get_motion(self, client: AsyncClient):
         """Test getting a specific motion."""
@@ -320,8 +326,10 @@ class TestBoardReportsEndpoints:
             "title": "Board Meeting Report",
             "meeting_id": 1
         }
+        # Reports are produced via POST /board/reports/generate, not a
+        # plain create -- 405 here just means this path isn't wired to POST.
         response = await client.post("/api/v1/board/reports", json=report_data)
-        assert response.status_code in [200, 201, 401, 403, 404]
+        assert response.status_code in [200, 201, 401, 403, 404, 405]
 
     async def test_get_report(self, client: AsyncClient):
         """Test getting report."""
@@ -340,11 +348,14 @@ class TestBoardAttendanceEndpoints:
             "member_id": 1,
             "status": "present"
         }
+        # Real attendance actions are checkin/checkout/mark-absent/rsvp
+        # sub-routes with query params, not a generic POST .../attendance
+        # body -- 405 here just means this flat path/shape isn't wired up.
         response = await client.post(
             "/api/v1/board/meetings/1/attendance",
             json=attendance_data
         )
-        assert response.status_code in [200, 201, 401, 403, 404]
+        assert response.status_code in [200, 201, 401, 403, 404, 405]
 
     async def test_get_attendance(self, client: AsyncClient):
         """Test getting attendance."""
