@@ -306,26 +306,16 @@ def test_required_placeholders_validator_passes_on_real_index_html(caplog):
 
 
 def test_required_placeholders_unchanged_by_blog_routes():
-    """Document that the blog handlers do NOT introduce new substring
-    replacements into _inject_meta — article:* meta tags are injected before
+    """Document that the blog handlers do NOT introduce new structural
+    anchors into _inject_meta — article:* meta tags are injected before
     </head> (which IS in _REQUIRED_PLACEHOLDERS already), so the tuple stays
-    as-is. Locks the contract: if someone adds a new html.replace(...) call
-    inside _inject_meta for a blog field, this test fails and forces them to
-    update _REQUIRED_PLACEHOLDERS at the same time.
+    as-is. Locks the contract: if someone adds a new injection anchor inside
+    _inject_meta for a blog field, this test fails and forces them to update
+    _REQUIRED_PLACEHOLDERS at the same time. (Meta/link tags are matched by
+    tag shape and inserted when absent, so they are NOT anchors.)
     """
     expected = {
-        "<title>Library</title>",
-        'og:title" content="L30. A complete library system. Free, open-source, yours."',
-        'og:description" content="Tour a full working demo library. The community is fictional. The software is real."',
-        'twitter:title" content="L30. A complete library system. Free, open-source, yours."',
-        'twitter:description" content="Tour a full working demo library. The community is fictional. The software is real."',
-        'name="description" content="L30 Library - Search the catalog, reserve a room, check your holds, find events."',
-        'og:url" content="https://l30.org/"',
-        'og:type" content="website"',
-        '<link rel="canonical" href="https://l30.org/" />',
-        '<meta name="robots" content="index, follow" />',
-        'og:image" content="https://l30.org/og-image.png"',
-        'twitter:image" content="https://l30.org/og-image.png"',
+        "<title>",
         "</head>",
         '<div id="root">',
     }
