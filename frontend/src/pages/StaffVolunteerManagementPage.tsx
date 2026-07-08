@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { AdminShell } from '../components/shells/AdminShell'
 import { volunteerApi } from '@/api/domains/admin/volunteer-api'
@@ -26,6 +26,8 @@ import {
   Plus,
   Pencil,
   Ban,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react'
 
 interface ApplicationItem {
@@ -102,6 +104,48 @@ function StatusBadge({ status }: { status: string }) {
     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${styles[status] || styles.inactive}`}>
       {label}
     </span>
+  )
+}
+
+function PaginationControls({
+  page,
+  total,
+  limit,
+  onPageChange,
+}: {
+  page: number
+  total: number
+  limit: number
+  onPageChange: (page: number) => void
+}) {
+  if (total <= limit) return null
+
+  const totalPages = Math.ceil(total / limit)
+
+  return (
+    <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
+      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        Page {page} of {totalPages}
+      </div>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => onPageChange(Math.max(1, page - 1))}
+          disabled={page === 1}
+          aria-label="Previous page"
+          className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <button
+          onClick={() => onPageChange(Math.min(totalPages, page + 1))}
+          disabled={page === totalPages}
+          aria-label="Next page"
+          className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -260,14 +304,16 @@ function ApplicationsTab() {
                 Reject the application from <strong>{rejectTarget.first_name} {rejectTarget.last_name}</strong>?
               </p>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label htmlFor="application-reject-reason" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                   Reason for rejection
                 </label>
                 <textarea
+                  id="application-reject-reason"
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+                  disabled={rejectMut.isPending}
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent disabled:opacity-50"
                   placeholder="Provide a reason for the rejection..."
                 />
               </div>
@@ -365,10 +411,11 @@ function ShiftsTab() {
   const [showCreate, setShowCreate] = useState(false)
   const [editTarget, setEditTarget] = useState<StaffShift | null>(null)
   const [cancelTarget, setCancelTarget] = useState<StaffShift | null>(null)
+  const [page, setPage] = useState(1)
 
   const { data, isLoading } = useQuery({
-    queryKey: ['volunteer-shifts-staff'],
-    queryFn: () => volunteerApi.listShiftsStaff({ includeCancelled: true }),
+    queryKey: ['volunteer-shifts-staff', page],
+    queryFn: () => volunteerApi.listShiftsStaff({ includeCancelled: true, page }),
   })
 
   const invalidateShifts = () => queryClient.invalidateQueries({ queryKey: ['volunteer-shifts-staff'] })
@@ -405,6 +452,8 @@ function ShiftsTab() {
   })
 
   const shifts: StaffShift[] = data?.shifts ?? []
+  const total: number = data?.total ?? shifts.length
+  const limit: number = data?.limit ?? shifts.length
 
   if (isLoading) {
     return (
@@ -499,19 +548,20 @@ function ShiftsTab() {
               ))}
             </tbody>
           </table>
+          <PaginationControls page={page} total={total} limit={limit} onPageChange={setPage} />
         </div>
       )}
 
       {showCreate && (
-        <ShiftFormModal
+        <ShiftFormModal<ShiftCreateData>
           onClose={() => setShowCreate(false)}
-          onSave={(data) => createMut.mutate(data as ShiftCreateData)}
+          onSave={(data) => createMut.mutate(data)}
           saving={createMut.isPending}
         />
       )}
 
       {editTarget && (
-        <ShiftFormModal
+        <ShiftFormModal<ShiftUpdateData>
           onClose={() => setEditTarget(null)}
           onSave={(data) => updateMut.mutate({ id: editTarget.id, updates: data })}
           saving={updateMut.isPending}
@@ -546,10 +596,11 @@ function HourLogsTab() {
   const [verifyTarget, setVerifyTarget] = useState<PendingHourLog | null>(null)
   const [rejectTarget, setRejectTarget] = useState<PendingHourLog | null>(null)
   const [rejectReason, setRejectReason] = useState('')
+  const [page, setPage] = useState(1)
 
   const { data, isLoading } = useQuery({
-    queryKey: ['volunteer-hour-logs', 'submitted'],
-    queryFn: () => volunteerApi.listPendingHourLogs('submitted'),
+    queryKey: ['volunteer-hour-logs', 'submitted', page],
+    queryFn: () => volunteerApi.listPendingHourLogs('submitted', { page }),
   })
 
   const invalidateHourLogs = () => {
@@ -581,6 +632,18 @@ function HourLogsTab() {
   })
 
   const logs: PendingHourLog[] = data?.hour_logs ?? []
+  const total: number = data?.total ?? logs.length
+  const limit: number = data?.limit ?? logs.length
+
+  // Verify/reject shrinks the queue out from under a paged-in view: clearing
+  // the last item on page 2+ would otherwise refetch to an empty page and
+  // strand staff behind the "no hours pending" empty state with 50 real
+  // items sitting on page 1 and no way back. Step back one page instead.
+  useEffect(() => {
+    if (!isLoading && logs.length === 0 && page > 1) {
+      setPage((p) => Math.max(1, p - 1))
+    }
+  }, [isLoading, logs.length, page])
 
   if (isLoading) {
     return (
@@ -662,6 +725,7 @@ function HourLogsTab() {
             ))}
           </tbody>
         </table>
+        <PaginationControls page={page} total={total} limit={limit} onPageChange={setPage} />
       </div>
 
       <ConfirmDialog
@@ -705,7 +769,8 @@ function HourLogsTab() {
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+                  disabled={rejectMut.isPending}
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent disabled:opacity-50"
                   placeholder="Provide a reason for the rejection..."
                 />
               </div>
