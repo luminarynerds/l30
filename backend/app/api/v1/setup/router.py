@@ -10,8 +10,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.logging import get_logger
 from app.core.security import hash_password
 from app.models.ai_config import AIConfiguration
+from app.models.library_branding import LibraryBranding
 from app.models.multi_branch import Branch, BranchStatus, BranchType, LibrarySystem, SystemSettings
 from app.models.user import User, UserRole
 from app.services.setup_service import is_demo_mode, is_setup_complete, is_setup_required, require_setup_not_complete
@@ -35,6 +37,8 @@ from .schemas import (
     SetupStatusResponse,
 )
 
+logger = get_logger(__name__)
+
 router = APIRouter(prefix="/setup", tags=["setup"])
 
 _BRANDING_CANDIDATES = [
@@ -49,6 +53,42 @@ def _branding_path() -> Path:
         if p.exists():
             return p
     return _BRANDING_CANDIDATES[1]  # default to /app/branding.json
+
+
+def _write_branding_json(updates: dict) -> None:
+    """Best-effort merge-write into branding.json (boot-time defaults only).
+
+    The live branding path is the LibraryBranding DB row; a read-only
+    filesystem must not fail the wizard step, so OSError degrades to a
+    warning instead of a 500.
+    """
+    path = _branding_path()
+    existing: dict = {}
+    if path.exists():
+        with contextlib.suppress(json.JSONDecodeError, OSError):
+            existing = json.loads(path.read_text())
+    existing.update(updates)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(existing, indent=2))
+    except OSError as e:
+        logger.warning("Could not write %s (%s); branding persisted to DB only", path, e)
+
+
+async def _upsert_library_branding(db: AsyncSession, **values) -> None:
+    """Persist wizard branding into the LibraryBranding row (id=1).
+
+    GET /branding serves file/env defaults overridden by this DB row; the
+    branding.json writes below only feed boot-time defaults. Without the DB
+    upsert, wizard choices never take effect on the live site. Caller commits.
+    """
+    result = await db.execute(select(LibraryBranding).where(LibraryBranding.id == 1))
+    row = result.scalar_one_or_none()
+    if row is None:
+        row = LibraryBranding(id=1)
+        db.add(row)
+    for key, value in values.items():
+        setattr(row, key, value)
 
 
 @router.get("/progress", response_model=SetupProgressResponse)
@@ -183,34 +223,46 @@ async def save_library_info(
         lib_sys.state = payload.state
         lib_sys.zip_code = payload.zip_code
 
+    # GET /branding only merges city/state/zip/phone from LibrarySystem;
+    # name/email/address come from the LibraryBranding row, so mirror them
+    # there or the live site keeps showing the stock defaults.
+    identity: dict = {"library_name": payload.name}
+    if payload.email:
+        identity["contact_email"] = payload.email
+    if payload.address:
+        identity["address_line1"] = payload.address
+    await _upsert_library_branding(db, **identity)
+
     await db.commit()
     return SetupResponse(success=True, message="Library info saved")
 
 
 @router.post("/branding", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
-async def save_branding(payload: BrandingCreate) -> SetupResponse:
-    path = _branding_path()
-    existing: dict = {}
-    if path.exists():
-        with contextlib.suppress(json.JSONDecodeError, OSError):
-            existing = json.loads(path.read_text())
-
-    existing.update({
+async def save_branding(
+    payload: BrandingCreate,
+    db: AsyncSession = Depends(get_db),
+) -> SetupResponse:
+    values: dict = {
         "primary_color": payload.primary_color,
         "accent_color": payload.accent_color,
-    })
+    }
     if payload.hero_title is not None:
-        existing["hero_title"] = payload.hero_title
+        values["hero_title"] = payload.hero_title
     if payload.tagline is not None:
-        existing["tagline"] = payload.tagline
+        values["tagline"] = payload.tagline
 
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(existing, indent=2))
+    _write_branding_json(values)
+    await _upsert_library_branding(db, **values)
+    await db.commit()
+
     return SetupResponse(success=True, message="Branding saved")
 
 
 @router.post("/branding/logo", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
-async def upload_logo(file: UploadFile = File(...)) -> SetupResponse:
+async def upload_logo(
+    file: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+) -> SetupResponse:
     _LOGO_MIME_EXT = {
         "image/png": ".png",
         "image/jpeg": ".jpg",
@@ -224,21 +276,26 @@ async def upload_logo(file: UploadFile = File(...)) -> SetupResponse:
             detail="File must be a PNG, JPEG, GIF, or WebP image",
         )
 
-    logo_dir = Path("/app/static/branding")
+    # Store under the uploads mount (see app.main /uploads StaticFiles) so the
+    # logo has a servable URL. The old /app/static/branding location had no
+    # route and the uploaded file was unreachable.
+    import os
+    logo_dir = Path(os.getenv("STORAGE_LOCAL_PATH", "/app/uploads")) / "branding"
     logo_dir.mkdir(parents=True, exist_ok=True)
 
     suffix = _LOGO_MIME_EXT[ctype]
     logo_path = logo_dir / f"logo{suffix}"
+    # Drop a previous logo with a different extension so the row's logo_url
+    # never points at a stale file.
+    for old in logo_dir.glob("logo.*"):
+        if old != logo_path:
+            with contextlib.suppress(OSError):
+                old.unlink()
     logo_path.write_bytes(await file.read())
 
-    path = _branding_path()
-    existing: dict = {}
-    if path.exists():
-        with contextlib.suppress(json.JSONDecodeError, OSError):
-            existing = json.loads(path.read_text())
-    existing["logo_path"] = str(logo_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(existing, indent=2))
+    _write_branding_json({"logo_path": str(logo_path)})
+    await _upsert_library_branding(db, logo_url=f"/uploads/branding/logo{suffix}")
+    await db.commit()
 
     return SetupResponse(success=True, message="Logo uploaded")
 
@@ -276,16 +333,13 @@ async def save_policies(
 
 
 @router.post("/domain", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
-async def save_domain(payload: DomainUpdate) -> SetupResponse:
-    path = _branding_path()
-    existing: dict = {}
-    if path.exists():
-        with contextlib.suppress(json.JSONDecodeError, OSError):
-            existing = json.loads(path.read_text())
-
-    existing["domain"] = payload.domain
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(existing, indent=2))
+async def save_domain(
+    payload: DomainUpdate,
+    db: AsyncSession = Depends(get_db),
+) -> SetupResponse:
+    _write_branding_json({"domain": payload.domain})
+    await _upsert_library_branding(db, domain=payload.domain)
+    await db.commit()
     return SetupResponse(success=True, message="Domain saved")
 
 
