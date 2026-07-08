@@ -184,19 +184,28 @@ class TestHeaders:
         headers = call_kwargs.kwargs.get("headers") or call_kwargs[1].get("headers", {})
         assert headers.get("X-Patron-Ref") == "abc123def456"
 
-    async def test_patron_email_header(self, metislib_client):
+    async def test_patron_email_never_sent(self, metislib_client):
+        # Privacy decision (Sam, 2026-07-07): patron email does NOT leave L30
+        # for MetisLib. The client identifies patrons only by the anonymized
+        # X-Patron-Ref hash. This test pins both halves of that decision.
         mock_http = AsyncMock()
         mock_http.is_closed = False
         mock_http.request.return_value = _make_response(200, {"url": "https://example.com"})
         metislib_client._http_client = mock_http
 
         await metislib_client._request(
-            "GET", "/access/download/1",
-            patron_hash="abc123", patron_email="test@lib.org",
+            "GET", "/access/download/1", patron_hash="abc123",
         )
         call_kwargs = mock_http.request.call_args
         headers = call_kwargs.kwargs.get("headers") or call_kwargs[1].get("headers", {})
-        assert headers.get("X-Patron-Email") == "test@lib.org"
+        assert "X-Patron-Email" not in headers
+
+        # The API surface must not grow an email path back.
+        with pytest.raises(TypeError):
+            await metislib_client._request(
+                "GET", "/access/download/1",
+                patron_hash="abc123", patron_email="test@lib.org",
+            )
 
     async def test_extra_headers_passed(self, metislib_client):
         mock_http = AsyncMock()

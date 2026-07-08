@@ -20,8 +20,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.config import get_settings
+from ...services.book_challenge_service import BookChallengeService
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import MetisLibError
+from ...services.organization_features_service import OrganizationFeaturesService
 from ...models.board import BoardMeeting
 from ...models.blog import BlogPost, BlogPostStatus, BlogTag
 from ...models.event import Event
@@ -39,12 +41,13 @@ _INDEX_HTML: Optional[str] = None
 # silently no-ops in production. The drift check below logs ERROR on each
 # miss so monitoring catches Vite/index.html regressions early.
 #
-# Note: ``<div id="root">`` is used by _inject_body_content (the banned-books
-# template) to anchor server-rendered body content before React mounts. Adding
-# new body-injecting handlers needs both head- and body-side placeholders in
-# this tuple so the drift validator covers the body-content path too.
+# Note: ``<div id="root">`` is used by _inject_meta's body_hero_html param
+# (e.g. the /discover and /banned-books templates) to anchor server-rendered
+# body content before React mounts. Adding new body-injecting handlers needs
+# both head- and body-side placeholders in this tuple so the drift validator
+# covers the body-content path too.
 _REQUIRED_PLACEHOLDERS: tuple[str, ...] = (
-    "<title>L30 - Community Library</title>",
+    "<title>Library</title>",
     'og:title" content="L30. A complete library system. Free, open-source, yours."',
     'og:description" content="Tour a full working demo library. The community is fictional. The software is real."',
     'twitter:title" content="L30. A complete library system. Free, open-source, yours."',
@@ -109,7 +112,7 @@ async def _get_index_html() -> str:
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="L30 Library - Search the catalog, reserve a room, check your holds, find events." />
-<title>L30 - Community Library</title>
+<title>Library</title>
 <meta property="og:site_name" content="L30 Library">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://l30.org/">
@@ -145,7 +148,7 @@ async def _inject_meta(
 ) -> str:
     html = await _get_index_html()
     html = html.replace(
-        "<title>L30 - Community Library</title>",
+        "<title>Library</title>",
         f"<title>{_escape(title)}</title>",
     )
     html = html.replace(
@@ -878,6 +881,147 @@ async def seo_discover(db: AsyncSession = Depends(get_db)):
             body_hero_html=_discover_body_hero(),
         )
     )
+
+
+def _render_banned_books_body(
+    library_name: str,
+    stats: dict,
+    challenges: list,
+) -> str:
+    """Render the /banned-books SSR body: mission text, stats summary, and
+    anonymized public challenge stories, for crawlers and no-JS readers."""
+    escaped_library = _escape(library_name or "")
+    outcomes = (stats or {}).get("outcomes", {}) or {}
+    retained = outcomes.get("RETAINED", 0) + outcomes.get("RETAINED_WITH_CHANGES", 0)
+    removed = outcomes.get("REMOVED", 0)
+    total = (stats or {}).get("total_challenges", 0)
+    pending = (stats or {}).get("pending_challenges", 0)
+    resolved_this_year = (stats or {}).get("resolved_this_year", 0)
+
+    if challenges:
+        story_parts: list[str] = []
+        for c in challenges:
+            display_title = _escape(
+                getattr(c, "public_title", None) or getattr(c, "title", None) or "Untitled"
+            )
+            outcome_raw = getattr(c, "outcome", None) or ""
+            outcome_label = _escape(str(outcome_raw).replace("_", " ").title())
+            author = getattr(c, "author", None)
+            public_summary = getattr(c, "public_summary", None)
+            lessons_learned = getattr(c, "lessons_learned", None)
+
+            piece = [f'<div class="challenge-story"><h3>{display_title}</h3>']
+            if author:
+                piece.append(f'<p class="challenge-story-author">by {_escape(author)}</p>')
+            piece.append(f'<p class="challenge-story-outcome">{outcome_label}</p>')
+            if public_summary:
+                piece.append(f'<p class="challenge-story-summary">{_escape(public_summary)}</p>')
+            if lessons_learned:
+                piece.append(f'<p class="challenge-story-lessons">{_escape(lessons_learned)}</p>')
+            piece.append("</div>")
+            story_parts.append("".join(piece))
+        stories_html = "".join(story_parts)
+    else:
+        stories_html = (
+            '<p class="challenge-story-empty">No public challenge records are '
+            "available yet.</p>"
+        )
+
+    return (
+        '<div class="banned-books-ssr">'
+        "<h1>Intellectual Freedom &amp; Banned Books</h1>"
+        "<p>Libraries are bastions of intellectual freedom. We believe in the right "
+        "to read, the freedom of thought, and access to diverse perspectives. Here "
+        "you can learn about our commitment to these values and how we handle "
+        "challenges to library materials.</p>"
+        "<section>"
+        "<h2>Our Commitment</h2>"
+        f"<p>{escaped_library} is committed to providing materials that represent "
+        "diverse viewpoints on a wide range of topics. We support the freedom to "
+        "read and oppose censorship. When materials are challenged, we follow a "
+        "fair and transparent review process guided by the American Library "
+        "Association's Library Bill of Rights.</p>"
+        "</section>"
+        '<section class="banned-books-stats">'
+        "<h2>Challenge Statistics</h2>"
+        f"<div><span>{total}</span> Total Challenges</div>"
+        f"<div><span>{pending}</span> Under Review</div>"
+        f"<div><span>{retained}</span> Retained</div>"
+        f"<div><span>{removed}</span> Removed</div>"
+        f"<div><span>{resolved_this_year}</span> Resolved This Year</div>"
+        "</section>"
+        '<section class="banned-books-stories">'
+        "<h2>Public Challenge Records</h2>"
+        f"{stories_html}"
+        "</section>"
+        "</div>"
+    )
+
+
+@router.get("/seo/banned-books", response_class=HTMLResponse)
+async def seo_banned_books(db: AsyncSession = Depends(get_db)):
+    """Return the /banned-books shell with mission text + stats summary
+    injected into <div id="root"> for crawlers and no-JS readers.
+
+    Degrades to the unmodified shell (200, not 404) when the
+    banned_books_tracking_enabled feature flag is off -- a 404 would harm
+    crawler indexing of any previously-shared link. Degrades to a
+    mission-text-only body (zeroed stats, no stories) if the stats or public
+    challenges lookup fails, so a transient DB error never surfaces as a
+    500 to a crawler.
+    """
+    try:
+        enabled = await OrganizationFeaturesService.is_feature_enabled(
+            db, "banned_books_tracking_enabled"
+        )
+    except Exception:
+        logger.exception(
+            "seo_banned_books: feature-flag lookup failed; degrading to unmodified shell"
+        )
+        enabled = False
+
+    if not enabled:
+        return HTMLResponse(await _get_index_html())
+
+    settings = get_settings()
+    library = settings.library_name
+    canonical_url = f"{settings.frontend_url.rstrip('/')}/banned-books"
+    title = f"Intellectual Freedom & Banned Books | {library}"
+    description = (
+        f"Learn how {library} handles challenges to library materials and see "
+        "our public transparency log of past book challenges and their outcomes."
+    )
+
+    try:
+        stats = await BookChallengeService.get_statistics(db)
+    except Exception:
+        logger.exception(
+            "seo_banned_books: stats lookup failed; degrading to zeroed stats"
+        )
+        stats = {}
+
+    try:
+        challenges = await BookChallengeService.list_public_challenges(db, limit=10)
+    except Exception:
+        logger.exception(
+            "seo_banned_books: public challenges lookup failed; degrading to no stories"
+        )
+        challenges = []
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=_truncate_for_meta(description),
+            canonical_url=canonical_url,
+            og_type="website",
+            body_hero_html=_render_banned_books_body(
+                library_name=library,
+                stats=stats,
+                challenges=challenges,
+            ),
+        )
+    )
+
 
 @router.get("/seo/events", response_class=HTMLResponse)
 async def seo_events_list(db: AsyncSession = Depends(get_db)):

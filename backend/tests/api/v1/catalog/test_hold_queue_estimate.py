@@ -39,16 +39,17 @@ async def _seed_queue(db, *, barcode_prefix: str) -> CatalogItem:
 
     db.add(ItemCopy(catalog_item_id=item.id, barcode=f"{barcode_prefix}-1", copy_number=1))
 
-    user = User(
-        email=f"{barcode_prefix}@example.com",
-        first_name="H",
-        last_name="Q",
-        role=UserRole.PATRON,
-    )
-    db.add(user)
-    await db.flush()
-
+    # Two distinct patrons: a single user can't hold the same item twice
+    # (unique constraint ix_active_user_item_hold).
     for pos in (1, 2):
+        user = User(
+            email=f"{barcode_prefix}-{pos}@example.com",
+            first_name="H",
+            last_name="Q",
+            role=UserRole.PATRON,
+        )
+        db.add(user)
+        await db.flush()
         db.add(
             Hold(
                 user_id=user.id,

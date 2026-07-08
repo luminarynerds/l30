@@ -1270,6 +1270,18 @@ class ImportService:
 
         catalog_id = int(data["catalog_id"])
 
+        # Resolve the catalog item first. Without this check a bad
+        # catalog_id reaches db.flush() below as a raw FK violation
+        # (IntegrityError), which isn't in execute()'s per-row except
+        # clause -- it escapes the row loop, poisons the transaction, and
+        # crashes the whole job instead of rejecting this one row (mirrors
+        # the patron/item-barcode existence checks in _create_circulation).
+        catalog_exists = await db.execute(
+            select(CatalogItem.id).where(CatalogItem.id == catalog_id)
+        )
+        if catalog_exists.scalar_one_or_none() is None:
+            raise ValueError(f"Catalog item id '{catalog_id}' not found")
+
         copy_number = None
         if data.get("copy_number"):
             try:
