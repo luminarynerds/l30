@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Gitleaks config for L30. Extends the default ruleset and allowlists known
+# non-secret matches so `secrets-scan.yml`'s gitleaks job stays actionable
+# instead of drowning in `generic-api-key` false positives.
+#
+# What's allowlisted and why (all verified 2026-07-07, none are live secrets):
+#   - test / fixture dirs: hardcoded throwaway keys & passwords by design
+#     (e.g. test_validation.py PII_ENCRYPTION_KEY, dist-smoke.sh ADMIN_PASSWORD).
+#   - backend/.hypothesis/: property-test cache, generated, gitignored.
+#   - frontend/e2e/.auth/: Playwright auth-state JWTs, generated, gitignored
+#     (also being untracked; kept here so history scans stay green).
+#   - docs + *.md/*.txt: architecture notes and AI-generated summaries contain
+#     illustrative curl auth-header and client_secret examples, not real creds.
+#   - UI key constants: localStorage/sessionStorage keys and feature-flag slugs
+#     assigned to lowercase identifiers -- matched by pattern, NOT whole files,
+#     so a real high-entropy secret in frontend/src still trips.
+#   - dead .env* files in history: .env.production/.dist/backups/etc. committed
+#     Jan 2026, removed from HEAD, now gitignored. Every secret in them was
+#     hash-verified DEAD on 2026-07-07 (differs from every live deployment;
+#     vendor keys were empty placeholders). Allowlisted so the scan is green;
+#     these blobs are ALSO being purged from history, after which the .env
+#     entries below become redundant and should be removed.
+
+title = "L30 Gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "L30 non-secret matches: test fixtures, generated caches, docs examples, UI/storage/feature-flag key constants, and hash-verified-dead .env history."
+commits = [
+  # a7a9afa4b (Jan 26 2026): apply_featured_migration.py hardcoded an LSC DB
+  # password, remediated to env-only by the Jan-27 security audit (#83).
+  # Hash-verified DEAD 2026-07-07 (matches no live deployment; LSC not running).
+  # Surgical per-commit allowlist so the current (clean) file stays scannable.
+  '''a7a9afa4beee4e5d470d5bf6c036678128d73ba0''',
+]
+paths = [
+  '''backend/tests/''',
+  '''backend/\.hypothesis/''',
+  '''frontend/e2e/''',
+  '''docs/''',
+  '''\.md$''',
+  '''\.txt$''',
+  '''__tests__/''',
+  '''\.test\.(ts|tsx|js|jsx)$''',
+  '''\.env\.example''',
+  '''scripts/dist-smoke\.sh''',
+  '''scripts/clean_secrets_from_history\.sh''',
+  '''backend/extract_all_models\.py''',
+  # hash-verified-dead .env* files (see header); also being purged from history
+  '''^\.env\.''',
+  '''^backups/''',
+  '''frontend/\.env\.''',
+  '''monitoring/\.env''',
+  '''webinar/\.env''',
+]
+regexTarget = "line"
+regexes = [
+  # localStorage/sessionStorage keys and feature-flag identifiers: a *_KEY const
+  # or `key:` field assigned a lowercase slug string -- not a credential.
+  '''(const\s+[A-Z0-9_]+_KEY\s*=\s*|[A-Z0-9_]+_KEY\s*[:=]\s*|key:\s*)['"][A-Za-z0-9:_.\- ]+['"]''',
+]

@@ -327,7 +327,6 @@ export default function AboutLibraryContent(): React.ReactElement {
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
                       {t('about.directorNoteParagraph2')}
                     </p>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 font-medium italic">— Marlene W., Director</p>
                   </>
                 )}
               </div>

@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 from ...core.database import get_db
+from ...core.rate_limit import limiter
 from ...core.turnstile import verify_turnstile
 from ...models.public_records_request import (
     ExemptionType,
@@ -988,23 +989,13 @@ async def add_note(
 # =============================================================================
 
 
-async def _enforce_public_submit_rate_limit(client_ip: str) -> None:
-    from ...core.rate_limit import limiter
-    from slowapi.util import get_remote_address
-
-    # Rate limiting is handled via slowapi on the endpoint decorator when
-    # RATE_LIMIT_ENABLED=true. This function is a no-op when rate limiting
-    # is disabled (test environment). The @limiter.limit decorator on the
-    # endpoint handles enforcement in production.
-
-
 async def _send_requester_confirmation_email(prr: "PublicRecordsRequest") -> None:
     from ...core.email import send_email
     if not prr.requester_email:
         return
     settings = get_settings()
     body_html = f"""
-<p>Thank you for submitting a public records request to L30 Library.</p>
+<p>Thank you for submitting a public records request to {settings.library_name}.</p>
 <p>Your tracking number is <strong>{prr.tracking_number}</strong>.</p>
 <p>Expected response by: <strong>{prr.response_deadline.isoformat()}</strong></p>
 <p>You can review the status of public records requests at
@@ -1059,6 +1050,7 @@ admin compliance dashboard</a>.</p>
     "/public/submit",
     status_code=status.HTTP_201_CREATED,
 )
+@limiter.limit("10/hour")
 async def public_submit(  # noqa: role-check -- public records request intake, Turnstile-gated
     submit_data: PublicRecordsRequestPublicSubmit,
     request: Request,

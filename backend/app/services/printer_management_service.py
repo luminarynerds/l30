@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, List
 
 from sqlalchemy import select, func, and_
@@ -89,7 +89,7 @@ class PrinterManagementService:
             raise ValueError(f"Printer {printer_id} not found")
 
         printer.status = status
-        printer.updated_at = datetime.now(datetime.timezone.utc)
+        printer.updated_at = datetime.now(timezone.utc)
 
         await self.db.commit()
         return printer
@@ -116,7 +116,7 @@ class PrinterManagementService:
         # Check for alerts
         await self._check_and_create_alerts(printer_id, printer)
 
-        printer.updated_at = datetime.now(datetime.timezone.utc)
+        printer.updated_at = datetime.now(timezone.utc)
         await self.db.commit()
 
         return printer
@@ -196,7 +196,7 @@ class PrinterManagementService:
         if not station:
             raise ValueError(f"Release station {station_id} not found")
 
-        station.last_heartbeat = datetime.now(datetime.timezone.utc)
+        station.last_heartbeat = datetime.now(timezone.utc)
         station.is_online = True
 
         await self.db.commit()
@@ -246,7 +246,7 @@ class PrinterManagementService:
             elif alert_type == "low_paper":
                 printer.has_low_paper_alert = True
 
-            printer.last_alert_sent_at = datetime.now(datetime.timezone.utc)
+            printer.last_alert_sent_at = datetime.now(timezone.utc)
 
         await self.db.commit()
         return alert
@@ -276,7 +276,7 @@ class PrinterManagementService:
             raise ValueError(f"Alert {alert_id} not found")
 
         alert.resolved = True
-        alert.resolved_at = datetime.now(datetime.timezone.utc)
+        alert.resolved_at = datetime.now(timezone.utc)
         alert.resolved_by_id = resolved_by_id
 
         # Clear printer flags if all alerts resolved
@@ -349,14 +349,14 @@ class PrinterManagementService:
         if not printer:
             raise ValueError(f"Printer {printer_id} not found")
 
-        printer.last_maintenance_date = datetime.now(datetime.timezone.utc)
-        printer.next_maintenance_due = datetime.now(datetime.timezone.utc) + timedelta(days=next_due_days)
+        printer.last_maintenance_date = datetime.now(timezone.utc)
+        printer.next_maintenance_due = datetime.now(timezone.utc) + timedelta(days=next_due_days)
 
         await self.db.commit()
         return printer
 
     async def get_maintenance_due_printers(self) -> List[Printer]:
-        now = datetime.now(datetime.timezone.utc)
+        now = datetime.now(timezone.utc)
         result = await self.db.execute(
             select(Printer).filter(
                 and_(
@@ -410,7 +410,7 @@ class PrinterManagementService:
             raise ValueError(f"Printer {printer_id} not found")
 
         # Get jobs from last 30 days
-        thirty_days_ago = datetime.now(datetime.timezone.utc) - timedelta(days=30)
+        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
         result = await self.db.execute(
             select(func.count(), func.sum(PrintJob.pages)).filter(
                 and_(

@@ -67,9 +67,12 @@ from app.models.staff_picks import StaffPicksItem, StaffPicksList
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "orange_catalog.json"
 
-# Fixed anchor for all synthetic date math (checkouts, holds, events) so the
-# seeded dataset is byte-for-byte reproducible across runs/environments --
-# never datetime.now() in this module.
+# Fixed anchor for HISTORICAL synthetic date math (events, board minutes, blog,
+# registrations, reviews) so that dataset stays byte-for-byte reproducible.
+# EXCEPTION: active circulation (checkouts + ready holds) is dated relative to
+# the actual seed run instead -- see _seed_circulation -- so a demo installed
+# long after SEED_DATE doesn't seed already-overdue loans that trip the nightly
+# overdue job and auto-suspend the demo patron before the browse->checkout eval.
 SEED_DATE = datetime(2026, 6, 1, 12, 0, tzinfo=timezone.utc)
 
 # Below this size, /setup/demo/load re-runs; at/above it, seed_demo() treats
@@ -666,10 +669,16 @@ async def _seed_circulation(
 ) -> tuple[int, int]:
     checkouts = 0
     holds = 0
+    # Active circulation is dated relative to the actual seed run, NOT the fixed
+    # historical SEED_DATE: otherwise every install after SEED_DATE seeds loans
+    # already past due, the nightly overdue job flips them, and the demo patron
+    # gets auto-suspended before anyone can try the browse -> checkout flow.
+    now = datetime.now(timezone.utc)
     for idx, item in enumerate(items):
         if idx % 6 == 0:
             patron = patrons[idx % len(patrons)]
-            checked_out_at = SEED_DATE - timedelta(days=(idx % 18) + 1)
+            # checked out 1-18 days ago, 21-day loan -> due 3-20 days out (never overdue)
+            checked_out_at = now - timedelta(days=(idx % 18) + 1)
             due_date = checked_out_at + timedelta(days=21)
             db.add(
                 Checkout(
@@ -685,15 +694,20 @@ async def _seed_circulation(
         elif idx % 37 == 0:
             patron = patrons[(idx + 5) % len(patrons)]
             hold_status = HoldStatus.ready if idx % 74 == 0 else HoldStatus.pending
-            db.add(
-                Hold(
-                    user_id=patron.id,
-                    item_id=item.id,
-                    status=hold_status,
-                    position=1,
-                    pickup_location_id=branch.id,
-                )
+            hold = Hold(
+                user_id=patron.id,
+                item_id=item.id,
+                status=hold_status,
+                position=1,
+                pickup_location_id=branch.id,
             )
+            if hold_status == HoldStatus.ready:
+                # Ready holds MUST carry notified_at + expires_at, or the expiry
+                # sweep never touches them (is_hold_expired returns False when
+                # both are null) and the copy stays locked to one patron forever.
+                hold.notified_at = now
+                hold.expires_at = now + timedelta(days=7)
+            db.add(hold)
             item.status = ItemStatus.on_hold
             holds += 1
     await db.flush()

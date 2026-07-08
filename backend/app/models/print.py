@@ -219,7 +219,7 @@ class Printer(Base):
     # Capabilities
     supports_color = Column(Boolean, default=True, nullable=False)
     supports_double_sided = Column(Boolean, default=True, nullable=False)
-    supports_paper_sizes = Column(JSON, default={"letter", "legal", "a4"})  # Available sizes
+    supports_paper_sizes = Column(JSON, default=lambda: ["letter", "legal", "a4"])  # Available sizes
 
     # Supply tracking (toner/ink levels)
     black_toner_level = Column(Float, nullable=True)  # 0-100 percentage

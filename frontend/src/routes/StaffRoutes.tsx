@@ -300,7 +300,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="marketing" element={<RequireFeature feature="outreach_enabled"><Auth><MarketingCampaignsPage /></Auth></RequireFeature>} />
       {/* marketing-hub now serves both AI and non-AI surfaces; the page hides the Create/History tabs when ai_tools_enabled is off. */}
       <Route path="marketing-hub" element={<RequireFeature feature="marketing_enabled"><Auth><MarketingHubPage /></Auth></RequireFeature>} />
-      <Route path="equipment" element={<Auth><StaffEquipmentPage /></Auth>} />
+      <Route path="equipment" element={<RequireFeature feature="tech_services_enabled"><Auth><StaffEquipmentPage /></Auth></RequireFeature>} />
       <Route path="lifecycle" element={<Auth><StaffLifecycleManagementPage /></Auth>} />
       <Route path="lifecycle/copy/:copyId" element={<Auth><StaffCopyLifecyclePage /></Auth>} />
       <Route path="outreach" element={<RequireFeature feature="outreach_enabled"><Auth><StaffOutreachPage /></Auth></RequireFeature>} />
