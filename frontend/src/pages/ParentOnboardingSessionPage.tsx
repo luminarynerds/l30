@@ -9,21 +9,18 @@ import * as Sentry from "@/lib/sentry-lazy"
 import {
   Loader2,
   Calendar,
-  Clock,
   MapPin,
   User,
   Save,
   CheckCircle,
   ArrowLeft,
-  FileText,
-  ExternalLink,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   getSession,
   updateSession,
   completeSession,
-  type ParentOnboardingSession,
+  type ParentOnboardingSessionDetail,
   type ParentOnboardingStatus,
 } from '@/api/parent-onboarding-api'
 import { useTranslation, getCurrentLocale } from '@/i18n'
@@ -64,10 +61,14 @@ export function scrubPatronError(err: unknown): {
   return { message, status, endpoint }
 }
 
-function formatDate(d: string): string {
-  const parsed = parseDate(d)
+// Combines date + time from the single `scheduled_at` datetime column.
+function formatScheduled(iso: string): string {
+  const parsed = parseDate(iso)
   if (!parsed) return '-'
-  return parsed.toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
+  const locale = getCurrentLocale()
+  const datePart = parsed.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })
+  const timePart = parsed.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
+  return `${datePart}, ${timePart}`
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -86,18 +87,6 @@ function StatusBadge({ status }: { status: string }) {
   )
 }
 
-// Delimiter for resources_provided / referrals_made free-text input.
-// Switched from comma to pipe so that real-world referral names containing
-// commas ("Smith, Jones & Co.") aren't split into bogus tokens.
-const LIST_DELIMITER = '|'
-
-function splitDelimited(input: string): string[] {
-  return input
-    .split(LIST_DELIMITER)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0)
-}
-
 export default function ParentOnboardingSessionPage() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
@@ -108,22 +97,17 @@ export default function ParentOnboardingSessionPage() {
 
   const [isEditing, setIsEditing] = useState(false)
   const [editNotes, setEditNotes] = useState('')
-  const [editLocation, setEditLocation] = useState('')
   const [editStatus, setEditStatus] = useState<ParentOnboardingStatus>('scheduled')
 
   // Complete session form
   const [showCompleteForm, setShowCompleteForm] = useState(false)
-  const [outcomes, setOutcomes] = useState('')
-  const [resourcesProvided, setResourcesProvided] = useState('')
-  const [referralsMade, setReferralsMade] = useState('')
-  const [followUpDate, setFollowUpDate] = useState('')
-  const [completeNotes, setCompleteNotes] = useState('')
+  const [completionNotes, setCompletionNotes] = useState('')
 
   const {
     data: session,
     isLoading,
     error,
-  } = useQuery<ParentOnboardingSession>({
+  } = useQuery<ParentOnboardingSessionDetail>({
     queryKey: ['parent-onboarding-session', sessionId],
     queryFn: async () => {
       const data = await getSession(sessionId)
@@ -141,7 +125,10 @@ export default function ParentOnboardingSessionPage() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: (data: Partial<ParentOnboardingSession>) => updateSession(sessionId, data),
+    mutationFn: (data: {
+      family_situation_notes?: string
+      status?: ParentOnboardingStatus
+    }) => updateSession(sessionId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['parent-onboarding-session', sessionId] })
       toast.success(t('parentOnboarding.sessionPage.toast.updateSuccess'))
@@ -154,13 +141,7 @@ export default function ParentOnboardingSessionPage() {
   })
 
   const completeMutation = useMutation({
-    mutationFn: (data: {
-      outcomes?: string
-      resources_provided?: string[]
-      referrals_made?: string[]
-      follow_up_date?: string
-      notes?: string
-    }) => completeSession(sessionId, data),
+    mutationFn: (data: { family_situation_notes?: string }) => completeSession(sessionId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['parent-onboarding-session', sessionId] })
       queryClient.invalidateQueries({ queryKey: ['parent-onboarding-dashboard'] })
@@ -175,27 +156,21 @@ export default function ParentOnboardingSessionPage() {
 
   function startEditing() {
     if (!session) return
-    setEditNotes(session.notes ?? '')
-    setEditLocation(session.location ?? '')
+    setEditNotes(session.family_situation_notes ?? '')
     setEditStatus(session.status)
     setIsEditing(true)
   }
 
   function handleSave() {
     updateMutation.mutate({
-      notes: editNotes,
-      location: editLocation,
+      family_situation_notes: editNotes,
       status: editStatus,
     })
   }
 
   function handleComplete() {
     completeMutation.mutate({
-      ...(outcomes && { outcomes }),
-      ...(resourcesProvided && { resources_provided: splitDelimited(resourcesProvided) }),
-      ...(referralsMade && { referrals_made: splitDelimited(referralsMade) }),
-      ...(followUpDate && { follow_up_date: followUpDate }),
-      ...(completeNotes && { notes: completeNotes }),
+      ...(completionNotes && { family_situation_notes: completionNotes }),
     })
   }
 
@@ -228,7 +203,7 @@ export default function ParentOnboardingSessionPage() {
                 {t('parentOnboarding.sessionPage.heading', { id: String(session.id) })}
               </h1>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                {session.session_type} - {session.patron_name ?? t('parentOnboarding.sessionPage.patronFallback', { id: String(session.patron_id) })}
+                {t('parentOnboarding.sessionPage.patronFallback', { id: String(session.patron_id) })}
               </p>
             </div>
             <StatusBadge status={session.status} />
@@ -269,16 +244,16 @@ export default function ParentOnboardingSessionPage() {
                 <div>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('parentOnboarding.sessionPage.fields.patron')}</p>
                   <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-                    {session.patron_name ?? `#${session.patron_id}`}
+                    {`#${session.patron_id}`}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <User className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('parentOnboarding.sessionPage.fields.coordinator')}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('parentOnboarding.sessionPage.fields.staff')}</p>
                   <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-                    {session.coordinator_name ?? (session.coordinator_id ? `#${session.coordinator_id}` : t('parentOnboarding.sessionPage.unassigned'))}
+                    {session.staff_id ? `#${session.staff_id}` : t('parentOnboarding.sessionPage.unassigned')}
                   </p>
                 </div>
               </div>
@@ -287,56 +262,17 @@ export default function ParentOnboardingSessionPage() {
                 <div>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('parentOnboarding.sessionPage.fields.date')}</p>
                   <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-                    {formatDate(session.scheduled_date)}
-                    {session.scheduled_time ? ` at ${session.scheduled_time}` : ''}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
-                <div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('parentOnboarding.sessionPage.fields.duration')}</p>
-                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-                    {session.duration_minutes
-                      ? t('parentOnboarding.sessionPage.minutes', { count: String(session.duration_minutes) })
-                      : t('parentOnboarding.sessionPage.notSet')}
+                    {formatScheduled(session.scheduled_at)}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <MapPin className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
-                <div className="flex-1">
-                  {isEditing ? (
-                    <>
-                      <label
-                        htmlFor="session-location"
-                        className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 block mb-1"
-                      >
-                        {t('parentOnboarding.sessionPage.fields.location')}
-                      </label>
-                      <input
-                        id="session-location"
-                        type="text"
-                        value={editLocation}
-                        onChange={(e) => setEditLocation(e.target.value)}
-                        className="text-sm border border-lsc-border dark:border-earth-600 rounded px-2 py-1 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream w-full"
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('parentOnboarding.sessionPage.fields.location')}</p>
-                      <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-                        {session.location ?? t('parentOnboarding.sessionPage.notSet')}
-                      </p>
-                    </>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <FileText className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('parentOnboarding.sessionPage.fields.sessionType')}</p>
-                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">{session.session_type}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('parentOnboarding.sessionPage.fields.branch')}</p>
+                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                    {`#${session.branch_id}`}
+                  </p>
                 </div>
               </div>
             </div>
@@ -363,7 +299,7 @@ export default function ParentOnboardingSessionPage() {
                 <>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('parentOnboarding.sessionPage.fields.notes')}</p>
                   <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-                    {session.notes ?? t('parentOnboarding.sessionPage.noNotes')}
+                    {session.family_situation_notes ?? t('parentOnboarding.sessionPage.noNotes')}
                   </p>
                 </>
               )}
@@ -421,89 +357,18 @@ export default function ParentOnboardingSessionPage() {
                   </label>
                   <textarea
                     id="session-complete-outcomes"
-                    value={outcomes}
-                    onChange={(e) => setOutcomes(e.target.value)}
+                    value={completionNotes}
+                    onChange={(e) => setCompletionNotes(e.target.value)}
                     rows={3}
                     className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                     placeholder={t('parentOnboarding.sessionPage.placeholders.outcomes')}
                   />
                 </div>
-                <div>
-                  <label
-                    htmlFor="session-complete-resources"
-                    className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
-                  >
-                    {t('parentOnboarding.sessionPage.fields.resources')}
-                  </label>
-                  <input
-                    id="session-complete-resources"
-                    type="text"
-                    value={resourcesProvided}
-                    onChange={(e) => setResourcesProvided(e.target.value)}
-                    className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                    placeholder={t('parentOnboarding.sessionPage.placeholders.resources')}
-                    aria-describedby="session-complete-resources-hint"
-                  />
-                  <p
-                    id="session-complete-resources-hint"
-                    className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/50"
-                  >
-                    {t('parentOnboarding.sessionPage.delimiterHint')}
-                  </p>
-                </div>
-                <div>
-                  <label
-                    htmlFor="session-complete-referrals"
-                    className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
-                  >
-                    {t('parentOnboarding.sessionPage.fields.referrals')}
-                  </label>
-                  <input
-                    id="session-complete-referrals"
-                    type="text"
-                    value={referralsMade}
-                    onChange={(e) => setReferralsMade(e.target.value)}
-                    className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                    placeholder={t('parentOnboarding.sessionPage.placeholders.referrals')}
-                    aria-describedby="session-complete-referrals-hint"
-                  />
-                  <p
-                    id="session-complete-referrals-hint"
-                    className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/50"
-                  >
-                    {t('parentOnboarding.sessionPage.delimiterHint')}
-                  </p>
-                </div>
-                <div>
-                  <label
-                    htmlFor="session-complete-followup"
-                    className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
-                  >
-                    {t('parentOnboarding.sessionPage.fields.followUpDate')}
-                  </label>
-                  <input
-                    id="session-complete-followup"
-                    type="date"
-                    value={followUpDate}
-                    onChange={(e) => setFollowUpDate(e.target.value)}
-                    className="text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="session-complete-notes"
-                    className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
-                  >
-                    {t('parentOnboarding.sessionPage.fields.additionalNotes')}
-                  </label>
-                  <textarea
-                    id="session-complete-notes"
-                    value={completeNotes}
-                    onChange={(e) => setCompleteNotes(e.target.value)}
-                    rows={2}
-                    className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                  />
-                </div>
+                {/* Resource handouts and referrals are recorded via the
+                    structured pickers below (SessionResourceHandouts,
+                    SessionFollowupsAndReferrals) rather than freeform text
+                    here -- see parent_onboarding.py model comments on
+                    Components 8/9 for why those replaced this form. */}
                 <div className="flex items-center gap-2 justify-end">
                   <button
                     onClick={() => setShowCompleteForm(false)}
@@ -525,48 +390,15 @@ export default function ParentOnboardingSessionPage() {
           )}
 
           {/* Completed Session Info */}
-          {session.status === 'completed' && (
+          {session.status === 'completed' && session.family_situation_notes && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 space-y-3">
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 {t('parentOnboarding.sessionPage.outcomesHeading')}
               </h3>
-              {session.outcomes && (
-                <div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('parentOnboarding.sessionPage.fields.outcomes')}</p>
-                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">{session.outcomes}</p>
-                </div>
-              )}
-              {session.resources_provided && session.resources_provided.length > 0 && (
-                <div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('parentOnboarding.sessionPage.fields.resources')}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {session.resources_provided.map((r, i) => (
-                      <span key={i} className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
-                        <ExternalLink className="w-3 h-3 mr-1" aria-hidden="true" />
-                        {r}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {session.referrals_made && session.referrals_made.length > 0 && (
-                <div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('parentOnboarding.sessionPage.fields.referrals')}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {session.referrals_made.map((r, i) => (
-                      <span key={i} className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-status-info-50 dark:bg-status-info-900/20 text-status-info-700 dark:text-status-info-300">
-                        {r}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {session.follow_up_date && (
-                <div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('parentOnboarding.sessionPage.fields.followUpDate')}</p>
-                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">{formatDate(session.follow_up_date)}</p>
-                </div>
-              )}
+              <div>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mb-1">{t('parentOnboarding.sessionPage.fields.outcomes')}</p>
+                <p className="text-sm text-lsc-dark dark:text-lsc-cream">{session.family_situation_notes}</p>
+              </div>
             </div>
           )}
 

@@ -162,7 +162,12 @@ async def complete_session(
     session = await ParentOnboardingSessionService.get_session(db, session_id)
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
-    session = await ParentOnboardingSessionService.complete_session(db, session, data.model_dump())
+    # exclude_unset: fields the caller didn't send stay untouched instead of
+    # being reset to the schema default (e.g. needs_identified back to []),
+    # which previously clobbered data set by an earlier PATCH.
+    session = await ParentOnboardingSessionService.complete_session(
+        db, session, data.model_dump(exclude_unset=True),
+    )
     return ParentOnboardingSessionResponse.model_validate(session)
 
 

@@ -13826,32 +13826,21 @@
       "cancel": "Cancelar",
       "markComplete": "Marcar como completada",
       "unassigned": "Sin asignar",
-      "notSet": "No establecido",
       "noNotes": "Sin notas",
-      "minutes": "{count} min",
       "detailsHeading": "Detalles de la sesión",
       "outcomesHeading": "Resultados de la sesión",
       "loadError": "No se pudo cargar la sesión",
-      "delimiterHint": "Separe varias entradas con el carácter de barra vertical |",
       "fields": {
         "patron": "Usuario/a",
-        "coordinator": "Coordinador/a",
+        "staff": "Personal",
         "date": "Fecha",
-        "duration": "Duración",
-        "location": "Ubicación",
-        "sessionType": "Tipo de sesión",
+        "branch": "Sucursal",
         "notes": "Notas",
         "status": "Estado",
-        "outcomes": "Resultados",
-        "resources": "Recursos proporcionados",
-        "referrals": "Derivaciones realizadas",
-        "followUpDate": "Fecha de seguimiento",
-        "additionalNotes": "Notas adicionales"
+        "outcomes": "Resultados"
       },
       "placeholders": {
-        "outcomes": "Describa los resultados de la sesión...",
-        "resources": "Lista de recursos proporcionados separados por barra vertical",
-        "referrals": "Lista de derivaciones separadas por barra vertical"
+        "outcomes": "Describa los resultados de la sesión..."
       },
       "toast": {
         "updateSuccess": "Sesión actualizada",
