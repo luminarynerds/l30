@@ -270,6 +270,39 @@ class TestHealthTrustedHostExempt:
     container stuck in `starting` state.
     """
 
+    @pytest.fixture(autouse=True)
+    def _restore_app_main(self):
+        """Undo the process-global mutation _isolated_app() performs.
+
+        _isolated_app() sets os.environ["TRUSTED_HOSTS"] to a narrow
+        production-style list, clears get_settings's lru_cache, and
+        importlib.reloads app.main IN PLACE to rebuild the middleware
+        stack. Every other test's `client` fixture does a fresh
+        `from app.main import app` inside the fixture body, so without
+        restoring this afterward, every test that runs later in the same
+        pytest process gets the narrowed TRUSTED_HOSTS (missing "test"/
+        "testserver") and fails with 400 "Invalid host header" -- this was
+        cascading into unrelated files depending on collection order.
+        """
+        import os
+
+        original_trusted_hosts = os.environ.get("TRUSTED_HOSTS")
+        try:
+            yield
+        finally:
+            import importlib
+
+            from app.core import config as _config
+
+            if original_trusted_hosts is None:
+                os.environ.pop("TRUSTED_HOSTS", None)
+            else:
+                os.environ["TRUSTED_HOSTS"] = original_trusted_hosts
+            _config.get_settings.cache_clear()
+            import app.main as _main
+
+            importlib.reload(_main)
+
     def _isolated_app(self, trusted_hosts: str = "l30.org,localhost,l30-nginx"):
         """Spin up an app with realistic TRUSTED_HOSTS.
 
