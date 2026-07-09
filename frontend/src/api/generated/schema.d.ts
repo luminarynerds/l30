@@ -6399,10 +6399,10 @@ export interface paths {
             cookie?: never;
         };
         /** Unsubscribe Via Token */
-        get: operations["unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_get"];
+        get: operations["unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_post"];
         put?: never;
         /** Unsubscribe Via Token */
-        post: operations["unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_get"];
+        post: operations["unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7952,6 +7952,10 @@ export interface paths {
          *
          *     Surfaces minutes/recording/agenda-packet URLs so meeting cards can render
          *     artifact badges without a follow-up fetch per meeting.
+         *
+         *     Unprivileged callers (unauthenticated or non-board-staff) only ever see
+         *     meetings whose notice has been posted/published, and never see
+         *     executive-session details.
          */
         get: operations["get_public_meetings_api_v1_board_meetings_get"];
         put?: never;
@@ -8043,6 +8047,12 @@ export interface paths {
         /**
          * Get Public Meeting
          * @description Get a specific meeting.
+         *
+         *     Unprivileged callers (unauthenticated or non-board-staff) only get
+         *     meetings whose notice has been posted/published, with executive-session
+         *     fields redacted and no agenda preview for an unpublished agenda. A
+         *     draft/unposted meeting 404s for these callers rather than leaking its
+         *     existence.
          */
         get: operations["get_public_meeting_api_v1_board_meetings__meeting_id__get"];
         /**
@@ -8095,6 +8105,10 @@ export interface paths {
         /**
          * Get Meeting Agenda
          * @description Get agenda items for a meeting.
+         *
+         *     Unprivileged callers only get items for a meeting whose notice has been
+         *     posted/published (404 otherwise, to avoid confirming a draft meeting's
+         *     existence), and only once its agenda has actually been published.
          */
         get: operations["get_meeting_agenda_api_v1_board_meetings__meeting_id__agenda_get"];
         put?: never;
@@ -9112,6 +9126,111 @@ export interface paths {
          * @description Mark a speaker's actual end time and compute duration.
          */
         post: operations["stop_speaking_api_v1_board_public_comments__comment_id__stop_speaking_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public/meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Public Meetings
+         * @description List upcoming and past public meetings.
+         *
+         *     Returns two lists: upcoming (soonest first) and past (most recent first).
+         *     Excludes cancelled meetings and those without published notices.
+         */
+        get: operations["list_public_meetings_api_v1_board_public_meetings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public/meetings/{meeting_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Public Meeting
+         * @description Get public meeting detail with agenda items (if published).
+         *
+         *     No private notes, no executive session content.
+         */
+        get: operations["get_public_meeting_api_v1_board_public_meetings__meeting_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public/meetings/{meeting_id}/agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Public Agenda Pdf
+         * @description Download published agenda as PDF. Returns 404 if not yet published.
+         */
+        get: operations["get_public_agenda_pdf_api_v1_board_public_meetings__meeting_id__agenda_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public/meetings/{meeting_id}/minutes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Public Minutes Pdf
+         * @description Download approved minutes as PDF. Returns 404 if not approved or sealed.
+         */
+        get: operations["get_public_minutes_pdf_api_v1_board_public_meetings__meeting_id__minutes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/board/public/meetings/{meeting_id}/votes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Public Vote Tallies
+         * @description Get closed vote results for a meeting. Only aggregate tallies, no individual votes.
+         */
+        get: operations["get_public_vote_tallies_api_v1_board_public_meetings__meeting_id__votes_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -12984,7 +13103,8 @@ export interface paths {
          * @description List books from the catalog.
          *
          *     Convenience endpoint that filters to item_type=book.
-         *     Supports the same search and filtering options as /search.
+         *     Delegates to the shared search path so role-based visibility rules
+         *     (sensitivity_level, cataloging_status) apply exactly as on /items.
          */
         get: operations["list_books_api_v1_catalog_books_get"];
         put?: never;
@@ -13482,6 +13602,8 @@ export interface paths {
          *
          *     Query parameter 'type' allows filtering by specific material type.
          *     If no type is specified, returns all non-book items.
+         *     Delegates to the shared search path so role-based visibility rules
+         *     (sensitivity_level, cataloging_status) apply exactly as on /items.
          */
         get: operations["list_materials_api_v1_catalog_materials_get"];
         put?: never;
@@ -55294,6 +55416,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/seo/banned-books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Seo Banned Books
+         * @description Return the /banned-books shell with mission text + stats summary
+         *     injected into <div id="root"> for crawlers and no-JS readers.
+         *
+         *     Degrades to the unmodified shell (200, not 404) when the
+         *     banned_books_tracking_enabled feature flag is off -- a 404 would harm
+         *     crawler indexing of any previously-shared link. Degrades to a
+         *     mission-text-only body (zeroed stats, no stories) if the stats or public
+         *     challenges lookup fails, so a transient DB error never surfaces as a
+         *     500 to a crawler.
+         */
+        get: operations["seo_banned_books_api_v1_seo_banned_books_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/seo/blog": {
         parameters: {
             query?: never;
@@ -56445,27 +56595,6 @@ export interface paths {
         put?: never;
         /** Save Library Info */
         post: operations["save_library_info_api_v1_setup_library_info_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/setup/plan/analyze": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Analyze Plan Sample
-         * @description Analyze an uploaded ILS sample for the Setup Planner. Ephemeral: nothing
-         *     is persisted. Gated to setup-incomplete; 404s once setup completes.
-         */
-        post: operations["analyze_plan_sample_api_v1_setup_plan_analyze_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -60092,6 +60221,46 @@ export interface paths {
         put?: never;
         /** Archive Community Love Letter */
         post: operations["archive_community_love_letter_api_v1_staff_community_love_letters_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/content-translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Content Translations
+         * @description List every translatable record across all content types for one language.
+         */
+        get: operations["get_content_translations_api_v1_staff_content_translations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/content-translations/{content_type}/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Content Translation
+         * @description Merge ``values`` into ``translations[language]``; empty/null deletes a field.
+         */
+        put: operations["update_content_translation_api_v1_staff_content_translations__content_type___record_id__put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -75207,6 +75376,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/volunteers/hour-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Hour Logs Queue
+         * @description Cross-volunteer hour-log queue for staff review, joined to the
+         *     volunteer's user record so staff know whose hours they're looking at.
+         */
+        get: operations["list_hour_logs_queue_api_v1_volunteers_hour_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/hour-logs/{log_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Hours
+         * @description Reject a submitted hour log. Requires a reason; does not touch
+         *     Volunteer.total_hours (only verify does).
+         */
+        post: operations["reject_hours_api_v1_volunteers_hour_logs__log_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/volunteers/hour-logs/{log_id}/verify": {
         parameters: {
             query?: never;
@@ -75485,6 +75696,68 @@ export interface paths {
          * @description Create a volunteer shift.
          */
         post: operations["create_shift_api_v1_volunteers_shifts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/shifts/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Shifts Staff
+         * @description Staff shift list. Unlike the patron-facing /shifts, can optionally
+         *     include cancelled shifts.
+         */
+        get: operations["list_shifts_staff_api_v1_volunteers_shifts_staff_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/shifts/{shift_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Shift
+         * @description Edit a volunteer shift (partial update).
+         */
+        patch: operations["update_shift_api_v1_volunteers_shifts__shift_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/volunteers/shifts/{shift_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Shift
+         * @description Soft-cancel a shift. Signups/history are kept; the patron-facing shift
+         *     list hides it (cancelled.isnot(True)).
+         */
+        post: operations["cancel_shift_api_v1_volunteers_shifts__shift_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -77489,6 +77762,20 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** AddSkillRequest */
+        AddSkillRequest: {
+            /** Description */
+            description?: string | null;
+            /**
+             * Proficiency Level
+             * @default intermediate
+             */
+            proficiency_level: string;
+            /** Skill Name */
+            skill_name: string;
+            /** Years Of Experience */
+            years_of_experience?: number | null;
+        };
         /** AddTrainingRequest */
         AddTrainingRequest: {
             /** Course Id */
@@ -78237,6 +78524,26 @@ export interface components {
          * @enum {string}
          */
         AlertType: "last_copy_checkout" | "high_demand_hold" | "low_inventory" | "non_circulating" | "long_hold_queue";
+        /** AnalyticsResponse */
+        AnalyticsResponse: {
+            /** At Risk Goals */
+            at_risk_goals: components["schemas"]["AtRiskGoal"][];
+            /** Goals By Category */
+            goals_by_category: components["schemas"]["CategoryBreakdown"][];
+            /** Goals By Department */
+            goals_by_department: components["schemas"]["DepartmentBreakdown"][];
+            goals_by_status: components["schemas"]["GoalStatusBreakdown"];
+            /** Overall Progress */
+            overall_progress: number;
+            /** Plan Period */
+            plan_period?: string | null;
+            /** Recent Progress Updates */
+            recent_progress_updates: components["schemas"]["RecentProgressUpdate"][];
+            /** Total Goals */
+            total_goals: number;
+            /** Upcoming Deadlines */
+            upcoming_deadlines: components["schemas"]["UpcomingDeadline"][];
+        };
         /** AnalyticsSummary */
         AnalyticsSummary: {
             /** Color Blind Modes */
@@ -78438,6 +78745,17 @@ export interface components {
         AppealRecord: {
             /** Notes */
             notes?: string | null;
+        };
+        /** ApplicationReviewRequest */
+        ApplicationReviewRequest: {
+            /** Approval Data */
+            approval_data?: {
+                [key: string]: unknown;
+            } | null;
+            /** Review Notes */
+            review_notes?: string | null;
+            /** Status */
+            status: string;
         };
         /** ApprovalDecisionLogEntry */
         ApprovalDecisionLogEntry: {
@@ -78926,6 +79244,24 @@ export interface components {
             /** Report Type */
             report_type: string;
         };
+        /** AuditLogResponse */
+        AuditLogResponse: {
+            action: components["schemas"]["AuditActionType"];
+            /** Created At */
+            created_at?: string | null;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            } | null;
+            /** Id */
+            id: number;
+            /** Ip Address */
+            ip_address?: string | null;
+            /** Performed By Id */
+            performed_by_id?: number | null;
+            /** Performed By Name */
+            performed_by_name?: string | null;
+        };
         /** AuditResponse */
         AuditResponse: {
             /** Completed At */
@@ -79020,6 +79356,35 @@ export interface components {
             start_time: string;
             /** Title */
             title: string;
+        };
+        /** AuthorResponse */
+        AuthorResponse: {
+            /** Bio */
+            bio?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Follower Count
+             * @default 0
+             */
+            follower_count: number;
+            /** Google Id */
+            google_id?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Image Url */
+            image_url?: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Last Scanned At */
+            last_scanned_at?: string | null;
+            /** Name */
+            name: string;
+            /** Open Library Id */
+            open_library_id?: string | null;
         };
         /** AuthorSearchResultItem */
         AuthorSearchResultItem: {
@@ -79321,6 +79686,38 @@ export interface components {
             source: string;
             /** Title */
             title: string;
+        };
+        /** AvailabilityResponse */
+        AvailabilityResponse: {
+            /** Date Range End */
+            date_range_end: string;
+            /** Date Range Start */
+            date_range_start: string;
+            /**
+             * Slots
+             * @default []
+             */
+            slots: components["schemas"]["AvailabilitySlot"][];
+            /** Topic */
+            topic?: string | null;
+        };
+        /** AvailabilitySlot */
+        AvailabilitySlot: {
+            /** Date */
+            date: string;
+            /** End Time */
+            end_time: string;
+            /** Staff Id */
+            staff_id?: number | null;
+            /** Staff Name */
+            staff_name?: string | null;
+            /** Start Time */
+            start_time: string;
+            /**
+             * Topics
+             * @default []
+             */
+            topics: string[];
         };
         /** AvailableBooksResponse */
         AvailableBooksResponse: {
@@ -80219,7 +80616,7 @@ export interface components {
              * Tags
              * @default []
              */
-            tags: components["schemas"]["app__schemas__blog__TagResponse"][];
+            tags: components["schemas"]["TagResponse"][];
             /** Title */
             title: string;
             /** Tldr */
@@ -80309,7 +80706,7 @@ export interface components {
              * Tags
              * @default []
              */
-            tags: components["schemas"]["app__schemas__blog__TagResponse"][];
+            tags: components["schemas"]["TagResponse"][];
             /** Title */
             title: string;
             /** Tldr */
@@ -80387,7 +80784,7 @@ export interface components {
              * Tags
              * @default []
              */
-            tags: components["schemas"]["app__schemas__blog__TagResponse"][];
+            tags: components["schemas"]["TagResponse"][];
             /** Title */
             title: string;
             /** Tldr */
@@ -81202,6 +81599,41 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** BoardReportResponse */
+        BoardReportResponse: {
+            /** Areas Of Concern */
+            areas_of_concern: string[];
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Goals */
+            goals: components["schemas"]["BoardReportGoal"][];
+            /** Goals By Category */
+            goals_by_category: {
+                [key: string]: unknown;
+            };
+            /** Key Achievements */
+            key_achievements: string[];
+            /** Milestones */
+            milestones: {
+                [key: string]: unknown;
+            }[];
+            /** Mission */
+            mission?: string | null;
+            /** Overall Progress */
+            overall_progress: number;
+            /** Plan Id */
+            plan_id: number;
+            /** Plan Period */
+            plan_period: string;
+            /** Plan Title */
+            plan_title: string;
+            status_summary: components["schemas"]["GoalStatusBreakdown"];
+            /** Vision */
+            vision?: string | null;
+        };
         /** BoardReportScheduleCreate */
         BoardReportScheduleCreate: {
             /** Day Of Month */
@@ -81493,19 +81925,12 @@ export interface components {
              */
             vote_type: string;
         };
-        /** Body_analyze_plan_sample_api_v1_setup_plan_analyze_post */
-        Body_analyze_plan_sample_api_v1_setup_plan_analyze_post: {
-            /** File */
-            file: string;
-            /**
-             * Source System
-             * @default csv
-             */
-            source_system: string;
-        };
         /** Body_bulk_import_lexile_api_v1_catalog_lexile_bulk_import_post */
         Body_bulk_import_lexile_api_v1_catalog_lexile_bulk_import_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_complete_review_cycle_api_v1_legal_reviews_cycles__cycle_id__complete_post */
@@ -81558,7 +81983,10 @@ export interface components {
              * @default true
              */
             double_sided: boolean;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /** Job Name */
             job_name: string;
@@ -81570,7 +81998,10 @@ export interface components {
         };
         /** Body_extract_policies_api_v1_setup_policies_extract_post */
         Body_extract_policies_api_v1_setup_policies_extract_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_import_book_club_members_api_v1_book_clubs__club_id__members_import_post */
@@ -81585,7 +82016,10 @@ export interface components {
              * @default false
              */
             dry_run: boolean;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_log_unreasonable_demand_api_v1_staff_unreasonable_demands_post */
@@ -81597,7 +82031,10 @@ export interface components {
         };
         /** Body_parse_ezproxy_config_api_v1_databases_import_ezproxy_parse_post */
         Body_parse_ezproxy_config_api_v1_databases_import_ezproxy_parse_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_register_printer_api_v1_print_printers_post */
@@ -81625,28 +82062,41 @@ export interface components {
         };
         /** Body_upload_attachment_api_v1_strategic_goals__goal_id__attachments_post */
         Body_upload_attachment_api_v1_strategic_goals__goal_id__attachments_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_catalog_file_api_v1_catalog_import_upload_post */
         Body_upload_catalog_file_api_v1_catalog_import_upload_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_catalog_image_api_v1_catalog__item_id__images_post */
         Body_upload_catalog_image_api_v1_catalog__item_id__images_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_course_media_api_v1_learning_courses__course_id__media_post */
         Body_upload_course_media_api_v1_learning_courses__course_id__media_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_csv_sync_api_v1_ban_tracker_sync_csv_post */
         Body_upload_csv_sync_api_v1_ban_tracker_sync_csv_post: {
             /**
              * File
+             * Format: binary
              * @description CSV file exported from PEN America's index
              */
             file: string;
@@ -81660,38 +82110,59 @@ export interface components {
              * @default 10
              */
             error_threshold: number;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             job_type: components["schemas"]["ImportJobType"];
         };
         /** Body_upload_job_file_api_v1_makerspace_jobs_upload_post */
         Body_upload_job_file_api_v1_makerspace_jobs_upload_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_lesson_media_api_v1_learning_lessons__lesson_id__media_post */
         Body_upload_lesson_media_api_v1_learning_lessons__lesson_id__media_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_logo_api_v1_setup_branding_logo_post */
         Body_upload_logo_api_v1_setup_branding_logo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_marc_file_api_v1_marc_batch_import_upload_post */
         Body_upload_marc_file_api_v1_marc_batch_import_upload_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_media_api_v1_blog_media_post */
         Body_upload_media_api_v1_blog_media_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_migration_file_api_v1_migration_upload_post */
         Body_upload_migration_file_api_v1_migration_upload_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /** Source System */
             source_system: string;
@@ -81710,7 +82181,10 @@ export interface components {
              * @default newsletter
              */
             document_type: string;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /** Publish Date */
             publish_date?: string | null;
@@ -81731,12 +82205,18 @@ export interface components {
              * @default 10
              */
             error_threshold: number;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_photo_api_v1_found_items__found_item_id__photos_post */
         Body_upload_photo_api_v1_found_items__found_item_id__photos_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_text_document_api_v1_library_documents_upload_text_post */
@@ -82162,6 +82642,29 @@ export interface components {
              * @default 0
              */
             waitlist_count: number;
+        };
+        /** BookClubListResponse */
+        BookClubListResponse: {
+            /**
+             * Clubs
+             * @default []
+             */
+            clubs: components["schemas"]["BookClubListItem"][];
+            /**
+             * Page
+             * @default 1
+             */
+            page: number;
+            /**
+             * Per Page
+             * @default 20
+             */
+            per_page: number;
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
         };
         /** BookClubMeetingInfo */
         BookClubMeetingInfo: {
@@ -83636,6 +84139,17 @@ export interface components {
             /** Failed Ids */
             failed_ids: number[];
         };
+        /** BulkActionResponse */
+        BulkActionResponse: {
+            /** Failed */
+            failed: number;
+            /** Results */
+            results: components["schemas"]["BulkActionResult"][];
+            /** Succeeded */
+            succeeded: number;
+            /** Total Requested */
+            total_requested: number;
+        };
         /** BulkActionResult */
         BulkActionResult: {
             /** Error */
@@ -84885,6 +85399,8 @@ export interface components {
         CareAssignmentStatus: "active" | "paused" | "completed" | "transferred";
         /** CareAssignmentSummary */
         CareAssignmentSummary: {
+            /** Coordinator Id */
+            coordinator_id?: number | null;
             /** Id */
             id: number;
             /** Next Check In Due */
@@ -85446,7 +85962,7 @@ export interface components {
              * Items
              * @description List of catalog items
              */
-            items: components["schemas"]["app__schemas__catalog__CatalogItemResponse"][];
+            items: components["schemas"]["CatalogItemResponse"][];
             /**
              * Page
              * @description Current page number
@@ -85668,6 +86184,149 @@ export interface components {
             /** Weight Lbs */
             weight_lbs?: string | null;
         };
+        /** CatalogItemResponse */
+        CatalogItemResponse: {
+            /** Accessories Included */
+            accessories_included?: string | null;
+            /** Actors */
+            actors?: string | null;
+            /** Artist */
+            artist?: string | null;
+            /** Author */
+            author?: string | null;
+            /** Available For Hold */
+            readonly available_for_hold: boolean;
+            /** Barcode */
+            barcode: string | null;
+            /** Brand */
+            brand?: string | null;
+            /** Call Number */
+            call_number?: string | null;
+            /** Cataloged At */
+            cataloged_at?: string | null;
+            cataloging_status?: components["schemas"]["CatalogingStatus"] | null;
+            /** Certification Name */
+            certification_name?: string | null;
+            /** Condition Notes */
+            condition_notes?: string | null;
+            /** Consumables Needed */
+            consumables_needed?: string | null;
+            /** Content Notes */
+            content_notes?: string | null;
+            content_rating?: components["schemas"]["ContentRating"] | null;
+            /** Cover Url */
+            cover_url?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Dewey Decimal */
+            dewey_decimal?: string | null;
+            /** Dimensions */
+            dimensions?: string | null;
+            /** Director */
+            director?: string | null;
+            /** Disc Count */
+            disc_count?: number | null;
+            /** Edition */
+            edition?: string | null;
+            /** Game Genre */
+            game_genre?: string | null;
+            /** Id */
+            id: number;
+            /** Images */
+            images?: components["schemas"]["CatalogImageResponse"][];
+            /**
+             * Is Large Print
+             * @default false
+             */
+            is_large_print: boolean;
+            /** Isbn */
+            isbn?: string | null;
+            /** @default book */
+            item_type: components["schemas"]["ItemType"];
+            /** Kit Contents */
+            kit_contents?: string | null;
+            /** Lc Classification */
+            lc_classification?: string | null;
+            /**
+             * Lexile Measure
+             * @description Lexile measure, e.g. '750L', 'AD650L', 'HL400L', 'BR200L', 'NP'
+             */
+            lexile_measure?: string | null;
+            /** Lexile Number */
+            lexile_number?: number | null;
+            /** Location */
+            location?: string | null;
+            /** Material */
+            material?: string | null;
+            /** Media Format */
+            media_format?: string | null;
+            /** Model Number */
+            model_number?: string | null;
+            /** Multipart Set Id */
+            multipart_set_id?: number | null;
+            /** Music Genre */
+            music_genre?: string | null;
+            /** Page Count */
+            page_count?: number | null;
+            /** Platform */
+            platform?: string | null;
+            /** Player Count */
+            player_count?: string | null;
+            /** Power Source */
+            power_source?: string | null;
+            /** Publication Year */
+            publication_year?: number | null;
+            /** Publisher */
+            publisher?: string | null;
+            /** Runtime Minutes */
+            runtime_minutes?: number | null;
+            /** Safety Category */
+            safety_category?: string | null;
+            /**
+             * Safety Certification Required
+             * @default false
+             */
+            safety_certification_required: boolean;
+            /** Sequence In Set */
+            sequence_in_set?: number | null;
+            /** Series Name */
+            series_name?: string | null;
+            /** Series Number */
+            series_number?: string | null;
+            /** Series Position */
+            series_position?: number | null;
+            /**
+             * Staff Pick
+             * @default false
+             */
+            staff_pick: boolean;
+            status: components["schemas"]["ItemStatus"];
+            /** Studio */
+            studio?: string | null;
+            /** Subjects */
+            subjects?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Total Checkouts
+             * @default 0
+             */
+            total_checkouts: number;
+            /** Track Count */
+            track_count?: number | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Voltage */
+            voltage?: string | null;
+            /** Volume Label */
+            volume_label?: string | null;
+            /** Volume Number */
+            volume_number?: string | null;
+            /** Weight Lbs */
+            weight_lbs?: string | null;
+        };
         /** CatalogItemReviewsResponse */
         CatalogItemReviewsResponse: {
             aggregate: components["schemas"]["AggregateRatingResponse"];
@@ -85675,7 +86334,7 @@ export interface components {
              * Staff Reviews
              * @default []
              */
-            staff_reviews: components["schemas"]["app__schemas__reviews__ReviewResponse"][];
+            staff_reviews: components["schemas"]["ReviewResponse"][];
             /** User Rating */
             user_rating?: number | null;
         };
@@ -85986,7 +86645,7 @@ export interface components {
              * Items
              * @description List of catalog items
              */
-            items: components["schemas"]["app__schemas__catalog__CatalogItemResponse"][];
+            items: components["schemas"]["CatalogItemResponse"][];
             /**
              * Page
              * @description Current page number
@@ -86043,7 +86702,7 @@ export interface components {
              * Items
              * @description List of catalog items
              */
-            items: components["schemas"]["app__schemas__catalog__CatalogItemResponse"][];
+            items: components["schemas"]["CatalogItemResponse"][];
             /**
              * Page
              * @description Current page number
@@ -86083,7 +86742,7 @@ export interface components {
          */
         CatalogRandomResponse: {
             /** @description Random catalog item, or null if nothing matches */
-            item?: components["schemas"]["app__schemas__catalog__CatalogItemResponse"] | null;
+            item?: components["schemas"]["CatalogItemResponse"] | null;
         };
         /** CatalogSearchResponse */
         CatalogSearchResponse: {
@@ -86134,7 +86793,7 @@ export interface components {
              * Results
              * @description Search results
              */
-            results: components["schemas"]["app__schemas__catalog__CatalogItemResponse"][];
+            results: components["schemas"]["CatalogItemResponse"][];
             /**
              * Total
              * @description Total number of results
@@ -86195,6 +86854,24 @@ export interface components {
             include_pdf: boolean;
             /** Recipient Email */
             recipient_email: string;
+        };
+        /** CertificateResponse */
+        CertificateResponse: {
+            /** Certificate Number */
+            certificate_number: string;
+            /** Course Id */
+            course_id: number;
+            /** Course Title */
+            course_title?: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** User Id */
+            user_id: number;
         };
         /**
          * CertificateStatus
@@ -88564,6 +89241,75 @@ export interface components {
             /** Warning Count */
             warning_count: number;
         };
+        /** CollectionCreate */
+        CollectionCreate: {
+            /** Access Conditions */
+            access_conditions?: string | null;
+            /** Accruals */
+            accruals?: string | null;
+            /** Acquisition Source */
+            acquisition_source?: string | null;
+            /** Appraisal */
+            appraisal?: string | null;
+            /** Archival History */
+            archival_history?: string | null;
+            /** Arrangement */
+            arrangement?: string | null;
+            /** Biographical History */
+            biographical_history?: string | null;
+            /** Copies Location */
+            copies_location?: string | null;
+            /** Creator */
+            creator?: string | null;
+            /** Date Accumulation */
+            date_accumulation?: string | null;
+            /** Date Creation */
+            date_creation?: string | null;
+            /** Described By */
+            described_by?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Description Rules */
+            description_rules?: string | null;
+            /** Description Status */
+            description_status?: string | null;
+            /** Extent */
+            extent?: string | null;
+            /** Finding Aids */
+            finding_aids?: string | null;
+            /** Languages */
+            languages?: string | null;
+            level?: components["schemas"]["ArchivalLevel"] | null;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /** Originals Location */
+            originals_location?: string | null;
+            /** Parent Id */
+            parent_id?: number | null;
+            /** Physical Access */
+            physical_access?: string | null;
+            /**
+             * Position
+             * @default 0
+             */
+            position: number;
+            /** Publication Note */
+            publication_note?: string | null;
+            /** Reference Code */
+            reference_code?: string | null;
+            /** Related Materials */
+            related_materials?: string | null;
+            /** Reproduction Conditions */
+            reproduction_conditions?: string | null;
+            /** Scope Content */
+            scope_content?: string | null;
+            /** Technical Access */
+            technical_access?: string | null;
+            /** Title */
+            title?: string | null;
+        };
         /** CollectionDevelopmentReport */
         CollectionDevelopmentReport: {
             /** Cost By Content Type */
@@ -88725,6 +89471,27 @@ export interface components {
             /** Metislib Ebook Id */
             metislib_ebook_id: number;
         };
+        /** CollectionItemResponse */
+        CollectionItemResponse: {
+            /** Added At */
+            added_at?: string | null;
+            /** Catalog Item Author */
+            catalog_item_author?: string | null;
+            /** Catalog Item Id */
+            catalog_item_id: number;
+            /** Catalog Item Title */
+            catalog_item_title?: string | null;
+            /** Collection Id */
+            collection_id: number;
+            /** Component Label */
+            component_label?: string | null;
+            /** Id */
+            id: number;
+            /** Note */
+            note?: string | null;
+            /** Position */
+            position: number;
+        };
         /** CollectionMoveRequest */
         CollectionMoveRequest: {
             /** New Parent Id */
@@ -88741,6 +89508,83 @@ export interface components {
             display_order: number;
             /** Metislib Ebook Id */
             metislib_ebook_id: number;
+        };
+        /** CollectionResponse */
+        CollectionResponse: {
+            /** Access Conditions */
+            access_conditions?: string | null;
+            /** Accruals */
+            accruals?: string | null;
+            /** Acquisition Source */
+            acquisition_source?: string | null;
+            /** Appraisal */
+            appraisal?: string | null;
+            /** Archival History */
+            archival_history?: string | null;
+            /** Arrangement */
+            arrangement?: string | null;
+            /** Biographical History */
+            biographical_history?: string | null;
+            /** Copies Location */
+            copies_location?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Creator */
+            creator?: string | null;
+            /** Date Accumulation */
+            date_accumulation?: string | null;
+            /** Date Creation */
+            date_creation?: string | null;
+            /** Described At */
+            described_at?: string | null;
+            /** Described By */
+            described_by?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Description Rules */
+            description_rules?: string | null;
+            /** Description Status */
+            description_status?: string | null;
+            /** Extent */
+            extent?: string | null;
+            /** Finding Aids */
+            finding_aids?: string | null;
+            /** Id */
+            id: number;
+            /** Languages */
+            languages?: string | null;
+            level?: components["schemas"]["ArchivalLevel"] | null;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /** Originals Location */
+            originals_location?: string | null;
+            /** Parent Id */
+            parent_id?: number | null;
+            /** Physical Access */
+            physical_access?: string | null;
+            /**
+             * Position
+             * @default 0
+             */
+            position: number;
+            /** Publication Note */
+            publication_note?: string | null;
+            /** Reference Code */
+            reference_code?: string | null;
+            /** Related Materials */
+            related_materials?: string | null;
+            /** Reproduction Conditions */
+            reproduction_conditions?: string | null;
+            /** Scope Content */
+            scope_content?: string | null;
+            /** Technical Access */
+            technical_access?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /** CollectionStatisticsCreate */
         CollectionStatisticsCreate: {
@@ -89049,6 +89893,72 @@ export interface components {
             title?: string | null;
             /** Updated At */
             updated_at?: string | null;
+        };
+        /** CollectionUpdate */
+        CollectionUpdate: {
+            /** Access Conditions */
+            access_conditions?: string | null;
+            /** Accruals */
+            accruals?: string | null;
+            /** Acquisition Source */
+            acquisition_source?: string | null;
+            /** Appraisal */
+            appraisal?: string | null;
+            /** Archival History */
+            archival_history?: string | null;
+            /** Arrangement */
+            arrangement?: string | null;
+            /** Biographical History */
+            biographical_history?: string | null;
+            /** Copies Location */
+            copies_location?: string | null;
+            /** Creator */
+            creator?: string | null;
+            /** Date Accumulation */
+            date_accumulation?: string | null;
+            /** Date Creation */
+            date_creation?: string | null;
+            /** Described By */
+            described_by?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Description Rules */
+            description_rules?: string | null;
+            /** Description Status */
+            description_status?: string | null;
+            /** Extent */
+            extent?: string | null;
+            /** Finding Aids */
+            finding_aids?: string | null;
+            /** Languages */
+            languages?: string | null;
+            level?: components["schemas"]["ArchivalLevel"] | null;
+            /** Name */
+            name?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Originals Location */
+            originals_location?: string | null;
+            /** Parent Id */
+            parent_id?: number | null;
+            /** Physical Access */
+            physical_access?: string | null;
+            /** Position */
+            position?: number | null;
+            /** Publication Note */
+            publication_note?: string | null;
+            /** Reference Code */
+            reference_code?: string | null;
+            /** Related Materials */
+            related_materials?: string | null;
+            /** Reproduction Conditions */
+            reproduction_conditions?: string | null;
+            /** Scope Content */
+            scope_content?: string | null;
+            /** Technical Access */
+            technical_access?: string | null;
+            /** Title */
+            title?: string | null;
         };
         /** ColumnMappingRequest */
         ColumnMappingRequest: {
@@ -89862,6 +90772,31 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** CommitteeCreate */
+        CommitteeCreate: {
+            /** Expected Outcomes */
+            expected_outcomes?: string | null;
+            /** Focus Areas */
+            focus_areas?: string[];
+            /**
+             * Is Standing
+             * @default true
+             */
+            is_standing: boolean;
+            /** Meeting Frequency */
+            meeting_frequency?: string | null;
+            /** Name */
+            name: string;
+            /** Purpose */
+            purpose: string;
+        };
+        /** CommitteeMemberCreate */
+        CommitteeMemberCreate: {
+            /** Committee Id */
+            committee_id: number;
+            /** @default member */
+            role: components["schemas"]["CommitteeMemberRole"];
+        };
         /** CommitteeMemberNested */
         CommitteeMemberNested: {
             /** Board Member Id */
@@ -89882,6 +90817,28 @@ export interface components {
             /** Removal Reason */
             removal_reason?: string | null;
         };
+        /** CommitteeMemberResponse */
+        CommitteeMemberResponse: {
+            /** Committee Id */
+            committee_id: number;
+            /** Contributions Summary */
+            contributions_summary: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Departed Date */
+            departed_date: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Joined Date
+             * Format: date-time
+             */
+            joined_date: string;
+            role: components["schemas"]["CommitteeMemberRole"];
+            /** Staff Id */
+            staff_id: number;
+            status: components["schemas"]["MembershipStatus"];
+        };
         /**
          * CommitteeMemberRole
          * @enum {string}
@@ -89898,11 +90855,53 @@ export interface components {
             /** Term End Date */
             term_end_date?: string | null;
         };
+        /** CommitteeResponse */
+        CommitteeResponse: {
+            /** Approved Date */
+            approved_date: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Expected Outcomes */
+            expected_outcomes: string | null;
+            /** Focus Areas */
+            focus_areas: string[];
+            /** Id */
+            id: number;
+            /** Is Standing */
+            is_standing: boolean;
+            /** Meeting Frequency */
+            meeting_frequency: string | null;
+            /** Name */
+            name: string;
+            /** Organization Id */
+            organization_id: number;
+            /** Proposed By Id */
+            proposed_by_id: number | null;
+            /** Purpose */
+            purpose: string;
+            status: components["schemas"]["CommitteeStatus"];
+            /** Updated At */
+            updated_at: string | null;
+        };
         /**
          * CommitteeStatus
          * @enum {string}
          */
         CommitteeStatus: "active" | "on_hold" | "completed" | "archived";
+        /** CommitteeUpdate */
+        CommitteeUpdate: {
+            /** Expected Outcomes */
+            expected_outcomes?: string | null;
+            /** Focus Areas */
+            focus_areas?: string[] | null;
+            /** Meeting Frequency */
+            meeting_frequency?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Purpose */
+            purpose?: string | null;
+            status?: components["schemas"]["CommitteeStatus"] | null;
+        };
         /** CommitteeWithMembersResponse */
         CommitteeWithMembersResponse: {
             /**
@@ -92048,6 +93047,29 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** ContentFlagResponse */
+        ContentFlagResponse: {
+            /** Article Id */
+            article_id: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Description */
+            description: string;
+            /** Flagged By Id */
+            flagged_by_id: number;
+            /** Id */
+            id: number;
+            /** Reason */
+            reason: string;
+            /** Reviewed At */
+            reviewed_at?: string | null;
+            /** Reviewed By Id */
+            reviewed_by_id?: number | null;
+            /** Reviewer Notes */
+            reviewer_notes?: string | null;
+            /** Status */
+            status: string;
+        };
         /** ContentFlagReviewContent */
         ContentFlagReviewContent: {
             /** Comment */
@@ -93897,15 +94919,6 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
-        /** CoverageGroup */
-        CoverageGroup: {
-            /** Mapped */
-            mapped: string[];
-            /** Missing Required */
-            missing_required: string[];
-            /** Unmapped */
-            unmapped: string[];
-        };
         /** CoverageResponseRecord */
         CoverageResponseRecord: {
             /** Reason */
@@ -93976,7 +94989,7 @@ export interface components {
         };
         /** CreateAndFollowAuthorResponse */
         CreateAndFollowAuthorResponse: {
-            author: components["schemas"]["app__schemas__release_tracker__AuthorResponse"];
+            author: components["schemas"]["AuthorResponse"];
             /**
              * Status
              * @default following
@@ -94844,6 +95857,25 @@ export interface components {
              * @enum {string}
              */
             dashboard_tone: "calm" | "standard" | "full";
+        };
+        /** DashboardResponse */
+        DashboardResponse: {
+            /** By Category */
+            by_category?: {
+                [key: string]: unknown;
+            } | null;
+            /** Has Active Plan */
+            has_active_plan: boolean;
+            /** Next Review */
+            next_review?: string | null;
+            /** Plan */
+            plan?: {
+                [key: string]: unknown;
+            } | null;
+            /** Progress */
+            progress?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** DashboardStats */
         DashboardStats: {
@@ -97895,6 +98927,11 @@ export interface components {
          * DisposalMethod
          * @enum {string}
          */
+        DisposalMethod: "discard" | "donation" | "sale" | "recycling" | "transfer" | "other";
+        /**
+         * DisposalMethod
+         * @enum {string}
+         */
         "DisposalMethod-Output": "donated_to_charity" | "donated_to_school" | "donated_to_community" | "recycled" | "discarded" | "staff_benefit";
         /** DisposeFoundItemRequest */
         DisposeFoundItemRequest: {
@@ -100466,6 +101503,27 @@ export interface components {
          * @enum {string}
          */
         EquipmentCondition: "excellent" | "good" | "fair" | "poor" | "needs_repair" | "non_functional";
+        /** EquipmentCreate */
+        EquipmentCreate: {
+            /** Description */
+            description?: string | null;
+            /** Equipment Code */
+            equipment_code: string;
+            /** Name */
+            name: string;
+            /**
+             * Requires Staff Setup
+             * @default false
+             */
+            requires_staff_setup: boolean;
+            /** Setup Instructions */
+            setup_instructions?: string | null;
+            /**
+             * Total Quantity
+             * @default 1
+             */
+            total_quantity: number;
+        };
         /** EquipmentDemandAnalytics */
         EquipmentDemandAnalytics: {
             /** Active Reservations */
@@ -100596,6 +101654,30 @@ export interface components {
          * @enum {string}
          */
         EquipmentReservationStatus: "pending" | "confirmed" | "ready_for_pickup" | "checked_out" | "completed" | "cancelled" | "no_show" | "expired";
+        /** EquipmentResponse */
+        EquipmentResponse: {
+            /** Created At */
+            created_at?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Equipment Code */
+            equipment_code: string;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Requires Staff Setup
+             * @default false
+             */
+            requires_staff_setup: boolean;
+            /** Setup Instructions */
+            setup_instructions?: string | null;
+            /** Total Quantity */
+            total_quantity: number;
+        };
         /**
          * EquipmentStatus
          * @enum {string}
@@ -100606,6 +101688,23 @@ export interface components {
          * @enum {string}
          */
         EquipmentType: "laptop" | "hotspot" | "projector" | "tablet" | "e_reader" | "camera" | "audio_recorder" | "calculator" | "charger" | "headphones" | "keyboard" | "mouse" | "webcam" | "microphone" | "tripod" | "light_kit" | "gaming_console" | "vr_headset" | "telescope" | "makerspace" | "lending" | "other";
+        /** EquipmentUpdate */
+        EquipmentUpdate: {
+            /** Description */
+            description?: string | null;
+            /** Equipment Code */
+            equipment_code?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Requires Staff Setup */
+            requires_staff_setup?: boolean | null;
+            /** Setup Instructions */
+            setup_instructions?: string | null;
+            /** Total Quantity */
+            total_quantity?: number | null;
+        };
         /** EquipmentUtilizationReport */
         EquipmentUtilizationReport: {
             /** Average Checkout Duration */
@@ -102064,6 +103163,24 @@ export interface components {
             /** Sha256 */
             sha256?: string | null;
         };
+        /** ExportRequest */
+        ExportRequest: {
+            /** End Date */
+            end_date?: string | null;
+            /** Filters */
+            filters?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Format
+             * @default csv
+             */
+            format: string;
+            /** Report Type */
+            report_type: string;
+            /** Start Date */
+            start_date?: string | null;
+        };
         /** ExportResponse */
         ExportResponse: {
             /** Created At */
@@ -103107,6 +104224,33 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** FeedbackResponse */
+        FeedbackResponse: {
+            /** Campaign Id */
+            campaign_id: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Event Id */
+            event_id: number;
+            /** Heard From Source */
+            heard_from_source: string | null;
+            /** Id */
+            id: number;
+            /** Is Anonymous */
+            is_anonymous: boolean;
+            /** Overall Rating */
+            overall_rating: number;
+            /** Suggestions */
+            suggestions: string | null;
+            /** What Improve */
+            what_improve: string | null;
+            /** What Liked */
+            what_liked: string | null;
+            /** Would Attend Again */
+            would_attend_again: boolean | null;
+            /** Would Recommend */
+            would_recommend: boolean | null;
+        };
         /**
          * FeedbackStatus
          * @enum {string}
@@ -103174,6 +104318,35 @@ export interface components {
             admin_notes?: string | null;
             priority?: components["schemas"]["FeedbackPriority"] | null;
             status?: components["schemas"]["FeedbackStatus"] | null;
+        };
+        /** FileClaimRequest */
+        FileClaimRequest: {
+            /**
+             * Checkout Id
+             * @description ID of the checkout
+             */
+            checkout_id: number;
+            /**
+             * Claimed Return Date
+             * @description Date patron claims they returned item
+             */
+            claimed_return_date?: string | null;
+            /**
+             * Claimed Return Location
+             * @description Location patron claims they returned to
+             */
+            claimed_return_location?: string | null;
+            /**
+             * Patron Statement
+             * @description Patron's statement about returning the item
+             */
+            patron_statement: string;
+            /**
+             * Send Notification
+             * @description Send notification to staff
+             * @default true
+             */
+            send_notification: boolean;
         };
         /** FileIncidentRequest */
         FileIncidentRequest: {
@@ -103881,7 +105054,7 @@ export interface components {
         };
         /** FollowResponse */
         FollowResponse: {
-            author?: components["schemas"]["app__schemas__release_tracker__AuthorResponse"] | null;
+            author?: components["schemas"]["AuthorResponse"] | null;
             /**
              * Author Id
              * Format: uuid
@@ -103936,7 +105109,7 @@ export interface components {
         };
         /** FollowedAuthorItem */
         FollowedAuthorItem: {
-            author: components["schemas"]["app__schemas__release_tracker__AuthorResponse"];
+            author: components["schemas"]["AuthorResponse"];
             /** Follow Id */
             follow_id: number;
             /**
@@ -104317,6 +105490,29 @@ export interface components {
              * Format: date-time
              */
             upload_timestamp: string;
+        };
+        /** FoundItemResponse */
+        FoundItemResponse: {
+            /**
+             * Credit Amount
+             * @default 0
+             */
+            credit_amount: number;
+            /**
+             * Item Restored
+             * @default false
+             */
+            item_restored: boolean;
+            lost_item_record?: components["schemas"]["LostItemRecordResponse"] | null;
+            /** Message */
+            message: string;
+            /**
+             * Notification Sent
+             * @default false
+             */
+            notification_sent: boolean;
+            /** Success */
+            success: boolean;
         };
         /** FoundItemSearchRequest */
         FoundItemSearchRequest: {
@@ -105046,6 +106242,41 @@ export interface components {
          * @enum {string}
          */
         GeographicScopeType: "census_tract" | "school_district" | "zip" | "county" | "service_area" | "custom";
+        /** GoalCreate */
+        GoalCreate: {
+            /** Category */
+            category?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Metrics
+             * @default []
+             */
+            metrics: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Owner */
+            owner?: string | null;
+            /**
+             * Priority
+             * @default 3
+             */
+            priority: number;
+            /**
+             * Progress
+             * @default 0
+             */
+            progress: number;
+            /**
+             * Status
+             * @default not_started
+             */
+            status: string;
+            /** Target Date */
+            target_date?: string | null;
+            /** Title */
+            title: string;
+        };
         /** GoalRequest */
         GoalRequest: {
             /** Goal Statement */
@@ -105061,6 +106292,56 @@ export interface components {
             target_date: string;
             /** Target Level */
             target_level?: string | null;
+        };
+        /** GoalResponse */
+        GoalResponse: {
+            /** Category */
+            category?: string | null;
+            /** Completed Date */
+            completed_date?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Metrics
+             * @default []
+             */
+            metrics: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Owner */
+            owner?: string | null;
+            /** Plan Id */
+            plan_id: number;
+            /**
+             * Priority
+             * @default 3
+             */
+            priority: number;
+            /**
+             * Progress
+             * @default 0
+             */
+            progress: number;
+            /**
+             * Status
+             * @default not_started
+             */
+            status: string;
+            /** Target Date */
+            target_date?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Updates
+             * @default []
+             */
+            updates: {
+                [key: string]: unknown;
+            }[] | null;
         };
         /** GoalStatusBreakdown */
         GoalStatusBreakdown: {
@@ -105089,6 +106370,29 @@ export interface components {
              * @default 0
              */
             on_track: number;
+        };
+        /** GoalUpdate */
+        GoalUpdate: {
+            /** Category */
+            category?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Metrics */
+            metrics?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Owner */
+            owner?: string | null;
+            /** Priority */
+            priority?: number | null;
+            /** Progress */
+            progress?: number | null;
+            /** Status */
+            status?: string | null;
+            /** Target Date */
+            target_date?: string | null;
+            /** Title */
+            title?: string | null;
         };
         /**
          * GrantOpportunityStatus
@@ -107117,6 +108421,22 @@ export interface components {
             /** Quote Text */
             quote_text?: string | null;
         };
+        /** HourLogRequest */
+        HourLogRequest: {
+            /** Activity Type */
+            activity_type: string;
+            /** Description */
+            description?: string | null;
+            /** Hours */
+            hours: number;
+            /**
+             * Log Date
+             * Format: date
+             */
+            log_date: string;
+            /** Shift Signup Id */
+            shift_signup_id?: number | null;
+        };
         /** HoursOverrideCreate */
         HoursOverrideCreate: {
             /** Close Time */
@@ -107220,7 +108540,7 @@ export interface components {
              * Household Members
              * @default []
              */
-            household_members: components["schemas"]["app__schemas__household__LinkedAccountInfo"][];
+            household_members: components["schemas"]["LinkedAccountInfo"][];
             /**
              * Pending Requests
              * @default []
@@ -107781,6 +109101,33 @@ export interface components {
             /** Young Adult Programs */
             young_adult_programs: number;
         };
+        /** ISBNLookupResponse */
+        ISBNLookupResponse: {
+            /** Author */
+            author?: string | null;
+            /** Cover Url */
+            cover_url?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Found */
+            found: boolean;
+            /** Isbn */
+            isbn: string;
+            /** Language */
+            language?: string | null;
+            /** Page Count */
+            page_count?: number | null;
+            /** Publish Date */
+            publish_date?: string | null;
+            /** Publisher */
+            publisher?: string | null;
+            /** Source */
+            source?: string | null;
+            /** Subjects */
+            subjects?: string | null;
+            /** Title */
+            title?: string | null;
+        };
         /** ISBNLookupResult */
         ISBNLookupResult: {
             /** Author */
@@ -108194,6 +109541,23 @@ export interface components {
             title: string;
             /** Year */
             year?: string | null;
+        };
+        /** ImportPreviewResponse */
+        ImportPreviewResponse: {
+            /** Column Mapping */
+            column_mapping?: {
+                [key: string]: string;
+            } | null;
+            /** Detected Columns */
+            detected_columns: string[];
+            /** Job Id */
+            job_id: number;
+            /** Preview Rows */
+            preview_rows: components["schemas"]["PreviewRow"][];
+            /** Target Fields */
+            target_fields: string[];
+            /** Total Rows */
+            total_rows: number;
         };
         /** ImportProgressResponse */
         ImportProgressResponse: {
@@ -110089,6 +111453,92 @@ export interface components {
          * @enum {string}
          */
         JobPriority: "low" | "normal" | "high" | "urgent";
+        /** JobResponse */
+        JobResponse: {
+            /** Actual Cost */
+            actual_cost: number | null;
+            /** Actual Material Grams */
+            actual_material_grams: number | null;
+            /** Actual Print Time Minutes */
+            actual_print_time_minutes: number | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Contact Email */
+            contact_email: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Estimated Cost */
+            estimated_cost: number;
+            /** Estimated Material Grams */
+            estimated_material_grams: number | null;
+            /** Estimated Print Time Minutes */
+            estimated_print_time_minutes: number | null;
+            /** Failed At */
+            failed_at: string | null;
+            /** Failure Reason */
+            failure_reason: string | null;
+            /** File Format */
+            file_format: string | null;
+            /** File Name */
+            file_name: string | null;
+            /** File Size Bytes */
+            file_size_bytes: number | null;
+            /** Id */
+            id: number;
+            /** Infill Percentage */
+            infill_percentage: number | null;
+            /** Job Number */
+            job_number: string;
+            /** Layer Height */
+            layer_height: number | null;
+            /** Machine Time Cost */
+            machine_time_cost: number;
+            /** Material Color */
+            material_color: string | null;
+            /** Material Cost */
+            material_cost: number;
+            /** Material Type */
+            material_type: string | null;
+            /** Notes */
+            notes: string | null;
+            payment_status: components["schemas"]["PaymentStatus"];
+            /** Picked Up At */
+            picked_up_at: string | null;
+            /** Pickup Notified At */
+            pickup_notified_at: string | null;
+            priority: components["schemas"]["JobPriority"];
+            /** Project Description */
+            project_description: string | null;
+            /** Project Name */
+            project_name: string;
+            /** Queue Position */
+            queue_position: number | null;
+            /** Ready For Pickup At */
+            ready_for_pickup_at: string | null;
+            /** Rejection Reason */
+            rejection_reason: string | null;
+            /** Resource Id */
+            resource_id: number | null;
+            /** Review Notes */
+            review_notes: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Reviewed By Id */
+            reviewed_by_id: number | null;
+            /** Staff Notes */
+            staff_notes: string | null;
+            /** Started At */
+            started_at: string | null;
+            status: components["schemas"]["JobStatus"];
+            /** Supports Needed */
+            supports_needed: boolean;
+            /** Updated At */
+            updated_at?: string | null;
+            /** User Id */
+            user_id: number | null;
+        };
         /** JobReview */
         JobReview: {
             /** Approved */
@@ -110982,6 +112432,43 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** KnowledgeEntryResponse */
+        KnowledgeEntryResponse: {
+            /** Added By Id */
+            added_by_id: number | null;
+            /** Added By Name */
+            added_by_name: string | null;
+            /** Category */
+            category: string;
+            /** Content */
+            content: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Location Id */
+            location_id: number | null;
+            /** Persona Domain */
+            persona_domain: string | null;
+            /** Review Status */
+            review_status: string;
+            /** Source Type */
+            source_type: string | null;
+            /** Tags */
+            tags: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
         /** KnowledgeEntryUpdate */
         KnowledgeEntryUpdate: {
             /** Category */
@@ -111328,6 +112815,25 @@ export interface components {
             /** @default draft */
             status: components["schemas"]["LeaderboardStatus"];
         };
+        /** LeaderboardEntry */
+        LeaderboardEntry: {
+            /** Achievement Count */
+            achievement_count: number;
+            /** Completion Percentage */
+            completion_percentage: number;
+            /** Current Streak */
+            current_streak: number;
+            /** Display Name */
+            display_name: string;
+            /** Rank */
+            rank: number;
+            /** Total Books */
+            total_books: number;
+            /** Total Minutes */
+            total_minutes: number;
+            /** Total Pages */
+            total_pages: number;
+        };
         /** LeaderboardEntryResponse */
         LeaderboardEntryResponse: {
             /** Display Name */
@@ -111347,6 +112853,21 @@ export interface components {
             updated_at: string;
             /** User Id */
             user_id: number;
+        };
+        /** LeaderboardResponse */
+        LeaderboardResponse: {
+            /** Entries */
+            entries: components["schemas"]["LeaderboardEntry"][];
+            /** Leaderboard Type */
+            leaderboard_type: string;
+            /** Program Id */
+            program_id: number;
+            /** Program Name */
+            program_name: string;
+            /** Total Participants */
+            total_participants: number;
+            /** User Rank */
+            user_rank?: number | null;
         };
         /**
          * LeaderboardStatus
@@ -115114,6 +116635,23 @@ export interface components {
             /** Purchase Order Id */
             purchase_order_id: number;
         };
+        /** LinkedAccountInfo */
+        LinkedAccountInfo: {
+            /** Email */
+            email: string;
+            /** First Name */
+            first_name: string;
+            /** Id */
+            id: number;
+            /** Last Name */
+            last_name: string;
+            /** Link Status */
+            link_status: string;
+            /** Linked At */
+            linked_at?: string | null;
+            /** Relationship */
+            relationship: string;
+        };
         /** ListDetailResponse */
         ListDetailResponse: {
             /** Created At */
@@ -115139,6 +116677,19 @@ export interface components {
         ListItemCreate: {
             /** Catalog Item Id */
             catalog_item_id: number;
+        };
+        /** ListItemResponse */
+        ListItemResponse: {
+            /**
+             * Added At
+             * Format: date-time
+             */
+            added_at: string;
+            catalog_item: components["schemas"]["CatalogItemSummary"];
+            /** Catalog Item Id */
+            catalog_item_id: number;
+            /** Id */
+            id: number;
         };
         /** ListSummary */
         ListSummary: {
@@ -115420,6 +116971,25 @@ export interface components {
             /** New Achievements */
             new_achievements: components["schemas"]["ReadingAchievementResponse"][];
         };
+        /** LogReadingRequest */
+        LogReadingRequest: {
+            /** Book Title */
+            book_title?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Pages Read
+             * @default 0
+             */
+            pages_read: number;
+            /** Program Id */
+            program_id: number;
+            /**
+             * Reading Minutes
+             * @default 0
+             */
+            reading_minutes: number;
+        };
         /** LogReadingResponse */
         LogReadingResponse: {
             /** Is Clear */
@@ -115621,6 +117191,45 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** MaintenanceComplete */
+        MaintenanceComplete: {
+            /** Findings */
+            findings?: string | null;
+            /**
+             * Labor Hours
+             * @default 0.00
+             */
+            labor_hours: number | string;
+            /** Next Maintenance Date */
+            next_maintenance_date?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Parts Cost
+             * @default 0.00
+             */
+            parts_cost: number | string;
+            /** Parts Replaced */
+            parts_replaced?: string | null;
+        };
+        /** MaintenanceCreate */
+        MaintenanceCreate: {
+            /** Checklist */
+            checklist?: string | null;
+            /** Description */
+            description?: string | null;
+            /** @default preventive */
+            maintenance_type: components["schemas"]["MaintenanceType"];
+            /** Resource Id */
+            resource_id: number;
+            /**
+             * Scheduled Date
+             * Format: date
+             */
+            scheduled_date: string;
+            /** Title */
+            title: string;
+        };
         /** MaintenanceListResponse */
         MaintenanceListResponse: {
             /** Items */
@@ -115633,6 +117242,50 @@ export interface components {
             per_page: number;
             /** Total */
             total: number;
+        };
+        /** MaintenanceResponse */
+        MaintenanceResponse: {
+            /** Checklist */
+            checklist: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Description */
+            description: string | null;
+            /** Findings */
+            findings: string | null;
+            /** Id */
+            id: number;
+            /** Labor Hours */
+            labor_hours: number;
+            maintenance_type: components["schemas"]["MaintenanceType"];
+            /** Next Maintenance Date */
+            next_maintenance_date: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Parts Cost */
+            parts_cost: number;
+            /** Parts Replaced */
+            parts_replaced: string | null;
+            /** Performed By Id */
+            performed_by_id: number | null;
+            /** Resource Id */
+            resource_id: number;
+            /** Scheduled By Id */
+            scheduled_by_id: number | null;
+            /**
+             * Scheduled Date
+             * Format: date
+             */
+            scheduled_date: string;
+            /** Started At */
+            started_at: string | null;
+            status: components["schemas"]["MaintenanceStatus"];
+            /** Title */
+            title: string;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /**
          * MaintenanceStatus
@@ -117320,6 +118973,11 @@ export interface components {
             /** Session Id */
             session_id?: string | null;
         };
+        /** MessageResponse */
+        MessageResponse: {
+            /** Message */
+            message: string;
+        };
         /** MessageTemplateResponse */
         MessageTemplateResponse: {
             /** Body */
@@ -117446,6 +119104,43 @@ export interface components {
             /** Completion Notes */
             completion_notes?: string | null;
         };
+        /** MilestoneCreate */
+        MilestoneCreate: {
+            /** Achieved Date */
+            achieved_date?: string | null;
+            /** Celebration Text */
+            celebration_text?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Display Order
+             * @default 0
+             */
+            display_order: number | null;
+            /** Goal Id */
+            goal_id?: number | null;
+            /** Impact Story */
+            impact_story?: string | null;
+            /**
+             * Is Featured
+             * @default false
+             */
+            is_featured: boolean;
+            /**
+             * Is Public
+             * @default true
+             */
+            is_public: boolean;
+            /**
+             * Milestone Type
+             * @default achievement
+             */
+            milestone_type: string;
+            /** Photo Url */
+            photo_url?: string | null;
+            /** Title */
+            title: string;
+        };
         /** MilestoneEarned */
         MilestoneEarned: {
             /** Description */
@@ -117510,6 +119205,31 @@ export interface components {
             plan_id: number;
             /** Title */
             title: string;
+        };
+        /** MilestoneUpdate */
+        MilestoneUpdate: {
+            /** Achieved Date */
+            achieved_date?: string | null;
+            /** Celebration Text */
+            celebration_text?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Display Order */
+            display_order?: number | null;
+            /** Goal Id */
+            goal_id?: number | null;
+            /** Impact Story */
+            impact_story?: string | null;
+            /** Is Featured */
+            is_featured?: boolean | null;
+            /** Is Public */
+            is_public?: boolean | null;
+            /** Milestone Type */
+            milestone_type?: string | null;
+            /** Photo Url */
+            photo_url?: string | null;
+            /** Title */
+            title?: string | null;
         };
         /** MinutesAmendmentCreate */
         MinutesAmendmentCreate: {
@@ -120303,6 +122023,46 @@ export interface components {
             /** Status */
             status?: string | null;
         };
+        /** OurStoryResponse */
+        OurStoryResponse: {
+            /**
+             * Goals
+             * @default []
+             */
+            goals: components["schemas"]["PublicGoalProgress"][];
+            /** Has Plan */
+            has_plan: boolean;
+            /** Hero Image Url */
+            hero_image_url?: string | null;
+            /**
+             * History Timeline
+             * @default []
+             */
+            history_timeline: components["schemas"]["TimelineEvent"][];
+            /**
+             * Library Name
+             * @default My Library
+             */
+            library_name: string;
+            /**
+             * Milestones
+             * @default []
+             */
+            milestones: components["schemas"]["PublicMilestone"][];
+            /** Mission */
+            mission?: string | null;
+            /** Plan Period */
+            plan_period?: string | null;
+            /** Story Intro */
+            story_intro?: string | null;
+            /**
+             * Values
+             * @default []
+             */
+            values: string[] | null;
+            /** Vision */
+            vision?: string | null;
+        };
         /** OutcomeIndicatorApprove */
         OutcomeIndicatorApprove: {
             /** Board Decision Link Id */
@@ -122132,6 +123892,19 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** PaginatedGoalResponse */
+        PaginatedGoalResponse: {
+            /** Items */
+            items: components["schemas"]["GoalResponse"][];
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total */
+            total: number;
+            /** Total Pages */
+            total_pages: number;
+        };
         /** PaginatedHistoryResponse */
         PaginatedHistoryResponse: {
             /** Items */
@@ -122521,7 +124294,7 @@ export interface components {
              * Data
              * @description List of items for this page
              */
-            data: components["schemas"]["app__schemas__fine__PatronFineResponse"][];
+            data: components["schemas"]["PatronFineResponse"][];
             /** @description Pagination metadata */
             pagination: components["schemas"]["app__schemas__common__PaginationInfo"];
         };
@@ -122598,6 +124371,24 @@ export interface components {
             /** Per Page */
             per_page: number;
             /** Total */
+            total: number;
+        };
+        /** PaginationInfo */
+        PaginationInfo: {
+            /**
+             * Limit
+             * @description Records per page
+             */
+            limit: number;
+            /**
+             * Offset
+             * @description Offset for current page
+             */
+            offset: number;
+            /**
+             * Total
+             * @description Total records available
+             */
             total: number;
         };
         /** PanicAlertCreate */
@@ -122728,6 +124519,35 @@ export interface components {
             user_id: number;
             /** Vibration Enabled */
             vibration_enabled: boolean;
+        };
+        /** PanicAlertResponse */
+        PanicAlertResponse: {
+            /** Acknowledged At */
+            acknowledged_at: string | null;
+            /** Acknowledged By User Id */
+            acknowledged_by_user_id: number | null;
+            activation_source: components["schemas"]["PanicAlertSource"];
+            /** Alert Metadata */
+            alert_metadata?: {
+                [key: string]: unknown;
+            } | null;
+            /** Branch Id */
+            branch_id: number | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Id */
+            id: number;
+            /** Resolution Notes */
+            resolution_notes: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** Situation Notes */
+            situation_notes: string | null;
+            status: components["schemas"]["PanicAlertStatus"];
+            /** Triggered By User Id */
+            triggered_by_user_id: number;
+            /** Updated At */
+            updated_at: string | null;
         };
         /**
          * PanicAlertSource
@@ -123226,6 +125046,8 @@ export interface components {
             /** Scheduled Time */
             scheduled_time?: string | null;
             status: components["schemas"]["HomeVisitStatus"];
+            /** Visitor Id */
+            visitor_id?: number | null;
             /** Visitor Name */
             visitor_name?: string | null;
         };
@@ -123395,6 +125217,8 @@ export interface components {
              * Format: date-time
              */
             scheduled_date: string;
+            /** Staff Id */
+            staff_id?: number | null;
             status: components["schemas"]["ParentOnboardingStatus"];
         };
         /** ParentOnboardingSessionUpdate */
@@ -124287,6 +126111,13 @@ export interface components {
              * @default true
              */
             send_email: boolean;
+        };
+        /** PasswordResetResponse */
+        PasswordResetResponse: {
+            /** Message */
+            message: string;
+            /** Reset Link */
+            reset_link: string;
         };
         /** PathCourseCreate */
         PathCourseCreate: {
@@ -125195,6 +127026,34 @@ export interface components {
             /** Total Lifetime Paid */
             total_lifetime_paid: number;
         };
+        /** PatronFineResponse */
+        PatronFineResponse: {
+            /** Amount */
+            amount: number;
+            /** Amount Paid */
+            amount_paid: number;
+            /** Balance */
+            balance: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Description */
+            description: string | null;
+            fine_type: components["schemas"]["FineType"];
+            /** Id */
+            id: number;
+            /** Item Author */
+            item_author?: string | null;
+            /** Item Title */
+            item_title?: string | null;
+            /** Paid At */
+            paid_at: string | null;
+            /** Status */
+            status: string;
+            /** Waived */
+            waived: boolean;
+            /** Waived At */
+            waived_at: string | null;
+        };
         /** PatronHomeBranchUpdate */
         PatronHomeBranchUpdate: {
             /** Branch Id */
@@ -125619,6 +127478,41 @@ export interface components {
              */
             text: string;
         };
+        /** PatronPreferenceResponse */
+        PatronPreferenceResponse: {
+            /**
+             * Handle Fragile Items With Care
+             * @default false
+             */
+            handle_fragile_items_with_care: boolean;
+            /**
+             * Limited Mobility Assistance Needed
+             * @default false
+             */
+            limited_mobility_assistance_needed: boolean;
+            /**
+             * Needs Extra Time Checkout
+             * @default false
+             */
+            needs_extra_time_checkout: boolean;
+            /** Preference Notes */
+            preference_notes?: string | null;
+            /**
+             * Prefers Audio Format
+             * @default false
+             */
+            prefers_audio_format: boolean;
+            /**
+             * Prefers Braille
+             * @default false
+             */
+            prefers_braille: boolean;
+            /**
+             * Prefers Large Print
+             * @default false
+             */
+            prefers_large_print: boolean;
+        };
         /** PatronPreferenceUpdate */
         PatronPreferenceUpdate: {
             /** Handle Fragile Items With Care */
@@ -125925,6 +127819,91 @@ export interface components {
              * @default 0
              */
             expired_cards: number;
+            /**
+             * New Registrations
+             * @default 0
+             */
+            new_registrations: number;
+            /**
+             * Non Resident Patrons
+             * @default 0
+             */
+            non_resident_patrons: number;
+            /** Notes */
+            notes?: string | null;
+            /** Patrons By Age Group */
+            patrons_by_age_group?: {
+                [key: string]: number;
+            } | null;
+            /** Patrons By Patron Type */
+            patrons_by_patron_type?: {
+                [key: string]: number;
+            } | null;
+            /** Patrons By Zip Code */
+            patrons_by_zip_code?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            period_type: components["schemas"]["PeriodType"];
+            /**
+             * Renewed Cards
+             * @default 0
+             */
+            renewed_cards: number;
+            /**
+             * Resident Patrons
+             * @default 0
+             */
+            resident_patrons: number;
+            /**
+             * Total Registered Patrons
+             * @default 0
+             */
+            total_registered_patrons: number;
+        };
+        /** PatronStatisticsResponse */
+        PatronStatisticsResponse: {
+            /**
+             * Active Borrowers
+             * @default 0
+             */
+            active_borrowers: number;
+            /**
+             * Active Patrons Any Service
+             * @default 0
+             */
+            active_patrons_any_service: number;
+            /** Avg Checkouts Per Active Patron */
+            avg_checkouts_per_active_patron?: number | null;
+            /** Avg Visits Per Active Patron */
+            avg_visits_per_active_patron?: number | null;
+            /** Branch Id */
+            branch_id?: number | null;
+            /** Branch Location */
+            branch_location?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Expired Cards
+             * @default 0
+             */
+            expired_cards: number;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Id */
+            id: number;
             /**
              * New Registrations
              * @default 0
@@ -127138,28 +129117,80 @@ export interface components {
             /** Message */
             message: string;
         };
-        /** PlanAnalyzeResponse */
-        PlanAnalyzeResponse: {
-            /** Coverage */
-            coverage: {
-                [key: string]: components["schemas"]["CoverageGroup"];
-            };
-            /** Detected Columns */
-            detected_columns: string[];
-            /** Sample Rows */
-            sample_rows: {
-                [key: string]: unknown;
-            }[];
-            /** Source System Detected */
-            source_system_detected: string;
-            /** Suggested Mapping */
-            suggested_mapping: {
-                [key: string]: string;
-            };
-            /** Total Rows */
-            total_rows: number;
-            /** Warnings */
-            warnings: string[];
+        /** PlanCreate */
+        PlanCreate: {
+            /** Description */
+            description?: string | null;
+            /** Mission */
+            mission?: string | null;
+            /**
+             * Period End
+             * Format: date-time
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date-time
+             */
+            period_start: string;
+            /**
+             * Status
+             * @default draft
+             */
+            status: string;
+            /** Title */
+            title: string;
+            /**
+             * Values
+             * @default []
+             */
+            values: string[] | null;
+            /** Vision */
+            vision?: string | null;
+        };
+        /** PlanResponse */
+        PlanResponse: {
+            /** Created At */
+            created_at?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Goals
+             * @default []
+             */
+            goals: components["schemas"]["GoalResponse"][];
+            /** Id */
+            id: number;
+            /** Last Reviewed */
+            last_reviewed?: string | null;
+            /** Mission */
+            mission?: string | null;
+            /** Next Review */
+            next_review?: string | null;
+            /**
+             * Period End
+             * Format: date-time
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date-time
+             */
+            period_start: string;
+            /**
+             * Status
+             * @default draft
+             */
+            status: string;
+            /** Title */
+            title: string;
+            /**
+             * Values
+             * @default []
+             */
+            values: string[] | null;
+            /** Vision */
+            vision?: string | null;
         };
         /** PlanSummary */
         PlanSummary: {
@@ -127183,6 +129214,27 @@ export interface components {
             status: string;
             /** Title */
             title: string;
+        };
+        /** PlanUpdate */
+        PlanUpdate: {
+            /** Description */
+            description?: string | null;
+            /** Mission */
+            mission?: string | null;
+            /** Next Review */
+            next_review?: string | null;
+            /** Period End */
+            period_end?: string | null;
+            /** Period Start */
+            period_start?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Values */
+            values?: string[] | null;
+            /** Vision */
+            vision?: string | null;
         };
         /** PlatformBreakdown */
         PlatformBreakdown: {
@@ -127669,12 +129721,40 @@ export interface components {
             /** Unique Patrons */
             unique_patrons: number;
         };
+        /** PopularItem */
+        PopularItem: {
+            /** Author */
+            author: string | null;
+            /** Checkout Count */
+            checkout_count: number;
+            /** Hold Count */
+            hold_count: number;
+            /** Isbn */
+            isbn: string | null;
+            /** Item Id */
+            item_id: number;
+            /** Item Type */
+            item_type: string;
+            /** Subjects */
+            subjects: string[];
+            /** Title */
+            title: string;
+        };
         /** PopularItemsReport */
         PopularItemsReport: {
             /** Items */
             items: components["schemas"]["app__api__v1__staff__reports__PopularItem"][];
             /** Period Days */
             period_days: number;
+        };
+        /** PopularItemsResponse */
+        PopularItemsResponse: {
+            /** Days Range */
+            days_range: number;
+            /** Items */
+            items: components["schemas"]["PopularItem"][];
+            /** Total */
+            total: number;
         };
         /** PopularPicksListResponse */
         PopularPicksListResponse: {
@@ -128254,13 +130334,55 @@ export interface components {
         /** PrintJobListResponse */
         PrintJobListResponse: {
             /** Items */
-            items: components["schemas"]["app__schemas__printing__PrintJobResponse"][];
+            items: components["schemas"]["PrintJobResponse"][];
             /** Page */
             page: number;
             /** Per Page */
             per_page: number;
             /** Total */
             total: number;
+        };
+        /** PrintJobResponse */
+        PrintJobResponse: {
+            /** Color Mode */
+            color_mode: string;
+            /** Completed At */
+            completed_at?: string | null;
+            /** Copies */
+            copies: number;
+            /** Cost */
+            cost: number;
+            /** Cost Breakdown */
+            cost_breakdown?: {
+                [key: string]: unknown;
+            } | null;
+            /** Double Sided */
+            double_sided: boolean;
+            /** File Mime Type */
+            file_mime_type?: string | null;
+            /** File Size Bytes */
+            file_size_bytes?: number | null;
+            /** Id */
+            id: number;
+            /** Job Name */
+            job_name: string;
+            /** Job Uid */
+            job_uid: string;
+            /** Pages */
+            pages: number;
+            /** Paper Size */
+            paper_size: string;
+            /** Printer Name */
+            printer_name?: string | null;
+            /** Release Code */
+            release_code?: string | null;
+            /** Status */
+            status: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
         };
         /** PrintJobSubmitRequest */
         PrintJobSubmitRequest: {
@@ -128690,6 +130812,11 @@ export interface components {
              * @default account_credit
              */
             refund_method: string;
+        };
+        /** PrintReleaseRequest */
+        PrintReleaseRequest: {
+            /** Payment Method */
+            payment_method?: string | null;
         };
         /** PrinterAlertResponse */
         PrinterAlertResponse: {
@@ -130221,6 +132348,29 @@ export interface components {
             /** Total Pages */
             total_pages?: number | null;
         };
+        /** ProgressResponse */
+        ProgressResponse: {
+            /** Active Goals */
+            active_goals: number;
+            /** Completed Goals */
+            completed_goals: number;
+            /** Current Level */
+            current_level: string | null;
+            /** Improvement Percentage */
+            improvement_percentage: number;
+            /** Last Assessment Date */
+            last_assessment_date: string | null;
+            /** Latest Score */
+            latest_score: number | null;
+            /** Reading Speed Wpm */
+            reading_speed_wpm: number | null;
+            /** Total Assessments */
+            total_assessments: number;
+            /** Total Hours Attended */
+            total_hours_attended: number;
+            /** Total Sessions Completed */
+            total_sessions_completed: number;
+        };
         /** ProgressResponseWithProgram */
         ProgressResponseWithProgram: {
             /** Days Participated */
@@ -130248,6 +132398,15 @@ export interface components {
             current_position?: string | null;
             /** Percent */
             percent: number;
+        };
+        /** ProgressUpdateRequest */
+        ProgressUpdateRequest: {
+            /** Note */
+            note?: string | null;
+            /** Progress */
+            progress: number;
+            /** Status */
+            status?: string | null;
         };
         /** ProjectCreate */
         ProjectCreate: {
@@ -130277,6 +132436,36 @@ export interface components {
             offset: number;
             /** Total */
             total: number;
+        };
+        /** ProjectResponse */
+        ProjectResponse: {
+            /** Affected Areas */
+            affected_areas: string[];
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Disaster Date
+             * Format: date-time
+             */
+            disaster_date: string;
+            /** Disaster Type */
+            disaster_type: string;
+            /** Estimated Items Affected */
+            estimated_items_affected: number | null;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Items Lost */
+            items_lost: number;
+            /** Items Salvaged */
+            items_salvaged: number;
+            /** Project Description */
+            project_description: string | null;
+            /** Project Name */
+            project_name: string;
+            /** Total Items Assessed */
+            total_items_assessed: number;
         };
         /**
          * ProjectRole
@@ -130484,6 +132673,33 @@ export interface components {
             /** Requires Authentication */
             requires_authentication: boolean;
         };
+        /** PublicAgendaItem */
+        PublicAgendaItem: {
+            /** Action Type */
+            action_type?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Estimated Duration Minutes */
+            estimated_duration_minutes?: number | null;
+            /** Id */
+            id: number;
+            /** Item Number */
+            item_number: string;
+            /** Presenter */
+            presenter?: string | null;
+            /**
+             * Requires Action
+             * @default false
+             */
+            requires_action: boolean;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+            /** Title */
+            title: string;
+        };
         /** PublicBanReportSubmission */
         PublicBanReportSubmission: {
             /** Author */
@@ -130680,6 +132896,127 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** PublicMeetingDetail */
+        PublicMeetingDetail: {
+            /** Accessibility Info */
+            accessibility_info?: string | null;
+            /**
+             * Agenda Items
+             * @default []
+             */
+            agenda_items: components["schemas"]["PublicAgendaItem"][];
+            /** Description */
+            description?: string | null;
+            /** End Time */
+            end_time?: string | null;
+            /**
+             * Has Agenda
+             * @default false
+             */
+            has_agenda: boolean;
+            /**
+             * Has Minutes
+             * @default false
+             */
+            has_minutes: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Is Cancelled
+             * @default false
+             */
+            is_cancelled: boolean;
+            /**
+             * Is Virtual
+             * @default false
+             */
+            is_virtual: boolean;
+            /** Location */
+            location?: string | null;
+            /** Meeting Type */
+            meeting_type: string;
+            /**
+             * Minutes Approved
+             * @default false
+             */
+            minutes_approved: boolean;
+            /** Notice Status */
+            notice_status?: string | null;
+            /**
+             * Public Comment Enabled
+             * @default false
+             */
+            public_comment_enabled: boolean;
+            /** Public Comment Instructions */
+            public_comment_instructions?: string | null;
+            /** Quorum Met */
+            quorum_met?: boolean | null;
+            /**
+             * Scheduled Date
+             * Format: date-time
+             */
+            scheduled_date: string;
+            /** Start Time */
+            start_time?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** PublicMeetingSummary */
+        PublicMeetingSummary: {
+            /** Accessibility Info */
+            accessibility_info?: string | null;
+            /** End Time */
+            end_time?: string | null;
+            /**
+             * Has Agenda
+             * @default false
+             */
+            has_agenda: boolean;
+            /**
+             * Has Minutes
+             * @default false
+             */
+            has_minutes: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Is Cancelled
+             * @default false
+             */
+            is_cancelled: boolean;
+            /**
+             * Is Virtual
+             * @default false
+             */
+            is_virtual: boolean;
+            /** Location */
+            location?: string | null;
+            /** Meeting Type */
+            meeting_type: string;
+            /** Notice Status */
+            notice_status?: string | null;
+            /**
+             * Public Comment Enabled
+             * @default false
+             */
+            public_comment_enabled: boolean;
+            /**
+             * Scheduled Date
+             * Format: date-time
+             */
+            scheduled_date: string;
+            /** Start Time */
+            start_time?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** PublicMeetingsListResponse */
+        PublicMeetingsListResponse: {
+            /** Past */
+            past: components["schemas"]["PublicMeetingSummary"][];
+            /** Upcoming */
+            upcoming: components["schemas"]["PublicMeetingSummary"][];
+        };
         /** PublicMilestone */
         PublicMilestone: {
             /** Achieved Date */
@@ -130824,6 +133161,40 @@ export interface components {
          * @enum {string}
          */
         PublicRecordsRequestType: "foia_federal" | "state_open_records" | "municipal_records" | "media_inquiry" | "research_request" | "internal_audit";
+        /** PublicVoteTally */
+        PublicVoteTally: {
+            /**
+             * Abstentions
+             * @default 0
+             */
+            abstentions: number;
+            /**
+             * Ayes
+             * @default 0
+             */
+            ayes: number;
+            /** Closed At */
+            closed_at?: string | null;
+            /** Description */
+            description: string;
+            /** Id */
+            id: number;
+            /**
+             * Nays
+             * @default 0
+             */
+            nays: number;
+            /** Passed */
+            passed?: boolean | null;
+            /** Result */
+            result?: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Vote Type */
+            vote_type: string;
+        };
         /** PublisherCreate */
         PublisherCreate: {
             /** Content Ratings Info */
@@ -131101,6 +133472,8 @@ export interface components {
             fund_id?: number | null;
             /** Fund Name */
             fund_name: string | null;
+            /** Has Backorders */
+            has_backorders: boolean;
             /** Id */
             id: number;
             /** Items */
@@ -131732,6 +134105,26 @@ export interface components {
              * @default 0
              */
             sort_order: number;
+        };
+        /** QuizResult */
+        QuizResult: {
+            /** Feedback */
+            feedback?: {
+                [key: string]: string;
+            } | null;
+            /** Passed */
+            passed: boolean;
+            /** Passing Score */
+            passing_score: number;
+            /** Score */
+            score: number;
+        };
+        /** QuizSubmission */
+        QuizSubmission: {
+            /** Answers */
+            answers: {
+                [key: string]: string | number;
+            };
         };
         /** RFIDDashboardStats */
         RFIDDashboardStats: {
@@ -132537,7 +134930,7 @@ export interface components {
              * Items
              * @default []
              */
-            items: components["schemas"]["app__schemas__favorites__ListItemResponse"][];
+            items: components["schemas"]["ListItemResponse"][];
             /** Name */
             name: string;
         };
@@ -133209,6 +135602,21 @@ export interface components {
             /** Genre */
             genre: string;
         };
+        /** RecentProgressUpdate */
+        RecentProgressUpdate: {
+            /** Goal Id */
+            goal_id: number;
+            /** Goal Title */
+            goal_title: string;
+            /** Note */
+            note?: string | null;
+            /** Progress */
+            progress: number;
+            /** Updated At */
+            updated_at: string;
+            /** Updated By */
+            updated_by?: string | null;
+        };
         /** RecentRegistration */
         RecentRegistration: {
             /** Patron Name */
@@ -133384,11 +135792,37 @@ export interface components {
          * @enum {string}
          */
         RecognitionType: "thank_you_letter" | "award" | "certificate" | "spotlight_feature" | "public_recognition" | "appreciation_event" | "gift" | "naming_opportunity";
+        /** RecommendationItem */
+        RecommendationItem: {
+            /** Author Pen Name */
+            author_pen_name: string;
+            /** Average Rating */
+            average_rating: number | null;
+            /** Cover Url */
+            cover_url: string | null;
+            /** Ebook Id */
+            ebook_id: number;
+            /** Genre */
+            genre: string | null;
+            /** Reason */
+            reason: string;
+            /** Score */
+            score: number;
+            /** Title */
+            title: string;
+        };
         /**
          * RecommendationReason
          * @enum {string}
          */
         RecommendationReason: "similar_genre" | "same_author" | "same_series" | "related_series" | "reading_history" | "popularity" | "editorial" | "user_followed";
+        /** RecommendationsResponse */
+        RecommendationsResponse: {
+            /** Algorithm */
+            algorithm: string;
+            /** Items */
+            items: components["schemas"]["RecommendationItem"][];
+        };
         /** ReconciliationResult */
         ReconciliationResult: {
             /**
@@ -134114,6 +136548,11 @@ export interface components {
              */
             severity: string;
         };
+        /** RejectHourLogRequest */
+        RejectHourLogRequest: {
+            /** Reason */
+            reason: string;
+        };
         /** RejectionRequest */
         RejectionRequest: {
             /** Notes */
@@ -134277,10 +136716,15 @@ export interface components {
          * RelationshipType
          * @enum {string}
          */
+        RelationshipType: "manga_to_anime" | "light_novel_to_manga" | "light_novel_to_anime" | "book_to_film" | "film_to_novelization" | "manga_to_live_action" | "series_soundtrack" | "series_artbook" | "series_encyclopedia" | "series_guide" | "spin_off" | "prequel" | "sequel" | "side_story" | "same_universe" | "shared_setting" | "shared_characters" | "related_series" | "parent_child" | "sibling" | "other" | "if_you_liked";
+        /**
+         * RelationshipType
+         * @enum {string}
+         */
         "RelationshipType-Output": "manga_to_anime" | "light_novel_to_manga" | "light_novel_to_anime" | "book_to_film" | "film_to_novelization" | "manga_to_live_action" | "series_soundtrack" | "series_artbook" | "series_encyclopedia" | "series_guide" | "spin_off" | "prequel" | "sequel" | "side_story" | "same_universe" | "shared_setting" | "shared_characters" | "related_series" | "parent_child" | "sibling" | "other" | "if_you_liked";
         /** ReleaseFeedItem */
         ReleaseFeedItem: {
-            author: components["schemas"]["app__schemas__release_tracker__AuthorResponse"];
+            author: components["schemas"]["AuthorResponse"];
             book: components["schemas"]["BookResponse"];
             /** Days Until Release */
             days_until_release?: number | null;
@@ -134355,6 +136799,23 @@ export interface components {
             sent_to: string;
             /** Subscription Id */
             subscription_id: number;
+        };
+        /** ReorderGoalsRequest */
+        ReorderGoalsRequest: {
+            /** Goal Ids */
+            goal_ids: number[];
+        };
+        /** ReorderItem */
+        ReorderItem: {
+            /** Id */
+            id: number;
+            /** Sort Order */
+            sort_order: number;
+        };
+        /** ReorderRequest */
+        ReorderRequest: {
+            /** Items */
+            items: components["schemas"]["ReorderItem"][];
         };
         /** ReorderResponse */
         ReorderResponse: {
@@ -135170,6 +137631,72 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** ReservationCreate */
+        ReservationCreate: {
+            /** Accommodation Details */
+            accommodation_details?: string | null;
+            /**
+             * Accommodation Requested
+             * @default false
+             */
+            accommodation_requested: boolean | null;
+            /**
+             * Attendee Count
+             * @default 1
+             */
+            attendee_count: number;
+            /** Contact Email */
+            contact_email?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Contact Phone */
+            contact_phone?: string | null;
+            /**
+             * End Time
+             * Format: date-time
+             */
+            end_time: string;
+            /** Equipment Requested */
+            equipment_requested?: string[] | null;
+            /**
+             * Is Recurring
+             * @default false
+             */
+            is_recurring: boolean | null;
+            /**
+             * Policy Acknowledged
+             * @default false
+             */
+            policy_acknowledged: boolean | null;
+            /** Purpose */
+            purpose?: string | null;
+            /** Recurrence End Date */
+            recurrence_end_date?: string | null;
+            /** Recurrence Pattern */
+            recurrence_pattern?: string | null;
+            /** Room Id */
+            room_id: number;
+            /**
+             * Start Time
+             * Format: date-time
+             */
+            start_time: string;
+        };
+        /** ReservationCreateRequest */
+        ReservationCreateRequest: {
+            /** Computer Id */
+            computer_id: number;
+            /**
+             * Duration Minutes
+             * @default 60
+             */
+            duration_minutes: number;
+            /**
+             * Start Time
+             * Format: date-time
+             */
+            start_time: string;
+        };
         /** ReservationDeny */
         ReservationDeny: {
             /** Internal Notes */
@@ -135267,6 +137794,114 @@ export interface components {
             /** Reminder Sent At */
             reminder_sent_at: string | null;
             room?: components["schemas"]["RoomResponse"] | null;
+            /** Room Id */
+            room_id: number;
+            /** Room Name */
+            room_name?: string | null;
+            /**
+             * Start Time
+             * Format: date-time
+             */
+            start_time: string;
+            /** Status */
+            status: string;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** ReservationListResponse */
+        ReservationListResponse: {
+            /** Items */
+            items: components["schemas"]["ReservationResponse"][];
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total */
+            total: number;
+        };
+        /** ReservationResponse */
+        ReservationResponse: {
+            /** Accommodation Acknowledged At */
+            accommodation_acknowledged_at?: string | null;
+            /** Accommodation Acknowledged By */
+            accommodation_acknowledged_by?: number | null;
+            /** Accommodation Details */
+            accommodation_details?: string | null;
+            /**
+             * Accommodation Requested
+             * @default false
+             */
+            accommodation_requested: boolean;
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By */
+            approved_by: number | null;
+            /** Approver Name */
+            approver_name?: string | null;
+            /** Attendee Count */
+            attendee_count: number;
+            /** Cancellation Reason */
+            cancellation_reason: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Cancelled By */
+            cancelled_by: number | null;
+            /** Checked In At */
+            checked_in_at: string | null;
+            /** Confirmation Sent At */
+            confirmation_sent_at: string | null;
+            /** Contact Email */
+            contact_email: string | null;
+            /** Contact Name */
+            contact_name: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * End Time
+             * Format: date-time
+             */
+            end_time: string;
+            /** Equipment Requested */
+            equipment_requested: string[] | null;
+            /** Id */
+            id: number;
+            /**
+             * Is Recurring
+             * @default false
+             */
+            is_recurring: boolean | null;
+            /**
+             * Is Staff Override
+             * @default false
+             */
+            is_staff_override: boolean | null;
+            /** Parent Reservation Id */
+            parent_reservation_id: number | null;
+            /** Patron Id */
+            patron_id: number | null;
+            /** Patron Name */
+            patron_name?: string | null;
+            /**
+             * Policy Acknowledged
+             * @default false
+             */
+            policy_acknowledged: boolean;
+            /** Policy Acknowledged At */
+            policy_acknowledged_at?: string | null;
+            /** Purpose */
+            purpose: string | null;
+            /** Recurrence End Date */
+            recurrence_end_date: string | null;
+            /** Recurrence Pattern */
+            recurrence_pattern: string | null;
+            /** Rejection Reason */
+            rejection_reason: string | null;
+            /** Rejection Reason Code */
+            rejection_reason_code?: string | null;
+            /** Reminder Sent At */
+            reminder_sent_at: string | null;
             /** Room Id */
             room_id: number;
             /** Room Name */
@@ -136226,6 +138861,11 @@ export interface components {
             /** Returns */
             returns: components["schemas"]["CheckoutResponse"][];
         };
+        /** ReturnRequest */
+        ReturnRequest: {
+            /** Session Id */
+            session_id: number;
+        };
         /** ReturnResponse */
         ReturnResponse: {
             /** Session Id */
@@ -136470,6 +139110,30 @@ export interface components {
             rating: number;
             /** Review Text */
             review_text?: string | null;
+        };
+        /** ReviewResponse */
+        ReviewResponse: {
+            /** Body */
+            body?: string | null;
+            catalog_item?: components["schemas"]["CatalogItemSummary"] | null;
+            /** Catalog Item Id */
+            catalog_item_id: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Id */
+            id: number;
+            /** Is Published */
+            is_published: boolean;
+            /** Is Staff Review */
+            is_staff_review: boolean;
+            /** Rating */
+            rating?: number | null;
+            /** Reviewer Name */
+            reviewer_name?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /** ReviewResponseApprovalRequest */
         ReviewResponseApprovalRequest: {
@@ -139255,6 +141919,23 @@ export interface components {
             /** Upcoming Count */
             upcoming_count: number;
         };
+        /** SeriesInfoResponse */
+        SeriesInfoResponse: {
+            /** Books */
+            books: components["schemas"]["SeriesReadingOrderResponse"][];
+            /**
+             * Patron On Waitlist
+             * @default false
+             */
+            patron_on_waitlist: boolean;
+            patron_progress?: components["schemas"]["SeriesCompletionResponse"] | null;
+            /** Series Title */
+            series_title: string;
+            /** Starting Points */
+            starting_points: components["schemas"]["SeriesReadingOrderResponse"][];
+            /** Total Books */
+            total_books: number;
+        };
         /**
          * SeriesMemberResponse
          * @description One item belonging to a series, in reading order.
@@ -139390,6 +142071,28 @@ export interface components {
             series_type: components["schemas"]["SeriesType"];
             /** Skip Note */
             skip_note?: string | null;
+        };
+        /** SeriesReadingOrderResponse */
+        SeriesReadingOrderResponse: {
+            /** Book Title */
+            book_title: string;
+            /** Created At */
+            created_at?: string | null;
+            /** Id */
+            id: number;
+            /** Is Recommended Starting Point */
+            is_recommended_starting_point: boolean;
+            /** Publication Year */
+            publication_year: number | null;
+            /** Sequence Number */
+            sequence_number: number;
+            /** Series Title */
+            series_title: string;
+            series_type: components["schemas"]["SeriesType"];
+            /** Skip Note */
+            skip_note: string | null;
+            /** Verified */
+            verified: boolean;
         };
         /** SeriesRecommendationResponse */
         SeriesRecommendationResponse: {
@@ -139882,6 +142585,36 @@ export interface components {
             /** User Id */
             user_id: number;
         };
+        /** SessionResponse */
+        SessionResponse: {
+            /** Actual Start Time */
+            actual_start_time?: string | null;
+            /** Computer Id */
+            computer_id: number;
+            /** Extended Until */
+            extended_until?: string | null;
+            /**
+             * Extensions Used
+             * @default 0
+             */
+            extensions_used: number;
+            /** Id */
+            id: number;
+            /** Minutes Remaining */
+            minutes_remaining?: number | null;
+            /**
+             * Reserved End Time
+             * Format: date-time
+             */
+            reserved_end_time: string;
+            /**
+             * Reserved Start Time
+             * Format: date-time
+             */
+            reserved_start_time: string;
+            /** Status */
+            status: string;
+        };
         /** SessionScheduleRequest */
         SessionScheduleRequest: {
             /** Duration Minutes */
@@ -139971,6 +142704,8 @@ export interface components {
         };
         /** SetupResponse */
         SetupResponse: {
+            /** Access Token */
+            access_token?: string | null;
             /** Message */
             message: string;
             /** Success */
@@ -140919,6 +143654,38 @@ export interface components {
             /** Total Items */
             total_items: number;
         };
+        /** ShiftCreateRequest */
+        ShiftCreateRequest: {
+            /** Description */
+            description?: string | null;
+            /** Duration Hours */
+            duration_hours: number;
+            /** End Time */
+            end_time: string;
+            /** Location */
+            location?: string | null;
+            /**
+             * Required Skills
+             * @default []
+             */
+            required_skills: string[];
+            /** Role Category */
+            role_category: string;
+            /**
+             * Shift Date
+             * Format: date
+             */
+            shift_date: string;
+            /** Start Time */
+            start_time: string;
+            /** Title */
+            title: string;
+            /**
+             * Volunteers Needed
+             * @default 1
+             */
+            volunteers_needed: number;
+        };
         /** ShiftHandoffCreate */
         ShiftHandoffCreate: {
             /** Body */
@@ -141239,6 +144006,32 @@ export interface components {
          * @enum {string}
          */
         ShiftType: "opening" | "closing" | "mid_day" | "full_day" | "partial";
+        /**
+         * ShiftUpdateRequest
+         * @description Partial update: only fields the staff UI actually sends are applied.
+         */
+        ShiftUpdateRequest: {
+            /** Description */
+            description?: string | null;
+            /** Duration Hours */
+            duration_hours?: number | null;
+            /** End Time */
+            end_time?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Required Skills */
+            required_skills?: string[] | null;
+            /** Role Category */
+            role_category?: string | null;
+            /** Shift Date */
+            shift_date?: string | null;
+            /** Start Time */
+            start_time?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Volunteers Needed */
+            volunteers_needed?: number | null;
+        };
         /**
          * ShippingMethod
          * @enum {string}
@@ -142148,7 +144941,7 @@ export interface components {
         /** StaffAuthorsResponse */
         StaffAuthorsResponse: {
             /** Items */
-            items: components["schemas"]["app__schemas__release_tracker__AuthorResponse"][];
+            items: components["schemas"]["AuthorResponse"][];
             /** Page */
             page: number;
             /** Per Page */
@@ -146168,7 +148961,25 @@ export interface components {
              * Suggestions
              * @description List of suggestions
              */
-            suggestions?: components["schemas"]["app__schemas__catalog__SuggestionItem"][];
+            suggestions?: components["schemas"]["SuggestionItem"][];
+        };
+        /** SuggestionItem */
+        SuggestionItem: {
+            /**
+             * Item Id
+             * @description Catalog item ID (only for title suggestions)
+             */
+            item_id?: number | null;
+            /**
+             * Text
+             * @description Suggestion text (title or author name)
+             */
+            text: string;
+            /**
+             * Type
+             * @description Suggestion type: 'title' or 'author'
+             */
+            type: string;
         };
         /** SuggestionsResponse */
         SuggestionsResponse: {
@@ -146288,6 +149099,11 @@ export interface components {
             timestamp: string;
             /** Total Steps */
             total_steps?: number | null;
+            /**
+             * Turnstile Token
+             * @description Cloudflare Turnstile token from the public contact form
+             */
+            turnstile_token?: string | null;
             /**
              * Website Url
              * @description Honeypot. Do not fill.
@@ -147387,6 +150203,17 @@ export interface components {
             /** Old Name */
             old_name: string;
         };
+        /** TagResponse */
+        TagResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Post Count */
+            post_count?: number | null;
+            /** Slug */
+            slug: string;
+        };
         /** TagUpdate */
         TagUpdate: {
             /** Color */
@@ -148207,6 +151034,29 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** TemplateCreate */
+        TemplateCreate: {
+            /** Category */
+            category?: string | null;
+            /**
+             * Default Metrics
+             * @default []
+             */
+            default_metrics: {
+                [key: string]: unknown;
+            }[];
+            /** Description */
+            description?: string | null;
+            /**
+             * Is System Template
+             * @default false
+             */
+            is_system_template: boolean;
+            /** Name */
+            name: string;
+            /** Suggested Timeline Months */
+            suggested_timeline_months?: number | null;
+        };
         /** TemplateInfo */
         TemplateInfo: {
             /** Columns */
@@ -148376,6 +151226,23 @@ export interface components {
             unit?: string | null;
             /** Vendor Suggestion */
             vendor_suggestion?: string | null;
+        };
+        /** TemplateUpdate */
+        TemplateUpdate: {
+            /** Category */
+            category?: string | null;
+            /** Default Metrics */
+            default_metrics?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Description */
+            description?: string | null;
+            /** Is System Template */
+            is_system_template?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Suggested Timeline Months */
+            suggested_timeline_months?: number | null;
         };
         /** TerminalCreate */
         TerminalCreate: {
@@ -149168,7 +152035,7 @@ export interface components {
             started_at: string | null;
             /** Status */
             status: string;
-            training_module?: components["schemas"]["app__schemas__onboarding__TrainingModuleResponse"] | null;
+            training_module?: components["schemas"]["TrainingModuleResponse"] | null;
             /** Training Module Id */
             training_module_id: number;
             /** Updated At */
@@ -149220,6 +152087,31 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** TrainingModuleResponse */
+        TrainingModuleResponse: {
+            /** Category */
+            category: string;
+            /** Content Url */
+            content_url: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Delivery Type */
+            delivery_type: string;
+            /** Description */
+            description: string | null;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Id */
+            id: number;
+            /** Is Mandatory */
+            is_mandatory: boolean;
+            /** Order */
+            order: number | null;
+            /** Passing Score */
+            passing_score: number;
+            /** Title */
+            title: string;
+        };
         /**
          * TransactionCategory
          * @enum {string}
@@ -149230,6 +152122,45 @@ export interface components {
          * @enum {string}
          */
         TransactionDirection: "inflow" | "outflow";
+        /** TransactionListResponse */
+        TransactionListResponse: {
+            /** Items */
+            items: components["schemas"]["TransactionResponse"][];
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total */
+            total: number;
+        };
+        /** TransactionResponse */
+        TransactionResponse: {
+            /** Account Id */
+            account_id: number;
+            /** Amount */
+            amount: number;
+            /** Balance After */
+            balance_after: number;
+            /** Balance Before */
+            balance_before: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Description */
+            description: string;
+            /** Id */
+            id: number;
+            /** Notes */
+            notes?: string | null;
+            payment_method?: components["schemas"]["AccountPaymentMethod"] | null;
+            /** Receipt Number */
+            receipt_number?: string | null;
+            /** Reference Id */
+            reference_id?: number | null;
+            /** Reference Type */
+            reference_type?: string | null;
+            status: components["schemas"]["TransactionStatus"];
+            transaction_type: components["schemas"]["TransactionType"];
+        };
         /** TransactionStatsResponse */
         TransactionStatsResponse: {
             /** Avg Processing Time Ms */
@@ -149529,6 +152460,33 @@ export interface components {
          * @enum {string}
          */
         TransitStatus: "requested" | "approved" | "picked_up" | "in_transit" | "received" | "cancelled" | "lost_in_transit" | "pending" | "completed";
+        /** TranslationField */
+        TranslationField: {
+            /** Field */
+            field: string;
+            /** Source */
+            source: string | null;
+            /** Value */
+            value: string | null;
+        };
+        /** TranslationGroup */
+        TranslationGroup: {
+            /** Content Type */
+            content_type: string;
+            /** Label */
+            label: string;
+            /** Records */
+            records: components["schemas"]["TranslationRecord"][];
+        };
+        /** TranslationRecord */
+        TranslationRecord: {
+            /** Display Name */
+            display_name: string;
+            /** Fields */
+            fields: components["schemas"]["TranslationField"][];
+            /** Id */
+            id: number;
+        };
         /** TranslationRequestCreate */
         TranslationRequestCreate: {
             /** Contact Email */
@@ -149738,6 +152696,22 @@ export interface components {
          * @enum {string}
          */
         TranslationStatus: "pending" | "assigned" | "in_progress" | "completed" | "cancelled";
+        /** TranslationUpdateRequest */
+        TranslationUpdateRequest: {
+            /** Language */
+            language: string;
+            /** Values */
+            values: {
+                [key: string]: string | null;
+            };
+        };
+        /** TranslationsResponse */
+        TranslationsResponse: {
+            /** Groups */
+            groups: components["schemas"]["TranslationGroup"][];
+            /** Language */
+            language: string;
+        };
         /** TransparencyReport */
         TransparencyReport: {
             /** Details */
@@ -150205,6 +153179,23 @@ export interface components {
             /** Services */
             services?: components["schemas"]["StreamingService"][] | null;
         };
+        /** UnifiedSearchResponse */
+        UnifiedSearchResponse: {
+            /** Items */
+            items: components["schemas"]["StreamingCatalogItemResponse"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Query */
+            query: string;
+            /** Services Searched */
+            services_searched: string[];
+            /** Total Count */
+            total_count: number;
+            /** Total Pages */
+            total_pages: number;
+        };
         /** UnifiedSearchResultResponse */
         UnifiedSearchResultResponse: {
             /** Author */
@@ -150306,6 +153297,24 @@ export interface components {
              * @default Suspension removal
              */
             reason: string | null;
+        };
+        /** UpcomingDeadline */
+        UpcomingDeadline: {
+            /** Days Remaining */
+            days_remaining: number;
+            /** Goal Id */
+            goal_id: number;
+            /** Progress */
+            progress: number;
+            /** Status */
+            status: string;
+            /**
+             * Target Date
+             * Format: date-time
+             */
+            target_date: string;
+            /** Title */
+            title: string;
         };
         /** UpcomingEvent */
         UpcomingEvent: {
@@ -151292,10 +154301,6 @@ export interface components {
         };
         /** ValidationError */
         ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
             /** Location */
             loc: (string | number)[];
             /** Message */
@@ -151795,6 +154800,11 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** VerifyHoursRequest */
+        VerifyHoursRequest: {
+            /** Verification Notes */
+            verification_notes?: string | null;
+        };
         /** VideoTutorialCreate */
         VideoTutorialCreate: {
             /** Category */
@@ -152025,6 +155035,72 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /**
+         * VolunteerApplyRequest
+         * @description Accepts both the model's field names and the public /volunteer/apply
+         *     form's names (interests/availability/skills/phone/address). The form's
+         *     identity fields (first_name/last_name/email) are ignored — the applicant
+         *     is the authenticated user. Extra keys are ignored, never splatted into
+         *     the ORM model (the raw-dict passthrough 500'd every real submission).
+         */
+        VolunteerApplyRequest: {
+            /** Address */
+            address?: string | null;
+            /** Availability */
+            availability?: string | null;
+            /**
+             * Availability Hours Per Week
+             * @default 0
+             */
+            availability_hours_per_week: number;
+            /** Background Check Consent */
+            background_check_consent: boolean;
+            /**
+             * Can Drive
+             * @default false
+             */
+            can_drive: boolean;
+            /** Expected Duration Months */
+            expected_duration_months?: number | null;
+            /**
+             * Has Vehicle
+             * @default false
+             */
+            has_vehicle: boolean;
+            /**
+             * Interests
+             * @default []
+             */
+            interests: string[];
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Preferred Days
+             * @default []
+             */
+            preferred_days: string[];
+            /**
+             * Preferred Roles
+             * @default []
+             */
+            preferred_roles: string[];
+            /** Previous Volunteer Experience */
+            previous_volunteer_experience?: string | null;
+            /**
+             * References Provided
+             * @default false
+             */
+            references_provided: boolean;
+            /**
+             * Skills
+             * @default []
+             */
+            skills: string[];
+            /** Volunteer Start Date */
+            volunteer_start_date?: string | null;
+            /** Why Volunteer */
+            why_volunteer: string;
+        };
         /** VolunteerHourLogCreate */
         VolunteerHourLogCreate: {
             /** Activity Type */
@@ -152150,12 +155226,29 @@ export interface components {
             cast_at: string;
             /** Choice */
             choice: string;
+            /** Coi Warning */
+            coi_warning?: string | null;
             /** Comment */
             comment?: string | null;
             /** Id */
             id: number;
             /** Vote Id */
             vote_id: number;
+        };
+        /** WaitlistCreate */
+        WaitlistCreate: {
+            /**
+             * Desired End Time
+             * Format: date-time
+             */
+            desired_end_time: string;
+            /**
+             * Desired Start Time
+             * Format: date-time
+             */
+            desired_start_time: string;
+            /** Room Id */
+            room_id: number;
         };
         /** WaitlistEntryResponse */
         WaitlistEntryResponse: {
@@ -152173,6 +155266,36 @@ export interface components {
             position: number;
             /** User Id */
             user_id: number;
+        };
+        /** WaitlistJoinRequest */
+        WaitlistJoinRequest: {
+            /**
+             * Email
+             * Format: email
+             * @description Patron's email address
+             */
+            email: string;
+            /**
+             * Name
+             * @description Patron's name (optional)
+             */
+            name?: string | null;
+            /**
+             * Notes
+             * @description Optional free-text notes for staff
+             */
+            notes?: string | null;
+            /**
+             * Registrant Count
+             * @description Number of seats requested (incl. patron)
+             * @default 1
+             */
+            registrant_count: number;
+            /**
+             * Turnstile Token
+             * @description Cloudflare Turnstile token from the public waitlist form
+             */
+            turnstile_token?: string | null;
         };
         /** WaitlistJoinResponse */
         WaitlistJoinResponse: {
@@ -152200,6 +155323,60 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** WaitlistListResponse */
+        WaitlistListResponse: {
+            /** Items */
+            items: components["schemas"]["WaitlistResponse"][];
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total */
+            total: number;
+        };
+        /** WaitlistPositionResponse */
+        WaitlistPositionResponse: {
+            /** Estimated Wait */
+            estimated_wait?: string | null;
+            /** Position */
+            position: number;
+            /** Total Waiting */
+            total_waiting: number;
+            /** Waitlist Id */
+            waitlist_id: number;
+        };
+        /** WaitlistResponse */
+        WaitlistResponse: {
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Desired End Time
+             * Format: date-time
+             */
+            desired_end_time: string;
+            /**
+             * Desired Start Time
+             * Format: date-time
+             */
+            desired_start_time: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Id */
+            id: number;
+            /** Notified At */
+            notified_at: string | null;
+            /** Patron Id */
+            patron_id: number;
+            /** Position */
+            position?: number | null;
+            /** Room Id */
+            room_id: number;
+            /** Status */
+            status: string;
+        };
         /** WaitlistSignupRequest */
         WaitlistSignupRequest: {
             /**
@@ -152210,6 +155387,11 @@ export interface components {
             /** Source */
             source?: string | null;
         };
+        /**
+         * WaitlistStatus
+         * @enum {string}
+         */
+        WaitlistStatus: "waiting" | "notified" | "expired" | "cancelled" | "fulfilled";
         /** WaitlistWithDetails */
         WaitlistWithDetails: {
             /** Contact Phone */
@@ -152247,7 +155429,7 @@ export interface components {
             resource_name?: string | null;
             /** Resource Type */
             resource_type?: string | null;
-            status: components["schemas"]["app__schemas__makerspace__WaitlistStatus"];
+            status: components["schemas"]["WaitlistStatus"];
             /** Updated At */
             updated_at?: string | null;
             /** User Email */
@@ -152303,7 +155485,7 @@ export interface components {
              */
             fines: components["schemas"]["WaivedFineDetail"][];
             /** @description Pagination info */
-            pagination: components["schemas"]["app__schemas__financial_reports__PaginationInfo"];
+            pagination: components["schemas"]["PaginationInfo"];
             /** @description Report period */
             period: components["schemas"]["PeriodRange"];
             /** @description Summary statistics */
@@ -153079,7 +156261,7 @@ export interface components {
              */
             recommendation_reason?: string | null;
             /** @description Type of relationship */
-            relationship_type: components["schemas"]["app__models__work_relationships__RelationshipType"];
+            relationship_type: components["schemas"]["RelationshipType"];
             /**
              * Release Date
              * @description When adapted work released
@@ -153921,32 +157103,6 @@ export interface components {
             /** Updated At */
             updated_at: string;
         };
-        /** RecommendationItem */
-        app__api__v1__indie_recommendations__RecommendationItem: {
-            /** Author Pen Name */
-            author_pen_name: string;
-            /** Average Rating */
-            average_rating: number | null;
-            /** Cover Url */
-            cover_url: string | null;
-            /** Ebook Id */
-            ebook_id: number;
-            /** Genre */
-            genre: string | null;
-            /** Reason */
-            reason: string;
-            /** Score */
-            score: number;
-            /** Title */
-            title: string;
-        };
-        /** RecommendationsResponse */
-        app__api__v1__indie_recommendations__RecommendationsResponse: {
-            /** Algorithm */
-            algorithm: string;
-            /** Items */
-            items: components["schemas"]["app__api__v1__indie_recommendations__RecommendationItem"][];
-        };
         /** KnowledgeEntryResponse */
         app__api__v1__knowledge_base__KnowledgeEntryResponse: {
             /** Added By Name */
@@ -153981,43 +157137,6 @@ export interface components {
             updated_at: string;
             /** View Count */
             view_count: number;
-        };
-        /** KnowledgeEntryResponse */
-        app__api__v1__knowledge_pipeline__KnowledgeEntryResponse: {
-            /** Added By Id */
-            added_by_id: number | null;
-            /** Added By Name */
-            added_by_name: string | null;
-            /** Category */
-            category: string;
-            /** Content */
-            content: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Id */
-            id: number;
-            /** Location Id */
-            location_id: number | null;
-            /** Persona Domain */
-            persona_domain: string | null;
-            /** Review Status */
-            review_status: string;
-            /** Source Type */
-            source_type: string | null;
-            /** Tags */
-            tags: string | null;
-            /** Title */
-            title: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Version */
-            version: number;
         };
         /** WaitlistResponse */
         app__api__v1__learning_paths__WaitlistResponse: {
@@ -154104,41 +157223,6 @@ export interface components {
             prefers_large_print: boolean;
             /** Updated At */
             updated_at: string | null;
-        };
-        /** PatronPreferenceResponse */
-        app__api__v1__patron_preferences__PatronPreferenceResponse: {
-            /**
-             * Handle Fragile Items With Care
-             * @default false
-             */
-            handle_fragile_items_with_care: boolean;
-            /**
-             * Limited Mobility Assistance Needed
-             * @default false
-             */
-            limited_mobility_assistance_needed: boolean;
-            /**
-             * Needs Extra Time Checkout
-             * @default false
-             */
-            needs_extra_time_checkout: boolean;
-            /** Preference Notes */
-            preference_notes?: string | null;
-            /**
-             * Prefers Audio Format
-             * @default false
-             */
-            prefers_audio_format: boolean;
-            /**
-             * Prefers Braille
-             * @default false
-             */
-            prefers_braille: boolean;
-            /**
-             * Prefers Large Print
-             * @default false
-             */
-            prefers_large_print: boolean;
         };
         /** PatronFineResponse */
         app__api__v1__patron_profile__PatronFineResponse: {
@@ -154383,59 +157467,6 @@ export interface components {
              * @description Optional note
              */
             note?: string | null;
-        };
-        /** LeaderboardEntry */
-        app__api__v1__reading_programs__LeaderboardEntry: {
-            /** Achievement Count */
-            achievement_count: number;
-            /** Completion Percentage */
-            completion_percentage: number;
-            /** Current Streak */
-            current_streak: number;
-            /** Display Name */
-            display_name: string;
-            /** Rank */
-            rank: number;
-            /** Total Books */
-            total_books: number;
-            /** Total Minutes */
-            total_minutes: number;
-            /** Total Pages */
-            total_pages: number;
-        };
-        /** LeaderboardResponse */
-        app__api__v1__reading_programs__LeaderboardResponse: {
-            /** Entries */
-            entries: components["schemas"]["app__api__v1__reading_programs__LeaderboardEntry"][];
-            /** Leaderboard Type */
-            leaderboard_type: string;
-            /** Program Id */
-            program_id: number;
-            /** Program Name */
-            program_name: string;
-            /** Total Participants */
-            total_participants: number;
-            /** User Rank */
-            user_rank?: number | null;
-        };
-        /** LogReadingRequest */
-        app__api__v1__reading_programs__LogReadingRequest: {
-            /** Book Title */
-            book_title?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /**
-             * Pages Read
-             * @default 0
-             */
-            pages_read: number;
-            /** Program Id */
-            program_id: number;
-            /**
-             * Reading Minutes
-             * @default 0
-             */
-            reading_minutes: number;
         };
         /** TransactionListResponse */
         app__api__v1__sip2__TransactionListResponse: {
@@ -154846,25 +157877,6 @@ export interface components {
             /** Vision */
             vision?: string | null;
         };
-        /** DashboardResponse */
-        app__api__v1__strategic_board__DashboardResponse: {
-            /** By Category */
-            by_category?: {
-                [key: string]: unknown;
-            } | null;
-            /** Has Active Plan */
-            has_active_plan: boolean;
-            /** Next Review */
-            next_review?: string | null;
-            /** Plan */
-            plan?: {
-                [key: string]: unknown;
-            } | null;
-            /** Progress */
-            progress?: {
-                [key: string]: unknown;
-            } | null;
-        };
         /** RecentProgressUpdate */
         app__api__v1__strategic_board__RecentProgressUpdate: {
             /** Goal Id */
@@ -155242,13 +158254,6 @@ export interface components {
             /** Success */
             success: boolean;
         };
-        /** PasswordResetResponse */
-        app__api__v1__users__PasswordResetResponse: {
-            /** Message */
-            message: string;
-            /** Reset Link */
-            reset_link: string;
-        };
         /**
          * DisposalMethod
          * @enum {string}
@@ -155264,16 +158269,6 @@ export interface components {
          * @enum {string}
          */
         app__models__series_management__WaitlistStatus: "waiting" | "notified" | "fulfilled" | "cancelled" | "expired";
-        /**
-         * DisposalMethod
-         * @enum {string}
-         */
-        app__models__weeding__DisposalMethod: "discard" | "donation" | "sale" | "recycling" | "transfer" | "other";
-        /**
-         * RelationshipType
-         * @enum {string}
-         */
-        app__models__work_relationships__RelationshipType: "manga_to_anime" | "light_novel_to_manga" | "light_novel_to_anime" | "book_to_film" | "film_to_novelization" | "manga_to_live_action" | "series_soundtrack" | "series_artbook" | "series_encyclopedia" | "series_guide" | "spin_off" | "prequel" | "sequel" | "side_story" | "same_universe" | "shared_setting" | "shared_characters" | "related_series" | "parent_child" | "sibling" | "other" | "if_you_liked";
         /** PopularItem */
         app__schemas__analytics__PopularItem: {
             /** Author */
@@ -155295,17 +158290,6 @@ export interface components {
             period_days: number;
             /** Total Unique Items */
             total_unique_items: number;
-        };
-        /** TagResponse */
-        app__schemas__blog__TagResponse: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Post Count */
-            post_count?: number | null;
-            /** Slug */
-            slug: string;
         };
         /** BoardReportResponse */
         app__schemas__board___all__BoardReportResponse: {
@@ -155612,178 +158596,12 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** BookClubListResponse */
-        app__schemas__book_club_patron__BookClubListResponse: {
-            /**
-             * Clubs
-             * @default []
-             */
-            clubs: components["schemas"]["BookClubListItem"][];
-            /**
-             * Page
-             * @default 1
-             */
-            page: number;
-            /**
-             * Per Page
-             * @default 20
-             */
-            per_page: number;
-            /**
-             * Total
-             * @default 0
-             */
-            total: number;
-        };
         /** TransactionListResponse */
         app__schemas__cash_drawer__TransactionListResponse: {
             /** Total */
             total: number;
             /** Transactions */
             transactions: components["schemas"]["CashTransactionResponse"][];
-        };
-        /** CatalogItemResponse */
-        app__schemas__catalog__CatalogItemResponse: {
-            /** Accessories Included */
-            accessories_included?: string | null;
-            /** Actors */
-            actors?: string | null;
-            /** Artist */
-            artist?: string | null;
-            /** Author */
-            author?: string | null;
-            /** Available For Hold */
-            readonly available_for_hold: boolean;
-            /** Barcode */
-            barcode: string | null;
-            /** Brand */
-            brand?: string | null;
-            /** Call Number */
-            call_number?: string | null;
-            /** Cataloged At */
-            cataloged_at?: string | null;
-            cataloging_status?: components["schemas"]["CatalogingStatus"] | null;
-            /** Certification Name */
-            certification_name?: string | null;
-            /** Condition Notes */
-            condition_notes?: string | null;
-            /** Consumables Needed */
-            consumables_needed?: string | null;
-            /** Content Notes */
-            content_notes?: string | null;
-            content_rating?: components["schemas"]["ContentRating"] | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Dewey Decimal */
-            dewey_decimal?: string | null;
-            /** Dimensions */
-            dimensions?: string | null;
-            /** Director */
-            director?: string | null;
-            /** Disc Count */
-            disc_count?: number | null;
-            /** Edition */
-            edition?: string | null;
-            /** Game Genre */
-            game_genre?: string | null;
-            /** Id */
-            id: number;
-            /** Images */
-            images?: components["schemas"]["CatalogImageResponse"][];
-            /**
-             * Is Large Print
-             * @default false
-             */
-            is_large_print: boolean;
-            /** Isbn */
-            isbn?: string | null;
-            /** @default book */
-            item_type: components["schemas"]["ItemType"];
-            /** Kit Contents */
-            kit_contents?: string | null;
-            /** Lc Classification */
-            lc_classification?: string | null;
-            /**
-             * Lexile Measure
-             * @description Lexile measure, e.g. '750L', 'AD650L', 'HL400L', 'BR200L', 'NP'
-             */
-            lexile_measure?: string | null;
-            /** Lexile Number */
-            lexile_number?: number | null;
-            /** Location */
-            location?: string | null;
-            /** Material */
-            material?: string | null;
-            /** Media Format */
-            media_format?: string | null;
-            /** Model Number */
-            model_number?: string | null;
-            /** Multipart Set Id */
-            multipart_set_id?: number | null;
-            /** Music Genre */
-            music_genre?: string | null;
-            /** Page Count */
-            page_count?: number | null;
-            /** Platform */
-            platform?: string | null;
-            /** Player Count */
-            player_count?: string | null;
-            /** Power Source */
-            power_source?: string | null;
-            /** Publication Year */
-            publication_year?: number | null;
-            /** Publisher */
-            publisher?: string | null;
-            /** Runtime Minutes */
-            runtime_minutes?: number | null;
-            /** Safety Category */
-            safety_category?: string | null;
-            /**
-             * Safety Certification Required
-             * @default false
-             */
-            safety_certification_required: boolean;
-            /** Sequence In Set */
-            sequence_in_set?: number | null;
-            /** Series Name */
-            series_name?: string | null;
-            /** Series Number */
-            series_number?: string | null;
-            /** Series Position */
-            series_position?: number | null;
-            /**
-             * Staff Pick
-             * @default false
-             */
-            staff_pick: boolean;
-            status: components["schemas"]["ItemStatus"];
-            /** Studio */
-            studio?: string | null;
-            /** Subjects */
-            subjects?: string | null;
-            /** Title */
-            title: string;
-            /**
-             * Total Checkouts
-             * @default 0
-             */
-            total_checkouts: number;
-            /** Track Count */
-            track_count?: number | null;
-            /** Updated At */
-            updated_at?: string | null;
-            /** Voltage */
-            voltage?: string | null;
-            /** Volume Label */
-            volume_label?: string | null;
-            /** Volume Number */
-            volume_number?: string | null;
-            /** Weight Lbs */
-            weight_lbs?: string | null;
         };
         /**
          * SeriesReadingOrderResponse
@@ -155812,257 +158630,6 @@ export interface components {
              * @description How many titles in this series we hold (NOT the series length)
              */
             total_held: number;
-        };
-        /** SuggestionItem */
-        app__schemas__catalog__SuggestionItem: {
-            /**
-             * Item Id
-             * @description Catalog item ID (only for title suggestions)
-             */
-            item_id?: number | null;
-            /**
-             * Text
-             * @description Suggestion text (title or author name)
-             */
-            text: string;
-            /**
-             * Type
-             * @description Suggestion type: 'title' or 'author'
-             */
-            type: string;
-        };
-        /** CollectionCreate */
-        app__schemas__collection__CollectionCreate: {
-            /** Access Conditions */
-            access_conditions?: string | null;
-            /** Accruals */
-            accruals?: string | null;
-            /** Acquisition Source */
-            acquisition_source?: string | null;
-            /** Appraisal */
-            appraisal?: string | null;
-            /** Archival History */
-            archival_history?: string | null;
-            /** Arrangement */
-            arrangement?: string | null;
-            /** Biographical History */
-            biographical_history?: string | null;
-            /** Copies Location */
-            copies_location?: string | null;
-            /** Creator */
-            creator?: string | null;
-            /** Date Accumulation */
-            date_accumulation?: string | null;
-            /** Date Creation */
-            date_creation?: string | null;
-            /** Described By */
-            described_by?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Description Rules */
-            description_rules?: string | null;
-            /** Description Status */
-            description_status?: string | null;
-            /** Extent */
-            extent?: string | null;
-            /** Finding Aids */
-            finding_aids?: string | null;
-            /** Languages */
-            languages?: string | null;
-            level?: components["schemas"]["ArchivalLevel"] | null;
-            /** Name */
-            name: string;
-            /** Notes */
-            notes?: string | null;
-            /** Originals Location */
-            originals_location?: string | null;
-            /** Parent Id */
-            parent_id?: number | null;
-            /** Physical Access */
-            physical_access?: string | null;
-            /**
-             * Position
-             * @default 0
-             */
-            position: number;
-            /** Publication Note */
-            publication_note?: string | null;
-            /** Reference Code */
-            reference_code?: string | null;
-            /** Related Materials */
-            related_materials?: string | null;
-            /** Reproduction Conditions */
-            reproduction_conditions?: string | null;
-            /** Scope Content */
-            scope_content?: string | null;
-            /** Technical Access */
-            technical_access?: string | null;
-            /** Title */
-            title?: string | null;
-        };
-        /** CollectionItemResponse */
-        app__schemas__collection__CollectionItemResponse: {
-            /** Added At */
-            added_at?: string | null;
-            /** Catalog Item Author */
-            catalog_item_author?: string | null;
-            /** Catalog Item Id */
-            catalog_item_id: number;
-            /** Catalog Item Title */
-            catalog_item_title?: string | null;
-            /** Collection Id */
-            collection_id: number;
-            /** Component Label */
-            component_label?: string | null;
-            /** Id */
-            id: number;
-            /** Note */
-            note?: string | null;
-            /** Position */
-            position: number;
-        };
-        /** CollectionResponse */
-        app__schemas__collection__CollectionResponse: {
-            /** Access Conditions */
-            access_conditions?: string | null;
-            /** Accruals */
-            accruals?: string | null;
-            /** Acquisition Source */
-            acquisition_source?: string | null;
-            /** Appraisal */
-            appraisal?: string | null;
-            /** Archival History */
-            archival_history?: string | null;
-            /** Arrangement */
-            arrangement?: string | null;
-            /** Biographical History */
-            biographical_history?: string | null;
-            /** Copies Location */
-            copies_location?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Creator */
-            creator?: string | null;
-            /** Date Accumulation */
-            date_accumulation?: string | null;
-            /** Date Creation */
-            date_creation?: string | null;
-            /** Described At */
-            described_at?: string | null;
-            /** Described By */
-            described_by?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Description Rules */
-            description_rules?: string | null;
-            /** Description Status */
-            description_status?: string | null;
-            /** Extent */
-            extent?: string | null;
-            /** Finding Aids */
-            finding_aids?: string | null;
-            /** Id */
-            id: number;
-            /** Languages */
-            languages?: string | null;
-            level?: components["schemas"]["ArchivalLevel"] | null;
-            /** Name */
-            name: string;
-            /** Notes */
-            notes?: string | null;
-            /** Originals Location */
-            originals_location?: string | null;
-            /** Parent Id */
-            parent_id?: number | null;
-            /** Physical Access */
-            physical_access?: string | null;
-            /**
-             * Position
-             * @default 0
-             */
-            position: number;
-            /** Publication Note */
-            publication_note?: string | null;
-            /** Reference Code */
-            reference_code?: string | null;
-            /** Related Materials */
-            related_materials?: string | null;
-            /** Reproduction Conditions */
-            reproduction_conditions?: string | null;
-            /** Scope Content */
-            scope_content?: string | null;
-            /** Technical Access */
-            technical_access?: string | null;
-            /** Title */
-            title?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /** CollectionUpdate */
-        app__schemas__collection__CollectionUpdate: {
-            /** Access Conditions */
-            access_conditions?: string | null;
-            /** Accruals */
-            accruals?: string | null;
-            /** Acquisition Source */
-            acquisition_source?: string | null;
-            /** Appraisal */
-            appraisal?: string | null;
-            /** Archival History */
-            archival_history?: string | null;
-            /** Arrangement */
-            arrangement?: string | null;
-            /** Biographical History */
-            biographical_history?: string | null;
-            /** Copies Location */
-            copies_location?: string | null;
-            /** Creator */
-            creator?: string | null;
-            /** Date Accumulation */
-            date_accumulation?: string | null;
-            /** Date Creation */
-            date_creation?: string | null;
-            /** Described By */
-            described_by?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Description Rules */
-            description_rules?: string | null;
-            /** Description Status */
-            description_status?: string | null;
-            /** Extent */
-            extent?: string | null;
-            /** Finding Aids */
-            finding_aids?: string | null;
-            /** Languages */
-            languages?: string | null;
-            level?: components["schemas"]["ArchivalLevel"] | null;
-            /** Name */
-            name?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /** Originals Location */
-            originals_location?: string | null;
-            /** Parent Id */
-            parent_id?: number | null;
-            /** Physical Access */
-            physical_access?: string | null;
-            /** Position */
-            position?: number | null;
-            /** Publication Note */
-            publication_note?: string | null;
-            /** Reference Code */
-            reference_code?: string | null;
-            /** Related Materials */
-            related_materials?: string | null;
-            /** Reproduction Conditions */
-            reproduction_conditions?: string | null;
-            /** Scope Content */
-            scope_content?: string | null;
-            /** Technical Access */
-            technical_access?: string | null;
-            /** Title */
-            title?: string | null;
         };
         /**
          * JobResponse
@@ -156367,21 +158934,6 @@ export interface components {
              */
             start_time: string;
         };
-        /** ReservationCreateRequest */
-        app__schemas__computer_booking__ReservationCreateRequest: {
-            /** Computer Id */
-            computer_id: number;
-            /**
-             * Duration Minutes
-             * @default 60
-             */
-            duration_minutes: number;
-            /**
-             * Start Time
-             * Format: date-time
-             */
-            start_time: string;
-        };
         /** ReservationListResponse */
         app__schemas__computer_booking__ReservationListResponse: {
             /** Items */
@@ -156427,36 +158979,6 @@ export interface components {
             /** Status */
             status: string;
         };
-        /** SessionResponse */
-        app__schemas__computer_booking__SessionResponse: {
-            /** Actual Start Time */
-            actual_start_time?: string | null;
-            /** Computer Id */
-            computer_id: number;
-            /** Extended Until */
-            extended_until?: string | null;
-            /**
-             * Extensions Used
-             * @default 0
-             */
-            extensions_used: number;
-            /** Id */
-            id: number;
-            /** Minutes Remaining */
-            minutes_remaining?: number | null;
-            /**
-             * Reserved End Time
-             * Format: date-time
-             */
-            reserved_end_time: string;
-            /**
-             * Reserved Start Time
-             * Format: date-time
-             */
-            reserved_start_time: string;
-            /** Status */
-            status: string;
-        };
         /** WaitlistJoinRequest */
         app__schemas__computer_booking__WaitlistJoinRequest: {
             /** Computer Id */
@@ -156484,64 +159006,6 @@ export interface components {
             queue_position: number;
             /** Status */
             status: string;
-        };
-        /** PopularItem */
-        app__schemas__dashboard__PopularItem: {
-            /** Author */
-            author: string | null;
-            /** Checkout Count */
-            checkout_count: number;
-            /** Hold Count */
-            hold_count: number;
-            /** Isbn */
-            isbn: string | null;
-            /** Item Id */
-            item_id: number;
-            /** Item Type */
-            item_type: string;
-            /** Subjects */
-            subjects: string[];
-            /** Title */
-            title: string;
-        };
-        /** PopularItemsResponse */
-        app__schemas__dashboard__PopularItemsResponse: {
-            /** Days Range */
-            days_range: number;
-            /** Items */
-            items: components["schemas"]["app__schemas__dashboard__PopularItem"][];
-            /** Total */
-            total: number;
-        };
-        /** ProjectResponse */
-        app__schemas__emergency_operations__ProjectResponse: {
-            /** Affected Areas */
-            affected_areas: string[];
-            /** Created At */
-            created_at?: string | null;
-            /**
-             * Disaster Date
-             * Format: date-time
-             */
-            disaster_date: string;
-            /** Disaster Type */
-            disaster_type: string;
-            /** Estimated Items Affected */
-            estimated_items_affected: number | null;
-            /** Id */
-            id: number;
-            /** Is Active */
-            is_active: boolean;
-            /** Items Lost */
-            items_lost: number;
-            /** Items Salvaged */
-            items_salvaged: number;
-            /** Project Description */
-            project_description: string | null;
-            /** Project Name */
-            project_name: string;
-            /** Total Items Assessed */
-            total_items_assessed: number;
         };
         /** EquipmentCreate */
         app__schemas__equipment__EquipmentCreate: {
@@ -156962,33 +159426,6 @@ export interface components {
             /** User Id */
             user_id: number;
         };
-        /** FeedbackResponse */
-        app__schemas__event_marketing__FeedbackResponse: {
-            /** Campaign Id */
-            campaign_id: number;
-            /** Created At */
-            created_at?: string | null;
-            /** Event Id */
-            event_id: number;
-            /** Heard From Source */
-            heard_from_source: string | null;
-            /** Id */
-            id: number;
-            /** Is Anonymous */
-            is_anonymous: boolean;
-            /** Overall Rating */
-            overall_rating: number;
-            /** Suggestions */
-            suggestions: string | null;
-            /** What Improve */
-            what_improve: string | null;
-            /** What Liked */
-            what_liked: string | null;
-            /** Would Attend Again */
-            would_attend_again: boolean | null;
-            /** Would Recommend */
-            would_recommend: boolean | null;
-        };
         /** ContentFlagResponse */
         app__schemas__event_review__ContentFlagResponse: {
             /** Analysis Details */
@@ -157023,36 +159460,6 @@ export interface components {
             /** Updated At */
             updated_at?: string | null;
         };
-        /** WaitlistJoinRequest */
-        app__schemas__event_waitlist__WaitlistJoinRequest: {
-            /**
-             * Email
-             * Format: email
-             * @description Patron's email address
-             */
-            email: string;
-            /**
-             * Name
-             * @description Patron's name (optional)
-             */
-            name?: string | null;
-            /**
-             * Notes
-             * @description Optional free-text notes for staff
-             */
-            notes?: string | null;
-            /**
-             * Registrant Count
-             * @description Number of seats requested (incl. patron)
-             * @default 1
-             */
-            registrant_count: number;
-            /**
-             * Turnstile Token
-             * @description Cloudflare Turnstile token from the public waitlist form
-             */
-            turnstile_token?: string | null;
-        };
         /** WaitlistPositionResponse */
         app__schemas__event_waitlist__WaitlistPositionResponse: {
             /** Email */
@@ -157063,65 +159470,6 @@ export interface components {
             position: number;
             /** Status */
             status: string;
-        };
-        /** ListItemResponse */
-        app__schemas__favorites__ListItemResponse: {
-            /**
-             * Added At
-             * Format: date-time
-             */
-            added_at: string;
-            catalog_item: components["schemas"]["CatalogItemSummary"];
-            /** Catalog Item Id */
-            catalog_item_id: number;
-            /** Id */
-            id: number;
-        };
-        /** PaginationInfo */
-        app__schemas__financial_reports__PaginationInfo: {
-            /**
-             * Limit
-             * @description Records per page
-             */
-            limit: number;
-            /**
-             * Offset
-             * @description Offset for current page
-             */
-            offset: number;
-            /**
-             * Total
-             * @description Total records available
-             */
-            total: number;
-        };
-        /** PatronFineResponse */
-        app__schemas__fine__PatronFineResponse: {
-            /** Amount */
-            amount: number;
-            /** Amount Paid */
-            amount_paid: number;
-            /** Balance */
-            balance: number;
-            /** Created At */
-            created_at?: string | null;
-            /** Description */
-            description: string | null;
-            fine_type: components["schemas"]["FineType"];
-            /** Id */
-            id: number;
-            /** Item Author */
-            item_author?: string | null;
-            /** Item Title */
-            item_title?: string | null;
-            /** Paid At */
-            paid_at: string | null;
-            /** Status */
-            status: string;
-            /** Waived */
-            waived: boolean;
-            /** Waived At */
-            waived_at: string | null;
         };
         /** FileClaimRequest */
         app__schemas__found_items__FileClaimRequest: {
@@ -157201,106 +159549,6 @@ export interface components {
             /** Updated At */
             updated_at?: string | null;
         };
-        /** ExportRequest */
-        app__schemas__home_delivery__ExportRequest: {
-            /** End Date */
-            end_date?: string | null;
-            /** Filters */
-            filters?: {
-                [key: string]: unknown;
-            } | null;
-            /**
-             * Format
-             * @default csv
-             */
-            format: string;
-            /** Report Type */
-            report_type: string;
-            /** Start Date */
-            start_date?: string | null;
-        };
-        /** ReorderItem */
-        app__schemas__homepage_content__ReorderItem: {
-            /** Id */
-            id: number;
-            /** Sort Order */
-            sort_order: number;
-        };
-        /** ReorderRequest */
-        app__schemas__homepage_content__ReorderRequest: {
-            /** Items */
-            items: components["schemas"]["app__schemas__homepage_content__ReorderItem"][];
-        };
-        /** LinkedAccountInfo */
-        app__schemas__household__LinkedAccountInfo: {
-            /** Email */
-            email: string;
-            /** First Name */
-            first_name: string;
-            /** Id */
-            id: number;
-            /** Last Name */
-            last_name: string;
-            /** Link Status */
-            link_status: string;
-            /** Linked At */
-            linked_at?: string | null;
-            /** Relationship */
-            relationship: string;
-        };
-        /** ImportPreviewResponse */
-        app__schemas__import_schemas__ImportPreviewResponse: {
-            /** Column Mapping */
-            column_mapping?: {
-                [key: string]: string;
-            } | null;
-            /** Detected Columns */
-            detected_columns: string[];
-            /** Job Id */
-            job_id: number;
-            /** Preview Rows */
-            preview_rows: components["schemas"]["PreviewRow"][];
-            /** Target Fields */
-            target_fields: string[];
-            /** Total Rows */
-            total_rows: number;
-        };
-        /** AuditLogResponse */
-        app__schemas__law_enforcement_request__AuditLogResponse: {
-            action: components["schemas"]["AuditActionType"];
-            /** Created At */
-            created_at?: string | null;
-            /** Details */
-            details?: {
-                [key: string]: unknown;
-            } | null;
-            /** Id */
-            id: number;
-            /** Ip Address */
-            ip_address?: string | null;
-            /** Performed By Id */
-            performed_by_id?: number | null;
-            /** Performed By Name */
-            performed_by_name?: string | null;
-        };
-        /** CertificateResponse */
-        app__schemas__learning__CertificateResponse: {
-            /** Certificate Number */
-            certificate_number: string;
-            /** Course Id */
-            course_id: number;
-            /** Course Title */
-            course_title?: string | null;
-            /** Id */
-            id: number;
-            /**
-             * Issued At
-             * Format: date-time
-             */
-            issued_at: string;
-            /** User Id */
-            user_id: number;
-        };
         /** MessageResponse */
         app__schemas__learning__MessageResponse: {
             /** Message */
@@ -157331,81 +159579,6 @@ export interface components {
             /** Answers */
             answers: components["schemas"]["QuizAnswer"][];
         };
-        /** ProgressResponse */
-        app__schemas__literacy__ProgressResponse: {
-            /** Active Goals */
-            active_goals: number;
-            /** Completed Goals */
-            completed_goals: number;
-            /** Current Level */
-            current_level: string | null;
-            /** Improvement Percentage */
-            improvement_percentage: number;
-            /** Last Assessment Date */
-            last_assessment_date: string | null;
-            /** Latest Score */
-            latest_score: number | null;
-            /** Reading Speed Wpm */
-            reading_speed_wpm: number | null;
-            /** Total Assessments */
-            total_assessments: number;
-            /** Total Hours Attended */
-            total_hours_attended: number;
-            /** Total Sessions Completed */
-            total_sessions_completed: number;
-        };
-        /** FileClaimRequest */
-        app__schemas__lost_damaged__FileClaimRequest: {
-            /**
-             * Checkout Id
-             * @description ID of the checkout
-             */
-            checkout_id: number;
-            /**
-             * Claimed Return Date
-             * @description Date patron claims they returned item
-             */
-            claimed_return_date?: string | null;
-            /**
-             * Claimed Return Location
-             * @description Location patron claims they returned to
-             */
-            claimed_return_location?: string | null;
-            /**
-             * Patron Statement
-             * @description Patron's statement about returning the item
-             */
-            patron_statement: string;
-            /**
-             * Send Notification
-             * @description Send notification to staff
-             * @default true
-             */
-            send_notification: boolean;
-        };
-        /** FoundItemResponse */
-        app__schemas__lost_damaged__FoundItemResponse: {
-            /**
-             * Credit Amount
-             * @default 0
-             */
-            credit_amount: number;
-            /**
-             * Item Restored
-             * @default false
-             */
-            item_restored: boolean;
-            lost_item_record?: components["schemas"]["LostItemRecordResponse"] | null;
-            /** Message */
-            message: string;
-            /**
-             * Notification Sent
-             * @default false
-             */
-            notification_sent: boolean;
-            /** Success */
-            success: boolean;
-        };
         /** AvailabilityResponse */
         app__schemas__makerspace__AvailabilityResponse: {
             /**
@@ -157417,195 +159590,6 @@ export interface components {
             resource_id: number;
             /** Slots */
             slots: components["schemas"]["TimeSlot"][];
-        };
-        /** JobResponse */
-        app__schemas__makerspace__JobResponse: {
-            /** Actual Cost */
-            actual_cost: number | null;
-            /** Actual Material Grams */
-            actual_material_grams: number | null;
-            /** Actual Print Time Minutes */
-            actual_print_time_minutes: number | null;
-            /** Completed At */
-            completed_at: string | null;
-            /** Contact Email */
-            contact_email: string | null;
-            /** Contact Phone */
-            contact_phone: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Estimated Cost */
-            estimated_cost: number;
-            /** Estimated Material Grams */
-            estimated_material_grams: number | null;
-            /** Estimated Print Time Minutes */
-            estimated_print_time_minutes: number | null;
-            /** Failed At */
-            failed_at: string | null;
-            /** Failure Reason */
-            failure_reason: string | null;
-            /** File Format */
-            file_format: string | null;
-            /** File Name */
-            file_name: string | null;
-            /** File Size Bytes */
-            file_size_bytes: number | null;
-            /** Id */
-            id: number;
-            /** Infill Percentage */
-            infill_percentage: number | null;
-            /** Job Number */
-            job_number: string;
-            /** Layer Height */
-            layer_height: number | null;
-            /** Machine Time Cost */
-            machine_time_cost: number;
-            /** Material Color */
-            material_color: string | null;
-            /** Material Cost */
-            material_cost: number;
-            /** Material Type */
-            material_type: string | null;
-            /** Notes */
-            notes: string | null;
-            payment_status: components["schemas"]["PaymentStatus"];
-            /** Picked Up At */
-            picked_up_at: string | null;
-            /** Pickup Notified At */
-            pickup_notified_at: string | null;
-            priority: components["schemas"]["JobPriority"];
-            /** Project Description */
-            project_description: string | null;
-            /** Project Name */
-            project_name: string;
-            /** Queue Position */
-            queue_position: number | null;
-            /** Ready For Pickup At */
-            ready_for_pickup_at: string | null;
-            /** Rejection Reason */
-            rejection_reason: string | null;
-            /** Resource Id */
-            resource_id: number | null;
-            /** Review Notes */
-            review_notes: string | null;
-            /** Reviewed At */
-            reviewed_at: string | null;
-            /** Reviewed By Id */
-            reviewed_by_id: number | null;
-            /** Staff Notes */
-            staff_notes: string | null;
-            /** Started At */
-            started_at: string | null;
-            status: components["schemas"]["JobStatus"];
-            /** Supports Needed */
-            supports_needed: boolean;
-            /** Updated At */
-            updated_at?: string | null;
-            /** User Id */
-            user_id: number | null;
-        };
-        /** MaintenanceComplete */
-        app__schemas__makerspace__MaintenanceComplete: {
-            /** Findings */
-            findings?: string | null;
-            /**
-             * Labor Hours
-             * @default 0.00
-             */
-            labor_hours: number | string;
-            /** Next Maintenance Date */
-            next_maintenance_date?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /**
-             * Parts Cost
-             * @default 0.00
-             */
-            parts_cost: number | string;
-            /** Parts Replaced */
-            parts_replaced?: string | null;
-        };
-        /** MaintenanceCreate */
-        app__schemas__makerspace__MaintenanceCreate: {
-            /** Checklist */
-            checklist?: string | null;
-            /** Description */
-            description?: string | null;
-            /** @default preventive */
-            maintenance_type: components["schemas"]["MaintenanceType"];
-            /** Resource Id */
-            resource_id: number;
-            /**
-             * Scheduled Date
-             * Format: date
-             */
-            scheduled_date: string;
-            /** Title */
-            title: string;
-        };
-        /** MaintenanceResponse */
-        app__schemas__makerspace__MaintenanceResponse: {
-            /** Checklist */
-            checklist: string | null;
-            /** Completed At */
-            completed_at: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Description */
-            description: string | null;
-            /** Findings */
-            findings: string | null;
-            /** Id */
-            id: number;
-            /** Labor Hours */
-            labor_hours: number;
-            maintenance_type: components["schemas"]["MaintenanceType"];
-            /** Next Maintenance Date */
-            next_maintenance_date: string | null;
-            /** Notes */
-            notes: string | null;
-            /** Parts Cost */
-            parts_cost: number;
-            /** Parts Replaced */
-            parts_replaced: string | null;
-            /** Performed By Id */
-            performed_by_id: number | null;
-            /** Resource Id */
-            resource_id: number;
-            /** Scheduled By Id */
-            scheduled_by_id: number | null;
-            /**
-             * Scheduled Date
-             * Format: date
-             */
-            scheduled_date: string;
-            /** Started At */
-            started_at: string | null;
-            status: components["schemas"]["MaintenanceStatus"];
-            /** Title */
-            title: string;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /** QuizResult */
-        app__schemas__makerspace__QuizResult: {
-            /** Feedback */
-            feedback?: {
-                [key: string]: string;
-            } | null;
-            /** Passed */
-            passed: boolean;
-            /** Passing Score */
-            passing_score: number;
-            /** Score */
-            score: number;
-        };
-        /** QuizSubmission */
-        app__schemas__makerspace__QuizSubmission: {
-            /** Answers */
-            answers: {
-                [key: string]: string | number;
-            };
         };
         /** ReservationCreate */
         app__schemas__makerspace__ReservationCreate: {
@@ -157712,17 +159696,6 @@ export interface components {
             /** Resource Id */
             resource_id: number;
         };
-        /** WaitlistPositionResponse */
-        app__schemas__makerspace__WaitlistPositionResponse: {
-            /** Estimated Wait */
-            estimated_wait?: string | null;
-            /** Position */
-            position: number;
-            /** Total Waiting */
-            total_waiting: number;
-            /** Waitlist Id */
-            waitlist_id: number;
-        };
         /** WaitlistResponse */
         app__schemas__makerspace__WaitlistResponse: {
             /** Contact Phone */
@@ -157756,43 +159729,11 @@ export interface components {
             preferred_start_time: string | null;
             /** Resource Id */
             resource_id: number;
-            status: components["schemas"]["app__schemas__makerspace__WaitlistStatus"];
+            status: components["schemas"]["WaitlistStatus"];
             /** Updated At */
             updated_at?: string | null;
             /** User Id */
             user_id: number;
-        };
-        /**
-         * WaitlistStatus
-         * @enum {string}
-         */
-        app__schemas__makerspace__WaitlistStatus: "waiting" | "notified" | "expired" | "cancelled" | "fulfilled";
-        /** ISBNLookupResponse */
-        app__schemas__manga_cataloging__ISBNLookupResponse: {
-            /** Author */
-            author?: string | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Found */
-            found: boolean;
-            /** Isbn */
-            isbn: string;
-            /** Language */
-            language?: string | null;
-            /** Page Count */
-            page_count?: number | null;
-            /** Publish Date */
-            publish_date?: string | null;
-            /** Publisher */
-            publisher?: string | null;
-            /** Source */
-            source?: string | null;
-            /** Subjects */
-            subjects?: string | null;
-            /** Title */
-            title?: string | null;
         };
         /** SeriesInfoResponse */
         app__schemas__manga_cataloging__SeriesInfoResponse: {
@@ -157806,1245 +159747,6 @@ export interface components {
             series_title: string;
             /** Total Volumes */
             total_volumes: number;
-        };
-        /** ReturnRequest */
-        app__schemas__offline_sync__ReturnRequest: {
-            /** Session Id */
-            session_id: number;
-        };
-        /** TrainingModuleResponse */
-        app__schemas__onboarding__TrainingModuleResponse: {
-            /** Category */
-            category: string;
-            /** Content Url */
-            content_url: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Delivery Type */
-            delivery_type: string;
-            /** Description */
-            description: string | null;
-            /** Duration Minutes */
-            duration_minutes: number;
-            /** Id */
-            id: number;
-            /** Is Mandatory */
-            is_mandatory: boolean;
-            /** Order */
-            order: number | null;
-            /** Passing Score */
-            passing_score: number;
-            /** Title */
-            title: string;
-        };
-        /** PanicAlertResponse */
-        app__schemas__panic_alert__PanicAlertResponse: {
-            /** Acknowledged At */
-            acknowledged_at: string | null;
-            /** Acknowledged By User Id */
-            acknowledged_by_user_id: number | null;
-            activation_source: components["schemas"]["PanicAlertSource"];
-            /** Alert Metadata */
-            alert_metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** Branch Id */
-            branch_id: number | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Id */
-            id: number;
-            /** Resolution Notes */
-            resolution_notes: string | null;
-            /** Resolved At */
-            resolved_at: string | null;
-            /** Situation Notes */
-            situation_notes: string | null;
-            status: components["schemas"]["PanicAlertStatus"];
-            /** Triggered By User Id */
-            triggered_by_user_id: number;
-            /** Updated At */
-            updated_at: string | null;
-        };
-        /** TransactionListResponse */
-        app__schemas__patron_account__TransactionListResponse: {
-            /** Items */
-            items: components["schemas"]["app__schemas__patron_account__TransactionResponse"][];
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-            /** Total */
-            total: number;
-        };
-        /** TransactionResponse */
-        app__schemas__patron_account__TransactionResponse: {
-            /** Account Id */
-            account_id: number;
-            /** Amount */
-            amount: number;
-            /** Balance After */
-            balance_after: number;
-            /** Balance Before */
-            balance_before: number;
-            /** Created At */
-            created_at?: string | null;
-            /** Description */
-            description: string;
-            /** Id */
-            id: number;
-            /** Notes */
-            notes?: string | null;
-            payment_method?: components["schemas"]["AccountPaymentMethod"] | null;
-            /** Receipt Number */
-            receipt_number?: string | null;
-            /** Reference Id */
-            reference_id?: number | null;
-            /** Reference Type */
-            reference_type?: string | null;
-            status: components["schemas"]["TransactionStatus"];
-            transaction_type: components["schemas"]["TransactionType"];
-        };
-        /** PrintJobResponse */
-        app__schemas__printing__PrintJobResponse: {
-            /** Color Mode */
-            color_mode: string;
-            /** Completed At */
-            completed_at?: string | null;
-            /** Copies */
-            copies: number;
-            /** Cost */
-            cost: number;
-            /** Cost Breakdown */
-            cost_breakdown?: {
-                [key: string]: unknown;
-            } | null;
-            /** Double Sided */
-            double_sided: boolean;
-            /** File Mime Type */
-            file_mime_type?: string | null;
-            /** File Size Bytes */
-            file_size_bytes?: number | null;
-            /** Id */
-            id: number;
-            /** Job Name */
-            job_name: string;
-            /** Job Uid */
-            job_uid: string;
-            /** Pages */
-            pages: number;
-            /** Paper Size */
-            paper_size: string;
-            /** Printer Name */
-            printer_name?: string | null;
-            /** Release Code */
-            release_code?: string | null;
-            /** Status */
-            status: string;
-            /**
-             * Submitted At
-             * Format: date-time
-             */
-            submitted_at: string;
-        };
-        /** PrintReleaseRequest */
-        app__schemas__printing__PrintReleaseRequest: {
-            /** Payment Method */
-            payment_method?: string | null;
-        };
-        /** CommitteeCreate */
-        app__schemas__professional_judgment__CommitteeCreate: {
-            /** Expected Outcomes */
-            expected_outcomes?: string | null;
-            /** Focus Areas */
-            focus_areas?: string[];
-            /**
-             * Is Standing
-             * @default true
-             */
-            is_standing: boolean;
-            /** Meeting Frequency */
-            meeting_frequency?: string | null;
-            /** Name */
-            name: string;
-            /** Purpose */
-            purpose: string;
-        };
-        /** CommitteeMemberCreate */
-        app__schemas__professional_judgment__CommitteeMemberCreate: {
-            /** Committee Id */
-            committee_id: number;
-            /** @default member */
-            role: components["schemas"]["CommitteeMemberRole"];
-        };
-        /** CommitteeMemberResponse */
-        app__schemas__professional_judgment__CommitteeMemberResponse: {
-            /** Committee Id */
-            committee_id: number;
-            /** Contributions Summary */
-            contributions_summary: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Departed Date */
-            departed_date: string | null;
-            /** Id */
-            id: number;
-            /**
-             * Joined Date
-             * Format: date-time
-             */
-            joined_date: string;
-            role: components["schemas"]["CommitteeMemberRole"];
-            /** Staff Id */
-            staff_id: number;
-            status: components["schemas"]["MembershipStatus"];
-        };
-        /** CommitteeResponse */
-        app__schemas__professional_judgment__CommitteeResponse: {
-            /** Approved Date */
-            approved_date: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Expected Outcomes */
-            expected_outcomes: string | null;
-            /** Focus Areas */
-            focus_areas: string[];
-            /** Id */
-            id: number;
-            /** Is Standing */
-            is_standing: boolean;
-            /** Meeting Frequency */
-            meeting_frequency: string | null;
-            /** Name */
-            name: string;
-            /** Organization Id */
-            organization_id: number;
-            /** Proposed By Id */
-            proposed_by_id: number | null;
-            /** Purpose */
-            purpose: string;
-            status: components["schemas"]["CommitteeStatus"];
-            /** Updated At */
-            updated_at: string | null;
-        };
-        /** CommitteeUpdate */
-        app__schemas__professional_judgment__CommitteeUpdate: {
-            /** Expected Outcomes */
-            expected_outcomes?: string | null;
-            /** Focus Areas */
-            focus_areas?: string[] | null;
-            /** Meeting Frequency */
-            meeting_frequency?: string | null;
-            /** Name */
-            name?: string | null;
-            /** Purpose */
-            purpose?: string | null;
-            status?: components["schemas"]["CommitteeStatus"] | null;
-        };
-        /** BulkActionResponse */
-        app__schemas__purchase_request__BulkActionResponse: {
-            /** Failed */
-            failed: number;
-            /** Results */
-            results: components["schemas"]["BulkActionResult"][];
-            /** Succeeded */
-            succeeded: number;
-            /** Total Requested */
-            total_requested: number;
-        };
-        /** AuthorResponse */
-        app__schemas__release_tracker__AuthorResponse: {
-            /** Bio */
-            bio?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /**
-             * Follower Count
-             * @default 0
-             */
-            follower_count: number;
-            /** Google Id */
-            google_id?: string | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Image Url */
-            image_url?: string | null;
-            /** Is Active */
-            is_active: boolean;
-            /** Last Scanned At */
-            last_scanned_at?: string | null;
-            /** Name */
-            name: string;
-            /** Open Library Id */
-            open_library_id?: string | null;
-        };
-        /** ReviewResponse */
-        app__schemas__reviews__ReviewResponse: {
-            /** Body */
-            body?: string | null;
-            catalog_item?: components["schemas"]["CatalogItemSummary"] | null;
-            /** Catalog Item Id */
-            catalog_item_id: number;
-            /** Created At */
-            created_at?: string | null;
-            /** Id */
-            id: number;
-            /** Is Published */
-            is_published: boolean;
-            /** Is Staff Review */
-            is_staff_review: boolean;
-            /** Rating */
-            rating?: number | null;
-            /** Reviewer Name */
-            reviewer_name?: string | null;
-            /** Title */
-            title?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /** EquipmentCreate */
-        app__schemas__room__EquipmentCreate: {
-            /** Description */
-            description?: string | null;
-            /** Equipment Code */
-            equipment_code: string;
-            /** Name */
-            name: string;
-            /**
-             * Requires Staff Setup
-             * @default false
-             */
-            requires_staff_setup: boolean;
-            /** Setup Instructions */
-            setup_instructions?: string | null;
-            /**
-             * Total Quantity
-             * @default 1
-             */
-            total_quantity: number;
-        };
-        /** EquipmentResponse */
-        app__schemas__room__EquipmentResponse: {
-            /** Created At */
-            created_at?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Equipment Code */
-            equipment_code: string;
-            /** Id */
-            id: number;
-            /** Is Active */
-            is_active: boolean;
-            /** Name */
-            name: string;
-            /**
-             * Requires Staff Setup
-             * @default false
-             */
-            requires_staff_setup: boolean;
-            /** Setup Instructions */
-            setup_instructions?: string | null;
-            /** Total Quantity */
-            total_quantity: number;
-        };
-        /** EquipmentUpdate */
-        app__schemas__room__EquipmentUpdate: {
-            /** Description */
-            description?: string | null;
-            /** Equipment Code */
-            equipment_code?: string | null;
-            /** Is Active */
-            is_active?: boolean | null;
-            /** Name */
-            name?: string | null;
-            /** Requires Staff Setup */
-            requires_staff_setup?: boolean | null;
-            /** Setup Instructions */
-            setup_instructions?: string | null;
-            /** Total Quantity */
-            total_quantity?: number | null;
-        };
-        /** ReservationCreate */
-        app__schemas__room__ReservationCreate: {
-            /** Accommodation Details */
-            accommodation_details?: string | null;
-            /**
-             * Accommodation Requested
-             * @default false
-             */
-            accommodation_requested: boolean | null;
-            /**
-             * Attendee Count
-             * @default 1
-             */
-            attendee_count: number;
-            /** Contact Email */
-            contact_email?: string | null;
-            /** Contact Name */
-            contact_name?: string | null;
-            /** Contact Phone */
-            contact_phone?: string | null;
-            /**
-             * End Time
-             * Format: date-time
-             */
-            end_time: string;
-            /** Equipment Requested */
-            equipment_requested?: string[] | null;
-            /**
-             * Is Recurring
-             * @default false
-             */
-            is_recurring: boolean | null;
-            /**
-             * Policy Acknowledged
-             * @default false
-             */
-            policy_acknowledged: boolean | null;
-            /** Purpose */
-            purpose?: string | null;
-            /** Recurrence End Date */
-            recurrence_end_date?: string | null;
-            /** Recurrence Pattern */
-            recurrence_pattern?: string | null;
-            /** Room Id */
-            room_id: number;
-            /**
-             * Start Time
-             * Format: date-time
-             */
-            start_time: string;
-        };
-        /** ReservationListResponse */
-        app__schemas__room__ReservationListResponse: {
-            /** Items */
-            items: components["schemas"]["app__schemas__room__ReservationResponse"][];
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-            /** Total */
-            total: number;
-        };
-        /** ReservationResponse */
-        app__schemas__room__ReservationResponse: {
-            /** Accommodation Acknowledged At */
-            accommodation_acknowledged_at?: string | null;
-            /** Accommodation Acknowledged By */
-            accommodation_acknowledged_by?: number | null;
-            /** Accommodation Details */
-            accommodation_details?: string | null;
-            /**
-             * Accommodation Requested
-             * @default false
-             */
-            accommodation_requested: boolean;
-            /** Approved At */
-            approved_at: string | null;
-            /** Approved By */
-            approved_by: number | null;
-            /** Approver Name */
-            approver_name?: string | null;
-            /** Attendee Count */
-            attendee_count: number;
-            /** Cancellation Reason */
-            cancellation_reason: string | null;
-            /** Cancelled At */
-            cancelled_at: string | null;
-            /** Cancelled By */
-            cancelled_by: number | null;
-            /** Checked In At */
-            checked_in_at: string | null;
-            /** Confirmation Sent At */
-            confirmation_sent_at: string | null;
-            /** Contact Email */
-            contact_email: string | null;
-            /** Contact Name */
-            contact_name: string | null;
-            /** Contact Phone */
-            contact_phone: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /**
-             * End Time
-             * Format: date-time
-             */
-            end_time: string;
-            /** Equipment Requested */
-            equipment_requested: string[] | null;
-            /** Id */
-            id: number;
-            /**
-             * Is Recurring
-             * @default false
-             */
-            is_recurring: boolean | null;
-            /**
-             * Is Staff Override
-             * @default false
-             */
-            is_staff_override: boolean | null;
-            /** Parent Reservation Id */
-            parent_reservation_id: number | null;
-            /** Patron Id */
-            patron_id: number | null;
-            /** Patron Name */
-            patron_name?: string | null;
-            /**
-             * Policy Acknowledged
-             * @default false
-             */
-            policy_acknowledged: boolean;
-            /** Policy Acknowledged At */
-            policy_acknowledged_at?: string | null;
-            /** Purpose */
-            purpose: string | null;
-            /** Recurrence End Date */
-            recurrence_end_date: string | null;
-            /** Recurrence Pattern */
-            recurrence_pattern: string | null;
-            /** Rejection Reason */
-            rejection_reason: string | null;
-            /** Rejection Reason Code */
-            rejection_reason_code?: string | null;
-            /** Reminder Sent At */
-            reminder_sent_at: string | null;
-            /** Room Id */
-            room_id: number;
-            /** Room Name */
-            room_name?: string | null;
-            /**
-             * Start Time
-             * Format: date-time
-             */
-            start_time: string;
-            /** Status */
-            status: string;
-            /** Updated At */
-            updated_at: string | null;
-        };
-        /** WaitlistCreate */
-        app__schemas__room__WaitlistCreate: {
-            /**
-             * Desired End Time
-             * Format: date-time
-             */
-            desired_end_time: string;
-            /**
-             * Desired Start Time
-             * Format: date-time
-             */
-            desired_start_time: string;
-            /** Room Id */
-            room_id: number;
-        };
-        /** WaitlistListResponse */
-        app__schemas__room__WaitlistListResponse: {
-            /** Items */
-            items: components["schemas"]["app__schemas__room__WaitlistResponse"][];
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-            /** Total */
-            total: number;
-        };
-        /** WaitlistResponse */
-        app__schemas__room__WaitlistResponse: {
-            /** Created At */
-            created_at?: string | null;
-            /**
-             * Desired End Time
-             * Format: date-time
-             */
-            desired_end_time: string;
-            /**
-             * Desired Start Time
-             * Format: date-time
-             */
-            desired_start_time: string;
-            /**
-             * Expires At
-             * Format: date-time
-             */
-            expires_at: string;
-            /** Id */
-            id: number;
-            /** Notified At */
-            notified_at: string | null;
-            /** Patron Id */
-            patron_id: number;
-            /** Position */
-            position?: number | null;
-            /** Room Id */
-            room_id: number;
-            /** Status */
-            status: string;
-        };
-        /** SeriesInfoResponse */
-        app__schemas__series_management__SeriesInfoResponse: {
-            /** Books */
-            books: components["schemas"]["app__schemas__series_management__SeriesReadingOrderResponse"][];
-            /**
-             * Patron On Waitlist
-             * @default false
-             */
-            patron_on_waitlist: boolean;
-            patron_progress?: components["schemas"]["SeriesCompletionResponse"] | null;
-            /** Series Title */
-            series_title: string;
-            /** Starting Points */
-            starting_points: components["schemas"]["app__schemas__series_management__SeriesReadingOrderResponse"][];
-            /** Total Books */
-            total_books: number;
-        };
-        /** SeriesReadingOrderResponse */
-        app__schemas__series_management__SeriesReadingOrderResponse: {
-            /** Book Title */
-            book_title: string;
-            /** Created At */
-            created_at?: string | null;
-            /** Id */
-            id: number;
-            /** Is Recommended Starting Point */
-            is_recommended_starting_point: boolean;
-            /** Publication Year */
-            publication_year: number | null;
-            /** Sequence Number */
-            sequence_number: number;
-            /** Series Title */
-            series_title: string;
-            series_type: components["schemas"]["SeriesType"];
-            /** Skip Note */
-            skip_note: string | null;
-            /** Verified */
-            verified: boolean;
-        };
-        /** ContentFlagResponse */
-        app__schemas__staff_knowledge__ContentFlagResponse: {
-            /** Article Id */
-            article_id: number;
-            /** Created At */
-            created_at?: string | null;
-            /** Description */
-            description: string;
-            /** Flagged By Id */
-            flagged_by_id: number;
-            /** Id */
-            id: number;
-            /** Reason */
-            reason: string;
-            /** Reviewed At */
-            reviewed_at?: string | null;
-            /** Reviewed By Id */
-            reviewed_by_id?: number | null;
-            /** Reviewer Notes */
-            reviewer_notes?: string | null;
-            /** Status */
-            status: string;
-        };
-        /** AnalyticsResponse */
-        app__schemas__strategic__AnalyticsResponse: {
-            /** At Risk Goals */
-            at_risk_goals: components["schemas"]["AtRiskGoal"][];
-            /** Goals By Category */
-            goals_by_category: components["schemas"]["CategoryBreakdown"][];
-            /** Goals By Department */
-            goals_by_department: components["schemas"]["DepartmentBreakdown"][];
-            goals_by_status: components["schemas"]["GoalStatusBreakdown"];
-            /** Overall Progress */
-            overall_progress: number;
-            /** Plan Period */
-            plan_period?: string | null;
-            /** Recent Progress Updates */
-            recent_progress_updates: components["schemas"]["app__schemas__strategic__RecentProgressUpdate"][];
-            /** Total Goals */
-            total_goals: number;
-            /** Upcoming Deadlines */
-            upcoming_deadlines: components["schemas"]["app__schemas__strategic__UpcomingDeadline"][];
-        };
-        /** BoardReportResponse */
-        app__schemas__strategic__BoardReportResponse: {
-            /** Areas Of Concern */
-            areas_of_concern: string[];
-            /**
-             * Generated At
-             * Format: date-time
-             */
-            generated_at: string;
-            /** Goals */
-            goals: components["schemas"]["BoardReportGoal"][];
-            /** Goals By Category */
-            goals_by_category: {
-                [key: string]: unknown;
-            };
-            /** Key Achievements */
-            key_achievements: string[];
-            /** Milestones */
-            milestones: {
-                [key: string]: unknown;
-            }[];
-            /** Mission */
-            mission?: string | null;
-            /** Overall Progress */
-            overall_progress: number;
-            /** Plan Id */
-            plan_id: number;
-            /** Plan Period */
-            plan_period: string;
-            /** Plan Title */
-            plan_title: string;
-            status_summary: components["schemas"]["GoalStatusBreakdown"];
-            /** Vision */
-            vision?: string | null;
-        };
-        /** GoalCreate */
-        app__schemas__strategic__GoalCreate: {
-            /** Category */
-            category?: string | null;
-            /** Description */
-            description?: string | null;
-            /**
-             * Metrics
-             * @default []
-             */
-            metrics: {
-                [key: string]: unknown;
-            }[] | null;
-            /** Owner */
-            owner?: string | null;
-            /**
-             * Priority
-             * @default 3
-             */
-            priority: number;
-            /**
-             * Progress
-             * @default 0
-             */
-            progress: number;
-            /**
-             * Status
-             * @default not_started
-             */
-            status: string;
-            /** Target Date */
-            target_date?: string | null;
-            /** Title */
-            title: string;
-        };
-        /** GoalResponse */
-        app__schemas__strategic__GoalResponse: {
-            /** Category */
-            category?: string | null;
-            /** Completed Date */
-            completed_date?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Id */
-            id: number;
-            /**
-             * Metrics
-             * @default []
-             */
-            metrics: {
-                [key: string]: unknown;
-            }[] | null;
-            /** Owner */
-            owner?: string | null;
-            /** Plan Id */
-            plan_id: number;
-            /**
-             * Priority
-             * @default 3
-             */
-            priority: number;
-            /**
-             * Progress
-             * @default 0
-             */
-            progress: number;
-            /**
-             * Status
-             * @default not_started
-             */
-            status: string;
-            /** Target Date */
-            target_date?: string | null;
-            /** Title */
-            title: string;
-            /**
-             * Updates
-             * @default []
-             */
-            updates: {
-                [key: string]: unknown;
-            }[] | null;
-        };
-        /** GoalUpdate */
-        app__schemas__strategic__GoalUpdate: {
-            /** Category */
-            category?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Metrics */
-            metrics?: {
-                [key: string]: unknown;
-            }[] | null;
-            /** Owner */
-            owner?: string | null;
-            /** Priority */
-            priority?: number | null;
-            /** Progress */
-            progress?: number | null;
-            /** Status */
-            status?: string | null;
-            /** Target Date */
-            target_date?: string | null;
-            /** Title */
-            title?: string | null;
-        };
-        /** MilestoneCreate */
-        app__schemas__strategic__MilestoneCreate: {
-            /** Achieved Date */
-            achieved_date?: string | null;
-            /** Celebration Text */
-            celebration_text?: string | null;
-            /** Description */
-            description?: string | null;
-            /**
-             * Display Order
-             * @default 0
-             */
-            display_order: number | null;
-            /** Goal Id */
-            goal_id?: number | null;
-            /** Impact Story */
-            impact_story?: string | null;
-            /**
-             * Is Featured
-             * @default false
-             */
-            is_featured: boolean;
-            /**
-             * Is Public
-             * @default true
-             */
-            is_public: boolean;
-            /**
-             * Milestone Type
-             * @default achievement
-             */
-            milestone_type: string;
-            /** Photo Url */
-            photo_url?: string | null;
-            /** Title */
-            title: string;
-        };
-        /** MilestoneUpdate */
-        app__schemas__strategic__MilestoneUpdate: {
-            /** Achieved Date */
-            achieved_date?: string | null;
-            /** Celebration Text */
-            celebration_text?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Display Order */
-            display_order?: number | null;
-            /** Goal Id */
-            goal_id?: number | null;
-            /** Impact Story */
-            impact_story?: string | null;
-            /** Is Featured */
-            is_featured?: boolean | null;
-            /** Is Public */
-            is_public?: boolean | null;
-            /** Milestone Type */
-            milestone_type?: string | null;
-            /** Photo Url */
-            photo_url?: string | null;
-            /** Title */
-            title?: string | null;
-        };
-        /** OurStoryResponse */
-        app__schemas__strategic__OurStoryResponse: {
-            /**
-             * Goals
-             * @default []
-             */
-            goals: components["schemas"]["PublicGoalProgress"][];
-            /** Has Plan */
-            has_plan: boolean;
-            /** Hero Image Url */
-            hero_image_url?: string | null;
-            /**
-             * History Timeline
-             * @default []
-             */
-            history_timeline: components["schemas"]["TimelineEvent"][];
-            /**
-             * Library Name
-             * @default My Library
-             */
-            library_name: string;
-            /**
-             * Milestones
-             * @default []
-             */
-            milestones: components["schemas"]["PublicMilestone"][];
-            /** Mission */
-            mission?: string | null;
-            /** Plan Period */
-            plan_period?: string | null;
-            /** Story Intro */
-            story_intro?: string | null;
-            /**
-             * Values
-             * @default []
-             */
-            values: string[] | null;
-            /** Vision */
-            vision?: string | null;
-        };
-        /** PaginatedGoalResponse */
-        app__schemas__strategic__PaginatedGoalResponse: {
-            /** Items */
-            items: components["schemas"]["app__schemas__strategic__GoalResponse"][];
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-            /** Total */
-            total: number;
-            /** Total Pages */
-            total_pages: number;
-        };
-        /** PlanCreate */
-        app__schemas__strategic__PlanCreate: {
-            /** Description */
-            description?: string | null;
-            /** Mission */
-            mission?: string | null;
-            /**
-             * Period End
-             * Format: date-time
-             */
-            period_end: string;
-            /**
-             * Period Start
-             * Format: date-time
-             */
-            period_start: string;
-            /**
-             * Status
-             * @default draft
-             */
-            status: string;
-            /** Title */
-            title: string;
-            /**
-             * Values
-             * @default []
-             */
-            values: string[] | null;
-            /** Vision */
-            vision?: string | null;
-        };
-        /** PlanResponse */
-        app__schemas__strategic__PlanResponse: {
-            /** Created At */
-            created_at?: string | null;
-            /** Description */
-            description?: string | null;
-            /**
-             * Goals
-             * @default []
-             */
-            goals: components["schemas"]["app__schemas__strategic__GoalResponse"][];
-            /** Id */
-            id: number;
-            /** Last Reviewed */
-            last_reviewed?: string | null;
-            /** Mission */
-            mission?: string | null;
-            /** Next Review */
-            next_review?: string | null;
-            /**
-             * Period End
-             * Format: date-time
-             */
-            period_end: string;
-            /**
-             * Period Start
-             * Format: date-time
-             */
-            period_start: string;
-            /**
-             * Status
-             * @default draft
-             */
-            status: string;
-            /** Title */
-            title: string;
-            /**
-             * Values
-             * @default []
-             */
-            values: string[] | null;
-            /** Vision */
-            vision?: string | null;
-        };
-        /** PlanUpdate */
-        app__schemas__strategic__PlanUpdate: {
-            /** Description */
-            description?: string | null;
-            /** Mission */
-            mission?: string | null;
-            /** Next Review */
-            next_review?: string | null;
-            /** Period End */
-            period_end?: string | null;
-            /** Period Start */
-            period_start?: string | null;
-            /** Status */
-            status?: string | null;
-            /** Title */
-            title?: string | null;
-            /** Values */
-            values?: string[] | null;
-            /** Vision */
-            vision?: string | null;
-        };
-        /** ProgressUpdateRequest */
-        app__schemas__strategic__ProgressUpdateRequest: {
-            /** Note */
-            note?: string | null;
-            /** Progress */
-            progress: number;
-            /** Status */
-            status?: string | null;
-        };
-        /** RecentProgressUpdate */
-        app__schemas__strategic__RecentProgressUpdate: {
-            /** Goal Id */
-            goal_id: number;
-            /** Goal Title */
-            goal_title: string;
-            /** Note */
-            note?: string | null;
-            /** Progress */
-            progress: number;
-            /** Updated At */
-            updated_at: string;
-            /** Updated By */
-            updated_by?: string | null;
-        };
-        /** ReorderGoalsRequest */
-        app__schemas__strategic__ReorderGoalsRequest: {
-            /** Goal Ids */
-            goal_ids: number[];
-        };
-        /** TemplateCreate */
-        app__schemas__strategic__TemplateCreate: {
-            /** Category */
-            category?: string | null;
-            /**
-             * Default Metrics
-             * @default []
-             */
-            default_metrics: {
-                [key: string]: unknown;
-            }[];
-            /** Description */
-            description?: string | null;
-            /**
-             * Is System Template
-             * @default false
-             */
-            is_system_template: boolean;
-            /** Name */
-            name: string;
-            /** Suggested Timeline Months */
-            suggested_timeline_months?: number | null;
-        };
-        /** TemplateUpdate */
-        app__schemas__strategic__TemplateUpdate: {
-            /** Category */
-            category?: string | null;
-            /** Default Metrics */
-            default_metrics?: {
-                [key: string]: unknown;
-            }[] | null;
-            /** Description */
-            description?: string | null;
-            /** Is System Template */
-            is_system_template?: boolean | null;
-            /** Name */
-            name?: string | null;
-            /** Suggested Timeline Months */
-            suggested_timeline_months?: number | null;
-        };
-        /** UpcomingDeadline */
-        app__schemas__strategic__UpcomingDeadline: {
-            /** Days Remaining */
-            days_remaining: number;
-            /** Goal Id */
-            goal_id: number;
-            /** Progress */
-            progress: number;
-            /** Status */
-            status: string;
-            /**
-             * Target Date
-             * Format: date-time
-             */
-            target_date: string;
-            /** Title */
-            title: string;
-        };
-        /** UnifiedSearchResponse */
-        app__schemas__streaming__UnifiedSearchResponse: {
-            /** Items */
-            items: components["schemas"]["StreamingCatalogItemResponse"][];
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Query */
-            query: string;
-            /** Services Searched */
-            services_searched: string[];
-            /** Total Count */
-            total_count: number;
-            /** Total Pages */
-            total_pages: number;
-        };
-        /** AvailabilityResponse */
-        app__schemas__tech_booking__AvailabilityResponse: {
-            /** Date Range End */
-            date_range_end: string;
-            /** Date Range Start */
-            date_range_start: string;
-            /**
-             * Slots
-             * @default []
-             */
-            slots: components["schemas"]["app__schemas__tech_booking__AvailabilitySlot"][];
-            /** Topic */
-            topic?: string | null;
-        };
-        /** AvailabilitySlot */
-        app__schemas__tech_booking__AvailabilitySlot: {
-            /** Date */
-            date: string;
-            /** End Time */
-            end_time: string;
-            /** Staff Id */
-            staff_id?: number | null;
-            /** Staff Name */
-            staff_name?: string | null;
-            /** Start Time */
-            start_time: string;
-            /**
-             * Topics
-             * @default []
-             */
-            topics: string[];
-        };
-        /** PatronStatisticsResponse */
-        app__schemas__usage_statistics__PatronStatisticsResponse: {
-            /**
-             * Active Borrowers
-             * @default 0
-             */
-            active_borrowers: number;
-            /**
-             * Active Patrons Any Service
-             * @default 0
-             */
-            active_patrons_any_service: number;
-            /** Avg Checkouts Per Active Patron */
-            avg_checkouts_per_active_patron?: number | null;
-            /** Avg Visits Per Active Patron */
-            avg_visits_per_active_patron?: number | null;
-            /** Branch Id */
-            branch_id?: number | null;
-            /** Branch Location */
-            branch_location?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /**
-             * Expired Cards
-             * @default 0
-             */
-            expired_cards: number;
-            /**
-             * Generated At
-             * Format: date-time
-             */
-            generated_at: string;
-            /** Id */
-            id: number;
-            /**
-             * New Registrations
-             * @default 0
-             */
-            new_registrations: number;
-            /**
-             * Non Resident Patrons
-             * @default 0
-             */
-            non_resident_patrons: number;
-            /** Notes */
-            notes?: string | null;
-            /** Patrons By Age Group */
-            patrons_by_age_group?: {
-                [key: string]: number;
-            } | null;
-            /** Patrons By Patron Type */
-            patrons_by_patron_type?: {
-                [key: string]: number;
-            } | null;
-            /** Patrons By Zip Code */
-            patrons_by_zip_code?: {
-                [key: string]: number;
-            } | null;
-            /**
-             * Period End
-             * Format: date
-             */
-            period_end: string;
-            /**
-             * Period Start
-             * Format: date
-             */
-            period_start: string;
-            period_type: components["schemas"]["PeriodType"];
-            /**
-             * Renewed Cards
-             * @default 0
-             */
-            renewed_cards: number;
-            /**
-             * Resident Patrons
-             * @default 0
-             */
-            resident_patrons: number;
-            /**
-             * Total Registered Patrons
-             * @default 0
-             */
-            total_registered_patrons: number;
-        };
-        /** MessageResponse */
-        app__schemas__user__MessageResponse: {
-            /** Message */
-            message: string;
         };
     };
     responses: never;
@@ -167464,7 +168166,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionResponse"][];
+                    "application/json": components["schemas"]["CollectionResponse"][];
                 };
             };
         };
@@ -167478,7 +168180,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__collection__CollectionCreate"];
+                "application/json": components["schemas"]["CollectionCreate"];
             };
         };
         responses: {
@@ -167488,7 +168190,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionResponse"];
+                    "application/json": components["schemas"]["CollectionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -167519,7 +168221,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionResponse"];
+                    "application/json": components["schemas"]["CollectionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -167573,7 +168275,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__collection__CollectionUpdate"];
+                "application/json": components["schemas"]["CollectionUpdate"];
             };
         };
         responses: {
@@ -167583,7 +168285,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionResponse"];
+                    "application/json": components["schemas"]["CollectionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -167645,7 +168347,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionItemResponse"][];
+                    "application/json": components["schemas"]["CollectionItemResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -167680,7 +168382,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionItemResponse"];
+                    "application/json": components["schemas"]["CollectionItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -167745,7 +168447,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionResponse"];
+                    "application/json": components["schemas"]["CollectionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -168553,7 +169255,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -168637,7 +169339,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -168669,7 +169371,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -168722,7 +169424,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -168830,7 +169532,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -168863,7 +169565,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -169082,7 +169784,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -169115,7 +169817,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -169148,7 +169850,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -169281,7 +169983,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -170089,7 +170791,7 @@ export interface operations {
             };
         };
     };
-    unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_get: {
+    unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_post: {
         parameters: {
             query: {
                 token: string;
@@ -170120,7 +170822,7 @@ export interface operations {
             };
         };
     };
-    unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_get: {
+    unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_post: {
         parameters: {
             query: {
                 token: string;
@@ -171444,7 +172146,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__blog__TagResponse"][];
+                    "application/json": components["schemas"]["TagResponse"][];
                 };
             };
         };
@@ -175322,6 +176024,161 @@ export interface operations {
             };
         };
     };
+    list_public_meetings_api_v1_board_public_meetings_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMeetingsListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_public_meeting_api_v1_board_public_meetings__meeting_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMeetingDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_public_agenda_pdf_api_v1_board_public_meetings__meeting_id__agenda_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_public_minutes_pdf_api_v1_board_public_meetings__meeting_id__minutes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_public_vote_tallies_api_v1_board_public_meetings__meeting_id__votes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicVoteTally"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_recusals_api_v1_board_recusals_get: {
         parameters: {
             query?: {
@@ -177008,7 +177865,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__book_club_patron__BookClubListResponse"];
+                    "application/json": components["schemas"]["BookClubListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -182354,7 +183211,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__catalog__CatalogItemResponse"];
+                    "application/json": components["schemas"]["CatalogItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -182951,7 +183808,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__catalog__CatalogItemResponse"];
+                    "application/json": components["schemas"]["CatalogItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -183973,7 +184830,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__catalog__CatalogItemResponse"];
+                    "application/json": components["schemas"]["CatalogItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -186042,7 +186899,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__lost_damaged__FileClaimRequest"];
+                "application/json": components["schemas"]["FileClaimRequest"];
             };
         };
         responses: {
@@ -187979,7 +188836,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__computer_booking__ReservationCreateRequest"];
+                "application/json": components["schemas"]["ReservationCreateRequest"];
             };
         };
         responses: {
@@ -188214,7 +189071,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__computer_booking__SessionResponse"];
+                    "application/json": components["schemas"]["SessionResponse"];
                 };
             };
         };
@@ -188234,7 +189091,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__computer_booking__SessionResponse"];
+                    "application/json": components["schemas"]["SessionResponse"];
                 };
             };
         };
@@ -188258,7 +189115,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__computer_booking__SessionResponse"];
+                    "application/json": components["schemas"]["SessionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -188291,7 +189148,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__computer_booking__SessionResponse"];
+                    "application/json": components["schemas"]["SessionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -188632,7 +189489,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__computer_booking__SessionResponse"];
+                    "application/json": components["schemas"]["SessionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -191521,7 +192378,7 @@ export interface operations {
     list_delivery_requests_api_v1_delivery_requests_get: {
         parameters: {
             query?: {
-                status_filter?: components["schemas"]["DeliveryRequestStatus"] | null;
+                status?: components["schemas"]["DeliveryRequestStatus"] | null;
                 frequency_filter?: components["schemas"]["DeliveryFrequency"] | null;
                 limit?: number;
                 offset?: number;
@@ -191588,7 +192445,7 @@ export interface operations {
     get_my_delivery_requests_api_v1_delivery_requests_me_get: {
         parameters: {
             query?: {
-                status_filter?: components["schemas"]["DeliveryRequestStatus"] | null;
+                status?: components["schemas"]["DeliveryRequestStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -191834,6 +192691,7 @@ export interface operations {
         parameters: {
             query?: {
                 audience?: components["schemas"]["ShelfAudience"] | null;
+                lang?: string | null;
             };
             header?: never;
             path?: never;
@@ -191863,7 +192721,9 @@ export interface operations {
     };
     get_shelf_api_v1_discover_shelves__slug__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 slug: string;
@@ -193996,7 +194856,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__emergency_operations__ProjectResponse"];
+                    "application/json": components["schemas"]["ProjectResponse"];
                 };
             };
             /** @description Validation Error */
@@ -197403,7 +198263,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__event_marketing__FeedbackResponse"];
+                    "application/json": components["schemas"]["FeedbackResponse"];
                 };
             };
             /** @description Validation Error */
@@ -198819,7 +199679,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__event_waitlist__WaitlistJoinRequest"];
+                "application/json": components["schemas"]["WaitlistJoinRequest"];
             };
         };
         responses: {
@@ -205286,7 +206146,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__home_delivery__ExportRequest"];
+                "application/json": components["schemas"]["ExportRequest"];
             };
         };
         responses: {
@@ -207451,7 +208311,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__homepage_content__ReorderRequest"];
+                "application/json": components["schemas"]["ReorderRequest"];
             };
         };
         responses: {
@@ -210784,7 +211644,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__import_schemas__ImportPreviewResponse"];
+                    "application/json": components["schemas"]["ImportPreviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -211168,7 +212028,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__indie_recommendations__RecommendationsResponse"];
+                    "application/json": components["schemas"]["RecommendationsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -213501,7 +214361,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__knowledge_pipeline__KnowledgeEntryResponse"];
+                    "application/json": components["schemas"]["KnowledgeEntryResponse"];
                 };
             };
             /** @description Validation Error */
@@ -213635,7 +214495,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__knowledge_pipeline__KnowledgeEntryResponse"];
+                    "application/json": components["schemas"]["KnowledgeEntryResponse"];
                 };
             };
             /** @description Validation Error */
@@ -214611,7 +215471,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__law_enforcement_request__AuditLogResponse"][];
+                    "application/json": components["schemas"]["AuditLogResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -214783,7 +215643,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__law_enforcement_request__AuditLogResponse"];
+                    "application/json": components["schemas"]["AuditLogResponse"];
                 };
             };
             /** @description Validation Error */
@@ -216165,7 +217025,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__learning__CertificateResponse"][];
+                    "application/json": components["schemas"]["CertificateResponse"][];
                 };
             };
         };
@@ -216421,7 +217281,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__learning__CertificateResponse"];
+                    "application/json": components["schemas"]["CertificateResponse"];
                 };
             };
             /** @description Validation Error */
@@ -216452,7 +217312,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__learning__CertificateResponse"];
+                    "application/json": components["schemas"]["CertificateResponse"];
                 };
             };
             /** @description Validation Error */
@@ -222002,6 +222862,7 @@ export interface operations {
                 is_active?: boolean;
                 /** @description Filter by featured status */
                 is_featured?: boolean | null;
+                lang?: string | null;
                 offset?: number;
                 limit?: number;
             };
@@ -222066,7 +222927,9 @@ export interface operations {
     };
     get_topic_by_slug_api_v1_legal_topics_slug__slug__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 slug: string;
@@ -222099,6 +222962,7 @@ export interface operations {
         parameters: {
             query?: {
                 is_active?: boolean;
+                lang?: string | null;
             };
             header?: never;
             path?: never;
@@ -222128,7 +222992,9 @@ export interface operations {
     };
     get_topic_api_v1_legal_topics__topic_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 topic_id: number;
@@ -224886,7 +225752,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__favorites__ListItemResponse"];
+                    "application/json": components["schemas"]["ListItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -225353,7 +226219,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__literacy__ProgressResponse"];
+                    "application/json": components["schemas"]["ProgressResponse"];
                 };
             };
             /** @description Validation Error */
@@ -226610,7 +227476,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__lost_damaged__FoundItemResponse"];
+                    "application/json": components["schemas"]["FoundItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -226814,7 +227680,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__makerspace__QuizSubmission"];
+                "application/json": components["schemas"]["QuizSubmission"];
             };
         };
         responses: {
@@ -226824,7 +227690,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__QuizResult"];
+                    "application/json": components["schemas"]["QuizResult"];
                 };
             };
             /** @description Validation Error */
@@ -226857,7 +227723,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__JobResponse"];
+                    "application/json": components["schemas"]["JobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -227553,7 +228419,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__WaitlistPositionResponse"];
+                    "application/json": components["schemas"]["WaitlistPositionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -227820,7 +228686,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__manga_cataloging__ISBNLookupResponse"];
+                    "application/json": components["schemas"]["ISBNLookupResponse"];
                 };
             };
             /** @description Validation Error */
@@ -230820,7 +231686,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__offline_sync__ReturnRequest"];
+                "application/json": components["schemas"]["ReturnRequest"];
             };
         };
         responses: {
@@ -231213,7 +232079,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__onboarding__TrainingModuleResponse"];
+                    "application/json": components["schemas"]["TrainingModuleResponse"];
                 };
             };
             /** @description Validation Error */
@@ -233398,7 +234264,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__panic_alert__PanicAlertResponse"];
+                    "application/json": components["schemas"]["PanicAlertResponse"];
                 };
             };
             /** @description Validation Error */
@@ -233583,7 +234449,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__panic_alert__PanicAlertResponse"];
+                    "application/json": components["schemas"]["PanicAlertResponse"];
                 };
             };
             /** @description Validation Error */
@@ -233614,7 +234480,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__panic_alert__PanicAlertResponse"];
+                    "application/json": components["schemas"]["PanicAlertResponse"];
                 };
             };
             /** @description Validation Error */
@@ -233649,7 +234515,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__panic_alert__PanicAlertResponse"];
+                    "application/json": components["schemas"]["PanicAlertResponse"];
                 };
             };
             /** @description Validation Error */
@@ -237813,7 +238679,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__patron_account__TransactionResponse"];
+                    "application/json": components["schemas"]["TransactionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -237846,7 +238712,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__patron_account__TransactionListResponse"];
+                    "application/json": components["schemas"]["TransactionListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -238035,7 +238901,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__patron_preferences__PatronPreferenceResponse"];
+                    "application/json": components["schemas"]["PatronPreferenceResponse"];
                 };
             };
         };
@@ -238059,7 +238925,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__patron_preferences__PatronPreferenceResponse"];
+                    "application/json": components["schemas"]["PatronPreferenceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -238090,7 +238956,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__patron_preferences__PatronPreferenceResponse"];
+                    "application/json": components["schemas"]["PatronPreferenceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -239446,7 +240312,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__printing__PrintJobResponse"];
+                    "application/json": components["schemas"]["PrintJobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -239543,7 +240409,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__printing__PrintJobResponse"];
+                    "application/json": components["schemas"]["PrintJobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -239948,7 +240814,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__printing__PrintReleaseRequest"];
+                "application/json": components["schemas"]["PrintReleaseRequest"];
             };
         };
         responses: {
@@ -239958,7 +240824,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__printing__PrintJobResponse"];
+                    "application/json": components["schemas"]["PrintJobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -241211,7 +242077,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeResponse"][];
+                    "application/json": components["schemas"]["CommitteeResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -241234,7 +242100,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeCreate"];
+                "application/json": components["schemas"]["CommitteeCreate"];
             };
         };
         responses: {
@@ -241244,7 +242110,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeResponse"];
+                    "application/json": components["schemas"]["CommitteeResponse"];
                 };
             };
             /** @description Validation Error */
@@ -241275,7 +242141,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeResponse"];
+                    "application/json": components["schemas"]["CommitteeResponse"];
                 };
             };
             /** @description Validation Error */
@@ -241300,7 +242166,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeUpdate"];
+                "application/json": components["schemas"]["CommitteeUpdate"];
             };
         };
         responses: {
@@ -241310,7 +242176,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeResponse"];
+                    "application/json": components["schemas"]["CommitteeResponse"];
                 };
             };
             /** @description Validation Error */
@@ -241335,7 +242201,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeMemberCreate"] | null;
+                "application/json": components["schemas"]["CommitteeMemberCreate"] | null;
             };
         };
         responses: {
@@ -241345,7 +242211,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeMemberResponse"];
+                    "application/json": components["schemas"]["CommitteeMemberResponse"];
                 };
             };
             /** @description Validation Error */
@@ -241376,7 +242242,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeMemberResponse"];
+                    "application/json": components["schemas"]["CommitteeMemberResponse"];
                 };
             };
             /** @description Validation Error */
@@ -241407,7 +242273,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeMemberResponse"][];
+                    "application/json": components["schemas"]["CommitteeMemberResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -245985,7 +246851,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__purchase_request__BulkActionResponse"];
+                    "application/json": components["schemas"]["BulkActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -246018,7 +246884,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__purchase_request__BulkActionResponse"];
+                    "application/json": components["schemas"]["BulkActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -247475,7 +248341,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__api__v1__reading_programs__LogReadingRequest"];
+                "application/json": components["schemas"]["LogReadingRequest"];
             };
         };
         responses: {
@@ -247909,7 +248775,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__reading_programs__LeaderboardResponse"];
+                    "application/json": components["schemas"]["LeaderboardResponse"];
                 };
             };
             /** @description Validation Error */
@@ -250297,7 +251163,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__release_tracker__AuthorResponse"];
+                    "application/json": components["schemas"]["AuthorResponse"];
                 };
             };
             /** @description Validation Error */
@@ -251643,7 +252509,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__reviews__ReviewResponse"][];
+                    "application/json": components["schemas"]["ReviewResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -251675,7 +252541,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__reviews__ReviewResponse"][];
+                    "application/json": components["schemas"]["ReviewResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -251710,7 +252576,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__reviews__ReviewResponse"];
+                    "application/json": components["schemas"]["ReviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -251770,7 +252636,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__reviews__ReviewResponse"];
+                    "application/json": components["schemas"]["ReviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -251801,7 +252667,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__reviews__ReviewResponse"];
+                    "application/json": components["schemas"]["ReviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -253475,6 +254341,7 @@ export interface operations {
                 min_capacity?: number | null;
                 /** @description Required amenity */
                 amenity?: string | null;
+                lang?: string | null;
                 page?: number;
                 per_page?: number;
             };
@@ -253577,7 +254444,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__EquipmentResponse"][];
+                    "application/json": components["schemas"]["EquipmentResponse"][];
                 };
             };
         };
@@ -253604,7 +254471,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationListResponse"];
+                    "application/json": components["schemas"]["ReservationListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -253635,7 +254502,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -253660,7 +254527,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__room__ReservationCreate"];
+                "application/json": components["schemas"]["ReservationCreate"];
             };
         };
         responses: {
@@ -253670,7 +254537,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -253734,7 +254601,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -253766,7 +254633,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__WaitlistListResponse"];
+                    "application/json": components["schemas"]["WaitlistListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -253840,7 +254707,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__room__WaitlistCreate"];
+                "application/json": components["schemas"]["WaitlistCreate"];
             };
         };
         responses: {
@@ -253850,7 +254717,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__WaitlistResponse"];
+                    "application/json": components["schemas"]["WaitlistResponse"];
                 };
             };
             /** @description Validation Error */
@@ -253866,7 +254733,9 @@ export interface operations {
     };
     get_room_api_v1_rooms__room_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 room_id: number;
@@ -254010,7 +254879,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__room__ReservationCreate"];
+                "application/json": components["schemas"]["ReservationCreate"];
             };
         };
         responses: {
@@ -254020,7 +254889,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -257341,6 +258210,26 @@ export interface operations {
             };
         };
     };
+    seo_banned_books_api_v1_seo_banned_books_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+        };
+    };
     seo_blog_list_api_v1_seo_blog_get: {
         parameters: {
             query?: never;
@@ -258671,7 +259560,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__series_management__SeriesReadingOrderResponse"];
+                    "application/json": components["schemas"]["SeriesReadingOrderResponse"];
                 };
             };
             /** @description Validation Error */
@@ -258704,7 +259593,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__series_management__SeriesReadingOrderResponse"][];
+                    "application/json": components["schemas"]["SeriesReadingOrderResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -258961,7 +259850,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__series_management__SeriesInfoResponse"];
+                    "application/json": components["schemas"]["SeriesInfoResponse"];
                 };
             };
             /** @description Validation Error */
@@ -259233,39 +260122,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetupResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    analyze_plan_sample_api_v1_setup_plan_analyze_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_analyze_plan_sample_api_v1_setup_plan_analyze_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlanAnalyzeResponse"];
                 };
             };
             /** @description Validation Error */
@@ -263985,7 +264841,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__staff_knowledge__ContentFlagResponse"][];
+                    "application/json": components["schemas"]["ContentFlagResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -264018,7 +264874,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__staff_knowledge__ContentFlagResponse"];
+                    "application/json": components["schemas"]["ContentFlagResponse"];
                 };
             };
             /** @description Validation Error */
@@ -264053,7 +264909,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__staff_knowledge__ContentFlagResponse"];
+                    "application/json": components["schemas"]["ContentFlagResponse"];
                 };
             };
             /** @description Validation Error */
@@ -266103,6 +266959,73 @@ export interface operations {
             };
         };
     };
+    get_content_translations_api_v1_staff_content_translations_get: {
+        parameters: {
+            query: {
+                lang: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_content_translation_api_v1_staff_content_translations__content_type___record_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                content_type: string;
+                record_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslationUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_daily_wins_api_v1_staff_daily_wins_get: {
         parameters: {
             query?: {
@@ -266472,7 +267395,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__dashboard__PopularItemsResponse"];
+                    "application/json": components["schemas"]["PopularItemsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -268869,7 +269792,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__lost_damaged__FileClaimRequest"];
+                "application/json": components["schemas"]["FileClaimRequest"];
             };
         };
         responses: {
@@ -269835,7 +270758,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__lost_damaged__FoundItemResponse"];
+                    "application/json": components["schemas"]["FoundItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -270780,7 +271703,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__JobResponse"][];
+                    "application/json": components["schemas"]["JobResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -270815,7 +271738,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__JobResponse"];
+                    "application/json": components["schemas"]["JobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -270883,7 +271806,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__JobResponse"];
+                    "application/json": components["schemas"]["JobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -270914,7 +271837,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__JobResponse"];
+                    "application/json": components["schemas"]["JobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -270949,7 +271872,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__JobResponse"];
+                    "application/json": components["schemas"]["JobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -270980,7 +271903,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__JobResponse"];
+                    "application/json": components["schemas"]["JobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -271040,7 +271963,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__makerspace__MaintenanceCreate"];
+                "application/json": components["schemas"]["MaintenanceCreate"];
             };
         };
         responses: {
@@ -271050,7 +271973,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__MaintenanceResponse"];
+                    "application/json": components["schemas"]["MaintenanceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -271126,7 +272049,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__makerspace__MaintenanceComplete"];
+                "application/json": components["schemas"]["MaintenanceComplete"];
             };
         };
         responses: {
@@ -271136,7 +272059,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__MaintenanceResponse"];
+                    "application/json": components["schemas"]["MaintenanceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -271167,7 +272090,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__MaintenanceResponse"];
+                    "application/json": components["schemas"]["MaintenanceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -274132,7 +275055,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__patron_account__TransactionResponse"];
+                    "application/json": components["schemas"]["TransactionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -274167,7 +275090,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__patron_account__TransactionResponse"];
+                    "application/json": components["schemas"]["TransactionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -274202,7 +275125,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__patron_account__TransactionListResponse"];
+                    "application/json": components["schemas"]["TransactionListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -278882,7 +279805,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__EquipmentResponse"][];
+                    "application/json": components["schemas"]["EquipmentResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -278905,7 +279828,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__room__EquipmentCreate"];
+                "application/json": components["schemas"]["EquipmentCreate"];
             };
         };
         responses: {
@@ -278915,7 +279838,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__EquipmentResponse"];
+                    "application/json": components["schemas"]["EquipmentResponse"];
                 };
             };
             /** @description Validation Error */
@@ -278971,7 +279894,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__room__EquipmentUpdate"];
+                "application/json": components["schemas"]["EquipmentUpdate"];
             };
         };
         responses: {
@@ -278981,7 +279904,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__EquipmentResponse"];
+                    "application/json": components["schemas"]["EquipmentResponse"];
                 };
             };
             /** @description Validation Error */
@@ -279124,7 +280047,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationListResponse"];
+                    "application/json": components["schemas"]["ReservationListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -279157,7 +280080,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -279190,7 +280113,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationListResponse"];
+                    "application/json": components["schemas"]["ReservationListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -279256,7 +280179,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -279294,7 +280217,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -279325,7 +280248,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -279360,7 +280283,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -279395,7 +280318,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -283823,7 +284746,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__AnalyticsResponse"];
+                    "application/json": components["schemas"]["AnalyticsResponse"];
                 };
             };
         };
@@ -284024,7 +284947,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__GoalResponse"];
+                    "application/json": components["schemas"]["GoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -284049,7 +284972,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__strategic__GoalUpdate"];
+                "application/json": components["schemas"]["GoalUpdate"];
             };
         };
         responses: {
@@ -284059,7 +284982,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__GoalResponse"];
+                    "application/json": components["schemas"]["GoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -284278,7 +285201,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__strategic__ProgressUpdateRequest"];
+                "application/json": components["schemas"]["ProgressUpdateRequest"];
             };
         };
         responses: {
@@ -284288,7 +285211,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__GoalResponse"];
+                    "application/json": components["schemas"]["GoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -284665,7 +285588,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__strategic__MilestoneUpdate"];
+                "application/json": components["schemas"]["MilestoneUpdate"];
             };
         };
         responses: {
@@ -284874,7 +285797,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__OurStoryResponse"];
+                    "application/json": components["schemas"]["OurStoryResponse"];
                 };
             };
         };
@@ -284921,7 +285844,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__strategic__PlanCreate"];
+                "application/json": components["schemas"]["PlanCreate"];
             };
         };
         responses: {
@@ -284931,7 +285854,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__PlanResponse"];
+                    "application/json": components["schemas"]["PlanResponse"];
                 };
             };
             /** @description Validation Error */
@@ -284960,7 +285883,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__PlanResponse"] | null;
+                    "application/json": components["schemas"]["PlanResponse"] | null;
                 };
             };
         };
@@ -284982,7 +285905,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__PlanResponse"];
+                    "application/json": components["schemas"]["PlanResponse"];
                 };
             };
             /** @description Validation Error */
@@ -285007,7 +285930,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__strategic__PlanUpdate"];
+                "application/json": components["schemas"]["PlanUpdate"];
             };
         };
         responses: {
@@ -285017,7 +285940,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__PlanResponse"];
+                    "application/json": components["schemas"]["PlanResponse"];
                 };
             };
             /** @description Validation Error */
@@ -285110,7 +286033,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__BoardReportResponse"];
+                    "application/json": components["schemas"]["BoardReportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -285177,7 +286100,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__PaginatedGoalResponse"];
+                    "application/json": components["schemas"]["PaginatedGoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -285202,7 +286125,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__strategic__GoalCreate"];
+                "application/json": components["schemas"]["GoalCreate"];
             };
         };
         responses: {
@@ -285212,7 +286135,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__GoalResponse"];
+                    "application/json": components["schemas"]["GoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -285237,7 +286160,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__strategic__ReorderGoalsRequest"];
+                "application/json": components["schemas"]["ReorderGoalsRequest"];
             };
         };
         responses: {
@@ -285443,7 +286366,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__strategic__MilestoneCreate"];
+                "application/json": components["schemas"]["MilestoneCreate"];
             };
         };
         responses: {
@@ -285527,7 +286450,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__strategic__TemplateCreate"];
+                "application/json": components["schemas"]["TemplateCreate"];
             };
         };
         responses: {
@@ -285613,7 +286536,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__strategic__TemplateUpdate"];
+                "application/json": components["schemas"]["TemplateUpdate"];
             };
         };
         responses: {
@@ -286450,7 +287373,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__streaming__UnifiedSearchResponse"];
+                    "application/json": components["schemas"]["UnifiedSearchResponse"];
                 };
             };
             /** @description Validation Error */
@@ -286483,7 +287406,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__streaming__UnifiedSearchResponse"];
+                    "application/json": components["schemas"]["UnifiedSearchResponse"];
                 };
             };
             /** @description Validation Error */
@@ -287687,7 +288610,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__tech_booking__AvailabilityResponse"];
+                    "application/json": components["schemas"]["AvailabilityResponse"];
                 };
             };
             /** @description Validation Error */
@@ -288129,7 +289052,9 @@ export interface operations {
     };
     get_help_options_api_v1_tech_support_help_options_get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -288143,6 +289068,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HelpOptionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -290741,7 +291675,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__usage_statistics__PatronStatisticsResponse"];
+                    "application/json": components["schemas"]["PatronStatisticsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -292118,7 +293052,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__users__PasswordResetResponse"];
+                    "application/json": components["schemas"]["PasswordResetResponse"];
                 };
             };
             /** @description Validation Error */
@@ -292198,21 +293132,16 @@ export interface operations {
     };
     review_application_api_v1_volunteers_applications__app_id__review_post: {
         parameters: {
-            query: {
-                status: string;
-                review_notes?: string | null;
-            };
+            query?: never;
             header?: never;
             path: {
                 app_id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                } | null;
+                "application/json": components["schemas"]["ApplicationReviewRequest"];
             };
         };
         responses: {
@@ -292245,9 +293174,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["VolunteerApplyRequest"];
             };
         };
         responses: {
@@ -292376,18 +293303,88 @@ export interface operations {
             };
         };
     };
-    verify_hours_api_v1_volunteers_hour_logs__log_id__verify_post: {
+    list_hour_logs_queue_api_v1_volunteers_hour_logs_get: {
         parameters: {
             query?: {
-                verification_notes?: string | null;
+                status?: string;
+                page?: number;
+                limit?: number;
             };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_hours_api_v1_volunteers_hour_logs__log_id__reject_post: {
+        parameters: {
+            query?: never;
             header?: never;
             path: {
                 log_id: number;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectHourLogRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_hours_api_v1_volunteers_hour_logs__log_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                log_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["VerifyHoursRequest"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -292692,11 +293689,110 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
+                "application/json": components["schemas"]["ShiftCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
+    };
+    list_shifts_staff_api_v1_volunteers_shifts_staff_get: {
+        parameters: {
+            query?: {
+                role_category?: string | null;
+                from_date?: string | null;
+                include_cancelled?: boolean;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_shift_api_v1_volunteers_shifts__shift_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shift_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_shift_api_v1_volunteers_shifts__shift_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shift_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -292994,9 +294090,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["HourLogRequest"];
             };
         };
         responses: {
@@ -293196,9 +294290,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["AddSkillRequest"];
             };
         };
         responses: {
@@ -293733,7 +294825,7 @@ export interface operations {
     batch_withdraw_api_v1_weeding_candidates_batch_withdraw_post: {
         parameters: {
             query: {
-                disposal_method: components["schemas"]["app__models__weeding__DisposalMethod"];
+                disposal_method: components["schemas"]["DisposalMethod"];
             };
             header?: never;
             path?: never;
