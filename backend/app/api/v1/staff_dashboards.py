@@ -12,6 +12,7 @@ Four landing pages tuned to staff role:
 All endpoints require staff authentication but are not restricted
 to specific staff_role values -- the frontend decides which to show.
 """
+
 from app.core.logging import get_logger
 import time
 from datetime import datetime, timedelta, timezone
@@ -112,9 +113,7 @@ class YouthDashboardResponse(BaseModel):
     active_programs_count: int = 0
     total_registrations: int = 0
     upcoming_events: List[UpcomingEvent] = Field(default_factory=list)
-    reading_challenge_stats: ReadingChallengeStats = Field(
-        default_factory=ReadingChallengeStats
-    )
+    reading_challenge_stats: ReadingChallengeStats = Field(default_factory=ReadingChallengeStats)
     recent_registrations: List[RecentRegistration] = Field(default_factory=list)
 
 
@@ -317,9 +316,7 @@ async def get_tech_dashboard(
             """)
         )
         for row in err_result.fetchall():
-            recent_errors.append(
-                RecentError(title=row[0], component=row[1], reported_at=row[2])
-            )
+            recent_errors.append(RecentError(title=row[0], component=row[1], reported_at=row[2]))
     except SQLAlchemyError:
         logger.warning("Tech dashboard: system_status_logs not available")
 
@@ -370,9 +367,7 @@ async def get_youth_dashboard(
     # Upcoming events (next 7 days)
     upcoming: List[UpcomingEvent] = []
     try:
-        week_end_dt = datetime.combine(
-            week_out, datetime.min.time()
-        ).replace(tzinfo=timezone.utc)
+        week_end_dt = datetime.combine(week_out, datetime.min.time()).replace(tzinfo=timezone.utc)
         result = await db.execute(
             text("""
             SELECT e.id, e.title, e.start_time, e.audience,
