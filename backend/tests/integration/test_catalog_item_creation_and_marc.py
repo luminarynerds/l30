@@ -34,7 +34,7 @@ class TestCatalogItemCreationAndMARC:
             "location": "Adult Nonfiction",
         }
 
-        response = await client.post("/api/v1/catalog", json=payload, headers=auth_header)
+        response = await client.post("/api/v1/catalog/", json=payload, headers=auth_header)
 
         assert response.status_code == 201
         data = response.json()
@@ -47,7 +47,7 @@ class TestCatalogItemCreationAndMARC:
         auth_header = await _staff_auth_header(client, test_staff)
 
         create_response = await client.post(
-            "/api/v1/catalog",
+            "/api/v1/catalog/",
             json={
                 "title": "MARC Export Validation",
                 "author": "Metadata Team",

@@ -23,7 +23,7 @@ async def test_makerspace_resource(test_db):
         location="Makerspace Room A",
         status=ResourceStatus.available,
         requires_certification=False,
-        hourly_rate=Decimal("5.00"),
+        hourly_cost=Decimal("5.00"),
         max_reservation_hours=4,
     )
     test_db.add(resource)
@@ -44,7 +44,7 @@ async def test_makerspace_resource_requiring_cert(test_db, test_certification_ty
         location="Makerspace Room B",
         status=ResourceStatus.available,
         requires_certification=True,
-        hourly_rate=Decimal("10.00"),
+        hourly_cost=Decimal("10.00"),
         max_reservation_hours=2,
     )
     test_db.add(resource)
@@ -92,14 +92,14 @@ async def test_patron_certification(test_db, test_patron, test_certification_typ
 @pytest.fixture
 async def test_reservation(test_db, test_patron, test_makerspace_resource):
     """Create a test reservation."""
-    from app.models.makerspace import MakerspaceReservation, ReservationStatus
+    from app.models.makerspace import MakerspaceReservation, MakerspaceReservationStatus
 
     reservation = MakerspaceReservation(
         user_id=test_patron.id,
         resource_id=test_makerspace_resource.id,
         start_time=datetime.now() + timedelta(days=1),
         end_time=datetime.now() + timedelta(days=1, hours=2),
-        status=ReservationStatus.confirmed,
+        status=MakerspaceReservationStatus.confirmed,
     )
     test_db.add(reservation)
     await test_db.commit()
@@ -391,7 +391,7 @@ class TestStaffMakerspaceManagement:
             "location": "Makerspace Room C",
             "status": "available",
             "requires_certification": False,
-            "hourly_rate": "3.00",
+            "hourly_cost": "3.00",
         }
         response = await client.post(
             "/api/v1/staff/makerspace/resources",
@@ -658,10 +658,10 @@ class TestStaffReservationManagement:
         self, client, test_db, test_staff, test_staff_data, test_reservation
     ):
         """Test staff can approve a reservation."""
-        from app.models.makerspace import ReservationStatus
+        from app.models.makerspace import MakerspaceReservationStatus
 
         # Set to pending for approval
-        test_reservation.status = ReservationStatus.pending
+        test_reservation.status = MakerspaceReservationStatus.pending
         await test_db.commit()
 
         token = await get_staff_token(client, test_staff_data)

@@ -47,30 +47,13 @@ requires_db = pytest.mark.skipif(
 )
 
 
-def create_mock_overdrive_service():
-    """
-    Create a mock-configured OverDrive service for testing.
-
-    This creates a service instance with manually configured settings
-    rather than relying on the settings from config.
-    """
-    # Mock the settings before importing
-    mock_settings = MagicMock()
-    mock_settings.overdrive_client_key = "test_key"
-    mock_settings.overdrive_client_secret = "test_secret"
-    mock_settings.overdrive_library_id = "test_lib"
-    mock_settings.overdrive_website_id = "test_website"
-    mock_settings.overdrive_ils_name = "test_ils"
-    mock_settings.overdrive_api_base = "https://api.overdrive.com"
-    mock_settings.overdrive_auth_base = "https://oauth.overdrive.com"
-    mock_settings.overdrive_patron_auth_base = "https://oauth-patron.overdrive.com"
-    mock_settings.overdrive_enabled = True
-
-    with patch("app.services.overdrive_service.settings", mock_settings):
-        with patch("app.services.overdrive_service.get_settings", return_value=mock_settings):
-            from app.services.overdrive_service import OverDriveService
-            service = OverDriveService()
-            return service
+# NOTE: a create_mock_overdrive_service() helper previously lived here,
+# importing app.services.overdrive_service.OverDriveService. That module
+# was removed from the app (2026-07-09 re-baseline static-import sweep
+# confirmed no app.services.overdrive_service exists anymore) and the
+# helper was already dead code -- nothing in this file called it; every
+# test below uses the local MockOverDriveService class instead. Deleted
+# rather than fixed since there's no live module to point it at.
 
 
 class MockOverDriveService:

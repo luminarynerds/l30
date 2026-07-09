@@ -82,7 +82,7 @@ def sample_resource():
     resource.is_active = True
     resource.requires_certification = True
     resource.certification_type_id = 1
-    resource.hourly_rate = Decimal("10.00")
+    resource.hourly_cost = Decimal("10.00")
     resource.available_from = "09:00"
     resource.available_until = "21:00"
     resource.available_days = [0, 1, 2, 3, 4]  # Mon-Fri

@@ -393,6 +393,13 @@ async def test_fund_spend_tracking_on_receipt(test_db, test_staff, acquisition_f
     test_db.add(po)
     await test_db.commit()
 
+    # Simulate the submission-time encumbrance this PO would have picked up
+    # (the fixture's fund starts at encumbered_amount=0; without this the
+    # receipt step below drives encumbered_amount negative instead of back
+    # to zero).
+    acquisition_fund.encumbered_amount += Decimal("150.00")
+    await test_db.commit()
+
     item = PurchaseOrderItem(
         purchase_order_id=po.id,
         title="Book",

@@ -51,13 +51,13 @@ async def test_pr_request(test_db, test_admin):
     """Create a test public records request."""
     from app.models.public_records_request import (
         PublicRecordsRequest,
-        RequestType,
-        RequestStatus,
+        PublicRecordsRequestType,
+        PublicRecordsRequestStatus,
     )
 
     request = PublicRecordsRequest(
         tracking_number="PR-2026-TEST01",
-        request_type=RequestType.FOIA,
+        request_type=PublicRecordsRequestType.FOIA_FEDERAL,
         requester_name="John Doe",
         requester_organization="Community Group",
         requester_email="john@example.com",
@@ -65,7 +65,7 @@ async def test_pr_request(test_db, test_admin):
         jurisdiction="federal",
         requested_records="All acquisitions from Jan 2026",
         date_received=datetime.now(timezone.utc),
-        status=RequestStatus.RECEIVED,
+        status=PublicRecordsRequestStatus.RECEIVED,
         created_by_id=test_admin.id,
     )
     test_db.add(request)

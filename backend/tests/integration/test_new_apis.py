@@ -16,6 +16,7 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security import hash_password
 from app.main import app
 from app.models.user import User, UserRole
 from app.core.database import get_db
@@ -38,8 +39,8 @@ class TestAuthHelper:
             role=role,
             is_active=True,
             email_verified=True,
+            password_hash=hash_password("testpassword123"),
         )
-        user.set_password("testpassword123")
         db.add(user)
         await db.commit()
         await db.refresh(user)

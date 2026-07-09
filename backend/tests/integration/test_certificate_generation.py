@@ -18,6 +18,16 @@ import uuid
 import pytest
 
 
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
+
+
 @pytest.fixture
 async def test_user(test_db):
     """Create a test user for certificate tests."""
@@ -195,7 +205,7 @@ class TestCertificateGeneration:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response2.status_code == 400
-        assert "already issued" in response2.json()["detail"].lower()
+        assert "already issued" in _error_detail(response2).lower()
 
     async def test_cannot_generate_certificate_without_enrollment(
         self, client, test_user, test_course
@@ -208,7 +218,7 @@ class TestCertificateGeneration:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 404
-        assert "not enrolled" in response.json()["detail"].lower()
+        assert "not enrolled" in _error_detail(response).lower()
 
     async def test_cannot_generate_certificate_without_completion(
         self, client, test_db, test_user, test_course
@@ -231,7 +241,7 @@ class TestCertificateGeneration:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "complete all lessons" in response.json()["detail"].lower()
+        assert "complete all lessons" in _error_detail(response).lower()
 
     async def test_certificate_requires_authentication(self, client, test_course):
         """Test that certificate generation requires authentication."""
@@ -325,7 +335,7 @@ class TestCertificateVerification:
             "/api/v1/learning/certificates/LSC-INVALID1/verify",
         )
         assert response.status_code == 404
-        assert "not found" in response.json()["detail"].lower()
+        assert "not found" in _error_detail(response).lower()
 
     async def test_verification_is_public(
         self, client, enrolled_user_with_progress, test_course

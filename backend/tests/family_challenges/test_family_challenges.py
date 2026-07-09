@@ -16,6 +16,8 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from starlette.requests import Request
 
+from app.models.user import UserRole
+
 
 def _make_request():
     """Build a minimal real starlette Request to satisfy slowapi's decorator check."""
@@ -58,6 +60,20 @@ def _exec_returning_rows(rows):
     return result
 
 
+def _mock_result(value):
+    """sqlalchemy Result whose ``scalar_one_or_none()`` returns ``value``.
+
+    Must be a plain MagicMock, not AsyncMock: on a real Result object
+    scalar_one_or_none() is synchronous. db is an AsyncMock, so leaving
+    db.execute unconfigured makes its return value (and everything called
+    on it) an auto-AsyncMock too -- result.scalar_one_or_none() would then
+    return an unawaited coroutine instead of the value.
+    """
+    result = MagicMock()
+    result.scalar_one_or_none.return_value = value
+    return result
+
+
 def _make_challenge(
     challenge_id=1,
     name="Parents & Kids Read Together",
@@ -74,6 +90,13 @@ def _make_challenge(
     c.challenge_type = challenge_type
     c.goal_type = goal_type
     c.goal_value = goal_value
+    # NOTE: kept as fixed calendar dates (not relative to today) because
+    # test_list_family_challenges_returns_wrapped_list_with_frontend_shape
+    # asserts the exact serialized "2026-05-01"/"2026-06-30" strings.
+    # Tests that care about the computed active-vs-abandoned status (which
+    # compares end_date to real "today") override end_date locally instead
+    # of changing this shared default -- see
+    # test_list_registrations_returns_wrapped_list_for_current_user.
     c.start_date = date(2026, 5, 1)
     c.end_date = date(2026, 6, 30)
     c.parent_reward_description = parent_reward
@@ -207,6 +230,12 @@ async def test_list_registrations_returns_wrapped_list_for_current_user():
     user = _make_user(user_id=42)
     school = MagicMock(id=10)
     challenge = _make_challenge(challenge_id=1, name="Read Together", goal_type="minutes", goal_value=600)
+    # This test asserts status == "active", which the endpoint computes as
+    # end_date > today -- override to a future date so the assertion doesn't
+    # depend on when the suite happens to run (the shared _make_challenge
+    # default is a fixed calendar date pinned for a different test's exact
+    # date-string assertions).
+    challenge.end_date = date.today() + timedelta(days=30)
     reg = _make_registration(reg_id=99, challenge=challenge, parent_user_id=42, combined=300)
 
     db = AsyncMock()
@@ -305,11 +334,17 @@ async def test_get_family_challenge_by_id_returns_challenge():
     from app.api.v1.school_reading.family_engagement import get_family_challenge
 
     challenge = _make_challenge(challenge_id=7, name="Old Path")
+    challenge.program = MagicMock(partner_id=10)
+
+    user = _make_user(user_id=42)
+    user.role = UserRole.STAFF
 
     db = AsyncMock()
-    db.get.return_value = challenge
+    # get_family_challenge fetches via db.execute(select(...).options(
+    # selectinload(...))) now, not db.get() -- mocking db.get was stale.
+    db.execute.return_value = _mock_result(challenge)
 
     result = await get_family_challenge(
-        request=_make_request(), challenge_id=7, db=db
+        request=_make_request(), challenge_id=7, current_user=user, db=db
     )
     assert result is challenge
