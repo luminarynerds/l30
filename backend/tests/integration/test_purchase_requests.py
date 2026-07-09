@@ -30,6 +30,16 @@ from app.models.user import User, UserRole
 # ============ Helpers ============
 
 
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
+
+
 def patron_token(user: User) -> dict:
     """Build Authorization headers for a user."""
     token = create_access_token(subject=str(user.id), email=user.email, role=user.role.value)
@@ -166,7 +176,7 @@ class TestPatronSubmitRequest:
             headers=auth_headers(test_patron),
         )
         assert resp.status_code == 409
-        assert "already have an active request" in resp.json()["detail"]
+        assert "already have an active request" in _error_detail(resp)
 
     @pytest.mark.asyncio
     async def test_submit_requires_auth(self, client: AsyncClient):
@@ -336,7 +346,7 @@ class TestPatronCancelRequest:
             headers=auth_headers(test_patron),
         )
         assert resp.status_code == 400
-        assert "Cannot cancel" in resp.json()["detail"]
+        assert "Cannot cancel" in _error_detail(resp)
 
     @pytest.mark.asyncio
     async def test_cannot_cancel_others(
@@ -548,7 +558,7 @@ class TestStaffApprove:
             headers=auth_headers(test_staff),
         )
         assert resp.status_code == 400
-        assert "Cannot approve" in resp.json()["detail"]
+        assert "Cannot approve" in _error_detail(resp)
 
     @pytest.mark.asyncio
     async def test_patron_cannot_approve(

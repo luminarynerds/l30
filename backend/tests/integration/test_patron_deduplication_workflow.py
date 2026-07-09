@@ -99,7 +99,7 @@ class TestPatronDeduplicationWorkflow:
         assert "phone" in by_type
 
     async def test_merge_preserves_history_notes_flags_and_active_checkouts(
-        self, client, test_db, test_admin_data, test_patron, test_catalog_item
+        self, client, test_db, test_admin, test_admin_data, test_patron, test_catalog_item
     ):
         test_patron.patron_status = PatronStatus.ACTIVE
         primary_checkout = Checkout(
@@ -178,7 +178,7 @@ class TestPatronDeduplicationWorkflow:
         ).scalar_one()
         assert moved_note.patron_id == test_patron.id
 
-    async def test_merge_preview_is_confirmation_step(self, client, test_admin_data, test_patron, secondary_patron):
+    async def test_merge_preview_is_confirmation_step(self, client, test_admin, test_admin_data, test_patron, secondary_patron):
         token = await get_token(client, test_admin_data)
         response = await client.post(
             "/api/v1/staff/patrons/merge/preview",
@@ -192,7 +192,7 @@ class TestPatronDeduplicationWorkflow:
         assert data["secondary_patron"]["id"] == secondary_patron.id
 
     async def test_merge_is_reversible_via_audit_trail(
-        self, client, test_db, test_admin_data, test_patron, secondary_patron
+        self, client, test_db, test_admin, test_admin_data, test_patron, secondary_patron
     ):
         token = await get_token(client, test_admin_data)
         merge_response = await client.post(

@@ -19,6 +19,16 @@ from sqlalchemy import select
 from app.models.fine import Fine, FineStatus, FineType, FinePaymentHistory, PaymentMethod
 
 
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
+
+
 @pytest.fixture
 async def test_fine_12_dollars(test_db, test_patron):
     """Create a $12.00 fine for testing."""
@@ -201,7 +211,7 @@ class TestPartialPaymentEndpoint:
         )
 
         assert response.status_code == 400
-        assert "exceeds remaining balance" in response.json()["detail"]
+        assert "exceeds remaining balance" in _error_detail(response)
 
     async def test_payment_on_already_paid_fine_rejected(self, client, test_db, test_staff, test_staff_data, test_fine_12_dollars):
         """Test that a payment on an already-paid fine is rejected."""
@@ -223,7 +233,7 @@ class TestPartialPaymentEndpoint:
         )
 
         assert response.status_code == 400
-        assert "already paid in full" in response.json()["detail"]
+        assert "already paid in full" in _error_detail(response)
 
     async def test_payment_on_waived_fine_rejected(self, client, test_db, test_staff, test_staff_data, test_fine_12_dollars):
         """Test that a payment on a waived fine is rejected."""
@@ -244,7 +254,7 @@ class TestPartialPaymentEndpoint:
         )
 
         assert response.status_code == 400
-        assert "waived" in response.json()["detail"]
+        assert "waived" in _error_detail(response)
 
     async def test_payment_on_nonexistent_fine_returns_404(self, client, test_staff, test_staff_data):
         """Test that payment on a nonexistent fine returns 404."""
