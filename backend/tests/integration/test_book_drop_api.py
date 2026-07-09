@@ -141,7 +141,7 @@ class TestBookDropManagement:
             headers=admin_auth_headers
         )
 
-        assert response.status_code == 400
+        assert response.status_code == 409
         assert "already exists" in response.json()["detail"]
 
     async def test_list_book_drops(self, client, test_book_drop, staff_auth_headers):
