@@ -61,7 +61,7 @@ async def test_certification_type(test_db):
     cert_type = MakerspaceCertificationType(
         name="Laser Cutter Safety Certification",
         description="Required training for laser cutter operation.",
-        duration_hours=2,
+        training_duration_hours=2,
         validity_months=12,
         is_active=True,
     )
@@ -115,7 +115,8 @@ async def test_makerspace_job(test_db, test_patron, test_makerspace_resource):
     job = MakerspaceJob(
         user_id=test_patron.id,
         resource_id=test_makerspace_resource.id,
-        file_url="/uploads/test-file.stl",
+        project_name="Test Print Job",
+        file_path="/uploads/test-file.stl",
         status=JobStatus.pending_review,
         priority=JobPriority.normal,
         notes="Test print job",
@@ -137,7 +138,7 @@ async def test_consumable(test_db):
         unit=ConsumableUnit.grams,
         cost_per_unit=Decimal("0.03"),
         quantity_in_stock=Decimal("5000"),
-        minimum_stock_level=Decimal("500"),
+        reorder_threshold=Decimal("500"),
         is_active=True,
     )
     test_db.add(consumable)
@@ -346,7 +347,7 @@ class TestMakerspaceJobs:
         token = await get_patron_token(client, test_user_data)
         job_data = {
             "resource_id": test_makerspace_resource.id,
-            "file_url": "/uploads/test-model.stl",
+            "project_name": "Blue PLA Test Print",
             "notes": "Please print in blue PLA",
         }
         response = await client.post(
@@ -496,7 +497,8 @@ class TestStaffJobManagement:
         job = MakerspaceJob(
             user_id=user.id,
             resource_id=test_makerspace_resource.id,
-            file_url="/uploads/reject-test.stl",
+            project_name="Reject Test Print",
+            file_path="/uploads/reject-test.stl",
             status=JobStatus.pending_review,
             priority=JobPriority.normal,
         )
@@ -614,7 +616,7 @@ class TestStaffConsumablesManagement:
             "unit": "grams",
             "cost_per_unit": "0.04",
             "quantity_in_stock": "3000",
-            "minimum_stock_level": "500",
+            "reorder_threshold": "500",
         }
         response = await client.post(
             "/api/v1/staff/makerspace/consumables",
