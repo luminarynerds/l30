@@ -90,19 +90,3 @@ class SetupProgressResponse(BaseModel):
     total: int
     all_complete: bool
     steps: list[SetupProgressStep]
-
-
-class CoverageGroup(BaseModel):
-    mapped: list[str]
-    unmapped: list[str]
-    missing_required: list[str]
-
-
-class PlanAnalyzeResponse(BaseModel):
-    detected_columns: list[str]
-    total_rows: int
-    sample_rows: list[dict]
-    suggested_mapping: dict[str, str]
-    source_system_detected: str
-    warnings: list[str]
-    coverage: dict[str, CoverageGroup]

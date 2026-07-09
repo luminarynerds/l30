@@ -36,7 +36,6 @@ const BoardRoutes = lazyWithRetry(() => import('../routes/BoardRoutes'), 'board-
 const IndieRoutes = lazyWithRetry(() => import('../routes/IndieRoutes'), 'indie-routes')
 const LearnRoutes = lazyWithRetry(() => import('../routes/LearnRoutes'), 'learn-routes')
 const SetupWizardPage = lazyWithRetry(() => import("../pages/SetupWizardPage"), 'setup-wizard-page')
-const SetupPlannerPage = lazyWithRetry(() => import("../pages/SetupPlannerPage"), 'setup-planner-page')
 const BlogListPage = lazyWithRetry(() => import("../pages/BlogListPage"), 'blog-list-page')
 const PicksPage = lazyWithRetry(() => import("../pages/PicksPage"), 'picks-page')
 const BlogDetailPage = lazyWithRetry(() => import("../pages/BlogDetailPage"), 'blog-detail-page')
@@ -94,9 +93,6 @@ export default function AppRoutes(): React.ReactElement {
 
             {/* Setup wizard: runs outside Layout, no auth required */}
             <Route path="/setup" element={<SetupWizardPage />} />
-
-            {/* Setup planner: public, no auth; emits l30-setup-plan.json */}
-            <Route path="/plan" element={<SetupPlannerPage />} />
 
             {/* Staff shell: full-bleed, sidebar-owned chrome (no site footer/breadcrumbs/mobile-nav). */}
             <Route element={<Layout staffShell />}>
