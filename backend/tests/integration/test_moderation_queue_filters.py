@@ -16,44 +16,28 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
 from httpx import AsyncClient
 
-from app.main import app
 from app.models.user import User, UserRole
 from app.models.content_flag import ContentFlag, FlagType, FlagStatus
 from app.core.security import create_access_token, hash_password
-from app.core.database import get_db
 
 
 # =============================================================================
 # Fixtures
 # =============================================================================
+#
+# db_session comes from tests/conftest.py's shared alias to the test_db
+# fixture (real DELETE-all cleanup between tests). This file used to define
+# its own db_session that only rolled back a session that had already
+# .commit()'d (fixtures below call db_session.commit() directly), so
+# committed rows like moderator@l30.org never got cleaned up and the second
+# test in any run collided on ix_users_email_hash. Riding the shared
+# fixture sidesteps that entirely, matching the pattern already applied in
+# test_shift_swap_service.py.
 
 @pytest.fixture
-async def db_session():
-    """Create a test database session."""
-    from tests.conftest import get_session_factory, ensure_tables_created
-    await ensure_tables_created()
-
-    SessionLocal = get_session_factory()
-    async with SessionLocal() as session:
-        yield session
-        await session.rollback()
-
-
-@pytest.fixture
-async def async_client(db_session):
-    """Create async test client with overridden database dependency."""
-    from httpx import ASGITransport, AsyncClient
-
-    async def override_get_db():
-        yield db_session
-
-    app.dependency_overrides[get_db] = override_get_db
-
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as client:
-        yield client
-
-    app.dependency_overrides.clear()
+async def async_client(client):
+    """Alias conftest's client fixture (already wired to db_session/test_db)."""
+    yield client
 
 
 @pytest.fixture

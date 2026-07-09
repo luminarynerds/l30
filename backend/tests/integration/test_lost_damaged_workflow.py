@@ -18,7 +18,7 @@ from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.circulation import Checkout, CheckoutStatus
-from app.models.inventory import ItemCopy, ItemCondition
+from app.models.inventory import ItemCopy, ItemCondition, DamageType
 from app.models.lost_damaged import (
     LostItemRecord, LostItemStatus, LostItemType,
     DamagedItemRecord, DamagedItemStatus, DamageSeverity,
@@ -107,7 +107,7 @@ async def active_checkout(
 
     checkout = Checkout(
         user_id=patron.id,
-        item_id=None,  # Legacy field, can be null
+        item_id=item_copy.catalog_item_id,  # still nullable=False despite the copy-based model
         item_copy_id=item_copy.id,
         status=CheckoutStatus.active,
         checked_out_at=datetime.now(timezone.utc),
@@ -160,6 +160,7 @@ class TestLostWorkflow:
         old_due_date = datetime.now(timezone.utc) - timedelta(days=35)
         checkout = Checkout(
             user_id=patron.id,
+            item_id=item_copy.catalog_item_id,  # still nullable=False
             item_copy_id=item_copy.id,
             status=CheckoutStatus.overdue,
             checked_out_at=datetime.now(timezone.utc) - timedelta(days=50),
@@ -247,7 +248,7 @@ class TestDamagedWorkflow:
         service = DamagedItemWorkflowService(db)
         result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["torn_pages", "water_damage"],
+            damage_types=[DamageType.TORN_PAGES, DamageType.WATER_DAMAGE],
             damage_description="Pages are torn and water damaged",
             severity=DamageSeverity.MODERATE,
             reported_by=staff_user,
@@ -270,7 +271,7 @@ class TestDamagedWorkflow:
         # Report damage first
         report_result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["spine_damage"],
+            damage_types=[DamageType.SPINE_DAMAGE],
             damage_description="Spine is damaged",
             severity=DamageSeverity.MODERATE,
             reported_by=staff_user,
@@ -301,7 +302,7 @@ class TestDamagedWorkflow:
         # Report and assess damage
         report_result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["binding_loose"],
+            damage_types=[DamageType.BINDING_LOOSE],
             damage_description="Binding is loose",
             severity=DamageSeverity.MODERATE,
             reported_by=staff_user,
@@ -334,7 +335,7 @@ class TestDamagedWorkflow:
         # Report, assess, and send to mending
         report_result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["torn_pages"],
+            damage_types=[DamageType.TORN_PAGES],
             damage_description="Torn pages",
             severity=DamageSeverity.MINOR,
             reported_by=staff_user,
@@ -375,7 +376,7 @@ class TestDamagedWorkflow:
         # Report severe damage
         report_result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["missing_pages", "water_damage"],
+            damage_types=[DamageType.MISSING_PAGES, DamageType.WATER_DAMAGE],
             damage_description="Multiple pages missing and water damaged",
             severity=DamageSeverity.TOTAL_LOSS,
             reported_by=staff_user,
@@ -539,7 +540,7 @@ class TestStateTransitions:
         # reported -> repairable -> in_mending -> repaired
         report_result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["torn_pages"],
+            damage_types=[DamageType.TORN_PAGES],
             damage_description="Torn page",
             severity=DamageSeverity.MINOR,
             reported_by=staff_user,

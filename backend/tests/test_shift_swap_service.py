@@ -13,7 +13,7 @@ Tests cover:
 """
 
 import pytest
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, time, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Base, User, UserRole, ShiftSwapListing, ShiftSwapListingType
@@ -77,8 +77,8 @@ async def test_create_listing(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening",
         description="Regular morning shift"
     )
@@ -104,8 +104,8 @@ async def test_get_listing(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
     await async_db.commit()
@@ -129,8 +129,8 @@ async def test_withdraw_listing(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
     await async_db.commit()
@@ -151,8 +151,8 @@ async def test_withdraw_listing_not_owner(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
     await async_db.commit()
@@ -179,8 +179,8 @@ async def test_claim_listing(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
     await async_db.commit()
@@ -210,8 +210,8 @@ async def test_cannot_claim_own_listing(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
     await async_db.commit()
@@ -232,8 +232,8 @@ async def test_cannot_claim_twice(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
     await async_db.commit()
@@ -259,8 +259,8 @@ async def test_approve_claim(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
     await async_db.commit()
@@ -310,8 +310,8 @@ async def test_mark_swap_completed(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
     await async_db.commit()
@@ -343,8 +343,8 @@ async def test_gaming_penalty_detection(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
     await async_db.commit()
@@ -388,8 +388,8 @@ async def test_compatibility_score_same_branch(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
 
@@ -398,8 +398,8 @@ async def test_compatibility_score_same_branch(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.looking_for,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
     await async_db.commit()
@@ -422,8 +422,8 @@ async def test_find_matches(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
 
@@ -432,8 +432,8 @@ async def test_find_matches(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.looking_for,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening"
     )
     await async_db.commit()
