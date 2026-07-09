@@ -252,11 +252,13 @@ async def seed_acquisitions_data(session: AsyncSession) -> bool:
         print("    Inserted 2 order templates")
 
     # ========== ADDITIONAL PURCHASE ORDERS ==========
+    print("  Seeding additional purchase orders (PO-2026-009 through PO-2026-012)...")
+    po_created = 0
+    item_created = 0
+
+    # --- PO-009: Draft (just created, not yet submitted) ---
     r = await session.execute(text("SELECT COUNT(*) FROM purchase_orders WHERE po_number = 'PO-2026-009'"))
     if r.scalar() == 0:
-        print("  Seeding additional purchase orders (PO-2026-009 through PO-2026-012)...")
-
-        # --- PO-009: Draft (just created, not yet submitted) ---
         await session.execute(text("""
             INSERT INTO purchase_orders
                 (po_number, vendor_id, fund_id, order_date, status, total_amount,
@@ -283,8 +285,13 @@ async def seed_acquisitions_data(session: AsyncSession) -> bool:
                 VALUES (:pid, :t, :a, :i, :q, :p, 0, :ca, :ua)
             """), {"pid": po_id, "t": title, "a": author, "i": isbn,
                    "q": qty, "p": Decimal(price), "ca": _past(2), "ua": _past(1)})
+            item_created += 1
+        po_created += 1
+        seeded_any = True
 
-        # --- PO-010: Approved (ready to send to vendor) ---
+    # --- PO-010: Approved (ready to send to vendor) ---
+    r = await session.execute(text("SELECT COUNT(*) FROM purchase_orders WHERE po_number = 'PO-2026-010'"))
+    if r.scalar() == 0:
         await session.execute(text("""
             INSERT INTO purchase_orders
                 (po_number, vendor_id, fund_id, order_date, status, total_amount,
@@ -313,8 +320,13 @@ async def seed_acquisitions_data(session: AsyncSession) -> bool:
                 VALUES (:pid, :t, :a, :i, :q, :p, 0, :ca, :ua)
             """), {"pid": po_id, "t": title, "a": author, "i": isbn,
                    "q": qty, "p": Decimal(price), "ca": _past(5), "ua": _past(3)})
+            item_created += 1
+        po_created += 1
+        seeded_any = True
 
-        # --- PO-011: Partially received (some items checked in) ---
+    # --- PO-011: Partially received (some items checked in) ---
+    r = await session.execute(text("SELECT COUNT(*) FROM purchase_orders WHERE po_number = 'PO-2026-011'"))
+    if r.scalar() == 0:
         await session.execute(text("""
             INSERT INTO purchase_orders
                 (po_number, vendor_id, fund_id, order_date, expected_delivery,
@@ -347,8 +359,13 @@ async def seed_acquisitions_data(session: AsyncSession) -> bool:
             """), {"pid": po_id, "t": title, "a": author, "i": isbn,
                    "q": qty, "p": Decimal(price), "r": recv,
                    "ca": _past(21), "ua": _past(3)})
+            item_created += 1
+        po_created += 1
+        seeded_any = True
 
-        # --- PO-012: Submitted (sent to vendor, awaiting shipment) ---
+    # --- PO-012: Submitted (sent to vendor, awaiting shipment) ---
+    r = await session.execute(text("SELECT COUNT(*) FROM purchase_orders WHERE po_number = 'PO-2026-012'"))
+    if r.scalar() == 0:
         await session.execute(text("""
             INSERT INTO purchase_orders
                 (po_number, vendor_id, fund_id, order_date, expected_delivery,
@@ -379,9 +396,14 @@ async def seed_acquisitions_data(session: AsyncSession) -> bool:
                 VALUES (:pid, :t, :a, :i, :q, :p, 0, :ca, :ua)
             """), {"pid": po_id, "t": title, "a": author, "i": isbn,
                    "q": qty, "p": Decimal(price), "ca": _past(10), "ua": _past(8)})
-
+            item_created += 1
+        po_created += 1
         seeded_any = True
-        print("    Inserted 4 purchase orders with 17 line items")
+
+    if po_created:
+        print(f"    Inserted {po_created} purchase orders with {item_created} line items")
+    else:
+        print("    Purchase orders PO-2026-009 through PO-2026-012 already exist, skipping.")
 
     if seeded_any:
         print("  Acquisitions seed data complete.")

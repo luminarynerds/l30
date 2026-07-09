@@ -102,7 +102,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             })
             order_count += 1
 
-        await session.commit()
+        await session.flush()
 
         # Now create cards for completed orders
         ord_r = await session.execute(text(
@@ -131,7 +131,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             card_count += 1
 
         print(f"    Created {order_count} orders, {card_count} cards")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 2. DATABASE VENDORS, SUBSCRIPTIONS, USAGE STATS, RENEWAL NOTIFS
@@ -169,7 +169,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             vendor_ids.append(vr.scalar())
 
         print(f"    Created {len(vendors)} vendors")
-        await session.commit()
+        await session.flush()
 
         # Create subscriptions for each vendor
         print("  Seeding database_subscriptions...")
@@ -199,7 +199,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             sub_ids.append(sr.scalar())
 
         print(f"    Created {len(sub_data)} subscriptions")
-        await session.commit()
+        await session.flush()
 
         # Usage stats - monthly for last 3 months
         print("  Seeding database_usage_stats...")
@@ -235,7 +235,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 stat_count += 1
 
         print(f"    Created {stat_count} usage stat records")
-        await session.commit()
+        await session.flush()
 
         # Renewal notifications
         print("  Seeding database_renewal_notifications...")
@@ -257,7 +257,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 notif_count += 1
 
         print(f"    Created {notif_count} renewal notifications")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 3. STREAMING CATALOG, CHECKOUTS, USAGE STATS, BUDGETS
@@ -296,7 +296,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             stream_item_ids.append(sr.scalar())
 
         print(f"    Created {len(streaming_items)} streaming catalog items")
-        await session.commit()
+        await session.flush()
 
         # Streaming checkouts
         print("  Seeding streaming_checkouts...")
@@ -330,7 +330,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             co_count += 1
 
         print(f"    Created {co_count} streaming checkouts")
-        await session.commit()
+        await session.flush()
 
         # Streaming usage stats
         print("  Seeding streaming_usage_stats...")
@@ -352,7 +352,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 sus_count += 1
 
         print(f"    Created {sus_count} streaming usage stat records")
-        await session.commit()
+        await session.flush()
 
         # Streaming budgets
         print("  Seeding streaming_budgets...")
@@ -375,7 +375,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             sb_count += 1
 
         print(f"    Created {sb_count} streaming budgets")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 4. COLLECTION ALERTS & RECOVERY PROJECTS
@@ -409,7 +409,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             })
 
         print(f"    Created {len(alert_data)} collection alerts")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM collection_recovery_projects"))
     if r.scalar() == 0:
@@ -453,7 +453,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             })
 
         print(f"    Created {len(projects)} recovery projects")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 5. WEEDING CANDIDATES
@@ -517,7 +517,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             weed_count += 1
 
         print(f"    Created {weed_count} weeding candidates")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 6. SERIES MANAGEMENT
@@ -586,7 +586,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 sro_count += 1
 
         print(f"    Created {sro_count} series reading order entries")
-        await session.commit()
+        await session.flush()
 
         # Series completion
         print("  Seeding series_completion...")
@@ -629,7 +629,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 sc_count += 1
 
         print(f"    Created {sc_count} series completion records")
-        await session.commit()
+        await session.flush()
 
         # Series popularity
         print("  Seeding series_popularity...")
@@ -655,7 +655,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             })
 
         print(f"    Created {len(series_data)} series popularity records")
-        await session.commit()
+        await session.flush()
 
         # Series recommendations
         print("  Seeding series_recommendations...")
@@ -684,7 +684,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 rec_count += 1
 
         print(f"    Created {rec_count} series recommendations")
-        await session.commit()
+        await session.flush()
 
         # Series notification rules
         print("  Seeding series_notification_rules...")
@@ -716,7 +716,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 snr_count += 1
 
         print(f"    Created {snr_count} series notification rules")
-        await session.commit()
+        await session.flush()
 
         # Series waitlist
         print("  Seeding series_waitlist...")
@@ -742,7 +742,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             sw_count += 1
 
         print(f"    Created {sw_count} series waitlist entries")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 7. NEW ARRIVAL ALERTS
@@ -792,7 +792,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             na_count += 1
 
         print(f"    Created {na_count} new arrival alerts")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 8. CATALOG IMAGES
@@ -826,7 +826,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             img_count += 1
 
         print(f"    Created {img_count} catalog images")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 9. COMPUTER SESSIONS & USAGE STATISTICS
@@ -885,7 +885,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             cs_count += 1
 
         print(f"    Created {cs_count} computer sessions")
-        await session.commit()
+        await session.flush()
 
     # computer_usage_statistics (IMLS reporting aggregates)
     r = await session.execute(text("SELECT COUNT(*) FROM computer_usage_statistics"))
@@ -937,7 +937,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 cus_count += 1
 
         print(f"    Created {cus_count} computer usage statistics records")
-        await session.commit()
+        await session.flush()
 
     # computer_usage_stats (per-computer daily aggregates)
     r = await session.execute(text("SELECT COUNT(*) FROM computer_usage_stats"))
@@ -989,7 +989,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 cus2_count += 1
 
         print(f"    Created {cus2_count} computer usage stats records")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 10. SIP2 DEVICES & TRANSACTIONS
@@ -1022,7 +1022,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             })
 
         print(f"    Created {len(devices)} SIP2 devices")
-        await session.commit()
+        await session.flush()
 
     # SIP2 transactions
     r = await session.execute(text("SELECT COUNT(*) FROM sip2_transactions"))
@@ -1075,7 +1075,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             tx_count += 1
 
         print(f"    Created {tx_count} SIP2 transactions")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 11. RFID READERS, TAGS, SESSIONS, SCANS
@@ -1107,7 +1107,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             })
 
         print(f"    Created {len(readers)} RFID readers")
-        await session.commit()
+        await session.flush()
 
     # Get reader IDs for FK references
     rr = await session.execute(text("SELECT id FROM rfid_readers"))
@@ -1165,7 +1165,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             tag_count += 1
 
         print(f"    Created {tag_count} RFID tags")
-        await session.commit()
+        await session.flush()
 
     # RFID sessions
     r = await session.execute(text("SELECT COUNT(*) FROM rfid_sessions"))
@@ -1204,7 +1204,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             rfid_session_ids.append(sr.scalar())
 
         print(f"    Created {len(rfid_session_ids)} RFID sessions")
-        await session.commit()
+        await session.flush()
 
         # RFID scans
         print("  Seeding rfid_scans...")
@@ -1246,7 +1246,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 scan_count += 1
 
         print(f"    Created {scan_count} RFID scans")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 12. SIGNAGE: TEMPLATES, DISPLAYS, CONTENT, SCHEDULES
@@ -1284,7 +1284,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             template_ids.append(tr.scalar())
 
         print(f"    Created {len(templates)} signage templates")
-        await session.commit()
+        await session.flush()
     else:
         tr = await session.execute(text("SELECT id FROM signage_template"))
         template_ids = [r[0] for r in tr.fetchall()]
@@ -1316,7 +1316,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             display_ids.append(dr.scalar())
 
         print(f"    Created {len(displays)} signage displays")
-        await session.commit()
+        await session.flush()
     else:
         dr = await session.execute(text("SELECT id FROM signage_display"))
         display_ids = [r[0] for r in dr.fetchall()]
@@ -1361,7 +1361,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             content_ids.append(cr.scalar())
 
         print(f"    Created {len(content_items)} signage content items")
-        await session.commit()
+        await session.flush()
     else:
         cr = await session.execute(text("SELECT id FROM signage_content"))
         content_ids = [r[0] for r in cr.fetchall()]
@@ -1399,7 +1399,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 sched_count += 1
 
         print(f"    Created {sched_count} signage schedules")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # FIX SEQUENCES
@@ -1429,6 +1429,6 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
         except SQLAlchemyError:
             pass
 
-    await session.commit()
+    await session.flush()
     print("  Digital batch seeding complete!")
     return True

@@ -268,11 +268,17 @@ async def seed_batch_facilities(session: AsyncSession) -> bool:
         integrations = [
             (alarm_sys_ids[0], "ADT Commercial", "ADT-78234", "4421-8837", True, 30,
              json.dumps([{"zone": "1", "name": "Front Entrance"}, {"zone": "2", "name": "Rear Entrance"}, {"zone": "3", "name": "Server Room"}])),
-            (alarm_sys_ids[1] if len(alarm_sys_ids) > 1 else alarm_sys_ids[0],
-             "SimpliSafe Business", "SS-991245", "NB-2024-445", False, 60,
-             json.dumps([{"zone": "1", "name": "Main Door"}, {"zone": "2", "name": "Back Door"}])),
         ]
+        if len(alarm_sys_ids) > 1:
+            integrations.append((
+                alarm_sys_ids[1], "SimpliSafe Business", "SS-991245", "NB-2024-445", False, 60,
+                json.dumps([{"zone": "1", "name": "Main Door"}, {"zone": "2", "name": "Back Door"}]),
+            ))
+        created = 0
         for ssid, provider, acct_id, acct_num, auto_arm, delay, zones_json in integrations:
+            exists_r = await session.execute(text("SELECT 1 FROM alarm_system_integrations WHERE security_system_id = :ssid"), {"ssid": ssid})
+            if exists_r.scalar():
+                continue
             await session.execute(text("""
                 INSERT INTO alarm_system_integrations (security_system_id, provider_name, account_id,
                     account_number, auto_arm_on_alert, arm_delay_seconds, zones)
@@ -283,7 +289,8 @@ async def seed_batch_facilities(session: AsyncSession) -> bool:
                 "acct_num": acct_num, "auto_arm": auto_arm, "delay": delay,
                 "zones": zones_json,
             })
-        print(f"    Created {len(integrations)} alarm system integrations")
+            created += 1
+        print(f"    Created {created} alarm system integrations")
         await session.commit()
 
     # ════════════════════════════════════════════════════════════════
@@ -657,7 +664,14 @@ async def seed_batch_facilities(session: AsyncSession) -> bool:
              json.dumps([{"zone": "Main", "area": "Entire building", "current_temp_c": 22.5, "target_temp_c": 22.0}]),
              True, 1.0, True, 15.0, False),
         ]
+        created = 0
         for i, (sys_id, name, zones_json, smoke_extract, threshold, temp_override, temp_c, close_dampers) in enumerate(hvac_units):
+            if i >= len(all_sec_ids):
+                break  # hvac_controls.security_system_id is UNIQUE; no distinct system left to attach to
+            ssid = all_sec_ids[i]
+            exists_r = await session.execute(text("SELECT 1 FROM hvac_controls WHERE security_system_id = :ssid"), {"ssid": ssid})
+            if exists_r.scalar():
+                continue
             await session.execute(text("""
                 INSERT INTO hvac_controls (security_system_id, system_id, system_name, zones,
                     activate_smoke_extraction_on_alert, smoke_detection_threshold,
@@ -666,12 +680,13 @@ async def seed_batch_facilities(session: AsyncSession) -> bool:
                 VALUES (:ssid, :sys_id, :name, cast(:zones as json),
                     :smoke, :threshold, :temp_override, :temp_c, :dampers)
             """), {
-                "ssid": all_sec_ids[i % len(all_sec_ids)], "sys_id": sys_id, "name": name,
+                "ssid": ssid, "sys_id": sys_id, "name": name,
                 "zones": zones_json, "smoke": smoke_extract,
                 "threshold": threshold, "temp_override": temp_override,
                 "temp_c": temp_c, "dampers": close_dampers,
             })
-        print(f"    Created {len(hvac_units)} HVAC controls")
+            created += 1
+        print(f"    Created {created} HVAC controls")
         await session.commit()
 
     # ════════════════════════════════════════════════════════════════
@@ -697,18 +712,26 @@ async def seed_batch_facilities(session: AsyncSession) -> bool:
              False,
              json.dumps(["main_area"])),
         ]
+        created = 0
         for i, (sys_id, name, zones_json, templates_json, auto_broadcast, broadcast_zones_json) in enumerate(pa):
+            if i >= len(all_sec_ids):
+                break  # pa_systems.security_system_id is UNIQUE; no distinct system left to attach to
+            ssid = all_sec_ids[i]
+            exists_r = await session.execute(text("SELECT 1 FROM pa_systems WHERE security_system_id = :ssid"), {"ssid": ssid})
+            if exists_r.scalar():
+                continue
             await session.execute(text("""
                 INSERT INTO pa_systems (security_system_id, system_id, system_name, zones,
                     announcement_templates, auto_broadcast_on_alert, broadcast_zones)
                 VALUES (:ssid, :sys_id, :name, cast(:zones as json),
                     cast(:templates as json), :auto, cast(:broadcast as json))
             """), {
-                "ssid": all_sec_ids[i % len(all_sec_ids)], "sys_id": sys_id, "name": name,
+                "ssid": ssid, "sys_id": sys_id, "name": name,
                 "zones": zones_json, "templates": templates_json,
                 "auto": auto_broadcast, "broadcast": broadcast_zones_json,
             })
-        print(f"    Created {len(pa)} PA systems")
+            created += 1
+        print(f"    Created {created} PA systems")
         await session.commit()
 
     # ════════════════════════════════════════════════════════════════
@@ -721,17 +744,25 @@ async def seed_batch_facilities(session: AsyncSession) -> bool:
             ("VMS-MAIN-01", "Main Branch Visitor Kiosk", "https://vms.library.local/api", True, 120, True),
             ("VMS-NORTH-01", "Elmdale Branch Visitor Check-in", "https://vms-north.library.local/api", True, 60, False),
         ]
+        created = 0
         for i, (sys_id, name, endpoint, lockout, duration, quarantine) in enumerate(vms):
+            if i >= len(all_sec_ids):
+                break  # visitor_management_systems.security_system_id is UNIQUE; no distinct system left
+            ssid = all_sec_ids[i]
+            exists_r = await session.execute(text("SELECT 1 FROM visitor_management_systems WHERE security_system_id = :ssid"), {"ssid": ssid})
+            if exists_r.scalar():
+                continue
             await session.execute(text("""
                 INSERT INTO visitor_management_systems (security_system_id, system_id, system_name,
                     api_endpoint, lockout_on_alert, lockout_duration_minutes, quarantine_check_in_on_alert)
                 VALUES (:ssid, :sys_id, :name, :endpoint, :lockout, :duration, :quarantine)
             """), {
-                "ssid": all_sec_ids[i % len(all_sec_ids)], "sys_id": sys_id, "name": name,
+                "ssid": ssid, "sys_id": sys_id, "name": name,
                 "endpoint": endpoint, "lockout": lockout,
                 "duration": duration, "quarantine": quarantine,
             })
-        print(f"    Created {len(vms)} visitor management systems")
+            created += 1
+        print(f"    Created {created} visitor management systems")
         await session.commit()
 
     # ════════════════════════════════════════════════════════════════

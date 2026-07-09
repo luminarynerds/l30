@@ -81,7 +81,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "creator": random.choice(staff_ids),
             })
         print(f"    Created {len(topics)} legal topics")
-        await session.commit()
+        await session.flush()
 
     # Fetch topic IDs for later use
     topic_r = await session.execute(text("SELECT id FROM legal_topics ORDER BY id"))
@@ -120,7 +120,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "legal": legal, "pron": pron, "views": random.randint(10, 300),
             })
         print(f"    Created {len(terms)} legal glossary terms")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 3. LEGAL GUIDES
@@ -167,7 +167,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "creator": random.choice(staff_ids),
             })
         print(f"    Created {len(guides)} legal guides")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 4. LEGAL DOCUMENTS
@@ -206,7 +206,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "creator": random.choice(staff_ids),
             })
         print(f"    Created {len(docs)} legal documents")
-        await session.commit()
+        await session.flush()
 
     # Fetch legal_document IDs
     doc_r = await session.execute(text("SELECT id FROM legal_documents ORDER BY id"))
@@ -254,7 +254,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "creator": random.choice(staff_ids),
             })
         print(f"    Created {len(forms)} legal forms")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 6. LEGAL SERVICE PROVIDERS
@@ -302,7 +302,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "creator": random.choice(staff_ids),
             })
         print(f"    Created {len(providers)} legal service providers")
-        await session.commit()
+        await session.flush()
 
     # Fetch provider IDs
     prov_r = await session.execute(text("SELECT id FROM legal_service_providers ORDER BY id"))
@@ -352,7 +352,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "creator": random.choice(staff_ids),
             })
         print(f"    Created {len(clinics)} legal clinics")
-        await session.commit()
+        await session.flush()
 
     # Fetch clinic IDs
     clinic_r = await session.execute(text("SELECT id FROM legal_clinics ORDER BY id"))
@@ -396,7 +396,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} legal clinic registrations")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 9. COMPLIANCE REPORTS
@@ -451,7 +451,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "rev_by": random.choice(staff_ids), "rev_at": _past(random.randint(1, 30)),
             })
         print(f"    Created {len(reports)} compliance reports")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 10. COMPLIANCE ALERTS
@@ -485,7 +485,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "created": _past(random.randint(5, 60)),
             })
         print(f"    Created {len(alerts)} compliance alerts")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 11. COMPLIANCE VIOLATIONS
@@ -523,7 +523,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "deadline": _future_date(random.randint(7, 30)),
             })
         print(f"    Created {len(violations)} compliance violations")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 12. COMPLIANCE INCIDENTS
@@ -572,7 +572,105 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "lessons": "Reinforced importance of privacy training and access control monitoring.",
             })
         print(f"    Created {len(incidents)} compliance incidents")
-        await session.commit()
+        await session.flush()
+
+    # ════════════════════════════════════════════════════════════════
+    # 12A. LEGAL COMPLIANCE REQUIREMENTS (feeds compliance_checklist_items below)
+    # ════════════════════════════════════════════════════════════════
+    r = await session.execute(text("SELECT COUNT(*) FROM legal_compliance_requirements"))
+    if r.scalar() == 0:
+        print("  Seeding legal_compliance_requirements...")
+        requirements = [
+            ("Children's Internet Protection Act (CIPA)", "COMPL-CIPA-01", "federal_law",
+             "Content filtering on all public and children's internet terminals, plus a "
+             "board-adopted internet safety policy, is required to remain eligible for "
+             "E-Rate discounts.",
+             "47 U.S.C. § 254(h)", "Federal", "compliant", 730, None, 60, 305,
+             "IT Services", "Critical",
+             "Loss of E-Rate discount eligibility for telecommunications and internet services.",
+             ["Internet safety policy on file", "Filtering software active on all terminals",
+              "Annual E-Rate certification filed"]),
+            ("Ohio Public Records Act", "COMPL-ORC14943-01", "state_law",
+             "Public records requests must be acknowledged promptly and responsive records "
+             "released within a reasonable period, per Ohio's Sunshine Law.",
+             "ORC 149.43", "State", "compliant", 1095, None, 30, 275,
+             "Administration", "High",
+             "Civil liability, statutory damages, and mandamus action to compel release.",
+             ["Records request log maintained", "Staff trained on redaction rules",
+              "Response-time tracking in place"]),
+            ("Ohio Open Meetings Act", "COMPL-ORC12122-01", "state_law",
+             "Board of trustees meetings require public notice, open access, and accurate "
+             "minutes; executive session use is narrowly limited.",
+             "ORC 121.22", "State", "compliant", 1460, None, 45, 260,
+             "Board of Trustees", "High",
+             "Board actions taken in violation may be invalidated by a court.",
+             ["Meeting notices posted 24hr in advance", "Minutes approved each meeting",
+              "Executive session motions cite statutory basis"]),
+            ("ADA Title II Accessibility", "COMPL-ADA-01", "federal_law",
+             "Library facilities, programs, and the public website must be accessible to "
+             "patrons with disabilities.",
+             "42 U.S.C. § 12131 et seq.", "Federal", "partially_compliant", 1825, _future_date(120), 90, 90,
+             "Facilities", "High",
+             "DOJ complaint, litigation, and loss of federal funding eligibility.",
+             ["Facility accessibility audit completed", "Website WCAG 2.1 AA audit completed",
+              "Accommodation request process documented"]),
+            ("Ohio Public Library Statistics Annual Report", "COMPL-PLS-01", "state_law",
+             "Annual statistical report (circulation, programs, collection, finances, "
+             "staffing) filed with the State Library of Ohio.",
+             "ORC 3375.40", "State", "compliant", 365, _future_date(200), 30, 200,
+             "Administration", "Medium",
+             "Loss of State Library of Ohio grant eligibility and PLF distribution flags.",
+             ["Prior-year data reconciled with ILS", "Report submitted before deadline"]),
+            ("LSTA Subgrant Reporting", "COMPL-LSTA-01", "grant_requirement",
+             "Programmatic and financial reporting for any Library Services and Technology "
+             "Act subgrants administered through the State Library of Ohio.",
+             "20 U.S.C. § 9141", "Federal", "not_applicable", 365, None, 90, 90,
+             "Administration", "Medium",
+             "Repayment of grant funds and disqualification from future award cycles.",
+             ["Grant expenditure log current", "Final performance report filed"]),
+            ("OPERS Contribution Reporting", "COMPL-OPERS-01", "state_law",
+             "Employer and employee retirement contributions for all eligible staff must be "
+             "reported and remitted to the Ohio Public Employees Retirement System each pay period.",
+             "ORC 145.48", "State", "compliant", 1825, None, 14, 14,
+             "Human Resources", "High",
+             "Interest penalties on late remittance and potential state audit findings.",
+             ["Payroll contributions remitted on schedule", "New-hire enrollment forms filed within 30 days"]),
+            ("Annual Fire and Life Safety Inspection", "COMPL-FIRE-01", "local_ordinance",
+             "Each branch must pass an annual fire marshal inspection covering exits, "
+             "extinguishers, alarms, and occupancy limits.",
+             "Local Fire Prevention Code", "Local", "compliant", 365, _future_date(150), 30, 150,
+             "Facilities", "Critical",
+             "Closure order or occupancy restriction until deficiencies are corrected.",
+             ["Inspection scheduled with local fire marshal", "Prior-year deficiencies corrected"]),
+        ]
+        for (title, code, rtype, desc, citation, jurisdiction, status,
+             eff_days_ago, deadline, assessed_days_ago, next_assess_days,
+             dept, risk, penalties, evidence) in requirements:
+            await session.execute(text("""
+                INSERT INTO legal_compliance_requirements
+                    (title, requirement_code, requirement_type, description, legal_citation,
+                     jurisdiction, compliance_status, effective_date, deadline_date,
+                     last_assessed_date, next_assessment_date, responsible_department,
+                     compliance_officer_id, risk_level, penalties_for_noncompliance,
+                     evidence_required, checklist_items, created_by_id, created_at)
+                VALUES
+                    (:title, :code, :rtype, :desc, :citation,
+                     :jurisdiction, :status, :effective, :deadline,
+                     :assessed, :next_assess, :dept,
+                     :officer, :risk, :penalties,
+                     cast(:evidence as jsonb), cast(:checklist as jsonb), :creator, :created)
+            """), {
+                "title": title, "code": code, "rtype": rtype, "desc": desc, "citation": citation,
+                "jurisdiction": jurisdiction, "status": status,
+                "effective": _past_date(eff_days_ago), "deadline": deadline,
+                "assessed": _past_date(assessed_days_ago), "next_assess": _future_date(next_assess_days),
+                "dept": dept,
+                "officer": random.choice(staff_ids), "risk": risk, "penalties": penalties,
+                "evidence": json.dumps(evidence), "checklist": json.dumps([]),
+                "creator": random.choice(staff_ids), "created": _past(90),
+            })
+        print(f"    Created {len(requirements)} legal compliance requirements")
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 13. COMPLIANCE CHECKLIST ITEMS
@@ -616,7 +714,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "created": _past(90),
             })
         print(f"    Created {len(items)} compliance checklist items")
-        await session.commit()
+        await session.flush()
     elif checklist_count == 0 and not lcr_ids:
         print("  Skipping compliance_checklist_items (no legal_compliance_requirements)")
 
@@ -670,7 +768,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "completed": False,
             })
         print(f"    Created {len(checklists)} audit readiness checklists")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 15. POLICY REVIEWS
@@ -711,7 +809,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "owner": random.choice(staff_ids),
             })
         print(f"    Created {len(reviews)} policy reviews")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 16. POLICY CHANGE LOG
@@ -747,7 +845,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "reason": reason, "created": _past(random.randint(10, 365)),
             })
         print(f"    Created {len(changes)} policy change log entries")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 17. POLICY FEEDBACK
@@ -786,7 +884,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "content": content, "proposed": proposed, "status": status,
             })
         print(f"    Created {len(feedback)} policy feedback entries")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 18. POLICY ENFORCEMENT TRACKING
@@ -829,7 +927,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "creator": random.choice(staff_ids),
             })
         print(f"    Created {len(enforcements)} policy enforcement records")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 19. CIPA COMPLIANCE REPORTS
@@ -869,7 +967,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "gen_by": random.choice(staff_ids),
             })
         print(f"    Created {len(cipa_reports)} CIPA compliance reports")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 20. CIPA COMPLIANCE TRACKING
@@ -904,7 +1002,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
             "next_check": _future_date(75),
         })
         print("    Created 1 CIPA compliance tracking record")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 21. PUBLIC RECORDS REQUESTS
@@ -955,7 +1053,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "creator": random.choice(staff_ids),
             })
         print(f"    Created {len(requests_data)} public records requests")
-        await session.commit()
+        await session.flush()
 
     # Fetch public records request IDs for audit logs
     prr_r = await session.execute(text("SELECT id FROM public_records_requests ORDER BY id"))
@@ -987,7 +1085,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} public records audit log entries")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 23. DATA RETENTION POLICIES
@@ -1018,7 +1116,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "eff": _past(365),
             })
         print(f"    Created {len(ret_policies)} data retention policies")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 24. DATA SHARING LOGS
@@ -1057,7 +1155,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "created": _past(random.randint(5, 180)),
             })
         print(f"    Created {len(sharing_logs)} data sharing log entries")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 25. STATE LIBRARY REQUIREMENTS
@@ -1108,7 +1206,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "person": random.choice(staff_ids),
             })
         print(f"    Created {len(state_reqs)} state library requirements")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 26. STATE REPORT TEMPLATES
@@ -1143,7 +1241,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "fmt": fmt, "url": url, "ver": version,
             })
         print(f"    Created {len(templates)} state report templates")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 27. STATE CONFIDENTIALITY EXCEPTIONS
@@ -1172,7 +1270,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "emergency": emergency, "minor": minor, "statute": statute,
             })
         print(f"    Created {len(exceptions)} state confidentiality exceptions")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 28. REGULATION MONITORS
@@ -1217,7 +1315,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "reviewed": status == "EFFECTIVE",
             })
         print(f"    Created {len(monitors)} regulation monitors")
-        await session.commit()
+        await session.flush()
 
     # Fetch regulation_monitor IDs
     rm_r = await session.execute(text("SELECT id FROM regulation_monitors ORDER BY id"))
@@ -1251,7 +1349,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "resolved": resolved,
             })
         print(f"    Created {len(reg_alerts)} regulation alerts")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 30. REGULATORY CHANGES
@@ -1297,7 +1395,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "creator": random.choice(staff_ids),
             })
         print(f"    Created {len(reg_changes)} regulatory changes")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 31. INSURANCE POLICIES
@@ -1337,7 +1435,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "auto_renew": auto_renew, "broker": broker,
             })
         print(f"    Created {len(ins_policies)} insurance policies")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 32. INSURANCE DOCUMENTATIONS
@@ -1379,7 +1477,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "assigned": random.choice(staff_ids),
             })
         print(f"    Created {len(ins_docs)} insurance documentation records")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 33. LAW ENFORCEMENT RESPONSE TEMPLATES
@@ -1413,7 +1511,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "creator": random.choice(staff_ids),
             })
         print(f"    Created {len(le_templates)} law enforcement response templates")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 34. LAW ENFORCEMENT REQUESTS (redacted samples)
@@ -1451,7 +1549,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "reviewer": random.choice(staff_ids),
             })
         print(f"    Created {len(le_requests)} law enforcement requests")
-        await session.commit()
+        await session.flush()
 
     # Fetch law enforcement request IDs
     le_r = await session.execute(text("SELECT id FROM law_enforcement_requests ORDER BY id"))
@@ -1498,7 +1596,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} law enforcement checklist items")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 36. LAW ENFORCEMENT AUDIT LOGS
@@ -1523,7 +1621,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} law enforcement audit log entries")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 37. ANNUAL REPORTS
@@ -1601,7 +1699,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "mod_by": random.choice(staff_ids),
             })
         print(f"    Created {len(annual_data)} annual reports")
-        await session.commit()
+        await session.flush()
 
     # Fetch annual report IDs
     ar_r = await session.execute(text("SELECT id FROM annual_reports ORDER BY id"))
@@ -1633,7 +1731,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} annual report history entries")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 39. ANNUAL REPORT VALIDATION RULES
@@ -1660,7 +1758,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 "desc": error_msg, "rule_val": rule_val, "error": error_msg,
             })
         print(f"    Created {len(rules)} annual report validation rules")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 40. STATISTICAL REPORTS
@@ -1703,7 +1801,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} statistical reports")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 41. REFERENCE STATISTICS
@@ -1755,7 +1853,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} reference statistics records")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # FIX SEQUENCES
@@ -1786,6 +1884,6 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
         except SQLAlchemyError:
             pass
 
-    await session.commit()
+    await session.flush()
     print("  Compliance/legal/policy/governance seeding complete!")
     return True

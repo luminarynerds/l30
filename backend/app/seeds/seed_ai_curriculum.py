@@ -24,7 +24,7 @@ async def _do_seed(db: AsyncSession):
     r = await db.execute(text("SELECT COUNT(*) FROM courses WHERE title = 'AI for the Exhausted'"))
     if r.scalar() > 0:
         logger.info("AI curriculum already seeded, skipping")
-        return
+        return True
 
     logger.info("Seeding AI training curriculum...")
 
@@ -269,3 +269,4 @@ async def _do_seed(db: AsyncSession):
 
     await db.commit()
     logger.info(f"AI curriculum seeded: courses {c1},{c2},{c3},{c4}, path {path_id}")
+    return True

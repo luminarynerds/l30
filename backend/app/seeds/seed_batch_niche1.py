@@ -508,7 +508,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
             ("findagrave", "FG-12345678", "https://www.findagrave.com/memorial/12345", "Schmidt Family Plot", "Memorial"),
             ("newspapers_com", "NP-5678", "https://www.newspapers.com/clip/12345", "Caldwell Printing Press Article", "Newspaper"),
             ("wikitree", "WT-Johnson-123", "https://www.wikitree.com/wiki/Johnson-12345", "Johnson Family WikiTree Profile", "Family Tree"),
-            ("FOLD3", "F3-MIL-456", "https://www.fold3.com/record/12345", "O'Brien Civil War Service Record", "Military Record"),
+            ("fold3", "F3-MIL-456", "https://www.fold3.com/record/12345", "O'Brien Civil War Service Record", "Military Record"),
         ]
         for source, ext_id, url, title, rec_type in ext_refs:
             pid = random.choice(project_ids)
@@ -562,7 +562,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding genealogy_inquiries...")
         inquiries = [
-            ("Martha", "Peterson", "mpeterson@example.com", "555-0201", "email", "getting_started",
+            ("Martha", "Peterson", "mpeterson@example.com", "555-0201", "email", "getting-started",
              "I'm brand new to genealogy and want to trace my family back to the 1800s. Where do I start?",
              "Don't know where to begin", "open",
              "Welcome! I'd recommend starting with what you know and working backward. We have free access to FamilySearch.org on our library computers and I'd love to schedule a one-on-one orientation."),
@@ -576,7 +576,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
             ("James", "Whitfield", "jwhitfield@example.com", "555-0204", "email", "immigration",
              "My family came from Germany in the 1880s. I have a last name and approximate arrival date. How can I find the ship records?",
              "Only have family oral history, no documents", "open", None),
-            ("Dorothy", "Williams", "dwilliams@example.com", None, "email", "local_resources",
+            ("Dorothy", "Williams", "dwilliams@example.com", None, "email", "local-resources",
              "I'm researching African-American families in Springfield before 1860. What local resources do you have?",
              "Pre-Civil War records are very limited", "responded",
              "This is an area of special focus for our local history room. We have church records, freedmen's bureau records, and a growing digital collection. I'd recommend scheduling time with our genealogist."),

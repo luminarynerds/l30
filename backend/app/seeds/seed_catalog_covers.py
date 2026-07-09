@@ -220,6 +220,5 @@ async def seed_catalog_covers(session: AsyncSession):
             item.cover_url = url
             updated += 1
 
-    if updated:
-        await session.commit()
     print(f"  Catalog covers: {updated} updated, {len(items) - updated} unchanged")
+    return True

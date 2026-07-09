@@ -494,6 +494,39 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         print(f"    Created {len(content_items)} generated marketing content items")
         await session.flush()
 
+    # Interest categories — no seeder existed for this table; subscriber_interests
+    # depends on it, so seed a small set before that section runs.
+    r = await session.execute(text("SELECT COUNT(*) FROM interest_categories"))
+    if r.scalar() == 0:
+        print("  Seeding interest_categories...")
+        categories = [
+            ("Fiction & Literature", "fiction-literature", "Novels, short stories, and literary works", "book-open", "#2563EB", "800", "899", 1),
+            ("Mystery & True Crime", "mystery-true-crime", "Detective fiction, thrillers, and true crime", "search", "#7C3AED", "800", "813", 2),
+            ("History & Biography", "history-biography", "Historical accounts and life stories", "landmark", "#B45309", "900", "929", 3),
+            ("Children & Family", "children-family", "Picture books, early readers, and family programming", "baby", "#DB2777", None, None, 4),
+            ("Local & Community Events", "local-community-events", "Library programs, workshops, and community happenings", "calendar", "#059669", None, None, 5),
+            ("Technology & Digital Skills", "technology-digital-skills", "Computer classes, digital literacy, and tech help", "laptop", "#0891B2", "000", "099", 6),
+            ("Arts & Crafts", "arts-crafts", "Visual arts, crafting, and maker programs", "palette", "#D97706", "700", "779", 7),
+            ("Health & Wellness", "health-wellness", "Health information, wellness programs, and self-care", "heart-pulse", "#DC2626", "610", "649", 8),
+        ]
+        for name, slug, desc, icon, color, dewey_start, dewey_end, order in categories:
+            await session.execute(text("""
+                INSERT INTO interest_categories
+                    (name, slug, description, icon, color,
+                     dewey_range_start, dewey_range_end,
+                     is_active, display_order)
+                VALUES (:name, :slug, :desc, :icon, :color,
+                        :dewey_start, :dewey_end,
+                        true, :order)
+            """), {
+                "name": name, "slug": slug, "desc": desc,
+                "icon": icon, "color": color,
+                "dewey_start": dewey_start, "dewey_end": dewey_end,
+                "order": order,
+            })
+        print(f"    Created {len(categories)} interest categories")
+        await session.flush()
+
     # subscriber_interests requires interest_categories — check if any exist
     ic_r = await session.execute(text("SELECT id FROM interest_categories ORDER BY id"))
     ic_ids = [r[0] for r in ic_r.fetchall()]
@@ -847,7 +880,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                      recipient_name, address_line1, city, state, zip_code, country,
                      subject, body_html, print_cost, postage_cost, pages,
                      created_by_id)
-                VALUES (:uid, :ntype, 'BATCHED', :bid,
+                VALUES (:uid, :ntype, 'batched', :bid,
                         :name, :addr, 'Oakdale', 'IL', '60453', 'US',
                         :subject, :body, 0.08, 0.63, 1,
                         :staff)
@@ -1681,7 +1714,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         "event_distributions", "event_registration_sources",
         "event_review_responses", "repeat_attendees", "shared_events",
         "social_media_configs", "social_sharing_config",
-        "generated_marketing_content", "subscriber_interests",
+        "generated_marketing_content", "interest_categories", "subscriber_interests",
         "notification_queue", "notification_history", "notification_metrics",
         "sms_templates", "sms_queue", "sms_delivery_log",
         "sms_cost_records", "sms_opt_outs",

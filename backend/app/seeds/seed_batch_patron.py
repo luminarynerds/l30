@@ -778,6 +778,98 @@ async def seed_batch_patron(session: AsyncSession) -> bool:
         print(f"    Created {len(wins_data)} daily wins")
         await session.commit()
 
+    # ════════════════════════════════════════════════════════════════
+    # 9b. PERFECTIONISM ANTIDOTES
+    #     No FK dependencies. Must run before daily_reminders below,
+    #     which requires at least one row here to seed.
+    # ════════════════════════════════════════════════════════════════
+    r = await session.execute(text("SELECT COUNT(*) FROM perfectionism_antidotes"))
+    if r.scalar() == 0:
+        print("  Seeding perfectionism_antidotes...")
+        antidotes = [
+            # (antidote_type, title, description, reminder_text, advice, example_scenario,
+            #  time_limit_minutes, priority_score, sort_order, icon_name, color_code)
+            ("done_is_better", "Done Is Better Than Perfect",
+             "A finished display beats a flawless one still living in your head. The version that's up on the shelf is doing its job; the version in your imagination isn't.",
+             "It doesn't have to be perfect. It has to be done.",
+             "Decide what \"done\" looks like before you start. When you hit it, stop and walk away, even if you can think of one more tweak.",
+             "You've rearranged the same new-releases table three times today. Pick the arrangement you have right now. It's fine. Go help the patron waiting at the desk.",
+             None, 0.9, 1, "check-circle", "#10B981"),
+            ("time_limit", "Set a Timer, Then Stop",
+             "Perfectionism loves an open-ended task. A timer gives it an edge to bump into.",
+             "Give this task a time box. When the timer goes off, you're done.",
+             "Before you start something you know you'll over-polish, set a timer for a reasonable chunk of time. When it rings, move on, even mid-sentence.",
+             "You've got fifteen minutes before the reference desk needs covering. Set a timer for twelve. Write the program description in that window, whatever state it's in.",
+             20, 0.85, 2, "clock", "#F59E0B"),
+            ("move_on_prompt", "Stuck Ten Minutes? Walk Away",
+             "Staring harder at the same sentence rarely fixes it. A break usually does.",
+             "You've been stuck a while. Step away and come back later.",
+             "If you've circled the same paragraph, spreadsheet cell, or display idea for ten minutes with no progress, stop. Go shelve something, get water, help a patron. Come back with fresh eyes.",
+             "You've retyped the opening line of the grant narrative six times. Close the laptop. Answer a reference question. Come back in twenty minutes.",
+             None, 0.8, 3, "arrow-right", "#EF4444"),
+            ("eighty_twenty", "Find the 20% That Matters",
+             "Not every part of a task deserves equal effort. Some of it is the actual point; the rest is decoration.",
+             "Most of the value here is in a small piece of this task. Find it, do it, stop there.",
+             "Before diving in, ask: which part of this would a patron actually notice or need? Put your energy there first, and let the rest be plain.",
+             "The board report needs one clear paragraph about circulation trends. It doesn't need five perfectly formatted charts nobody at the meeting will read closely.",
+             None, 0.85, 4, "trending-up", "#3B82F6"),
+            ("imperfect_action", "A Messy Start Beats a Perfect Plan",
+             "Planning feels productive, but it's not the same as doing. A rough first attempt gives you something real to react to.",
+             "Start messy. You can't steer a project that hasn't moved yet.",
+             "Skip the outline you've been perfecting for a week. Do the smallest real version of the thing and see what breaks.",
+             "You've been \"thinking through\" the new patron survey for a month. Draft five rough questions today and send them to one coworker for a gut check.",
+             None, 0.85, 5, "rocket", "#8B5CF6"),
+            ("learn_enough", "You've Learned Enough to Begin",
+             "Waiting to feel fully ready is often just waiting. Most of what you need to know, you'll learn by doing the thing.",
+             "You know enough right now to take the next step.",
+             "Notice when \"I need to research this more\" is really \"I'm scared to start.\" Give yourself permission to begin with what you've already got.",
+             "You've read four articles about running a teen advisory board and still don't feel ready. You know enough. Post the sign-up sheet.",
+             None, 0.8, 6, "lightbulb", "#FBBF24"),
+            ("celebrate_progress", "Notice the Win, Not Just the Gap",
+             "Perfectionism keeps score by what's left undone. This is a reminder to keep score by what actually happened.",
+             "Something went right today. Actually notice it.",
+             "At the end of a shift, name one thing that went okay, even if the rest of the day was a mess. Out loud, or in a notebook, or to a coworker.",
+             "The printer jammed twice and a patron yelled at you about a fine. You also helped three kids find their next favorite book. That part counts too.",
+             None, 0.85, 7, "star", "#EC4899"),
+            ("manager_balance", "If You Lead, Model the Limit",
+             "A staff member who never sees their supervisor stop, admit a mistake, or leave something unfinished learns the wrong lesson about what's expected of them.",
+             "Your team is watching how you handle imperfection. Show them it's survivable.",
+             "Say the boundary out loud. \"I'm giving this an hour, not the whole afternoon.\" \"I'm leaving that email until tomorrow.\" Let people hear you do it.",
+             "You're tempted to redo a schedule for the third time before the staff meeting. Show up with version two instead, and say so.",
+             None, 0.8, 8, "users", "#06B6D4"),
+            ("human_grace", "You Have Limits. That's Not a Flaw.",
+             "Finite energy and attention aren't a personal failing to fix. They're just what it means to be a person doing a demanding job.",
+             "You're a person, not a service desk that never closes.",
+             "When you hit a limit, that's information, not evidence you're not trying hard enough. Adjust the task, not your worth.",
+             "It's hour seven of a short-staffed shift and your patience is gone. That's not weakness. That's a nervous system doing exactly what nervous systems do.",
+             None, 0.9, 9, "heart", "#F87171"),
+            ("permission_human", "Permission to Be Imperfect",
+             "The most useful antidote there is: explicit permission to be a flawed, limited, still-worthy person at work.",
+             "You're allowed to be tired, behind, and still doing a good job.",
+             "Say it, even just in your head: \"I'm allowed to be human today.\" Then let that be enough.",
+             "You forgot to follow up on a patron request and feel awful about it. Apologize, fix what you can, and let the rest go. You're human. That's the job description.",
+             None, 1.0, 10, "smile", "#A78BFA"),
+        ]
+        created = _past(200)
+        for atype, title, desc, reminder, advice, example, time_limit, priority, sort_order, icon, color in antidotes:
+            await session.execute(text("""
+                INSERT INTO perfectionism_antidotes
+                    (antidote_type, title, description, reminder_text, advice,
+                     example_scenario, time_limit_minutes, priority_score,
+                     is_active, sort_order, icon_name, color_code,
+                     created_at, updated_at)
+                VALUES (:atype, :title, :desc, :reminder, :advice,
+                        :example, :time_limit, :priority,
+                        true, :sort_order, :icon, :color,
+                        :created, :created)
+            """), {
+                "atype": atype, "title": title, "desc": desc, "reminder": reminder,
+                "advice": advice, "example": example, "time_limit": time_limit,
+                "priority": priority, "sort_order": sort_order, "icon": icon,
+                "color": color, "created": created,
+            })
+        print(f"    Created {len(antidotes)} perfectionism antidotes")
+
     # Daily reminders — depends on perfectionism_antidotes having data
     pa_r = await session.execute(text("SELECT COUNT(*) FROM perfectionism_antidotes"))
     pa_count = pa_r.scalar()

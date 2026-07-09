@@ -389,10 +389,10 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
             account_ids.append(r2.scalar())
 
         # Transactions for each account
-        tx_types = ["DEPOSIT", "CHARGE", "DEPOSIT", "CHARGE", "CHARGE"]
+        tx_types = ["deposit", "charge", "deposit", "charge", "charge"]
         tx_descs = {
-            "DEPOSIT": ["Cash deposit at desk", "Online payment", "Credit card reload"],
-            "CHARGE": ["B&W printing (5 pages)", "Color printing (2 pages)", "3D print job", "Meeting room fee"],
+            "deposit": ["Cash deposit at desk", "Online payment", "Credit card reload"],
+            "charge": ["B&W printing (5 pages)", "Color printing (2 pages)", "3D print job", "Meeting room fee"],
         }
         for acct_id in account_ids:
             num_tx = random.randint(2, 6)
@@ -401,7 +401,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
                 tx_type = random.choice(tx_types)
                 amt = Decimal(str(round(random.uniform(1, 20), 2)))
                 before = running_bal
-                if tx_type == "DEPOSIT":
+                if tx_type == "deposit":
                     running_bal += amt
                 else:
                     running_bal = max(Decimal("0.00"), running_bal - amt)
@@ -420,7 +420,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
                 """), {
                     "acct": acct_id, "ttype": tx_type,
                     "amt": amt, "before": before, "after": after,
-                    "method": random.choice(["CASH", "CREDIT_CARD", "ONLINE"]) if tx_type == "DEPOSIT" else "SYSTEM",
+                    "method": random.choice(["cash", "credit_card", "online"]) if tx_type == "deposit" else "system",
                     "desc": random.choice(tx_descs[tx_type]),
                     "receipt": f"RCP-{acct_id}-{random.randint(10000, 99999)}",
                     "created": _past(random.randint(1, 180)),
@@ -469,26 +469,26 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
         print("  Seeding patron_messages...")
 
         messages = [
-            ("OVERDUE_NOTICE", "EMAIL", "Overdue Notice — Items Past Due", "You have 2 items currently overdue. Please return them at your earliest convenience to avoid additional fines."),
-            ("HOLD_READY", "EMAIL", "Your Hold Is Ready for Pickup", "Good news! 'The Midnight Library' is now available for pickup at the Main Branch circulation desk. This hold will expire in 7 days."),
-            ("FINE_REMINDER", "EMAIL", "Fine Balance Reminder", "Your current fine balance is $12.50. You can pay online, at any branch, or ask about our Read Down Your Fines program."),
-            ("WELCOME_NEW_PATRON", "EMAIL", "Welcome to the Library!", "Welcome! Your new library card gives you access to books, ebooks, databases, museum passes, and so much more."),
-            ("CUSTOM", "EMAIL", "Summer Reading Program Invitation", "You're invited to join our Summer Reading Challenge! Read 20 books this summer and earn prizes."),
-            ("OVERDUE_NOTICE", "SMS", "Overdue Reminder", "Reminder: You have overdue items. Please return them to avoid fines. Visit your account online for details."),
-            ("HOLD_READY", "SMS", "Hold Ready", "Your hold is ready! Pick up 'Lessons in Chemistry' at the Children's Branch within 7 days."),
-            ("CUSTOM", "EMAIL", "Library Card Renewal Reminder", "Your library card expires next month. Visit any branch with a valid ID to renew for free."),
-            ("ACCOUNT_BLOCKED", "EMAIL", "Account Notice — Action Required", "Your account has been temporarily restricted due to outstanding fines exceeding $25. Please contact circulation to resolve."),
-            ("CUSTOM", "EMAIL", "New Digital Resources Available", "We've added new databases: Consumer Reports and Ancestry Library. Access them from our website."),
-            ("FINE_REMINDER", "EMAIL", "Payment Plan Reminder", "Your next payment plan installment of $10.00 is due this Friday. Pay online or at the circulation desk."),
-            ("HOLD_READY", "EMAIL", "Multiple Holds Ready", "You have 3 holds ready for pickup at the Main Branch. They will be held for 7 days."),
-            ("CUSTOM", "EMAIL", "Book Club Meeting This Thursday", "Reminder: The Thursday Night Book Club meets this week to discuss 'Demon Copperhead'. Snacks provided!"),
-            ("OVERDUE_NOTICE", "EMAIL", "Final Overdue Notice", "This is a final notice for 3 overdue items. If not returned within 14 days, replacement charges will apply."),
-            ("CUSTOM", "SMS", "Event Reminder", "Don't forget: Author talk with local poet Maya Chen tonight at 7pm. Free and open to all!"),
-            ("WELCOME_NEW_PATRON", "EMAIL", "Welcome — What's Next?", "Now that you have your card, here are 5 things to try: 1) Browse ebooks 2) Reserve a study room 3) Join a book club 4) Explore databases 5) Attend an event."),
-            ("CUSTOM", "EMAIL", "Volunteer Appreciation", "Thank you for volunteering 20 hours this month! Your dedication makes our community stronger."),
-            ("HOLD_READY", "EMAIL", "Interlibrary Loan Arrived", "Your interlibrary loan request has arrived. Pick up 'Rare Local History Vol. 3' at the reference desk."),
-            ("CUSTOM", "EMAIL", "Survey: Help Us Improve", "We'd love your feedback! Take our 5-minute patron survey to help shape library services."),
-            ("FINE_REMINDER", "SMS", "Fine Reminder", "You have a fine balance of $5.25. Pay online or at any branch. Questions? Call 555-0100."),
+            ("overdue_notice", "email", "Overdue Notice — Items Past Due", "You have 2 items currently overdue. Please return them at your earliest convenience to avoid additional fines."),
+            ("hold_ready", "email", "Your Hold Is Ready for Pickup", "Good news! 'The Midnight Library' is now available for pickup at the Main Branch circulation desk. This hold will expire in 7 days."),
+            ("fine_reminder", "email", "Fine Balance Reminder", "Your current fine balance is $12.50. You can pay online, at any branch, or ask about our Read Down Your Fines program."),
+            ("welcome_new_patron", "email", "Welcome to the Library!", "Welcome! Your new library card gives you access to books, ebooks, databases, museum passes, and so much more."),
+            ("custom", "email", "Summer Reading Program Invitation", "You're invited to join our Summer Reading Challenge! Read 20 books this summer and earn prizes."),
+            ("overdue_notice", "sms", "Overdue Reminder", "Reminder: You have overdue items. Please return them to avoid fines. Visit your account online for details."),
+            ("hold_ready", "sms", "Hold Ready", "Your hold is ready! Pick up 'Lessons in Chemistry' at the Children's Branch within 7 days."),
+            ("custom", "email", "Library Card Renewal Reminder", "Your library card expires next month. Visit any branch with a valid ID to renew for free."),
+            ("account_blocked", "email", "Account Notice — Action Required", "Your account has been temporarily restricted due to outstanding fines exceeding $25. Please contact circulation to resolve."),
+            ("custom", "email", "New Digital Resources Available", "We've added new databases: Consumer Reports and Ancestry Library. Access them from our website."),
+            ("fine_reminder", "email", "Payment Plan Reminder", "Your next payment plan installment of $10.00 is due this Friday. Pay online or at the circulation desk."),
+            ("hold_ready", "email", "Multiple Holds Ready", "You have 3 holds ready for pickup at the Main Branch. They will be held for 7 days."),
+            ("custom", "email", "Book Club Meeting This Thursday", "Reminder: The Thursday Night Book Club meets this week to discuss 'Demon Copperhead'. Snacks provided!"),
+            ("overdue_notice", "email", "Final Overdue Notice", "This is a final notice for 3 overdue items. If not returned within 14 days, replacement charges will apply."),
+            ("custom", "sms", "Event Reminder", "Don't forget: Author talk with local poet Maya Chen tonight at 7pm. Free and open to all!"),
+            ("welcome_new_patron", "email", "Welcome — What's Next?", "Now that you have your card, here are 5 things to try: 1) Browse ebooks 2) Reserve a study room 3) Join a book club 4) Explore databases 5) Attend an event."),
+            ("custom", "email", "Volunteer Appreciation", "Thank you for volunteering 20 hours this month! Your dedication makes our community stronger."),
+            ("hold_ready", "email", "Interlibrary Loan Arrived", "Your interlibrary loan request has arrived. Pick up 'Rare Local History Vol. 3' at the reference desk."),
+            ("custom", "email", "Survey: Help Us Improve", "We'd love your feedback! Take our 5-minute patron survey to help shape library services."),
+            ("fine_reminder", "sms", "Fine Reminder", "You have a fine balance of $5.25. Pay online or at any branch. Questions? Call 555-0100."),
         ]
 
         for msg_type, channel, subject, body in messages:
@@ -506,7 +506,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
             """), {
                 "pid": pid, "sid": sid, "mtype": msg_type, "channel": channel,
                 "subject": subject, "body": body,
-                "email": f"patron{pid}@example.com" if channel == "EMAIL" else None,
+                "email": f"patron{pid}@example.com" if channel == "email" else None,
                 "sent": _past(random.randint(0, 90)),
             })
 
@@ -631,19 +631,19 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
         print("  Seeding patron_boundaries, boundary_policies, boundary_templates...")
 
         boundaries = [
-            ("CIRCULATION_SUSPENSION", "Circulation Suspension — Excessive Overdue",
+            ("circulation_suspension", "Circulation Suspension — Excessive Overdue",
              "Patron has 15+ overdue items over 60 days. Borrowing privileges suspended pending return.",
              "active", False),
-            ("BEHAVIOR_CONTRACT", "Behavior Contract — Disruptive Conduct",
+            ("behavior_contract", "Behavior Contract — Disruptive Conduct",
              "Patron was loud and argumentative with staff on two occasions. Required to sign behavior contract.",
              "active", False),
-            ("SERVICE_RESTRICTION", "Computer Lab Restriction",
+            ("service_restriction", "Computer Lab Restriction",
              "Patron violated internet use policy by accessing prohibited content. Computer access suspended 30 days.",
              "active", False),
-            ("TIME_LIMIT", "Visit Time Limit",
+            ("time_limit", "Visit Time Limit",
              "Patron has been lingering past closing. Limited to standard operating hours only.",
              "expired", False),
-            ("STAFF_INTERACTION_LIMIT", "Single Point of Contact",
+            ("staff_interaction_limit", "Single Point of Contact",
              "Patron directed to work with branch manager only due to pattern of escalating interactions with multiple staff.",
              "active", False),
         ]
@@ -708,13 +708,13 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
 
         # Boundary templates
         templates = [
-            ("Overdue Suspension Notice", "CIRCULATION_SUSPENSION",
+            ("Overdue Suspension Notice", "circulation_suspension",
              "I understand you're frustrated, and I want to help. Currently, your account shows [X] items overdue. Our policy requires us to pause borrowing privileges until these are resolved. Let's look at options together.",
              "empathetic", "When a patron's overdue count exceeds policy threshold"),
-            ("Behavior Contract Introduction", "BEHAVIOR_CONTRACT",
+            ("Behavior Contract Introduction", "behavior_contract",
              "We value you as a patron and want you to continue using the library. To help us all have a positive experience, we'd like to go over a few guidelines together. This isn't punitive — it's about setting clear expectations.",
              "firm", "After second documented behavioral incident"),
-            ("Computer Restriction Explanation", "SERVICE_RESTRICTION",
+            ("Computer Restriction Explanation", "service_restriction",
              "Our computer use policy exists to ensure a safe environment for all patrons. The activity we observed on [date] falls outside acceptable use. Your computer access will be paused for [duration]. You can still use all other library services.",
              "formal", "When internet use policy is violated"),
         ]
@@ -747,11 +747,11 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
 
         # Parent/guardian consents for teen volunteers
         if teen_volunteer_ids:
-            consent_statuses = ["GRANTED", "GRANTED", "GRANTED", "GRANTED", "WITHDRAWN"]
+            consent_statuses = ["granted", "granted", "granted", "granted", "withdrawn"]
             for i, tv_id in enumerate(teen_volunteer_ids):
                 status = consent_statuses[i % len(consent_statuses)]
-                signed = _past(random.randint(10, 90)) if status == "GRANTED" else None
-                revoked = _past(random.randint(1, 30)) if status == "WITHDRAWN" else None
+                signed = _past(random.randint(10, 90)) if status == "granted" else None
+                revoked = _past(random.randint(1, 30)) if status == "withdrawn" else None
                 await session.execute(text("""
                     INSERT INTO parent_guardian_consents
                         (volunteer_id, status, consent_form_version,
@@ -950,7 +950,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
         link_count = 0
         available_children = list(child_ids)
         available_parents = random.sample(patron_ids, min(len(patron_ids), 4))
-        statuses = ["approved", "approved", "approved", "pending", "DECLINED"]
+        statuses = ["approved", "approved", "approved", "pending", "declined"]
 
         used_pairs = set()
         for child in available_children:
@@ -970,7 +970,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
                      :created, :created)
             """), {
                 "child": child, "parent": parent, "status": status,
-                "decline": "Not recognized as household member" if status == "DECLINED" else None,
+                "decline": "Not recognized as household member" if status == "declined" else None,
                 "msg": "Please link my account to my parent's card" if random.choice([True, False]) else None,
                 "created": _past(random.randint(1, 120)),
             })
@@ -1664,7 +1664,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
         for ebook_id, title in indie_data:
             owner = random.choice(patron_ids)
             order = random.choice(dao_ids)
-            edition = random.choice(["STANDARD", "STANDARD", "LIMITED", "SIGNED"])
+            edition = random.choice(["standard", "standard", "limited", "signed"])
             serial = f"CC-{ebook_id:04d}-{card_count+1:04d}"
             await session.execute(text("""
                 INSERT INTO collectible_cards
@@ -1681,7 +1681,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
                 "ebook": ebook_id, "owner": owner, "order": order,
                 "serial": serial,
                 "edition": edition,
-                "signed": edition == "SIGNED",
+                "signed": edition == "signed",
                 "prints": random.randint(0, 3),
                 "title": title,
                 "author": random.choice(["Amara Osei", "Elena Vargas", "Devon Blake", "Priya Sharma"]),

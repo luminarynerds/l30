@@ -102,7 +102,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "created": _past(0) - timedelta(hours=hrs_ago),
             })
         print(f"    Created 24 system_health records")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM system_health_metrics"))
     if r.scalar() == 0:
@@ -139,7 +139,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "slow_reason": "High DB latency during backup window" if i == 20 else None,
             })
         print(f"    Created 48 system_health_metrics records")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM system_status_logs"))
     if r.scalar() == 0:
@@ -182,7 +182,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "notes": "Issue resolved" if resolved else None,
             })
         print(f"    Created {len(logs)} system_status_logs")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 2. SYSTEM SECURITY CHECKS + SYSTEM ACCESS + PROVISIONING
@@ -203,7 +203,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "remote": True, "created": _past(i * 3).replace(tzinfo=None),
             })
         print(f"    Created 10 security checks")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM system_access"))
     if r.scalar() == 0:
@@ -235,7 +235,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 VALUES (:name, :desc, :type, :prov, :deprov)
             """), {"name": sys_name, "desc": desc, "type": access_type, "prov": prov, "deprov": deprov})
         print(f"    Created {len(systems)} system_access entries")
-        await session.commit()
+        await session.flush()
 
     # system_access_provisioning requires staff_onboarding FK
     if onboarding_ids:
@@ -267,7 +267,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                         })
                         count += 1
             print(f"    Created {count} access provisioning records")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 3. SETTING DEFINITIONS + SETTING OVERRIDES
@@ -303,7 +303,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "allowed": allowed, "now": now,
             })
         print(f"    Created {len(settings)} setting definitions")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM setting_overrides"))
     if r.scalar() == 0:
@@ -327,7 +327,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "at": _past(60), "from": _past(60),
                 })
         print(f"    Created {len(overrides)} setting overrides")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 4. PERMISSIONS + ROLE_PERMISSIONS + ROLE_SETTINGS + ROLE_REQUIRED_SKILLS
@@ -359,7 +359,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 VALUES (:code, :name, :desc, :cat, :now, :now)
             """), {"code": code, "name": name, "desc": desc, "cat": cat, "now": now})
         print(f"    Created {len(perms)} permissions")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM role_permissions"))
     if r.scalar() == 0:
@@ -386,7 +386,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     """), {"role": role, "pid": perm_map[code]})
                     count += 1
         print(f"    Created {count} role_permissions")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM role_settings"))
     if r.scalar() == 0:
@@ -418,7 +418,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "rooms": rooms, "printer": printer, "guard": guardian, "home": home,
             })
         print(f"    Created {len(rs_data)} role_settings")
-        await session.commit()
+        await session.flush()
 
     if skill_ids:
         r = await session.execute(text("SELECT COUNT(*) FROM role_required_skills"))
@@ -436,7 +436,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                         """), {"role": role, "sid": sid, "level": random.randint(1, 3), "mandatory": random.choice([True, False])})
                         count += 1
             print(f"    Created {count} role_required_skills")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 5. ALERT THRESHOLDS
@@ -465,7 +465,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "enabled": enabled, "now": now,
             })
         print(f"    Created {len(thresholds)} alert thresholds")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 6. AI CONFIGURATIONS + GUARDRAILS + MODEL ALLOWLIST + TOOLS + USAGE LIMITS
@@ -485,7 +485,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 VALUES (:key, cast(:val as jsonb), :desc, :by, :now, :now)
             """), {"key": key, "val": val, "desc": desc, "by": admin_ids[0] if admin_ids else staff_ids[0], "now": now})
         print(f"    Created {len(configs)} AI configurations")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM ai_guardrails"))
     if r.scalar() == 0:
@@ -509,7 +509,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "now": now, "by": admin_ids[0] if admin_ids else staff_ids[0],
             })
         print(f"    Created {len(guardrails)} AI guardrails")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM ai_model_allowlist"))
     if r.scalar() == 0:
@@ -530,7 +530,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "tmin": temp_min, "tmax": temp_max, "enabled": enabled, "now": now,
             })
         print(f"    Created {len(models)} AI model allowlist entries")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM ai_tools"))
     if r.scalar() == 0:
@@ -566,7 +566,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "last": _past(random.randint(0, 3)),
             })
         print(f"    Created {len(tools)} AI tools")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM ai_usage_limits"))
     if r.scalar() == 0:
@@ -585,7 +585,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 VALUES (:role, :daily, :hourly, :tokens, :enabled, :now, :now)
             """), {"role": role, "daily": daily, "hourly": hourly, "tokens": tokens, "enabled": enabled, "now": now})
         print(f"    Created {len(limits)} AI usage limits")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 7. PROXY CONFIGURATIONS
@@ -616,7 +616,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "by": admin_ids[0] if admin_ids else staff_ids[0],
             })
         print(f"    Created {len(proxies)} proxy configurations")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 8. FOCUS TIME (settings, blocks, tracking, approvals, overrides)
@@ -640,7 +640,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "notify": True, "remind": 15, "batch": 60,
             })
         print(f"    Created {len(branch_ids)} focus_time_settings")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM focus_time_blocks"))
     if r.scalar() == 0:
@@ -682,7 +682,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             block_ids_created.append(r2.scalar())
         print(f"    Created 15 focus_time_blocks")
-        await session.commit()
+        await session.flush()
 
         # focus_time_tracking
         ftb_r = await session.execute(text("SELECT id FROM focus_time_blocks WHERE status = 'completed'"))
@@ -709,7 +709,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "tod": random.choice(["morning", "afternoon"]),
                 })
             print(f"    Created {len(completed_block_ids)} focus_time_tracking records")
-            await session.commit()
+            await session.flush()
 
         # focus_time_approvals
         if block_ids_created:
@@ -729,7 +729,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "decided": _past(random.randint(3, 28)).replace(tzinfo=None),
                 })
             print(f"    Created {min(8, len(block_ids_created))} focus_time_approvals")
-            await session.commit()
+            await session.flush()
 
         # focus_time_overrides
         if block_ids_created:
@@ -756,7 +756,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "res_notes": "Situation resolved; focus time rescheduled",
                 })
             print(f"    Created 3 focus_time_overrides")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 9. SHIFT PREFERENCES + SHIFT SIGNUPS
@@ -786,7 +786,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} shift_preferences")
-        await session.commit()
+        await session.flush()
 
     # shift_signups require volunteer_shifts — check if any exist
     vol_shift_r = await session.execute(text("SELECT id FROM volunteer_shifts LIMIT 10"))
@@ -818,7 +818,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     })
                     count += 1
             print(f"    Created {count} shift_signups")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 10. SHIFT SWAPS (listings, claims, matches, notifications, audits)
@@ -858,7 +858,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             listing_ids.append(r2.scalar())
         print(f"    Created {len(listing_ids)} shift_swap_listings")
-        await session.commit()
+        await session.flush()
 
         # shift_swap_claims
         if listing_ids:
@@ -881,7 +881,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 })
                 claim_ids.append(r2.scalar())
             print(f"    Created {len(claim_ids)} shift_swap_claims")
-            await session.commit()
+            await session.flush()
 
             # shift_swap_matches (need at least 2 listings to pair)
             if len(listing_ids) >= 2:
@@ -905,7 +905,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                         })
                         match_ids.append(r2.scalar())
                 print(f"    Created {len(match_ids)} shift_swap_matches")
-                await session.commit()
+                await session.flush()
 
                 # shift_swap_notifications
                 print("  Seeding shift_swap_notifications...")
@@ -926,7 +926,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     })
                     notif_count += 1
                 print(f"    Created {notif_count} shift_swap_notifications")
-                await session.commit()
+                await session.flush()
 
         # shift_swap_audits
         print("  Seeding shift_swap_audits...")
@@ -949,7 +949,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             audit_count += 1
         print(f"    Created {audit_count} shift_swap_audits")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 11. SHIFT CHECKLISTS + CONSTRAINT VIOLATIONS
@@ -975,7 +975,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "notes": None if completed else "Interrupted by patron emergency",
             })
         print(f"    Created 12 shift_checklist_sessions")
-        await session.commit()
+        await session.flush()
 
     # shift_constraint_violations need fairness_policies FK
     fp_r = await session.execute(text("SELECT id FROM fairness_policies LIMIT 5"))
@@ -1007,7 +1007,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "detected": _past(random.randint(1, 30)),
                 })
             print(f"    Created {len(violations)} shift_constraint_violations")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 12. ONCALL SCHEDULES + CALLOUT COVERAGE REQUESTS
@@ -1030,7 +1030,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "now": now,
             })
         print(f"    Created 8 oncall_schedules")
-        await session.commit()
+        await session.flush()
 
     if shift_ids:
         r = await session.execute(text("SELECT COUNT(*) FROM callout_coverage_requests"))
@@ -1072,7 +1072,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "now": now,
                 })
             print(f"    Created {len(callouts)} callout_coverage_requests")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 13. SCHEDULE GENERATIONS + BALANCE METRICS + EXPLANATIONS
@@ -1107,7 +1107,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             gen_ids.append(r2.scalar())
         print(f"    Created {len(gen_ids)} schedule_generations")
-        await session.commit()
+        await session.flush()
 
         # schedule_balance_metrics
         print("  Seeding schedule_balance_metrics...")
@@ -1152,7 +1152,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 })
                 met_count += 1
         print(f"    Created {met_count} schedule_balance_metrics")
-        await session.commit()
+        await session.flush()
 
         # schedule_explanations
         if gen_ids and shift_ids:
@@ -1178,7 +1178,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     })
                     exp_count += 1
             print(f"    Created {exp_count} schedule_explanations")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 14. AVAILABILITY PREFERENCES (volunteers)
@@ -1214,7 +1214,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 })
                 count += 1
             print(f"    Created {count} availability_preferences")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 15. PTO EXTRAS (approvals, conflicts, coverage, recurrences,
@@ -1236,7 +1236,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "coverage": random.choice(["Adequate staffing available", "Partial coverage arranged", None]),
                 })
             print(f"    Created {min(5, len(pto_ids))} pto_approvals")
-            await session.commit()
+            await session.flush()
 
         r = await session.execute(text("SELECT COUNT(*) FROM pto_conflicts"))
         if r.scalar() == 0:
@@ -1258,7 +1258,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "detected": _past(random.randint(5, 30)),
                 })
             print(f"    Created {min(3, len(pto_ids))} pto_conflicts")
-            await session.commit()
+            await session.flush()
 
         r = await session.execute(text("SELECT COUNT(*) FROM pto_coverage"))
         if r.scalar() == 0:
@@ -1276,7 +1276,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "assigned": _past(random.randint(5, 20)),
                 })
             print(f"    Created {min(4, len(pto_ids))} pto_coverage")
-            await session.commit()
+            await session.flush()
 
         r = await session.execute(text("SELECT COUNT(*) FROM pto_recurrences"))
         if r.scalar() == 0:
@@ -1295,7 +1295,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "now": now,
                 })
             print(f"    Created {min(2, len(pto_ids))} pto_recurrences")
-            await session.commit()
+            await session.flush()
 
         r = await session.execute(text("SELECT COUNT(*) FROM pto_status_history"))
         if r.scalar() == 0:
@@ -1315,7 +1315,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     })
                     count += 1
             print(f"    Created {count} pto_status_history records")
-            await session.commit()
+            await session.flush()
 
         r = await session.execute(text("SELECT COUNT(*) FROM pto_vacation_celebrations"))
         if r.scalar() == 0:
@@ -1337,7 +1337,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "welcome": random.choice(["Welcome back! Hope you had a great time!", None]),
                 })
             print(f"    Created {min(3, len(pto_ids))} pto_vacation_celebrations")
-            await session.commit()
+            await session.flush()
 
     # pto_reminders (no FK to pto_requests directly, uses user_id)
     r = await session.execute(text("SELECT COUNT(*) FROM pto_reminders"))
@@ -1363,7 +1363,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} pto_reminders")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 16. PAYROLL RECORDS + EXPORT BATCHES
@@ -1408,7 +1408,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 })
                 count += 1
             print(f"    Created {count} payroll_records")
-            await session.commit()
+            await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM payroll_export_batches"))
     if r.scalar() == 0:
@@ -1436,7 +1436,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "by": random.choice(admin_ids or staff_ids),
             })
         print(f"    Created 3 payroll_export_batches")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 17. STAFF FATIGUE + SUPPORT RESOURCES + PREFERENCE PROFILES
@@ -1479,7 +1479,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} staff_fatigue_records")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM staff_support_resources"))
     if r.scalar() == 0:
@@ -1504,7 +1504,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "h24": is_24_7, "anon": anon, "active": active, "union": union,
             })
         print(f"    Created {len(resources)} staff_support_resources")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM staff_preference_profiles"))
     if r.scalar() == 0:
@@ -1535,7 +1535,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} staff_preference_profiles")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 18. STAFF ACCESS LOGS + INCIDENT REPORTS + PANIC ALERTS + PROJECTS
@@ -1571,7 +1571,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "at": _past(random.randint(0, 30)),
             })
         print(f"    Created 20 staff_access_logs")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM staff_incident_reports"))
     if r.scalar() == 0:
@@ -1603,7 +1603,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             inc_ids.append(r2.scalar())
         print(f"    Created {len(incidents_data)} staff_incident_reports")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM staff_panic_alerts"))
     if r.scalar() == 0:
@@ -1631,7 +1631,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "expires": _future(365 * 3),
             })
         print(f"    Created 3 staff_panic_alerts")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM staff_projects"))
     if r.scalar() == 0:
@@ -1669,7 +1669,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "tags": json.dumps(["community", "programming"] if innovation else ["operations"]),
             })
         print(f"    Created {len(projects)} staff_projects")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 19. STAFF MEDICAL TRAINING + PROTECTION MEASURES + STATUS NOTIFICATIONS
@@ -1699,7 +1699,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} staff_medical_training records")
-        await session.commit()
+        await session.flush()
 
     # staff_protection_measures needs staff_incident_reports
     inc_r = await session.execute(text("SELECT id FROM staff_incident_reports LIMIT 5"))
@@ -1725,7 +1725,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "approver": random.choice(admin_ids or staff_ids),
                 })
             print(f"    Created {len(measures)} staff_protection_measures")
-            await session.commit()
+            await session.flush()
 
     # staff_status_notifications needs system_status_logs
     ssl_r = await session.execute(text("SELECT id FROM system_status_logs LIMIT 5"))
@@ -1749,7 +1749,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "workaround": "Use manual processes for affected operations until resolved.",
                 })
             print(f"    Created {min(3, len(ssl_ids))} staff_status_notifications")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 20. DOCUMENT VERSIONS + REVIEWS + REVIEW CYCLES + AUDIT LOGS
@@ -1779,7 +1779,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                         })
                         ver_ids.append(r2.scalar())
             print(f"    Created {len(ver_ids)} document_versions")
-            await session.commit()
+            await session.flush()
 
         # document_review_cycles
         r = await session.execute(text("SELECT COUNT(*) FROM document_review_cycles"))
@@ -1807,7 +1807,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 })
                 cycle_ids.append(r2.scalar())
             print(f"    Created {len(cycle_ids)} document_review_cycles")
-            await session.commit()
+            await session.flush()
 
             # document_reviews
             r = await session.execute(text("SELECT COUNT(*) FROM document_reviews"))
@@ -1834,7 +1834,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                         "approved": True, "now": now,
                     })
                 print(f"    Created {len(cycle_ids)} document_reviews")
-                await session.commit()
+                await session.flush()
 
         # document_audit_logs
         r = await session.execute(text("SELECT COUNT(*) FROM document_audit_logs"))
@@ -1860,7 +1860,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                         "created": _past(random.randint(1, 365)),
                     })
             print(f"    Created {len(legal_doc_ids[:3]) * len(events)} document_audit_logs")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 21. LIBRARY DOCUMENTS + CHUNKS
@@ -1895,7 +1895,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             doc_ids_created.append(r2.scalar())
         print(f"    Created {len(lib_docs)} library_documents")
-        await session.commit()
+        await session.flush()
 
         # library_document_chunks
         if doc_ids_created:
@@ -1917,7 +1917,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     })
                     chunk_count += 1
             print(f"    Created {chunk_count} library_document_chunks")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 22. BACKGROUND CHECKS
@@ -1948,7 +1948,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 })
                 count += 1
             print(f"    Created {count} background_checks")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 23. BAN REPORTS + BAN ALERT NOTIFICATIONS
@@ -1982,7 +1982,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             ban_ids.append(r2.scalar())
         print(f"    Created {len(bans)} ban_reports")
-        await session.commit()
+        await session.flush()
 
         # ban_alert_notifications
         if ban_ids:
@@ -2000,7 +2000,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     })
                     count += 1
             print(f"    Created {count} ban_alert_notifications")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 24. CONSENT RECORDS
@@ -2025,7 +2025,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} consent_records")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 25. MODERATION ALERTS + CONTENT FLAGS
@@ -2052,7 +2052,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "now": now,
             })
         print(f"    Created {len(alerts)} moderation_alerts")
-        await session.commit()
+        await session.flush()
 
     # content_flags — skipped (no review data to reference)
 
@@ -2075,7 +2075,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} password_history records")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM phone_verifications"))
     if r.scalar() == 0:
@@ -2098,7 +2098,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} phone_verifications")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 27. INTERNET POLICY ACCEPTANCES
@@ -2128,7 +2128,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} internet_policy_acceptances")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 28. INTEREST CATEGORIES
@@ -2161,7 +2161,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "order": order,
             })
         print(f"    Created {len(categories)} interest_categories")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 29. POSITIVITY ENTRIES + BRIGHT SPOTS + APPRECIATION RECORDS + THANK YOU MESSAGES
@@ -2191,7 +2191,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "created": _past(random.randint(1, 60)),
             })
         print(f"    Created {len(entries)} positivity_entries")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM bright_spots"))
     if r.scalar() == 0:
@@ -2215,7 +2215,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "created": _past(random.randint(1, 90)),
             })
         print(f"    Created {len(spots)} bright_spots")
-        await session.commit()
+        await session.flush()
 
     if volunteer_ids:
         r = await session.execute(text("SELECT COUNT(*) FROM appreciation_records"))
@@ -2240,7 +2240,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "public": random.choice([True, False]),
                 })
             print(f"    Created {len(appreciations)} appreciation_records")
-            await session.commit()
+            await session.flush()
 
     # thank_you_messages needs outreach_partners FK
     if partner_ids:
@@ -2266,7 +2266,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "confirmed": random.choice([True, False]),
                 })
             print(f"    Created {len(messages)} thank_you_messages")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 30. (Removed — strain_reviews / review_helpful_votes tables no longer exist)
@@ -2302,7 +2302,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "notes": "Prefers lighthearted reads",
                 })
             print(f"    Created {min(5, len(he_ids))} reading_preference_profiles")
-            await session.commit()
+            await session.flush()
     else:
         print("  Skipping reading_preference_profiles (no homebound_enrollments)")
 
@@ -2328,7 +2328,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} reading_exports")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 32. HIDDEN GEM SCORES + CROSS FORMAT DISCOVERY
@@ -2364,7 +2364,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     })
                     count += 1
             print(f"    Created {count} hidden_gem_scores")
-            await session.commit()
+            await session.flush()
 
     if work_ids:
         r = await session.execute(text("SELECT COUNT(*) FROM cross_format_discovery"))
@@ -2390,7 +2390,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 })
                 count += 1
             print(f"    Created {count} cross_format_discovery records")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # FIX SEQUENCES
@@ -2439,7 +2439,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 ))
         except SQLAlchemyError:
             pass
-    await session.commit()
+    await session.flush()
 
     print("  Batch system seeding complete!")
     return True
