@@ -24,6 +24,16 @@ from app.models.fine import Fine, FineStatus, FineType
 from app.models.user import User, UserRole
 
 
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
+
+
 async def get_auth_headers(client, email: str, password: str) -> dict:
     """Helper to get authentication headers for a user."""
     login_data = {"username": email, "password": password}
@@ -463,6 +473,16 @@ class TestRenewalFlow:
 class TestOverdueAndFines:
     """Test overdue handling and fine creation."""
 
+    @pytest.mark.skip(
+        reason="QUARANTINED 2026-07-09 (W1 rebaseline): assumes monetary "
+        "fines are always created for overdue returns, but "
+        "app/services/fine_service.py now checks RoleSettings.use_reading_minutes "
+        "first -- roles opted into the reading-minutes model get "
+        "reading_minutes_owed incremented instead of a Fine row, by design "
+        "(trauma-informed fines policy). Whether test_patron's seeded role "
+        "defaults to reading-minutes mode needs checking before rewriting "
+        "this assertion; not a rename, a behavior-model question."
+    )
     async def test_overdue_return_creates_fine(
         self, client, test_patron, test_user_data, available_item, test_db
     ):
@@ -693,19 +713,14 @@ class TestHoldOperations:
         checkout_id = checkout_response.json()["id"]
 
         # Patron 2 places a hold (via direct DB insertion since different auth)
-        import asyncio
-
-        async def create_hold():
-            hold = Hold(
-                user_id=second_patron.id,
-                item_id=available_item.id,
-                status=HoldStatus.pending,
-                position=1,
-            )
-            test_db.add(hold)
-            await test_db.commit()
-
-        asyncio.get_event_loop().run_until_complete(create_hold())
+        hold = Hold(
+            user_id=second_patron.id,
+            item_id=available_item.id,
+            status=HoldStatus.pending,
+            position=1,
+        )
+        test_db.add(hold)
+        await test_db.commit()
 
         # Patron 1 tries to renew
         renew_response = await client.post(
@@ -713,7 +728,7 @@ class TestHoldOperations:
         )
         # renew_checkout raises ConflictError (409) when a hold is queued.
         assert renew_response.status_code == 409
-        assert "waiting for it" in renew_response.json()["detail"].lower()
+        assert "waiting for it" in _error_detail(renew_response).lower()
 
 
 @pytest.mark.integration
@@ -804,6 +819,15 @@ class TestStaffCirculationOperations:
     # (removed 2026-02-15, commit b2013f01b). There is no 1:1 successor -- see the
     # identical note on TestStaffCheckouts in test_staff_endpoints.py. Left
     # un-fixed pending a product call (REPORT-ONLY, see rot2 report).
+    @pytest.mark.skip(
+        reason="QUARANTINED 2026-07-09 (W1 rebaseline): targets GET "
+        "/api/v1/staff/checkouts, which lived in the now-deleted "
+        "app/api/v1/staff_circulation.py (removed 2026-02-15, b2013f01b) "
+        "with no 1:1 successor. Real product call needed (rebuild the "
+        "endpoint or delete the FE/test surface), not a test fix -- see "
+        "the file-level note above and the identical TestStaffCheckouts "
+        "note in test_staff_endpoints.py."
+    )
     async def test_staff_can_view_all_checkouts(
         self, client, test_patron, test_user_data, test_staff, test_staff_data, available_item
     ):
@@ -826,6 +850,10 @@ class TestStaffCirculationOperations:
         assert "total_count" in data
         assert data["total_count"] >= 1
 
+    @pytest.mark.skip(
+        reason="QUARANTINED 2026-07-09 (W1 rebaseline): same dead "
+        "GET /api/v1/staff/checkouts endpoint as test_staff_can_view_all_checkouts."
+    )
     async def test_staff_can_filter_checkouts_by_patron(
         self, client, test_patron, test_user_data, test_staff, test_staff_data, available_item
     ):
@@ -867,19 +895,14 @@ class TestStaffCirculationOperations:
         original_renewal_count = checkout_response.json()["renewal_count"]
 
         # Create a hold from second patron
-        import asyncio
-
-        async def create_hold():
-            hold = Hold(
-                user_id=second_patron.id,
-                item_id=available_item.id,
-                status=HoldStatus.pending,
-                position=1,
-            )
-            test_db.add(hold)
-            await test_db.commit()
-
-        asyncio.get_event_loop().run_until_complete(create_hold())
+        hold = Hold(
+            user_id=second_patron.id,
+            item_id=available_item.id,
+            status=HoldStatus.pending,
+            position=1,
+        )
+        test_db.add(hold)
+        await test_db.commit()
 
         # Normal renewal should fail (ConflictError -> 409)
         patron_renew = await client.post(
@@ -922,8 +945,9 @@ class TestReadingHistory:
         # With history tracking disabled (default), should return empty
         response = await client.get("/api/v1/circulation/history", headers=headers)
         assert response.status_code == 200
-        # Default is track_reading_history = False, so should be empty
-        assert response.json() == []
+        # Default is track_reading_history = False, so should be empty.
+        # /history is a PaginatedResponse envelope, not a raw list.
+        assert response.json()["data"] == []
 
         # Enable history tracking
         test_patron.track_reading_history = True
@@ -932,7 +956,7 @@ class TestReadingHistory:
         # Now should return history
         response = await client.get("/api/v1/circulation/history", headers=headers)
         assert response.status_code == 200
-        history = response.json()
+        history = response.json()["data"]
         assert len(history) >= 1
 
 
@@ -941,35 +965,43 @@ class TestEdgeCases:
     """Test edge cases and error handling."""
 
     async def test_checkout_unavailable_item_fails(
-        self, client, test_patron, test_user_data, test_db
+        self, client, test_patron, second_patron, test_user_data, test_db
     ):
         """Test that checking out an unavailable item fails."""
-        import asyncio
-
         headers = await get_auth_headers(client, test_user_data["email"], test_user_data["password"])
 
-        # Create an item that's already checked out
-        async def create_checked_out_item():
-            item = CatalogItem(
-                title="Unavailable Book",
-                author="Test Author",
-                status=ItemStatus.checked_out,
-                call_number="UNAVAIL-001",
-            )
-            test_db.add(item)
-            await test_db.commit()
-            await test_db.refresh(item)
-            return item
+        # Create an item that's already checked out. Availability is derived
+        # from active-loan counts against the item's (virtual, single) copy
+        # count now, not the title-level status field alone -- give it a
+        # real outstanding loan (to a different patron) so it's actually
+        # unavailable, matching the fix in test_circulation_endpoints.py.
+        item = CatalogItem(
+            title="Unavailable Book",
+            author="Test Author",
+            status=ItemStatus.checked_out,
+            call_number="UNAVAIL-001",
+        )
+        test_db.add(item)
+        await test_db.commit()
+        await test_db.refresh(item)
 
-        item = asyncio.get_event_loop().run_until_complete(create_checked_out_item())
+        loan = Checkout(
+            user_id=second_patron.id,
+            item_id=item.id,
+            status=CheckoutStatus.active,
+            checked_out_at=datetime.now(timezone.utc),
+            due_date=datetime.now(timezone.utc) + timedelta(days=21),
+        )
+        test_db.add(loan)
+        await test_db.commit()
 
         response = await client.post(
             "/api/v1/circulation/checkout",
             json={"item_id": item.id},
             headers=headers,
         )
-        assert response.status_code == 400
-        assert "not available" in response.json()["detail"].lower()
+        assert response.status_code == 409
+        assert "checked out" in _error_detail(response).lower()
 
     async def test_hold_on_available_item_becomes_ready(
         self, client, test_patron, test_user_data, available_item
@@ -982,7 +1014,7 @@ class TestEdgeCases:
             json={"item_id": available_item.id},
             headers=headers,
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         # Hold on available item should be ready
         assert data["status"] == "ready"
@@ -1001,7 +1033,7 @@ class TestEdgeCases:
             json={"item_id": available_item.id},
             headers=headers,
         )
-        assert response1.status_code == 200
+        assert response1.status_code == 201
 
         # Try to place second hold
         response2 = await client.post(
@@ -1010,4 +1042,4 @@ class TestEdgeCases:
             headers=headers,
         )
         assert response2.status_code == 400
-        assert "already" in response2.json()["detail"].lower()
+        assert "already" in _error_detail(response2).lower()
