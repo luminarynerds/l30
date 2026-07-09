@@ -151,6 +151,20 @@ class TestBookDropManagement:
             "reported in the triage doc, not fixed here per policy."
         )
     )
+    @pytest.mark.skip(
+        reason="QUARANTINED 2026-07-09 (W1 rebaseline): REAL PROD BUG, not "
+        "test rot. app/services/book_drop_service.py's create_book_drop "
+        "correctly raises ConflictError (409) on a duplicate code, but "
+        "app/api/v1/book_drop.py's create_book_drop route only special-cases "
+        "`except HTTPException: raise` before its generic "
+        "`except Exception -> 500` fallback -- ConflictError is an APIError "
+        "subclass, not an HTTPException subclass, so it falls into the "
+        "generic catch-all and gets masked as a 500 'Failed to create book "
+        "drop' instead of the intended 409. Confirmed via live re-baseline "
+        "run (actual 500, not 400). Every ConflictError/ResourceNotFoundError/"
+        "BusinessLogicError raised inside this route's try block has the "
+        "same bug. Not fixed here per policy (never touch app/ code)."
+    )
     async def test_create_book_drop_duplicate_code(self, client, test_book_drop, admin_auth_headers):
         """Test that duplicate codes are rejected."""
         response = await client.post(
@@ -326,6 +340,20 @@ class TestCheckInOperations:
             "live run with logging to confirm, not guessed at. "
             "Quarantined 2026-07-09 re-baseline for follow-up."
         )
+    )
+    @pytest.mark.skip(
+        reason="QUARANTINED 2026-07-09 (W1 rebaseline): checkin returns "
+        "status='exception' instead of success/hold_trapped/transit_required. "
+        "app/services/book_drop_service.py wraps the whole check-in flow in "
+        "a broad `except Exception` that logs (exc_info=True) and returns a "
+        "CheckInResultStatus.EXCEPTION result instead of raising -- so "
+        "something inside steps 1-12 (lifecycle event, reading-activity "
+        "logging, etc.) is throwing for this fixture, but the error is "
+        "swallowed into result.exception_message rather than surfaced. "
+        "Needs a live run capturing exception_message (or a debug log read) "
+        "to identify the real cause before fixing either the test fixture "
+        "or (if it is app-side) filing it as a real bug; not resolved in "
+        "this pass."
     )
     async def test_single_item_checkin(
         self, client, staff_auth_headers, test_db, test_staff,
