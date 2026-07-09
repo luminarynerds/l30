@@ -15,7 +15,11 @@ from sqlalchemy.ext.asyncio import create_async_engine
 # Set test environment variables BEFORE importing app modules
 # Derive test DB URL from the app's DATABASE_URL (just swap the database name)
 _app_db_url = os.environ.get("DATABASE_URL", "")
-if _app_db_url and "asyncpg" in _app_db_url:
+# True when the caller (a deploy/test recipe, CI, a dev's shell) explicitly
+# pointed DATABASE_URL at a real Postgres instance -- as opposed to running
+# pytest with no DATABASE_URL at all (bare local dev convenience path).
+_dev_db_url_explicit = bool(_app_db_url) and "asyncpg" in _app_db_url
+if _dev_db_url_explicit:
     # Replace the production database name with the test database name
     _postgres_url = _app_db_url.rsplit("/", 1)[0] + "/l30_test"
 else:
@@ -65,12 +69,22 @@ def _get_working_database_url():
     if _check_database_availability_sync(_postgres_url):
         return _postgres_url
     # Refuse to silently fall back when a real Postgres run is required. A silent
-    # SQLite fallback yields a misleading inventory (SQLite != Postgres behavior).
-    if os.environ.get("TEST_REQUIRE_POSTGRES"):
+    # SQLite fallback yields a misleading inventory (SQLite != Postgres behavior)
+    # -- e.g. SQLite returns naive datetimes where Postgres returns tz-aware
+    # ones, cascading into hundreds of unrelated-looking failures. Required
+    # whenever TEST_REQUIRE_POSTGRES is set explicitly, OR whenever the caller
+    # already gave us an explicit Postgres DATABASE_URL (_dev_db_url_explicit):
+    # a transient connectivity hiccup there (bad password, DB not yet
+    # migrated, network blip) must fail loud, not quietly degrade a whole
+    # multi-hour run into SQLite-flavored noise.
+    if os.environ.get("TEST_REQUIRE_POSTGRES") or _dev_db_url_explicit:
         target = _postgres_url.rsplit("@", 1)[-1]
         raise RuntimeError(
-            "TEST_REQUIRE_POSTGRES is set but PostgreSQL is unreachable at "
-            f"{target}. Refusing to fall back to SQLite."
+            "PostgreSQL is unreachable at "
+            f"{target} but an explicit Postgres DATABASE_URL was provided "
+            "(or TEST_REQUIRE_POSTGRES is set). Refusing to silently fall "
+            "back to SQLite -- fix the connection (check the password, "
+            "confirm the target database exists) instead of ignoring this."
         )
     # Fall back to SQLite with file-based storage
     sqlite_url = "sqlite+aiosqlite:////tmp/lsc_test.db"
