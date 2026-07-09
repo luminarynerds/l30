@@ -202,6 +202,9 @@ class POItemResponse(POItemBase):
     line_total: MoneyDecimal
     is_fully_received: bool
     catalog_item_id: int | None
+    backordered_quantity: int | None = None
+    expected_ship_date: date | None = None
+    last_status_at: datetime | None = None
     created_at: datetime | None = None
     class Config:
         from_attributes = True
@@ -236,6 +239,7 @@ class PurchaseOrderResponse(PurchaseOrderBase):
     status: PurchaseOrderStatus
     total_amount: MoneyDecimal
     total_items: int
+    has_backorders: bool
     vendor_name: str | None
     fund_name: str | None
     approved_by_id: int | None
