@@ -20,6 +20,16 @@ from app.core.security import (
 from app.models.user import User
 
 
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
+
+
 @pytest.mark.integration
 class TestMagicLinkRequest:
     """Test POST /api/v1/auth/magic-link endpoint."""
@@ -205,7 +215,7 @@ class TestMagicLinkVerify:
             json={"token": "completely-invalid-token"},
         )
         assert response.status_code == 401
-        assert "invalid" in response.json()["detail"].lower() or "expired" in response.json()["detail"].lower()
+        assert "invalid" in _error_detail(response).lower() or "expired" in _error_detail(response).lower()
 
     async def test_verify_magic_link_expired_token(self, client, test_db, test_patron):
         """Expired magic link should be rejected."""
@@ -219,7 +229,7 @@ class TestMagicLinkVerify:
             json={"token": plain_token},
         )
         assert response.status_code == 401
-        assert "expired" in response.json()["detail"].lower()
+        assert "expired" in _error_detail(response).lower()
 
         # Token should be cleared after expiry check
         await test_db.refresh(test_patron)
@@ -238,7 +248,7 @@ class TestMagicLinkVerify:
             json={"token": token},
         )
         assert response.status_code == 423
-        assert "locked" in response.json()["detail"].lower()
+        assert "locked" in _error_detail(response).lower()
 
     async def test_verify_magic_link_inactive_account(self, client, test_db, test_patron):
         """Inactive account should not be able to use magic link."""
