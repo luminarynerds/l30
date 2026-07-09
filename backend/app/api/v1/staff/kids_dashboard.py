@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Kids & Teen Services dashboard endpoint."""
+
 from app.core.logging import get_logger
 from datetime import date
 from typing import List, Optional
@@ -177,7 +178,9 @@ async def record_program_walkin(
     if not program:
         raise HTTPException(status_code=404, detail="Program not found")
     if program[1] in ("cancelled", "completed"):
-        raise HTTPException(status_code=409, detail=f"Cannot record walk-in for {program[1]} program")
+        raise HTTPException(
+            status_code=409, detail=f"Cannot record walk-in for {program[1]} program"
+        )
 
     try:
         now = datetime.now(timezone.utc)
@@ -195,7 +198,9 @@ async def record_program_walkin(
             {"program_id": program_id, "now": now, "staff_id": staff_user.id},
         )
         await db.execute(
-            text("UPDATE programs SET actual_attendance = COALESCE(actual_attendance, 0) + 1 WHERE id = :pid"),
+            text(
+                "UPDATE programs SET actual_attendance = COALESCE(actual_attendance, 0) + 1 WHERE id = :pid"
+            ),
             {"pid": program_id},
         )
         count_result = await db.execute(
