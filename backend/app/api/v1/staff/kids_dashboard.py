@@ -75,15 +75,15 @@ async def get_kids_dashboard(
                      AND pr.status IN ('registered', 'waitlisted'))
                         AS registration_count
                 FROM programs p
-                WHERE p.audience IN :audiences
-                  AND p.status IN :statuses
+                WHERE p.audience::text = ANY(:audiences)
+                  AND p.status::text = ANY(:statuses)
                   AND p.program_date >= :today
                 ORDER BY p.program_date ASC, p.start_time ASC
                 LIMIT 6
             """),
             {
-                "audiences": KIDS_AUDIENCES,
-                "statuses": ACTIVE_STATUSES,
+                "audiences": list(KIDS_AUDIENCES),
+                "statuses": list(ACTIVE_STATUSES),
                 "today": date.today(),
             },
         )

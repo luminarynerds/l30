@@ -274,7 +274,7 @@ async def get_tech_dashboard(
     redis_status = "unknown"
     redis_latency: Optional[float] = None
     try:
-        redis = get_redis()
+        redis = await get_redis()
         if redis:
             start = time.perf_counter()
             await redis.ping()
