@@ -4,7 +4,8 @@
 -->
 # L30 — Full Feature Inventory
 
-Generated: 2026-04-28
+Generated: 2026-07-08 (reconciled against live `backend/app/api/v1/` routers and
+the production `organization_features` toggle state — all 70 module toggles ON).
 
 ---
 
@@ -13,6 +14,8 @@ Generated: 2026-04-28
 ### Catalog & Discovery
 - Full-text + faceted catalog search, grid/list toggle
 - AI/semantic search (pgvector embeddings)
+- Federated / unified search across sources
+- Saved searches
 - Item detail: availability, holds, waitlist timeline, wayfinding modal
 - Mood browsing, new arrivals, curated shelves, release radar
 - Series, story arcs, reading orders (comics/manga)
@@ -24,11 +27,11 @@ Generated: 2026-04-28
 - Forgot/reset password
 - Account page: checkouts, holds, ebooks, favorites, history, notifications
 - Security: activity log, alerts, recovery options, connected accounts
-- Family account linking (child/dependent accounts)
+- Family account linking (child/dependent accounts), household management
 - Guest pass form
 
 ### Holds & Checkout
-- Place/manage holds (physical + digital)
+- Place/manage holds (physical + digital), pickup authorization
 - Renew, checkout history
 - Streamlined self-checkout
 - Interlibrary loan requests
@@ -41,7 +44,7 @@ Generated: 2026-04-28
 - Export shelf data
 
 ### Reading Programs
-- Summer reading and other reading programs
+- Summer reading and other reading programs (booklist + paper-log modes)
 - Challenges, leaderboards, certificates (with public verify URL)
 - Achievements, Read-to-Reduce, family reading challenges
 
@@ -61,11 +64,14 @@ Generated: 2026-04-28
 - Parent onboarding wizard (intake, care coordinator, home visits, childcare, connection groups)
 - Teacher portal (reading lists, family challenges, library visit scheduling)
 - Makerspace: equipment catalog, booking, certifications, workshops
+- Immigrant services
+- Adult-literacy tutor matching (learners, tutors, matching, outcomes)
 
 ### Tech Help
 - Self-service guides (WiFi, printing, email, holds, etc.)
 - Computer session timer and reservations
 - Room booking
+- Offline sync
 
 ### Feature-Flagged Public Portals
 - Legal resources hub (calculators, document wizard, bankruptcy browser, court directory, clinics)
@@ -78,7 +84,7 @@ Generated: 2026-04-28
 ### Other Public Pages
 - Branches/locations finder with detail modal
 - About, contact, donate, careers, accessibility statement
-- Ban tracker, intellectual freedom/advocacy pages
+- Ban tracker (+ subscriptions), intellectual freedom/advocacy pages
 - Patron reports dashboard, public library statistics
 - Knowledge base / FAQ chatbot
 - Emergency operations portal (11 sub-pages)
@@ -95,11 +101,12 @@ Generated: 2026-04-28
 - Fine management: payments, payment plans, waivers, receipts, analytics
 - Cash drawer, print notices, end-of-day reconciliation
 - Overdue management
+- Customer-facing display
 
 ### Cataloging
-- Item form, bulk actions, catalog queue
+- Item form, bulk actions, catalog queue, processing queue
 - Manga and comics cataloging (series, volumes, issues, story arcs)
-- MARC batch import, authority lookup
+- MARC batch import, authority lookup, local authority control
 - Z39.50 copy cataloging
 - BIBFRAME/linked data, SPARQL query interface
 - LCSH browsing
@@ -130,6 +137,7 @@ Generated: 2026-04-28
 - PLS export, usage statistics
 - Audit log viewer, audit reversal
 - Journey analytics, staff analytics
+- QR analytics, website analytics
 
 ### Outreach
 - Bookmobile management
@@ -154,6 +162,8 @@ Generated: 2026-04-28
 - Staff picks lists, curated recommendations
 - Review management, content flags moderation
 - Book challenges, book clubs, teen volunteers
+- Staff wellness suite: joy capture, positivity, perfectionism antidotes, professional-judgment support
+- Nudges, engagement surveys, cohorts
 
 ---
 
@@ -170,6 +180,8 @@ Generated: 2026-04-28
 - Learning platform: courses, lessons, learning paths, external resources
 - Strategic planning: goals, milestones, import/export, analytics
 - Branding, meta tags, social sharing, link health checker
+- Digital signage
+- Carbon / sustainability metrics
 - Beta invites, computers management, legal admin
 
 ---
@@ -185,9 +197,33 @@ Generated: 2026-04-28
 
 ---
 
+## Workflow Automation & AI
+
+### Workflow automation engine (staff-facing, rule-based)
+- Triggers: event, schedule, manual
+- Step types: action, condition, delay, notification (branching + waits)
+- Actions: send email/SMS, create transit, update status, generate report, assign
+  task, place/cancel hold, flag account, send to collections, auto-order copies,
+  generate MARC record, check duplicates, assign shelf location, move to hold shelf,
+  notify next in queue
+- Prebuilt templates: Overdue Notice Escalation, Hold Fulfillment, New Item Processing
+- Deterministic (not LLM-driven); executions tracked with per-step status
+
+### AI assistants (Ollama / llama3.2)
+- Chat personalities with system prompts (Ernie, Reader Advisory, Writing Assistant)
+- FAQ chatbot + staff reference chat, grounded on a knowledge-base pipeline (RAG)
+- Admin console: agents, tools, guardrails, usage limits, test console
+- Single-shot generate/chat with retrieval — **not** an autonomous tool-calling agent loop
+
+### Constraint-solver scheduling
+- Hard/soft-constraint optimizer for staff shifts (intelligent scheduling, fair scheduling)
+- Compliance-deadline and tech-booking schedulers via a unified scheduler
+
+---
+
 ## Infrastructure
-- Feature flags (per-library enable/disable on any major feature)
-- RBAC (patron / staff / admin / board_member / director)
+- Feature flags (per-library enable/disable on any major feature — 70 module toggles)
+- RBAC (patron / staff / admin / board_member / director / super_admin)
 - Dual audit system: DB-queryable ops log + HMAC-signed tamper-evident file log
 - Redis caching, pgvector semantic search
 - WebSocket support, SMS/email notifications

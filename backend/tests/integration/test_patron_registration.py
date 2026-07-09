@@ -30,13 +30,12 @@ from sqlalchemy import select
 
 @pytest.fixture(autouse=True)
 def _ensure_routers_registered():
-    import app.main as main_module
-    from app.main import app
-
-    if not main_module._routers_registered:
-        from app.api.v1.registry import register_all_routers
-        register_all_routers(app)
-        main_module._routers_registered = True
+    # Importing app.main triggers register_all_routers(app, ...) at module
+    # import time (see app/main.py), so this fixture just needs to perform
+    # the import once. The previous implementation referenced a nonexistent
+    # app.main._routers_registered guard that raised AttributeError on
+    # every test (matches the fix already applied in tests/api/v1/conftest.py).
+    from app.main import app  # noqa: F401
 
     # Switch the rate limiter to in-memory storage so tests don't need Redis
     from app.core.rate_limit import limiter
