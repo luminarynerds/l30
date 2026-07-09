@@ -63,7 +63,7 @@ async def test_pr_request(test_db, test_admin):
         requester_email="john@example.com",
         requester_phone="555-0100",
         jurisdiction="federal",
-        requested_records="All acquisitions from Jan 2026",
+        description="All acquisitions from Jan 2026",
         date_received=datetime.now(timezone.utc),
         status=PublicRecordsRequestStatus.RECEIVED,
         created_by_id=test_admin.id,
@@ -194,7 +194,7 @@ class TestPublicRecordsRequestSubmission:
             "requester_email": "jane@media.com",
             "requester_phone": "555-0200",
             "jurisdiction": "federal",
-            "requested_records": "Contracts over $10,000 for calendar year 2025",
+            "description": "Contracts over $10,000 for calendar year 2025",
             "date_received": datetime.now(timezone.utc).isoformat(),
             "media_requester": True,
             "commercial_use": False,
@@ -224,7 +224,7 @@ class TestPublicRecordsRequestSubmission:
             "requester_name": "John Research",
             "requester_email": "john@research.edu",
             "jurisdiction": "california",
-            "requested_records": "Board meeting minutes for 2025",
+            "description": "Board meeting minutes for 2025",
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -249,7 +249,7 @@ class TestPublicRecordsRequestSubmission:
             "requester_name": "Test User",
             "requester_email": "test@example.com",
             "jurisdiction": "federal",
-            "requested_records": "Test request",
+            "description": "Test request",
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -424,7 +424,7 @@ class TestPublicRecordsDeadlineAndFees:
             "requester_name": "Test User",
             "requester_email": "test@example.com",
             "jurisdiction": "federal",
-            "requested_records": "Test request",
+            "description": "Test request",
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -456,7 +456,7 @@ class TestPublicRecordsDeadlineAndFees:
             "requester_name": "Test User",
             "requester_email": "test@example.com",
             "jurisdiction": "california",
-            "requested_records": "Test request",
+            "description": "Test request",
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -705,7 +705,7 @@ class TestPublicRecordsAuditLogging:
             "requester_name": "Test User",
             "requester_email": "test@example.com",
             "jurisdiction": "federal",
-            "requested_records": "Test request",
+            "description": "Test request",
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -922,7 +922,7 @@ class TestPublicRecordsCompliance:
             "requester_name": "Test Requester",
             "requester_email": "test@example.com",
             "jurisdiction": "federal",
-            "requested_records": "FOIA Request",
+            "description": "FOIA Request",
             "date_received": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -953,7 +953,7 @@ class TestPublicRecordsCompliance:
             "request_type": "foia",
             # Missing requester info
             "jurisdiction": "federal",
-            "requested_records": "Test",
+            "description": "Test",
         }
 
         response = await client.post(

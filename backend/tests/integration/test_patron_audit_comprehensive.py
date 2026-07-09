@@ -38,14 +38,16 @@ class TestUserRoles:
     """Test all user roles are properly defined and functional."""
 
     def test_all_user_roles_defined(self):
-        """Test all 8 user roles are defined."""
+        """Test all user roles are defined."""
         expected_roles = {
             UserRole.SUPER_ADMIN,
             UserRole.ADMIN,
             UserRole.DIRECTOR,
             UserRole.LEGAL,
+            UserRole.LIBRARY_ADMIN,
             UserRole.STAFF,
             UserRole.PATRON,
+            UserRole.TEACHER,
             UserRole.CHILD,
             UserRole.BOOKMOBILE,
             UserRole.HOMEBOND,
@@ -55,39 +57,39 @@ class TestUserRoles:
 
     def test_super_admin_role_value(self):
         """Test SUPER_ADMIN role has correct value."""
-        assert UserRole.SUPER_ADMIN.value == "SUPER_ADMIN"
+        assert UserRole.SUPER_ADMIN.value == "super_admin"
 
     def test_admin_role_value(self):
         """Test ADMIN role has correct value."""
-        assert UserRole.ADMIN.value == "ADMIN"
+        assert UserRole.ADMIN.value == "admin"
 
     def test_director_role_value(self):
         """Test DIRECTOR role has correct value."""
-        assert UserRole.DIRECTOR.value == "DIRECTOR"
+        assert UserRole.DIRECTOR.value == "director"
 
     def test_legal_role_value(self):
         """Test LEGAL role has correct value."""
-        assert UserRole.LEGAL.value == "LEGAL"
+        assert UserRole.LEGAL.value == "legal"
 
     def test_staff_role_value(self):
         """Test STAFF role has correct value."""
-        assert UserRole.STAFF.value == "STAFF"
+        assert UserRole.STAFF.value == "staff"
 
     def test_patron_role_value(self):
         """Test PATRON role has correct value."""
-        assert UserRole.PATRON.value == "PATRON"
+        assert UserRole.PATRON.value == "patron"
 
     def test_child_role_value(self):
         """Test CHILD role has correct value."""
-        assert UserRole.CHILD.value == "CHILD"
+        assert UserRole.CHILD.value == "child"
 
     def test_bookmobile_role_value(self):
         """Test BOOKMOBILE role has correct value."""
-        assert UserRole.BOOKMOBILE.value == "BOOKMOBILE"
+        assert UserRole.BOOKMOBILE.value == "bookmobile"
 
     def test_homebond_role_value(self):
         """Test HOMEBOND role has correct value."""
-        assert UserRole.HOMEBOND.value == "HOMEBOND"
+        assert UserRole.HOMEBOND.value == "homebond"
 
 
 @pytest.mark.integration
@@ -248,7 +250,7 @@ class TestCOPPACompliance:
 
     async def test_child_under_13_requires_consent(self, test_db):
         """Test child under 13 requires parental consent."""
-        child_dob = date.today() - timedelta(days=365 * 10)  # 10 years old
+        child_dob = date.today().replace(year=date.today().year - 10)  # 10 years old
         child = User(
             email="child@test.com",
             password_hash="hashed",
@@ -268,7 +270,7 @@ class TestCOPPACompliance:
 
     async def test_child_over_13_no_consent_required(self, test_db):
         """Test child over 13 does not require parental consent."""
-        teen_dob = date.today() - timedelta(days=365 * 14)  # 14 years old
+        teen_dob = date.today().replace(year=date.today().year - 14)  # 14 years old
         teen = User(
             email="teen@test.com",
             password_hash="hashed",
@@ -404,6 +406,14 @@ class TestStaffPatronLookup:
 
     async def test_staff_can_view_patron_details(self, test_db, test_staff, test_patron):
         """Test staff can view patron details."""
+        # test_patron (shared conftest fixture) doesn't set library_card --
+        # it's nullable and only assigned via the real registration/card-issue
+        # flow, not this bare-minimum fixture. Assign one here to exercise
+        # staff visibility into it.
+        test_patron.library_card = "TEST-CARD-0001"
+        await test_db.commit()
+        await test_db.refresh(test_patron)
+
         # Verify staff can see patron data
         assert test_patron.email is not None
         assert test_patron.first_name is not None
