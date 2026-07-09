@@ -9996,6 +9996,12 @@
     "loadingHistory": "Cargando historial de EDI…",
     "historyLoadFailed": "Error al cargar el historial de EDI: {error}"
   },
+  "acquisitionsBackorder": {
+    "poBadge": "Pedido pendiente",
+    "poBadgeAriaLabel": "El pedido {poNumber} tiene artículos pendientes de entrega",
+    "lineNoteWithDate": "{quantity} pendientes, entrega prevista {date}",
+    "lineNoteNoDate": "{quantity} pendientes"
+  },
   "staffAcquisition": {
     "selectItemsAndEnsureVendors": "Seleccione los artículos y verifique que existan proveedores y fondos",
     "pleaseSelectAVendorAnd": "Seleccione un proveedor y un fondo",

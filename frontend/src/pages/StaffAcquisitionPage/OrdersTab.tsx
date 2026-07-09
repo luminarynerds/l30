@@ -12,6 +12,7 @@ import EditPurchaseOrderModal from "../../components/acquisition/EditPurchaseOrd
 import RejectPOModal from "../../components/acquisition/RejectPOModal"
 import ReceiveItemsModal from "../../components/acquisition/ReceiveItemsModal"
 import EDIBadge from "../../components/acquisition/edi/EDIBadge"
+import { StatusBadge as SharedStatusBadge } from "@/components/ui/StatusBadge"
 import { groupTransactionsByPO } from "../../components/acquisition/edi/ediStatus"
 import { getEDITransactions, type EDITransaction } from "@/api/domains/admin/edi-api"
 import { useTranslation, getCurrentLocale } from "@/i18n"
@@ -419,6 +420,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
       status: po.status,
       total_amount: po.total_amount,
       total_items: 0,
+      has_backorders: po.has_backorders,
       notes: null,
       items: [],
       created_by_id: 0
@@ -685,6 +687,20 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <StatusBadge status={order.status} />
+                          {order.has_backorders && (
+                            <SharedStatusBadge
+                              variant="warning"
+                              size="sm"
+                              className="focus-within:ring-2"
+                            >
+                              <span aria-label={t('acquisitionsBackorder.poBadgeAriaLabel', {
+                                poNumber: order.po_number,
+                                defaultValue: `PO ${order.po_number} has backordered items`,
+                              })}>
+                                {t('acquisitionsBackorder.poBadge', 'Backordered')}
+                              </span>
+                            </SharedStatusBadge>
+                          )}
                           <EDIBadge
                             poId={order.id}
                             poNumber={order.po_number}

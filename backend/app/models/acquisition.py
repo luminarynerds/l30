@@ -243,6 +243,18 @@ class PurchaseOrder(Base, TimestampMixin):
             return 0
         return sum(item.quantity for item in self.items)
 
+    @property
+    def has_backorders(self) -> bool:
+        """Derived from line items -- no BACKORDERED PurchaseOrderStatus.
+
+        A dedicated status would overlap the existing partial-received
+        state and risk bugs in the fund/cancel logic in
+        _process_order_response (spec decision, 2026-06-17).
+        """
+        if not self.items:
+            return False
+        return any((item.backordered_quantity or 0) > 0 for item in self.items)
+
 
 class PurchaseOrderItem(Base, TimestampMixin):
 
@@ -267,6 +279,11 @@ class PurchaseOrderItem(Base, TimestampMixin):
     received_quantity = Column(Integer, default=0)
 
     notes = Column(Text)
+    # EDI backorder tracking (populated from ORDRSP order responses;
+    # see services/edi/edi_processor.py _process_order_response)
+    backordered_quantity = Column(Integer, nullable=True)
+    expected_ship_date = Column(Date, nullable=True)
+    last_status_at = Column(DateTime(timezone=True), nullable=True)
     # Link to catalog on receipt
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True)
 

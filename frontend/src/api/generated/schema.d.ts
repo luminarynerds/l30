@@ -121622,16 +121622,22 @@ export interface components {
         POItemResponse: {
             /** Author */
             author?: string | null;
+            /** Backordered Quantity */
+            backordered_quantity?: number | null;
             /** Catalog Item Id */
             catalog_item_id: number | null;
             /** Created At */
             created_at?: string | null;
+            /** Expected Ship Date */
+            expected_ship_date?: string | null;
             /** Id */
             id: number;
             /** Is Fully Received */
             is_fully_received: boolean;
             /** Isbn */
             isbn?: string | null;
+            /** Last Status At */
+            last_status_at?: string | null;
             /** Line Total */
             line_total: number;
             /** Notes */
@@ -131146,6 +131152,8 @@ export interface components {
             fund_id?: number | null;
             /** Fund Name */
             fund_name: string | null;
+            /** Has Backorders */
+            has_backorders: boolean;
             /** Id */
             id: number;
             /** Notes */

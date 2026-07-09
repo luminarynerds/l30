@@ -5,7 +5,7 @@ import asyncio
 import json
 from app.core.logging import get_logger
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
 
@@ -480,6 +480,20 @@ class EDIProcessor:
             po_item = isbn_lookup.get(normalized_isbn)
             if not po_item:
                 continue
+
+            # EDI backorder tracking: record every time we hear a status
+            # for this line, and self-correct backordered_quantity /
+            # expected_ship_date to whatever this response reports (only
+            # when the response addresses backorder at all -- None means
+            # "this message didn't mention it," leave prior value alone).
+            po_item.last_status_at = datetime.now(timezone.utc)
+            if resp_item.quantity_backordered is not None:
+                po_item.backordered_quantity = resp_item.quantity_backordered
+                po_item.expected_ship_date = (
+                    resp_item.expected_ship_date.date()
+                    if resp_item.expected_ship_date
+                    else None
+                )
 
             old_line_total = po_item.line_total
 
