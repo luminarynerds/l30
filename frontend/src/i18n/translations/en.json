@@ -9995,6 +9995,10 @@
     "loadingHistory": "Loading EDI history…",
     "historyLoadFailed": "Failed to load EDI history: {error}"
   },
+  "acquisitionsBackorder": {
+    "poBadge": "Backordered",
+    "poBadgeAriaLabel": "PO {poNumber} has backordered items"
+  },
   "staffAcquisition": {
     "selectItemsAndEnsureVendors": "Select items and ensure vendors/funds exist",
     "pleaseSelectAVendorAnd": "Please select a vendor and fund",
