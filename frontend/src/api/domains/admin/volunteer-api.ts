@@ -47,14 +47,6 @@ export interface ApplicationApprovalData {
   orientation_scheduled?: string
 }
 
-export interface VolunteerAvailability {
-  day_of_week: number
-  start_time: string
-  end_time: string
-  frequency?: string
-  notes?: string
-}
-
 /** Payload for POST /shifts. Field names/requiredness mirror ShiftCreateRequest. */
 export interface ShiftCreateData {
   title: string
@@ -124,15 +116,6 @@ export interface VolunteerSkill {
   proficiency_level?: string
   years_of_experience?: number
   description?: string
-}
-
-export interface VolunteerRecognition {
-  recognition_type: string
-  title: string
-  description?: string
-  awarded_date: string
-  awarded_by?: number
-  certificate_url?: string
 }
 
 // Plain-language labels for HourLogStatus enum values.
@@ -303,20 +286,6 @@ export const volunteerApi = {
         trainer_id: trainerId,
         completion_notes: completionNotes,
       }
-    );
-  },
-
-  // ========================================================================
-  // Availability
-  // ========================================================================
-
-  /**
-   * Set volunteer availability preferences
-   */
-  setAvailability: async (volunteerId: number, availabilityData: VolunteerAvailability) => {
-    return await api.post(
-      `${BASE_URL}/${volunteerId}/availability`,
-      availabilityData
     );
   },
 
@@ -515,7 +484,7 @@ export const volunteerApi = {
   },
 
   // ========================================================================
-  // Milestones & Recognition
+  // Milestones
   // ========================================================================
 
   /**
@@ -526,108 +495,6 @@ export const volunteerApi = {
       ? `${BASE_URL}/${volunteerId}/milestones`
       : `${BASE_URL}/me/milestones`;
     return await api.get(url);
-  },
-
-  /**
-   * Record volunteer recognition/award (staff only)
-   */
-  recordRecognition: async (volunteerId: number, recognitionData: VolunteerRecognition) => {
-    return await api.post(
-      `${BASE_URL}/${volunteerId}/recognition`,
-      recognitionData
-    );
-  },
-
-  // ========================================================================
-  // Communication
-  // ========================================================================
-
-  /**
-   * Send communication to volunteer (staff only)
-   */
-  sendCommunication: async (
-    volunteerId: number,
-    subject: string,
-    messageBody: string,
-    communicationType: string,
-    category?: string
-  ) => {
-    return await api.post(
-      `${BASE_URL}/${volunteerId}/communicate`,
-      {
-        subject,
-        message_body: messageBody,
-        communication_type: communicationType,
-        category,
-      }
-    );
-  },
-
-  /**
-   * Get communication history
-   */
-  getCommunications: async (volunteerId?: number) => {
-    const url = volunteerId
-      ? `${BASE_URL}/${volunteerId}/communications`
-      : `${BASE_URL}/me/communications`;
-    return await api.get(url);
-  },
-
-  // ========================================================================
-  // Reference Letters
-  // ========================================================================
-
-  /**
-   * Generate reference letter for volunteer (staff only)
-   */
-  generateReferenceLetter: async (
-    volunteerId: number,
-    purpose: string,
-    recipientName?: string,
-    recipientOrganization?: string
-  ) => {
-    return await api.post(
-      `${BASE_URL}/${volunteerId}/reference-letter`,
-      {
-        purpose,
-        recipient_name: recipientName,
-        recipient_organization: recipientOrganization,
-      }
-    );
-  },
-
-  /**
-   * Get volunteer reference letters
-   */
-  getReferenceLetters: async (volunteerId?: number) => {
-    const url = volunteerId
-      ? `${BASE_URL}/${volunteerId}/reference-letters`
-      : `${BASE_URL}/me/reference-letters`;
-    return await api.get(url);
-  },
-
-  /**
-   * Share reference letter with volunteer (staff only)
-   */
-  shareReferenceLetter: async (letterId: number) => {
-    return await api.post(
-      `${BASE_URL}/reference-letters/${letterId}/share`
-    );
-  },
-
-  /**
-   * Send reference letter to recipient (staff only)
-   */
-  sendReferenceLetter: async (
-    letterId: number,
-    recipientEmail: string
-  ) => {
-    return await api.post(
-      `${BASE_URL}/reference-letters/${letterId}/send`,
-      {
-        recipient_email: recipientEmail,
-      }
-    );
   },
 
   // ========================================================================
