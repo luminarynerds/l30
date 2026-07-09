@@ -11,9 +11,6 @@ Provides endpoints for:
 - Hour logging and verification
 - Recognition milestones
 - Skill matching to opportunities
-- Availability preferences
-- Communication tools
-- Reference letter generation
 - Volunteer appreciation tracking
 """
 from datetime import date, datetime, timezone
@@ -29,17 +26,17 @@ from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...models.volunteer import (
-    AppreciationRecord, AvailabilityPreference, BackgroundCheck,
-    ReferenceLetter, RecognitionAward, ShiftSignup, SkillMatch,
+    AppreciationRecord, BackgroundCheck,
+    ShiftSignup, SkillMatch,
     SkillOpportunity, TrainingRecord, TrainingType, Volunteer,
     VolunteerApplication, VolunteerApplicationStatus,
-    VolunteerCommunication, GeneralVolunteerHourLog, HourLogStatus,
+    GeneralVolunteerHourLog, HourLogStatus,
     VolunteerMilestone, VolunteerShift, VolunteerSkill, VolunteerRoleCategory
 )
 from ...services.volunteer_service import (
-    AppreciationService, AvailabilityService, BackgroundCheckService,
-    CommunicationService, HourLogService, MilestoneService,
-    ReferenceLetterService, ShiftService, SkillMatchingService,
+    AppreciationService, BackgroundCheckService,
+    HourLogService, MilestoneService,
+    ShiftService, SkillMatchingService,
     TrainingService, VolunteerApplicationService,
     VolunteerProfileService
 )
@@ -464,33 +461,6 @@ async def get_my_appreciation(
     ]
 
 
-@router.get("/me/communications")
-async def get_my_communications(
-    current_user: User = Depends(require_authenticated),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get current user's volunteer communications."""
-    volunteer = await _get_current_volunteer(current_user, db)
-    if not volunteer:
-        return []
-    result = await db.execute(
-        select(VolunteerCommunication)
-        .where(VolunteerCommunication.volunteer_id == volunteer.id)
-        .order_by(VolunteerCommunication.sent_at.desc())
-    )
-    comms = result.scalars().all()
-    return [
-        {
-            "id": c.id,
-            "subject": c.subject,
-            "message": c.message_body,
-            "sent_at": c.sent_at,
-        }
-        for c in comms
-    ]
-
-
-
 # ============================================================================
 # Staff-Only: Application Review
 # ============================================================================
@@ -727,42 +697,6 @@ async def get_volunteer_training(
         }
         for record in records
     ]
-
-
-# ============================================================================
-# Availability Endpoints
-# ============================================================================
-
-@router.post("/{volunteer_id}/availability")
-async def set_availability(
-    volunteer_id: int,
-    availability_data: dict,
-    current_user: User = Depends(require_authenticated),
-    db: AsyncSession = Depends(get_db),
-):
-    """Set volunteer availability preferences."""
-    # Non-staff can only set their own availability
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        from ...models.volunteer import Volunteer
-        result = await db.execute(select(Volunteer).where(Volunteer.id == volunteer_id))
-        vol = result.scalar_one_or_none()
-        if not vol or vol.user_id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
-    try:
-        preference = await AvailabilityService.set_availability(
-            db=db,
-            volunteer_id=volunteer_id,
-            availability_data=availability_data
-        )
-        return {
-            "volunteer_id": volunteer_id,
-            "availability_type": preference.availability_type,
-            "available_days": preference.available_days,
-            "max_hours_per_week": preference.max_hours_per_week,
-            "message": "Availability preferences updated"
-        }
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -1316,127 +1250,6 @@ async def get_volunteer_milestones(
             "celebration_message": milestone.celebration_message
         }
         for milestone in milestones
-    ]
-
-
-@router.post("/{volunteer_id}/recognition", dependencies=[Depends(require_staff)])
-async def record_recognition(
-    volunteer_id: int,
-    recognition_data: dict,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """Record recognition/award for volunteer."""
-    try:
-        award = await RecognitionAward(
-            volunteer_id=volunteer_id,
-            awarded_by_id=current_user.id,
-            **recognition_data
-        )
-        db.add(award)
-        await db.commit()
-        return {
-            "id": award.id,
-            "award_name": award.award_name,
-            "award_type": award.award_type,
-            "message": "Recognition recorded"
-        }
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
-
-
-# ============================================================================
-# Communication Endpoints
-# ============================================================================
-
-@router.post("/{volunteer_id}/communicate", dependencies=[Depends(require_staff)])
-async def send_volunteer_communication(
-    volunteer_id: int,
-    subject: str,
-    message_body: str,
-    communication_type: str,
-    category: Optional[str] = None,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """Send communication to volunteer."""
-    try:
-        comm = await CommunicationService.send_communication(
-            db=db,
-            volunteer_id=volunteer_id,
-            subject=subject,
-            message_body=message_body,
-            communication_type=communication_type,
-            sent_by_id=current_user.id,
-            category=category
-        )
-        return {
-            "id": comm.id,
-            "volunteer_id": volunteer_id,
-            "subject": subject,
-            "sent_at": comm.sent_at,
-            "message": "Communication sent"
-        }
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
-
-
-# ============================================================================
-# Reference Letter Endpoints
-# ============================================================================
-
-@router.post("/{volunteer_id}/reference-letter", dependencies=[Depends(require_staff)])
-async def generate_reference_letter(
-    volunteer_id: int,
-    purpose: str,
-    recipient_name: Optional[str] = None,
-    recipient_organization: Optional[str] = None,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """Generate reference letter for volunteer."""
-    try:
-        letter = await ReferenceLetterService.generate_reference_letter(
-            db=db,
-            volunteer_id=volunteer_id,
-            purpose=purpose,
-            generated_by_id=current_user.id,
-            recipient_name=recipient_name,
-            recipient_organization=recipient_organization
-        )
-        return {
-            "id": letter.id,
-            "volunteer_id": volunteer_id,
-            "purpose": purpose,
-            "title": letter.letter_title,
-            "message": "Reference letter generated"
-        }
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
-
-
-@router.get("/{volunteer_id}/reference-letters")
-async def get_volunteer_reference_letters(
-    volunteer_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
-):
-    """Get volunteer's reference letters."""
-    result = await db.execute(
-        select(ReferenceLetter)
-        .where(ReferenceLetter.volunteer_id == volunteer_id)
-    )
-    letters = result.scalars().all()
-
-    return [
-        {
-            "id": letter.id,
-            "purpose": letter.purpose,
-            "recipient_name": letter.recipient_name,
-            "generated_at": letter.generated_at,
-            "shared_with_volunteer_at": letter.shared_with_volunteer_at
-        }
-        for letter in letters
     ]
 
 
