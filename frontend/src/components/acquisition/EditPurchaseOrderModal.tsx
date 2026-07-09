@@ -23,6 +23,14 @@ interface PurchaseOrderItem {
   quantity: number
   unit_price: number
   notes: string | null
+  backordered_quantity: number | null
+  expected_ship_date: string | null
+}
+
+function formatShipDate(value: string): string {
+  return new Date(value).toLocaleDateString('en-US', {
+    year: 'numeric', month: 'short', day: 'numeric',
+  })
 }
 
 interface PurchaseOrderDetail {
@@ -605,7 +613,26 @@ export default function EditPurchaseOrderModal({
                       </tr>
                     ) : (
                       <tr key={item.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown">
-                        <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">{item.title}</td>
+                        <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">
+                          {item.title}
+                          {item.backordered_quantity != null && item.backordered_quantity > 0 && (
+                            <div className="mt-1 flex items-center gap-1 text-xs text-status-warning-700 dark:text-status-warning-300">
+                              <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                              <span>
+                                {item.expected_ship_date
+                                  ? t('acquisitionsBackorder.lineNoteWithDate', {
+                                      quantity: item.backordered_quantity,
+                                      date: formatShipDate(item.expected_ship_date),
+                                      defaultValue: `${item.backordered_quantity} backordered, expected ${formatShipDate(item.expected_ship_date)}`,
+                                    })
+                                  : t('acquisitionsBackorder.lineNoteNoDate', {
+                                      quantity: item.backordered_quantity,
+                                      defaultValue: `${item.backordered_quantity} backordered`,
+                                    })}
+                              </span>
+                            </div>
+                          )}
+                        </td>
                         <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{item.author || '-'}</td>
                         <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{item.isbn || '-'}</td>
                         <td className="px-4 py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">{item.quantity}</td>

@@ -9997,7 +9997,9 @@
   },
   "acquisitionsBackorder": {
     "poBadge": "Backordered",
-    "poBadgeAriaLabel": "PO {poNumber} has backordered items"
+    "poBadgeAriaLabel": "PO {poNumber} has backordered items",
+    "lineNoteWithDate": "{quantity} backordered, expected {date}",
+    "lineNoteNoDate": "{quantity} backordered"
   },
   "staffAcquisition": {
     "selectItemsAndEnsureVendors": "Select items and ensure vendors/funds exist",
