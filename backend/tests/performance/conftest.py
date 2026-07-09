@@ -29,10 +29,20 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 # ---------------------------------------------------------------------------
 # Environment setup (must happen before app imports)
 # ---------------------------------------------------------------------------
-_postgres_url = os.environ.get(
-    "TEST_DATABASE_URL",
-    "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test",
-)
+# Respect an already-explicit Postgres DATABASE_URL (e.g. set by the test
+# recipe/CI) instead of unconditionally stomping it. Unconditional overwrite
+# used to replace a valid recipe DATABASE_URL with a hardcoded stale default
+# (lsc:lsc_dev_pwd@localhost -- an old project's dev creds, not this one's),
+# silently breaking every test collected after this conftest imported in the
+# same pytest session.
+_existing_db_url = os.environ.get("DATABASE_URL", "")
+if _existing_db_url and "asyncpg" in _existing_db_url:
+    _postgres_url = _existing_db_url
+else:
+    _postgres_url = os.environ.get(
+        "TEST_DATABASE_URL",
+        "postgresql+asyncpg://lsc:lsc_dev_pwd@localhost:5432/lsc_test",
+    )
 os.environ["DATABASE_URL"] = _postgres_url
 os.environ.setdefault("SECRET_KEY", "perf-test-secret-key")
 os.environ.setdefault("ENVIRONMENT", "test")
