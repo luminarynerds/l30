@@ -7,7 +7,7 @@ Revises: bc_waitlist_001
 Create Date: 2026-05-20 00:00:00.000000+00:00
 
 Adds the two governance tables that scaffold the impact-measurement
-layer (spec: docs/superpowers/specs/2026-05-19-l30-impact-measurement-layer.md):
+layer:
 
   * ``outcome_indicators`` — catalog of community-level outcomes the
     library is willing to claim contribution to. Approval-gated.

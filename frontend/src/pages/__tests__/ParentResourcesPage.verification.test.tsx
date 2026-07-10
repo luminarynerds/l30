@@ -4,9 +4,7 @@
  *
  * Vitest for the verification-trail UI on ParentResourcesPage.
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md
- *
- * Covers (per spec testing section):
+ * Covers:
  *   - Item renders "Verified ..." line when last_verified_at is set.
  *   - Item renders "Not yet re-verified" when last_verified_at is null.
  *   - Stale item gets the stale style + "(over N months ago)" suffix.

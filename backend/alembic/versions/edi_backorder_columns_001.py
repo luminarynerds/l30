@@ -14,7 +14,6 @@ structured data. This adds three nullable columns so acquisitions staff get
 a live per-line/per-PO backorder view instead of grepping notes.
 
 Additive and nullable -- no backfill needed, existing rows get NULL.
-Spec: docs/superpowers/specs/2026-06-17-l30-edi-backorder-chasing-design.md
 (Part A). Pre-approved by Sam 2026-06-17 as additive.
 
 Idempotent: ADD COLUMN IF NOT EXISTS because init_db.py auto-creates tables

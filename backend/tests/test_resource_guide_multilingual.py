@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Backend tests for the parent-resource multilingual surface.
 
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
-
 Covers:
   * ``GET /api/v1/parent-onboarding/resource-guide/sections?lang=es``
     substitutes title/description with the Spanish translation when
