@@ -25,12 +25,13 @@ curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/setup.sh
 curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/branding.json.example
 chmod +x setup.sh
 ./setup.sh
-docker compose -f docker-compose.dist.yml up -d
+docker compose -f docker-compose.dist.yml up -d --build
 ```
 
 The setup script generates secrets, asks for your library name and domain,
-and creates your configuration files. Pre-built images are pulled from
-GitHub Container Registry -- no build step required.
+and creates your configuration files. The first `up --build` compiles the
+backend and frontend images from this repo (10-20 minutes on a small VPS);
+later restarts reuse them.
 
 For detailed instructions, see [INSTALL.md](INSTALL.md) (for non-technical
 librarians) or [SELF_HOSTING.md](SELF_HOSTING.md) (for sysadmins).

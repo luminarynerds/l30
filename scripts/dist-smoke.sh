@@ -39,7 +39,7 @@ COMPOSE=(docker compose -f "$COMPOSE_FILE" -p "$PROJECT")
 
 DOMAIN="yourlibrary.example"
 EMAIL="admin@yourlibrary.example"
-LIBRARY_NAME="City of Orange Public Library"
+LIBRARY_NAME="Example Public Library"
 ADMIN_PASSWORD="Sm0ke-Test-Passw0rd-1"
 
 HOST="127.0.0.1"
