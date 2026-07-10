@@ -24,7 +24,19 @@ NC='\033[0m' # No Color
 
 # Configuration
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-COMPOSE_FILE="$SCRIPT_DIR/docker-compose.prod.yml"
+
+# Prefer the operator's prod compose (Sam's l30.org deployment). Fresh dist
+# installs only ship docker-compose.dist.yml -- docker-compose.prod.yml is
+# operator-only and stripped from public cuts.
+if [ -f "$SCRIPT_DIR/docker-compose.prod.yml" ]; then
+    COMPOSE_FILE="$SCRIPT_DIR/docker-compose.prod.yml"
+elif [ -f "$SCRIPT_DIR/docker-compose.dist.yml" ]; then
+    COMPOSE_FILE="$SCRIPT_DIR/docker-compose.dist.yml"
+else
+    echo -e "${RED}[-]${NC} No docker-compose.prod.yml or docker-compose.dist.yml found in $SCRIPT_DIR" >&2
+    exit 1
+fi
+
 BACKUP_BASE="$SCRIPT_DIR/backups"
 DAILY_BACKUP_DIR="$BACKUP_BASE/database"
 TIMESTAMP=$(date +%Y%m%d-%H%M%S)
