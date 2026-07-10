@@ -6,8 +6,6 @@ Admin Integrations Status router.
 Read-only view of which external integrations are wired up plus a Test button
 per integration. Recipients of test emails are hard-coded server-side to the
 calling admin's address -- the request body is never trusted for routing.
-
-See spec: docs/superpowers/specs/2026-05-14-l30-system-integrations-status-spec.md
 """
 
 from fastapi import APIRouter, Depends

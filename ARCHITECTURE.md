@@ -125,7 +125,7 @@ Database is exposed on host port 5434 (not 5432) for direct access without confl
 
 | Domain | Key Models | Description |
 |--------|-----------|-------------|
-| Core | User, Branch, Permission | Users with 9 roles, multi-branch support |
+| Core | User, Branch, Permission | Users with 11 roles, multi-branch support |
 | Circulation | Checkout, Hold, Fine | Check in/out, holds queue, fine management |
 | Catalog | CatalogItem, Series, Comic | Books, audiobooks, comics, manga |
 | Events | Event, EventRegistration, EventReview | Programs, registration, feedback |
@@ -152,7 +152,7 @@ Database is exposed on host port 5434 (not 5432) for direct access without confl
 ## Authentication and Authorization
 
 - JWT-based: Access tokens issued on login, passed via Authorization header
-- 9 roles (highest to lowest privilege): SUPER_ADMIN, ADMIN, DIRECTOR, LEGAL, STAFF, BOOKMOBILE, HOMEBOND, PATRON, CHILD
+- 11 roles (highest to lowest privilege): SUPER_ADMIN, ADMIN, DIRECTOR, LEGAL, LIBRARY_ADMIN, STAFF, TEACHER, BOOKMOBILE, HOMEBOND, PATRON, CHILD
 - Role enforcement: Dependency injection (require_admin(), require_staff(), check_staff_access()) in route decorators
 - COPPA compliance: Age threshold of 13, CHILD role for minors
 - Patron statuses: ACTIVE, SUSPENDED (auto-liftable), BLOCKED (manual), DECEASED
@@ -204,5 +204,5 @@ Database is exposed on host port 5434 (not 5432) for direct access without confl
 - Generated types: Frontend TypeScript types generated from backend OpenAPI schema, not manually maintained.
 - Seed-first development: Rich seed data so the app looks lived-in from first run.
 - Feature guards: Routes are conditionally enabled via feature flags, allowing libraries to activate only the modules they need.
-- Rate limiting: slowapi integrated but intentionally disabled during current testing phase.
+- Rate limiting: slowapi integrated and enabled by default, in observe-only mode (limits are classified and logged but not enforced). Set `RATE_LIMIT_OBSERVE_ONLY=false` to actually throttle.
 - OpenTelemetry: Full observability stack (traces for FastAPI, SQLAlchemy, Redis, httpx) with OTLP exporter.

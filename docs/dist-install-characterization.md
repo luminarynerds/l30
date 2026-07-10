@@ -31,8 +31,7 @@ placeholders, no domain/name/email filled in), and the script exits 1 with no
 error message pointing at the real cause (the failure looks like a raw shell
 syntax error, not "wrong sed dialect"). No `gsed` was available to work around it.
 I reproduced the substitutions manually in Python to get a usable `.env` for the
-rest of this characterization (see `.superpowers/sdd/scratch-setup-env.sh`,
-gitignored, not part of this commit).
+rest of this characterization.
 
 Prod is Linux so this doesn't block the VPS today, but it blocks any contributor,
 onboarding demo, or fork evaluation done from a Mac laptop — plausible for the

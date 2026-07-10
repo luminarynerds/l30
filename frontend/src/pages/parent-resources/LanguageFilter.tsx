@@ -7,8 +7,6 @@
  * than a comfortable horizontal scan -- a community might serve 10+
  * languages once translations land.
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
- *
  * Behavior:
  *  - Sorted alphabetically by autonym; "All languages" pinned first.
  *  - "All languages" maps to the empty string, which the parent maps

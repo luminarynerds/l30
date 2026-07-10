@@ -51,7 +51,7 @@
 
 > Notable: AI inference is **fully local** (Ollama) — there is **no third-party
 > AI SDK** in the dependency set. The lone external-AI package (`anthropic`) was
-> removed 2026-06-02 (PR #1347) with the AI support agent. `paramiko` exists for
+> removed 2026-06-02 with the AI support agent. `paramiko` exists for
 > EDI SFTP, not general remote access.
 
 ## Frontend — runtime (`package.json`, 28)
