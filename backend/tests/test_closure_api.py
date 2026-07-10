@@ -33,10 +33,10 @@ auth/404 checks in each resource's own class.
 NOTE: this file was previously gutted -- every test built a payload into a
 discarded `_ = {...}` with the actual client call and all asserts commented
 out, so every test "passed" vacuously with zero real coverage of this API.
-Restored 2026-07 against the API as it currently exists; see the
-TestClosureNotFoundBehavior xfail tests for two real bugs found in the
-process (routes missing the try/except ValueError -> 404 their sibling
-GET endpoints have).
+Restored 2026-07 against the API as it currently exists. The restoration
+surfaced four write routes that returned server errors instead of 404 for a
+missing closure/branch id; those routes were fixed alongside this file
+(fix/audit-routing), so TestClosureNotFoundBehavior asserts 404 plainly.
 """
 
 from datetime import date, datetime, time, timedelta, timezone
@@ -186,20 +186,6 @@ class TestCloseTodayEndpoint:
         assert data["website_updated"] is False
         assert data["partner_organizations_notified"] is False
 
-    @pytest.mark.xfail(
-        reason=(
-            "BUG: close_today's route handler (branches.py:840-868) awaits "
-            "ClosureManagementService.close_today with no try/except. A "
-            "nonexistent branch_id raises ValueError inside the service "
-            "(closure_management_service.py:49-50), which is uncaught here, so "
-            "the request fails with a server error instead of a 404 like every "
-            "other not-found path in this API. This test documents the CORRECT "
-            "expected behavior and should start passing once the route catches "
-            "ValueError and raises HTTPException(404), matching the sibling GET "
-            "closure endpoints (e.g. get_closure_status, branches.py:879-882)."
-        ),
-        strict=False,
-    )
     async def test_close_today_nonexistent_branch(self, admin_client: AsyncClient):
         response = await admin_client.post(
             "/api/v1/branches/999999999/closures/close-today",
@@ -768,13 +754,10 @@ NONEXISTENT_CLOSURE_ID = 999_999_999
 
 
 class TestClosureNotFoundBehavior:
-    """A missing closure_id should 404 everywhere. It does on the five GET
-    endpoints (they wrap the service call in try/except ValueError ->
-    HTTPException(404), e.g. branches.py:879-882). It does NOT on the three
-    write endpoints below -- those call the service directly with no
-    try/except, so ValueError propagates unhandled instead of becoming a
-    404. See the xfail test for details; this is a real bug, reported
-    rather than silently asserted-around.
+    """A missing closure_id must 404 everywhere: every closure route wraps its
+    service call in try/except ValueError -> HTTPException(404) (e.g.
+    branches.py:879-882). The three write endpoints below lacked that wrap
+    until fix/audit-routing added it; these tests hold the line.
     """
 
     @pytest.mark.parametrize("method,path_template,payload", READ_404_ENDPOINTS, ids=READ_404_IDS)
@@ -792,23 +775,6 @@ class TestClosureNotFoundBehavior:
         message = response.json()["error"]["message"]
         assert "not found" in message.lower()
 
-    @pytest.mark.xfail(
-        reason=(
-            "BUG: update_external_services (branches.py:941-958), notify_partners "
-            "(branches.py:961-974), and schedule_reopening (branches.py:977-990) "
-            "all await their ClosureManagementService method with no try/except, "
-            "unlike get_closure_status/get_closure_completion/get_patrons_with_holds/"
-            "get_affected_events/get_staff_notification_list, which all catch "
-            "ValueError and raise HTTPException(404). The service raises "
-            "ValueError(f'Closure {id} not found') in each case (see "
-            "closure_management_service.py:441-442, 477-478, 514-515) -- uncaught, "
-            "so a missing closure_id fails with a server error instead of a 404 "
-            "for these three write endpoints specifically. This test documents the "
-            "CORRECT expected behavior and should start passing once each route "
-            "adds the same try/except pattern its GET siblings already use."
-        ),
-        strict=False,
-    )
     @pytest.mark.parametrize("method,path_template,payload", WRITE_404_ENDPOINTS, ids=WRITE_404_IDS)
     async def test_write_endpoints_404_for_missing_closure(
         self,
