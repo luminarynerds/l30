@@ -137,6 +137,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close closure management"
             className="text-white hover:bg-status-danger-700 p-2 rounded"
           >
             <X className="w-6 h-6" />
@@ -150,6 +151,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
               (tab) => (
                 <button
                   key={tab}
+                  aria-pressed={activeTab === tab}
                   onClick={() =>
                     setActiveTab(
                       tab as
