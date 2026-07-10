@@ -95,7 +95,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     staff_catalog = _lazy_import('app.api.v1.staff.catalog')
     staff_acquisition_rationales = _lazy_import('app.api.v1.staff.acquisition_rationales')
     staff_collection_memory = _lazy_import('app.api.v1.staff.collection_memory')
-    archival_collections = _lazy_import('app.api.v1.archival_collections')
     catalog_recommendations = _lazy_import('app.api.v1.catalog_recommendations')
     discover = _lazy_import('app.api.v1.discover')
     staff_curated_recs = _lazy_import('app.api.v1.staff.curated_recommendations')
@@ -129,7 +128,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(staff_catalog.router, prefix="/api/v1")
     app.include_router(staff_acquisition_rationales.router, prefix="/api/v1")
     app.include_router(staff_collection_memory.router, prefix="/api/v1")
-    app.include_router(archival_collections.router, prefix="/api/v1")
     app.include_router(catalog_recommendations.router, prefix="/api/v1")
     # Discover router uses literal-only routes today; no /{id} sibling
     # mounted at the same prefix, so router shadowing is N/A. If a paired
