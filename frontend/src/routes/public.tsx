@@ -332,7 +332,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="parent-mentors/volunteer" element={withFeature('community_features_enabled', <ParentMentorVolunteerPage />)} />
       <Route path="volunteer/apply" element={withAuthFeature("volunteers_enabled", <VolunteerApplyPage />)} />
       <Route path="connect" element={withPlatform(<LibrarianConnectPage />)} />
-      <Route path="demo" element={<DemoLandingPage />} />
+      <Route path="demo" element={withPlatform(<DemoLandingPage />)} />
       <Route path="request/:ebookId" element={<BookRequestPage />} />
       <Route path="*" element={<NotFoundPage />} />
   </>
