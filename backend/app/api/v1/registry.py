@@ -118,7 +118,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     indie_author_follow = _lazy_import("app.api.v1.indie_author_follow")
     indie_content_preferences = _lazy_import("app.api.v1.indie_content_preferences")
     mood_categories = _lazy_import("app.api.v1.mood_categories")
-    discover = _lazy_import("app.api.v1.discover")
     waitlist = _lazy_import("app.api.v1.waitlist")
 
     app.include_router(auth.router, prefix="/api/v1")
@@ -132,16 +131,15 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(staff_collection_memory.router, prefix="/api/v1")
     app.include_router(archival_collections.router, prefix="/api/v1")
     app.include_router(catalog_recommendations.router, prefix="/api/v1")
-    app.include_router(discover.router, prefix="/api/v1")
-    app.include_router(staff_curated_recs.router, prefix="/api/v1")
-    app.include_router(staff_circulation_policy.router, prefix="/api/v1")
-    app.include_router(mood_categories.public_router, prefix="/api/v1")
-    app.include_router(mood_categories.admin_router, prefix="/api/v1")
     # Discover router uses literal-only routes today; no /{id} sibling
     # mounted at the same prefix, so router shadowing is N/A. If a paired
     # admin router lands later, mount this one BEFORE it (see
     # feedback_l30_fastapi_router_shadowing).
     app.include_router(discover.router, prefix="/api/v1")
+    app.include_router(staff_curated_recs.router, prefix="/api/v1")
+    app.include_router(staff_circulation_policy.router, prefix="/api/v1")
+    app.include_router(mood_categories.public_router, prefix="/api/v1")
+    app.include_router(mood_categories.admin_router, prefix="/api/v1")
     app.include_router(organization_features.router, prefix="/api/v1")
     app.include_router(system_status.router, prefix="/api/v1")
     app.include_router(site_search.router, prefix="/api/v1")
