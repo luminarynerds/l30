@@ -1507,8 +1507,17 @@ async def create_module(
     module = Module(**module_data)
     db.add(module)
     await db.commit()
-    await db.refresh(module)
-    return module
+    # Re-fetch with selectinload across the whole tree so async serialization
+    # doesn't trip MissingGreenlet on relationship access -- ModuleResponse
+    # nests LessonResponse, which itself needs `variants`, so a shallow
+    # db.refresh(attribute_names=["lessons"]) isn't enough (same idiom as
+    # the course-import re-fetch above).
+    result = await db.execute(
+        select(Module)
+        .options(selectinload(Module.lessons).selectinload(Lesson.variants))
+        .where(Module.id == module.id)
+    )
+    return result.scalar_one()
 
 
 @router.put("/modules/{module_id}", response_model=ModuleResponse)
@@ -1532,8 +1541,18 @@ async def update_module(
         setattr(module, field, value)
 
     await db.commit()
-    await db.refresh(module)
-    return module
+    # Re-fetch with selectinload across the whole tree so async serialization
+    # doesn't trip MissingGreenlet on relationship access -- ModuleResponse
+    # nests LessonResponse, which itself needs `variants`, so a shallow
+    # db.refresh(attribute_names=["lessons"]) isn't enough: it reloads the
+    # `lessons` collection but not each lesson's own `variants` (same idiom
+    # as the course-import re-fetch elsewhere in this file).
+    result = await db.execute(
+        select(Module)
+        .options(selectinload(Module.lessons).selectinload(Lesson.variants))
+        .where(Module.id == module_id)
+    )
+    return result.scalar_one()
 
 
 @router.delete("/modules/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -1570,7 +1589,10 @@ async def create_lesson(
     lesson = Lesson(**lesson_data)
     db.add(lesson)
     await db.commit()
-    await db.refresh(lesson)
+    # Refresh + eager-load the `variants` relationship so LessonResponse
+    # serialization doesn't trip MissingGreenlet on lazy access (same
+    # pattern as create_stub_lesson / duplicate_lesson below).
+    await db.refresh(lesson, attribute_names=["variants"])
     return lesson
 
 
@@ -1699,7 +1721,10 @@ async def update_lesson(
         setattr(lesson, field, value)
 
     await db.commit()
-    await db.refresh(lesson)
+    # Refresh + eager-load `variants` so LessonResponse serialization
+    # doesn't trip MissingGreenlet on lazy access (commit expires the
+    # selectinload above; same pattern as create_stub_lesson / duplicate_lesson).
+    await db.refresh(lesson, attribute_names=["variants"])
     return lesson
 
 
