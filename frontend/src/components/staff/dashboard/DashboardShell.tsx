@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useEffect, Suspense, useCallback } from 'react'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, Clock } from 'lucide-react'
 import { ToneProvider } from '@/contexts/ToneContext'
 import { useDashboardProfile } from '@/hooks/useDashboardProfile'
 import { updateDashboardProfile, DashboardFunction, DashboardTone } from '@/api/staff-api/dashboard-profile'
@@ -13,6 +13,7 @@ import DashboardSettings from './DashboardSettings'
 import StaffMessages from './panels/StaffMessages'
 import MyCourses from './panels/MyCourses'
 import TodayCard from './panels/TodayCard'
+import MyShiftsTile from './MyShiftsTile'
 import { lazyWithRetry } from '../../../utils/lazyWithRetry'
 import { getCurrentLocale } from '@/i18n'
 
@@ -223,6 +224,13 @@ export default function DashboardShell() {
               {currentFunction !== 'front_desk' && (
                 <>
                   <h3 className="text-sm font-semibold text-earth-600 dark:text-earth-400 uppercase tracking-wider px-1">Personal</h3>
+                  <div>
+                    <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1.5 mb-2">
+                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                      My shifts
+                    </p>
+                    <MyShiftsTile />
+                  </div>
                   <StaffMessages />
                   <MyCourses />
                 </>
