@@ -28,8 +28,6 @@ from .notifications import (
     MakerspaceNotificationService,
     DeliveryNotificationService,
     AlertNotificationService,
-    AuthorNotificationService,
-    ReviewNotificationService,
     # Template provider
     DomainTemplateProvider,
     # Facade and factory
@@ -70,8 +68,6 @@ __all__ = [
     "MakerspaceNotificationService",
     "DeliveryNotificationService",
     "AlertNotificationService",
-    "AuthorNotificationService",
-    "ReviewNotificationService",
     # Template provider
     "DomainTemplateProvider",
     # Facade and factory (backward compatibility)
