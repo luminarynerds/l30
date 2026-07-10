@@ -988,24 +988,14 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(sld_reports.router, prefix="/api/v1")
 
     # Strategic planning sub-packages
-    strategic_sub_analytics = _lazy_import('app.api.v1.strategic.analytics')
     strategic_attachments = _lazy_import('app.api.v1.strategic.attachments')
     strategic_collaboration = _lazy_import('app.api.v1.strategic.collaboration')
-    strategic_sub_goals = _lazy_import('app.api.v1.strategic.goals')
     strategic_initiatives = _lazy_import('app.api.v1.strategic.initiatives')
     strategic_kpis = _lazy_import('app.api.v1.strategic.kpis')
-    strategic_sub_milestones = _lazy_import('app.api.v1.strategic.milestones')
-    strategic_sub_plans = _lazy_import('app.api.v1.strategic.plans')
-    strategic_templates = _lazy_import('app.api.v1.strategic.templates')
-    app.include_router(strategic_sub_analytics.router, prefix="/api/v1", dependencies=_strat_deps)
     app.include_router(strategic_attachments.router, prefix="/api/v1", dependencies=_strat_deps)
     app.include_router(strategic_collaboration.router, prefix="/api/v1", dependencies=_strat_deps)
-    app.include_router(strategic_sub_goals.router, prefix="/api/v1", dependencies=_strat_deps)
     app.include_router(strategic_initiatives.router, prefix="/api/v1", dependencies=_strat_deps)
     app.include_router(strategic_kpis.router, prefix="/api/v1", dependencies=_strat_deps)
-    app.include_router(strategic_sub_milestones.router, prefix="/api/v1", dependencies=_strat_deps)
-    app.include_router(strategic_sub_plans.router, prefix="/api/v1", dependencies=_strat_deps)
-    app.include_router(strategic_templates.router, prefix="/api/v1", dependencies=_strat_deps)
 
     # =====================================================================
     # Batch 5: Previously disabled modules (now with feature guards)
