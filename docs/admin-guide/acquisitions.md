@@ -29,7 +29,7 @@ List, create, and edit vendor records. Required fields: vendor code (used
 in PO numbers and EDI envelopes), legal name, contact email, default
 currency. Optional: SAN, GLN, default discount, default fund. The vendor
 record is metadata only — EDI credentials live on the EDI profile, not
-here. Backed by `/api/v1/vendors`. The detail page also exposes the
+here. Backed by `/api/v1/acquisition/vendors`. The detail page also exposes the
 serial-subscriptions summary and a vendor-spend summary card.
 See also: [EDI Settings](#edi-settings-staffadminedi).
 
@@ -38,14 +38,14 @@ Per-fund budget tracking: allocation, encumbered, expended, free balance.
 Funds drive PO budget validation; a PO that would push a fund over its
 encumbered ceiling is blocked at approve time, not at submit time. Use
 "Rollover" at fiscal year-end to carry forward unspent balances per your
-policy. Backed by `/api/v1/funds` and `/api/v1/funds/rollover`.
+policy. Backed by `/api/v1/acquisition/funds` and `/api/v1/acquisition/funds/rollover`.
 
 ### Selection List (`/staff/selection-list`)
 Working pool of titles being considered for purchase. Selectors add items
 from catalog search, ISBN lookup, or external-vendor search. Items can be
 approved, rejected, or rolled into a PO directly via "Convert to PO,"
 which copies the selected lines into a draft purchase order. Backed by
-`/api/v1/selection-list`.
+`/api/v1/acquisition/selection-list`.
 
 ### Selector Dashboard (`/staff/selectors`)
 Per-selector view: their open selection items, conversion rate, fund
@@ -54,7 +54,7 @@ their team. Read-only.
 
 ### Purchase Requests Queue (`/staff/purchase-requests`)
 Staff-side intake for patron purchase suggestions (the patron form lives
-at `/account/purchase-requests`). Approve, decline (with a template
+at `/suggest-purchase`). Approve, decline (with a template
 reason), or link to an existing PO. Bulk approve/decline are available
 for clearing duplicate suggestions. Backed by `/api/v1/purchase-requests`.
 See also: [Selection List](#selection-list-staffselection-list).

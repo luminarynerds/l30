@@ -155,14 +155,6 @@ features on.
 Tickets submitted from guided walkthroughs and patron support requests.
 Triage queue for staff. Requires `ai_tools_enabled`.
 
-### AI Tickets (`/staff/support/ai-tickets`)
-Tickets created when staff escalate from the AI support agent. Lets you
-see what the AI couldn't resolve and feed it back into training data.
-
-### Support Agent (`/staff/support`)
-Staff-facing support agent chat — ask questions about library policy,
-system how-tos, escalate to ticket. Requires `ai_tools_enabled`.
-
 ### Feature Flags (`/staff/feature-flags`)
 Toggle per-organization feature flags (events, AI tools, training,
 makerspace, etc.). The single source of truth for what's enabled in the
@@ -272,9 +264,6 @@ this is the curator view.
 
 ### About Us (`/staff/admin/about`)
 Manage staff bios displayed on the public About Us page.
-
-### Beta Invites (`/staff/admin/beta-invites`)
-Generate and manage beta invite codes for feature previews. AdminAuth.
 
 ### RFID Simulator (`/staff/rfid/simulator`)
 **Internal tool.** Simulates RFID reader events for testing checkout
