@@ -95,7 +95,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     staff_catalog = _lazy_import('app.api.v1.staff.catalog')
     staff_acquisition_rationales = _lazy_import('app.api.v1.staff.acquisition_rationales')
     staff_collection_memory = _lazy_import('app.api.v1.staff.collection_memory')
-    archival_collections = _lazy_import('app.api.v1.archival_collections')
     catalog_recommendations = _lazy_import('app.api.v1.catalog_recommendations')
     discover = _lazy_import('app.api.v1.discover')
     staff_curated_recs = _lazy_import('app.api.v1.staff.curated_recommendations')
@@ -118,7 +117,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     indie_author_follow = _lazy_import("app.api.v1.indie_author_follow")
     indie_content_preferences = _lazy_import("app.api.v1.indie_content_preferences")
     mood_categories = _lazy_import("app.api.v1.mood_categories")
-    discover = _lazy_import("app.api.v1.discover")
     waitlist = _lazy_import("app.api.v1.waitlist")
 
     app.include_router(auth.router, prefix="/api/v1")
@@ -130,18 +128,16 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(staff_catalog.router, prefix="/api/v1")
     app.include_router(staff_acquisition_rationales.router, prefix="/api/v1")
     app.include_router(staff_collection_memory.router, prefix="/api/v1")
-    app.include_router(archival_collections.router, prefix="/api/v1")
     app.include_router(catalog_recommendations.router, prefix="/api/v1")
-    app.include_router(discover.router, prefix="/api/v1")
-    app.include_router(staff_curated_recs.router, prefix="/api/v1")
-    app.include_router(staff_circulation_policy.router, prefix="/api/v1")
-    app.include_router(mood_categories.public_router, prefix="/api/v1")
-    app.include_router(mood_categories.admin_router, prefix="/api/v1")
     # Discover router uses literal-only routes today; no /{id} sibling
     # mounted at the same prefix, so router shadowing is N/A. If a paired
     # admin router lands later, mount this one BEFORE it (see
     # feedback_l30_fastapi_router_shadowing).
     app.include_router(discover.router, prefix="/api/v1")
+    app.include_router(staff_curated_recs.router, prefix="/api/v1")
+    app.include_router(staff_circulation_policy.router, prefix="/api/v1")
+    app.include_router(mood_categories.public_router, prefix="/api/v1")
+    app.include_router(mood_categories.admin_router, prefix="/api/v1")
     app.include_router(organization_features.router, prefix="/api/v1")
     app.include_router(system_status.router, prefix="/api/v1")
     app.include_router(site_search.router, prefix="/api/v1")
@@ -992,24 +988,14 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(sld_reports.router, prefix="/api/v1")
 
     # Strategic planning sub-packages
-    strategic_sub_analytics = _lazy_import('app.api.v1.strategic.analytics')
     strategic_attachments = _lazy_import('app.api.v1.strategic.attachments')
     strategic_collaboration = _lazy_import('app.api.v1.strategic.collaboration')
-    strategic_sub_goals = _lazy_import('app.api.v1.strategic.goals')
     strategic_initiatives = _lazy_import('app.api.v1.strategic.initiatives')
     strategic_kpis = _lazy_import('app.api.v1.strategic.kpis')
-    strategic_sub_milestones = _lazy_import('app.api.v1.strategic.milestones')
-    strategic_sub_plans = _lazy_import('app.api.v1.strategic.plans')
-    strategic_templates = _lazy_import('app.api.v1.strategic.templates')
-    app.include_router(strategic_sub_analytics.router, prefix="/api/v1", dependencies=_strat_deps)
     app.include_router(strategic_attachments.router, prefix="/api/v1", dependencies=_strat_deps)
     app.include_router(strategic_collaboration.router, prefix="/api/v1", dependencies=_strat_deps)
-    app.include_router(strategic_sub_goals.router, prefix="/api/v1", dependencies=_strat_deps)
     app.include_router(strategic_initiatives.router, prefix="/api/v1", dependencies=_strat_deps)
     app.include_router(strategic_kpis.router, prefix="/api/v1", dependencies=_strat_deps)
-    app.include_router(strategic_sub_milestones.router, prefix="/api/v1", dependencies=_strat_deps)
-    app.include_router(strategic_sub_plans.router, prefix="/api/v1", dependencies=_strat_deps)
-    app.include_router(strategic_templates.router, prefix="/api/v1", dependencies=_strat_deps)
 
     # =====================================================================
     # Batch 5: Previously disabled modules (now with feature guards)

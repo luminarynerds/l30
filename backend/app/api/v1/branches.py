@@ -854,18 +854,21 @@ async def close_today(
     - Canceling today's events
     - Updating external services (website, maps, etc.)
     """
-    return await service.close_today(
-        branch_id=branch_id,
-        reason=data.reason,
-        created_by_id=current_user.id,
-        closure_documentation=data.closure_documentation,
-        send_notifications=data.send_notifications,
-        cancel_events=data.cancel_events,
-        reschedule_programs=data.reschedule_programs,
-        update_external_services=data.update_external_services,
-        notify_partner_organizations=data.notify_partner_organizations,
-        partner_list=data.partner_list,
-    )
+    try:
+        return await service.close_today(
+            branch_id=branch_id,
+            reason=data.reason,
+            created_by_id=current_user.id,
+            closure_documentation=data.closure_documentation,
+            send_notifications=data.send_notifications,
+            cancel_events=data.cancel_events,
+            reschedule_programs=data.reschedule_programs,
+            update_external_services=data.update_external_services,
+            notify_partner_organizations=data.notify_partner_organizations,
+            partner_list=data.partner_list,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 @router.get("/{branch_id}/closures/{closure_id}/status", response_model=ClosureStatusResponse)
@@ -947,15 +950,18 @@ async def update_external_services(
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Update status of external service integrations (website, maps, social media, etc.)."""
-    return await service.update_external_services(
-        closure_id=closure_id,
-        updated_by_id=current_user.id,
-        website=data.website,
-        phone_message=data.phone_message,
-        social_media=data.social_media,
-        google_maps=data.google_maps,
-        apple_maps=data.apple_maps,
-    )
+    try:
+        return await service.update_external_services(
+            closure_id=closure_id,
+            updated_by_id=current_user.id,
+            website=data.website,
+            phone_message=data.phone_message,
+            social_media=data.social_media,
+            google_maps=data.google_maps,
+            apple_maps=data.apple_maps,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 @router.post("/{branch_id}/closures/{closure_id}/notify-partners", response_model=BranchClosureResponse)
@@ -967,11 +973,14 @@ async def notify_partners(
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Notify partner organizations about the closure."""
-    return await service.notify_partners(
-        closure_id=closure_id,
-        updated_by_id=current_user.id,
-        partner_list=data.partner_list,
-    )
+    try:
+        return await service.notify_partners(
+            closure_id=closure_id,
+            updated_by_id=current_user.id,
+            partner_list=data.partner_list,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 @router.post("/{branch_id}/closures/{closure_id}/schedule-reopening", response_model=BranchClosureResponse)
@@ -983,11 +992,14 @@ async def schedule_reopening(
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Schedule reopening with announcement message."""
-    return await service.schedule_reopening(
-        closure_id=closure_id,
-        reopening_announcement=data.reopening_announcement,
-        updated_by_id=current_user.id,
-    )
+    try:
+        return await service.schedule_reopening(
+            closure_id=closure_id,
+            reopening_announcement=data.reopening_announcement,
+            updated_by_id=current_user.id,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 @router.get("/{branch_id}/closures/active", response_model=list[BranchClosureResponse])
