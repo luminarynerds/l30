@@ -3247,6 +3247,10 @@
         "label": "Voluntarios",
         "description": "Solicitudes de voluntariado, turnos y horas registradas"
       },
+      "branchClosures": {
+        "label": "Cierres de sucursal",
+        "description": "Programar cierres y cerrar una sucursal por hoy"
+      },
       "training": {
         "label": "Capacitación",
         "description": "Módulos de capacitación del personal"
