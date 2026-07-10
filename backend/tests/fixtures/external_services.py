@@ -5,7 +5,6 @@ Comprehensive mocking fixtures for external library services.
 
 This module provides pytest fixtures that mock HTTP interactions with:
 - Z3950/MARC copy cataloging services
-- SIP2 protocol for automated materials handling
 - Email services and other external APIs
 
 Each fixture intercepts httpx calls and returns realistic mock responses.
@@ -102,75 +101,6 @@ def mock_z3950_service():
 
 
 # =============================================================================
-# SIP2 Service Mocks
-# =============================================================================
-
-class MockSIP2Responses:
-    """Mock responses for SIP2 protocol messages."""
-
-    @staticmethod
-    def patron_status_response(patron_id: str, valid: bool = True) -> str:
-        """Mock SIP2 patron status response."""
-        status = "Y" if valid else "N"
-        valid_msg = "BLY|" if valid else "BLN|"
-        return f"24{status}          {valid_msg}AA{patron_id}|AEDoe, John|"
-
-    @staticmethod
-    def checkout_response(item_id: str, success: bool = True) -> str:
-        """Mock SIP2 checkout response."""
-        ok = "1" if success else "0"
-        return f"12{ok}YN|AB{item_id}|AH20240229    235959|"
-
-    @staticmethod
-    def checkin_response(item_id: str, success: bool = True) -> str:
-        """Mock SIP2 checkin response."""
-        ok = "1" if success else "0"
-        return f"10{ok}YN|AB{item_id}|"
-
-
-@pytest.fixture
-def mock_sip2_service():
-    """
-    Mock SIP2 service for materials handling.
-
-    Returns a fixture that patches SIP2 message handling to return realistic
-    mock responses without requiring actual SIP2 server.
-    """
-    with patch("app.services.sip2.service.SIP2Service.handle_message") as mock_handle:
-        async def mock_message_handler(message: str, session, db):
-            """Mock message handler."""
-            # Parse message type (first 2 characters)
-            msg_type = message[:2]
-
-            if msg_type == "23":  # Patron status
-                patron_id = "default_patron"
-                if "AA" in message:
-                    patron_id = message.split("AA")[1].split("|")[0]
-                return MockSIP2Responses.patron_status_response(patron_id)
-
-            elif msg_type == "11":  # Checkout
-                item_id = "default_item"
-                if "AB" in message:
-                    item_id = message.split("AB")[1].split("|")[0]
-                return MockSIP2Responses.checkout_response(item_id)
-
-            elif msg_type == "09":  # Checkin
-                item_id = "default_item"
-                if "AB" in message:
-                    item_id = message.split("AB")[1].split("|")[0]
-                return MockSIP2Responses.checkin_response(item_id)
-
-            elif msg_type == "99":  # SC Status
-                return "98YYYYYYYYYNYNYNYNYNYNYNYNYNYNYNYNYNYNYNYNYNYY|AOLSC|"
-
-            else:
-                return "96AEERROR|"
-
-        mock_handle.side_effect = mock_message_handler
-        yield mock_handle
-
-
-# =============================================================================
 # Email Service Mocks
 # =============================================================================
 
@@ -238,7 +168,6 @@ def mock_sms_service():
 @pytest.fixture
 def mock_all_external_services(
     mock_z3950_service,
-    mock_sip2_service,
     mock_email_service,
     mock_sms_service,
 ):
@@ -250,7 +179,6 @@ def mock_all_external_services(
     """
     return {
         "z3950": mock_z3950_service,
-        "sip2": mock_sip2_service,
         "email": mock_email_service,
         "sms": mock_sms_service,
     }

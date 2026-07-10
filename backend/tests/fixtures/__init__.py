@@ -11,7 +11,6 @@ This package contains pytest fixtures used across all tests to:
 
 from .external_services import (
     mock_z3950_service,
-    mock_sip2_service,
     mock_email_service,
     mock_sms_service,
     mock_all_external_services,
@@ -19,7 +18,6 @@ from .external_services import (
 
 __all__ = [
     "mock_z3950_service",
-    "mock_sip2_service",
     "mock_email_service",
     "mock_sms_service",
     "mock_all_external_services",
