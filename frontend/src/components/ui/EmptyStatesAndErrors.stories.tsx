@@ -5,14 +5,13 @@
 /**
  * Empty States and Error Components - Storybook Stories
  *
- * Interactive documentation for EmptyState, ErrorAlert, and NetworkError components.
+ * Interactive documentation for EmptyState and ErrorAlert components.
  * These components handle feedback for empty/error states with brand-aligned messaging.
  */
 
 import type { Meta, StoryObj } from '@storybook/react';
 import { EmptyState, EmptyStateCard, EmptyStateInline } from './EmptyState';
 import { ErrorAlert, ErrorAlertCompact } from './ErrorAlert';
-import { NetworkError, OfflineIndicator } from './NetworkError';
 import { BookOpen, Heart, Search, Users, Calendar, Database } from 'lucide-react'
 
 /* ===============================================
@@ -342,118 +341,4 @@ export const CompactInfo: StoryObj<typeof ErrorAlertCompact> = {
     variant: 'info',
     dismissible: true,
   },
-};
-
-/* ===============================================
-   NETWORK ERROR STORIES
-   =============================================== */
-
-export const Offline: StoryObj<typeof NetworkError> = {
-  args: {
-    type: 'offline',
-    variant: 'inline',
-    onRetry: () => alert('Retrying...'),
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Offline error state with retry button',
-      },
-    },
-  },
-};
-
-export const Timeout: StoryObj<typeof NetworkError> = {
-  args: {
-    type: 'timeout',
-    variant: 'inline',
-    onRetry: () => alert('Retrying...'),
-  },
-};
-
-export const ServerError: StoryObj<typeof NetworkError> = {
-  args: {
-    type: 'server-error',
-    variant: 'inline',
-    onRetry: () => alert('Retrying...'),
-  },
-};
-
-export const SlowConnection: StoryObj<typeof NetworkError> = {
-  args: {
-    type: 'slow',
-    variant: 'inline',
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Warning about slow connection - informational only',
-      },
-    },
-  },
-};
-
-export const BannerVariant: StoryObj<typeof NetworkError> = {
-  args: {
-    type: 'offline',
-    variant: 'banner',
-    onRetry: () => alert('Retrying...'),
-  },
-  parameters: {
-    layout: 'fullscreen',
-    docs: {
-      description: {
-        story: 'Fixed banner at top of page - good for persistent connection issues',
-      },
-    },
-  },
-};
-
-export const PageVariant: StoryObj<typeof NetworkError> = {
-  args: {
-    type: 'offline',
-    variant: 'page',
-    onRetry: () => alert('Retrying...'),
-  },
-  parameters: {
-    layout: 'fullscreen',
-    docs: {
-      description: {
-        story: 'Full page error state - good for when entire page fails to load',
-      },
-    },
-  },
-};
-
-export const CustomMessage: StoryObj<typeof NetworkError> = {
-  args: {
-    type: 'offline',
-    variant: 'inline',
-    message: 'Unable to connect to the library catalog. Please check your connection and try again.',
-    onRetry: () => alert('Retrying...'),
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Network error with custom message override',
-      },
-    },
-  },
-};
-
-/* ===============================================
-   OFFLINE INDICATOR
-   =============================================== */
-
-export const OfflineBanner: StoryObj<typeof OfflineIndicator> = {
-  render: () => (
-    <div>
-      <OfflineIndicator />
-      <div className="p-8">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-          Toggle your network connection in DevTools to see the offline indicator appear/disappear.
-        </p>
-      </div>
-    </div>
-  ),
 };
