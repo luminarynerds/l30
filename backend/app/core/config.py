@@ -90,8 +90,6 @@ class Settings(BaseSettings):
     email_dedup_window_hours: int = Field(default=24, alias="EMAIL_DEDUP_WINDOW_HOURS")  # suppress duplicate notifications within this window
     sms_enabled: bool = Field(default=False, alias="SMS_ENABLED")  # gate SMS delivery in NotificationConfig (no provider wired; keep False until one is)
 
-    # OAuth2 providers
-
     # Temporary card trial
     temporary_card_trial_days: int = Field(default=7, alias="TEMPORARY_CARD_TRIAL_DAYS")
 

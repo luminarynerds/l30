@@ -31,7 +31,7 @@
 
 ### Auth, crypto & security
 `PyJWT>=2.12` · `bcrypt>=4.0.1` · `pyotp>=2.9` (TOTP/MFA) ·
-`cryptography>=46.0.7` (Fernet PII encryption) · `authlib>=1.6.12` (OAuth) ·
+`cryptography>=46.0.7` (Fernet PII encryption) ·
 `nh3>=0.2.17` (HTML sanitization)
 
 ### Library / bibliographic domain
