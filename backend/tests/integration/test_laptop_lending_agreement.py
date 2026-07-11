@@ -252,9 +252,7 @@ class TestLaptopAgreementTemplate:
 class TestSignAgreement:
     """Test the agreement signing flow through the service layer."""
 
-    async def test_sign_laptop_agreement(
-        self, test_db: AsyncSession, patron: User
-    ):
+    async def test_sign_laptop_agreement(self, test_db: AsyncSession, patron: User):
         """Patron signs a laptop lending agreement."""
         # Step 1: Create the agreement
         agreement = await equipment_service.get_or_create_agreement(
@@ -313,9 +311,7 @@ class TestSignAgreement:
             )
         assert "already signed" in str(exc_info.value.detail).lower()
 
-    async def test_sign_nonexistent_agreement_raises_404(
-        self, test_db: AsyncSession, patron: User
-    ):
+    async def test_sign_nonexistent_agreement_raises_404(self, test_db: AsyncSession, patron: User):
         """Signing a non-existent agreement raises 404."""
         with pytest.raises(Exception) as exc_info:
             await equipment_service.sign_agreement(
@@ -336,9 +332,7 @@ class TestSignAgreement:
 class TestAgreementStatusAfterSigning:
     """Verify agreement status reflects signed state correctly."""
 
-    async def test_agreement_status_shows_signed_true(
-        self, test_db: AsyncSession, patron: User
-    ):
+    async def test_agreement_status_shows_signed_true(self, test_db: AsyncSession, patron: User):
         """After signing, check_patron_agreement returns True."""
         # Create and sign agreement
         agreement = await equipment_service.get_or_create_agreement(
@@ -417,9 +411,7 @@ class TestAgreementStatusAfterSigning:
 
         assert has_valid is False
 
-    async def test_agreement_is_valid_property(
-        self, test_db: AsyncSession, patron: User
-    ):
+    async def test_agreement_is_valid_property(self, test_db: AsyncSession, patron: User):
         """The is_valid property on the model returns True after signing."""
         agreement = await equipment_service.get_or_create_agreement(
             db=test_db,
@@ -483,9 +475,6 @@ class TestAgreementRequiredForCheckout:
         assert exc_info.value.status_code == 403
         assert "agreement" in str(exc_info.value.detail).lower()
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-09 (W1 rebaseline): REAL PROD BUG, not test rot. app/services/equipment_service.py:300 (check_patron_agreement) does `if equipment_type.value not in covered_types:` but equipment_type here is equipment.equipment_type read back from the DB -- a plain str ('laptop'), not an EquipmentType enum member. Any real checkout of agreement-gated equipment (any laptop/hotspot with requires_agreement=True) 500s in production right now. Confirmed via full traceback in the 2026-07-09 re-baseline run. Not fixed here per policy (never touch app/ code) -- one-line fix is str(equipment_type) or dropping .value; flagged in the triage doc real-bug ledger for a follow-up PR."
-    )
     async def test_checkout_succeeds_with_signed_agreement(
         self, test_db: AsyncSession, patron: User, laptop: Equipment
     ):
@@ -530,9 +519,6 @@ class TestAgreementRequiredForCheckout:
         assert checkout.equipment_id == laptop_no_agreement.id
         assert checkout.user_id == patron.id
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-09 (W1 rebaseline): REAL PROD BUG, not test rot. app/services/equipment_service.py:300 (check_patron_agreement) does `if equipment_type.value not in covered_types:` but equipment_type here is equipment.equipment_type read back from the DB -- a plain str ('laptop'), not an EquipmentType enum member. Any real checkout of agreement-gated equipment (any laptop/hotspot with requires_agreement=True) 500s in production right now. Confirmed via full traceback in the 2026-07-09 re-baseline run. Not fixed here per policy (never touch app/ code) -- one-line fix is str(equipment_type) or dropping .value; flagged in the triage doc real-bug ledger for a follow-up PR."
-    )
     async def test_checkout_updates_equipment_status(
         self, test_db: AsyncSession, patron: User, laptop: Equipment
     ):
@@ -691,9 +677,7 @@ class TestVisitCompletionWithMetrics:
         await test_db.commit()
 
         # Query back from database
-        result = await test_db.execute(
-            select(OutreachVisit).where(OutreachVisit.id == visit_id)
-        )
+        result = await test_db.execute(select(OutreachVisit).where(OutreachVisit.id == visit_id))
         fetched = result.scalar_one()
 
         assert fetched.status == "completed"
@@ -787,9 +771,7 @@ class TestVisitCancellation:
         await test_db.commit()
 
         # Query back
-        result = await test_db.execute(
-            select(OutreachVisit).where(OutreachVisit.id == visit_id)
-        )
+        result = await test_db.execute(select(OutreachVisit).where(OutreachVisit.id == visit_id))
         fetched = result.scalar_one()
 
         assert fetched.status == "cancelled"
@@ -807,13 +789,6 @@ class TestVisitCancellation:
 class TestFullLaptopLendingLifecycle:
     """End-to-end test combining agreement, checkout, and visit workflows."""
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-09 (W1 rebaseline): same REAL PROD BUG "
-        "as TestAgreementRequiredForCheckout above -- "
-        "app/services/equipment_service.py:300 calls .value on "
-        "equipment.equipment_type, which is a plain str, not an enum "
-        "member. Not fixed here per policy."
-    )
     async def test_full_lifecycle(
         self,
         test_db: AsyncSession,

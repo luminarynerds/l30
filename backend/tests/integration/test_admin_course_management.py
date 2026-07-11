@@ -239,7 +239,9 @@ class TestCourseCreate:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 403
-        assert "staff" in _error_detail(response).lower() or "admin" in _error_detail(response).lower()
+        assert (
+            "staff" in _error_detail(response).lower() or "admin" in _error_detail(response).lower()
+        )
 
     async def test_create_course_as_staff(self, client, test_staff_user):
         """Test that staff can create courses."""
@@ -355,9 +357,7 @@ class TestCourseRead:
         assert data["title"] == "Published Course"
         assert "modules" in data
 
-    async def test_get_unpublished_course_as_admin(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_get_unpublished_course_as_admin(self, client, test_admin_user, test_course):
         """Test admin can access unpublished course details."""
         token = await get_admin_token(client)
         response = await client.get(
@@ -388,9 +388,7 @@ class TestCourseRead:
 class TestCourseUpdate:
     """Tests for course updates."""
 
-    async def test_update_course_as_admin(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_update_course_as_admin(self, client, test_admin_user, test_course):
         """Test admin can update a course."""
         token = await get_admin_token(client)
         update_data = {
@@ -407,9 +405,7 @@ class TestCourseUpdate:
         assert data["title"] == "Updated Course Title"
         assert data["description"] == "Updated description"
 
-    async def test_update_course_partial(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_update_course_partial(self, client, test_admin_user, test_course):
         """Test partial course update (only some fields)."""
         token = await get_admin_token(client)
         original_description = test_course.description
@@ -426,9 +422,7 @@ class TestCourseUpdate:
         assert data["title"] == "Only Title Changed"
         assert data["description"] == original_description
 
-    async def test_update_course_as_patron_forbidden(
-        self, client, test_regular_user, test_course
-    ):
+    async def test_update_course_as_patron_forbidden(self, client, test_regular_user, test_course):
         """Test patron cannot update courses."""
         token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
         response = await client.put(
@@ -453,9 +447,7 @@ class TestCourseUpdate:
 class TestCourseDelete:
     """Tests for course deletion."""
 
-    async def test_delete_course_as_admin(
-        self, client, test_db, test_admin_user
-    ):
+    async def test_delete_course_as_admin(self, client, test_db, test_admin_user):
         """Test admin can delete a course.
 
         Deletion is a cascade-archive (see delete_course docstring), not a
@@ -502,9 +494,7 @@ class TestCourseDelete:
         response = await client.get(f"/api/v1/learning/courses/{course_id}")
         assert response.status_code == 404
 
-    async def test_delete_course_as_patron_forbidden(
-        self, client, test_regular_user, test_course
-    ):
+    async def test_delete_course_as_patron_forbidden(self, client, test_regular_user, test_course):
         """Test patron cannot delete courses."""
         token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
         response = await client.delete(
@@ -530,15 +520,7 @@ class TestCourseDelete:
 class TestModuleCreate:
     """Tests for module creation within courses."""
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_create_module_as_admin(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_create_module_as_admin(self, client, test_admin_user, test_course):
         """Test admin can create a module in a course."""
         token = await get_admin_token(client)
         module_data = {
@@ -558,9 +540,7 @@ class TestModuleCreate:
         assert data["course_id"] == test_course.id
         assert data["sort_order"] == 1
 
-    async def test_create_module_as_patron_forbidden(
-        self, client, test_regular_user, test_course
-    ):
+    async def test_create_module_as_patron_forbidden(self, client, test_regular_user, test_course):
         """Test patron cannot create modules."""
         token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
         response = await client.post(
@@ -570,9 +550,7 @@ class TestModuleCreate:
         )
         assert response.status_code == 403
 
-    async def test_create_module_in_nonexistent_course(
-        self, client, test_admin_user
-    ):
+    async def test_create_module_in_nonexistent_course(self, client, test_admin_user):
         """Test creating module in nonexistent course fails."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -587,15 +565,7 @@ class TestModuleCreate:
 class TestModuleUpdate:
     """Tests for module updates."""
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_update_module_as_admin(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_update_module_as_admin(self, client, test_admin_user, test_module):
         """Test admin can update a module."""
         token = await get_admin_token(client)
         update_data = {
@@ -611,15 +581,7 @@ class TestModuleUpdate:
         data = response.json()
         assert data["title"] == "Updated Module Title"
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_update_module_sort_order(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_update_module_sort_order(self, client, test_admin_user, test_module):
         """Test updating module sort order."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -645,9 +607,7 @@ class TestModuleUpdate:
 class TestModuleDelete:
     """Tests for module deletion."""
 
-    async def test_delete_module_as_admin(
-        self, client, test_db, test_admin_user, test_course
-    ):
+    async def test_delete_module_as_admin(self, client, test_db, test_admin_user, test_course):
         """Test admin can delete a module."""
         from app.models.learning import Module
 
@@ -687,9 +647,7 @@ class TestModuleDelete:
         assert response.status_code == 204
 
         # Verify lesson is also deleted
-        result = await test_db.execute(
-            select(Lesson).where(Lesson.id == lesson_id)
-        )
+        result = await test_db.execute(select(Lesson).where(Lesson.id == lesson_id))
         assert result.scalar_one_or_none() is None
 
 
@@ -700,15 +658,7 @@ class TestModuleDelete:
 class TestLessonCreate:
     """Tests for lesson creation within modules."""
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_create_lesson_as_admin(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_lesson_as_admin(self, client, test_admin_user, test_module):
         """Test admin can create a lesson in a module."""
         token = await get_admin_token(client)
         lesson_data = {
@@ -730,15 +680,7 @@ class TestLessonCreate:
         assert data["lesson_type"] == "article"
         assert data["module_id"] == test_module.id
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_create_video_lesson(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_video_lesson(self, client, test_admin_user, test_module):
         """Test creating a video lesson."""
         token = await get_admin_token(client)
         lesson_data = {
@@ -759,15 +701,7 @@ class TestLessonCreate:
         assert response.status_code == 201
         assert response.json()["lesson_type"] == "video"
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_create_quiz_lesson(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_quiz_lesson(self, client, test_admin_user, test_module):
         """Test creating a quiz lesson."""
         token = await get_admin_token(client)
         lesson_data = {
@@ -785,9 +719,7 @@ class TestLessonCreate:
         assert response.status_code == 201
         assert response.json()["lesson_type"] == "quiz"
 
-    async def test_create_lesson_as_patron_forbidden(
-        self, client, test_regular_user, test_module
-    ):
+    async def test_create_lesson_as_patron_forbidden(self, client, test_regular_user, test_module):
         """Test patron cannot create lessons."""
         token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
         response = await client.post(
@@ -801,9 +733,7 @@ class TestLessonCreate:
         )
         assert response.status_code == 403
 
-    async def test_create_lesson_in_nonexistent_module(
-        self, client, test_admin_user
-    ):
+    async def test_create_lesson_in_nonexistent_module(self, client, test_admin_user):
         """Test creating lesson in nonexistent module fails."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -823,15 +753,7 @@ class TestLessonCreate:
 class TestLessonUpdate:
     """Tests for lesson updates."""
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_update_lesson_as_admin(
-        self, client, test_admin_user, test_lesson
-    ):
+    async def test_update_lesson_as_admin(self, client, test_admin_user, test_lesson):
         """Test admin can update a lesson."""
         token = await get_admin_token(client)
         update_data = {
@@ -847,15 +769,7 @@ class TestLessonUpdate:
         data = response.json()
         assert data["title"] == "Updated Lesson Title"
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_update_lesson_type(
-        self, client, test_admin_user, test_lesson
-    ):
+    async def test_update_lesson_type(self, client, test_admin_user, test_lesson):
         """Test changing lesson type."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -869,15 +783,7 @@ class TestLessonUpdate:
         assert response.status_code == 200
         assert response.json()["lesson_type"] == "video"
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_update_lesson_accessibility_fields(
-        self, client, test_admin_user, test_lesson
-    ):
+    async def test_update_lesson_accessibility_fields(self, client, test_admin_user, test_lesson):
         """Test updating lesson accessibility fields."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -895,9 +801,7 @@ class TestLessonUpdate:
 class TestLessonDelete:
     """Tests for lesson deletion."""
 
-    async def test_delete_lesson_as_admin(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_delete_lesson_as_admin(self, client, test_db, test_admin_user, test_module):
         """Test admin can delete a lesson."""
         from app.models.learning import Lesson
 
@@ -937,12 +841,6 @@ class TestLessonDelete:
 @pytest.mark.integration
 class TestModuleReordering:
     """Tests for reordering modules within courses."""
-
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
 
     async def test_reorder_modules_via_sort_order(
         self, client, test_db, test_admin_user, test_course
@@ -994,12 +892,6 @@ class TestModuleReordering:
 @pytest.mark.integration
 class TestLessonReordering:
     """Tests for reordering lessons within modules."""
-
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
 
     async def test_reorder_lessons_via_sort_order(
         self, client, test_db, test_admin_user, test_module
@@ -1054,9 +946,7 @@ class TestLessonReordering:
 class TestPublishingWorkflow:
     """Tests for course publishing workflow."""
 
-    async def test_published_course_visible_to_public(
-        self, client, test_published_course
-    ):
+    async def test_published_course_visible_to_public(self, client, test_published_course):
         """A published course (lifecycle_stage=published) appears in the
         public listing."""
         response = await client.get("/api/v1/learning/courses")
@@ -1064,9 +954,7 @@ class TestPublishingWorkflow:
         titles = [c["title"] for c in response.json()]
         assert test_published_course.title in titles
 
-    async def test_unpublished_course_hidden_from_public(
-        self, client, test_course
-    ):
+    async def test_unpublished_course_hidden_from_public(self, client, test_course):
         """A non-published course (lifecycle_stage=draft) is hidden from
         the public listing."""
         response = await client.get("/api/v1/learning/courses")
@@ -1074,9 +962,7 @@ class TestPublishingWorkflow:
         course_ids = [c["id"] for c in response.json()]
         assert test_course.id not in course_ids
 
-    async def test_patron_cannot_update_course(
-        self, client, test_regular_user, test_course
-    ):
+    async def test_patron_cannot_update_course(self, client, test_regular_user, test_course):
         """A patron cannot mutate a course (require_staff -> 403). Auth
         is enforced at the dependency layer, before body validation."""
         token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
@@ -1149,9 +1035,7 @@ class TestPrerequisiteManagement:
         assert response.status_code == 200
         assert response.json()["prerequisite_course_ids"] == []
 
-    async def test_cannot_set_self_as_prerequisite(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_cannot_set_self_as_prerequisite(self, client, test_admin_user, test_course):
         """Test course cannot require itself as prerequisite."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -1162,9 +1046,7 @@ class TestPrerequisiteManagement:
         assert response.status_code == 400
         assert "circular" in _error_detail(response).lower()
 
-    async def test_cannot_create_circular_prerequisites(
-        self, client, test_db, test_admin_user
-    ):
+    async def test_cannot_create_circular_prerequisites(self, client, test_db, test_admin_user):
         """Test circular prerequisite dependencies are rejected."""
         from app.models.learning import Course, CourseLifecycleStage
 
@@ -1202,9 +1084,7 @@ class TestPrerequisiteManagement:
         assert response.status_code == 400
         assert "circular" in _error_detail(response).lower()
 
-    async def test_prerequisite_with_nonexistent_course(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_prerequisite_with_nonexistent_course(self, client, test_admin_user, test_course):
         """Test setting nonexistent course as prerequisite fails."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -1223,9 +1103,7 @@ class TestPrerequisiteManagement:
 class TestAccessLevelManagement:
     """Tests for course access level management."""
 
-    async def test_create_staff_only_course(
-        self, client, test_admin_user
-    ):
+    async def test_create_staff_only_course(self, client, test_admin_user):
         """Test creating a staff-only course."""
         token = await get_admin_token(client)
         course_data = {
@@ -1241,9 +1119,7 @@ class TestAccessLevelManagement:
         assert response.status_code == 201
         assert response.json()["access_level"] == "staff"
 
-    async def test_create_admin_only_course(
-        self, client, test_admin_user
-    ):
+    async def test_create_admin_only_course(self, client, test_admin_user):
         """Test creating an admin-only course."""
         token = await get_admin_token(client)
         course_data = {
@@ -1259,9 +1135,7 @@ class TestAccessLevelManagement:
         assert response.status_code == 201
         assert response.json()["access_level"] == "admin"
 
-    async def test_patron_cannot_access_staff_course(
-        self, client, test_db, test_regular_user
-    ):
+    async def test_patron_cannot_access_staff_course(self, client, test_db, test_regular_user):
         """Test patron cannot access staff-only course."""
         from app.models.learning import Course, CourseLifecycleStage
 
@@ -1283,9 +1157,7 @@ class TestAccessLevelManagement:
         )
         assert response.status_code == 403
 
-    async def test_staff_can_access_staff_course(
-        self, client, test_db, test_staff_user
-    ):
+    async def test_staff_can_access_staff_course(self, client, test_db, test_staff_user):
         """Test staff can access staff-only course."""
         from app.models.learning import Course, CourseLifecycleStage
 
@@ -1315,15 +1187,7 @@ class TestAccessLevelManagement:
 class TestFullCourseWorkflow:
     """End-to-end tests for complete course management workflows."""
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_complete_course_creation_workflow(
-        self, client, test_admin_user
-    ):
+    async def test_complete_course_creation_workflow(self, client, test_admin_user):
         """Test creating a complete course with modules and lessons."""
         token = await get_admin_token(client)
 
@@ -1425,6 +1289,7 @@ class TestFullCourseWorkflow:
         assert course_data["modules"][0]["title"] == "Introduction Module"
         assert len(course_data["modules"][0]["lessons"]) == 1
 
+
 # ============ ADDITIONAL LESSON TYPE TESTS ============
 
 
@@ -1432,15 +1297,7 @@ class TestFullCourseWorkflow:
 class TestLessonTypes:
     """Tests for different lesson types including sandbox and lab."""
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_create_sandbox_lesson(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_sandbox_lesson(self, client, test_admin_user, test_module):
         """Test creating a sandbox lesson for interactive practice."""
         token = await get_admin_token(client)
         lesson_data = {
@@ -1467,15 +1324,7 @@ class TestLessonTypes:
         assert data["title"] == "Practice Environment"
         assert data["content"]["environment"] == "python"
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_create_lab_lesson(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_lab_lesson(self, client, test_admin_user, test_module):
         """Test creating a lab lesson for guided exercises."""
         token = await get_admin_token(client)
         lesson_data = {
@@ -1502,17 +1351,12 @@ class TestLessonTypes:
         assert response.status_code == 201
         data = response.json()
         assert data["lesson_type"] == "lab"
-        assert data["content"]["objectives"] == ["Learn database queries", "Practice CRUD operations"]
+        assert data["content"]["objectives"] == [
+            "Learn database queries",
+            "Practice CRUD operations",
+        ]
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_update_lesson_type_article_to_quiz(
-        self, client, test_admin_user, test_lesson
-    ):
+    async def test_update_lesson_type_article_to_quiz(self, client, test_admin_user, test_lesson):
         """Test converting an article lesson to a quiz."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -1539,15 +1383,7 @@ class TestLessonTypes:
 class TestBatchReordering:
     """Tests for batch reordering of modules and lessons."""
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_reorder_multiple_modules(
-        self, client, test_db, test_admin_user, test_course
-    ):
+    async def test_reorder_multiple_modules(self, client, test_db, test_admin_user, test_course):
         """Test reordering multiple modules at once."""
         from app.models.learning import Module
 
@@ -1605,15 +1441,7 @@ class TestBatchReordering:
         assert sorted_modules[2]["title"] == "Module 1"
         assert sorted_modules[3]["title"] == "Module 3"
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_reorder_multiple_lessons(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_reorder_multiple_lessons(self, client, test_db, test_admin_user, test_module):
         """Test reordering multiple lessons within a module."""
         from app.models.learning import Lesson
 
@@ -1645,15 +1473,7 @@ class TestBatchReordering:
         assert response.status_code == 200
         assert response.json()["sort_order"] == 0
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_reorder_preserves_other_data(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_reorder_preserves_other_data(self, client, test_admin_user, test_module):
         """Test that reordering preserves lesson content and metadata."""
         token = await get_admin_token(client)
 
@@ -1702,12 +1522,11 @@ class TestBatchReordering:
 class TestDeletionCascades:
     """Tests for cascade deletion of course content."""
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT FINDING, not simple test rot -- DELETE /courses/{id} (app/api/v1/learning.py delete_course, ~L533) soft-deletes (sets deleted_at) rather than removing the row, and does not cascade deleted_at to the course's modules/lessons at all. This test asserts hard-delete semantics that no longer hold. Whether modules/lessons should cascade-soft-delete is a product design question, not something to guess at in a test-rot pass -- reported in the triage doc. Un-skip once the intended soft-delete cascade behavior is decided and implemented (or the test rewritten to match confirmed intended behavior)."
-
-    ))
-
+    @pytest.mark.skip(
+        reason=(
+            "REAL PRODUCT FINDING, not simple test rot -- DELETE /courses/{id} (app/api/v1/learning.py delete_course, ~L533) soft-deletes (sets deleted_at) rather than removing the row, and does not cascade deleted_at to the course's modules/lessons at all. This test asserts hard-delete semantics that no longer hold. Whether modules/lessons should cascade-soft-delete is a product design question, not something to guess at in a test-rot pass -- reported in the triage doc. Un-skip once the intended soft-delete cascade behavior is decided and implemented (or the test rewritten to match confirmed intended behavior)."
+        )
+    )
     async def test_delete_course_cascades_to_modules_and_lessons(
         self, client, test_db, test_admin_user
     ):
@@ -1774,9 +1593,7 @@ class TestDeletionCascades:
         assert response.status_code == 204
 
         # Course row is untouched except for the lifecycle flip.
-        course_result = await test_db.execute(
-            select(Course).where(Course.id == course_id)
-        )
+        course_result = await test_db.execute(select(Course).where(Course.id == course_id))
         archived_course = course_result.scalar_one_or_none()
         assert archived_course is not None
         assert archived_course.deleted_at is None
@@ -1785,18 +1602,14 @@ class TestDeletionCascades:
         )
 
         # Module row is untouched — still attached to the archived course.
-        module_result = await test_db.execute(
-            select(Module).where(Module.id == module_id)
-        )
+        module_result = await test_db.execute(select(Module).where(Module.id == module_id))
         surviving_module = module_result.scalar_one_or_none()
         assert surviving_module is not None
         assert surviving_module.course_id == course_id
 
         # All lesson rows are untouched.
         for lesson_id in lesson_ids:
-            lesson_result = await test_db.execute(
-                select(Lesson).where(Lesson.id == lesson_id)
-            )
+            lesson_result = await test_db.execute(select(Lesson).where(Lesson.id == lesson_id))
             surviving_lesson = lesson_result.scalar_one_or_none()
             assert surviving_lesson is not None
             assert surviving_lesson.module_id == module_id
@@ -1806,9 +1619,7 @@ class TestDeletionCascades:
         anon_course_resp = await client.get(f"/api/v1/learning/courses/{course_id}")
         assert anon_course_resp.status_code == 404
 
-        anon_modules_resp = await client.get(
-            f"/api/v1/learning/courses/{course_id}/modules"
-        )
+        anon_modules_resp = await client.get(f"/api/v1/learning/courses/{course_id}/modules")
         assert anon_modules_resp.status_code in (401, 404)
 
         listing_resp = await client.get("/api/v1/learning/courses")
@@ -1852,9 +1663,7 @@ class TestDeletionCascades:
         assert response.status_code == 204
 
         # Verify course still exists
-        course_result = await test_db.execute(
-            select(Course).where(Course.id == test_course.id)
-        )
+        course_result = await test_db.execute(select(Course).where(Course.id == test_course.id))
         assert course_result.scalar_one_or_none() is not None
 
 
@@ -1865,9 +1674,7 @@ class TestDeletionCascades:
 class TestXPRewardConfiguration:
     """Tests for XP reward configuration on courses and lessons."""
 
-    async def test_create_course_with_xp_reward(
-        self, client, test_admin_user
-    ):
+    async def test_create_course_with_xp_reward(self, client, test_admin_user):
         """Test creating a course with custom XP reward."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -1882,9 +1689,7 @@ class TestXPRewardConfiguration:
         assert response.status_code == 201
         assert response.json()["xp_reward"] == 500
 
-    async def test_course_default_xp_reward(
-        self, client, test_admin_user
-    ):
+    async def test_course_default_xp_reward(self, client, test_admin_user):
         """Test that course has default XP reward when not specified."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -1899,9 +1704,7 @@ class TestXPRewardConfiguration:
         # Default XP reward is 100 according to model
         assert response.json()["xp_reward"] == 100
 
-    async def test_update_course_xp_reward(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_update_course_xp_reward(self, client, test_admin_user, test_course):
         """Test updating course XP reward."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -1912,15 +1715,7 @@ class TestXPRewardConfiguration:
         assert response.status_code == 200
         assert response.json()["xp_reward"] == 250
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_create_lesson_with_xp_reward(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_lesson_with_xp_reward(self, client, test_admin_user, test_module):
         """Test creating a lesson with custom XP reward."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -1937,15 +1732,7 @@ class TestXPRewardConfiguration:
         assert response.status_code == 201
         assert response.json()["xp_reward"] == 50
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_lesson_default_xp_reward(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_lesson_default_xp_reward(self, client, test_admin_user, test_module):
         """Test that lesson has default XP reward when not specified."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -2025,6 +1812,7 @@ class TestPublishingEdgeCases:
         titles = [c["title"] for c in response.json()]
         assert "Secret Unpublished Course XYZ" not in titles
 
+
 # ============ QUIZ PASSING THRESHOLD TESTS ============
 
 
@@ -2032,9 +1820,7 @@ class TestPublishingEdgeCases:
 class TestQuizPassingThreshold:
     """Tests for quiz passing threshold configuration."""
 
-    async def test_create_course_with_custom_passing_threshold(
-        self, client, test_admin_user
-    ):
+    async def test_create_course_with_custom_passing_threshold(self, client, test_admin_user):
         """Test creating course with custom quiz passing threshold."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -2049,9 +1835,7 @@ class TestQuizPassingThreshold:
         assert response.status_code == 201
         assert response.json()["quiz_passing_threshold"] == 90
 
-    async def test_update_course_passing_threshold(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_update_course_passing_threshold(self, client, test_admin_user, test_course):
         """Test updating quiz passing threshold."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -2062,9 +1846,7 @@ class TestQuizPassingThreshold:
         assert response.status_code == 200
         assert response.json()["quiz_passing_threshold"] == 80
 
-    async def test_default_passing_threshold(
-        self, client, test_admin_user
-    ):
+    async def test_default_passing_threshold(self, client, test_admin_user):
         """Test default quiz passing threshold is 70."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -2086,9 +1868,7 @@ class TestQuizPassingThreshold:
 class TestCourseEstimatedTime:
     """Tests for course and lesson estimated time configuration."""
 
-    async def test_create_course_with_estimated_minutes(
-        self, client, test_admin_user
-    ):
+    async def test_create_course_with_estimated_minutes(self, client, test_admin_user):
         """Test creating course with estimated completion time."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -2103,15 +1883,7 @@ class TestCourseEstimatedTime:
         assert response.status_code == 201
         assert response.json()["estimated_minutes"] == 120
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_update_lesson_estimated_minutes(
-        self, client, test_admin_user, test_lesson
-    ):
+    async def test_update_lesson_estimated_minutes(self, client, test_admin_user, test_lesson):
         """Test updating lesson estimated time."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -2130,9 +1902,7 @@ class TestCourseEstimatedTime:
 class TestSensoryWarnings:
     """Tests for sensory warnings and accessibility notes."""
 
-    async def test_create_course_with_sensory_warning(
-        self, client, test_admin_user
-    ):
+    async def test_create_course_with_sensory_warning(self, client, test_admin_user):
         """Test creating course with sensory warning for accessibility."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -2148,15 +1918,7 @@ class TestSensoryWarnings:
         data = response.json()
         assert "flashing images" in data["sensory_warning"]
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_lesson_sensory_notes(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_lesson_sensory_notes(self, client, test_admin_user, test_module):
         """Test creating lesson with sensory notes."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -2173,9 +1935,7 @@ class TestSensoryWarnings:
         assert response.status_code == 201
         assert response.json()["sensory_notes"] == "Contains background music and sound effects"
 
-    async def test_update_sensory_warning(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_update_sensory_warning(self, client, test_admin_user, test_course):
         """Test updating course sensory warning."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -2195,12 +1955,6 @@ class TestSensoryWarnings:
 @pytest.mark.integration
 class TestQuizQuestions:
     """Tests for quiz question management within lessons."""
-
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
 
     async def test_create_quiz_lesson_with_questions(
         self, client, test_db, test_admin_user, test_module
@@ -2257,18 +2011,13 @@ class TestQuizQuestions:
 
         # Verify questions were added
         from sqlalchemy import select
+
         result = await test_db.execute(
             select(QuizQuestion).where(QuizQuestion.lesson_id == lesson_id)
         )
         saved_questions = result.scalars().all()
         assert len(saved_questions) == 2
         assert saved_questions[0].question_text == "What is 2 + 2?"
-
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
 
     async def test_quiz_question_options_structure(
         self, client, test_db, test_admin_user, test_module
@@ -2310,15 +2059,7 @@ class TestQuizQuestions:
         assert len(question.options) == 4
         assert question.options[1]["is_correct"] is True
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_quiz_question_sort_order(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_quiz_question_sort_order(self, client, test_db, test_admin_user, test_module):
         """Test quiz questions are ordered by sort_order."""
         from app.models.learning import QuizQuestion
         from sqlalchemy import select
@@ -2360,12 +2101,6 @@ class TestQuizQuestions:
         assert questions[1].question_text == "Second"
         assert questions[2].question_text == "Third"
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
     async def test_delete_quiz_lesson_cascades_to_questions(
         self, client, test_db, test_admin_user, test_module
     ):
@@ -2404,9 +2139,7 @@ class TestQuizQuestions:
         assert delete_response.status_code == 204
 
         # Verify question is deleted
-        result = await test_db.execute(
-            select(QuizQuestion).where(QuizQuestion.id == question_id)
-        )
+        result = await test_db.execute(select(QuizQuestion).where(QuizQuestion.id == question_id))
         assert result.scalar_one_or_none() is None
 
 
@@ -2417,15 +2150,7 @@ class TestQuizQuestions:
 class TestLessonResources:
     """Tests for lesson resource management."""
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_create_lesson_resource(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_create_lesson_resource(self, client, test_db, test_admin_user, test_module):
         """Test creating lesson resources attached to a lesson."""
         from app.models.learning import LessonResource
 
@@ -2468,6 +2193,7 @@ class TestLessonResources:
 
         # Verify resources
         from sqlalchemy import select
+
         result = await test_db.execute(
             select(LessonResource).where(LessonResource.lesson_id == lesson_id)
         )
@@ -2475,15 +2201,7 @@ class TestLessonResources:
         assert len(saved_resources) == 2
         assert saved_resources[0].resource_type == "pdf"
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_lesson_resource_types(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_lesson_resource_types(self, client, test_db, test_admin_user, test_module):
         """Test different resource types can be created."""
         from app.models.learning import LessonResource
 
@@ -2516,6 +2234,7 @@ class TestLessonResources:
 
         # Verify all types were created
         from sqlalchemy import select
+
         result = await test_db.execute(
             select(LessonResource).where(LessonResource.lesson_id == lesson_id)
         )
@@ -2523,12 +2242,6 @@ class TestLessonResources:
         assert len(saved_resources) == 6
         saved_types = {r.resource_type for r in saved_resources}
         assert saved_types == set(resource_types)
-
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
 
     async def test_delete_lesson_cascades_to_resources(
         self, client, test_db, test_admin_user, test_module
@@ -2581,15 +2294,7 @@ class TestLessonResources:
 class TestLessonVariants:
     """Tests for lesson variant management (accessibility alternatives)."""
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_create_lesson_variants(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_create_lesson_variants(self, client, test_db, test_admin_user, test_module):
         """Test creating accessibility variants for a lesson."""
         from app.models.learning import LessonVariant
 
@@ -2634,21 +2339,14 @@ class TestLessonVariants:
 
         # Verify variants
         from sqlalchemy import select
+
         result = await test_db.execute(
             select(LessonVariant).where(LessonVariant.lesson_id == lesson_id)
         )
         saved_variants = result.scalars().all()
         assert len(saved_variants) == 3
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_lesson_variant_types(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_lesson_variant_types(self, client, test_db, test_admin_user, test_module):
         """Test different variant types for accessibility."""
         from app.models.learning import LessonVariant
 
@@ -2685,6 +2383,7 @@ class TestLessonVariants:
 
         # Verify all variants created
         from sqlalchemy import select
+
         result = await test_db.execute(
             select(LessonVariant).where(LessonVariant.lesson_id == lesson_id)
         )
@@ -2694,12 +2393,6 @@ class TestLessonVariants:
         assert "audio" in types
         assert "visual" in types
         assert "text_only" in types
-
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
 
     async def test_delete_lesson_cascades_to_variants(
         self, client, test_db, test_admin_user, test_module
@@ -2738,9 +2431,7 @@ class TestLessonVariants:
         )
 
         # Verify variant is deleted
-        result = await test_db.execute(
-            select(LessonVariant).where(LessonVariant.id == variant_id)
-        )
+        result = await test_db.execute(select(LessonVariant).where(LessonVariant.id == variant_id))
         assert result.scalar_one_or_none() is None
 
 
@@ -3057,9 +2748,7 @@ class TestStaffCourseManagement:
         assert data["description"] == "Created by a staff member"
         assert data["is_published"] is False
 
-    async def test_staff_can_update_course(
-        self, client, test_staff_user, test_course
-    ):
+    async def test_staff_can_update_course(self, client, test_staff_user, test_course):
         """Test staff can update a course."""
         token = await get_staff_token(client)
         response = await client.put(
@@ -3075,9 +2764,7 @@ class TestStaffCourseManagement:
         assert data["title"] == "Staff Updated Title"
         assert data["description"] == "Updated by staff"
 
-    async def test_staff_can_delete_course(
-        self, client, test_db, test_staff_user
-    ):
+    async def test_staff_can_delete_course(self, client, test_db, test_staff_user):
         """Test staff can delete a course."""
         from app.models.learning import Course, CourseLifecycleStage
 
@@ -3097,15 +2784,7 @@ class TestStaffCourseManagement:
         )
         assert response.status_code == 204
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_staff_can_create_module(
-        self, client, test_staff_user, test_course
-    ):
+    async def test_staff_can_create_module(self, client, test_staff_user, test_course):
         """Test staff can create a module in a course."""
         token = await get_staff_token(client)
         response = await client.post(
@@ -3121,15 +2800,7 @@ class TestStaffCourseManagement:
         assert response.status_code == 201
         assert response.json()["title"] == "Staff Module"
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_staff_can_update_module(
-        self, client, test_staff_user, test_module
-    ):
+    async def test_staff_can_update_module(self, client, test_staff_user, test_module):
         """Test staff can update a module."""
         token = await get_staff_token(client)
         response = await client.put(
@@ -3140,9 +2811,7 @@ class TestStaffCourseManagement:
         assert response.status_code == 200
         assert response.json()["title"] == "Staff Updated Module"
 
-    async def test_staff_can_delete_module(
-        self, client, test_db, test_staff_user, test_course
-    ):
+    async def test_staff_can_delete_module(self, client, test_db, test_staff_user, test_course):
         """Test staff can delete a module."""
         from app.models.learning import Module
 
@@ -3162,15 +2831,7 @@ class TestStaffCourseManagement:
         )
         assert response.status_code == 204
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot (same root cause as the sibling update/reorder quarantines above) -- app/api/v1/learning.py create_module/create_lesson call await db.refresh(obj) WITHOUT attribute_names=[...], expiring the selectinload-ed lessons/variants relationship; response serialization then hits MissingGreenlet trying to lazy-load it. Confirmed 2026-07-09 re-baseline (this only surfaced once the request-validation fix -- adding required course_id/module_id to the request body -- let these tests get past 422 and reach the real response bug). Reported in the triage doc, not fixed here per policy. Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_staff_can_create_lesson(
-        self, client, test_staff_user, test_module
-    ):
+    async def test_staff_can_create_lesson(self, client, test_staff_user, test_module):
         """Test staff can create a lesson in a module."""
         token = await get_staff_token(client)
         response = await client.post(
@@ -3187,15 +2848,7 @@ class TestStaffCourseManagement:
         assert response.status_code == 201
         assert response.json()["title"] == "Staff Lesson"
 
-    @pytest.mark.skip(reason=(
-
-        "REAL PRODUCT BUG, not test rot -- app/api/v1/learning.py update_module (~L1514) / update_lesson / the reorder + batch-reorder endpoints call await db.refresh(obj) WITHOUT attribute_names=[...], which expires the previously selectinload-ed lessons/variants relationship; FastAPI then hits MissingGreenlet trying to lazy-load it during response serialization (ResponseValidationError). The correct pattern already exists in the same file (L1621, L1678: db.refresh(lesson, attribute_names=['variants'])) but was never applied to these endpoints. Confirmed 2026-07-09 re-baseline; reported in the triage doc, not fixed here per policy (do not fix product code from a test-rot pass). Un-skip once the refresh() calls are patched."
-
-    ))
-
-    async def test_staff_can_update_lesson(
-        self, client, test_staff_user, test_lesson
-    ):
+    async def test_staff_can_update_lesson(self, client, test_staff_user, test_lesson):
         """Test staff can update a lesson."""
         token = await get_staff_token(client)
         response = await client.put(
@@ -3209,9 +2862,7 @@ class TestStaffCourseManagement:
         assert response.status_code == 200
         assert response.json()["title"] == "Staff Updated Lesson"
 
-    async def test_staff_can_delete_lesson(
-        self, client, test_db, test_staff_user, test_module
-    ):
+    async def test_staff_can_delete_lesson(self, client, test_db, test_staff_user, test_module):
         """Test staff can delete a lesson."""
         from app.models.learning import Lesson
 
@@ -3233,9 +2884,7 @@ class TestStaffCourseManagement:
         )
         assert response.status_code == 204
 
-    async def test_staff_can_view_unpublished_course(
-        self, client, test_staff_user, test_course
-    ):
+    async def test_staff_can_view_unpublished_course(self, client, test_staff_user, test_course):
         """Test staff can access unpublished course details."""
         token = await get_staff_token(client)
         response = await client.get(
