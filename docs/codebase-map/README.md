@@ -26,7 +26,7 @@ duplicating them.
 - `ARCHITECTURE.md`, `DESIGN.md`, `FEATURES.md`, `PRODUCT.md` (repo root) — high-level overviews
 - `docs/l30-architecture-brief.md` — privacy / cataloging / standards brief
 - `backend/ARCHITECTURE.md`, `backend/docs/` — backend conventions + feature-specific guides
-  (`MODEL_CONVENTIONS.md`, `QUICK_REFERENCE.md`, `COLLECTIONS_API_REFERENCE.md`, `event-collection-architecture.md`)
+  (`MODEL_CONVENTIONS.md`, `QUICK_REFERENCE.md`, `event-collection-architecture.md`)
 
 ## Caveats baked into these maps
 

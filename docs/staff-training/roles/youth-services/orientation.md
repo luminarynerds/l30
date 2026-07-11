@@ -95,11 +95,11 @@ Make a note of anything that looks stale, off-brand, or wrong. Bring it to your 
 3. Look at the `Profile`, `Holds`, `Communication` tabs. Notice age and any guardian-linkage fields. TODO: verify with director the exact age-gating fields in use at {{library_name}}; the patron model supports several configurations.
 4. Don't make changes. You're learning the shape of the data.
 
-### Step 6. Read the patron-facing FAQ
+### Step 6. Read the patron-facing Help pages
 
-1. Open `/faq/borrowing` and `/faq/library-cards`.
-2. These are the canonical answer for loan periods, card-application requirements, and parental-consent rules. If a parent asks at the desk, you can read straight off the FAQ -- no internal lookups needed.
-3. If a staff doc you read later disagrees with the FAQ on a number, the FAQ wins and the staff doc should be updated.
+1. Open `/help`.
+2. This is the canonical answer for loan periods, card-application requirements, and parental-consent rules. If a parent asks at the desk, you can read straight off the Help pages -- no internal lookups needed.
+3. If a staff doc you read later disagrees with Help on a number, Help wins and the staff doc should be updated.
 
 ### Step 7. Bookmark your daily tabs
 

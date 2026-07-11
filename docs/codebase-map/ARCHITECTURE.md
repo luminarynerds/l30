@@ -10,7 +10,7 @@ mechanics. This complements the existing docs and **does not duplicate** them �
 those first for stack, directory layout, data model, and role list:
 
 - `codebase-map/ARCHITECTURE.md` — top-level: tech stack table, directory map, data
-  model (241 models / ~1,048 tables), 9-role list, CI workflow inventory.
+  model (241 models / ~1,048 tables), 11-role list, CI workflow inventory.
 - `codebase-map/backend/ARCHITECTURE.md` — backend: route-package vs flat-module
   pattern, registry, pagination/caching helpers.
 - `codebase-map/docs/l30-architecture-brief.md` — privacy + cataloging brief
@@ -19,8 +19,10 @@ those first for stack, directory layout, data model, and role list:
 This doc fills the gap those leave: the *runtime view* — middleware order, feature-gate
 mechanics, the real service-layer shape, embedding-provider reality, and deploy/caveats.
 
-Source: read-only `origin/main` worktree at `/opt/l30-wt/codebase-map/`. References
-below use `file:line` against that tree.
+Source: read-only `origin/main` worktree. References below use `file:line`
+against that tree. Counts and revision totals throughout this doc are a
+snapshot as of when it was written, not a live query — they drift as the
+codebase changes; treat them as "roughly this many," not exact.
 
 ---
 
@@ -70,9 +72,9 @@ nginx, plus a co-located local Ollama instance and Umami analytics.
 | Analytics | external | Umami | self-hosted, per the privacy brief |
 
 **Two-nginx trap & coexistence.** Host nginx → `l30-nginx` is a deliberate two-hop.
-A separate MetisLib stack runs its own bare `nginx` container on shared Docker networks;
-`l30-backend` is named unambiguously (was `backend`) precisely so sibling stacks
-(`metislib_default`) reaching `backend:8000` DNS don't collide — see the rename note at
+Sibling Docker stacks on shared networks also run their own bare `nginx` containers;
+`l30-backend` is named unambiguously (was `backend`) precisely so those sibling
+stacks reaching `backend:8000` DNS don't collide — see the rename note at
 `docker-compose.prod.yml:194-200`. The backend's TrustedHost middleware also exempts
 `/health` because cross-stack probes arrive with `Host: backend:8000`
 (`backend/app/main.py:88-110`).
@@ -176,7 +178,7 @@ client ──(Authorization: Bearer <access JWT>)──► backend
 - **Dependency-injected auth**: `get_current_user` (in `api/v1/auth/helpers.py`) is
   imported by most routers; `get_optional_user` for endpoints that work signed-in or
   anonymous. Role checks via `require_admin()`/`require_staff()`/`check_staff_access()`
-  (9-role hierarchy — see top-level doc).
+  (11-role hierarchy — see top-level doc).
 - **Turnstile (Cloudflare)** gates public/sensitive auth endpoints —
   `auth/login.py`, `auth/registration.py`, `auth/password.py`, verified via
   `core/turnstile.py`; secret = `CF_TURNSTILE_SECRET` (`config.py:53`).
@@ -240,11 +242,11 @@ box** in the reference deployment — the defaults are upstream placeholders, no
 live path.
 
 > A second subsystem — the support-agent RAG embedder (`services/support_agent/`,
-> `models/support_agent.py`, `Vector(768)`) — was **removed 2026-06-02 (PR #1347)**
+> `models/support_agent.py`, `Vector(768)`) — was **removed 2026-06-02**
 > along with the only `anthropic` dependency; that path no longer exists.
 
 Chat/LLM extraction (`ollama_service.py`, `policy_extraction.py`) likewise routes to
-`OLLAMA_BASE_URL` with model `llama3.2:3b` in prod (`compose:138-139`). Vector similarity
+`OLLAMA_BASE_URL` with model `qwen2.5:3b` in prod (`compose:138-140`). Vector similarity
 runs in Postgres via pgvector `cosine_distance` / `<=>`.
 
 ---
@@ -288,12 +290,6 @@ runs in Postgres via pgvector `cosine_distance` / `<=>`.
   (`down_revision = (...)` tuple, ~5 present). This is the intended **merge-point pattern**,
   not corruption — expect to resolve heads at deploy, and add new migrations as merges
   rather than rewriting history.
-- **Reseeded system-id divergence in prod data.** Production reseeding left two diverged
-  `library_systems` id-spaces: core tables (branches/regions/circulation) live on the live
-  `library_systems.id=3`, while the org/wellness cluster *and* all users'
-  `home_library_system_id` still point at a **dead id=1**. Do **not** bulk-migrate users
-  `1→3` without first moving the org-side data; queries that join across the two clusters
-  must account for the split.
 - **Rate limiting is observe-only.** `RATE_LIMIT_OBSERVE_ONLY=true` by default — the
   category middleware classifies and logs `would_block` but enforces nothing until
   explicitly flipped. Don't assume throttling is active in the current phase.

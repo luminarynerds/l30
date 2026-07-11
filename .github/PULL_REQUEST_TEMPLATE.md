@@ -22,8 +22,8 @@
 
 ## Standard Checks
 
-- [ ] No linting errors (`flake8` / `npm run lint`)
-- [ ] Type checking passes (`mypy app` / TypeScript strict mode)
+- [ ] No linting errors (`ruff check app` / `npm run lint`)
+- [ ] Type checking passes (`npm run typecheck` -- TypeScript strict mode)
 - [ ] Documentation updated (if applicable)
 - [ ] No security vulnerabilities introduced (OWASP top 10)
 - [ ] Database migrations are reversible (if applicable)

@@ -58,7 +58,6 @@ INTENTIONAL_PUBLIC_FILES = {
     "v1/auth/registration.py",
     "v1/auth/magic_link.py",
     "v1/auth/oauth.py",
-    "v1/ncip.py",
     "v1/patron_requests.py",  # MetisLib proxy, intentionally public
     "v1/public_positivity.py",
     "v1/translate.py",  # public translation utility

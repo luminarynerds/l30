@@ -39,12 +39,14 @@ COMPOSE=(docker compose -f "$COMPOSE_FILE" -p "$PROJECT")
 
 DOMAIN="yourlibrary.example"
 EMAIL="admin@yourlibrary.example"
-LIBRARY_NAME="City of Orange Public Library"
+LIBRARY_NAME="Example Public Library"
 ADMIN_PASSWORD="Sm0ke-Test-Passw0rd-1"
 
 HOST="127.0.0.1"
 HOST_HEADER="localhost"   # always in TRUSTED_HOSTS regardless of --domain
-BASE="http://${HOST}"
+# docker-compose.dist.yml binds nginx to 127.0.0.1:8081 (TLS lives on a host
+# proxy in real deployments -- see INSTALL.md Step 7).
+BASE="http://${HOST}:8081"
 
 NGINX_WAIT_SECS=300
 
@@ -57,8 +59,8 @@ fail() { printf "${RED}[FAIL]${NC} %s\n" "$1"; FAIL=1; }
 warn() { printf "${YELLOW}[WARN]${NC} %s\n" "$1"; }
 
 # --- curl helper: always sends the Host header that satisfies backend
-# TRUSTED_HOSTS, and always connects via 127.0.0.1 (IPv6 loopback is broken
-# on this Mac) regardless of what --domain was configured. ---
+# TRUSTED_HOSTS, and always connects via 127.0.0.1 (avoids IPv6-loopback
+# surprises) regardless of what --domain was configured. ---
 chost() {
     curl -sS -H "Host: ${HOST_HEADER}" "$@"
 }

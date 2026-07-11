@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for the parent resource guide verification trail.
 
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md
-
 Covers:
   - Verify endpoint sets last_verified_at + verified_by_id and is idempotent.
   - Verify auto-resolves all open flags on the item with verified_current.

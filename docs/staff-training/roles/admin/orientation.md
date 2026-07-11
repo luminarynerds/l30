@@ -70,12 +70,7 @@ Spread this across the week. Don't try to do it all on day one.
 2. Open [/staff/admin/dashboard](/staff/admin/dashboard). Read every tile. Don't click anything you don't understand.
 3. Open [/staff/admin/library-config](/staff/admin/library-config) and walk through each of the four tabs (`site-settings`, `features`, `community-resources`, `circulation-policies`). Read the current values. Take notes. Do not change anything.
 4. Read the [feature flags reference](../../../governance/feature-flags-reference.md) end-to-end. Knowing which feature controls which surface is the single highest-leverage thing you can learn this week.
-5. Read the runbooks index at `/opt/l30/docs/runbooks/` (or the docs site equivalent). At minimum skim:
-   - [incident-triage](../../../runbooks/incident-triage.md)
-   - [patron-lockout](../../../runbooks/patron-lockout.md)
-   - [backup-restore](../../../runbooks/backup-restore.md)
-   - [code-rollback](../../../runbooks/code-rollback.md)
-   - [drift-response](../../../runbooks/drift-response.md)
+5. Read the [patron-lockout](../../../runbooks/patron-lockout.md) runbook. The rest of `docs/runbooks/` is written for whoever operates the server (backups, deploys, incident response) — not day-to-day admin work. Patron-lockout is the one you'll actually reach for: what to do when a patron can't get into their account and it can't wait for IT.
 
 ### Day 2: setup wizard and library identity
 

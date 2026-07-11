@@ -14,8 +14,7 @@
  * - Encouraging (make empty feel like opportunity, not failure)
  * - Clear & specific (no vague messaging)
  *
- * @see /opt/lsc/frontend/src/docs/BRAND_VOICE_GUIDE.md (Section: Empty States)
- * @see /opt/lsc/frontend/src/constants/brandMessages.ts
+ * @see frontend/src/constants/brandMessages.ts
  */
 
 import { type ReactNode, type MouseEventHandler, useMemo } from 'react'

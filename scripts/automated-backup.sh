@@ -4,7 +4,7 @@
 # L30 Library System - Automated Database Backup
 # Runs via cron to create daily backups with 30-day retention
 #
-# Usage: Add to crontab:
+# Usage: Add to crontab (adjust the install path to yours):
 #   0 2 * * * /opt/l30/scripts/automated-backup.sh >> /opt/l30/backups/backup.log 2>&1
 #
 # Optional environment variables:
@@ -27,14 +27,34 @@
 set -euo pipefail
 umask 077
 
-# Source environment variables from .env.prod if available
-if [ -f /opt/l30/.env.prod ]; then
+# Resolve the install directory from this script's location instead of
+# hardcoding /opt/l30 -- lets this script run from any install path.
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Source environment variables: prefer the operator .env.prod (Sam's
+# l30.org deployment, docker-compose.prod.yml), fall back to .env (dist
+# installs, docker-compose.dist.yml -- .env.prod doesn't exist there).
+if [ -f "$PROJECT_DIR/.env.prod" ]; then
     set -a
-    source /opt/l30/.env.prod
+    source "$PROJECT_DIR/.env.prod"
+    set +a
+elif [ -f "$PROJECT_DIR/.env" ]; then
+    set -a
+    source "$PROJECT_DIR/.env"
     set +a
 fi
 
-BACKUP_DIR="/opt/l30/backups/daily"
+# Same prod-then-dist resolution as rollback.sh.
+if [ -f "$PROJECT_DIR/docker-compose.prod.yml" ]; then
+    COMPOSE_FILE="$PROJECT_DIR/docker-compose.prod.yml"
+elif [ -f "$PROJECT_DIR/docker-compose.dist.yml" ]; then
+    COMPOSE_FILE="$PROJECT_DIR/docker-compose.dist.yml"
+else
+    echo "[$(date)] ERROR: No docker-compose.prod.yml or docker-compose.dist.yml found in $PROJECT_DIR"
+    exit 1
+fi
+
+BACKUP_DIR="$PROJECT_DIR/backups/daily"
 RETENTION_DAYS=30
 TIMESTAMP=$(date +%Y%m%d-%H%M%S)
 
@@ -45,8 +65,7 @@ TIMESTAMP=$(date +%Y%m%d-%H%M%S)
 # BACKUP_AGE_RECIPIENTS_FILE is unset, the script EXITS rather than silently
 # writing patron PII in plaintext. The unencrypted path is opt-in via
 # ALLOW_UNENCRYPTED_BACKUP=1 — intended for one-off bootstrap before the age
-# recipients file is installed, not steady-state. See
-# docs/runbooks/backup-encryption-setup.md.
+# recipients file is installed, not steady-state.
 ENCRYPT_ENABLED=0
 if [ -n "${BACKUP_AGE_RECIPIENTS_FILE:-}" ]; then
     if [ ! -s "$BACKUP_AGE_RECIPIENTS_FILE" ]; then
@@ -64,7 +83,7 @@ elif [ "${ALLOW_UNENCRYPTED_BACKUP:-0}" = "1" ]; then
     BACKUP_FILE="${BACKUP_DIR}/l30_backup_${TIMESTAMP}.sql.gz"
 else
     echo "[$(date)] ERROR: BACKUP_AGE_RECIPIENTS_FILE is not set and ALLOW_UNENCRYPTED_BACKUP is not 1"
-    echo "[$(date)] ERROR: Refusing to write unencrypted patron PII. See docs/runbooks/backup-encryption-setup.md."
+    echo "[$(date)] ERROR: Refusing to write unencrypted patron PII."
     exit 1
 fi
 
@@ -102,8 +121,8 @@ fi
 # Streamed end-to-end so plaintext never touches disk when encryption is on.
 # `set -o pipefail` is in effect so a failure at any stage aborts.
 # ---------------------------------------------------------------------------
-DUMP_CMD=(docker compose -f /opt/l30/docker-compose.prod.yml exec -T database
-          pg_dump -U l30 --clean --if-exists --no-owner l30_library)
+DUMP_CMD=(docker compose -f "$COMPOSE_FILE" exec -T database
+          pg_dump -U "${DB_USER:-l30}" --clean --if-exists --no-owner "${DB_NAME:-l30_library}")
 
 if [ "$ENCRYPT_ENABLED" = "1" ]; then
     BACKUP_OK=0

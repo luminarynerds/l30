@@ -17,7 +17,7 @@ from ..core.circulation_config import OVERDUE_GRACE_HOURS
 from ..core.time_config import TimeConfig
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.fine import Fine, FineStatus, FineType
-from ..models.multi_branch import BranchClosure
+from ..models.multi_branch import BranchClosure, BranchItemCopy
 from ..models.permission import RoleSettings
 from ..models.user import User
 from app.core.datetime_utils import utc_now
@@ -139,6 +139,24 @@ def _accumulate_dates(
         cur += one_day
 
 
+async def _resolve_checkout_branch_id(
+    checkout: Checkout, db: AsyncSession
+) -> int | None:
+    """Best-effort current branch of the checked-out copy, for closure-day
+    filtering. Returns None (system-wide-only) when the copy isn't tracked
+    to a branch -- e.g. a single-branch library, or a checkout with no
+    item_copy_id.
+    """
+    if checkout.item_copy_id is None:
+        return None
+    result = await db.execute(
+        select(BranchItemCopy.current_branch_id).where(
+            BranchItemCopy.item_copy_id == checkout.item_copy_id
+        )
+    )
+    return result.scalar_one_or_none()
+
+
 async def check_and_create_overdue_fine(
     checkout: Checkout, db: AsyncSession, user: User | None = None
 ) -> Fine | None:
@@ -167,13 +185,15 @@ async def check_and_create_overdue_fine(
     # Don't fine for library-closed days. Range is the calendar window the
     # patron could have returned the item: from the day after the due date
     # through today (or the last day of the overdue window, equivalently).
-    # TODO: Pass the item's branch_id to count branch-specific closures.
-    # Currently only system-wide closures are counted; a branch closed
-    # for renovation still accrues fines for patrons at that branch.
+    # Counts system-wide closures plus closures at the checked-out copy's
+    # own branch (falls back to system-wide-only if the branch can't be
+    # resolved).
+    branch_id = await _resolve_checkout_branch_id(checkout, db)
     closure_days = await count_closure_days(
         db,
         range_start=due_date.date() + timedelta(days=1),
         range_end=now.date(),
+        branch_id=branch_id,
     )
     if closure_days:
         overdue_days = max(0, overdue_days - closure_days)

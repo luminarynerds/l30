@@ -88,11 +88,13 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
             {/* Content */}
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                <label htmlFor="close-today-reason" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Reason for Closure *
                 </label>
                 <input
+                  id="close-today-reason"
                   type="text"
+                  aria-required="true"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder={t('placeholder.closure-management.egEmergencyEquipmentFailure')}
@@ -102,10 +104,11 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                <label htmlFor="close-today-documentation" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Additional Documentation
                 </label>
                 <textarea
+                  id="close-today-documentation"
                   value={documentation}
                   onChange={(e) => setDocumentation(e.target.value)}
                   placeholder={t('components.closureManagement.closeTodayButton.detailedExplanationOfTheClosure')}

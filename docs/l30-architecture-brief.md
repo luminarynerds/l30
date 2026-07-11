@@ -77,7 +77,7 @@ Web analytics use the open-source **Umami** platform self-hosted on the library'
 
 ### 5. STAFF ACCESS AND AUDIT
 
-L30 implements role-based access control with 9 roles (highest to lowest privilege): SUPER_ADMIN, ADMIN, DIRECTOR, LEGAL, STAFF, BOOKMOBILE, HOMEBOND, PATRON, CHILD. Staff see only the patron data their role requires. DIRECTOR and LEGAL roles gate access to the law enforcement request system; additional operational roles govern circulation, cataloging, and administrative functions.
+L30 implements role-based access control with 11 roles (highest to lowest privilege): SUPER_ADMIN, ADMIN, DIRECTOR, LEGAL, LIBRARY_ADMIN, STAFF, TEACHER, BOOKMOBILE, HOMEBOND, PATRON, CHILD. Staff see only the patron data their role requires. DIRECTOR and LEGAL roles gate access to the law enforcement request system; additional operational roles govern circulation, cataloging, and administrative functions.
 
 **Audit logging.** Access logs retained for 365 days (configurable via `ACCESS_LOG_RETENTION_DAYS`). PII access is logged. The retention service enforces configured periods with litigation hold exceptions. Staff access to patron records is logged via the audit trail.
 

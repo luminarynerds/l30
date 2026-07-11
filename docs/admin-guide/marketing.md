@@ -6,15 +6,17 @@ and most have a "test send" path. Use it.
 
 ---
 
-### Marketing Dashboard (`/staff/marketing-nav`)
-Navigation hub for the marketing module. Tile grid linking to campaigns,
-AI hub, email/event marketing, beta invites, analytics. Start here when
-you don't know which marketing surface you need.
+### Marketing Hub (`/staff/marketing-hub`)
+`/staff/marketing-nav` (the old standalone navigation hub) now redirects
+here — it was folded into this page's **Directory** tab, a tile grid
+linking to campaigns, email/event marketing, and analytics. Start here
+when you don't know which marketing surface you need.
 
-### AI Marketing Hub (`/staff/marketing-hub`)
-AI-assisted campaign generation: copy drafts, segment suggestions, send
-time predictions. Requires `ai_tools_enabled`. Outputs are drafts —
-nothing is sent until you explicitly schedule it from Campaigns.
+The **Create** and **History** tabs on the same page are the AI-assisted
+campaign generator: copy drafts, segment suggestions, send time
+predictions. Requires `ai_tools_enabled`; hidden when it's off. Outputs
+are drafts — nothing is sent until you explicitly schedule it from
+Campaigns.
 
 ### Campaigns (`/staff/marketing`)
 Manage email/SMS marketing campaigns end-to-end: audience, content,
@@ -30,11 +32,6 @@ See also: [Outreach & Communications](admin-settings.md#outreach--communications
 ### Event Marketing (`/staff/admin/event-marketing`)
 Redirects to Outreach & Communications with the event-marketing hash.
 Event-specific promo templates and pre-event reminder cadence.
-
-### Beta Invites (`/staff/admin/beta-invites`)
-Generate and manage beta invite codes for feature previews. AdminAuth.
-Codes are single-use unless you tick "reusable".
-See also: [Beta Invites under Admin](admin-settings.md#beta-invites-staffadminbeta-invites).
 
 ### Sharing Analytics (`/staff/admin/analytics/sharing`)
 Which titles/programs/pages are being shared externally and through

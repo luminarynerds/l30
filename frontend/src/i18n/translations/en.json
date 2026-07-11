@@ -3247,6 +3247,10 @@
         "label": "Volunteers",
         "description": "Volunteer applications, roster, shifts, and hour logs"
       },
+      "branchClosures": {
+        "label": "Branch Closures",
+        "description": "Schedule closures and close a branch for today"
+      },
       "training": {
         "label": "Training",
         "description": "Staff training modules"

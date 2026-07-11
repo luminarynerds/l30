@@ -297,8 +297,6 @@ async def list_check_ins(
 # Component 8: Session follow-ups + referrals
 # ============================================================================
 #
-# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
-#
 # Route ordering note:
 #   FastAPI matches routes in registration order, so any literal session
 #   subpath ("/sessions/{session_id}/followups") must register BEFORE
@@ -620,8 +618,6 @@ async def delete_referral(
 # ============================================================================
 # Component 9: Session resource handouts (catalog + per-session assignments)
 # ============================================================================
-#
-# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-catalog-handout.md
 #
 # Route ordering: the literal "/sessions/{session_id}/handouts" subpaths are
 # kept contiguous below so future refactors don't interleave a more-general

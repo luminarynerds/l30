@@ -193,7 +193,6 @@ class CareCoordinatorService:
 # ============================================================================
 #
 # Service classes for the first-class follow-up and referral records.
-# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
 #
 # Conventions in this module (consistent with the older services above):
 #   - Static methods on a per-noun service class.
@@ -391,7 +390,6 @@ class ReferralService:
 # ----------------------------------------------------------------------------
 # Component 9: Session resource handouts (catalog + per-session assignments)
 # ----------------------------------------------------------------------------
-# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-catalog-handout.md
 #
 # Two services, kept independent so the catalog one can be reused by other
 # session-style features (home-visits will want the same picker eventually).

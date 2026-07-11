@@ -364,28 +364,6 @@ async def promote_book_club_waitlist(
     return {"promoted": promoted}
 
 
-@router.get("/{club_id}", response_model=BookClubResponse)
-async def get_book_club(
-    club_id: int,
-    db: AsyncSession = Depends(get_db),
-) -> BookClubResponse:
-    """Get book club details."""
-    result = await db.execute(
-        select(BookClub)
-        .where(BookClub.id == club_id)
-        .options(selectinload(BookClub.members), selectinload(BookClub.meetings))
-    )
-    club = result.scalar_one_or_none()
-
-    if not club:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Book club not found",
-        )
-
-    return BookClubResponse.model_validate(club)
-
-
 @router.patch("/{club_id}", response_model=BookClubResponse)
 async def update_book_club(
     club_id: int,

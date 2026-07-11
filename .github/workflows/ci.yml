@@ -127,4 +127,3 @@ jobs:
       # fails on a pre-existing CI-only flake (src/pages/events/utils/formatters.test.ts
       # passes in isolation, fails in the full CI run; local single-thread runs are
       # inconclusive due to coverage/.tmp collisions). Re-add once that's root-caused.
-      # See docs/superpowers/reports for the follow-up finding.

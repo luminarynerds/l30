@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Backend tests for the nightly saved-search new-arrival notifier.
 
-Covers the contract called out in Task 4 of
-docs/superpowers/plans/2026-05-16-l30-catalog-saved-searches.md:
+Covers the contract:
 
 * No new items -> no delivery, no DB writes.
 * New items   -> exactly one delivery per channel; high-water mark

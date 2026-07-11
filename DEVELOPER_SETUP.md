@@ -106,12 +106,13 @@ In the L30 production instance, this is `l30.org`.
 
 ## Production vs Local
 
-Production uses docker-compose.prod.yml (build from source) or
-docker-compose.dist.yml (pre-built images from GHCR). Both configure:
+Self-hosted installs use docker-compose.dist.yml (builds from source; see
+INSTALL.md). The reference l30.org deployment layers docker-compose.prod.yml
+on top, which is operator-specific and not part of a fresh install. Both configure:
 - Pinned container names (l30-backend, l30-frontend, etc.)
 - Pinned volume names (l30_postgres_data, etc.)
 - Resource limits and security settings
-- Host nginx on the server proxies l30.org to container port 8080
+- Host nginx on the server proxies the public domain to container port 8081
 
 Do not use docker-compose.prod.yml for local development. The default docker-compose.yml is configured for local use.
 

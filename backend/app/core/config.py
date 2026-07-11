@@ -90,8 +90,6 @@ class Settings(BaseSettings):
     email_dedup_window_hours: int = Field(default=24, alias="EMAIL_DEDUP_WINDOW_HOURS")  # suppress duplicate notifications within this window
     sms_enabled: bool = Field(default=False, alias="SMS_ENABLED")  # gate SMS delivery in NotificationConfig (no provider wired; keep False until one is)
 
-    # OAuth2 providers
-
     # Temporary card trial
     temporary_card_trial_days: int = Field(default=7, alias="TEMPORARY_CARD_TRIAL_DAYS")
 
@@ -165,20 +163,12 @@ class Settings(BaseSettings):
     clamav_host: str = Field(default="", alias="CLAMAV_HOST")
     clamav_port: int = Field(default=3310, alias="CLAMAV_PORT")
 
-    # SIP2 (Self-Checkout Kiosk Integration)
+    # SIP2 (read by the certificate-expiry monitor; the SIP2 self-checkout
+    # kiosk server was never wired in and its dedicated-config fields were
+    # removed with it)
     sip2_enabled: bool = Field(default=False, alias="SIP2_ENABLED")
-    sip2_host: str = Field(default="127.0.0.1", alias="SIP2_HOST")
-    sip2_port: int = Field(default=6001, alias="SIP2_PORT")
-    sip2_institution_id: str = Field(default="L30", alias="SIP2_INSTITUTION_ID")
-    sip2_library_name: str = Field(default="My Library", alias="SIP2_LIBRARY_NAME")
-    sip2_terminal_password: str = Field(default="", alias="SIP2_TERMINAL_PASSWORD")
-    sip2_require_checksum: bool = Field(default=True, alias="SIP2_REQUIRE_CHECKSUM")
-    sip2_require_login: bool = Field(default=True, alias="SIP2_REQUIRE_LOGIN")
     sip2_use_tls: bool = Field(default=True, alias="SIP2_USE_TLS")
     sip2_tls_cert: str = Field(default="", alias="SIP2_TLS_CERT")
-    sip2_tls_key: str = Field(default="", alias="SIP2_TLS_KEY")
-    sip2_connection_timeout: int = Field(default=300, alias="SIP2_CONNECTION_TIMEOUT")
-    sip2_max_connections: int = Field(default=100, alias="SIP2_MAX_CONNECTIONS")
 
     # Search Engine Configuration
     search_engine: str = Field(default="postgres", alias="SEARCH_ENGINE")
