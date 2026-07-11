@@ -321,9 +321,14 @@ else
 fi
 
 if [ -n "$item_id" ] && [ -n "$patron_email" ]; then
+    # Demo per-role passwords are "{DEMO_LOGIN_PASSWORD:-demo-2026}-{role}"
+    # (backend/app/seeds/demo_seeder.py). setup.sh never writes
+    # DEMO_LOGIN_PASSWORD, but honor an operator-set value in .env anyway.
+    demo_base="$(sed -n 's/^DEMO_LOGIN_PASSWORD=//p' .env | tail -1)"
+    patron_password="${demo_base:-demo-2026}-patron"
     patron_login_resp="$(chost -X POST "${BASE}/api/v1/auth/login" \
         -H "Content-Type: application/json" \
-        -d "{\"email\":\"${patron_email}\",\"password\":\"Demo-Patron-2026!\"}")"
+        -d "{\"email\":\"${patron_email}\",\"password\":\"${patron_password}\"}")"
     patron_token="$(python3 -c "import json,sys; print(json.loads(sys.argv[1]).get('access_token',''))" "$patron_login_resp" 2>/dev/null || true)"
 
     if [ -n "$patron_token" ]; then
