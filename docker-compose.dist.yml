@@ -18,6 +18,11 @@ services:
       POSTGRES_DB: ${DB_NAME:-l30_library}
     volumes:
       - l30_postgres_data:/var/lib/postgresql/data
+      # First-boot init: create required extensions (pgvector, pg_trgm,
+      # pg_stat_statements) and the bootstrap marker. Only runs when the
+      # data volume is empty.
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/10-init-extensions.sql:ro
+      - ./scripts/init-bootstrap.sql:/docker-entrypoint-initdb.d/20-init-bootstrap.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-l30} -d ${DB_NAME:-l30_library}"]
       interval: 10s
@@ -167,9 +172,11 @@ services:
       context: .
       dockerfile: ./nginx/Dockerfile.prod
     container_name: l30-nginx
+    # Bound to loopback: TLS terminates at a host nginx (or other reverse
+    # proxy) that forwards to 127.0.0.1:8081 -- see INSTALL.md "Set up SSL".
+    # The container itself only speaks plain HTTP on port 80.
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:8081:80"
     volumes:
       - l30_nginx_cache:/var/cache/nginx
       - l30_media:/usr/share/nginx/media:ro

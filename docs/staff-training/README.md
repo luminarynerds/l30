@@ -58,7 +58,7 @@ These docs are written so any small public library can adopt them. Names, contac
 
 Before publishing these docs to your staff, search-and-replace each token with the correct value for your library. A token-fill helper script is planned for P1.
 
-The patron-facing FAQ at `/faq/borrowing` and `/faq/library-cards` is the canonical source for *current* loan periods, renewal limits, hold pickup windows, card-application requirements, and fine policy at any given library. If a staff doc and the FAQ disagree on a number, the FAQ wins, and the staff doc should be updated. The glossary intentionally points back to the FAQ rather than duplicating numbers, so future policy changes are a one-place edit.
+The patron-facing Help / Knowledge Base at `/help` is the canonical source for *current* loan periods, renewal limits, hold pickup windows, card-application requirements, and fine policy at any given library. If a staff doc and the Help pages disagree on a number, the Help pages win, and the staff doc should be updated. The glossary intentionally points back to Help rather than duplicating numbers, so future policy changes are a one-place edit.
 
 ## For doc contributors
 

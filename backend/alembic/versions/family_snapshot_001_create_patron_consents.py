@@ -15,8 +15,6 @@ Idempotency: ``init_db.py`` auto-creates from SQLAlchemy model metadata
 at container startup BEFORE alembic runs (see
 ``feedback_l30_init_db_vs_alembic_new_table``). All DDL uses
 ``IF NOT EXISTS`` so this stays safe.
-
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-family-snapshot.md
 """
 from alembic import op
 import sqlalchemy as sa

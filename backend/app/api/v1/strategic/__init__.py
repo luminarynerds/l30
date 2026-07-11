@@ -6,41 +6,19 @@ This package organizes strategic planning endpoints into domain-specific
 modules for better maintainability and team scalability.
 
 Module structure:
-- plans.py       - Plan CRUD, activation, status changes, import/export
-- goals.py       - Goal CRUD, progress tracking, reordering, staff view
-- milestones.py  - Milestone management (create, update, delete, list)
-- templates.py   - Goal template library and seeding
 - collaboration.py - Comments and notifications (merged from comments + notifications)
 - attachments.py - File attachment upload, listing, deletion
-- analytics.py   - Dashboard, Our Story, analytics, board reports
+- initiatives.py - Initiative CRUD, milestones, board decisions
+- kpis.py        - KPI CRUD, values, alerts
 - common.py      - Shared auth helpers (require_staff, require_admin)
+
+plans.py, goals.py, milestones.py, templates.py, and analytics.py were
+removed 2026-07-10: they duplicated the legacy strategic_{plans,goals,
+milestones,admin,board}.py flat modules at identical (method, path)
+pairs, and those flat modules register first in registry.py, so the
+package versions never served live traffic.
+
+Each remaining submodule is registered directly in registry.py
+(app.api.v1.strategic.<name>) rather than through this package's
+__init__ -- no aggregate router is built here.
 """
-
-from fastapi import APIRouter
-
-# Import all domain routers
-from .plans import router as plans_router
-from .goals import router as goals_router
-from .milestones import router as milestones_router
-from .templates import router as templates_router
-from .collaboration import router as collaboration_router
-from .attachments import router as attachments_router
-from .analytics import router as analytics_router
-from .initiatives import router as initiatives_router
-from .kpis import router as kpis_router
-
-# Aggregate all routers into a single strategic planning router
-router = APIRouter(prefix="/strategic", tags=["strategic-planning"])
-
-# Mount all domain routers (no sub-prefix; paths are defined in each module)
-router.include_router(plans_router)
-router.include_router(goals_router)
-router.include_router(milestones_router)
-router.include_router(templates_router)
-router.include_router(collaboration_router)
-router.include_router(attachments_router)
-router.include_router(analytics_router)
-router.include_router(initiatives_router)
-router.include_router(kpis_router)
-
-__all__ = ["router"]

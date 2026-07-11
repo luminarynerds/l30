@@ -444,6 +444,21 @@ export interface BranchClosure {
   is_annual: boolean
   created_by_id: number | null
   created_at: string
+  // Closure management status (backend/app/schemas/multi_branch.py ::
+  // BranchClosureResponse) -- mirrors the coerce-none-to-false validator, so
+  // these are always present booleans, never null.
+  patrons_with_holds_notified: boolean
+  staff_notified: boolean
+  partner_organizations_notified: boolean
+  website_updated: boolean
+  phone_message_updated: boolean
+  social_media_updated: boolean
+  google_maps_updated: boolean
+  apple_maps_updated: boolean
+  events_canceled: boolean
+  programs_rescheduled: boolean
+  closure_documentation: string | null
+  reopening_announcement: string | null
 }
 
 export interface BranchClosureCreate {
@@ -667,6 +682,16 @@ export async function createBranchClosure(branchId: number, data: Omit<BranchClo
     method: 'POST',
     body: { ...data, branch_id: branchId },
   })
+}
+
+// Upcoming closures for a branch (includes closures already in progress).
+// GET /branches/{branch_id}/closures -- unauthenticated, unlike the
+// close-today/external-services/notify-partners/schedule-reopening actions.
+export async function listBranchClosures(branchId: number, daysAhead?: number): Promise<BranchClosure[]> {
+  const searchParams = new URLSearchParams()
+  if (daysAhead !== undefined) searchParams.set('days_ahead', String(daysAhead))
+  const query = searchParams.toString()
+  return fetchApi<BranchClosure[]>(`/branches/${branchId}/closures${query ? `?${query}` : ''}`)
 }
 
 export async function updateBranchSettings(branchId: number, data: BranchSettingsUpdate): Promise<BranchSettings> {

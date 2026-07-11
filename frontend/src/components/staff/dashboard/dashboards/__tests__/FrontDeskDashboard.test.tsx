@@ -24,6 +24,7 @@ vi.mock("../../panels/FrontDeskOfflineChip", () => ({ default: () => null }))
 vi.mock("../../panels/LibraryHeartbeat", () => ({ default: () => null }))
 vi.mock("../../panels/StaffMessages", () => ({ default: () => null }))
 vi.mock("../../panels/MyCourses", () => ({ default: () => null }))
+vi.mock("../../MyShiftsTile", () => ({ default: () => null }))
 
 const counters = vi.hoisted(() => ({ myHoursMounts: 0 }))
 

@@ -3,8 +3,7 @@
 """Messy-data import stress harness.
 
 Drives realistic legacy-ILS dirty data through the real ImportService pipeline
-and records where it breaks. See
-docs/superpowers/plans/2026-05-31-l30-messy-data-import-stress-harness.md
+and records where it breaks.
 """
 
 import os

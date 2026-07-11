@@ -7,8 +7,6 @@
  * speaker can recognize their own language even when the chrome is in
  * a different one.
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
- *
  * Codes not present here fall back to the uppercase code (KAR, HMN).
  * That fallback is intentional -- silence would be worse, and the
  * library can hand-curate this map as it adds new languages without

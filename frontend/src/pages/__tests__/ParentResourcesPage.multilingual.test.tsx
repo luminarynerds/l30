@@ -5,8 +5,6 @@
  * Vitest coverage for the parent-resource multilingual surface (chips +
  * page-level language filter + lang= attributes + fallback marker).
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
- *
  * Test setup notes:
  *  - L30 vitest setup does not preload i18n
  *    (feedback_l30_vitest_i18n_no_preload). We mock `useTranslation` and

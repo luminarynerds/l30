@@ -2043,7 +2043,6 @@ async def reorder_program_booklist(
 # ============================================================================
 # Paper Log / Kiosk Claim Code
 # ============================================================================
-# Spec: docs/superpowers/specs/2026-05-18-l30-programs-printable-paper-log.md
 
 import io  # noqa: E402
 

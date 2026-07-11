@@ -192,8 +192,6 @@ If you restored because a migration corrupted the data, the backend startup in 2
   ```
 - Pin the Alembic head by reverting the bad migration in code, then redeploy. See `runbooks/code-rollback.md` for the code-rollback procedure.
 
-See `docs/audit-alembic-2026-05-12.md` for the project's Alembic conventions.
-
 ### 2.10 Roll back the restore (if it went wrong)
 
 Use the pre-restore snapshot you captured in 2.4.

@@ -6,8 +6,6 @@ Revision ID: pr_translations_001
 Revises: po_followup_referrals_001
 Create Date: 2026-05-25
 
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
-
 Adds a single JSONB column to hold per-language overrides of an item's
 user-facing copy (title, description). Defaults to ``'{}'::jsonb`` so
 existing rows behave identically -- the GET route falls back to the

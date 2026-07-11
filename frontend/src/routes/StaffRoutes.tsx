@@ -49,6 +49,7 @@ const StaffPicksPage = lazyWithRetry(() => import('../pages/StaffPicksPage'), 's
 const AdminReadingListsPage = lazyWithRetry(() => import('../pages/AdminReadingListsPage'), 'staff-admin-reading-lists-page')
 const AdminHomePage = lazyWithRetry(() => import('../pages/AdminHomePage'), 'staff-admin-home-page')
 const StaffRoomsPage = lazyWithRetry(() => import('../pages/staff/rooms/StaffRoomsPage'), 'staff-staff-rooms-page')
+const StaffBranchClosuresPage = lazyWithRetry(() => import('../pages/StaffBranchClosuresPage'), 'staff-branch-closures-page')
 const StaffPatronSegmentationPage = lazyWithRetry(() => import('../pages/StaffPatronSegmentationPage'), 'staff-staff-patron-segmentation-page')
 const CohortAnalysisPage = lazyWithRetry(() => import("../pages/staff/CohortAnalysisPage"), 'staff-cohort-analysis-page')
 const StaffAuditLogPage = lazyWithRetry(() => import('../pages/StaffAuditLogPage'), 'staff-staff-audit-log-page')
@@ -284,6 +285,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="reading-lists" element={<Auth><AdminReadingListsPage /></Auth>} />
       <Route path="home-page" element={<Auth><AdminHomePage /></Auth>} />
       <Route path="rooms" element={<RequireFeature feature="meeting_rooms_enabled"><Auth><StaffRoomsPage /></Auth></RequireFeature>} />
+      <Route path="branch-closures" element={<Auth><StaffBranchClosuresPage /></Auth>} />
       <Route path="patron-segmentation" element={<Auth><StaffPatronSegmentationPage /></Auth>} />
       <Route path="audit-logs" element={<Auth><StaffAuditLogPage /></Auth>} />
       <Route path="sip2" element={<RequireFeature feature="sip2_rfid_enabled"><Auth><StaffSIP2Page /></Auth></RequireFeature>} />

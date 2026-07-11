@@ -7,8 +7,6 @@
  * carries `lang={code}` on the visible text so assistive tech picks
  * the right voice for the autonym itself.
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
- *
  * A11y choices:
  *  - `<button>` (not `<a>` or `<span>` with onClick) so keyboard
  *    focus + Enter activation come for free.

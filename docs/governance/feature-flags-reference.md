@@ -46,6 +46,12 @@ Almost all flags are non-destructive: turning a flag off then on later restores 
 - **Mid-day:** Caution. EDI polling jobs may abort mid-cycle.
 - **Recovery:** Re-enable. In-flight orders remain in the database; resume from the orders queue.
 
+### `aggregate_trending_enabled`
+- **Gates:** Aggregate "what neighbors are reading" trending rails on `/discover`.
+- **Default:** On. Aggregate-only with a k-anonymity floor and per-patron opt-out; the `/discover` subhead promises this rail, so the flag exists only as a system-level kill switch (e.g. if a patron-privacy concern surfaces).
+- **Mid-day:** Yes.
+- **Recovery:** Re-enable.
+
 ### `ai_tools_enabled`
 - **Gates:** Staff-facing AI assistant tools in the sidebar (reading recommendations helper, summarization, reference assist).
 - **Default:** On.
@@ -78,9 +84,40 @@ Almost all flags are non-destructive: turning a flag off then on later restores 
 - **Mid-day:** Yes. Public board pages 404 immediately when off.
 - **Recovery:** Re-enable. Minutes and packets remain intact.
 
+### `book_club_history_enabled`
+- **Gates:** Book club discussion archive — full-text search across past club discussions.
+- **Default:** **Off** (opt-in per library while the feature bakes in).
+- **Mid-day:** Yes.
+- **Recovery:** Re-enable. Archived discussions are retained while off.
+
+### `book_club_waitlist_enabled`
+- **Gates:** FIFO waitlist and capacity signals on book club sign-ups.
+- **Default:** **Off** (opt-in per library while the feature bakes in).
+- **Mid-day:** Yes.
+- **Recovery:** Re-enable.
+
 ### `book_clubs_enabled`
 - **Gates:** Book club management, club rosters, club-meeting calendar.
 - **Default:** On.
+- **Mid-day:** Yes.
+- **Recovery:** Re-enable.
+
+### `circulation_hold_trap_card_enabled`
+- **Gates (UI only):** The "hold-trap" card shown to staff on the check-in success screen when the item just checked in is the next available copy for an active hold.
+- **Default:** On.
+- **Note:** Frontend-only toggle — no backend `require_circulation_hold_trap_card_enabled` guard attaches to any router. Declared in the guard registry only so the admin Feature Toggles page renders the switch.
+- **Mid-day:** Yes.
+- **Recovery:** Re-enable.
+
+### `circulation_print_slip_enabled`
+- **Gates:** Printable and emailable post-checkout slip toolbar at the staff circulation desk.
+- **Default:** On — fundamental library workflow.
+- **Mid-day:** Yes.
+- **Recovery:** Re-enable.
+
+### `cohort_enabled`
+- **Gates:** Learning-path cohorts — opt-in patron pair-up with a shared discussion wall.
+- **Default:** **Off** (opt-in per library while the feature bakes in).
 - **Mid-day:** Yes.
 - **Recovery:** Re-enable.
 
@@ -109,6 +146,13 @@ Almost all flags are non-destructive: turning a flag off then on later restores 
 - **Mid-day:** Yes.
 - **Recovery:** Re-enable.
 
+### `customer_display_enabled`
+- **Gates (UI only):** Patron-facing customer display (second monitor) at the staff circulation desk, plus its desk header link (`/staff/circulation/display`).
+- **Default:** **Off** — most desks don't have a second monitor; opt-in per library.
+- **Note:** Frontend-only toggle — no backend `require_customer_display_enabled` guard attaches to any router. Declared in the guard registry only so the admin Feature Toggles page renders the switch.
+- **Mid-day:** Yes.
+- **Recovery:** Re-enable.
+
 ### `digital_access_enabled`
 - **Gates:** Digital-access module — public computer reservations, wifi vouchers, hotspot lending UI.
 - **Default:** On.
@@ -132,6 +176,12 @@ Almost all flags are non-destructive: turning a flag off then on later restores 
 - **Gates:** Public events calendar, event registration, attendance tracking.
 - **Default:** On.
 - **Mid-day:** Caution. Patrons mid-registration may hit a 403; existing registrations are preserved.
+- **Recovery:** Re-enable.
+
+### `family_card_enabled`
+- **Gates:** Household/family-card linking (`/households`) — one card covering multiple family members.
+- **Default:** On.
+- **Mid-day:** Caution. Households mid-checkout under a shared card may hit a 403; existing linkages are preserved.
 - **Recovery:** Re-enable.
 
 ### `faq_chatbot_enabled`
@@ -185,12 +235,30 @@ Almost all flags are non-destructive: turning a flag off then on later restores 
 - **Mid-day:** Caution. Active routes for today should be allowed to complete; new requests will be refused.
 - **Recovery:** Re-enable.
 
+### `home_visit_day_plan_enabled`
+- **Gates:** Map-aware "Today's route" day-plan view for staff home visits (parent-onboarding home-visit program).
+- **Default:** **Off** — pending production validation of a real day plan and confirmation that Nominatim public-instance geocoding volume stays within its usage policy.
+- **Mid-day:** Yes.
+- **Recovery:** Re-enable.
+
+### `home_visit_safety_enabled`
+- **Gates:** Lone-worker safety check-in for staff conducting home visits (parent-onboarding home-visit program).
+- **Default:** **Off** — pending library review of the supervisor-notification path and cron schedule.
+- **Mid-day:** Coordinate first. Staff relying on this for a visit in progress should finish the visit before you toggle.
+- **Recovery:** Re-enable.
+
 ### `ill_enabled`
 - **Gates:** Interlibrary loan — patron ILL requests, OCLC integration, ILL queue.
 - **Default:** On.
 - **Coordinate first:** OCLC integration polling stops when off. Outstanding ILL requests remain but no new ones can be filed.
 - **Mid-day:** Caution.
 - **Recovery:** Re-enable; polling resumes on the next worker tick.
+
+### `impact_measurement_enabled`
+- **Gates:** Community-impact measurement reporting (Phase 1 governance scaffolding).
+- **Default:** **Off** (opt-in per library).
+- **Mid-day:** Yes.
+- **Recovery:** Re-enable.
 
 ### `indie_platform_enabled`
 - **Gates:** Indie-author and small-press catalog surface (including MetisLib integration where configured).
@@ -277,6 +345,13 @@ Almost all flags are non-destructive: turning a flag off then on later restores 
 - **Mid-day:** **Avoid.**
 - **Recovery:** Re-enable. Patron data is untouched; only UI access was gated.
 
+### `pickup_authorization_enabled`
+- **Gates:** Childcare authorized-pickup enforcement — parents list adults authorized to pick up a child; the staff checkout endpoint validates the named pickup person against that list.
+- **Default:** **Off.** Existing childcare registrations were created without a pickup list; flipping enforcement on for a library that hasn't collected pickup lists yet would block checkouts at the desk.
+- **Coordinate first:** Confirm your childcare registrations have pickup lists on file before enabling.
+- **Mid-day:** Caution.
+- **Recovery:** Re-enable.
+
 ### `printing_enabled`
 - **Gates:** Public-printing module — print release stations, quota management, payments.
 - **Default:** On.
@@ -295,11 +370,23 @@ Almost all flags are non-destructive: turning a flag off then on later restores 
 - **Mid-day:** Yes.
 - **Recovery:** Re-enable.
 
+### `reading_programs_booklist_enabled`
+- **Gates:** Curated book-list feature on reading programs.
+- **Default:** **Off** (opt-in).
+- **Mid-day:** Yes.
+- **Recovery:** Re-enable.
+
 ### `reading_programs_enabled`
 - **Gates:** Summer reading programs and other structured reading programs.
 - **Default:** On.
 - **Mid-day:** Caution if a program is actively running and patrons are logging today.
 - **Recovery:** Re-enable; progress retained.
+
+### `reading_programs_paper_log_enabled`
+- **Gates:** Paper reading-log / kiosk claim-code path for reading programs (a patron logs reading on paper; staff or a kiosk apply it to their account later).
+- **Default:** **Off** (opt-in).
+- **Mid-day:** Yes.
+- **Recovery:** Re-enable.
 
 ### `reading_shelf_enabled`
 - **Gates:** Patron "shelf" (currently-reading / read / want-to-read lists).

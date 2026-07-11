@@ -31,7 +31,7 @@
 
 ### Auth, crypto & security
 `PyJWT>=2.12` · `bcrypt>=4.0.1` · `pyotp>=2.9` (TOTP/MFA) ·
-`cryptography>=46.0.7` (Fernet PII encryption) · `authlib>=1.6.12` (OAuth) ·
+`cryptography>=46.0.7` (Fernet PII encryption) ·
 `nh3>=0.2.17` (HTML sanitization)
 
 ### Library / bibliographic domain
@@ -51,7 +51,7 @@
 
 > Notable: AI inference is **fully local** (Ollama) — there is **no third-party
 > AI SDK** in the dependency set. The lone external-AI package (`anthropic`) was
-> removed 2026-06-02 (PR #1347) with the AI support agent. `paramiko` exists for
+> removed 2026-06-02 with the AI support agent. `paramiko` exists for
 > EDI SFTP, not general remote access.
 
 ## Frontend — runtime (`package.json`, 28)

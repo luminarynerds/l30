@@ -15,8 +15,6 @@ The package is organized into specialized modules:
 - makerspace.py: Makerspace reservation/job/workshop notifications
 - delivery.py: HomeDelivery delivery notifications
 - alerts.py: Privacy/moderation alert notifications
-- author.py: Author royalty payout notifications
-- reviews.py: Review response notifications
 - email_sender.py: Email delivery service
 - preferences.py: User preference management
 - batching.py: Batch sending logic
@@ -49,8 +47,6 @@ from .emergency import EmergencyNotificationService
 from .makerspace import MakerspaceNotificationService
 from .delivery import DeliveryNotificationService
 from .alerts import AlertNotificationService
-from .author import AuthorNotificationService
-from .reviews import ReviewNotificationService
 
 # Template provider
 from .templates import DomainTemplateProvider
@@ -75,8 +71,6 @@ class UnifiedNotificationService(BaseNotificationService):
         self._makerspace = MakerspaceNotificationService()
         self._delivery = DeliveryNotificationService()
         self._alerts = AlertNotificationService()
-        self._author = AuthorNotificationService()
-        self._reviews = ReviewNotificationService()
 
     # =========================================================================
     # Circulation delegation
@@ -194,37 +188,6 @@ class UnifiedNotificationService(BaseNotificationService):
     @staticmethod
     async def send_certification_expiry_warnings(db, days_before=30):
         return await MakerspaceNotificationService.send_certification_expiry_warnings(db, days_before)
-
-    # =========================================================================
-    # Payout delegation
-    # =========================================================================
-
-    @staticmethod
-    async def send_payout_notification(author_name, author_email, amount, transfer_id, ebook_count, checkout_count):
-        return await AuthorNotificationService.send_payout_notification(
-            author_name, author_email, amount, transfer_id, ebook_count, checkout_count
-        )
-
-    @staticmethod
-    async def send_earnings_summary(author_name, author_email, period, total_checkouts, total_earnings, top_ebooks):
-        return await AuthorNotificationService.send_earnings_summary(
-            author_name, author_email, period, total_checkouts, total_earnings, top_ebooks
-        )
-
-    @staticmethod
-    async def send_payout_failed_notification(author_name, author_email, amount, error_reason):
-        return await AuthorNotificationService.send_payout_failed_notification(
-            author_name, author_email, amount, error_reason
-        )
-
-    # =========================================================================
-    # Review delegation
-    # =========================================================================
-
-
-    @staticmethod
-    async def notify_event_response_created(db, response, responder):
-        return await ReviewNotificationService.notify_event_response_created(db, response, responder)
 
     # =========================================================================
     # Delivery delegation
@@ -359,8 +322,6 @@ __all__ = [
     "MakerspaceNotificationService",
     "DeliveryNotificationService",
     "AlertNotificationService",
-    "AuthorNotificationService",
-    "ReviewNotificationService",
     # Template provider
     "DomainTemplateProvider",
     # Infrastructure services
