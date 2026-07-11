@@ -275,7 +275,7 @@ export async function markItemLost(
   }
 ): Promise<LostItemWorkflowResponse> {
   try {
-    return await fetchApi<LostItemWorkflowResponse>('/staff/lost-damaged/lost-items/mark', {
+    return await fetchApi<LostItemWorkflowResponse>(`/staff/lost-damaged/lost/${data.checkout_id}/mark-lost`, {
       method: 'POST',
       token,
       body: data,
@@ -298,7 +298,7 @@ export async function processFoundItem(
   }
 ): Promise<FoundItemResponse> {
   try {
-    return await fetchApi<FoundItemResponse>('/staff/lost-damaged/lost-items/found', {
+    return await fetchApi<FoundItemResponse>(`/staff/lost-damaged/lost/${data.lost_record_id}/mark-found`, {
       method: 'POST',
       token,
       body: data,
@@ -318,7 +318,7 @@ export async function writeOffLostItem(
 ): Promise<LostItemWorkflowResponse> {
   try {
     const params = notes ? `?notes=${encodeURIComponent(notes)}` : ''
-    return await fetchApi<LostItemWorkflowResponse>(`/staff/lost-damaged/lost-items/${recordId}/write-off${params}`, {
+    return await fetchApi<LostItemWorkflowResponse>(`/staff/lost-damaged/lost/${recordId}/write-off${params}`, {
       method: 'POST',
       token,
     })
@@ -368,7 +368,7 @@ export async function autoConvertOverdueToLost(
 ): Promise<{ processed_count: number; dry_run: boolean; results: LostItemWorkflowResponse[] }> {
   try {
     return await fetchApi<{ processed_count: number; dry_run: boolean; results: LostItemWorkflowResponse[] }>(
-      '/staff/lost-damaged/lost-items/auto-convert',
+      '/staff/lost-damaged/lost/auto-convert',
       {
         method: 'POST',
         token,
@@ -400,7 +400,7 @@ export async function reportDamage(
   }
 ): Promise<DamagedItemWorkflowResponse> {
   try {
-    return await fetchApi<DamagedItemWorkflowResponse>('/staff/lost-damaged/damaged-items/report', {
+    return await fetchApi<DamagedItemWorkflowResponse>('/staff/lost-damaged/damaged/report', {
       method: 'POST',
       token,
       body: data,
@@ -426,7 +426,7 @@ export async function completeAssessment(
   }
 ): Promise<DamagedItemWorkflowResponse> {
   try {
-    return await fetchApi<DamagedItemWorkflowResponse>('/staff/lost-damaged/damaged-items/assess', {
+    return await fetchApi<DamagedItemWorkflowResponse>('/staff/lost-damaged/damaged/assess', {
       method: 'POST',
       token,
       body: data,
@@ -453,7 +453,7 @@ export async function sendToMending(
   }
 ): Promise<DamagedItemWorkflowResponse> {
   try {
-    return await fetchApi<DamagedItemWorkflowResponse>('/staff/lost-damaged/damaged-items/mending', {
+    return await fetchApi<DamagedItemWorkflowResponse>(`/staff/lost-damaged/damaged/${data.damage_record_id}/send-to-mending`, {
       method: 'POST',
       token,
       body: data,
@@ -476,7 +476,7 @@ export async function completeRepair(
   }
 ): Promise<RepairCompletionResponse> {
   try {
-    return await fetchApi<RepairCompletionResponse>('/staff/lost-damaged/damaged-items/repair-complete', {
+    return await fetchApi<RepairCompletionResponse>(`/staff/lost-damaged/damaged/${data.mending_entry_id}/repair-complete`, {
       method: 'POST',
       token,
       body: data,
@@ -500,7 +500,7 @@ export async function withdrawDamagedItem(
   }
 ): Promise<DamagedItemWorkflowResponse> {
   try {
-    return await fetchApi<DamagedItemWorkflowResponse>('/staff/lost-damaged/damaged-items/withdraw', {
+    return await fetchApi<DamagedItemWorkflowResponse>(`/staff/lost-damaged/damaged/${data.damage_record_id}/withdraw`, {
       method: 'POST',
       token,
       body: data,
@@ -605,7 +605,7 @@ export async function startClaimReview(
   }
 ): Promise<ClaimsReturnedWorkflowResponse> {
   try {
-    return await fetchApi<ClaimsReturnedWorkflowResponse>('/staff/lost-damaged/claims-returned/start-review', {
+    return await fetchApi<ClaimsReturnedWorkflowResponse>(`/staff/lost-damaged/claims-returned/${data.dispute_id}/start-review`, {
       method: 'POST',
       token,
       body: data,
@@ -622,12 +622,12 @@ export async function startClaimSearch(
   token: string,
   data: {
     dispute_id: number
-    search_locations?: string[]
+    search_locations: string[]
     search_notes?: string
   }
 ): Promise<ClaimsReturnedWorkflowResponse> {
   try {
-    return await fetchApi<ClaimsReturnedWorkflowResponse>('/staff/lost-damaged/claims-returned/start-search', {
+    return await fetchApi<ClaimsReturnedWorkflowResponse>(`/staff/lost-damaged/claims-returned/${data.dispute_id}/start-search`, {
       method: 'POST',
       token,
       body: data,
@@ -652,7 +652,7 @@ export async function resolveClaim(
   }
 ): Promise<ClaimResolutionResponse> {
   try {
-    return await fetchApi<ClaimResolutionResponse>('/staff/lost-damaged/claims-returned/resolve', {
+    return await fetchApi<ClaimResolutionResponse>(`/staff/lost-damaged/claims-returned/${data.dispute_id}/resolve`, {
       method: 'POST',
       token,
       body: data,

@@ -37,7 +37,7 @@ describe('notificationAPI', () => {
 
     await notificationAPI.markAsRead('n1')
 
-    expect(fetchApiMock).toHaveBeenCalledWith('/notifications/n1/read', {
+    expect(fetchApiMock).toHaveBeenCalledWith('/notifications/live/n1/read', {
       method: 'POST',
       token: 'token-123',
     })
