@@ -32,7 +32,7 @@ A hands-on walk-through of every task a circulation desk worker does on a typica
 - You have a `circulation` role on your staff account. Verify at [/account](/account).
 - You have a barcode scanner at your station. USB keyboard-wedge scanners work with no driver; the scanner types into whichever input field has focus.
 - You know where the physical hold shelf is at your branch and which letter or number ordering it uses (alphabetical-by-patron-last-name is the default at most libraries; ask `{{head_of_circulation_name}}` if unsure).
-- You know your library's current circulation policy: loan periods, renewal limits, hold pickup window, and lost-item policy. The patron-facing FAQ at `/faq/borrowing` and `/faq/library-cards` is the canonical statement of those numbers for this library; check there or with `{{head_of_circulation_name}}` before quoting policy to a patron.
+- You know your library's current circulation policy: loan periods, renewal limits, hold pickup window, and lost-item policy. The patron-facing Help / Knowledge Base at `/help` is the canonical statement of those numbers for this library; check there or with `{{head_of_circulation_name}}` before quoting policy to a patron.
 
 ## The shape of the circulation dashboard
 
@@ -146,14 +146,14 @@ If a patron tells you an item is lost or you find damage during check-in:
 1. Don't try to clear the status from the circulation page. Open [/staff/lost-damaged](/staff/lost-damaged).
 2. Pick the relevant tab: `Lost`, `Damaged`, `Claims`, `Mending`. The `Lost` tab handles "patron declared this lost" and "system marked this lost after 30 days overdue" cases. The `Damaged` tab handles physical-damage triage and routing to mending.
 3. Add the item to the queue with the relevant evidence (patron statement, your damage notes, photos if your library captures them).
-4. The system posts the lost-item charge (replacement plus processing) to the patron account when an item is declared lost. Per the patron-facing FAQ at `/faq/borrowing`, returning the item clears the replacement portion of the charge even if the return is late; a small processing fee may remain. Confirm your library's current handling with `{{head_of_circulation_name}}`.
+4. The system posts the lost-item charge (replacement plus processing) to the patron account when an item is declared lost. Per the patron-facing Help pages at `/help`, returning the item clears the replacement portion of the charge even if the return is late; a small processing fee may remain. Confirm your library's current handling with `{{head_of_circulation_name}}`.
 
 ## Renew an item
 
 1. Look up the patron at [/staff/patrons](/staff/patrons) and open the `Checkouts` tab. Or open [/staff/circulation](/staff/circulation) and switch to the `Renew` tab.
 2. Each checkout row shows the title, due date, and a `Renew` control if the item is renewable.
 3. Click `Renew`. The system extends the due date per the `circulation policy` for that item type.
-4. Renewals are blocked if another patron has a hold on the bib (the queue takes priority), or if the item type is non-renewable. Per the patron-facing FAQ at `/faq/borrowing`, this library allows up to `2 renewals` per item; new releases are non-renewable. Confirm current rules at `Borrowing Rules` or with `{{head_of_circulation_name}}`.
+4. Renewals are blocked if another patron has a hold on the bib (the queue takes priority), or if the item type is non-renewable. Per the patron-facing Help pages at `/help`, this library allows up to `2 renewals` per item; new releases are non-renewable. Confirm current rules at `Borrowing Rules` or with `{{head_of_circulation_name}}`.
 
 ## Process a card application
 
@@ -161,7 +161,7 @@ A patron has applied for a card online or filled in a paper application. The app
 
 1. Open [/staff/card-applications](/staff/card-applications).
 2. Pick the pending application from the list.
-3. Verify the patron's ID and proof of address per your library's policy. The patron-facing FAQ at `/faq/library-cards` documents what's accepted (photo ID plus proof of address; expired ID accepted with a social-services letter; shelter address or library address accepted for unhoused patrons). Read the FAQ before you say no.
+3. Verify the patron's ID and proof of address per your library's policy. The patron-facing Help pages at `/help` document what's accepted (photo ID plus proof of address; expired ID accepted with a social-services letter; shelter address or library address accepted for unhoused patrons). Read Help before you say no.
 4. If the patron meets the criteria, approve the application. The patron account activates and they can borrow immediately. If you're not sure whether they meet the criteria, escalate to `{{head_of_circulation_name}}` rather than rejecting -- the policy is intentionally inclusive.
 5. If the applicant is under 13, the account stays inactive until `parental consent (COPPA)` is recorded. Hand the parent the consent handout; the parent completes the consent token from their email. Staff cannot complete consent at the desk.
 
@@ -187,7 +187,7 @@ Five overlapping concepts here. Staff confuse them constantly; the glossary cros
 - **[Account block](../../getting-started/glossary.md#account-block)** -- one specific type of account hold: administrative, set by a staff member, requires a staff member to lift. Used after repeated lost items, disputes, or behavior issues. Always documented on the patron note.
 - **[Suspension](../../getting-started/glossary.md#suspension)** -- automatic, time-bounded. Triggers from a circulation event (third overdue notice, for instance). Lifts on its own when the end date passes.
 - **[Restriction](../../getting-started/glossary.md#restriction)** -- staff-applied scoped limit. The patron can still borrow, but not from one collection or with one specific privilege (no holds, for instance). Used for parent-permission cases on challenged titles.
-- **[Expired account](../../getting-started/glossary.md#expired-account)** -- the card hit its `expiry` date. Renew at the desk after re-verifying address and ID per the patron-facing FAQ at `/faq/library-cards`.
+- **[Expired account](../../getting-started/glossary.md#expired-account)** -- the card hit its `expiry` date. Renew at the desk after re-verifying address and ID per the patron-facing Help pages at `/help`.
 
 If a patron is upset about a block or suspension at the desk, do NOT debate the policy at the desk; resolve what you can today and route the rest to `{{head_of_circulation_name}}` for a follow-up conversation.
 
@@ -200,7 +200,7 @@ If a patron is upset about a block or suspension at the desk, do NOT debate the 
 | "Item is in transit" appears at check-in | Already routed to another branch | Place in that branch's transit bin. Do not re-route. |
 | Patron not in system | New patron (no card yet) | Walk them through the card application; see "Process a card application" above. |
 | Fine looks wrong | Could be system or could be correct | Do NOT delete or waive on suspicion. Flag to `{{head_of_circulation_name}}` and add a patron note. |
-| Hold shows `expired` | Pickup window passed (per `/faq/borrowing`, default is `7 days` from `ready` notification at this library) | Patron can re-place the hold; they keep their data, lose only their queue position. |
+| Hold shows `expired` | Pickup window passed (per `/help`, default is `7 days` from `ready` notification at this library) | Patron can re-place the hold; they keep their data, lose only their queue position. |
 | Patron complaining about a block | Account block or suspension | Read the reason on the patron note. Resolve what you can; escalate disputes to `{{head_of_circulation_name}}`. |
 
 ## End of shift

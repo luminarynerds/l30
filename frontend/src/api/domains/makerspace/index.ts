@@ -10,7 +10,6 @@ export * from './formatters'
 export * from './equipment-api'
 export * from './rfid-api'
 export * from './rfid-simulator-api'
-export * from './tech-booking-api'
 export * from './staff-makerspace-api'
 
 // ==================== Conflict Resolutions ====================

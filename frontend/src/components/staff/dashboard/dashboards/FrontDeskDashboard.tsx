@@ -16,6 +16,7 @@ import FrontDeskOfflineChip from "../panels/FrontDeskOfflineChip"
 import LibraryHeartbeat from "../panels/LibraryHeartbeat"
 import StaffMessages from "../panels/StaffMessages"
 import MyCourses from "../panels/MyCourses"
+import MyShiftsTile from "../MyShiftsTile"
 import MyHoursPanel from "../panels/MyHoursPanel"
 import ClockInOutButton from "../panels/ClockInOutButton"
 import { fairSchedulingApi } from "@/api/fair-scheduling-api"
@@ -144,6 +145,12 @@ export default function FrontDeskDashboard() {
           </div>
         </div>
       </details>
+
+      <div className="motion-safe:animate-dashboard-enter-3">
+        <CollapsibleSection label="My shifts">
+          <MyShiftsTile />
+        </CollapsibleSection>
+      </div>
 
       <div className="motion-safe:animate-dashboard-enter-3">
         <CollapsibleSection label="Staff messages">

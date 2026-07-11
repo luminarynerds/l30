@@ -168,7 +168,7 @@ Extending a patron's due date on an item they're not done with.
 
 ### If it didn't work
 
-- "Renewal not allowed": another patron has a hold on the bib, or the item type is non-renewable (new releases at this library per `/faq/borrowing`), or the patron has hit the renewal limit (`2 renewals` per item by current policy). Quote the FAQ figures only after confirming current policy at `Borrowing Rules` or with `{{head_of_circulation_name}}`.
+- "Renewal not allowed": another patron has a hold on the bib, or the item type is non-renewable (new releases at this library per `/help`), or the patron has hit the renewal limit (`2 renewals` per item by current policy). Quote the Help-page figures only after confirming current policy at `Borrowing Rules` or with `{{head_of_circulation_name}}`.
 
 ## How to look up a patron
 
@@ -227,7 +227,7 @@ Recording that a patron has declared an item lost (or that you've determined it 
 
 1. Open [/staff/lost-damaged](/staff/lost-damaged) and switch to the `Lost` tab.
 2. Find the item in the queue (or add it if it's not there yet).
-3. Confirm the lost-item handling per your library's policy. The patron-facing FAQ at `/faq/borrowing` states the patron is charged the replacement cost, the charge clears if the item is returned (even if late), and a small processing fee may remain.
+3. Confirm the lost-item handling per your library's policy. The patron-facing Help pages at `/help` state the patron is charged the replacement cost, the charge clears if the item is returned (even if late), and a small processing fee may remain.
 4. Save. The lost-item charge posts to the patron account.
 
 ### If it didn't work
@@ -389,13 +389,13 @@ Reviewing a pending library-card application and approving (or escalating) it.
 
 1. Open [/staff/card-applications](/staff/card-applications).
 2. Pick the pending application.
-3. Verify the patron's documentation per your library's policy. The patron-facing FAQ at `/faq/library-cards` is canonical: photo ID plus proof of address; non-residents pay `$50/year` (or are free if from Elmdale or Thornbury per the current sharing agreement); shelter address, social-services letter, or library address accepted for unhoused patrons; expired and out-of-area ID accepted with a social-services letter.
+3. Verify the patron's documentation per your library's policy. The patron-facing Help pages at `/help` are canonical: photo ID plus proof of address; non-residents pay `$50/year` (or are free if from Elmdale or Thornbury per the current sharing agreement); shelter address, social-services letter, or library address accepted for unhoused patrons; expired and out-of-area ID accepted with a social-services letter.
 4. Approve if criteria are met. The account activates.
 5. If the applicant is under 13, the account stays inactive until `parental consent (COPPA)` is recorded. Hand the parent the consent handout; the parent completes the consent token from their email.
 
 ### If it didn't work
 
-- You're unsure whether the patron meets the criteria: do not reject. Escalate to `{{head_of_circulation_name}}`. The policy is intentionally inclusive ("we're here to help, not judge" -- direct FAQ quote).
+- You're unsure whether the patron meets the criteria: do not reject. Escalate to `{{head_of_circulation_name}}`. The policy is intentionally inclusive ("we're here to help, not judge" -- direct quote from the Help pages).
 - Full account creation, deletion, merging, or special account types: requires admin role; see `roles/admin/users-and-roles.md` (P1).
 
 ## How to reserve a study room

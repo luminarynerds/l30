@@ -11,7 +11,6 @@ import path from 'path'
 
 // Pre-compress JS/CSS/HTML/SVG/JSON assets at build time so nginx can serve
 // them via brotli_static / gzip_static with zero per-request CPU cost.
-// See: docs/superpowers/specs/2026-05-16-l30-precompressed-static-assets-design.md
 const COMPRESSION_EXCLUDE = /\.(br|gz|webp|avif|jpe?g|png|gif|mp3|mp4|webm|woff2?)$/i
 
 // Public Cloudflare Turnstile site key for l30.org. Site keys are public (they

@@ -85,7 +85,7 @@ illustrative (representative modules listed, not exhaustive).
 `ai_agents`, `ai_config`, `ai_guardrails`, `ai_tools`, `generated_content`,
 `knowledge_base`, `knowledge_version`, `curated_recommendations`,
 `training_example`, `support_ticket`. *(The Anthropic-backed AI support agent
-was removed 2026-06-02 (PR #1347); its 3 tables — `doc_chunks`,
+was removed 2026-06-02; its 3 tables — `doc_chunks`,
 `agent_support_tickets`, `agent_support_ticket_replies` — remain in the DB,
 orphaned and unmapped. `support_ticket` is the unrelated human ticketing system.)*
 

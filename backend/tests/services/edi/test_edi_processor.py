@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Regression test: ORDRSP backorder data persists to typed columns, not
 just the free-text note.
-
-Spec: docs/superpowers/specs/2026-06-17-l30-edi-backorder-chasing-design.md
 """
 from datetime import date, datetime, timedelta
 from decimal import Decimal

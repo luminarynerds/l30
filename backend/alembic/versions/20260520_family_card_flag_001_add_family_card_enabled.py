@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """add family_card_enabled flag
 
-Patron Account family tab is gated on this flag (see
-docs/superpowers/specs/2026-05-20-l30-patron-account-flag-cascade.md).
+Patron Account family tab is gated on this flag.
 Defaults true so existing deployments retain the current behavior.
 
 L30 init_db.py auto-creates tables from SQLAlchemy models at backend

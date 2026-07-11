@@ -5,13 +5,12 @@
 /**
  * Button Components - Storybook Stories
  *
- * Interactive documentation for Button and IconButton components.
+ * Interactive documentation for Button components.
  */
 
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from './Button';
-import { IconButton } from './IconButton';
-import { Heart, Download, Settings, Trash, Plus, Search, Edit, Star } from 'lucide-react';
+import { Heart, Download } from 'lucide-react';
 
 /* ===============================================
    BUTTON STORIES
@@ -249,129 +248,6 @@ export const AllVariants: ButtonStory = {
     docs: {
       description: {
         story: 'Overview of all button variants, sizes, and states',
-      },
-    },
-  },
-};
-
-/* ===============================================
-   ICON BUTTON STORIES
-   =============================================== */
-
-export const IconDefault: StoryObj<typeof IconButton> = {
-  args: {
-    icon: <Settings className="w-5 h-5" />,
-    ariaLabel: 'Settings',
-  },
-};
-
-export const IconDanger: StoryObj<typeof IconButton> = {
-  args: {
-    icon: <Trash className="w-5 h-5" />,
-    ariaLabel: 'Delete item',
-    variant: 'danger',
-  },
-};
-
-export const IconSuccess: StoryObj<typeof IconButton> = {
-  args: {
-    icon: <Plus className="w-5 h-5" />,
-    ariaLabel: 'Add item',
-    variant: 'success',
-  },
-};
-
-export const IconInfo: StoryObj<typeof IconButton> = {
-  args: {
-    icon: <Search className="w-5 h-5" />,
-    ariaLabel: 'Search',
-    variant: 'info',
-  },
-};
-
-export const IconSmall: StoryObj<typeof IconButton> = {
-  args: {
-    icon: <Heart className="w-4 h-4" />,
-    ariaLabel: 'Favorite',
-    size: 'sm',
-  },
-};
-
-export const IconLarge: StoryObj<typeof IconButton> = {
-  args: {
-    icon: <Settings className="w-6 h-6" />,
-    ariaLabel: 'Settings',
-    size: 'lg',
-  },
-};
-
-export const IconNoBackground: StoryObj<typeof IconButton> = {
-  args: {
-    icon: <Edit className="w-5 h-5" />,
-    ariaLabel: 'Edit',
-    showBackground: false,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Icon button without hover background',
-      },
-    },
-  },
-};
-
-export const IconDisabled: StoryObj<typeof IconButton> = {
-  args: {
-    icon: <Star className="w-5 h-5" />,
-    ariaLabel: 'Rate',
-    disabled: true,
-  },
-};
-
-export const IconButtonGallery: StoryObj<typeof IconButton> = {
-  render: () => (
-    <div className="space-y-6 p-4">
-      <div className="space-y-2">
-        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Variants</h3>
-        <div className="flex gap-3">
-          <IconButton icon={<Settings className="w-5 h-5" />} ariaLabel="Settings" variant="default" />
-          <IconButton icon={<Trash className="w-5 h-5" />} ariaLabel="Delete" variant="danger" />
-          <IconButton icon={<Plus className="w-5 h-5" />} ariaLabel="Add" variant="success" />
-          <IconButton icon={<Search className="w-5 h-5" />} ariaLabel="Search" variant="info" />
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Sizes</h3>
-        <div className="flex items-center gap-3">
-          <IconButton icon={<Heart className="w-4 h-4" />} ariaLabel="Favorite" size="sm" />
-          <IconButton icon={<Heart className="w-5 h-5" />} ariaLabel="Favorite" size="md" />
-          <IconButton icon={<Heart className="w-6 h-6" />} ariaLabel="Favorite" size="lg" />
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Background Options</h3>
-        <div className="flex gap-3">
-          <IconButton icon={<Edit className="w-5 h-5" />} ariaLabel="Edit" showBackground={true} />
-          <IconButton icon={<Edit className="w-5 h-5" />} ariaLabel="Edit" showBackground={false} />
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">States</h3>
-        <div className="flex gap-3">
-          <IconButton icon={<Star className="w-5 h-5" />} ariaLabel="Rate" />
-          <IconButton icon={<Star className="w-5 h-5" />} ariaLabel="Rate" disabled />
-        </div>
-      </div>
-    </div>
-  ),
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        story: 'Overview of all icon button variants, sizes, and states',
       },
     },
   },

@@ -21,7 +21,6 @@ dependencies = [
     "pydantic-settings>=2.14.2",
     "redis>=5.0.1",
     "httpx>=0.26.0",
-    "authlib>=1.6.12",
     "aiohttp>=3.14.1",
     # email-validator removed: transitive dep of pydantic[email], not imported directly
     "slowapi>=0.1.9",

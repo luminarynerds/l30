@@ -198,9 +198,6 @@ export { createPlan, getPlan, updatePlan } from './domains/admin'
 // deleteTemplate, getTemplate, updateTemplate: admin vs services → prefer admin (strategic)
 export { deleteTemplate, getTemplate, updateTemplate } from './domains/admin'
 
-// DeliveryFrequency: patron vs services → prefer patron
-export { type DeliveryFrequency } from './domains/patron'
-
 // createEvaluation: staff vs services → prefer staff
 export { createEvaluation } from './domains/staff'
 

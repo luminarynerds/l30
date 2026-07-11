@@ -89,7 +89,6 @@ _ALLOWED_QUIZ_QUESTION_TYPES = {"multiple_choice", "true_false", "short_answer"}
 
 
 class AdminQuizQuestionCreate(StrictInputSchema, QuizQuestionBase):
-
     @field_validator("question_type")
     @classmethod
     def _validate_question_type(cls, v: str) -> str:
@@ -104,7 +103,6 @@ class AdminQuizQuestionUpdate(AdminQuizQuestionCreate):
 
 
 class AdminQuizQuestionResponse(QuizQuestionBase):
-
     id: int
     lesson_id: int
 
@@ -113,7 +111,6 @@ class AdminQuizQuestionResponse(QuizQuestionBase):
 
 
 class QuizQuestionReorderItem(StrictInputSchema):
-
     question_id: int
     sort_order: int
 
@@ -147,10 +144,13 @@ class LessonBase(BaseModel):
     facilitator_notes: Optional[str] = None
     visual_aid_url: Optional[str] = Field(None, max_length=500)
     audio_narration_url: Optional[str] = Field(None, max_length=500)
+    xp_reward: int = Field(10, ge=0)
 
 
 class LessonCreate(StrictInputSchema, LessonBase):
-    module_id: int
+    # The URL path is authoritative (POST /modules/{module_id}/lessons);
+    # accepted in the body only for back-compat and must match the path.
+    module_id: Optional[int] = None
 
 
 class LessonUpdate(StrictInputSchema):
@@ -209,7 +209,9 @@ class ModuleBase(BaseModel):
 
 
 class ModuleCreate(StrictInputSchema, ModuleBase):
-    course_id: int
+    # The URL path is authoritative (POST /courses/{course_id}/modules);
+    # accepted in the body only for back-compat and must match the path.
+    course_id: Optional[int] = None
 
 
 class ModuleUpdate(StrictInputSchema):
@@ -233,15 +235,24 @@ class CourseBase(BaseModel):
     description: Optional[str] = None
     thumbnail_url: Optional[str] = None
     access_level: AccessLevel = AccessLevel.patron
-    difficulty: Optional[str] = Field(default="beginner", description="beginner, intermediate, or advanced")
+    difficulty: Optional[str] = Field(
+        default="beginner", description="beginner, intermediate, or advanced"
+    )
     estimated_minutes: Optional[int] = None
     sensory_warning: Optional[str] = None
-    quiz_passing_threshold: Optional[int] = Field(default=70, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
-    prerequisite_course_ids: Optional[List[int]] = Field(default_factory=list, description="List of course IDs that must be completed before enrolling")
-    duration_days: Optional[int] = Field(default=None, description="Days to complete after enrollment; null means no deadline")
+    quiz_passing_threshold: Optional[int] = Field(
+        default=70, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)"
+    )
+    prerequisite_course_ids: Optional[List[int]] = Field(
+        default_factory=list,
+        description="List of course IDs that must be completed before enrolling",
+    )
+    duration_days: Optional[int] = Field(
+        default=None, description="Days to complete after enrollment; null means no deadline"
+    )
     xp_reward: Optional[int] = Field(default=100, ge=0)
 
-    @field_validator('prerequisite_course_ids', mode='before')
+    @field_validator("prerequisite_course_ids", mode="before")
     @classmethod
     def coerce_prerequisite_ids(cls, v):
         if isinstance(v, dict):
@@ -261,9 +272,15 @@ class CourseUpdate(StrictInputSchema):
     difficulty: Optional[str] = Field(None, description="beginner, intermediate, or advanced")
     estimated_minutes: Optional[int] = None
     sensory_warning: Optional[str] = None
-    quiz_passing_threshold: Optional[int] = Field(None, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
-    prerequisite_course_ids: Optional[List[int]] = Field(None, description="List of course IDs that must be completed before enrolling")
-    duration_days: Optional[int] = Field(None, description="Days to complete after enrollment; null means no deadline")
+    quiz_passing_threshold: Optional[int] = Field(
+        None, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)"
+    )
+    prerequisite_course_ids: Optional[List[int]] = Field(
+        None, description="List of course IDs that must be completed before enrolling"
+    )
+    duration_days: Optional[int] = Field(
+        None, description="Days to complete after enrollment; null means no deadline"
+    )
     xp_reward: Optional[int] = Field(None, ge=0)
 
 
@@ -272,7 +289,6 @@ class CoursePublishToggleRequest(StrictInputSchema):
 
 
 class CourseCloneRequest(StrictInputSchema):
-
     new_title: str = Field(..., min_length=3, max_length=200)
     include_unpublished_lessons: bool = True
 
@@ -290,17 +306,14 @@ class CourseCloneRequest(StrictInputSchema):
 
 
 class CourseImportLesson(StrictInputSchema, LessonBase):
-
     quiz_questions: List[AdminQuizQuestionCreate] = Field(default_factory=list)
 
 
 class CourseImportModule(StrictInputSchema, ModuleBase):
-
     lessons: List[CourseImportLesson] = Field(default_factory=list)
 
 
 class CourseImportPayload(StrictInputSchema):
-
     course: CourseCreate
     modules: List[CourseImportModule] = Field(default_factory=list)
     target_stage: Literal["draft"] = "draft"
@@ -312,7 +325,6 @@ class CourseImportPayload(StrictInputSchema):
 
 
 class SkillBrief(BaseModel):
-
     id: int
     name: str
     level_taught: int = Field(..., ge=1, le=5)
@@ -322,7 +334,6 @@ class SkillBrief(BaseModel):
 
 
 class CourseBrief(BaseModel):
-
     id: int
     title: str
     level_taught: int = Field(..., ge=1, le=5)
@@ -416,7 +427,6 @@ class CourseListItem(CourseResponse):
 
 
 class CourseListItemAdmin(CourseListItem):
-
     enrollment_count: int = 0
     completion_count: int = 0
     in_progress_count: int = 0
@@ -438,27 +448,23 @@ class CourseListItemAdmin(CourseListItem):
 
 
 class LastReviewedBy(BaseModel):
-
     id: int
     display_name: str
 
 
 class CourseStageTransitionRequest(StrictInputSchema):
-
     to_stage: CourseLifecycleStage
     note: Optional[str] = Field(None, max_length=2000)
     confirm: bool = False
 
 
 class ReviewQueueResponse(BaseModel):
-
     due_count: int
     soonest_due_at: Optional[datetime] = None
     courses: List[CourseListItemAdmin] = Field(default_factory=list)
 
 
 class CourseStageTransitionHistoryItem(BaseModel):
-
     id: int
     from_stage: Optional[CourseLifecycleStage] = None
     to_stage: CourseLifecycleStage
@@ -508,7 +514,6 @@ class EnrollmentResponse(BaseModel):
 
 
 class AssignCourseRequest(StrictInputSchema):
-
     user_id: int
     course_id: int
     due_at: Optional[datetime] = None
@@ -642,6 +647,7 @@ class UserPreferencesResponse(UserPreferencesBase):
     id: int
     user_id: int
     updated_at: datetime | None = None
+
     class Config:
         from_attributes = True
 
@@ -766,6 +772,7 @@ class ExternalResourceResponse(ExternalResourceBase):
     is_featured: bool = False
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
     class Config:
         from_attributes = True
 
@@ -799,6 +806,7 @@ class ExternalResourceEnrollmentResponse(BaseModel):
     notes: Optional[str] = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
     class Config:
         from_attributes = True
 
@@ -987,7 +995,6 @@ class LessonPositionUpdate(StrictInputSchema):
 
 
 class TeamMemberProgress(BaseModel):
-
     user_id: int
     name: str = Field(..., description="Display name; full_name if set, email fallback.")
     email: str

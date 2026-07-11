@@ -8,6 +8,7 @@ Provides endpoints for:
 - Course CRUD (staff/admin)
 - User enrollment
 """
+
 from app.core.logging import get_logger
 from io import BytesIO
 from typing import List, Literal, Optional
@@ -42,19 +43,45 @@ from ...schemas.learning import (
     AssignCourseRequest,
     CourseBrief,
     CourseCloneRequest,
-    CourseCreate, CourseImportPayload, CourseImportResponse, CourseListItem, CourseListItemAdmin, CoursePublishToggleRequest, CourseResponse,
+    CourseCreate,
+    CourseImportPayload,
+    CourseImportResponse,
+    CourseListItem,
+    CourseListItemAdmin,
+    CoursePublishToggleRequest,
+    CourseResponse,
     CourseStageTransitionHistoryItem,
-    CourseStageTransitionRequest, CourseUpdate, LastReviewedBy, ReviewQueueResponse,
-    CourseWithModules, EnrolledCourse, EnrollmentResponse,
-    ModuleCreate, ModuleUpdate, ModuleResponse,
-    LessonCreate, LessonUpdate, LessonResponse, LessonMediaUploadResponse, CourseMediaUploadResponse,
-    CoursePrerequisitesStatus, PrerequisiteCourseInfo,
+    CourseStageTransitionRequest,
+    CourseUpdate,
+    LastReviewedBy,
+    ReviewQueueResponse,
+    CourseWithModules,
+    EnrolledCourse,
+    EnrollmentResponse,
+    ModuleCreate,
+    ModuleUpdate,
+    ModuleResponse,
+    LessonCreate,
+    LessonUpdate,
+    LessonResponse,
+    LessonMediaUploadResponse,
+    CourseMediaUploadResponse,
+    CoursePrerequisitesStatus,
+    PrerequisiteCourseInfo,
     SkillBrief,
-    UserPreferencesResponse, UserPreferencesUpdate,
-    CourseProgressResponse, TeamMemberProgress
+    UserPreferencesResponse,
+    UserPreferencesUpdate,
+    CourseProgressResponse,
+    TeamMemberProgress,
 )
 from .auth import get_current_user, get_current_user_optional
-from .dependencies import can_access_course, is_admin, is_staff_or_admin, require_admin, require_staff
+from .dependencies import (
+    can_access_course,
+    is_admin,
+    is_staff_or_admin,
+    require_admin,
+    require_staff,
+)
 from ...services.course_lifecycle_service import (
     ALLOWED_TRANSITIONS,
     EmptyCourseError,
@@ -117,19 +144,16 @@ async def check_circular_prerequisites(
 
 
 async def get_user_completed_course_ids(
-    db: AsyncSession,
-    user_id: int,
-    course_ids: List[int]
+    db: AsyncSession, user_id: int, course_ids: List[int]
 ) -> set:
     if not course_ids:
         return set()
 
     result = await db.execute(
-        select(Enrollment.course_id)
-        .where(
+        select(Enrollment.course_id).where(
             Enrollment.user_id == user_id,
             Enrollment.course_id.in_(course_ids),
-            Enrollment.completed_at.isnot(None)
+            Enrollment.completed_at.isnot(None),
         )
     )
     return {row[0] for row in result.all()}
@@ -152,17 +176,13 @@ def _skills_for_course(course: Course) -> List[SkillBrief]:
 
 
 async def get_prerequisite_courses_with_status(
-    db: AsyncSession,
-    prerequisite_ids: List[int],
-    user_id: Optional[int] = None
+    db: AsyncSession, prerequisite_ids: List[int], user_id: Optional[int] = None
 ) -> List[PrerequisiteCourseInfo]:
     if not prerequisite_ids:
         return []
 
     # Batch fetch all prerequisite courses
-    result = await db.execute(
-        select(Course).where(Course.id.in_(prerequisite_ids))
-    )
+    result = await db.execute(select(Course).where(Course.id.in_(prerequisite_ids)))
     prereq_courses = {course.id: course for course in result.scalars().all()}
 
     # Get completion status if user is provided
@@ -177,9 +197,7 @@ async def get_prerequisite_courses_with_status(
         if course:
             prerequisites.append(
                 PrerequisiteCourseInfo(
-                    id=course.id,
-                    title=course.title,
-                    completed=prereq_id in completed_ids
+                    id=course.id, title=course.title, completed=prereq_id in completed_ids
                 )
             )
 
@@ -272,9 +290,7 @@ async def list_courses(
 
     if search:
         like = f"%{search}%"
-        base_where.append(
-            (Course.title.ilike(like)) | (Course.description.ilike(like))
-        )
+        base_where.append((Course.title.ilike(like)) | (Course.description.ilike(like)))
 
     if content_type is not None:
         # Course has no content_type column — derive from the lesson_type values
@@ -321,9 +337,7 @@ async def list_courses(
     total = (await db.execute(count_query)).scalar_one()
     response.headers["X-Total-Count"] = str(total)
 
-    result = await db.execute(
-        query.order_by(Course.created_at.desc()).limit(limit).offset(offset)
-    )
+    result = await db.execute(query.order_by(Course.created_at.desc()).limit(limit).offset(offset))
     rows = result.all()
 
     course_list = []
@@ -353,9 +367,7 @@ async def get_course(
     result = await db.execute(
         select(Course)
         .options(
-            selectinload(Course.modules)
-            .selectinload(Module.lessons)
-            .selectinload(Lesson.variants),
+            selectinload(Course.modules).selectinload(Module.lessons).selectinload(Lesson.variants),
             # Wave 5: eager-load skills for the chip strip on detail page too.
             selectinload(Course.course_skills).joinedload(CourseSkill.skill),
         )
@@ -427,24 +439,16 @@ async def get_course_prerequisites(
     prerequisite_ids = course.prerequisite_course_ids or []
 
     if not prerequisite_ids:
-        return CoursePrerequisitesStatus(
-            prerequisites=[],
-            all_met=True,
-            missing_count=0
-        )
+        return CoursePrerequisitesStatus(prerequisites=[], all_met=True, missing_count=0)
 
     # Get prerequisites with completion status
     user_id = current_user.id if current_user else None
-    prerequisites = await get_prerequisite_courses_with_status(
-        db, prerequisite_ids, user_id
-    )
+    prerequisites = await get_prerequisite_courses_with_status(db, prerequisite_ids, user_id)
 
     incomplete_count = sum(1 for p in prerequisites if not p.completed)
 
     return CoursePrerequisitesStatus(
-        prerequisites=prerequisites,
-        all_met=incomplete_count == 0,
-        missing_count=incomplete_count
+        prerequisites=prerequisites, all_met=incomplete_count == 0, missing_count=incomplete_count
     )
 
 
@@ -458,16 +462,14 @@ async def create_course(
     # Validate prerequisite course IDs exist if provided
     prereq_ids = course_in.prerequisite_course_ids or []
     if prereq_ids:
-        prereq_result = await db.execute(
-            select(Course.id).where(Course.id.in_(prereq_ids))
-        )
+        prereq_result = await db.execute(select(Course.id).where(Course.id.in_(prereq_ids)))
         existing_prereq_ids = {row[0] for row in prereq_result.all()}
         missing_ids = set(prereq_ids) - existing_prereq_ids
 
         if missing_ids:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"The following prerequisite course IDs do not exist: {sorted(missing_ids)}"
+                detail=f"The following prerequisite course IDs do not exist: {sorted(missing_ids)}",
             )
 
     # Wave 1 (course-authoring friction strip): stamp the creator so sweep
@@ -502,16 +504,14 @@ async def update_course(
 
         if new_prereqs:
             # Check that all prerequisite courses exist
-            prereq_result = await db.execute(
-                select(Course.id).where(Course.id.in_(new_prereqs))
-            )
+            prereq_result = await db.execute(select(Course.id).where(Course.id.in_(new_prereqs)))
             existing_prereq_ids = {row[0] for row in prereq_result.all()}
             missing_ids = set(new_prereqs) - existing_prereq_ids
 
             if missing_ids:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"The following prerequisite course IDs do not exist: {sorted(missing_ids)}"
+                    detail=f"The following prerequisite course IDs do not exist: {sorted(missing_ids)}",
                 )
 
             # Check for circular dependencies
@@ -519,7 +519,7 @@ async def update_course(
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="Cannot set these prerequisites: this would create a circular dependency. "
-                           "A course cannot require itself or require a course that eventually requires it."
+                    "A course cannot require itself or require a course that eventually requires it.",
                 )
 
     for field, value in update_data.items():
@@ -536,16 +536,51 @@ async def delete_course(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """Soft-delete a course (staff/admin only)."""
+    """Delete a course (staff/admin only).
+
+    Implemented as a cascade-archive through the existing 3-state lifecycle
+    (draft/published/archived) rather than a destructive delete: nothing is
+    dropped from the database, and the course is recoverable via the same
+    archived -> draft "Restore" transition the Course Admin UI already
+    exposes (POST /admin/courses/{id}/transition).
+
+    Modules and lessons have no lifecycle/visibility state of their own —
+    every endpoint that serves them (the nested CourseWithModules payload,
+    GET .../modules, enrollment) already gates purely on the parent
+    course's ``lifecycle_stage``. Archiving the course therefore cascades
+    their invisibility to patrons for free, with no schema change and no
+    risk of orphaning them: they stay attached to the (now archived)
+    course and come back automatically if the course is restored.
+
+    404 if the course doesn't exist, is legacy soft-deleted
+    (``deleted_at`` set), or is already archived (idempotent — matches the
+    old soft-delete contract where deleting twice 404s the second time).
+    """
     course = await get_or_404(db, Course, course_id, "Course not found")
 
     if course.deleted_at is not None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
-    course.deleted_at = func.now()
-    course.deleted_by_id = current_user.id
+    _coerce_lifecycle_stage(course)
+
+    if course.lifecycle_stage == CourseLifecycleStage.ARCHIVED:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    try:
+        await transition_course_stage(
+            db,
+            course,
+            CourseLifecycleStage.ARCHIVED,
+            actor=current_user,
+            note="Archived via course deletion",
+        )
+    except ValueError as exc:
+        # Defensive: the ARCHIVED check above should already have caught
+        # this (every stage but ARCHIVED itself allows -> ARCHIVED).
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
     await db.commit()
-    return {"message": "Course deleted"}
+    return {"message": "Course archived"}
 
 
 @router.post("/courses/{course_id}/restore", response_model=dict)
@@ -558,7 +593,9 @@ async def restore_course(
     result = await db.execute(select(Course).where(Course.id == course_id))
     course = result.scalar_one_or_none()
     if not course or course.deleted_at is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No deleted course found with that ID")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="No deleted course found with that ID"
+        )
 
     course.deleted_at = None
     course.deleted_by_id = None
@@ -607,11 +644,9 @@ def _admin_courses_query():
         select(
             Module.course_id.label("course_id"),
             LessonProgress.user_id.label("user_id"),
-            func.max(
-                func.coalesce(
-                    LessonProgress.completed_at, LessonProgress.started_at
-                )
-            ).label("last_activity_at"),
+            func.max(func.coalesce(LessonProgress.completed_at, LessonProgress.started_at)).label(
+                "last_activity_at"
+            ),
         )
         .join(Lesson, Lesson.id == LessonProgress.lesson_id)
         .join(Module, Module.id == Lesson.module_id)
@@ -847,9 +882,7 @@ async def transition_course_lifecycle_stage(
     """
     course = await get_or_404(db, Course, course_id, "Course not found")
     if course.deleted_at is not None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
     _coerce_lifecycle_stage(course)
 
     target = body.to_stage
@@ -877,9 +910,7 @@ async def transition_course_lifecycle_stage(
     # explicitly acknowledge they're archiving a course people touched.
     if target == CourseLifecycleStage.ARCHIVED and not body.confirm:
         enroll_row = await db.execute(
-            select(func.count(Enrollment.id)).where(
-                Enrollment.course_id == course_id
-            )
+            select(func.count(Enrollment.id)).where(Enrollment.course_id == course_id)
         )
         enrollment_count = enroll_row.scalar_one() or 0
         if enrollment_count > 0:
@@ -897,9 +928,7 @@ async def transition_course_lifecycle_stage(
             )
 
     try:
-        await transition_course_stage(
-            db, course, target, actor=current_user, note=body.note
-        )
+        await transition_course_stage(db, course, target, actor=current_user, note=body.note)
     except EmptyCourseError as exc:
         # Service rolls nothing back (no commit yet); abort cleanly.
         raise HTTPException(
@@ -936,9 +965,7 @@ async def transition_course_lifecycle_stage(
     if row is None:
         # Shouldn't happen — course existed two awaits ago. Belt-and-
         # suspenders: surface a clean 404 instead of an attribute error.
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
     return _row_to_admin_item(row, now=now)
 
 
@@ -961,9 +988,7 @@ async def list_course_stage_transitions(
     """
     course = await get_or_404(db, Course, course_id, "Course not found")
     if course.deleted_at is not None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     result = await db.execute(
         select(CourseStageTransition)
@@ -1021,14 +1046,10 @@ async def toggle_course_publish(
     """
     course = await get_or_404(db, Course, course_id, "Course not found")
     if course.deleted_at is not None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
     _coerce_lifecycle_stage(course)
 
-    to_stage = (
-        CourseLifecycleStage.PUBLISHED if body.is_published else CourseLifecycleStage.DRAFT
-    )
+    to_stage = CourseLifecycleStage.PUBLISHED if body.is_published else CourseLifecycleStage.DRAFT
 
     # Same allowed-transition pre-check as /transition, so the legacy
     # endpoint can keep returning a clean 400 + allowed_targets instead
@@ -1077,8 +1098,7 @@ async def toggle_course_publish(
     # API consumers can surface a one-click "use this instead" hint.
     response.headers["Deprecation"] = "true"
     response.headers["Link"] = (
-        f'</api/v1/learning/admin/courses/{course_id}/transition>; '
-        f'rel="successor-version"'
+        f'</api/v1/learning/admin/courses/{course_id}/transition>; rel="successor-version"'
     )
 
     # Module/lesson counts re-computed to preserve the legacy response
@@ -1139,9 +1159,7 @@ async def clone_course(
     )
     source = (await db.execute(source_q)).scalar_one_or_none()
     if source is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     new_title = payload.new_title.strip()
     if not (3 <= len(new_title) <= 200):
@@ -1238,9 +1256,7 @@ async def clone_course(
                 "Rollback after clone failure also raised for source %s",
                 failed_source_id,
             )
-        logger.exception(
-            "Course clone failed for source course_id=%s", failed_source_id
-        )
+        logger.exception("Course clone failed for source course_id=%s", failed_source_id)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Course clone failed; no changes persisted",
@@ -1310,17 +1326,14 @@ async def import_course(
     # 2) Validate prerequisite IDs exist (mirrors create_course, learning.py:486-499).
     prereq_ids = body.course.prerequisite_course_ids or []
     if prereq_ids:
-        prereq_result = await db.execute(
-            select(Course.id).where(Course.id.in_(prereq_ids))
-        )
+        prereq_result = await db.execute(select(Course.id).where(Course.id.in_(prereq_ids)))
         existing_prereq_ids = {row[0] for row in prereq_result.all()}
         missing_ids = set(prereq_ids) - existing_prereq_ids
         if missing_ids:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=(
-                    f"The following prerequisite course IDs do not exist: "
-                    f"{sorted(missing_ids)}"
+                    f"The following prerequisite course IDs do not exist: {sorted(missing_ids)}"
                 ),
             )
 
@@ -1456,9 +1469,7 @@ async def list_courses_for_skill(
     # (200 + []) from "no such skill" (404).
     skill = await db.get(Skill, skill_id)
     if skill is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Skill not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Skill not found")
 
     # Single round-trip: pull the association rows + their joined Course in
     # one query. Filter out soft-deleted and unpublished courses so the
@@ -1478,9 +1489,7 @@ async def list_courses_for_skill(
             continue
         if course.lifecycle_stage != CourseLifecycleStage.PUBLISHED:
             continue
-        briefs.append(
-            CourseBrief(id=course.id, title=course.title, level_taught=cs.level_taught)
-        )
+        briefs.append(CourseBrief(id=course.id, title=course.title, level_taught=cs.level_taught))
 
     # Stable, plain-language ordering for the disclosure list.
     briefs.sort(key=lambda b: b.title.lower())
@@ -1490,7 +1499,11 @@ async def list_courses_for_skill(
 # ============ MODULES ============
 
 
-@router.post("/courses/{course_id}/modules", response_model=ModuleResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/courses/{course_id}/modules",
+    response_model=ModuleResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_module(
     course_id: int,
     module_in: ModuleCreate,
@@ -1502,13 +1515,28 @@ async def create_module(
     if not course_result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
+    if module_in.course_id is not None and module_in.course_id != course_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"course_id in body ({module_in.course_id}) conflicts with URL path ({course_id})",
+        )
+
     module_data = module_in.model_dump()
     module_data["course_id"] = course_id
     module = Module(**module_data)
     db.add(module)
     await db.commit()
-    await db.refresh(module)
-    return module
+    # Re-fetch with selectinload across the whole tree so async serialization
+    # doesn't trip MissingGreenlet on relationship access -- ModuleResponse
+    # nests LessonResponse, which itself needs `variants`, so a shallow
+    # db.refresh(attribute_names=["lessons"]) isn't enough (same idiom as
+    # the course-import re-fetch above).
+    result = await db.execute(
+        select(Module)
+        .options(selectinload(Module.lessons).selectinload(Lesson.variants))
+        .where(Module.id == module.id)
+    )
+    return result.scalar_one()
 
 
 @router.put("/modules/{module_id}", response_model=ModuleResponse)
@@ -1532,8 +1560,18 @@ async def update_module(
         setattr(module, field, value)
 
     await db.commit()
-    await db.refresh(module)
-    return module
+    # Re-fetch with selectinload across the whole tree so async serialization
+    # doesn't trip MissingGreenlet on relationship access -- ModuleResponse
+    # nests LessonResponse, which itself needs `variants`, so a shallow
+    # db.refresh(attribute_names=["lessons"]) isn't enough: it reloads the
+    # `lessons` collection but not each lesson's own `variants` (same idiom
+    # as the course-import re-fetch elsewhere in this file).
+    result = await db.execute(
+        select(Module)
+        .options(selectinload(Module.lessons).selectinload(Lesson.variants))
+        .where(Module.id == module_id)
+    )
+    return result.scalar_one()
 
 
 @router.delete("/modules/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -1553,7 +1591,11 @@ async def delete_module(
 # ============ LESSONS ============
 
 
-@router.post("/modules/{module_id}/lessons", response_model=LessonResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/modules/{module_id}/lessons",
+    response_model=LessonResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_lesson(
     module_id: int,
     lesson_in: LessonCreate,
@@ -1565,12 +1607,21 @@ async def create_lesson(
     if not module_result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Module not found")
 
+    if lesson_in.module_id is not None and lesson_in.module_id != module_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"module_id in body ({lesson_in.module_id}) conflicts with URL path ({module_id})",
+        )
+
     lesson_data = lesson_in.model_dump()
     lesson_data["module_id"] = module_id
     lesson = Lesson(**lesson_data)
     db.add(lesson)
     await db.commit()
-    await db.refresh(lesson)
+    # Refresh + eager-load the `variants` relationship so LessonResponse
+    # serialization doesn't trip MissingGreenlet on lazy access (same
+    # pattern as create_stub_lesson / duplicate_lesson below).
+    await db.refresh(lesson, attribute_names=["variants"])
     return lesson
 
 
@@ -1597,9 +1648,7 @@ async def create_stub_lesson(
     """
     module = await db.get(Module, module_id)
     if not module:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Module not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Module not found")
     # Append-at-end: max(sort_order) + 1, defaulting to 0 for the first lesson.
     next_sort = await db.scalar(
         select(func.coalesce(func.max(Lesson.sort_order), -1) + 1).where(
@@ -1620,7 +1669,6 @@ async def create_stub_lesson(
     # always have zero variants, but pydantic still reads the attr.
     await db.refresh(lesson, attribute_names=["variants"])
     return lesson
-
 
 
 @router.post(
@@ -1665,18 +1713,21 @@ async def duplicate_lesson(
     await db.flush()
 
     for q in original.quiz_questions:
-        db.add(QuizQuestion(
-            lesson_id=copy.id,
-            question_text=q.question_text,
-            question_type=q.question_type,
-            options=list(q.options) if q.options else None,
-            explanation=q.explanation,
-            sort_order=q.sort_order,
-        ))
+        db.add(
+            QuizQuestion(
+                lesson_id=copy.id,
+                question_text=q.question_text,
+                question_type=q.question_type,
+                options=list(q.options) if q.options else None,
+                explanation=q.explanation,
+                sort_order=q.sort_order,
+            )
+        )
 
     await db.commit()
     await db.refresh(copy, attribute_names=["variants"])
     return copy
+
 
 @router.put("/lessons/{lesson_id}", response_model=LessonResponse)
 async def update_lesson(
@@ -1699,7 +1750,10 @@ async def update_lesson(
         setattr(lesson, field, value)
 
     await db.commit()
-    await db.refresh(lesson)
+    # Refresh + eager-load `variants` so LessonResponse serialization
+    # doesn't trip MissingGreenlet on lazy access (commit expires the
+    # selectinload above; same pattern as create_stub_lesson / duplicate_lesson).
+    await db.refresh(lesson, attribute_names=["variants"])
     return lesson
 
 
@@ -1738,7 +1792,10 @@ async def upload_lesson_media(
 
     # Read in chunks with early size bailout to prevent memory exhaustion
     from app.core.file_validation import MAX_FILE_SIZES
-    size_limit = MAX_FILE_SIZES.get("audio" if media_type == "audio" else "image", MAX_FILE_SIZES["default"])
+
+    size_limit = MAX_FILE_SIZES.get(
+        "audio" if media_type == "audio" else "image", MAX_FILE_SIZES["default"]
+    )
     chunks = []
     total = 0
     while True:
@@ -1789,11 +1846,14 @@ async def upload_lesson_media(
 
     logger.info(
         "Lesson media upload: user_id=%s lesson_id=%s media_type=%s mime=%s size=%s",
-        current_user.id, lesson_id, media_type, detected_mime, len(content),
+        current_user.id,
+        lesson_id,
+        media_type,
+        detected_mime,
+        len(content),
     )
 
     return LessonMediaUploadResponse(media_type=media_type, url=storage_path)
-
 
 
 @router.post(
@@ -1816,6 +1876,7 @@ async def upload_course_media(
     await get_or_404(db, Course, course_id, "Course not found")
 
     from app.core.file_validation import MAX_FILE_SIZES
+
     size_limit = MAX_FILE_SIZES.get("image", MAX_FILE_SIZES["default"])
     chunks = []
     total = 0
@@ -1858,7 +1919,10 @@ async def upload_course_media(
 
     logger.info(
         "Course media upload: user_id=%s course_id=%s mime=%s size=%s",
-        current_user.id, course_id, detected_mime, len(content),
+        current_user.id,
+        course_id,
+        detected_mime,
+        len(content),
     )
 
     return CourseMediaUploadResponse(media_type=media_type, url=storage_path)
@@ -1867,7 +1931,11 @@ async def upload_course_media(
 # ============ ENROLLMENTS ============
 
 
-@router.post("/courses/{course_id}/enroll", response_model=EnrollmentResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/courses/{course_id}/enroll",
+    response_model=EnrollmentResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def enroll_in_course(
     course_id: int,
     db: AsyncSession = Depends(get_db),
@@ -1921,15 +1989,13 @@ async def enroll_in_course(
         )
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already enrolled in this course")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Already enrolled in this course"
+        )
 
     # Compute due_at from the course's configured duration. NULL = no deadline.
     now = datetime.now(timezone.utc)
-    due_at = (
-        now + timedelta(days=course.duration_days)
-        if course.duration_days
-        else None
-    )
+    due_at = now + timedelta(days=course.duration_days) if course.duration_days else None
     enrollment = Enrollment(
         user_id=current_user.id,
         course_id=course_id,
@@ -1942,9 +2008,7 @@ async def enroll_in_course(
     # (XP, streaks, level) has a row to read instead of 404'ing for users
     # who enrolled before ever loading the stats page. Mirrors the lazy
     # create in learning_gamification.get_my_stats.
-    stats_result = await db.execute(
-        select(UserStats).where(UserStats.user_id == current_user.id)
-    )
+    stats_result = await db.execute(select(UserStats).where(UserStats.user_id == current_user.id))
     if stats_result.scalar_one_or_none() is None:
         db.add(
             UserStats(
@@ -2050,14 +2114,12 @@ async def get_course_progress(
     # Check enrollment
     enrollment = await db.execute(
         select(Enrollment).where(
-            Enrollment.user_id == current_user.id,
-            Enrollment.course_id == course_id
+            Enrollment.user_id == current_user.id, Enrollment.course_id == course_id
         )
     )
     if not enrollment.scalar_one_or_none():
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You are not enrolled in this course"
+            status_code=status.HTTP_403_FORBIDDEN, detail="You are not enrolled in this course"
         )
 
     # Get course with details
@@ -2076,9 +2138,8 @@ async def get_course_progress(
         "course_title": course.title,
         **progress,
         "next_lesson_id": next_lesson.id if next_lesson else None,
-        "next_lesson_title": next_lesson.title if next_lesson else None
+        "next_lesson_title": next_lesson.title if next_lesson else None,
     }
-
 
 
 @router.get("/courses/{course_id}/enroll", response_model=EnrollmentResponse)
@@ -2101,7 +2162,6 @@ async def get_courses__course_id__enroll(
     return enrollment
 
 
-
 @router.get("/courses/{course_id}/modules", response_model=List[ModuleResponse])
 async def get_courses__course_id__modules(
     course_id: int,
@@ -2115,7 +2175,9 @@ async def get_courses__course_id__modules(
     if not course:
         raise HTTPException(status_code=404, detail="Course not found")
 
-    if course.lifecycle_stage != CourseLifecycleStage.PUBLISHED and not is_staff_or_admin(current_user):
+    if course.lifecycle_stage != CourseLifecycleStage.PUBLISHED and not is_staff_or_admin(
+        current_user
+    ):
         raise HTTPException(status_code=404, detail="Course not found")
 
     modules_result = await db.execute(
@@ -2127,7 +2189,6 @@ async def get_courses__course_id__modules(
     modules = modules_result.scalars().all()
 
     return modules
-
 
 
 # ============ TEAM (manager view) ============
@@ -2207,9 +2268,7 @@ async def assign_course_to_report(
     )
 
     # Authorization: target must be a direct report of the caller.
-    if not await is_report_of(
-        db, manager_id=current_user.id, target_user_id=payload.user_id
-    ):
+    if not await is_report_of(db, manager_id=current_user.id, target_user_id=payload.user_id):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You can only assign training to your direct reports.",
@@ -2217,14 +2276,10 @@ async def assign_course_to_report(
 
     # Verify the course exists & is published. 404 conveys "no such course"
     # rather than leaking publish state.
-    course_result = await db.execute(
-        select(Course).where(Course.id == payload.course_id)
-    )
+    course_result = await db.execute(select(Course).where(Course.id == payload.course_id))
     course = course_result.scalar_one_or_none()
     if course is None or course.lifecycle_stage != CourseLifecycleStage.PUBLISHED:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     now = datetime.now(timezone.utc)
     # Resolve effective due date: explicit value wins, else course default,
@@ -2281,9 +2336,7 @@ async def assign_course_to_report(
                 "course_id": payload.course_id,
                 "course_title": course.title,
                 "is_required": payload.is_required,
-                "due_at": effective_due_at.isoformat()
-                if effective_due_at
-                else None,
+                "due_at": effective_due_at.isoformat() if effective_due_at else None,
                 "is_new_enrollment": is_new,
             },
         ),

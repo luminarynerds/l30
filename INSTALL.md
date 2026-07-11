@@ -22,66 +22,8 @@ computer that stays on) and your patrons access it through a web browser.
 - SSH access to your server (your VPS provider will give you this)
 - About 2 hours on a quiet Sunday
 
-## Path A: Install from Pre-Built Images (Recommended)
-
-This is the fastest path. No source code, no building. You download three
-files, run a setup script, and start the system.
-
-### Download the distribution files
-
-After connecting to your server (see "What you need" above), run:
-
-```
-mkdir -p /opt/l30 && cd /opt/l30
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/docker-compose.dist.yml
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/.env.dist
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/setup.sh
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/branding.json.example
-chmod +x setup.sh
-```
-
-### Run the setup script
-
-```
-./setup.sh
-```
-
-The script will:
-- Generate all required secrets automatically
-- Ask for your library name, domain, and contact email
-- Create your `.env` and `branding.json` files
-
-You can also pass values directly:
-
-```
-./setup.sh --domain yourlibrary.org --email admin@yourlibrary.org --name "Your Library Name"
-```
-
-### Start the system
-
-```
-docker compose -f docker-compose.dist.yml up -d
-```
-
-This pulls pre-built images from GitHub Container Registry. No compilation,
-no build step. Check that everything is running:
-
-```
-docker compose -f docker-compose.dist.yml ps
-```
-
-You should see 5 services: database, redis, l30-backend, frontend, nginx.
-Wait until all show "healthy" (2-3 minutes after startup).
-
-Now skip to [Step 7: Set up SSL](#step-7-set-up-ssl-https) to configure
-HTTPS, then [Step 8: Create your admin account](#step-8-create-your-admin-account).
-
----
-
-## Path B: Build from Source
-
-Use this path if you want to modify the code or contribute to development.
-Most libraries should use Path A above.
+Everything builds from the source code in this repository -- there is no
+separate download and nothing to compile by hand. Docker does the building.
 
 ## Step 1: Connect to your server
 
@@ -126,9 +68,11 @@ ufw enable
 ```
 
 Type "y" when it asks to confirm. This allows SSH, web traffic, and
-nothing else.
+nothing else. L30's own containers bind only to the loopback interface
+(127.0.0.1), so the database and cache are never reachable from the
+internet regardless.
 
-## Step 4: Download L30 source code
+## Step 4: Download L30
 
 ```
 cd /opt
@@ -138,48 +82,61 @@ cd l30
 
 ## Step 5: Configure your library
 
-Run the same setup script used in Path A. It generates all your secrets
-automatically and asks for your library name, domain, and contact email:
+Run the setup script. It generates all your secrets automatically and asks
+for your library name, domain, and contact email:
 
 ```
 ./setup.sh
-cp .env .env.prod
-cp branding.json.example branding.json
 ```
 
-`docker-compose.prod.yml` (used in Step 6 below) loads its variables from
-`.env.prod`, so the `cp .env .env.prod` step matters -- don't skip it.
-(`.env.example` is a stub, not a working config -- don't use it.)
+You can also pass values directly:
 
-Now edit your library branding:
+```
+./setup.sh --domain yourlibrary.org --email admin@yourlibrary.org --name "Your Library Name"
+```
+
+The script creates two files: `.env` (secrets and settings -- keep it
+private) and `branding.json` (your library's name, contact info, and
+colors). (`.env.example` is a stub, not a working config -- don't use it.)
+
+If you want to tweak the branding now, edit it with:
 
 ```
 nano branding.json
 ```
 
-Change the library name, contact info, address, and colors to match your
-library. Save and exit.
+You can also change branding later from the setup wizard and the admin
+dashboard.
 
 ## Step 6: Start the system
 
 ```
-docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.dist.yml up -d --build
 ```
 
-This takes 5-10 minutes the first time. It downloads and builds everything.
+The first run builds everything from source and takes 10-15 minutes.
+Later restarts take seconds.
 
 Check that all containers are running:
 
 ```
-docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.dist.yml ps
 ```
 
 You should see 5 services: database, redis, l30-backend, frontend, nginx.
-Wait until all show "healthy" (this can take 2-3 minutes after startup).
+Wait until all show "healthy" (this can take 2-3 minutes after the build
+finishes), then confirm the system answers:
+
+```
+curl http://127.0.0.1:8081/api/v1/health
+```
+
+The app listens only on 127.0.0.1:8081 for now -- it becomes reachable
+from the outside in the next step, behind HTTPS.
 
 ## Step 7: Set up SSL (HTTPS)
 
-Install Certbot for free SSL certificates:
+Get a free certificate first, while port 80 is still free:
 
 ```
 apt install -y certbot
@@ -188,7 +145,7 @@ certbot certonly --standalone -d yourlibrary.org
 
 Follow the prompts. It will ask for your email (for renewal notices).
 
-Then set up your host nginx to proxy to L30:
+Then set up a host nginx to terminate SSL and proxy to L30:
 
 ```
 apt install -y nginx
@@ -238,29 +195,22 @@ nginx -t
 systemctl restart nginx
 ```
 
-## Step 8: Create your admin account
+## Step 8: Run the setup wizard
 
-Visit https://yourlibrary.org in your browser. You should see the L30
-homepage.
+Visit https://yourlibrary.org in your browser. On first boot L30 shows its
+setup wizard -- the system stays locked until setup is complete.
 
-Click "Get a Library Card" to create a patron account first. Then promote
-yourself to admin by running this on the server (replace the email with
-yours):
+The wizard walks you through:
 
-```
-docker exec -it l30-backend python -c "
-from app.core.database import get_sync_session
-from app.models.user import User
-session = next(get_sync_session())
-user = session.query(User).filter_by(email='your@email.com').first()
-if user:
-    user.role = 'superadmin'
-    session.commit()
-    print(f'Done. {user.email} is now superadmin.')
-else:
-    print('User not found. Check the email address.')
-"
-```
+1. **Library name and your admin account** -- the founding administrator.
+   This form is only open while no admin exists; once you've created yours,
+   it closes.
+2. **Feature preset** -- see below.
+3. **Colors and branding** -- pre-filled from your `branding.json`.
+4. **Homepage welcome text.**
+5. **Review and finish.**
+
+When you finish, the site unlocks for patrons and you're logged in as admin.
 
 ## Feature presets
 
@@ -281,6 +231,9 @@ The exact field-by-field definitions live in
 
 ## Step 9: Set up automatic SSL renewal
 
+Certbot's standalone renewal needs port 80, which the host nginx now owns,
+so the renewal briefly stops nginx (a few seconds at 3 AM):
+
 ```
 crontab -e
 ```
@@ -288,7 +241,7 @@ crontab -e
 Add this line at the bottom:
 
 ```
-0 3 * * * certbot renew --quiet --post-hook "systemctl restart nginx"
+0 3 * * * certbot renew --quiet --pre-hook "systemctl stop nginx" --post-hook "systemctl start nginx"
 ```
 
 Save and exit.
@@ -299,7 +252,7 @@ Your library system is live at https://yourlibrary.org.
 
 ### What to do next
 
-- Log in as admin and explore the admin dashboard
+- Explore the admin dashboard
 - Add your catalog items (or import from another system)
 - Set up your library hours and branch information
 - Invite staff members
@@ -311,20 +264,21 @@ Check the logs:
 
 ```
 # Backend logs
-docker compose -f docker-compose.prod.yml logs l30-backend --tail 50
+docker compose -f docker-compose.dist.yml logs l30-backend --tail 50
 
 # All logs
-docker compose -f docker-compose.prod.yml logs --tail 50
+docker compose -f docker-compose.dist.yml logs --tail 50
 ```
 
 Restart everything:
 
 ```
-docker compose -f docker-compose.prod.yml restart
+docker compose -f docker-compose.dist.yml restart
 ```
 
 ### Getting help
 
 - Technical docs: see SELF_HOSTING.md in this directory
+- Working on the code itself: see DEVELOPER_SETUP.md
 - API documentation: visit https://yourlibrary.org/docs (disabled by
-  default in production -- set API_DOCS_ENABLED=true in .env.prod)
+  default in production -- set API_DOCS_ENABLED=true in `.env`)

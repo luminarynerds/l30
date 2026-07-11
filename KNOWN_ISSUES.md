@@ -10,66 +10,24 @@ This codebase was co-authored with Claude (Anthropic). AI built the foundation. 
 
 ## God Files
 
-Files over 1,000 lines that need decomposition. These are the largest offenders.
+A handful of backend and frontend modules have grown past 1,000-2,000+ lines
+and are on the refactor list — for example `api/v1/events.py`,
+`api/v1/staff/patron_operations.py`, `api/v1/reading_programs.py`, and
+`api/v1/learning.py` on the backend, and `StaffComputersPage.tsx`,
+`StaffPatronsPage.tsx`, and `ConnectionGroupLifecycleModals.tsx` on the
+frontend. They work and are tested, but several mix concerns that would split
+cleanly — moderation/calendar bolted onto event CRUD, staff-only routes
+interleaved with patron-facing ones, multiple modal workflows sharing one
+page's open/close state.
 
-### Backend (Python)
+Several of the largest past offenders have already been decomposed: `auth.py`,
+`catalog.py`, `circulation.py`, `privacy.py`, `outreach.py`, and
+`staff_fines.py` are now packages (directories of sub-modules) rather than
+single files. The remainder are being split the same way over time. None of
+this affects running the software.
 
-| File | Lines | Domain |
-|------|-------|--------|
-| api/v1/privacy.py | 2,368 | Privacy/compliance endpoints |
-| api/v1/circulation.py | 2,040 | Checkout/return/holds |
-| api/v1/catalog.py | 2,006 | Catalog management |
-| api/v1/outreach.py | 1,980 | Community outreach |
-| api/v1/cannabis_strains.py | 1,978 | Cannabis education |
-| services/job_executor.py | 1,959 | Background job processing |
-| api/v1/equipment.py | 1,876 | Equipment management |
-| api/v1/reading_programs.py | 1,842 | Reading programs |
-| api/v1/staff_fines.py | 1,820 | Staff fine management |
-| services/sip2/service.py | 1,799 | SIP2 protocol integration |
-| services/strategic_service.py | 1,713 | Strategic planning logic |
-| api/v1/makerspace.py | 1,697 | Makerspace operations |
-| api/v1/auth.py | 1,674 | Authentication |
-| api/v1/staff/main.py | 1,641 | Staff operations hub |
-| services/reversal/audit_strategy.py | 1,584 | Audit reversal logic |
-| api/v1/school_reading_partnerships.py | 1,577 | School partnerships |
-| models/cannabis_strain.py | 1,514 | Cannabis strain model |
-| services/rfid_service.py | 1,513 | RFID integration |
-| api/v1/staff/patrons_account.py | 1,476 | Patron account management |
-| api/v1/linked_data.py | 1,454 | Linked data/SPARQL |
-| models/__init__.py | 1,442 | Model registry |
-| schemas/legal.py | 1,441 | Legal schemas |
-| services/equipment_service.py | 1,414 | Equipment business logic |
-| services/unified_compliance_service.py | 1,413 | Compliance logic |
-
-### Frontend (TypeScript/React)
-
-| File | Lines | Domain |
-|------|-------|--------|
-| api/domains/content/indie-api.ts | 1,996 | Indie author API client |
-| pages/genealogy-research/GenealogyResearchPageContent.tsx | 1,715 | Genealogy research |
-| pages/AdminCannabisPage.tsx | 1,588 | Cannabis admin |
-| api/domains/reference/legal-api.ts | 1,587 | Legal API client |
-| api/domains/makerspace/makerspace-api.ts | 1,581 | Makerspace API client |
-| pages/PatronHomeDeliveryPage.tsx | 1,559 | Home delivery |
-| pages/AdminBanTrackerPage.tsx | 1,536 | Ban tracking |
-| pages/CannabisPage.tsx | 1,525 | Cannabis education |
-| pages/StaffOutreachPage.tsx | 1,494 | Staff outreach |
-| pages/BoardDemoPage.tsx | 1,491 | Board demo |
-| pages/StaffAnalyticsPage.tsx | 1,428 | Staff analytics |
-| pages/StaffComicCatalogingPage.tsx | 1,421 | Comic cataloging |
-| pages/AdminLinkHealthPage.tsx | 1,408 | Link health monitoring |
-| pages/AdminSeedLibraryPage.tsx | 1,404 | Seed library |
-| pages/SemanticSearchPage.tsx | 1,391 | Semantic search |
-| pages/AdminAISettingsPage.tsx | 1,390 | AI settings |
-| pages/AdminCourseFormPage.tsx | 1,377 | Course forms |
-| pages/StrategicAdminPage.tsx | 1,346 | Strategic admin |
-| pages/PublicBanTrackerPage.tsx | 1,345 | Public ban tracker |
-| pages/HomeDeliveryManagementPage.tsx | 1,335 | Home delivery mgmt |
-| pages/AdminLawEnforcementPage.tsx | 1,331 | Law enforcement |
-| pages/MarketingCampaignsPage.tsx | 1,327 | Marketing campaigns |
-| pages/StaffEquipmentPage.tsx | 1,326 | Staff equipment |
-
-Note: api/generated/schema.d.ts (150K lines) is auto-generated from OpenAPI and excluded from this list.
+Note: `api/generated/schema.d.ts` (~295K lines) is auto-generated from OpenAPI
+and excluded from this list.
 
 ## Exception Handling
 
@@ -83,7 +41,13 @@ This is assigned to another team but not yet started.
 
 ## Rate Limiting
 
-Rate limiting (slowapi) is integrated but intentionally disabled for the current testing phase. Must be re-enabled before real patron traffic.
+Rate limiting (via slowapi) is integrated and ships **enabled** by default
+(`rate_limit_enabled` / `RATE_LIMIT_ENABLED` defaults to `true` in
+`app/core/config.py`) — but in **observe-only mode**:
+`RATE_LIMIT_OBSERVE_ONLY` also defaults to `true`, so over-limit requests are
+classified and logged (`would_block`) rather than rejected. Set
+`RATE_LIMIT_OBSERVE_ONLY=false` to actually enforce the limits, after watching
+the logs for false positives.
 
 ## Security History
 
@@ -110,10 +74,10 @@ We are not shy about this. The goal was to build a complete ILS foundation quick
 
 ## Test Coverage
 
-- 608 backend test files (pytest)
-- 490 frontend test files (vitest)
-
-Test files exist, but we have not assessed coverage depth or quality. We would love the team to evaluate whether these tests are actually testing meaningful behavior or just hitting lines.
+There are several hundred backend test files (pytest) and several hundred
+frontend test files (Vitest). Coverage is broad but we have not fully
+characterized its depth. We would love the team to evaluate whether these
+tests are actually testing meaningful behavior or just hitting lines.
 
 ## What We Do Not Know
 
