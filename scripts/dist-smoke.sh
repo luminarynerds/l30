@@ -18,9 +18,13 @@
 # syntax errors (see docs/dist-install-characterization.md).
 #
 # Runs against an ISOLATED compose project name so it never touches a real
-# /opt/l30-style deployment's containers, volumes, or network. Any existing
-# dev .env / branding.json in this tree are backed up and restored, never
-# clobbered.
+# /opt/l30-style deployment's containers, volumes, or network. Container
+# names are overridden to l30smoke-* because compose project scoping does
+# NOT rename fixed container_name literals, and Docker reserves container
+# names daemon-wide (running or stopped) -- without the override, up -d
+# dies with "Conflict. The container name ... is already in use" on any
+# machine that has an existing L30 stack. Any existing dev .env /
+# branding.json in this tree are backed up and restored, never clobbered.
 #
 # Usage:
 #   ./scripts/dist-smoke.sh
@@ -35,7 +39,25 @@ cd "$REPO_ROOT"
 
 PROJECT="l30distsmoke"
 COMPOSE_FILE="docker-compose.dist.yml"
-COMPOSE=(docker compose -f "$COMPOSE_FILE" -p "$PROJECT")
+# Rename every fixed container_name so the smoke coexists with a real L30
+# stack on the same daemon. Service names -- and therefore all intra-stack
+# DNS (database, redis, l30-backend, frontend) -- are unchanged; nothing in
+# the stack resolves peers by container_name.
+OVERRIDE_FILE=".dist-smoke.override.yml"
+cat > "$OVERRIDE_FILE" <<'YAML'
+services:
+  database:
+    container_name: l30smoke-database
+  redis:
+    container_name: l30smoke-redis
+  l30-backend:
+    container_name: l30smoke-backend
+  frontend:
+    container_name: l30smoke-frontend
+  nginx:
+    container_name: l30smoke-nginx
+YAML
+COMPOSE=(docker compose -f "$COMPOSE_FILE" -f "$OVERRIDE_FILE" -p "$PROJECT")
 
 DOMAIN="yourlibrary.example"
 EMAIL="admin@yourlibrary.example"
@@ -77,6 +99,7 @@ BRANDING_HAD_FILE=0
 cleanup() {
     info "Tearing down smoke stack (project: ${PROJECT})..."
     "${COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
+    rm -f "$OVERRIDE_FILE"
 
     rm -f .env branding.json
     if [ "$ENV_HAD_FILE" -eq 1 ]; then
@@ -160,9 +183,9 @@ fi
 elapsed=0
 nginx_status=""
 while [ "$elapsed" -lt "$NGINX_WAIT_SECS" ]; do
-    # container_name in docker-compose.dist.yml is a fixed literal (l30-nginx),
-    # not project-name-prefixed -- inspect it directly.
-    nginx_status="$(docker inspect -f '{{.State.Health.Status}}' l30-nginx 2>/dev/null || echo "unknown")"
+    # container_name is overridden to l30smoke-nginx (see OVERRIDE_FILE) so
+    # the smoke never collides with a real stack's l30-nginx.
+    nginx_status="$(docker inspect -f '{{.State.Health.Status}}' l30smoke-nginx 2>/dev/null || echo "unknown")"
     if [ "$nginx_status" = "healthy" ]; then
         break
     fi
