@@ -169,3 +169,4 @@ branding.json
 
 # virtualenvs (incl. worktree symlinks to the shared venv)
 .venv
+.dist-smoke.override.yml
