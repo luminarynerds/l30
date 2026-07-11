@@ -27,6 +27,7 @@ from sqlalchemy.orm import selectinload
 from ...core.database import get_db
 from ...core.branch_resolver import label_to_branch_id
 from ...core.shortcuts import get_or_404
+from ...core.exceptions import APIError
 from ...models.book_drop import (
     BookDrop, BookDropStatus, CheckInSession, CheckInSessionStatus,
     CheckInResult, CheckInResultStatus, CheckInStatistic,
@@ -101,6 +102,11 @@ async def create_book_drop(
         return book_drop
 
     except HTTPException:
+        raise
+    except APIError:
+        # e.g. ConflictError (duplicate code) -> handled by the global
+        # APIError handler (main.py), which returns the correct status
+        # code (409) instead of being swallowed into a generic 500 below.
         raise
     except Exception as e:
         logger.error(f"Failed to create book drop: {e}", exc_info=True)

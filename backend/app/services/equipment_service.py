@@ -295,9 +295,15 @@ async def check_patron_agreement(
             continue
 
         # Check equipment type coverage
+        # `equipment_type` may be a plain str (e.g. Equipment.equipment_type,
+        # which is a String(50) column, not a SQLAlchemy enum type) or an
+        # EquipmentType member (e.g. from a FastAPI query param) — handle both.
         if equipment_type and agreement.equipment_types_covered:
             covered_types = agreement.equipment_types_covered.split(",")
-            if equipment_type.value not in covered_types:
+            equipment_type_value = (
+                equipment_type.value if hasattr(equipment_type, "value") else equipment_type
+            )
+            if equipment_type_value not in covered_types:
                 continue
 
         return True, agreement
