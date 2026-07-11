@@ -461,9 +461,11 @@ export async function getCampaigns(
     return await fetchApi<CampaignListResponse>(`/marketing/admin/campaigns${queryString}`, {
       token: authToken,
     })
-  } catch {
-    // Return mock data for development
-    return generateMockCampaignList()
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch campaigns')
+    }
+    throw error
   }
 }
 
@@ -706,77 +708,4 @@ export function getCampaignTypeLabel(type: MarketingCampaign['campaign_type']): 
   }
 }
 
-// ==================== Mock Data Generators ====================
-
-
-function generateMockCampaignList(): CampaignListResponse {
-  const campaigns: MarketingCampaign[] = [
-    {
-      id: 1,
-      name: 'January Newsletter',
-      description: 'Monthly newsletter for January featuring new arrivals and events',
-      campaign_type: 'newsletter',
-      status: 'sent',
-      subject: 'What\'s New at Your Library - January Edition',
-      content: '<h1>January Newsletter</h1><p>Welcome to 2026!</p>',
-      target_interests: [1, 2, 3],
-      target_segments: ['active_readers'],
-      scheduled_at: '2026-01-15T09:00:00Z',
-      sent_at: '2026-01-15T09:05:00Z',
-      created_by: 1,
-      created_at: '2026-01-10T14:30:00Z',
-      updated_at: '2026-01-15T09:05:00Z',
-      stats: {
-        total_recipients: 2890,
-        delivered: 2845,
-        opened: 1256,
-        clicked: 312,
-        unsubscribed: 5,
-        bounced: 45,
-        open_rate: 44.1,
-        click_rate: 10.9,
-        unsubscribe_rate: 0.17,
-      },
-    },
-    {
-      id: 2,
-      name: 'February Reading Challenge',
-      description: 'Promotional campaign for the February reading challenge',
-      campaign_type: 'promotion',
-      status: 'scheduled',
-      subject: 'Join Our February Reading Challenge!',
-      content: '<h1>Reading Challenge</h1><p>Read 5 books this month!</p>',
-      target_interests: [],
-      target_segments: ['all'],
-      scheduled_at: '2026-02-01T08:00:00Z',
-      sent_at: null,
-      created_by: 1,
-      created_at: '2026-01-28T10:00:00Z',
-      updated_at: null,
-    },
-    {
-      id: 3,
-      name: 'Author Visit Announcement',
-      description: 'Announcing the upcoming author visit',
-      campaign_type: 'event',
-      status: 'draft',
-      subject: 'Special Author Visit Next Month',
-      content: '<h1>Author Visit</h1><p>Join us for a special event!</p>',
-      target_interests: [1],
-      target_segments: ['fiction_lovers'],
-      scheduled_at: null,
-      sent_at: null,
-      created_by: 1,
-      created_at: '2026-02-01T11:00:00Z',
-      updated_at: null,
-    },
-  ]
-
-  return {
-    campaigns,
-    total: campaigns.length,
-    page: 1,
-    per_page: 20,
-  }
-}
 
