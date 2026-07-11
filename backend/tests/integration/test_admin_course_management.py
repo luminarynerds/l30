@@ -445,7 +445,13 @@ class TestCourseDelete:
     async def test_delete_course_as_admin(
         self, client, test_db, test_admin_user
     ):
-        """Test admin can delete a course."""
+        """Test admin can delete a course.
+
+        Deletion is a cascade-archive (see delete_course docstring), not a
+        destructive delete: the course stays visible to staff/admin —
+        that's what makes it recoverable — but flips to lifecycle_stage
+        "archived" and disappears from patron-facing views.
+        """
         from app.models.learning import Course, CourseLifecycleStage
 
         # Create a course to delete
@@ -466,11 +472,23 @@ class TestCourseDelete:
         )
         assert response.status_code == 204
 
-        # Verify course is gone
+        # Nothing was destroyed: admin can still see the course, now archived.
         response = await client.get(
             f"/api/v1/learning/courses/{course_id}",
             headers={"Authorization": f"Bearer {token}"},
         )
+        assert response.status_code == 200
+        assert response.json()["lifecycle_stage"] == "archived"
+
+        # Deleting again is idempotent-404, same as the old soft-delete contract.
+        response = await client.delete(
+            f"/api/v1/learning/courses/{course_id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 404
+
+        # Patrons/anonymous users don't see archived courses.
+        response = await client.get(f"/api/v1/learning/courses/{course_id}")
         assert response.status_code == 404
 
     async def test_delete_course_as_patron_forbidden(
@@ -1556,15 +1574,24 @@ class TestDeletionCascades:
     async def test_delete_course_cascades_to_modules_and_lessons(
         self, client, test_db, test_admin_user
     ):
-        """Test that deleting a course also deletes its modules and lessons."""
+        """Test that deleting a course archives it and cascades that
+        archive to its modules/lessons — nothing destroyed, nothing
+        orphaned (Sam's decision 2026-07-09).
+
+        Modules/lessons have no lifecycle_stage of their own; every route
+        that serves them gates purely on the parent course's stage, so the
+        cascade is verified two ways: (1) the rows themselves are untouched
+        in the DB, and (2) the patron-facing routes that would surface them
+        now 404 instead of leaking archived content.
+        """
         from app.models.learning import Course, CourseLifecycleStage, Lesson, Module
         from sqlalchemy import select
 
         # Create course with modules and lessons
         course = Course(
             title="Cascade Test Course",
-            description="Will be deleted with all content",
-            lifecycle_stage=CourseLifecycleStage.DRAFT,
+            description="Will be archived with all content",
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         )
         test_db.add(course)
         await test_db.commit()
@@ -1609,24 +1636,56 @@ class TestDeletionCascades:
         )
         assert response.status_code == 204
 
-        # Verify course is deleted
+        # Course row is untouched except for the lifecycle flip.
         course_result = await test_db.execute(
             select(Course).where(Course.id == course_id)
         )
-        assert course_result.scalar_one_or_none() is None
+        archived_course = course_result.scalar_one_or_none()
+        assert archived_course is not None
+        assert archived_course.deleted_at is None
+        assert CourseLifecycleStage(archived_course.lifecycle_stage) == (
+            CourseLifecycleStage.ARCHIVED
+        )
 
-        # Verify module is deleted
+        # Module row is untouched — still attached to the archived course.
         module_result = await test_db.execute(
             select(Module).where(Module.id == module_id)
         )
-        assert module_result.scalar_one_or_none() is None
+        surviving_module = module_result.scalar_one_or_none()
+        assert surviving_module is not None
+        assert surviving_module.course_id == course_id
 
-        # Verify all lessons are deleted
+        # All lesson rows are untouched.
         for lesson_id in lesson_ids:
             lesson_result = await test_db.execute(
                 select(Lesson).where(Lesson.id == lesson_id)
             )
-            assert lesson_result.scalar_one_or_none() is None
+            surviving_lesson = lesson_result.scalar_one_or_none()
+            assert surviving_lesson is not None
+            assert surviving_lesson.module_id == module_id
+
+        # Patron-facing views no longer surface the archived course or its
+        # children — the cascade that matters to a reader.
+        anon_course_resp = await client.get(f"/api/v1/learning/courses/{course_id}")
+        assert anon_course_resp.status_code == 404
+
+        anon_modules_resp = await client.get(
+            f"/api/v1/learning/courses/{course_id}/modules"
+        )
+        assert anon_modules_resp.status_code in (401, 404)
+
+        listing_resp = await client.get("/api/v1/learning/courses")
+        listing_ids = {c["id"] for c in listing_resp.json()}
+        assert course_id not in listing_ids
+
+        # Staff/admin still see it (archived, not gone) — recoverable via
+        # the existing archived -> draft "Restore" transition.
+        admin_course_resp = await client.get(
+            f"/api/v1/learning/courses/{course_id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert admin_course_resp.status_code == 200
+        assert admin_course_resp.json()["lifecycle_stage"] == "archived"
 
     async def test_delete_module_preserves_course(
         self, client, test_db, test_admin_user, test_course

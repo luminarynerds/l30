@@ -536,16 +536,51 @@ async def delete_course(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """Soft-delete a course (staff/admin only)."""
+    """Delete a course (staff/admin only).
+
+    Implemented as a cascade-archive through the existing 3-state lifecycle
+    (draft/published/archived) rather than a destructive delete: nothing is
+    dropped from the database, and the course is recoverable via the same
+    archived -> draft "Restore" transition the Course Admin UI already
+    exposes (POST /admin/courses/{id}/transition).
+
+    Modules and lessons have no lifecycle/visibility state of their own —
+    every endpoint that serves them (the nested CourseWithModules payload,
+    GET .../modules, enrollment) already gates purely on the parent
+    course's ``lifecycle_stage``. Archiving the course therefore cascades
+    their invisibility to patrons for free, with no schema change and no
+    risk of orphaning them: they stay attached to the (now archived)
+    course and come back automatically if the course is restored.
+
+    404 if the course doesn't exist, is legacy soft-deleted
+    (``deleted_at`` set), or is already archived (idempotent — matches the
+    old soft-delete contract where deleting twice 404s the second time).
+    """
     course = await get_or_404(db, Course, course_id, "Course not found")
 
     if course.deleted_at is not None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
-    course.deleted_at = func.now()
-    course.deleted_by_id = current_user.id
+    _coerce_lifecycle_stage(course)
+
+    if course.lifecycle_stage == CourseLifecycleStage.ARCHIVED:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    try:
+        await transition_course_stage(
+            db,
+            course,
+            CourseLifecycleStage.ARCHIVED,
+            actor=current_user,
+            note="Archived via course deletion",
+        )
+    except ValueError as exc:
+        # Defensive: the ARCHIVED check above should already have caught
+        # this (every stage but ARCHIVED itself allows -> ARCHIVED).
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
     await db.commit()
-    return {"message": "Course deleted"}
+    return {"message": "Course archived"}
 
 
 @router.post("/courses/{course_id}/restore", response_model=dict)
