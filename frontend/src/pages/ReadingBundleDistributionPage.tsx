@@ -118,9 +118,8 @@ export default function ReadingBundleDistributionPage() {
         {
           method: 'POST',
           body: JSON.stringify({
-            schoolId: selectedSchoolId,
-            studentName,
-            className,
+            student_name: studentName,
+            class_name: className,
           }),
         }
       )

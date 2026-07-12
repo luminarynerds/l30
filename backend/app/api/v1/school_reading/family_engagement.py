@@ -24,7 +24,12 @@ from sqlalchemy.orm import selectinload
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
-from ....models.outreach import OutreachPartner, BulkCheckout, PartnershipTier, OutreachPartnerStatus
+from ....models.outreach import (
+    OutreachPartner,
+    BulkCheckout,
+    PartnershipTier,
+    OutreachPartnerStatus,
+)
 from ....models.reading import (
     ReadingLogEntry,
     ReadingProgram,
@@ -97,7 +102,11 @@ router = APIRouter()
 # ============================================================================
 
 
-@router.post("/family-challenges", response_model=FamilyReadingChallengeResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/family-challenges",
+    response_model=FamilyReadingChallengeResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("60/minute")
 async def create_family_reading_challenge(
     request: Request,
@@ -109,9 +118,13 @@ async def create_family_reading_challenge(
     check_staff_access(current_user)
 
     # Verify program exists
-    program_result = await db.execute(select(ReadingProgram).where(ReadingProgram.id == challenge_data.program_id))
+    program_result = await db.execute(
+        select(ReadingProgram).where(ReadingProgram.id == challenge_data.program_id)
+    )
     if not program_result.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reading program not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Reading program not found"
+        )
 
     challenge = FamilyReadingChallenge(
         program_id=challenge_data.program_id,
@@ -133,7 +146,9 @@ async def create_family_reading_challenge(
     return challenge
 
 
-@router.get("/family-challenges/by-id/{challenge_id}", response_model=FamilyReadingChallengeResponse)
+@router.get(
+    "/family-challenges/by-id/{challenge_id}", response_model=FamilyReadingChallengeResponse
+)
 @limiter.limit("120/minute")
 async def get_family_challenge(
     request: Request,
@@ -168,7 +183,9 @@ async def get_family_challenge(
     return challenge
 
 
-def _serialize_challenge_for_school(c: FamilyReadingChallenge, participant_count: int, school_id: int) -> dict:
+def _serialize_challenge_for_school(
+    c: FamilyReadingChallenge, participant_count: int, school_id: int
+) -> dict:
     goal_type = (c.goal_type or "").lower()
     goal_minutes = c.goal_value if goal_type == "minutes" else 0
     goal_books = c.goal_value if goal_type == "books" else 0
@@ -207,7 +224,10 @@ async def list_family_challenge_registrations_for_school(
     query = (
         select(FamilyChallengeRegistration)
         .options(selectinload(FamilyChallengeRegistration.challenge))
-        .join(FamilyReadingChallenge, FamilyChallengeRegistration.challenge_id == FamilyReadingChallenge.id)
+        .join(
+            FamilyReadingChallenge,
+            FamilyChallengeRegistration.challenge_id == FamilyReadingChallenge.id,
+        )
         .join(ReadingProgram, FamilyReadingChallenge.program_id == ReadingProgram.id)
         .where(
             and_(
@@ -307,8 +327,7 @@ async def list_family_challenges_for_school(
 
     return {
         "challenges": [
-            _serialize_challenge_for_school(c, counts.get(c.id, 0), school_id)
-            for c in challenges
+            _serialize_challenge_for_school(c, counts.get(c.id, 0), school_id) for c in challenges
         ]
     }
 
@@ -358,7 +377,9 @@ async def register_family_in_challenge(
         # Page-shape registration.  schoolId must match the challenge's
         # program partner_id; otherwise teachers could register families
         # against challenges that don't belong to their school.
-        program_partner_id = getattr(challenge.program, "partner_id", None) if challenge.program else None
+        program_partner_id = (
+            getattr(challenge.program, "partner_id", None) if challenge.program else None
+        )
         if registration_data.schoolId is not None and program_partner_id is not None:
             if registration_data.schoolId != program_partner_id:
                 raise HTTPException(
@@ -413,7 +434,9 @@ async def register_family_in_challenge(
 
 
 @router.post(
-    "/take-home-bundles", response_model=TakeHomeReadingBundleResponse, status_code=status.HTTP_201_CREATED
+    "/take-home-bundles",
+    response_model=TakeHomeReadingBundleResponse,
+    status_code=status.HTTP_201_CREATED,
 )
 @limiter.limit("60/minute")
 async def create_take_home_bundle(
@@ -426,7 +449,9 @@ async def create_take_home_bundle(
     check_staff_access(current_user)
 
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == bundle_data.partner_id))
+    school_result = await db.execute(
+        select(OutreachPartner).where(OutreachPartner.id == bundle_data.partner_id)
+    )
     if not school_result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
 
@@ -516,22 +541,33 @@ async def list_bundle_distributions(
     distributions = result.scalars().all()
 
     # Explicit isolation: strip patron identifiers from distribution records
-    return _strip_patron_identifiers({
-        "distributions": [
-            {
-                "id": str(d.id),
-                "bundleId": str(d.bundle_id),
-                "bundleTitle": d.bundle.name if d.bundle else "",
-                "studentName": "",
-                "className": "",
-                "distributedDate": d.distributed_at.isoformat() if d.distributed_at else "",
-                "returnedDate": d.returned_at.isoformat() if d.returned_at else None,
-                "status": d.status or "distributed",
-                "feedback": d.family_feedback,
-            }
-            for d in distributions
-        ]
-    })
+    return _strip_patron_identifiers(
+        {
+            "distributions": [
+                {
+                    "id": str(d.id),
+                    "bundleId": str(d.bundle_id),
+                    "bundleTitle": d.bundle.name if d.bundle else "",
+                    "studentName": d.student_name or "",
+                    "className": d.class_name or "",
+                    "distributedDate": d.distributed_at.isoformat() if d.distributed_at else "",
+                    "returnedDate": d.returned_at.isoformat() if d.returned_at else None,
+                    "status": d.status or "distributed",
+                    "feedback": d.family_feedback,
+                }
+                for d in distributions
+            ]
+        }
+    )
+
+
+class DistributeBundleRequest(BaseModel):
+    # Free-text roster labels for the child receiving the bundle. `user_id` is
+    # optional: take-home recipients are usually schoolchildren without a
+    # patron account. See BundleDistribution model for the child-PII note.
+    student_name: str
+    class_name: Optional[str] = None
+    user_id: Optional[int] = None
 
 
 @router.post("/take-home-bundles/{bundle_id}/distribute", status_code=status.HTTP_201_CREATED)
@@ -539,7 +575,7 @@ async def list_bundle_distributions(
 async def distribute_take_home_bundle(
     request: Request,
     bundle_id: int,
-    user_id: int = Query(..., description="User ID to distribute bundle to"),
+    payload: DistributeBundleRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -550,12 +586,16 @@ async def distribute_take_home_bundle(
     bundle = await get_or_404(db, TakeHomeReadingBundle, bundle_id, "Bundle not found")
 
     if bundle.copies_distributed >= bundle.copies_available:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No copies available for distribution")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="No copies available for distribution"
+        )
 
     # Create distribution
     distribution = BundleDistribution(
         bundle_id=bundle_id,
-        user_id=user_id,
+        user_id=payload.user_id,
+        student_name=payload.student_name,
+        class_name=payload.class_name,
     )
 
     bundle.copies_distributed += 1
@@ -574,7 +614,9 @@ async def distribute_take_home_bundle(
 
 
 @router.post(
-    "/training-modules", response_model=TeacherTrainingModuleResponse, status_code=status.HTTP_201_CREATED
+    "/training-modules",
+    response_model=TeacherTrainingModuleResponse,
+    status_code=status.HTTP_201_CREATED,
 )
 @limiter.limit("60/minute")
 async def create_training_module(
@@ -587,7 +629,9 @@ async def create_training_module(
     check_staff_access(current_user)
 
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == module_data.partner_id))
+    school_result = await db.execute(
+        select(OutreachPartner).where(OutreachPartner.id == module_data.partner_id)
+    )
     if not school_result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
 
@@ -622,7 +666,10 @@ async def list_training_modules(
     db: AsyncSession = Depends(get_db),
 ):
     """List training modules for a school."""
-    conditions = [TeacherTrainingModule.partner_id == school_id, TeacherTrainingModule.is_active == True]
+    conditions = [
+        TeacherTrainingModule.partner_id == school_id,
+        TeacherTrainingModule.is_active == True,
+    ]
     if category:
         conditions.append(TeacherTrainingModule.category == category)
 
@@ -647,14 +694,19 @@ async def start_training_module(
 ):
     """Start a training module. Teacher enrollment."""
     # Verify module exists
-    module_result = await db.execute(select(TeacherTrainingModule).where(TeacherTrainingModule.id == module_id))
+    module_result = await db.execute(
+        select(TeacherTrainingModule).where(TeacherTrainingModule.id == module_id)
+    )
     if not module_result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Module not found")
 
     # Create or update completion record
     completion_result = await db.execute(
         select(TrainingCompletion).where(
-            and_(TrainingCompletion.module_id == module_id, TrainingCompletion.user_id == current_user.id)
+            and_(
+                TrainingCompletion.module_id == module_id,
+                TrainingCompletion.user_id == current_user.id,
+            )
         )
     )
     completion = completion_result.scalar_one_or_none()
@@ -833,7 +885,11 @@ async def complete_training_module(
     return completion
 
 
-@router.post("/ambassador-certifications", response_model=ReadingAmbassadorCertificationResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/ambassador-certifications",
+    response_model=ReadingAmbassadorCertificationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("60/minute")
 async def create_ambassador_certification(
     request: Request,
@@ -845,7 +901,9 @@ async def create_ambassador_certification(
     check_staff_access(current_user)
 
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == cert_data.partner_id))
+    school_result = await db.execute(
+        select(OutreachPartner).where(OutreachPartner.id == cert_data.partner_id)
+    )
     if not school_result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
 
@@ -868,7 +926,10 @@ async def create_ambassador_certification(
     return certification
 
 
-@router.get("/ambassador-certifications/{school_id}", response_model=ReadingAmbassadorCertificationListResponse)
+@router.get(
+    "/ambassador-certifications/{school_id}",
+    response_model=ReadingAmbassadorCertificationListResponse,
+)
 @limiter.limit("120/minute")
 async def list_ambassador_certifications(
     request: Request,
@@ -879,9 +940,7 @@ async def list_ambassador_certifications(
     """List reading ambassador certifications for a school. Staff only."""
     check_staff_access(current_user)
 
-    school_result = await db.execute(
-        select(OutreachPartner).where(OutreachPartner.id == school_id)
-    )
+    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == school_id))
     school = school_result.scalar_one_or_none()
     if not school:
         raise HTTPException(status_code=404, detail="School not found")
@@ -918,19 +977,21 @@ async def list_ambassador_certifications(
         user = cert.user
         teacher_name = f"{user.first_name or ''} {user.last_name or ''}".strip() or user.email
 
-        items.append({
-            "id": cert.id,
-            "teacher_name": teacher_name,
-            "school_name": cert.partner.name if cert.partner else "Unknown",
-            "certification_level": cert.certification_level,
-            "certification_name": cert.certification_name,
-            "certification_number": cert_number,
-            "date_earned": cert.certified_at,
-            "expires_at": cert.expires_at,
-            "required_modules_completed": cert.required_modules_completed,
-            "total_modules_required": cert.total_modules_required,
-            "status": computed_status,
-        })
+        items.append(
+            {
+                "id": cert.id,
+                "teacher_name": teacher_name,
+                "school_name": cert.partner.name if cert.partner else "Unknown",
+                "certification_level": cert.certification_level,
+                "certification_name": cert.certification_name,
+                "certification_number": cert_number,
+                "date_earned": cert.certified_at,
+                "expires_at": cert.expires_at,
+                "required_modules_completed": cert.required_modules_completed,
+                "total_modules_required": cert.total_modules_required,
+                "status": computed_status,
+            }
+        )
 
     return {"certifications": items}
 
@@ -979,34 +1040,54 @@ async def download_ambassador_certificate(
     school_name = re.sub(r"[^\w\s\-&']", "", school_name)[:100]
 
     buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=letter,
-                            topMargin=1*inch, bottomMargin=1*inch,
-                            leftMargin=1*inch, rightMargin=1*inch)
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=letter,
+        topMargin=1 * inch,
+        bottomMargin=1 * inch,
+        leftMargin=1 * inch,
+        rightMargin=1 * inch,
+    )
     styles = getSampleStyleSheet()
 
     title_style = ParagraphStyle(
-        "CertTitle", parent=styles["Heading1"],
-        fontSize=32, spaceAfter=20, alignment=1,
+        "CertTitle",
+        parent=styles["Heading1"],
+        fontSize=32,
+        spaceAfter=20,
+        alignment=1,
         textColor=colors.HexColor("#2C1810"),
     )
     subtitle_style = ParagraphStyle(
-        "CertSubtitle", parent=styles["Normal"],
-        fontSize=16, spaceAfter=30, alignment=1,
+        "CertSubtitle",
+        parent=styles["Normal"],
+        fontSize=16,
+        spaceAfter=30,
+        alignment=1,
         textColor=colors.HexColor("#5C4F3D"),
     )
     body_style = ParagraphStyle(
-        "CertBody", parent=styles["Normal"],
-        fontSize=14, spaceAfter=12, alignment=1,
+        "CertBody",
+        parent=styles["Normal"],
+        fontSize=14,
+        spaceAfter=12,
+        alignment=1,
         textColor=colors.HexColor("#333333"),
     )
     name_style = ParagraphStyle(
-        "CertName", parent=styles["Heading2"],
-        fontSize=24, spaceAfter=20, alignment=1,
+        "CertName",
+        parent=styles["Heading2"],
+        fontSize=24,
+        spaceAfter=20,
+        alignment=1,
         textColor=colors.HexColor("#2C1810"),
     )
     small_style = ParagraphStyle(
-        "CertSmall", parent=styles["Normal"],
-        fontSize=10, spaceAfter=6, alignment=1,
+        "CertSmall",
+        parent=styles["Normal"],
+        fontSize=10,
+        spaceAfter=6,
+        alignment=1,
         textColor=colors.HexColor("#666666"),
     )
 
@@ -1039,7 +1120,9 @@ async def download_ambassador_certificate(
     )
 
 
-@router.put("/ambassador-certifications/{cert_id}", response_model=ReadingAmbassadorCertificationResponse)
+@router.put(
+    "/ambassador-certifications/{cert_id}", response_model=ReadingAmbassadorCertificationResponse
+)
 @limiter.limit("60/minute")
 async def update_ambassador_certification(
     request: Request,
@@ -1052,8 +1135,7 @@ async def update_ambassador_certification(
     check_staff_access(current_user)
 
     cert_result = await db.execute(
-        select(ReadingAmbassadorCertification)
-        .where(ReadingAmbassadorCertification.id == cert_id)
+        select(ReadingAmbassadorCertification).where(ReadingAmbassadorCertification.id == cert_id)
     )
     cert = cert_result.scalar_one_or_none()
     if not cert:
@@ -1080,8 +1162,7 @@ async def revoke_ambassador_certification(
     check_staff_access(current_user)
 
     cert_result = await db.execute(
-        select(ReadingAmbassadorCertification)
-        .where(ReadingAmbassadorCertification.id == cert_id)
+        select(ReadingAmbassadorCertification).where(ReadingAmbassadorCertification.id == cert_id)
     )
     cert = cert_result.scalar_one_or_none()
     if not cert:
@@ -1091,7 +1172,10 @@ async def revoke_ambassador_certification(
     await db.commit()
 
 
-@router.post("/ambassador-certifications/{cert_id}/renew", response_model=ReadingAmbassadorCertificationResponse)
+@router.post(
+    "/ambassador-certifications/{cert_id}/renew",
+    response_model=ReadingAmbassadorCertificationResponse,
+)
 @limiter.limit("30/minute")
 async def renew_ambassador_certification(
     request: Request,
@@ -1105,8 +1189,7 @@ async def renew_ambassador_certification(
     check_staff_access(current_user)
 
     cert_result = await db.execute(
-        select(ReadingAmbassadorCertification)
-        .where(ReadingAmbassadorCertification.id == cert_id)
+        select(ReadingAmbassadorCertification).where(ReadingAmbassadorCertification.id == cert_id)
     )
     cert = cert_result.scalar_one_or_none()
     if not cert:
@@ -1152,7 +1235,11 @@ async def list_consultation_slots(
     return slots
 
 
-@router.post("/consultation-slots", response_model=LibrarianConsultationSlotResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/consultation-slots",
+    response_model=LibrarianConsultationSlotResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("60/minute")
 async def create_consultation_slot(
     request: Request,
@@ -1164,7 +1251,9 @@ async def create_consultation_slot(
     check_staff_access(current_user)
 
     # Verify school exists
-    school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == slot_data.partner_id))
+    school_result = await db.execute(
+        select(OutreachPartner).where(OutreachPartner.id == slot_data.partner_id)
+    )
     if not school_result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="School not found")
 
@@ -1213,11 +1302,16 @@ async def register_for_consultation(
     # Check if already registered
     attendee_result = await db.execute(
         select(ConsultationAttendee).where(
-            and_(ConsultationAttendee.slot_id == slot_id, ConsultationAttendee.user_id == current_user.id)
+            and_(
+                ConsultationAttendee.slot_id == slot_id,
+                ConsultationAttendee.user_id == current_user.id,
+            )
         )
     )
     if attendee_result.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already registered for this slot")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Already registered for this slot"
+        )
 
     # Create attendee record
     attendee = ConsultationAttendee(
@@ -1275,11 +1369,7 @@ async def list_active_schools(
     if current_user.role == UserRole.TEACHER:
         conditions.append(OutreachPartner.id == current_user.school_id)
 
-    query = (
-        select(OutreachPartner)
-        .where(and_(*conditions))
-        .order_by(OutreachPartner.name)
-    )
+    query = select(OutreachPartner).where(and_(*conditions)).order_by(OutreachPartner.name)
 
     result = await db.execute(query)
     schools = result.scalars().all()
@@ -1361,7 +1451,9 @@ async def get_user_consultation_registrations(
                 "duration_minutes": slot.duration_minutes,
                 "current_participants": slot.current_participants,
                 "max_participants": slot.max_participants,
-                "registered_at": attendee.registered_at.isoformat() if attendee.registered_at else None,
+                "registered_at": attendee.registered_at.isoformat()
+                if attendee.registered_at
+                else None,
             }
         )
 
@@ -1625,9 +1717,7 @@ async def approve_library_visit_request(
     )
     row = result.scalar_one_or_none()
     if row is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Visit request not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Visit request not found")
 
     if row.status != "pending":
         raise HTTPException(
@@ -1666,9 +1756,7 @@ async def reject_library_visit_request(
     )
     row = result.scalar_one_or_none()
     if row is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Visit request not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Visit request not found")
 
     if row.status != "pending":
         raise HTTPException(
@@ -1712,7 +1800,6 @@ async def list_scheduled_library_visits(
     )
     rows = result.scalars().all()
     return {"visits": [_serialize_visit(r) for r in rows]}
-
 
 
 # ============================================================================
