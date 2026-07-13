@@ -29,7 +29,9 @@ class TestLoginFlow:
         assert response.status_code == 200
         data = response.json()
         assert "access_token" in data
-        assert "refresh_token" in data
+        # Refresh token is now an httpOnly cookie (XSS hardening), not in the body.
+        assert "refresh_token" not in data
+        assert "refresh_token" in response.cookies
         assert data["token_type"] == "bearer"
 
     async def test_login_inactive_account(self, client, test_db, test_user_data):
@@ -89,9 +91,7 @@ class TestLoginFlow:
 
         # Check that failed_login_attempts was incremented
         test_db.expire_all()
-        result = test_db.execute(
-            select(User).where(User.email == test_user_data["email"])
-        )
+        result = await test_db.execute(select(User).where(User.email == test_user_data["email"]))
         user = result.scalar_one_or_none()
         assert user.failed_login_attempts >= 1
 
@@ -104,12 +104,10 @@ class TestLoginFlow:
         from app.models.user import User
 
         # First, set failed attempts
-        result = test_db.execute(
-            select(User).where(User.email == test_user_data["email"])
-        )
+        result = await test_db.execute(select(User).where(User.email == test_user_data["email"]))
         user = result.scalar_one_or_none()
         user.failed_login_attempts = 3
-        test_db.commit()
+        await test_db.commit()
 
         # Successful login
         login_data = {
@@ -121,9 +119,7 @@ class TestLoginFlow:
 
         # Check that failed_login_attempts was reset
         test_db.expire_all()
-        result = test_db.execute(
-            select(User).where(User.email == test_user_data["email"])
-        )
+        result = await test_db.execute(select(User).where(User.email == test_user_data["email"]))
         user = result.scalar_one_or_none()
         assert user.failed_login_attempts == 0
 
@@ -134,13 +130,11 @@ class TestLoginFlow:
         from app.models.user import User
 
         # Lock the account
-        result = test_db.execute(
-            select(User).where(User.email == test_user_data["email"])
-        )
+        result = await test_db.execute(select(User).where(User.email == test_user_data["email"]))
         user = result.scalar_one_or_none()
         user.failed_login_attempts = 5
         user.locked_until = datetime.now(timezone.utc) + timedelta(minutes=15)
-        test_db.commit()
+        await test_db.commit()
 
         login_data = {
             "username": test_user_data["email"],
@@ -149,24 +143,20 @@ class TestLoginFlow:
         response = await client.post("/api/v1/auth/login", json=login_data)
 
         assert response.status_code == 423
-        assert "locked" in response.json()["detail"].lower()
+        assert "locked" in response.json()["error"]["message"].lower()
 
-    async def test_login_after_lockout_expires(
-        self, client, test_patron, test_user_data, test_db
-    ):
+    async def test_login_after_lockout_expires(self, client, test_patron, test_user_data, test_db):
         """Login should succeed after lockout period expires."""
         from sqlalchemy import select
 
         from app.models.user import User
 
         # Set expired lockout
-        result = test_db.execute(
-            select(User).where(User.email == test_user_data["email"])
-        )
+        result = await test_db.execute(select(User).where(User.email == test_user_data["email"]))
         user = result.scalar_one_or_none()
         user.failed_login_attempts = 5
         user.locked_until = datetime.now(timezone.utc) - timedelta(minutes=1)  # Expired
-        test_db.commit()
+        await test_db.commit()
 
         login_data = {
             "username": test_user_data["email"],
@@ -284,9 +274,7 @@ class TestLogoutFlow:
 class TestTokenRefreshFlow:
     """Integration tests for token refresh endpoint edge cases."""
 
-    async def test_refresh_returns_new_access_token(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_refresh_returns_new_access_token(self, client, test_patron, test_user_data):
         """Token refresh should return new access token."""
         # Login to get tokens
         login_data = {
@@ -294,21 +282,21 @@ class TestTokenRefreshFlow:
             "password": test_user_data["password"],
         }
         login_response = await client.post("/api/v1/auth/login", json=login_data)
-        refresh_token = login_response.json()["refresh_token"]
-        old_access_token = login_response.json()["access_token"]
+        assert login_response.status_code == 200
 
-        # Refresh
-        response = await client.post(
-            "/api/v1/auth/refresh",
-            json={"refresh_token": refresh_token},
-        )
+        # The refresh token lives in the httpOnly cookie the client now holds and
+        # is sent automatically. Access tokens are stateless JWTs with no jti, so
+        # a same-second refresh may return a byte-identical token — assert the
+        # returned token is valid, not that it differs.
+        response = await client.post("/api/v1/auth/refresh")
         assert response.status_code == 200
+
+        from app.core.security import verify_token
 
         data = response.json()
         assert "access_token" in data
         assert data["token_type"] == "bearer"
-        # New access token should be different
-        assert data["access_token"] != old_access_token
+        assert verify_token(data["access_token"], check_revocation=False)["sub"] is not None
 
     async def test_refresh_with_invalid_token(self, client):
         """Refresh with invalid token should fail."""
@@ -327,37 +315,36 @@ class TestTokenRefreshFlow:
         assert response.status_code in [400, 401, 422]
 
     async def test_refresh_without_body(self, client):
-        """Refresh without request body should fail."""
+        """Refresh without request body (and no cookie) should fail."""
         response = await client.post("/api/v1/auth/refresh")
-        assert response.status_code in [400, 422]
+        # No token via cookie or body -> 401 unauthorized.
+        assert response.status_code in [400, 401, 422]
 
-    async def test_refresh_token_not_reissued(self, client, test_patron, test_user_data):
-        """Refresh should NOT issue new refresh token."""
+    async def test_refresh_keeps_token_out_of_body_and_rotates_cookie(
+        self, client, test_patron, test_user_data
+    ):
+        """Refresh never returns the refresh token in the body; it rotates the cookie."""
         # Login
         login_data = {
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
         login_response = await client.post("/api/v1/auth/login", json=login_data)
-        original_refresh_token = login_response.json()["refresh_token"]
+        assert login_response.status_code == 200
+        original_refresh_cookie = client.cookies.get("refresh_token")
 
-        # Refresh
-        response = await client.post(
-            "/api/v1/auth/refresh",
-            json={"refresh_token": original_refresh_token},
-        )
+        # Refresh (cookie is sent automatically)
+        response = await client.post("/api/v1/auth/refresh")
         assert response.status_code == 200
 
-        # Response should NOT contain new refresh_token
-        # (or if it does, it should be the same one)
+        # Refresh token is never in the body (httpOnly cookie only)...
         data = response.json()
-        if "refresh_token" in data:
-            # If included, should be same token
-            assert data["refresh_token"] == original_refresh_token
+        assert "refresh_token" not in data
+        # ...and the cookie is rotated (one-time use).
+        rotated_cookie = client.cookies.get("refresh_token")
+        assert rotated_cookie not in (None, original_refresh_cookie)
 
-    async def test_refresh_after_logout_fails(
-        self, client, test_patron, test_user_data, test_db
-    ):
+    async def test_refresh_after_logout_fails(self, client, test_patron, test_user_data, test_db):
         """Refresh should fail after logout (token revoked)."""
         # Login
         login_data = {
@@ -366,16 +353,17 @@ class TestTokenRefreshFlow:
         }
         login_response = await client.post("/api/v1/auth/login", json=login_data)
         access_token = login_response.json()["access_token"]
-        refresh_token = login_response.json()["refresh_token"]
+        # Capture the refresh token from the httpOnly cookie the client holds.
+        refresh_token = client.cookies.get("refresh_token")
 
-        # Logout
+        # Logout (revokes the refresh token server-side and clears the cookie)
         logout_response = await client.post(
             "/api/v1/auth/logout",
             headers={"Authorization": f"Bearer {access_token}"},
         )
         assert logout_response.status_code == 200
 
-        # Try to refresh - should fail
+        # Replay the revoked token via the body (backwards-compat path) - rejected.
         response = await client.post(
             "/api/v1/auth/refresh",
             json={"refresh_token": refresh_token},
@@ -387,9 +375,7 @@ class TestTokenRefreshFlow:
 class TestProtectedEndpointsFlow:
     """Integration tests for protected endpoint access."""
 
-    async def test_protected_endpoint_with_valid_token(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_protected_endpoint_with_valid_token(self, client, test_patron, test_user_data):
         """Protected endpoint should accept valid token."""
         # Login
         login_data = {
@@ -401,14 +387,14 @@ class TestProtectedEndpointsFlow:
 
         # Access protected endpoint
         response = await client.get(
-            "/api/v1/profile",
+            "/api/v1/auth/me",
             headers={"Authorization": f"Bearer {access_token}"},
         )
         assert response.status_code == 200
 
     async def test_protected_endpoint_without_token(self, client):
         """Protected endpoint should reject request without token."""
-        response = await client.get("/api/v1/profile")
+        response = await client.get("/api/v1/auth/me")
         assert response.status_code == 401
 
     async def test_protected_endpoint_with_malformed_header(self, client):
@@ -421,12 +407,10 @@ class TestProtectedEndpointsFlow:
         ]
 
         for header in malformed_headers:
-            response = await client.get("/api/v1/profile", headers=header)
+            response = await client.get("/api/v1/auth/me", headers=header)
             assert response.status_code in [401, 403, 422]
 
-    async def test_protected_endpoint_with_expired_token(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_protected_endpoint_with_expired_token(self, client, test_patron, test_user_data):
         """Protected endpoint should reject expired token."""
         from app.core.security import create_access_token
 
@@ -436,14 +420,12 @@ class TestProtectedEndpointsFlow:
         )
 
         response = await client.get(
-            "/api/v1/profile",
+            "/api/v1/auth/me",
             headers={"Authorization": f"Bearer {expired_token}"},
         )
         assert response.status_code == 401
 
-    async def test_protected_endpoint_with_revoked_token(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_protected_endpoint_with_revoked_token(self, client, test_patron, test_user_data):
         """Protected endpoint should reject revoked token."""
         from app.core.security import create_access_token
 
@@ -455,7 +437,7 @@ class TestProtectedEndpointsFlow:
 
         with patch("app.core.security.get_redis_client", return_value=mock_redis):
             response = await client.get(
-                "/api/v1/profile",
+                "/api/v1/auth/me",
                 headers={"Authorization": f"Bearer {token}"},
             )
             assert response.status_code == 401
@@ -550,9 +532,7 @@ class TestChangePasswordFlow:
 
         assert response.status_code in [400, 401, 404]
 
-    async def test_change_password_weak_new_password(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_change_password_weak_new_password(self, client, test_patron, test_user_data):
         """Password change should fail with weak new password."""
         # Login
         login_data = {
@@ -597,10 +577,10 @@ class TestSessionManagementFlow:
 
         if response.status_code == 200:
             data = response.json()
-            # Should be a list
-            assert isinstance(data, list)
+            # Endpoint returns {"sessions": [...]}
+            assert isinstance(data["sessions"], list)
             # Should have at least one session (current)
-            assert len(data) >= 1
+            assert len(data["sessions"]) >= 1
         else:
             # Endpoint might not exist
             assert response.status_code in [401, 404]
@@ -618,8 +598,15 @@ class TestSessionManagementFlow:
             assert response.status_code == 200
             tokens.append(response.json()["access_token"])
 
-        # All tokens should be unique
-        assert len(set(tokens)) == 3
+        # Access tokens are stateless JWTs without a jti, so same-second logins can
+        # be byte-identical. Session multiplicity is tracked by refresh tokens -
+        # assert three live sessions exist instead of unique access tokens.
+        sessions_response = await client.get(
+            "/api/v1/auth/sessions",
+            headers={"Authorization": f"Bearer {tokens[-1]}"},
+        )
+        assert sessions_response.status_code == 200
+        assert len(sessions_response.json()["sessions"]) >= 3
 
         # All tokens should be valid
         for token in tokens:
