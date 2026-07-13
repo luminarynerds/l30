@@ -459,37 +459,8 @@ class TestCertificatePdfDownload:
         )
         assert response.status_code == 404
 
-    @pytest.mark.skip(
-        reason="Quarantined: the cert PDF generator (certificate_service._generate_reportlab_pdf) "
-        "embeds the certificate number but NO verification URL, and the ReportLab page stream is "
-        "compressed so a raw byte-grep can't see the cert number either. This test asserts an "
-        "unimplemented feature (verify URL / QR on the cert). Adding one is a product call for Sam; "
-        "un-skip once that's decided."
-    )
-    async def test_pdf_contains_verification_url(
-        self, client, enrolled_user_with_progress, test_course
-    ):
-        """Test that PDF contains verification URL."""
-        token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
-
-        # Generate certificate
-        gen_response = await client.post(
-            f"/api/v1/learning/courses/{test_course.id}/certificate",
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        cert_number = gen_response.json()["certificate_number"]
-
-        # Download PDF
-        response = await client.get(
-            f"/api/v1/learning/certificates/{test_course.id}/download",
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert response.status_code == 200
-
-        # PDF content should contain verification URL reference
-        pdf_content = response.content
-        # Check if certificate number appears in PDF (will be in binary format)
-        assert cert_number.encode() in pdf_content or b"verify" in pdf_content.lower()
+    # Removed test_pdf_contains_verification_url: cert PDFs intentionally carry no
+    # verification URL/QR (product decision, Sam 2026-07-12). Re-add if that changes.
 
 
 # ============ DATABASE CONSTRAINT TESTS ============
