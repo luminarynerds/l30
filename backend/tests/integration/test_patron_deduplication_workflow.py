@@ -106,22 +106,6 @@ class TestPatronDeduplicationWorkflow:
         assert "name" in by_type
         assert "phone" in by_type
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/api/v1/staff/patrons_account.py's merge_patron_records never transfers "
-        "PatronNote rows to the primary patron (no PatronNote reference anywhere in the "
-        "function; history_transferred is hardcoded to 0 at the MergeResponse return), "
-        "then calls `await db.delete(secondary)`. PatronNote.patron_id "
-        "(app/models/patron_communication.py:64) is NOT NULL with a `patron` relationship "
-        "backref -- deleting a User with notes still attached triggers SQLAlchemy's "
-        "default relationship-nullify-on-delete for the loaded backref, producing "
-        'NotNullViolationError: null value in column "patron_id" of relation '
-        '"patron_notes" on ANY merge where the secondary patron has notes. Confirmed via '
-        "full traceback (UPDATE patron_notes SET patron_id=NULL ... WHERE id=<note>). Not "
-        "fixed here per policy (never touch app/ code) -- flagged for a follow-up PR to "
-        "either reassign PatronNote.patron_id to primary before deleting secondary, or use "
-        "passive_deletes / an explicit RESTRICT-safe delete path."
-    )
     async def test_merge_preserves_history_notes_flags_and_active_checkouts(
         self, client, test_db, test_admin, test_admin_data, test_patron, test_catalog_item
     ):
@@ -221,21 +205,6 @@ class TestPatronDeduplicationWorkflow:
         assert data["primary_patron"]["id"] == test_patron.id
         assert data["secondary_patron"]["id"] == secondary_patron.id
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/api/v1/staff/patrons_account.py:694-695 merge_patron_records stores the "
-        "PATRON_MERGE AuditLog.details dict with keys 'primary_patron_id' / "
-        "'secondary_patron_id', but "
-        "app/services/reversal/audit_strategy.py:326-327 _check_can_revert_patron_merge "
-        "reads details.get('source_user_id') / details.get('target_user_id') -- a key-name "
-        "mismatch between the writer and reader. Both keys are always None, so "
-        "can_revert is unconditionally False for every patron merge even though "
-        "AuditAction.PATRON_MERGE is in REVERSIBLE_ACTIONS "
-        "(app/services/reversal/base.py:180). Confirmed by reading both call sites; the "
-        "merge itself succeeds (200) and the audit log is created correctly, only the "
-        "reversibility check is broken. Not fixed here per policy (never touch app/ code) "
-        "-- flagged for a follow-up PR to align the key names on both sides."
-    )
     async def test_merge_is_reversible_via_audit_trail(
         self, client, test_db, test_admin, test_admin_data, test_patron, secondary_patron
     ):

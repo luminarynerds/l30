@@ -26,7 +26,6 @@ logger = get_logger(__name__)
 
 
 class AuditReversalStrategy:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -143,7 +142,9 @@ class AuditReversalStrategy:
         elif action == AuditAction.EXTENSION_GRANTED:
             return await self._revert_extension_granted(audit_log, admin_id, ip_address, user_agent)
         elif action == AuditAction.PRIVACY_SETTING_CHANGED:
-            return await self._revert_privacy_setting_changed(audit_log, admin_id, ip_address, user_agent)
+            return await self._revert_privacy_setting_changed(
+                audit_log, admin_id, ip_address, user_agent
+            )
         elif action in [
             AuditAction.CONTENT_FLAGGED,
             AuditAction.CONTENT_MODERATED,
@@ -153,7 +154,9 @@ class AuditReversalStrategy:
         elif action in [AuditAction.MEETING_UPDATED, AuditAction.MEETING_CANCELLED]:
             return await self._revert_meeting_action(audit_log, admin_id, ip_address, user_agent)
         elif action == AuditAction.ACTION_ITEM_STATUS_CHANGED:
-            return await self._revert_action_item_status_changed(audit_log, admin_id, ip_address, user_agent)
+            return await self._revert_action_item_status_changed(
+                audit_log, admin_id, ip_address, user_agent
+            )
         elif action == AuditAction.NOTE_ADDED:
             return await self._revert_note_added(audit_log, admin_id, ip_address, user_agent)
         elif action == AuditAction.STATUS_CHANGED:
@@ -323,8 +326,12 @@ class AuditReversalStrategy:
             "Manual review is recommended after reversal",
         ]
 
-        source_user_id = details.get("source_user_id")
-        target_user_id = details.get("target_user_id")
+        # merge_patron_records (api/v1/staff/patrons_account.py) writes these as
+        # primary/secondary. Reading source/target_user_id meant both keys were
+        # always None, so every patron merge was permanently unrevertible.
+        # source = merged FROM (secondary), target = merged INTO (primary).
+        source_user_id = details.get("secondary_patron_id")
+        target_user_id = details.get("primary_patron_id")
 
         if not source_user_id or not target_user_id:
             return CanRevertResult(
@@ -360,9 +367,7 @@ class AuditReversalStrategy:
                 action_type=str(audit_log.action),
             )
 
-        result = await self.db.execute(
-            select(Fine).where(Fine.id == fine_id)
-        )
+        result = await self.db.execute(select(Fine).where(Fine.id == fine_id))
         fine = result.scalar_one_or_none()
 
         if not fine:
@@ -433,9 +438,7 @@ class AuditReversalStrategy:
                 action_type=str(audit_log.action),
             )
 
-        result = await self.db.execute(
-            select(Checkout).where(Checkout.id == checkout_id)
-        )
+        result = await self.db.execute(select(Checkout).where(Checkout.id == checkout_id))
         checkout = result.scalar_one_or_none()
 
         if not checkout:
@@ -463,7 +466,9 @@ class AuditReversalStrategy:
             },
         )
 
-    async def _check_can_revert_privacy_setting_changed(self, audit_log: AuditLog) -> CanRevertResult:
+    async def _check_can_revert_privacy_setting_changed(
+        self, audit_log: AuditLog
+    ) -> CanRevertResult:
         details = audit_log.details or {}
 
         old_value = details.get("old_value") or details.get("old_privacy")
@@ -501,7 +506,9 @@ class AuditReversalStrategy:
 
         warnings = []
         if audit_log.action == AuditAction.CONTENT_REMOVED:
-            warnings.append("Content removal reversal requires the content to still exist in the system")
+            warnings.append(
+                "Content removal reversal requires the content to still exist in the system"
+            )
             warnings.append("If content was permanently deleted, reversal may not be possible")
 
         return CanRevertResult(
@@ -527,7 +534,9 @@ class AuditReversalStrategy:
                 action_type=str(audit_log.action),
             )
 
-        old_state = details.get("old_state") or details.get("previous_state") or details.get("changes", {})
+        old_state = (
+            details.get("old_state") or details.get("previous_state") or details.get("changes", {})
+        )
         if not old_state:
             return CanRevertResult(
                 can_revert=False,
@@ -545,9 +554,13 @@ class AuditReversalStrategy:
             },
         )
 
-    async def _check_can_revert_action_item_status_changed(self, audit_log: AuditLog) -> CanRevertResult:
+    async def _check_can_revert_action_item_status_changed(
+        self, audit_log: AuditLog
+    ) -> CanRevertResult:
         details = audit_log.details or {}
-        item_id = details.get("action_item_id") or details.get("item_id") or details.get("resource_id")
+        item_id = (
+            details.get("action_item_id") or details.get("item_id") or details.get("resource_id")
+        )
         previous_status = details.get("previous_status") or details.get("old_status")
 
         if not item_id:
@@ -595,7 +608,9 @@ class AuditReversalStrategy:
                 "note_id": note_id,
                 "note_content": note_content,
             },
-            warnings=["Note retraction creates an audit record but may not delete the note from the system"],
+            warnings=[
+                "Note retraction creates an audit record but may not delete the note from the system"
+            ],
         )
 
     async def _check_can_revert_status_changed(self, audit_log: AuditLog) -> CanRevertResult:
@@ -672,7 +687,9 @@ class AuditReversalStrategy:
                     warnings.append(f"Invalid role value '{old_value}' - skipped")
                     continue
 
-            current_for_compare = current_value.value if hasattr(current_value, "value") else current_value
+            current_for_compare = (
+                current_value.value if hasattr(current_value, "value") else current_value
+            )
 
             setattr(user, field_name, old_value)
             reverted_changes[field_name] = {
@@ -695,7 +712,9 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "reverted_changes": reverted_changes,
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -710,7 +729,7 @@ class AuditReversalStrategy:
                 "user_id": user.id,
                 "admin_id": admin_id,
                 "reverted_changes": reverted_changes,
-            }
+            },
         )
 
         return ReversalResult(
@@ -755,7 +774,9 @@ class AuditReversalStrategy:
                 "email": user.email,
                 "previous_locked_until": old_locked_until.isoformat() if old_locked_until else None,
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -769,7 +790,7 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "user_id": user.id,
                 "admin_id": admin_id,
-            }
+            },
         )
 
         return ReversalResult(
@@ -811,7 +832,9 @@ class AuditReversalStrategy:
                 "email": user.email,
                 "new_locked_until": new_locked_until.isoformat(),
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -825,7 +848,7 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "user_id": user.id,
                 "admin_id": admin_id,
-            }
+            },
         )
 
         return ReversalResult(
@@ -890,7 +913,9 @@ class AuditReversalStrategy:
                 "reverted_from": new_privacy,
                 "reverted_to": old_privacy,
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -905,7 +930,7 @@ class AuditReversalStrategy:
                 "resource_type": resource_type,
                 "resource_id": resource_id,
                 "admin_id": admin_id,
-            }
+            },
         )
 
         return ReversalResult(
@@ -923,9 +948,7 @@ class AuditReversalStrategy:
     async def _revert_reading_list_privacy(self, list_id: int, is_public: bool) -> bool:
         from ...models.reading_list import ReadingList
 
-        result = await self.db.execute(
-            select(ReadingList).where(ReadingList.id == list_id)
-        )
+        result = await self.db.execute(select(ReadingList).where(ReadingList.id == list_id))
         reading_list = result.scalar_one_or_none()
 
         if not reading_list:
@@ -950,8 +973,12 @@ class AuditReversalStrategy:
             "Some merged data (e.g., transaction history) may not be fully separated",
         ]
 
-        source_user_id = details.get("source_user_id")
-        target_user_id = details.get("target_user_id")
+        # merge_patron_records (api/v1/staff/patrons_account.py) writes these as
+        # primary/secondary. Reading source/target_user_id meant both keys were
+        # always None, so every patron merge was permanently unrevertible.
+        # source = merged FROM (secondary), target = merged INTO (primary).
+        source_user_id = details.get("secondary_patron_id")
+        target_user_id = details.get("primary_patron_id")
         pre_merge_state = details.get("pre_merge_state", {})
 
         if not source_user_id or not target_user_id:
@@ -1004,7 +1031,9 @@ class AuditReversalStrategy:
                 "reverted_items": reverted_items,
                 "warnings": warnings,
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -1019,7 +1048,7 @@ class AuditReversalStrategy:
                 "source_user_id": source_user_id,
                 "target_user_id": target_user_id,
                 "admin_id": admin_id,
-            }
+            },
         )
 
         return ReversalResult(
@@ -1047,9 +1076,7 @@ class AuditReversalStrategy:
                 message="Missing fine ID or previous status in audit log details",
             )
 
-        result = await self.db.execute(
-            select(Fine).where(Fine.id == fine_id).with_for_update()
-        )
+        result = await self.db.execute(select(Fine).where(Fine.id == fine_id).with_for_update())
         fine = result.scalar_one_or_none()
 
         if not fine:
@@ -1091,7 +1118,9 @@ class AuditReversalStrategy:
                 "reverted_from": current_status,
                 "reverted_to": previous_status,
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -1107,7 +1136,7 @@ class AuditReversalStrategy:
                 "admin_id": admin_id,
                 "reverted_from": current_status,
                 "reverted_to": previous_status,
-            }
+            },
         )
 
         return ReversalResult(
@@ -1171,7 +1200,9 @@ class AuditReversalStrategy:
                 "reverted_from": current_due_date.isoformat() if current_due_date else None,
                 "reverted_to": old_due_date,
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -1185,7 +1216,7 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "checkout_id": checkout_id,
                 "admin_id": admin_id,
-            }
+            },
         )
 
         return ReversalResult(
@@ -1248,7 +1279,9 @@ class AuditReversalStrategy:
                 "reverted_from": new_value,
                 "reverted_to": old_value,
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -1262,7 +1295,7 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "setting_name": setting_name,
                 "admin_id": admin_id,
-            }
+            },
         )
 
         return ReversalResult(
@@ -1295,7 +1328,9 @@ class AuditReversalStrategy:
 
         warnings = []
         if audit_log.action == AuditAction.CONTENT_REMOVED:
-            warnings.append("Content removal reversal is best-effort - content may not be fully restorable")
+            warnings.append(
+                "Content removal reversal is best-effort - content may not be fully restorable"
+            )
 
         reverted_changes = {
             "content_id": content_id,
@@ -1316,7 +1351,9 @@ class AuditReversalStrategy:
                 "action_reverted": str(audit_log.action),
                 "restored_state": previous_state,
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -1331,7 +1368,7 @@ class AuditReversalStrategy:
                 "content_id": content_id,
                 "content_type": content_type,
                 "admin_id": admin_id,
-            }
+            },
         )
 
         return ReversalResult(
@@ -1351,7 +1388,9 @@ class AuditReversalStrategy:
     ) -> ReversalResult:
         details = audit_log.details or {}
         meeting_id = details.get("meeting_id") or details.get("resource_id")
-        old_state = details.get("old_state") or details.get("previous_state") or details.get("changes", {})
+        old_state = (
+            details.get("old_state") or details.get("previous_state") or details.get("changes", {})
+        )
 
         if not meeting_id or not old_state:
             return ReversalResult(
@@ -1368,7 +1407,9 @@ class AuditReversalStrategy:
                 "meeting_id": meeting_id,
                 "restored_state": old_state,
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -1382,7 +1423,7 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "meeting_id": meeting_id,
                 "admin_id": admin_id,
-            }
+            },
         )
 
         return ReversalResult(
@@ -1404,7 +1445,9 @@ class AuditReversalStrategy:
         user_agent: Optional[str],
     ) -> ReversalResult:
         details = audit_log.details or {}
-        item_id = details.get("action_item_id") or details.get("item_id") or details.get("resource_id")
+        item_id = (
+            details.get("action_item_id") or details.get("item_id") or details.get("resource_id")
+        )
         previous_status = details.get("previous_status") or details.get("old_status")
         new_status = details.get("new_status")
 
@@ -1424,7 +1467,9 @@ class AuditReversalStrategy:
                 "reverted_from": new_status,
                 "reverted_to": previous_status,
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -1438,7 +1483,7 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "item_id": item_id,
                 "admin_id": admin_id,
-            }
+            },
         )
 
         return ReversalResult(
@@ -1469,6 +1514,7 @@ class AuditReversalStrategy:
             )
 
         from ...models.patron_communication import PatronNote
+
         result = await self.db.execute(
             select(PatronNote).where(PatronNote.id == note_id, PatronNote.is_deleted.is_(False))
         )
@@ -1490,7 +1536,9 @@ class AuditReversalStrategy:
                 "note_content": note_content,
                 "retraction_reason": "Admin reversal of NOTE_ADDED action",
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -1504,7 +1552,7 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "note_id": note_id,
                 "admin_id": admin_id,
-            }
+            },
         )
 
         return ReversalResult(
@@ -1547,7 +1595,9 @@ class AuditReversalStrategy:
                 "reverted_from": new_status,
                 "reverted_to": previous_status,
                 "original_action": str(audit_log.action),
-                "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
             },
             ip_address=ip_address,
             user_agent=user_agent[:500] if user_agent else None,
@@ -1562,7 +1612,7 @@ class AuditReversalStrategy:
                 "resource_id": resource_id,
                 "resource_type": resource_type,
                 "admin_id": admin_id,
-            }
+            },
         )
 
         return ReversalResult(

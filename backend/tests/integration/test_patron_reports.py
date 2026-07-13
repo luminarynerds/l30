@@ -751,23 +751,6 @@ class TestPatronsWithBlocksReports:
 class TestDemographicBreakdownsReports:
     """Test demographic breakdowns reports functionality."""
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/api/v1/staff/patron_operations.py:1099 get_patron_detail builds "
-        "PatronDetailResponse(...) with an explicit keyword list that omits "
-        "patron_type (and language_preference, parental_consent_given, "
-        "date_of_birth, etc.) even though these ARE declared fields on the shared "
-        "UserResponse base schema (app/schemas/user.py:156-158, comment: "
-        "'Enhanced patron fields'). Since Pydantic only sets what's explicitly "
-        "passed to the constructor, every one of these fields silently falls back "
-        "to its schema default (None/False) regardless of the patron's actual DB "
-        "values -- GET /api/v1/staff/patrons/{id} can never show a patron's type, "
-        "language preference, or COPPA consent status to staff, in production too. "
-        "Confirmed by reading get_patron_detail's PatronDetailResponse(...) call. "
-        "Not fixed here per policy (never touch app/ code) -- flagged for a "
-        "follow-up PR to pass patron_type=patron.patron_type (and siblings) "
-        "through explicitly."
-    )
     async def test_patron_type_demographics(
         self,
         client,
@@ -830,13 +813,6 @@ class TestDemographicBreakdownsReports:
         if "date_of_birth" in data and data["date_of_birth"]:
             assert data["date_of_birth"] is not None
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same root cause as test_patron_type_demographics above -- "
-        "language_preference is never passed through in get_patron_detail's "
-        "PatronDetailResponse(...) construction. Not fixed here per policy -- "
-        "flagged for the same follow-up PR."
-    )
     async def test_patron_language_preference(
         self, client, test_staff, test_staff_data, test_adult_patron, test_teen_patron
     ):
@@ -863,15 +839,6 @@ class TestDemographicBreakdownsReports:
         if "language_preference" in data:
             assert data["language_preference"] == "Spanish"
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same root cause as test_patron_type_demographics above -- "
-        "parental_consent_given is never passed through in get_patron_detail's "
-        "PatronDetailResponse(...) construction, so it always reads back False "
-        "regardless of the actual COPPA consent value. Not fixed here per policy -- "
-        "flagged for the same follow-up PR (this one is COPPA-adjacent, so worth "
-        "flagging as higher priority in triage)."
-    )
     async def test_child_patron_parent_link(
         self, client, test_staff, test_staff_data, test_child_patron, test_patron
     ):

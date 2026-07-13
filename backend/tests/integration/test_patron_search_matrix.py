@@ -115,15 +115,20 @@ async def test_patron_search_matrix(client, db):
         ("phone", "5551234567", alpha.id),
         ("email", "alex.smith@example.com", alpha.id),
         ("card", "CARD-1001", alpha.id),
-        # "address" scenario removed: REAL PRODUCT BUG, not test rot.
-        # app/api/v1/staff/patron_operations.py:171-177 _build_patron_search_filter's
-        # `fields` ILIKE list has library_card/phone_last4/city/state/zip_code but
-        # omits User.address -- unlike email/first_name/last_name, `_address` (models/
-        # user.py:140) is a plain unencrypted Text column with no PII-encryption reason
-        # to exclude it from substring search. Address search is currently unreachable
-        # for any query. Confirmed via full traceback (assert 75766 in set() -- alpha's
-        # id never appears when searching "Main Street"). Flagged for a follow-up PR to
-        # add User.address to the ilike fields list; re-add this scenario once fixed.
+        # No "address" scenario, and that is CORRECT -- not a gap.
+        #
+        # A 2026-07-13 triage pass called this a product bug, reasoning that
+        # _address (models/user.py:140) is "a plain unencrypted Text column".
+        # It is not. user.py:141 binds address = EncryptedPIIField(_address),
+        # so the column stores ciphertext, exactly like name/email/phone. ILIKE
+        # cannot match a substring inside ciphertext, which is precisely why
+        # _build_patron_search_filter excludes it, and why searchable plaintext
+        # proxies exist instead: phone_last4, city, state, zip_code, plus the
+        # name blind index and the email hash.
+        #
+        # Adding User.address to the ILIKE list would silently match nothing.
+        # Street-level search would need its own blind index -- that is a
+        # feature, not a fix. Do not "restore" this scenario.
         ("fuzzy misspelling", "Smth", alpha.id),
         ("special characters", "O'Connor", special.id),
         ("hyphenated", "Lee-Santos", hyphen.id),
