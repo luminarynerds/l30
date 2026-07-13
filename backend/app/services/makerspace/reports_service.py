@@ -160,8 +160,8 @@ class MakerspaceReportsService:
             if resource:
                 by_resource.append({
                     "resource_id": resource.id,
-                    "name": resource.name,
-                    "type": str(resource.resource_type),
+                    "resource_name": resource.name,
+                    "resource_type": str(resource.resource_type),
                     "revenue": round(revenue, 2)
                 })
 
