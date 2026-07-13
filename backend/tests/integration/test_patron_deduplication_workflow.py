@@ -42,7 +42,7 @@ async def secondary_patron(test_db):
 @pytest.mark.integration
 class TestPatronDeduplicationWorkflow:
     async def test_detect_duplicates_by_name_address_email_phone(
-        self, client, test_db, test_staff_data, test_patron
+        self, client, test_db, test_staff, test_staff_data, test_patron
     ):
         test_patron.first_name = "Jordan"
         test_patron.last_name = "Lee"

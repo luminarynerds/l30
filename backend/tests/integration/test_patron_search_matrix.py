@@ -222,10 +222,17 @@ async def test_patron_search_returns_in_under_three_seconds(client, db):
     # its own commit + blind-index hash computation via _seed_patron) --
     # that setup alone blew past the 120s pytest-timeout before the timed
     # search request under test ever ran.
+    #
+    # Hash the password ONCE and reuse it across all 700 rows. bcrypt is
+    # deliberately slow (~250ms/hash), so calling it per-row cost ~175s and
+    # blew the timeout on its own. Nothing here authenticates as a patron --
+    # only `staff` logs in -- so 700 identical (real) hashes are equivalent
+    # for this test, which measures search latency, not hashing.
+    patron_password_hash = hash_password("PatronPassword123!")
     patrons = [
         User(
             email=f"perf{i}@example.com",
-            password_hash=hash_password("PatronPassword123!"),
+            password_hash=patron_password_hash,
             first_name=f"Patron{i}",
             last_name="Performance",
             library_card=f"PERF-{10000 + i}",

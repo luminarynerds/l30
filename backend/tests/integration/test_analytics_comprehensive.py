@@ -96,22 +96,53 @@ async def test_comprehensive_checkouts(test_db, test_patron, test_catalog_item):
 
 @pytest.fixture
 async def test_holds_data(test_db, test_patron, test_catalog_item):
-    """Create hold queue data for analytics."""
-    from app.models.circulation import Hold, HoldStatus
+    """Create hold queue data for analytics.
 
-    holds = []
+    A hold queue is several *different* patrons lined up on one item -- that
+    is what `position` numbers. The partial unique index
+    `ix_active_user_item_hold` (app/models/circulation.py:172) enforces this:
+    one active (pending/ready) hold per (user_id, item_id). So each active
+    hold here belongs to its own patron. The expired hold falls outside the
+    index predicate, so it can reuse `test_patron`.
+    """
+    from app.core.security import hash_password
+    from app.models.circulation import Hold, HoldStatus
+    from app.models.user import User, UserRole
+
     now = datetime.now(timezone.utc)
 
+    # Two more patrons to stand behind `test_patron` in the queue.
+    queued_patrons = [test_patron]
+    for i in range(2):
+        patron = User(
+            email=f"holdqueue{i}@example.com",
+            password_hash=hash_password("PatronPassword123!"),
+            first_name=f"Queued{i}",
+            last_name="Patron",
+            library_card=f"HOLDQ-{10000 + i}",
+            role=UserRole.PATRON,
+            is_active=True,
+            email_verified=True,
+        )
+        test_db.add(patron)
+        queued_patrons.append(patron)
+    await test_db.commit()
+    for patron in queued_patrons[1:]:
+        await test_db.refresh(patron)
+
+    # position 1 is ready for pickup; 2 and 3 wait behind it.
     hold_data = [
-        (HoldStatus.ready, 1, "ready_for_pickup"),
-        (HoldStatus.pending, 2, "waiting_in_queue"),
-        (HoldStatus.pending, 3, "waiting_in_queue_2"),
-        (HoldStatus.expired, 1, "expired_hold"),
+        (queued_patrons[0], HoldStatus.ready, 1),
+        (queued_patrons[1], HoldStatus.pending, 2),
+        (queued_patrons[2], HoldStatus.pending, 3),
+        # Not active, so it may share (user, item) with the ready hold above.
+        (test_patron, HoldStatus.expired, 1),
     ]
 
-    for status, position, desc in hold_data:
+    holds = []
+    for patron, status, position in hold_data:
         hold = Hold(
-            user_id=test_patron.id,
+            user_id=patron.id,
             item_id=test_catalog_item.id,
             status=status,
             position=position,

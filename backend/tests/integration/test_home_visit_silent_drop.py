@@ -3,12 +3,15 @@
 """Regression test for parent home-visit update unsupported-field handling.
 
 The frontend `updateHomeVisitStatus` API client previously accepted
-`cancelled_reason` and `rescheduled_to` fields that the backend
-`ParentHomeVisit` model does not persist. `ParentHomeVisitUpdate`
-(app/schemas/parent_onboarding.py:854) is a StrictInputSchema, which
-rejects unknown fields outright (422 extra_forbidden) rather than
-silently ignoring them -- the stricter, current, intentional behavior
-across this codebase's StrictInputSchema-based schemas.
+`cancelled_reason` and `rescheduled_to` fields that the backend silently
+dropped. `ParentHomeVisit` has since grown real `cancelled_reason` and
+`rescheduled_to_id` columns (app/models/parent_onboarding.py:731,735),
+but `ParentHomeVisitUpdate` (app/schemas/parent_onboarding.py:854) still
+does not accept them: it is a StrictInputSchema, which rejects unknown
+fields outright (422 extra_forbidden) rather than silently ignoring them
+-- the stricter, current, intentional behavior across this codebase's
+StrictInputSchema-based schemas. So a PATCH carrying those fields must
+fail whole and write nothing.
 
 This test documents the current backend behavior: unknown fields make
 the whole PATCH fail validation rather than being silently dropped.
@@ -98,5 +101,8 @@ class TestHomeVisitUpdateSilentDrop:
         # not just the unsupported fields, so status is unchanged.
         await test_db.refresh(test_home_visit)
         assert test_home_visit.status == HomeVisitStatus.scheduled
-        assert not hasattr(test_home_visit, "cancelled_reason")
-        assert not hasattr(test_home_visit, "rescheduled_to")
+        # These columns now exist on the model (they were added to fix the
+        # silent-drop bug), but ParentHomeVisitUpdate still doesn't accept
+        # them, so a PATCH carrying them must leave both unwritten.
+        assert test_home_visit.cancelled_reason is None
+        assert test_home_visit.rescheduled_to_id is None

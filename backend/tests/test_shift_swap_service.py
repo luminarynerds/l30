@@ -279,9 +279,10 @@ async def test_approve_claim(async_db, test_users):
     assert approved.status == "approved"
     assert approved.approved_by_id == user1.id
 
-    # Check that listing is now marked as claimed
+    # Check that listing is now marked as claimed. Same StrEnum-loads-as-str
+    # situation as `approved.status` above -- compare directly, no `.value`.
     listing = await service.get_listing(listing.id)
-    assert listing.status.value == "claimed"
+    assert listing.status == "claimed"
     await async_db.commit()
 
 
