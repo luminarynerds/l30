@@ -13,7 +13,7 @@ Tests cover:
 """
 
 import pytest
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, time, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Base, User, UserRole, ShiftSwapListing, ShiftSwapListingType
@@ -44,7 +44,7 @@ async def test_users(async_db):
         first_name="John",
         last_name="Doe",
         role=UserRole.STAFF,
-        is_active=True
+        is_active=True,
     )
     user2 = User(
         id=2,
@@ -53,7 +53,7 @@ async def test_users(async_db):
         first_name="Jane",
         last_name="Smith",
         role=UserRole.STAFF,
-        is_active=True
+        is_active=True,
     )
     async_db.add(user1)
     async_db.add(user2)
@@ -64,6 +64,7 @@ async def test_users(async_db):
 # ============================================================================
 # Listing Tests
 # ============================================================================
+
 
 @pytest.mark.asyncio
 async def test_create_listing(async_db, test_users):
@@ -77,10 +78,10 @@ async def test_create_listing(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
         shift_type="opening",
-        description="Regular morning shift"
+        description="Regular morning shift",
     )
 
     assert listing.id is not None
@@ -104,9 +105,9 @@ async def test_get_listing(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
     await async_db.commit()
 
@@ -129,14 +130,14 @@ async def test_withdraw_listing(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
     await async_db.commit()
 
     withdrawn = await service.withdraw_listing(created.id, user1.id)
-    assert withdrawn.status.value == "withdrawn"
+    assert getattr(withdrawn.status, "value", withdrawn.status) == "withdrawn"
 
 
 @pytest.mark.asyncio
@@ -151,9 +152,9 @@ async def test_withdraw_listing_not_owner(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
     await async_db.commit()
 
@@ -165,6 +166,7 @@ async def test_withdraw_listing_not_owner(async_db, test_users):
 # ============================================================================
 # Claim Tests
 # ============================================================================
+
 
 @pytest.mark.asyncio
 async def test_claim_listing(async_db, test_users):
@@ -179,17 +181,15 @@ async def test_claim_listing(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
     await async_db.commit()
 
     # Claim it
     claim = await service.claim_listing(
-        listing_id=listing.id,
-        claimer_id=user2.id,
-        message="I can cover this shift"
+        listing_id=listing.id, claimer_id=user2.id, message="I can cover this shift"
     )
 
     assert claim.id is not None
@@ -210,9 +210,9 @@ async def test_cannot_claim_own_listing(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
     await async_db.commit()
 
@@ -232,9 +232,9 @@ async def test_cannot_claim_twice(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
     await async_db.commit()
 
@@ -259,9 +259,9 @@ async def test_approve_claim(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
     await async_db.commit()
 
@@ -270,18 +270,19 @@ async def test_approve_claim(async_db, test_users):
 
     approved = await service.approve_claim(claim.id, user1.id, "Approved")
 
-    assert approved.status.value == "approved"
+    assert getattr(approved.status, "value", approved.status) == "approved"
     assert approved.approved_by_id == user1.id
 
     # Check that listing is now marked as claimed
     listing = await service.get_listing(listing.id)
-    assert listing.status.value == "claimed"
+    assert getattr(listing.status, "value", listing.status) == "claimed"
     await async_db.commit()
 
 
 # ============================================================================
 # Reliability Score Tests
 # ============================================================================
+
 
 @pytest.mark.asyncio
 async def test_reliability_score_creation(async_db, test_users):
@@ -310,9 +311,9 @@ async def test_mark_swap_completed(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
     await async_db.commit()
 
@@ -343,9 +344,9 @@ async def test_gaming_penalty_detection(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
     await async_db.commit()
 
@@ -374,6 +375,7 @@ async def test_gaming_penalty_detection(async_db, test_users):
 # Matching Algorithm Tests
 # ============================================================================
 
+
 @pytest.mark.asyncio
 async def test_compatibility_score_same_branch(async_db, test_users):
     """Test that same branch increases compatibility score"""
@@ -388,9 +390,9 @@ async def test_compatibility_score_same_branch(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
 
     taker = await service.create_listing(
@@ -398,9 +400,9 @@ async def test_compatibility_score_same_branch(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.looking_for,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
     await async_db.commit()
 
@@ -422,9 +424,9 @@ async def test_find_matches(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.giving_away,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
 
     _ = await service.create_listing(
@@ -432,9 +434,9 @@ async def test_find_matches(async_db, test_users):
         branch_id=1,
         listing_type=ShiftSwapListingType.looking_for,
         shift_date=shift_date,
-        shift_start_time="09:00",
-        shift_end_time="17:00",
-        shift_type="opening"
+        shift_start_time=time(9, 0),
+        shift_end_time=time(17, 0),
+        shift_type="opening",
     )
     await async_db.commit()
 
@@ -447,6 +449,7 @@ async def test_find_matches(async_db, test_users):
 # ============================================================================
 # Staff Preferences Tests
 # ============================================================================
+
 
 @pytest.mark.asyncio
 async def test_preference_profile_creation(async_db, test_users):
@@ -471,7 +474,7 @@ async def test_update_preference_profile(async_db, test_users):
         user1.id,
         wants_extra_hours=True,
         max_extra_hours_per_week=15,
-        preferred_shift_types=["opening", "mid_day"]
+        preferred_shift_types=["opening", "mid_day"],
     )
 
     assert profile.wants_extra_hours == True
