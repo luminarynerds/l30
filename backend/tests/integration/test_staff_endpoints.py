@@ -159,73 +159,15 @@ class TestStaffDashboard:
 class TestStaffCheckouts:
     """Test staff checkout management endpoints.
 
-    NOTE: test_list_checkouts_* below target GET /api/v1/staff/checkouts,
-    a flat staff-only, patron-filterable checkout listing that lived in
-    the now-deleted app/api/v1/staff_circulation.py (removed 2026-02-15,
-    commit b2013f01b). There is no 1:1 successor: GET /api/v1/circulation/
-    checkouts is self-service (current-user only, no staff gate), and GET
-    /api/v1/staff/patrons/{patron_id}/checkouts is scoped to one patron with
-    no "list everyone's checkouts" mode. Left un-fixed pending a product call
-    on which contract these should assert (REPORT-ONLY, see rot2 report).
+    There is deliberately no flat, cross-patron GET /api/v1/staff/checkouts here.
+    That listing lived in app/api/v1/staff_circulation.py and was removed on
+    2026-02-15 (b2013f01b); it is not in the route table. Staff coverage of the
+    same ground is per-patron (GET /staff/patrons/{patron_id}/checkouts) plus the
+    dashboard aggregates (/staff/dashboard/circulation, /staff/dashboard/overdue).
+
+    If a flat cross-patron listing is ever wanted back, it is a feature with its
+    own pagination/filter/PII-scoping design -- not a test fix.
     """
-
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT GAP, not "
-        "test rot. GET /api/v1/staff/checkouts -- a flat, staff-only, "
-        "patron-filterable checkout listing across ALL patrons -- lived in "
-        "the now-deleted app/api/v1/staff_circulation.py (removed "
-        "2026-02-15, commit b2013f01b). There is no 1:1 successor: GET "
-        "/api/v1/circulation/checkouts is self-service (current-user only, "
-        "no staff gate), and GET /api/v1/staff/patrons/{patron_id}/checkouts "
-        "(app/api/v1/staff/patron_operations.py:2253) is scoped to one "
-        "patron with no 'list everyone's checkouts' mode. This specific "
-        "test asserts unauthenticated (401) staff-role gating, so it can't "
-        "be redirected to the per-patron endpoint either. Confirmed by "
-        "reading the current router tree -- flagged for a follow-up PR "
-        "(rebuild the flat listing or delete this test surface), not fixed "
-        "here per policy (never touch app/ code). See the class docstring "
-        "above for the original rot2-report framing."
-    )
-    async def test_list_checkouts_requires_staff(self, client):
-        """Test that listing checkouts requires staff role."""
-        response = await client.get("/api/v1/staff/checkouts")
-        assert response.status_code == 401
-
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): same missing "
-        "GET /api/v1/staff/checkouts endpoint as test_list_checkouts_requires_staff "
-        "above -- see that test's reason for the full explanation."
-    )
-    async def test_list_checkouts_as_patron_forbidden(self, client, test_patron, test_user_data):
-        """Test that patrons cannot access staff checkout list."""
-        token = await get_patron_token(client, test_user_data)
-        response = await client.get(
-            "/api/v1/staff/checkouts",
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert response.status_code == 403
-
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): same missing "
-        "GET /api/v1/staff/checkouts endpoint as test_list_checkouts_requires_staff "
-        "above -- this one specifically needs the 'list every patron's "
-        "checkouts, no filter' mode that the per-patron successor endpoint "
-        "doesn't provide -- see that test's reason for the full explanation."
-    )
-    async def test_list_checkouts_as_staff(
-        self, client, test_staff, test_staff_data, test_checkout
-    ):
-        """Test staff can list checkouts."""
-        token = await get_staff_token(client, test_staff_data)
-        response = await client.get(
-            "/api/v1/staff/checkouts",
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert response.status_code == 200
-        data = response.json()
-        assert "checkouts" in data
-        assert "total_count" in data
-        assert len(data["checkouts"]) >= 1
 
     async def test_list_checkouts_with_patron_filter(
         self, client, test_staff, test_staff_data, test_checkout, test_patron

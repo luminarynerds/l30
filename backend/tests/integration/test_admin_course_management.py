@@ -1522,11 +1522,6 @@ class TestBatchReordering:
 class TestDeletionCascades:
     """Tests for cascade deletion of course content."""
 
-    @pytest.mark.skip(
-        reason=(
-            "REAL PRODUCT FINDING, not simple test rot -- DELETE /courses/{id} (app/api/v1/learning.py delete_course, ~L533) soft-deletes (sets deleted_at) rather than removing the row, and does not cascade deleted_at to the course's modules/lessons at all. This test asserts hard-delete semantics that no longer hold. Whether modules/lessons should cascade-soft-delete is a product design question, not something to guess at in a test-rot pass -- reported in the triage doc. Un-skip once the intended soft-delete cascade behavior is decided and implemented (or the test rewritten to match confirmed intended behavior)."
-        )
-    )
     async def test_delete_course_cascades_to_modules_and_lessons(
         self, client, test_db, test_admin_user
     ):
