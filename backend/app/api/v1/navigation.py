@@ -47,20 +47,20 @@ router = APIRouter(prefix="/navigation", tags=["navigation"])
                                         "icon": "Briefcase",
                                         "description": "Staff dashboard",
                                         "requiresAuth": True,
-                                        "roles": ["STAFF", "ADMIN", "SUPER_ADMIN"]
+                                        "roles": ["STAFF", "ADMIN", "SUPER_ADMIN"],
                                     }
-                                ]
+                                ],
                             }
                         ],
                         "role": "STAFF",
                         "canAccessAdmin": False,
-                        "canAccessStaff": True
+                        "canAccessStaff": True,
                     }
                 }
-            }
+            },
         },
         401: {"description": "Unauthorized - user not authenticated"},
-    }
+    },
 )
 async def get_navigation(
     current_user: User = Depends(get_current_user),
@@ -95,13 +95,13 @@ async def get_navigation(
                         "allowed": True,
                         "role": "STAFF",
                         "path": "/staff/circulation",
-                        "requiredRoles": ["STAFF", "ADMIN", "SUPER_ADMIN"]
+                        "requiredRoles": ["STAFF", "ADMIN", "SUPER_ADMIN"],
                     }
                 }
-            }
+            },
         },
         401: {"description": "Unauthorized - user not authenticated"},
-    }
+    },
 )
 async def check_access(
     path: str,
@@ -126,8 +126,12 @@ async def check_access(
         - canAccessStaff: bool - whether user can access staff pages
         - canAccessAdmin: bool - whether user can access admin pages
     """
-    # Path-based role mapping for validation
-    path_lower = path.lower()
+    # Path-based role mapping for validation.
+    # FastAPI captures a {path:path} param WITHOUT its leading slash
+    # ("admin/features", not "/admin/features"), so matching it against the
+    # "/admin/"-style prefixes below was ALWAYS False and every caller fell
+    # through to allowed=True regardless of role. Normalize first.
+    path_lower = "/" + path.lower().lstrip("/")
 
     can_access_admin = can_access_admin_pages(current_user)
     can_access_staff = can_access_staff_pages(current_user)

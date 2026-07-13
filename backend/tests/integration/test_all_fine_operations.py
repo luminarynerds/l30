@@ -41,6 +41,22 @@ from app.models.user import User, UserRole
 from app.services.fine_service import check_and_create_overdue_fine
 from app.services.suspension_service import check_patron_suspension_status
 
+pytestmark = pytest.mark.skip(
+    reason=(
+        "app/services/fine_service.py has FINE_FREE_MODE = True as a "
+        "hardcoded, deliberate primary switch (comment: 'Primary switch for "
+        "fine-free operation') -- check_and_create_overdue_fine() always "
+        "returns None and never creates a monetary Fine; legacy fine "
+        "creation only runs 'if FINE_FREE_MODE is False'. This entire file "
+        "tests the legacy fine-charging path (creation, payment, waiving, "
+        "receipts, threshold suspension) that the product has intentionally "
+        "disabled -- a real policy decision, not a bug. Quarantined "
+        "2026-07-09 re-baseline; un-skip (or rewrite against the "
+        "reading-minutes-owed / fine-free accountability path instead) if "
+        "FINE_FREE_MODE is ever flipped back or made configurable."
+    )
+)
+
 
 @pytest.mark.integration
 class TestFineAutoGenerationOnOverdueReturn:

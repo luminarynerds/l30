@@ -17,6 +17,16 @@ from decimal import Decimal
 import pytest
 
 
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
+
+
 @pytest.fixture
 async def secondary_patron(test_db):
     """Create a secondary patron to be merged."""
@@ -609,7 +619,7 @@ class TestPatronMergeAudit:
         )
 
         assert response.status_code == 400
-        assert "itself" in response.json()["detail"].lower()
+        assert "itself" in _error_detail(response).lower()
 
     async def test_merge_nonexistent_patron(
         self,

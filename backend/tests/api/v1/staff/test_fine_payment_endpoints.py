@@ -15,15 +15,31 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
+from app.core.security import create_access_token
 from app.models.circulation import Checkout, CheckoutStatus
-from app.models.fine import (Fine, FinePaymentHistory, FineStatus, FineType,
-                             PaymentMethod)
+from app.models.fine import Fine, FinePaymentHistory, FineStatus, FineType, PaymentMethod
 from app.models.user import User
-from app.services.fine_service import (check_and_create_overdue_fine,
-                                       get_user_fines_summary)
+from app.services.fine_service import get_user_fines_summary
 from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+
+def _auth_headers(user: User) -> dict:
+    """Build real JWT auth headers (subject must be the numeric user id --
+    app.api.v1.auth.helpers.get_current_user does int(payload["sub"]))."""
+    token = create_access_token(subject=user.id, email=user.email)
+    return {"Authorization": f"Bearer {token}"}
+
+
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
 
 
 @pytest.mark.asyncio
@@ -34,23 +50,38 @@ class TestFinePaymentEndpoint:
         self,
         client: AsyncClient,
         test_db: AsyncSession,
-        test_staff_user: User,
+        test_staff: User,
         test_patron: User,
         test_catalog_item,
     ):
         """Requirement 1 & 2: Full payment with amount=balance changes status to PAID."""
-        # Create checkout and fine
+        # Create checkout and fine directly -- app.services.fine_service.FINE_FREE_MODE
+        # is now True, so check_and_create_overdue_fine() always returns None
+        # (accountability is tracked via checkout status, not a Fine row).
+        # This endpoint test is about the /pay flow on an existing fine, so
+        # construct the Fine directly rather than depend on that gate.
         checkout = Checkout(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
-            status=CheckoutStatus.active,
+            status=CheckoutStatus.overdue,
             checked_out_at=datetime.now(timezone.utc) - timedelta(days=30),
             due_date=datetime.now(timezone.utc) - timedelta(days=10, hours=1),
         )
         test_db.add(checkout)
         await test_db.commit()
+        await test_db.refresh(checkout)
 
-        fine = await check_and_create_overdue_fine(checkout, test_db, test_patron)
+        fine = Fine(
+            user_id=test_patron.id,
+            checkout_id=checkout.id,
+            fine_type=FineType.overdue,
+            status=FineStatus.unpaid,
+            amount=Decimal("2.50"),  # 10 days * $0.25
+            description="Overdue by 10 day(s)",
+        )
+        test_db.add(fine)
+        await test_db.commit()
+        await test_db.refresh(fine)
         assert fine.status == FineStatus.unpaid
         initial_balance = fine.amount - fine.amount_paid
 
@@ -63,7 +94,7 @@ class TestFinePaymentEndpoint:
         response = await client.post(
             f"/api/v1/staff/fines/{fine.id}/pay",
             json=payment_data,
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
 
         assert response.status_code == 200
@@ -84,23 +115,35 @@ class TestFinePaymentEndpoint:
         self,
         client: AsyncClient,
         test_db: AsyncSession,
-        test_staff_user: User,
+        test_staff: User,
         test_patron: User,
         test_catalog_item,
     ):
         """Requirement 3: Full payment creates FinePaymentHistory with payment method and receipt."""
-        # Create checkout and fine
+        # Create checkout and fine directly -- see the note on
+        # test_full_payment_changes_status_to_paid above (FINE_FREE_MODE).
         checkout = Checkout(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
-            status=CheckoutStatus.active,
+            status=CheckoutStatus.overdue,
             checked_out_at=datetime.now(timezone.utc) - timedelta(days=25),
             due_date=datetime.now(timezone.utc) - timedelta(days=5, hours=1),
         )
         test_db.add(checkout)
         await test_db.commit()
+        await test_db.refresh(checkout)
 
-        fine = await check_and_create_overdue_fine(checkout, test_db, test_patron)
+        fine = Fine(
+            user_id=test_patron.id,
+            checkout_id=checkout.id,
+            fine_type=FineType.overdue,
+            status=FineStatus.unpaid,
+            amount=Decimal("1.25"),  # 5 days * $0.25
+            description="Overdue by 5 day(s)",
+        )
+        test_db.add(fine)
+        await test_db.commit()
+        await test_db.refresh(fine)
         initial_balance = fine.amount - fine.amount_paid
 
         # Make full payment with payment method
@@ -112,7 +155,7 @@ class TestFinePaymentEndpoint:
         response = await client.post(
             f"/api/v1/staff/fines/{fine.id}/pay",
             json=payment_data,
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
 
         assert response.status_code == 200
@@ -129,42 +172,65 @@ class TestFinePaymentEndpoint:
         assert payment_record.payment_method == PaymentMethod.cash
         assert payment_record.receipt_number is not None
         assert payment_record.receipt_number.startswith("RCP-")
-        assert payment_record.processed_by_id == test_staff_user.id
+        assert payment_record.processed_by_id == test_staff.id
         assert payment_record.notes == "Payment by card"
 
     async def test_full_payment_recalculates_patron_fine_total(
         self,
         client: AsyncClient,
         test_db: AsyncSession,
-        test_staff_user: User,
+        test_staff: User,
         test_patron: User,
         test_catalog_item,
     ):
         """Requirement 4: Full payment recalculates patron fine total."""
-        # Create two checkouts and fines
+        # Create two checkouts and fines directly -- see the note on
+        # test_full_payment_changes_status_to_paid above (FINE_FREE_MODE).
         checkout1 = Checkout(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
-            status=CheckoutStatus.active,
+            status=CheckoutStatus.overdue,
             checked_out_at=datetime.now(timezone.utc) - timedelta(days=30),
             due_date=datetime.now(timezone.utc) - timedelta(days=10, hours=1),
         )
         test_db.add(checkout1)
         await test_db.commit()
+        await test_db.refresh(checkout1)
 
-        fine1 = await check_and_create_overdue_fine(checkout1, test_db, test_patron)
+        fine1 = Fine(
+            user_id=test_patron.id,
+            checkout_id=checkout1.id,
+            fine_type=FineType.overdue,
+            status=FineStatus.unpaid,
+            amount=Decimal("2.50"),  # 10 days * $0.25
+            description="Overdue by 10 day(s)",
+        )
+        test_db.add(fine1)
+        await test_db.commit()
+        await test_db.refresh(fine1)
 
         checkout2 = Checkout(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
-            status=CheckoutStatus.active,
+            status=CheckoutStatus.overdue,
             checked_out_at=datetime.now(timezone.utc) - timedelta(days=20),
             due_date=datetime.now(timezone.utc) - timedelta(days=5, hours=1),
         )
         test_db.add(checkout2)
         await test_db.commit()
+        await test_db.refresh(checkout2)
 
-        fine2 = await check_and_create_overdue_fine(checkout2, test_db, test_patron)
+        fine2 = Fine(
+            user_id=test_patron.id,
+            checkout_id=checkout2.id,
+            fine_type=FineType.overdue,
+            status=FineStatus.unpaid,
+            amount=Decimal("1.25"),  # 5 days * $0.25
+            description="Overdue by 5 day(s)",
+        )
+        test_db.add(fine2)
+        await test_db.commit()
+        await test_db.refresh(fine2)
 
         initial_total = fine1.amount + fine2.amount
 
@@ -178,7 +244,7 @@ class TestFinePaymentEndpoint:
         response = await client.post(
             f"/api/v1/staff/fines/{fine1.id}/pay",
             json=payment_data,
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
 
         assert response.status_code == 200
@@ -193,7 +259,7 @@ class TestFinePaymentEndpoint:
         self,
         client: AsyncClient,
         test_db: AsyncSession,
-        test_staff_user: User,
+        test_staff: User,
         test_patron: User,
         test_catalog_item,
     ):
@@ -219,7 +285,7 @@ class TestFinePaymentEndpoint:
         response = await client.post(
             f"/api/v1/staff/fines/{fine.id}/pay",
             json=payment_data,
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
 
         assert response.status_code == 200
@@ -240,7 +306,7 @@ class TestFinePaymentEndpoint:
     async def test_payment_on_nonexistent_fine_returns_404(
         self,
         client: AsyncClient,
-        test_staff_user: User,
+        test_staff: User,
     ):
         """Test that payment on nonexistent fine returns 404."""
         payment_data = {"amount": 5.00}
@@ -248,7 +314,7 @@ class TestFinePaymentEndpoint:
         response = await client.post(
             "/api/v1/staff/fines/99999/pay",
             json=payment_data,
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
 
         assert response.status_code == 404
@@ -257,7 +323,7 @@ class TestFinePaymentEndpoint:
         self,
         client: AsyncClient,
         test_db: AsyncSession,
-        test_staff_user: User,
+        test_staff: User,
         test_patron: User,
         test_catalog_item,
     ):
@@ -279,17 +345,17 @@ class TestFinePaymentEndpoint:
         response = await client.post(
             f"/api/v1/staff/fines/{fine.id}/pay",
             json=payment_data,
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
 
         assert response.status_code == 400
-        assert "exceeds" in response.json()["detail"].lower()
+        assert "exceeds" in _error_detail(response).lower()
 
     async def test_payment_on_already_paid_fine_returns_400(
         self,
         client: AsyncClient,
         test_db: AsyncSession,
-        test_staff_user: User,
+        test_staff: User,
         test_patron: User,
     ):
         """Test that payment on already-paid fine is rejected."""
@@ -311,17 +377,17 @@ class TestFinePaymentEndpoint:
         response = await client.post(
             f"/api/v1/staff/fines/{fine.id}/pay",
             json=payment_data,
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
 
         assert response.status_code == 400
-        assert "paid" in response.json()["detail"].lower()
+        assert "paid" in _error_detail(response).lower()
 
     async def test_payment_on_waived_fine_returns_400(
         self,
         client: AsyncClient,
         test_db: AsyncSession,
-        test_staff_user: User,
+        test_staff: User,
         test_patron: User,
     ):
         """Test that payment on waived fine is rejected."""
@@ -333,7 +399,7 @@ class TestFinePaymentEndpoint:
             fine_type=FineType.overdue,
             description="Waived",
             waived_at=datetime.now(timezone.utc),
-            waived_by_id=test_staff_user.id,
+            waived_by_id=test_staff.id,
         )
         test_db.add(fine)
         await test_db.commit()
@@ -343,17 +409,17 @@ class TestFinePaymentEndpoint:
         response = await client.post(
             f"/api/v1/staff/fines/{fine.id}/pay",
             json=payment_data,
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
 
         assert response.status_code == 400
-        assert "waived" in response.json()["detail"].lower()
+        assert "waived" in _error_detail(response).lower()
 
     async def test_partial_payment_sets_status_to_partial(
         self,
         client: AsyncClient,
         test_db: AsyncSession,
-        test_staff_user: User,
+        test_staff: User,
         test_patron: User,
     ):
         """Test that partial payment sets status to partial."""
@@ -373,7 +439,7 @@ class TestFinePaymentEndpoint:
         response = await client.post(
             f"/api/v1/staff/fines/{fine.id}/pay",
             json=payment_data,
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
 
         assert response.status_code == 200
@@ -387,7 +453,7 @@ class TestFinePaymentEndpoint:
         self,
         client: AsyncClient,
         test_db: AsyncSession,
-        test_staff_user: User,
+        test_staff: User,
         test_patron: User,
     ):
         """Test multiple partial payments eventually mark fine as PAID."""
@@ -405,7 +471,7 @@ class TestFinePaymentEndpoint:
         response1 = await client.post(
             f"/api/v1/staff/fines/{fine.id}/pay",
             json={"amount": 3.00},
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
         assert response1.status_code == 200
         assert response1.json()["status"] == "partial"
@@ -416,7 +482,7 @@ class TestFinePaymentEndpoint:
         response2 = await client.post(
             f"/api/v1/staff/fines/{fine.id}/pay",
             json={"amount": 4.00},
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
         assert response2.status_code == 200
         assert response2.json()["status"] == "partial"
@@ -427,7 +493,7 @@ class TestFinePaymentEndpoint:
         response3 = await client.post(
             f"/api/v1/staff/fines/{fine.id}/pay",
             json={"amount": 3.00},
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
         assert response3.status_code == 200
         result = response3.json()
@@ -440,7 +506,7 @@ class TestFinePaymentEndpoint:
         self,
         client: AsyncClient,
         test_db: AsyncSession,
-        test_staff_user: User,
+        test_staff: User,
         test_patron: User,
         test_catalog_item,
     ):
@@ -460,7 +526,7 @@ class TestFinePaymentEndpoint:
         response = await client.post(
             f"/api/v1/staff/fines/{fine.id}/pay",
             json=payment_data,
-            headers={"Authorization": f"Bearer {test_staff_user.id}"},
+            headers=_auth_headers(test_staff),
         )
 
         assert response.status_code == 200

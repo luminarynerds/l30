@@ -21,6 +21,7 @@ from sqlalchemy import select
 # Fixtures
 # ============================================================================
 
+
 @pytest.fixture
 async def patron_with_email(test_db):
     """Create a patron with a valid email address for notification testing."""
@@ -61,7 +62,9 @@ async def item_copy_with_replacement_cost(test_db, test_catalog_item):
 
 
 @pytest.fixture
-async def overdue_checkout_for_lost(test_db, patron_with_email, test_catalog_item, item_copy_with_replacement_cost):
+async def overdue_checkout_for_lost(
+    test_db, patron_with_email, test_catalog_item, item_copy_with_replacement_cost
+):
     """Create an overdue checkout eligible for marking as lost."""
     from app.models.circulation import Checkout, CheckoutStatus
 
@@ -80,7 +83,9 @@ async def overdue_checkout_for_lost(test_db, patron_with_email, test_catalog_ite
 
 
 @pytest.fixture
-async def active_checkout_for_lost(test_db, patron_with_email, test_catalog_item, item_copy_with_replacement_cost):
+async def active_checkout_for_lost(
+    test_db, patron_with_email, test_catalog_item, item_copy_with_replacement_cost
+):
     """Create an active checkout that can be marked lost by patron."""
     from app.models.circulation import Checkout, CheckoutStatus
 
@@ -101,6 +106,7 @@ async def active_checkout_for_lost(test_db, patron_with_email, test_catalog_item
 # ============================================================================
 # Lost Fee Application Tests
 # ============================================================================
+
 
 class TestLostFeeApplication:
     """Tests for lost fee calculation and application."""
@@ -222,7 +228,9 @@ class TestLostFeeApplication:
         assert result.fine.amount == custom_cost
 
     @pytest.mark.asyncio
-    async def test_lost_fee_uses_default_when_no_item_price(self, test_db, test_staff, patron_with_email, test_catalog_item):
+    async def test_lost_fee_uses_default_when_no_item_price(
+        self, test_db, test_staff, patron_with_email, test_catalog_item
+    ):
         """Test that default replacement cost is used when item has no price set."""
         from app.services.lost_item_workflow_service import LostItemWorkflowService
         from app.models.lost_damaged import LostItemType
@@ -300,6 +308,7 @@ class TestLostFeeApplication:
 # ============================================================================
 # Item Status Update Tests
 # ============================================================================
+
 
 class TestItemStatusUpdates:
     """Tests for item status updates when marking lost."""
@@ -523,12 +532,15 @@ class TestItemStatusUpdates:
         )
 
         assert result.success is True
-        assert result.lost_item_record.last_known_location == item_copy_with_replacement_cost.location
+        assert (
+            result.lost_item_record.last_known_location == item_copy_with_replacement_cost.location
+        )
 
 
 # ============================================================================
 # Patron Notification Tests
 # ============================================================================
+
 
 class TestPatronNotification:
     """Tests for patron notification when marking item lost."""
@@ -543,7 +555,9 @@ class TestPatronNotification:
 
         service = LostItemWorkflowService(test_db)
 
-        with patch("app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock) as mock_send_email:
+        with patch(
+            "app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock
+        ) as mock_send_email:
             mock_send_email.return_value = True
 
             result = await service.mark_item_lost(
@@ -567,7 +581,9 @@ class TestPatronNotification:
 
         service = LostItemWorkflowService(test_db)
 
-        with patch("app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock) as mock_send_email:
+        with patch(
+            "app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock
+        ) as mock_send_email:
             result = await service.mark_item_lost(
                 checkout_id=overdue_checkout_for_lost.id,
                 lost_type=LostItemType.LOST_BY_PATRON,
@@ -589,7 +605,9 @@ class TestPatronNotification:
 
         service = LostItemWorkflowService(test_db)
 
-        with patch("app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock) as mock_send_email:
+        with patch(
+            "app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock
+        ) as mock_send_email:
             mock_send_email.return_value = True
 
             result = await service.mark_item_lost(
@@ -615,7 +633,9 @@ class TestPatronNotification:
 
         service = LostItemWorkflowService(test_db)
 
-        with patch("app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock) as mock_send_email:
+        with patch(
+            "app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock
+        ) as mock_send_email:
             mock_send_email.return_value = True
 
             result = await service.mark_item_lost(
@@ -642,7 +662,9 @@ class TestPatronNotification:
 
         service = LostItemWorkflowService(test_db)
 
-        with patch("app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock) as mock_send_email:
+        with patch(
+            "app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock
+        ) as mock_send_email:
             mock_send_email.return_value = True
 
             result = await service.mark_item_lost(
@@ -673,7 +695,9 @@ class TestPatronNotification:
 
         service = LostItemWorkflowService(test_db)
 
-        with patch("app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock) as mock_send_email:
+        with patch(
+            "app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock
+        ) as mock_send_email:
             mock_send_email.return_value = True
 
             result = await service.mark_item_lost(
@@ -701,7 +725,9 @@ class TestPatronNotification:
 
         service = LostItemWorkflowService(test_db)
 
-        with patch("app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock) as mock_send_email:
+        with patch(
+            "app.services.lost_item_workflow_service.send_email", new_callable=AsyncMock
+        ) as mock_send_email:
             mock_send_email.return_value = False  # Email failed
 
             result = await service.mark_item_lost(
@@ -721,6 +747,7 @@ class TestPatronNotification:
 # ============================================================================
 # Error Handling Tests
 # ============================================================================
+
 
 class TestErrorHandling:
     """Tests for error handling in lost item marking."""

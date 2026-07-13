@@ -79,9 +79,7 @@ def create_sample_marc_record(data: Dict = None, include_subtitle: bool = True) 
         record.add_field(Field(tag="001", data=data["control_number"]))
 
     # 008 - Fixed-Length Data
-    record.add_field(
-        Field(tag="008", data="240101s2004    nyua          000 1 eng d")
-    )
+    record.add_field(Field(tag="008", data="240101s2004    nyua          000 1 eng d"))
 
     # 020 - ISBN
     if data.get("isbn"):
@@ -193,6 +191,7 @@ def create_sample_marc_record(data: Dict = None, include_subtitle: bool = True) 
 # =============================================================================
 # Z39.50 Service Unit Tests (Mocked)
 # =============================================================================
+
 
 class TestZ3950ServiceUnit:
     """Unit tests for Z39.50 service with mocked connections."""
@@ -312,6 +311,7 @@ class TestZ3950ServiceUnit:
 # =============================================================================
 # MARC Field Extraction Tests
 # =============================================================================
+
 
 class TestMARCFieldExtraction:
     """Test MARC record field extraction."""
@@ -441,7 +441,7 @@ class TestMARCFieldExtraction:
                 "title": "Minimal Title",
                 # No author, isbn, etc.
             },
-            include_subtitle=True
+            include_subtitle=True,
         )
 
         extracted = service._extract_marc_fields(record)
@@ -459,6 +459,7 @@ class TestMARCFieldExtraction:
 # =============================================================================
 # SRU Client Tests
 # =============================================================================
+
 
 class TestSRUClient:
     """Test SRU (Search/Retrieve via URL) client functionality."""
@@ -491,9 +492,7 @@ class TestSRUClient:
         """Test CQL query building for combined search."""
         from app.services.federated_search.sru_client import SRUQueryBuilder
 
-        query = SRUQueryBuilder.build_cql_query(
-            title="Great Gatsby", author="Fitzgerald"
-        )
+        query = SRUQueryBuilder.build_cql_query(title="Great Gatsby", author="Fitzgerald")
 
         assert "dc.title" in query
         assert "dc.creator" in query
@@ -538,6 +537,7 @@ class TestSRUClient:
 # Catalog MARC Service Tests
 # =============================================================================
 
+
 class TestCatalogMARCService:
     """Test catalog item MARC export service."""
 
@@ -545,6 +545,7 @@ class TestCatalogMARCService:
     def catalog_marc_service(self):
         """Create catalog MARC service instance."""
         from app.services.catalog_marc_service import CatalogMARCService
+
         return CatalogMARCService()
 
     def test_catalog_marc_service_exists(self, catalog_marc_service):
@@ -557,10 +558,11 @@ class TestCatalogMARCService:
 # Integration Tests with Real Data (Marked for CI/CD)
 # =============================================================================
 
+
 @pytest.mark.integration
 @pytest.mark.skipif(
     os.environ.get("SKIP_EXTERNAL_TESTS", "true").lower() == "true",
-    reason="External service tests disabled"
+    reason="External service tests disabled",
 )
 class TestZ3950RealDataIntegration:
     """
@@ -579,9 +581,7 @@ class TestZ3950RealDataIntegration:
         service = Z3950Service()
 
         # Search for "1984" by George Orwell
-        results = await service.search_by_isbn(
-            KNOWN_ISBNS["1984"], source="loc", max_results=5
-        )
+        results = await service.search_by_isbn(KNOWN_ISBNS["1984"], source="loc", max_results=5)
 
         # May return results if LC is accessible
         assert isinstance(results, list)
@@ -593,9 +593,7 @@ class TestZ3950RealDataIntegration:
 
         service = Z3950Service()
 
-        results = await service.search_by_title(
-            "Great Gatsby", source="loc", max_results=5
-        )
+        results = await service.search_by_title("Great Gatsby", source="loc", max_results=5)
 
         assert isinstance(results, list)
 
@@ -606,9 +604,7 @@ class TestZ3950RealDataIntegration:
 
         service = Z3950Service()
 
-        results = await service.search_by_author(
-            "Fitzgerald", source="loc", max_results=5
-        )
+        results = await service.search_by_author("Fitzgerald", source="loc", max_results=5)
 
         assert isinstance(results, list)
 
@@ -616,7 +612,7 @@ class TestZ3950RealDataIntegration:
 @pytest.mark.integration
 @pytest.mark.skipif(
     os.environ.get("SKIP_EXTERNAL_TESTS", "true").lower() == "true",
-    reason="External service tests disabled"
+    reason="External service tests disabled",
 )
 class TestSRURealDataIntegration:
     """
@@ -654,6 +650,7 @@ class TestSRURealDataIntegration:
 # API Endpoint Tests
 # =============================================================================
 
+
 class TestZ3950APIEndpoints:
     """Test Z39.50 API endpoints."""
 
@@ -663,6 +660,12 @@ class TestZ3950APIEndpoints:
         from httpx import AsyncClient, ASGITransport
         from app.main import app
 
+        # These tests build a raw client on the app singleton, bypassing the
+        # get_db override + setup_complete flag the shared `client` fixture
+        # normally sets. Without setup_complete=True, FirstBootMiddleware
+        # queries the (unmigrated/empty) default DB via async_session_maker
+        # directly and 503s every request before auth ever runs.
+        app.state.setup_complete = True
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:
             response = await client.get("/api/v1/cataloging/z3950/sources")
@@ -675,47 +678,66 @@ class TestZ3950APIEndpoints:
         """Test that Z39.50 search requires staff role."""
         from httpx import AsyncClient, ASGITransport
         from app.main import app
+        from app.core.database import get_db
         from app.core.security import create_access_token
 
         # Create patron token
         token = create_access_token({"sub": str(test_patron.id)})
 
-        transport = ASGITransport(app=app)
-        async with AsyncClient(transport=transport, base_url="http://test") as client:
-            response = await client.post(
-                "/api/v1/cataloging/z3950/search",
-                params={"isbn": "9780743273565"},
-                headers={"Authorization": f"Bearer {token}"},
-            )
+        async def override_get_db():
+            yield test_db
 
-            # Should return 403 for non-staff
-            assert response.status_code == 403
+        app.state.setup_complete = True
+        app.dependency_overrides[get_db] = override_get_db
+        try:
+            transport = ASGITransport(app=app)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                response = await client.post(
+                    "/api/v1/cataloging/z3950/search",
+                    params={"isbn": "9780743273565"},
+                    headers={"Authorization": f"Bearer {token}"},
+                )
+
+                # Should return 403 for non-staff
+                assert response.status_code == 403
+        finally:
+            app.dependency_overrides.pop(get_db, None)
 
     @pytest.mark.asyncio
     async def test_z3950_search_requires_criteria(self, test_db, test_staff):
         """Test that Z39.50 search requires at least one search criterion."""
         from httpx import AsyncClient, ASGITransport
         from app.main import app
+        from app.core.database import get_db
         from app.core.security import create_access_token
 
         # Create staff token
         token = create_access_token({"sub": str(test_staff.id)})
 
-        transport = ASGITransport(app=app)
-        async with AsyncClient(transport=transport, base_url="http://test") as client:
-            response = await client.post(
-                "/api/v1/cataloging/z3950/search",
-                params={},  # No search criteria
-                headers={"Authorization": f"Bearer {token}"},
-            )
+        async def override_get_db():
+            yield test_db
 
-            # Should return 400 for missing criteria
-            assert response.status_code == 400
+        app.state.setup_complete = True
+        app.dependency_overrides[get_db] = override_get_db
+        try:
+            transport = ASGITransport(app=app)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                response = await client.post(
+                    "/api/v1/cataloging/z3950/search",
+                    params={},  # No search criteria
+                    headers={"Authorization": f"Bearer {token}"},
+                )
+
+                # Should return 400 for missing criteria
+                assert response.status_code == 400
+        finally:
+            app.dependency_overrides.pop(get_db, None)
 
 
 # =============================================================================
 # MARC Record Round-Trip Tests
 # =============================================================================
+
 
 class TestMARCRoundTrip:
     """Test MARC record round-trip (create -> export -> parse)."""
@@ -750,9 +772,10 @@ class TestMARCRoundTrip:
         assert len(xml_bytes) > 0
 
         # Wrap single record in collection for parsing
-        xml_collection = b'<?xml version="1.0" encoding="UTF-8"?>\n' \
-                        b'<collection xmlns="http://www.loc.gov/MARC21/slim">' \
-                        + xml_bytes + b'</collection>'
+        xml_collection = (
+            b'<?xml version="1.0" encoding="UTF-8"?>\n'
+            b'<collection xmlns="http://www.loc.gov/MARC21/slim">' + xml_bytes + b"</collection>"
+        )
 
         # Parse back using pymarc's parse_xml
         input_io = BytesIO(xml_collection)
@@ -772,6 +795,7 @@ class TestMARCRoundTrip:
 # =============================================================================
 # Error Handling Tests
 # =============================================================================
+
 
 class TestErrorHandling:
     """Test error handling in Z39.50 and MARC services."""
@@ -841,6 +865,7 @@ class TestErrorHandling:
 # =============================================================================
 # Performance and Batch Tests
 # =============================================================================
+
 
 class TestBatchOperations:
     """Test batch operations for MARC processing."""

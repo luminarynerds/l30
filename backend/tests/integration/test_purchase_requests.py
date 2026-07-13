@@ -30,6 +30,16 @@ from app.models.user import User, UserRole
 # ============ Helpers ============
 
 
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
+
+
 def patron_token(user: User) -> dict:
     """Build Authorization headers for a user."""
     token = create_access_token(subject=str(user.id), email=user.email, role=user.role.value)
@@ -94,6 +104,23 @@ async def approved_request(test_db, test_patron, test_staff):
     await test_db.commit()
     await test_db.refresh(req)
     return req
+
+
+@pytest.fixture
+async def purchase_order(test_db, test_staff):
+    """A minimal real PurchaseOrder row. patron_purchase_requests.purchase_order_id
+    has a FK to purchase_orders.id -- link-order/mark-received need a row
+    that actually exists, a literal int no longer satisfies the constraint."""
+    from app.models.acquisition import PurchaseOrder
+
+    po = PurchaseOrder(
+        po_number="PO-TEST-0001",
+        created_by_id=test_staff.id,
+    )
+    test_db.add(po)
+    await test_db.commit()
+    await test_db.refresh(po)
+    return po
 
 
 @pytest.fixture
@@ -166,7 +193,7 @@ class TestPatronSubmitRequest:
             headers=auth_headers(test_patron),
         )
         assert resp.status_code == 409
-        assert "already have an active request" in resp.json()["detail"]
+        assert "already have an active request" in _error_detail(resp)
 
     @pytest.mark.asyncio
     async def test_submit_requires_auth(self, client: AsyncClient):
@@ -222,9 +249,7 @@ class TestPatronListRequests:
         assert data["total"] == 0
 
     @pytest.mark.asyncio
-    async def test_list_own_requests(
-        self, client: AsyncClient, test_patron, purchase_request
-    ):
+    async def test_list_own_requests(self, client: AsyncClient, test_patron, purchase_request):
         """Patron sees their own requests."""
         resp = await client.get(
             "/api/v1/purchase-requests/mine",
@@ -236,9 +261,7 @@ class TestPatronListRequests:
         assert data["items"][0]["id"] == purchase_request.id
 
     @pytest.mark.asyncio
-    async def test_list_filter_by_status(
-        self, client: AsyncClient, test_patron, purchase_request
-    ):
+    async def test_list_filter_by_status(self, client: AsyncClient, test_patron, purchase_request):
         """Filter requests by status."""
         resp = await client.get(
             "/api/v1/purchase-requests/mine?status=pending",
@@ -274,9 +297,7 @@ class TestPatronGetRequest:
     """Tests for GET /api/v1/purchase-requests/mine/{id}"""
 
     @pytest.mark.asyncio
-    async def test_get_own_request(
-        self, client: AsyncClient, test_patron, purchase_request
-    ):
+    async def test_get_own_request(self, client: AsyncClient, test_patron, purchase_request):
         """Patron can view their own request details."""
         resp = await client.get(
             f"/api/v1/purchase-requests/mine/{purchase_request.id}",
@@ -315,9 +336,7 @@ class TestPatronCancelRequest:
     """Tests for POST /api/v1/purchase-requests/mine/{id}/cancel"""
 
     @pytest.mark.asyncio
-    async def test_cancel_pending(
-        self, client: AsyncClient, test_patron, purchase_request
-    ):
+    async def test_cancel_pending(self, client: AsyncClient, test_patron, purchase_request):
         """Patron can cancel a pending request."""
         resp = await client.post(
             f"/api/v1/purchase-requests/mine/{purchase_request.id}/cancel",
@@ -327,21 +346,17 @@ class TestPatronCancelRequest:
         assert resp.json()["status"] == "cancelled"
 
     @pytest.mark.asyncio
-    async def test_cannot_cancel_approved(
-        self, client: AsyncClient, test_patron, approved_request
-    ):
+    async def test_cannot_cancel_approved(self, client: AsyncClient, test_patron, approved_request):
         """Cannot cancel an already-approved request."""
         resp = await client.post(
             f"/api/v1/purchase-requests/mine/{approved_request.id}/cancel",
             headers=auth_headers(test_patron),
         )
         assert resp.status_code == 400
-        assert "Cannot cancel" in resp.json()["detail"]
+        assert "Cannot cancel" in _error_detail(resp)
 
     @pytest.mark.asyncio
-    async def test_cannot_cancel_others(
-        self, client: AsyncClient, test_staff, purchase_request
-    ):
+    async def test_cannot_cancel_others(self, client: AsyncClient, test_staff, purchase_request):
         """Cannot cancel another user's request."""
         resp = await client.post(
             f"/api/v1/purchase-requests/mine/{purchase_request.id}/cancel",
@@ -369,9 +384,7 @@ class TestDuplicateCheck:
         assert data["catalog_item_id"] is None
 
     @pytest.mark.asyncio
-    async def test_duplicate_by_isbn(
-        self, client: AsyncClient, test_patron, catalog_book
-    ):
+    async def test_duplicate_by_isbn(self, client: AsyncClient, test_patron, catalog_book):
         """Duplicate detected via ISBN match."""
         resp = await client.get(
             "/api/v1/purchase-requests/check-duplicate?title=Gatsby&isbn=9780743273565",
@@ -384,9 +397,7 @@ class TestDuplicateCheck:
         assert data["match_type"] == "isbn"
 
     @pytest.mark.asyncio
-    async def test_duplicate_by_title_author(
-        self, client: AsyncClient, test_patron, catalog_book
-    ):
+    async def test_duplicate_by_title_author(self, client: AsyncClient, test_patron, catalog_book):
         """Duplicate detected via case-insensitive title+author match."""
         resp = await client.get(
             "/api/v1/purchase-requests/check-duplicate?title=the great gatsby&author=f. scott fitzgerald",
@@ -428,9 +439,7 @@ class TestStaffReviewQueue:
         assert any(r["id"] == purchase_request.id for r in data["items"])
 
     @pytest.mark.asyncio
-    async def test_queue_filter_by_status(
-        self, client: AsyncClient, test_staff, purchase_request
-    ):
+    async def test_queue_filter_by_status(self, client: AsyncClient, test_staff, purchase_request):
         """Staff can filter queue by status."""
         resp = await client.get(
             "/api/v1/purchase-requests/queue?status=pending",
@@ -468,9 +477,7 @@ class TestStaffGetRequest:
     """Tests for GET /api/v1/purchase-requests/queue/{id}"""
 
     @pytest.mark.asyncio
-    async def test_get_staff_view(
-        self, client: AsyncClient, test_staff, purchase_request
-    ):
+    async def test_get_staff_view(self, client: AsyncClient, test_staff, purchase_request):
         """Staff can view full details of any request."""
         resp = await client.get(
             f"/api/v1/purchase-requests/queue/{purchase_request.id}",
@@ -510,9 +517,7 @@ class TestStaffApprove:
     """Tests for POST /api/v1/purchase-requests/queue/{id}/approve"""
 
     @pytest.mark.asyncio
-    async def test_approve_pending(
-        self, client: AsyncClient, test_staff, purchase_request
-    ):
+    async def test_approve_pending(self, client: AsyncClient, test_staff, purchase_request):
         """Staff can approve a pending request."""
         resp = await client.post(
             f"/api/v1/purchase-requests/queue/{purchase_request.id}/approve",
@@ -525,9 +530,7 @@ class TestStaffApprove:
         assert data["reviewed_by_id"] == test_staff.id
 
     @pytest.mark.asyncio
-    async def test_approve_with_notes(
-        self, client: AsyncClient, test_staff, purchase_request
-    ):
+    async def test_approve_with_notes(self, client: AsyncClient, test_staff, purchase_request):
         """Staff can add notes when approving."""
         resp = await client.post(
             f"/api/v1/purchase-requests/queue/{purchase_request.id}/approve",
@@ -548,12 +551,10 @@ class TestStaffApprove:
             headers=auth_headers(test_staff),
         )
         assert resp.status_code == 400
-        assert "Cannot approve" in resp.json()["detail"]
+        assert "Cannot approve" in _error_detail(resp)
 
     @pytest.mark.asyncio
-    async def test_patron_cannot_approve(
-        self, client: AsyncClient, test_patron, purchase_request
-    ):
+    async def test_patron_cannot_approve(self, client: AsyncClient, test_patron, purchase_request):
         """Patrons cannot approve requests."""
         resp = await client.post(
             f"/api/v1/purchase-requests/queue/{purchase_request.id}/approve",
@@ -570,9 +571,7 @@ class TestStaffDecline:
     """Tests for POST /api/v1/purchase-requests/queue/{id}/decline"""
 
     @pytest.mark.asyncio
-    async def test_decline_with_reason(
-        self, client: AsyncClient, test_staff, purchase_request
-    ):
+    async def test_decline_with_reason(self, client: AsyncClient, test_staff, purchase_request):
         """Staff can decline a request with a reason."""
         resp = await client.post(
             f"/api/v1/purchase-requests/queue/{purchase_request.id}/decline",
@@ -586,9 +585,7 @@ class TestStaffDecline:
         assert data["reviewed_by_id"] == test_staff.id
 
     @pytest.mark.asyncio
-    async def test_decline_requires_reason(
-        self, client: AsyncClient, test_staff, purchase_request
-    ):
+    async def test_decline_requires_reason(self, client: AsyncClient, test_staff, purchase_request):
         """Decline requires a non-empty reason."""
         resp = await client.post(
             f"/api/v1/purchase-requests/queue/{purchase_request.id}/decline",
@@ -615,9 +612,7 @@ class TestStaffDecline:
         assert data["staff_notes"] == "This is a specialized academic text"
 
     @pytest.mark.asyncio
-    async def test_cannot_decline_approved(
-        self, client: AsyncClient, test_staff, approved_request
-    ):
+    async def test_cannot_decline_approved(self, client: AsyncClient, test_staff, approved_request):
         """Cannot decline an already-approved request."""
         resp = await client.post(
             f"/api/v1/purchase-requests/queue/{approved_request.id}/decline",
@@ -654,9 +649,7 @@ class TestStaffBulkOps:
         return reqs
 
     @pytest.mark.asyncio
-    async def test_bulk_approve(
-        self, client: AsyncClient, test_staff, multiple_requests
-    ):
+    async def test_bulk_approve(self, client: AsyncClient, test_staff, multiple_requests):
         """Staff can bulk approve multiple requests."""
         ids = [r.id for r in multiple_requests]
         resp = await client.post(
@@ -687,9 +680,7 @@ class TestStaffBulkOps:
         assert data["failed"] == 1
 
     @pytest.mark.asyncio
-    async def test_bulk_decline(
-        self, client: AsyncClient, test_staff, multiple_requests
-    ):
+    async def test_bulk_decline(self, client: AsyncClient, test_staff, multiple_requests):
         """Staff can bulk decline with a reason."""
         ids = [r.id for r in multiple_requests]
         resp = await client.post(
@@ -706,9 +697,7 @@ class TestStaffBulkOps:
         assert data["failed"] == 0
 
     @pytest.mark.asyncio
-    async def test_bulk_patron_forbidden(
-        self, client: AsyncClient, test_patron, multiple_requests
-    ):
+    async def test_bulk_patron_forbidden(self, client: AsyncClient, test_patron, multiple_requests):
         """Patrons cannot perform bulk operations."""
         ids = [r.id for r in multiple_requests]
         resp = await client.post(
@@ -727,23 +716,21 @@ class TestStaffOrderWorkflow:
 
     @pytest.mark.asyncio
     async def test_link_to_order(
-        self, client: AsyncClient, test_staff, approved_request
+        self, client: AsyncClient, test_staff, approved_request, purchase_order
     ):
         """Staff can link an approved request to a PO."""
         resp = await client.post(
             f"/api/v1/purchase-requests/queue/{approved_request.id}/link-order",
-            json={"purchase_order_id": 42},
+            json={"purchase_order_id": purchase_order.id},
             headers=auth_headers(test_staff),
         )
         assert resp.status_code == 200
         data = resp.json()
         assert data["status"] == "ordered"
-        assert data["purchase_order_id"] == 42
+        assert data["purchase_order_id"] == purchase_order.id
 
     @pytest.mark.asyncio
-    async def test_cannot_link_pending(
-        self, client: AsyncClient, test_staff, purchase_request
-    ):
+    async def test_cannot_link_pending(self, client: AsyncClient, test_staff, purchase_request):
         """Cannot link a pending request to an order."""
         resp = await client.post(
             f"/api/v1/purchase-requests/queue/{purchase_request.id}/link-order",
@@ -754,12 +741,12 @@ class TestStaffOrderWorkflow:
 
     @pytest.mark.asyncio
     async def test_mark_received(
-        self, client: AsyncClient, test_db, test_staff, approved_request
+        self, client: AsyncClient, test_db, test_staff, approved_request, purchase_order
     ):
         """Staff can mark an ordered request as received."""
         # First, set to ordered
         approved_request.status = PurchaseRequestStatus.ORDERED
-        approved_request.purchase_order_id = 42
+        approved_request.purchase_order_id = purchase_order.id
         await test_db.commit()
 
         resp = await client.post(
@@ -860,9 +847,7 @@ class TestDeclineTemplates:
         assert data["usage_count"] == 0
 
     @pytest.mark.asyncio
-    async def test_list_templates(
-        self, client: AsyncClient, test_staff, decline_template
-    ):
+    async def test_list_templates(self, client: AsyncClient, test_staff, decline_template):
         """Staff can list active templates."""
         resp = await client.get(
             "/api/v1/purchase-requests/decline-templates",
@@ -874,9 +859,7 @@ class TestDeclineTemplates:
         assert any(t["id"] == decline_template.id for t in data)
 
     @pytest.mark.asyncio
-    async def test_create_duplicate_label(
-        self, client: AsyncClient, test_staff, decline_template
-    ):
+    async def test_create_duplicate_label(self, client: AsyncClient, test_staff, decline_template):
         """Cannot create template with duplicate label."""
         resp = await client.post(
             "/api/v1/purchase-requests/decline-templates",
@@ -889,9 +872,7 @@ class TestDeclineTemplates:
         assert resp.status_code == 409
 
     @pytest.mark.asyncio
-    async def test_update_template(
-        self, client: AsyncClient, test_staff, decline_template
-    ):
+    async def test_update_template(self, client: AsyncClient, test_staff, decline_template):
         """Staff can update a template."""
         resp = await client.put(
             f"/api/v1/purchase-requests/decline-templates/{decline_template.id}",
@@ -902,9 +883,7 @@ class TestDeclineTemplates:
         assert resp.json()["message"] == "Updated message for budget issues."
 
     @pytest.mark.asyncio
-    async def test_deactivate_template(
-        self, client: AsyncClient, test_staff, decline_template
-    ):
+    async def test_deactivate_template(self, client: AsyncClient, test_staff, decline_template):
         """Staff can deactivate a template."""
         resp = await client.put(
             f"/api/v1/purchase-requests/decline-templates/{decline_template.id}",
@@ -915,9 +894,7 @@ class TestDeclineTemplates:
         assert resp.json()["is_active"] is False
 
     @pytest.mark.asyncio
-    async def test_delete_template(
-        self, client: AsyncClient, test_staff, decline_template
-    ):
+    async def test_delete_template(self, client: AsyncClient, test_staff, decline_template):
         """Staff can delete a template."""
         resp = await client.delete(
             f"/api/v1/purchase-requests/decline-templates/{decline_template.id}",
@@ -943,7 +920,7 @@ class TestFullWorkflow:
 
     @pytest.mark.asyncio
     async def test_submit_approve_order_receive(
-        self, client: AsyncClient, test_patron, test_staff
+        self, client: AsyncClient, test_patron, test_staff, purchase_order
     ):
         """Full lifecycle: submit -> approve -> link order -> mark received."""
         # 1. Patron submits
@@ -975,7 +952,7 @@ class TestFullWorkflow:
         # 4. Staff links to purchase order
         resp = await client.post(
             f"/api/v1/purchase-requests/queue/{req_id}/link-order",
-            json={"purchase_order_id": 100},
+            json={"purchase_order_id": purchase_order.id},
             headers=auth_headers(test_staff),
         )
         assert resp.status_code == 200
@@ -998,9 +975,7 @@ class TestFullWorkflow:
         assert resp.json()["status"] == "received"
 
     @pytest.mark.asyncio
-    async def test_submit_and_cancel(
-        self, client: AsyncClient, test_patron
-    ):
+    async def test_submit_and_cancel(self, client: AsyncClient, test_patron):
         """Patron submits then cancels a request."""
         resp = await client.post(
             "/api/v1/purchase-requests",
@@ -1018,9 +993,7 @@ class TestFullWorkflow:
         assert resp.json()["status"] == "cancelled"
 
     @pytest.mark.asyncio
-    async def test_submit_and_decline(
-        self, client: AsyncClient, test_patron, test_staff
-    ):
+    async def test_submit_and_decline(self, client: AsyncClient, test_patron, test_staff):
         """Patron submits, staff declines with reason."""
         resp = await client.post(
             "/api/v1/purchase-requests",

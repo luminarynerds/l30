@@ -178,8 +178,12 @@ class TestLoginEmailUsernameSupport:
             "password": test_user_data["password"],
         }
         response = await client.post("/api/v1/auth/login", json=login_data)
-        assert response.status_code == 400
-        assert "inactive" in response.json()["error"]["message"].lower()
+        # app/api/v1/auth/login.py:189-200: an inactive user deliberately gets
+        # the SAME 401 + generic message as wrong-password, not a distinct
+        # 400/"inactive" response -- security hardening against account-status
+        # enumeration (don't tell an unauthenticated caller *why* login failed).
+        assert response.status_code == 401
+        assert "didn't work" in response.json()["error"]["message"].lower()
 
     async def test_login_returns_valid_access_token(self, client, test_patron, test_user_data):
         """Test that login with email returns a valid access token."""
@@ -193,8 +197,7 @@ class TestLoginEmailUsernameSupport:
 
         # Use token to access protected endpoint
         profile_response = await client.get(
-            "/api/v1/auth/me",
-            headers={"Authorization": f"Bearer {access_token}"}
+            "/api/v1/auth/me", headers={"Authorization": f"Bearer {access_token}"}
         )
         assert profile_response.status_code == 200
         assert profile_response.json()["email"] == test_user_data["email"]

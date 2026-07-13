@@ -5,7 +5,7 @@ Integration tests for certificate generation and validation.
 
 Tests cover:
 - Certificate generation upon course completion
-- Unique certificate ID generation (format: LSC-XXXXXXXX)
+- Unique certificate ID generation (format: L30-XXXXXXXX)
 - Certificate verification endpoints (public access)
 - PDF download functionality
 - Duplicate certificate prevention
@@ -14,8 +14,19 @@ Tests cover:
 
 import re
 import uuid
+from io import BytesIO
 
 import pytest
+
+
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
 
 
 @pytest.fixture
@@ -102,9 +113,7 @@ async def enrolled_user_with_progress(test_db, test_user, test_course):
 
     # Get the lesson(s) for the course
     result = await test_db.execute(
-        select(Lesson)
-        .join(Module)
-        .where(Module.course_id == test_course.id)
+        select(Lesson).join(Module).where(Module.course_id == test_course.id)
     )
     lessons = result.scalars().all()
 
@@ -162,7 +171,7 @@ class TestCertificateGeneration:
     async def test_certificate_number_format(
         self, client, enrolled_user_with_progress, test_course
     ):
-        """Test that certificate number follows format LSC-XXXXXXXX."""
+        """Test that certificate number follows format L30-XXXXXXXX."""
         token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
         response = await client.post(
@@ -172,9 +181,11 @@ class TestCertificateGeneration:
         assert response.status_code == 200
         cert_number = response.json()["certificate_number"]
 
-        # Verify format: LSC- followed by 8 uppercase hex characters
-        pattern = r"^LSC-[A-F0-9]{8}$"
-        assert re.match(pattern, cert_number), f"Certificate number {cert_number} doesn't match expected format"
+        # Verify format: L30- followed by 8 uppercase hex characters
+        pattern = r"^L30-[A-F0-9]{8}$"
+        assert re.match(pattern, cert_number), (
+            f"Certificate number {cert_number} doesn't match expected format"
+        )
 
     async def test_cannot_generate_duplicate_certificate(
         self, client, enrolled_user_with_progress, test_course
@@ -195,7 +206,7 @@ class TestCertificateGeneration:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response2.status_code == 400
-        assert "already issued" in response2.json()["detail"].lower()
+        assert "already issued" in _error_detail(response2).lower()
 
     async def test_cannot_generate_certificate_without_enrollment(
         self, client, test_user, test_course
@@ -208,7 +219,7 @@ class TestCertificateGeneration:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 404
-        assert "not enrolled" in response.json()["detail"].lower()
+        assert "not enrolled" in _error_detail(response).lower()
 
     async def test_cannot_generate_certificate_without_completion(
         self, client, test_db, test_user, test_course
@@ -231,7 +242,7 @@ class TestCertificateGeneration:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "complete all lessons" in response.json()["detail"].lower()
+        assert "complete all lessons" in _error_detail(response).lower()
 
     async def test_certificate_requires_authentication(self, client, test_course):
         """Test that certificate generation requires authentication."""
@@ -253,7 +264,7 @@ class TestUniqueCertificateIds:
         # Generate multiple certificate IDs
         generated_ids = set()
         for _ in range(100):
-            cert_id = f"LSC-{uuid.uuid4().hex[:8].upper()}"
+            cert_id = f"L30-{uuid.uuid4().hex[:8].upper()}"
             generated_ids.add(cert_id)
 
         # All IDs should be unique (100 unique IDs)
@@ -293,9 +304,7 @@ class TestUniqueCertificateIds:
 class TestCertificateVerification:
     """Tests for certificate verification endpoints."""
 
-    async def test_verify_valid_certificate(
-        self, client, enrolled_user_with_progress, test_course
-    ):
+    async def test_verify_valid_certificate(self, client, enrolled_user_with_progress, test_course):
         """Test verifying a valid certificate."""
         token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
@@ -322,14 +331,12 @@ class TestCertificateVerification:
     async def test_verify_invalid_certificate(self, client):
         """Test verifying an invalid certificate number."""
         response = await client.get(
-            "/api/v1/learning/certificates/LSC-INVALID1/verify",
+            "/api/v1/learning/certificates/L30-INVALID1/verify",
         )
         assert response.status_code == 404
-        assert "not found" in response.json()["detail"].lower()
+        assert "not found" in _error_detail(response).lower()
 
-    async def test_verification_is_public(
-        self, client, enrolled_user_with_progress, test_course
-    ):
+    async def test_verification_is_public(self, client, enrolled_user_with_progress, test_course):
         """Test that verification endpoint is publicly accessible."""
         token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
@@ -354,9 +361,7 @@ class TestCertificateVerification:
 class TestCertificateListing:
     """Tests for listing user certificates."""
 
-    async def test_list_user_certificates(
-        self, client, enrolled_user_with_progress, test_course
-    ):
+    async def test_list_user_certificates(self, client, enrolled_user_with_progress, test_course):
         """Test listing certificates for authenticated user."""
         token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
@@ -426,9 +431,7 @@ class TestCertificateListing:
 class TestCertificatePdfDownload:
     """Tests for certificate PDF download functionality."""
 
-    async def test_download_certificate_pdf(
-        self, client, enrolled_user_with_progress, test_course
-    ):
+    async def test_download_certificate_pdf(self, client, enrolled_user_with_progress, test_course):
         """Test downloading certificate as PDF."""
         token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
@@ -457,9 +460,7 @@ class TestCertificatePdfDownload:
         )
         assert response.status_code == 401
 
-    async def test_download_pdf_not_found_without_certificate(
-        self, client, test_user, test_course
-    ):
+    async def test_download_pdf_not_found_without_certificate(self, client, test_user, test_course):
         """Test that PDF download fails without certificate."""
         token = await get_user_token(client, "certuser@example.com", "CertPassword123!")
 
@@ -489,10 +490,16 @@ class TestCertificatePdfDownload:
         )
         assert response.status_code == 200
 
-        # PDF content should contain verification URL reference
+        # The certificate number should be present in the PDF's text content.
+        # reportlab's Canvas compresses content streams by default, so the
+        # cert number won't appear as literal bytes in the raw PDF -- extract
+        # text properly instead of grepping the compressed bytes.
+        from pypdf import PdfReader
+
         pdf_content = response.content
-        # Check if certificate number appears in PDF (will be in binary format)
-        assert cert_number.encode() in pdf_content or b"verify" in pdf_content.lower()
+        reader = PdfReader(BytesIO(pdf_content))
+        text = "\n".join(page.extract_text() for page in reader.pages)
+        assert cert_number in text or "verify" in text.lower()
 
 
 # ============ DATABASE CONSTRAINT TESTS ============
@@ -514,7 +521,7 @@ class TestCertificateDatabaseConstraints:
         cert1 = Certificate(
             user_id=enrolled_user_with_progress.id,
             course_id=test_course.id,
-            certificate_number=f"LSC-{uuid.uuid4().hex[:8].upper()}",
+            certificate_number=f"L30-{uuid.uuid4().hex[:8].upper()}",
         )
         test_db.add(cert1)
         await test_db.commit()
@@ -523,7 +530,7 @@ class TestCertificateDatabaseConstraints:
         cert2 = Certificate(
             user_id=enrolled_user_with_progress.id,
             course_id=test_course.id,
-            certificate_number=f"LSC-{uuid.uuid4().hex[:8].upper()}",
+            certificate_number=f"L30-{uuid.uuid4().hex[:8].upper()}",
         )
         test_db.add(cert2)
 
@@ -547,7 +554,7 @@ class TestCertificateDatabaseConstraints:
         await test_db.commit()
         await test_db.refresh(course2)
 
-        cert_number = f"LSC-{uuid.uuid4().hex[:8].upper()}"
+        cert_number = f"L30-{uuid.uuid4().hex[:8].upper()}"
 
         # Create first certificate
         cert1 = Certificate(

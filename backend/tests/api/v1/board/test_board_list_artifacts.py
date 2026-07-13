@@ -35,6 +35,7 @@ class TestPublicMeetingsListArtifactUrls:
             meeting_type="regular",
             title="Approved-minutes meeting",
             scheduled_date=datetime.now(timezone.utc) - timedelta(days=14),
+            notice_status="posted",
         )
         test_db.add(meeting)
         await test_db.commit()
@@ -64,6 +65,7 @@ class TestPublicMeetingsListArtifactUrls:
             meeting_type="regular",
             title="Draft-minutes meeting",
             scheduled_date=datetime.now(timezone.utc) - timedelta(days=7),
+            notice_status="posted",
         )
         test_db.add(meeting)
         await test_db.commit()
@@ -96,6 +98,7 @@ class TestPublicMeetingsListArtifactUrls:
             meeting_type="regular",
             title="No-minutes meeting",
             scheduled_date=datetime.now(timezone.utc) + timedelta(days=3),
+            notice_status="posted",
         )
         test_db.add(meeting)
         await test_db.commit()
@@ -118,6 +121,7 @@ class TestPublicMeetingsListArtifactUrls:
             meeting_type="regular",
             title="Approved no-recording meeting",
             scheduled_date=datetime.now(timezone.utc) - timedelta(days=21),
+            notice_status="posted",
         )
         test_db.add(meeting)
         await test_db.commit()

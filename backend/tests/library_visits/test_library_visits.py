@@ -37,8 +37,35 @@ async def school(test_db):
 
 
 @pytest.fixture
-async def other_teacher(test_db):
-    """A second teacher used to test cross-user isolation."""
+async def teacher(test_db, school):
+    """The primary teacher identity for these tests. The endpoint requires
+    role TEACHER or STAFF ("Teacher or staff access required") AND, for
+    TEACHER-role callers, that user.school_id match the school in the URL
+    ("Teachers can only access their assigned school") -- the global
+    test_patron fixture is role=PATRON and has no school_id, so it doesn't
+    qualify."""
+    from app.core.security import hash_password
+
+    u = User(
+        email="teacher@example.com",
+        password_hash=hash_password("TeacherPassword123!"),
+        first_name="Test",
+        last_name="Teacher",
+        role=UserRole.TEACHER,
+        school_id=school.id,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(u)
+    await test_db.commit()
+    await test_db.refresh(u)
+    return u
+
+
+@pytest.fixture
+async def other_teacher(test_db, school):
+    """A second teacher, at the same school, used to test cross-user
+    isolation (same-school access is required to even reach the 403)."""
     from app.core.security import hash_password
 
     u = User(
@@ -46,7 +73,8 @@ async def other_teacher(test_db):
         password_hash=hash_password("OtherPassword123!"),
         first_name="Other",
         last_name="Teacher",
-        role=UserRole.PATRON,
+        role=UserRole.TEACHER,
+        school_id=school.id,
         is_active=True,
         email_verified=True,
     )
@@ -66,8 +94,8 @@ def _bypass_first_boot():
 
 
 @pytest.fixture
-def teacher_client(client, test_patron):
-    app.dependency_overrides[get_current_user] = lambda: test_patron
+def teacher_client(client, teacher):
+    app.dependency_overrides[get_current_user] = lambda: teacher
     yield client
     app.dependency_overrides.pop(get_current_user, None)
 
@@ -102,9 +130,7 @@ def _request_payload(school_id: int) -> dict:
 
 
 @pytest.mark.asyncio
-async def test_create_visit_request_returns_201_and_pending_status(
-    teacher_client, school
-):
+async def test_create_visit_request_returns_201_and_pending_status(teacher_client, school):
     resp = await teacher_client.post(
         "/api/v1/school-partnerships/library-visits/request",
         json=_request_payload(school.id),
@@ -120,8 +146,13 @@ async def test_create_visit_request_returns_201_and_pending_status(
 
 
 @pytest.mark.asyncio
-async def test_create_visit_request_unknown_school_returns_404(teacher_client):
-    resp = await teacher_client.post(
+async def test_create_visit_request_unknown_school_returns_404(staff_client):
+    # Use staff_client: a TEACHER-role caller is scoped to their own
+    # school_id and would 403 before the school-existence check ever runs
+    # (assert_teacher_access_to_school checks role/school binding first).
+    # Staff has no per-school binding, so this exercises the actual
+    # not-found path.
+    resp = await staff_client.post(
         "/api/v1/school-partnerships/library-visits/request",
         json=_request_payload(999_999),
     )
@@ -133,10 +164,10 @@ async def test_create_visit_request_unknown_school_returns_404(teacher_client):
 
 @pytest.mark.asyncio
 async def test_list_requests_returns_only_my_pending_and_rejected(
-    teacher_client, school, test_patron, other_teacher
+    teacher_client, school, teacher, other_teacher
 ):
     # Teacher A submits two requests
-    _as(test_patron)
+    _as(teacher)
     r1 = await teacher_client.post(
         "/api/v1/school-partnerships/library-visits/request",
         json=_request_payload(school.id),
@@ -157,7 +188,7 @@ async def test_list_requests_returns_only_my_pending_and_rejected(
     assert r3.status_code == 201
 
     # Teacher A lists - sees their own 2
-    _as(test_patron)
+    _as(teacher)
     listing = await teacher_client.get(
         f"/api/v1/school-partnerships/library-visits/requests/{school.id}"
     )
@@ -197,7 +228,7 @@ async def test_cancel_own_request_succeeds(teacher_client, school):
 
 @pytest.mark.asyncio
 async def test_cancel_other_users_request_returns_403(
-    teacher_client, school, test_patron, other_teacher
+    teacher_client, school, teacher, other_teacher
 ):
     # other_teacher creates a request
     _as(other_teacher)
@@ -207,8 +238,8 @@ async def test_cancel_other_users_request_returns_403(
     )
     req_id = create.json()["id"]
 
-    # test_patron tries to cancel it - should be 403
-    _as(test_patron)
+    # teacher tries to cancel it - should be 403
+    _as(teacher)
     cancel = await teacher_client.delete(
         f"/api/v1/school-partnerships/library-visits/requests/{req_id}"
     )
@@ -219,9 +250,7 @@ async def test_cancel_other_users_request_returns_403(
 
 
 @pytest.mark.asyncio
-async def test_staff_can_approve_pending_request(
-    teacher_client, staff_client, school
-):
+async def test_staff_can_approve_pending_request(teacher_client, staff_client, school):
     create = await teacher_client.post(
         "/api/v1/school-partnerships/library-visits/request",
         json=_request_payload(school.id),
@@ -240,9 +269,7 @@ async def test_staff_can_approve_pending_request(
     assert body["approvedAt"] is not None
 
     # And it now shows up in the scheduled-visits list (no teacher filter)
-    visits = await staff_client.get(
-        f"/api/v1/school-partnerships/library-visits/{school.id}"
-    )
+    visits = await staff_client.get(f"/api/v1/school-partnerships/library-visits/{school.id}")
     assert visits.status_code == 200
     visit_ids = [v["id"] for v in visits.json()["visits"]]
     assert req_id in visit_ids
@@ -267,9 +294,7 @@ async def test_teacher_cannot_approve(teacher_client, school):
 
 
 @pytest.mark.asyncio
-async def test_staff_can_reject_pending_request(
-    teacher_client, staff_client, school
-):
+async def test_staff_can_reject_pending_request(teacher_client, staff_client, school):
     create = await teacher_client.post(
         "/api/v1/school-partnerships/library-visits/request",
         json=_request_payload(school.id),
@@ -287,9 +312,7 @@ async def test_staff_can_reject_pending_request(
 
 
 @pytest.mark.asyncio
-async def test_approve_already_scheduled_returns_400(
-    teacher_client, staff_client, school
-):
+async def test_approve_already_scheduled_returns_400(teacher_client, staff_client, school):
     create = await teacher_client.post(
         "/api/v1/school-partnerships/library-visits/request",
         json=_request_payload(school.id),

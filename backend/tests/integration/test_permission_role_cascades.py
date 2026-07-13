@@ -15,6 +15,7 @@ Tests role-based access control across different endpoints:
 
 import pytest
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.permission import Permission, RolePermission, RoleSettings
@@ -56,7 +57,9 @@ async def hold_item(test_db):
 @pytest.fixture
 async def patron_role_settings(test_db):
     """Get or create patron role settings."""
-    result = await test_db.execute(select(RoleSettings).filter(RoleSettings.role == UserRole.PATRON))
+    result = await test_db.execute(
+        select(RoleSettings).filter(RoleSettings.role == UserRole.PATRON)
+    )
     settings = result.scalar()
     if not settings:
         settings = RoleSettings(
@@ -160,9 +163,7 @@ async def checkout_permission(test_db):
 @pytest.fixture
 async def fine_waive_permission(test_db):
     """Create or get fine waive permission."""
-    result = await test_db.execute(
-        select(Permission).filter(Permission.code == "fines.waive")
-    )
+    result = await test_db.execute(select(Permission).filter(Permission.code == "fines.waive"))
     perm = result.scalar()
     if not perm:
         perm = Permission(
@@ -180,9 +181,7 @@ async def fine_waive_permission(test_db):
 @pytest.fixture
 async def user_create_permission(test_db):
     """Create or get user creation permission."""
-    result = await test_db.execute(
-        select(Permission).filter(Permission.code == "users.create")
-    )
+    result = await test_db.execute(select(Permission).filter(Permission.code == "users.create"))
     perm = result.scalar()
     if not perm:
         perm = Permission(
@@ -198,17 +197,23 @@ async def user_create_permission(test_db):
 
 
 @pytest.mark.asyncio
-async def test_patron_max_checkouts_enforcement(test_db, test_patron, patron_role_settings, checkout_item):
+async def test_patron_max_checkouts_enforcement(
+    test_db, test_patron, patron_role_settings, checkout_item
+):
     """Test: Patron cannot exceed max_checkouts setting."""
     max_checkouts = patron_role_settings.max_checkouts
+    # Capture before the rollback below: a rollback expires every object in
+    # the session, so a later `test_patron.id` attribute access would try to
+    # lazily re-fetch it and raise MissingGreenlet outside an awaited call.
+    patron_id = test_patron.id
+    item_id = checkout_item.id
 
     # Create catalog items for checkouts
     checkouts = []
     for i in range(max_checkouts):
-        item = checkout_item  # Simplified for test
         checkout = Checkout(
-            user_id=test_patron.id,
-            item_id=item.id,
+            user_id=patron_id,
+            item_id=item_id,
             due_date=None,
         )
         checkouts.append(checkout)
@@ -217,13 +222,11 @@ async def test_patron_max_checkouts_enforcement(test_db, test_patron, patron_rol
     test_db.add_all(checkouts)
     try:
         await test_db.commit()
-    except Exception:
+    except SQLAlchemyError:
         await test_db.rollback()
 
     # Verify count
-    result = await test_db.execute(
-        select(Checkout).filter(Checkout.user_id == test_patron.id)
-    )
+    result = await test_db.execute(select(Checkout).filter(Checkout.user_id == patron_id))
     active_checkouts = result.scalars().all()
     assert len(active_checkouts) <= max_checkouts
 
@@ -234,9 +237,7 @@ async def test_patron_max_holds_enforcement(test_db, test_patron, patron_role_se
     max_holds = patron_role_settings.max_holds
 
     # Service layer would check this
-    result = await test_db.execute(
-        select(Hold).filter(Hold.user_id == test_patron.id)
-    )
+    result = await test_db.execute(select(Hold).filter(Hold.user_id == test_patron.id))
     active_holds = result.scalars().all()
     assert len(active_holds) <= max_holds
 
@@ -498,9 +499,7 @@ async def test_permission_lookup_by_role(test_db, checkout_permission):
 
     # Lookup patron permissions
     result = await test_db.execute(
-        select(Permission).join(RolePermission).filter(
-            RolePermission.role == UserRole.PATRON
-        )
+        select(Permission).join(RolePermission).filter(RolePermission.role == UserRole.PATRON)
     )
     patron_perms = result.scalars().all()
     assert checkout_permission in patron_perms

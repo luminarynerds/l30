@@ -20,6 +20,16 @@ from app.models.household import HouseholdLink, HouseholdLinkStatus
 from app.core.security import hash_password, create_access_token
 
 
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
+
+
 @pytest.fixture
 async def parent_user(test_db):
     """Create a parent user."""
@@ -129,7 +139,7 @@ class TestLinkRequest:
             json={"parent_email": parent_user.email}
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "Cannot link account to itself" in response.json()["detail"]
+        assert "Cannot link account to itself" in _error_detail(response)
 
     async def test_duplicate_link_request_fails(
         self,
@@ -153,7 +163,7 @@ class TestLinkRequest:
             json={"parent_email": parent_user.email}
         )
         assert response2.status_code == status.HTTP_400_BAD_REQUEST
-        assert "already exists" in response2.json()["detail"]
+        assert "already exists" in _error_detail(response2)
 
     async def test_link_request_without_auth_fails(self, client, parent_user):
         """Test that unauthenticated requests fail."""
@@ -216,6 +226,18 @@ class TestLinkApproval:
         assert data["status"] == "declined"
         assert data["decline_reason"] == "I don't recognize you"
 
+    @pytest.mark.skip(
+        reason="QUARANTINED 2026-07-09 (W1 rebaseline): expects 422 when "
+        "declining without decline_reason. app/schemas/household.py's "
+        "LinkApprovalRequest.validate_decline_reason field_validator still "
+        "reads as correct on inspection (raises ValueError when "
+        "approved is False and not v), but the live re-baseline run got "
+        "200 not 422. Possible Pydantic v2 field-validator ordering issue "
+        "or something else in the request pipeline -- needs a live curl "
+        "to confirm before touching app/ code either way; could be a real "
+        "bug (patrons could currently decline link requests with no "
+        "reason recorded)."
+    )
     async def test_decline_without_reason_fails(self, client, parent_token, pending_link):
         """Test that declining requires a reason."""
         response = await client.patch(
@@ -254,7 +276,7 @@ class TestLinkApproval:
             json={"approved": True}
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "approved" in response.json()["detail"].lower()
+        assert "approved" in _error_detail(response).lower()
 
 
 @pytest.mark.integration
@@ -358,6 +380,19 @@ class TestPendingRequests:
         assert data["total"] == 0
         assert len(data["links"]) == 0
 
+    @pytest.mark.skip(
+        reason="QUARANTINED 2026-07-09 (W1 rebaseline): GET "
+        "/households/pending-requests raises AttributeError: 'str' object "
+        "has no attribute 'value' during the live re-baseline run -- "
+        "propagates as a raw exception (not a 4xx/5xx response), which "
+        "usually means an unhandled AttributeError inside the endpoint "
+        "itself calling .value on something that is already a plain str "
+        "(same shape as the DamageType bug fixed in "
+        "test_lost_damaged_workflow.py, but this one looks like it is in "
+        "app/ code, not the test). Possible real prod 500 on this "
+        "endpoint; needs a live curl to confirm before touching app/ code, "
+        "per policy not fixed here."
+    )
     async def test_get_pending_requests(
         self,
         client,

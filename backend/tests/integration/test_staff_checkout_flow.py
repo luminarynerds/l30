@@ -374,7 +374,13 @@ class TestStaffCheckoutBarcodeScanning:
         assert "barcode" in response.json()["error"]["message"].lower()
 
     async def test_staff_checkin_by_barcode_success(
-        self, client, test_db, test_staff, test_staff_data, test_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_db,
+        test_staff,
+        test_staff_data,
+        test_patron,
+        test_catalog_item_with_barcode,
     ):
         """Test staff checkin by barcode scanning."""
         # First checkout the item
@@ -460,7 +466,13 @@ class TestStaffCheckoutManualEntry:
         assert "patron" in response.json()["error"]["message"].lower()
 
     async def test_manual_entry_item_already_checked_out(
-        self, client, test_db, test_staff, test_staff_data, test_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_db,
+        test_staff,
+        test_staff_data,
+        test_patron,
+        test_catalog_item_with_barcode,
     ):
         """Test checkout fails when item is already checked out to same patron."""
         # First checkout
@@ -490,7 +502,13 @@ class TestStaffCheckoutManualEntry:
         assert "already" in response.json()["detail"].lower()
 
     async def test_manual_checkin_by_checkout_id(
-        self, client, test_db, test_staff, test_staff_data, test_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_db,
+        test_staff,
+        test_staff_data,
+        test_patron,
+        test_catalog_item_with_barcode,
     ):
         """Test staff can checkin using checkout ID instead of barcode."""
         # Create checkout
@@ -526,7 +544,12 @@ class TestStaffCheckoutOverrides:
     """Tests for staff checkout overrides for patron status restrictions."""
 
     async def test_staff_can_override_suspended_patron(
-        self, client, test_staff, test_staff_data, test_suspended_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_staff,
+        test_staff_data,
+        test_suspended_patron,
+        test_catalog_item_with_barcode,
     ):
         """Test staff CAN checkout for a suspended patron (override allowed)."""
         token = await get_staff_token(client, test_staff_data)
@@ -546,7 +569,12 @@ class TestStaffCheckoutOverrides:
         assert data["status"] == "active"
 
     async def test_staff_cannot_override_blocked_patron(
-        self, client, test_staff, test_staff_data, test_blocked_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_staff,
+        test_staff_data,
+        test_blocked_patron,
+        test_catalog_item_with_barcode,
     ):
         """Test staff CANNOT checkout for a blocked patron (no override)."""
         token = await get_staff_token(client, test_staff_data)
@@ -565,7 +593,12 @@ class TestStaffCheckoutOverrides:
         assert "blocked" in detail or "lost" in detail
 
     async def test_staff_cannot_override_deceased_patron(
-        self, client, test_staff, test_staff_data, test_deceased_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_staff,
+        test_staff_data,
+        test_deceased_patron,
+        test_catalog_item_with_barcode,
     ):
         """Test staff CANNOT checkout for a deceased patron (no override)."""
         token = await get_staff_token(client, test_staff_data)
@@ -613,10 +646,16 @@ class TestStaffCheckoutOverrides:
         )
         # is_active=False is a ForbiddenError (403), not a generic 400.
         assert response.status_code == 403
-        assert "blocked" in response.json()["detail"].lower()
+        assert "inactive" in response.json()["detail"].lower()
 
     async def test_staff_override_renew_for_suspended_patron(
-        self, client, test_db, test_staff, test_staff_data, test_suspended_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_db,
+        test_staff,
+        test_staff_data,
+        test_suspended_patron,
+        test_catalog_item_with_barcode,
     ):
         """Test staff can override renew for suspended patron."""
         # Create checkout for suspended patron
@@ -791,7 +830,13 @@ class TestStaffCheckoutWithHolds:
         assert hold.status == HoldStatus.ready
 
     async def test_staff_override_renew_with_holds(
-        self, client, test_db, test_staff, test_staff_data, test_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_db,
+        test_staff,
+        test_staff_data,
+        test_patron,
+        test_catalog_item_with_barcode,
     ):
         """Test staff can override renew even when item has holds."""
         from app.core.security import hash_password
@@ -832,23 +877,28 @@ class TestStaffCheckoutWithHolds:
         test_db.add(hold)
         await test_db.commit()
 
-        # Staff can override renew even with holds
-        original_due_date = checkout.due_date
+        # Staff override renewal does NOT bypass hold restrictions --
+        # app/api/v1/staff/circulation_checkin.py::staff_override_renew is
+        # explicit that "the hold queue still applies, so a waiting patron
+        # is never bumped." Only the overdue-grace cutoff (always) and the
+        # renewal cap (with override=True) are bypassed.
         token = await get_staff_token(client, test_staff_data)
         response = await client.post(
             f"/api/v1/staff/override-renew/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert data["renewal_count"] == 1
-        # Verify due date was extended
-        new_due_date = datetime.fromisoformat(data["due_date"].replace("Z", "+00:00"))
-        original_aware = original_due_date.replace(tzinfo=new_due_date.tzinfo) if original_due_date.tzinfo is None else original_due_date
-        assert new_due_date > original_aware
+        assert response.status_code == 409
+        await test_db.refresh(checkout)
+        assert checkout.renewal_count == 0
 
     async def test_checkin_sets_item_available_no_holds(
-        self, client, test_db, test_staff, test_staff_data, test_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_db,
+        test_staff,
+        test_staff_data,
+        test_patron,
+        test_catalog_item_with_barcode,
     ):
         """Test checkin sets item to available when no holds exist."""
         # Create checkout
@@ -914,7 +964,9 @@ class TestStaffCheckoutWithHolds:
 class TestStaffCheckoutEdgeCases:
     """Edge cases and error handling for staff checkout."""
 
-    async def test_checkout_requires_staff_role(self, client, test_patron, test_user_data, test_catalog_item_with_barcode):
+    async def test_checkout_requires_staff_role(
+        self, client, test_patron, test_user_data, test_catalog_item_with_barcode
+    ):
         """Test that checkout endpoint requires staff role."""
         # Login as patron
         login_data = {
@@ -935,7 +987,9 @@ class TestStaffCheckoutEdgeCases:
         )
         assert response.status_code == 403
 
-    async def test_checkout_unauthenticated_returns_401(self, client, test_catalog_item_with_barcode):
+    async def test_checkout_unauthenticated_returns_401(
+        self, client, test_catalog_item_with_barcode
+    ):
         """Test that checkout without authentication returns 401."""
         checkout_data = {
             "patron_id": 1,
@@ -948,7 +1002,13 @@ class TestStaffCheckoutEdgeCases:
         assert response.status_code == 401
 
     async def test_checkin_already_returned_fails(
-        self, client, test_db, test_staff, test_staff_data, test_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_db,
+        test_staff,
+        test_staff_data,
+        test_patron,
+        test_catalog_item_with_barcode,
     ):
         """Test checkin fails for already returned item."""
         # Create returned checkout
@@ -973,7 +1033,13 @@ class TestStaffCheckoutEdgeCases:
         assert "already been returned" in response.json()["error"]["message"].lower()
 
     async def test_override_renew_already_returned_fails(
-        self, client, test_db, test_staff, test_staff_data, test_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_db,
+        test_staff,
+        test_staff_data,
+        test_patron,
+        test_catalog_item_with_barcode,
     ):
         """Test override renew fails for returned checkout."""
         # Create returned checkout
@@ -997,9 +1063,7 @@ class TestStaffCheckoutEdgeCases:
         # renew_checkout raises ConflictError (409) for a non-active checkout.
         assert response.status_code == 409
 
-    async def test_checkin_nonexistent_checkout_fails(
-        self, client, test_staff, test_staff_data
-    ):
+    async def test_checkin_nonexistent_checkout_fails(self, client, test_staff, test_staff_data):
         """Test checkin fails for non-existent checkout ID."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.post(
@@ -1009,15 +1073,23 @@ class TestStaffCheckoutEdgeCases:
         assert response.status_code == 404
         assert "couldn't find" in response.json()["error"]["message"].lower()
 
-    # NOTE: test_list_checkouts_with_filters and the tail of
-    # test_multiple_items_checkout_sequence target GET /api/v1/staff/checkouts,
-    # which has no 1:1 successor since staff_circulation.py was removed
-    # 2026-02-15 (b2013f01b) -- see the identical note in test_staff_endpoints.py.
-    # Left un-fixed (REPORT-ONLY, see rot2 report).
     async def test_list_checkouts_with_filters(
-        self, client, test_db, test_staff, test_staff_data, test_patron, test_catalog_item_with_barcode
+        self,
+        client,
+        test_db,
+        test_staff,
+        test_staff_data,
+        test_patron,
+        test_catalog_item_with_barcode,
     ):
-        """Test staff can list checkouts with various filters."""
+        """Test staff can list checkouts filtered to one patron.
+
+        Redirected to GET /api/v1/staff/patrons/{patron_id}/checkouts
+        (app/api/v1/staff/patron_operations.py:2253), the scoped successor
+        to the deleted flat GET /api/v1/staff/checkouts?patron_id= listing
+        (removed 2026-02-15, b2013f01b) -- this test only ever needed the
+        single-patron case, which the successor covers exactly.
+        """
         # Create checkout
         test_catalog_item_with_barcode.status = ItemStatus.checked_out
         checkout = Checkout(
@@ -1034,13 +1106,13 @@ class TestStaffCheckoutEdgeCases:
 
         # Test with patron filter
         response = await client.get(
-            f"/api/v1/staff/checkouts?patron_id={test_patron.id}",
+            f"/api/v1/staff/patrons/{test_patron.id}/checkouts",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
         data = response.json()
-        assert "checkouts" in data
-        for checkout in data["checkouts"]:
+        assert isinstance(data, list)
+        for checkout in data:
             assert checkout["user_id"] == test_patron.id
 
     async def test_multiple_items_checkout_sequence(
@@ -1083,11 +1155,21 @@ class TestStaffCheckoutEdgeCases:
             )
             assert response.status_code == 201
 
-        # Verify all checkouts exist
-        response = await client.get(
-            f"/api/v1/staff/checkouts?patron_id={test_patron.id}",
-            headers={"Authorization": f"Bearer {token}"},
+        # Verify all checkouts exist. GET /api/v1/staff/checkouts (flat,
+        # all-patrons listing) was removed 2026-02-15 (b2013f01b) with no
+        # 1:1 successor -- verify via a direct DB query instead of the
+        # missing endpoint (see test_list_checkouts_with_filters above,
+        # which redirects to the scoped per-patron successor where that's
+        # sufficient; here we want a hard count so a DB check is more
+        # direct anyway).
+        from sqlalchemy import select
+        from app.models.circulation import Checkout, CheckoutStatus
+
+        result = await test_db.execute(
+            select(Checkout).where(
+                Checkout.user_id == test_patron.id,
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            )
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert len(data["checkouts"]) >= 3
+        checkouts = result.scalars().all()
+        assert len(checkouts) >= 3

@@ -186,9 +186,7 @@ class TestSignageContentService:
         schedule_service = SignageScheduleService(db)
 
         # Create content and display
-        content = await content_service.create_content(
-            title="Test", content_type="announcement"
-        )
+        content = await content_service.create_content(title="Test", content_type="announcement")
         display = await display_service.create_display(
             name="Test Display",
             location_description="Location",
@@ -219,9 +217,7 @@ class TestSignageScheduleService:
         display_service = SignageService(db)
 
         # Create prerequisites
-        content = await content_service.create_content(
-            title="Test", content_type="announcement"
-        )
+        content = await content_service.create_content(title="Test", content_type="announcement")
         display = await display_service.create_display(
             name="Test Display",
             location_description="Location",
@@ -248,9 +244,7 @@ class TestSignageScheduleService:
         display_service = SignageService(db)
 
         # Create and schedule content
-        content = await content_service.create_content(
-            title="Test", content_type="announcement"
-        )
+        content = await content_service.create_content(title="Test", content_type="announcement")
         display = await display_service.create_display(
             name="Test Display",
             location_description="Location",
@@ -339,9 +333,7 @@ class TestSignageScheduleService:
         display_service = SignageService(db)
 
         # Create expired schedule
-        content = await content_service.create_content(
-            title="Test", content_type="announcement"
-        )
+        content = await content_service.create_content(title="Test", content_type="announcement")
         display = await display_service.create_display(
             name="Test Display",
             location_description="Location",
@@ -450,14 +442,23 @@ class TestSignageAnalyticsService:
             title="Analytics Content", content_type="announcement"
         )
 
-        # Record events
-        await service.record_event(display_id=display.id, content_id=content.id, event_type="view_start")
-        await service.record_event(display_id=display.id, content_id=content.id, event_type="view_end")
+        # One complete view (start + end), plus one interaction.
+        await service.record_event(
+            display_id=display.id, content_id=content.id, event_type="view_start"
+        )
+        await service.record_event(
+            display_id=display.id, content_id=content.id, event_type="view_end"
+        )
+        await service.record_event(
+            display_id=display.id, content_id=content.id, event_type="interaction"
+        )
 
         analytics = await service.get_display_analytics(display_id=display.id)
 
         assert analytics["display_id"] == display.id
-        assert analytics["total_views"] == 2
+        # view_end closes the view view_start opened -- one view, not two.
+        assert analytics["total_views"] == 1
+        assert analytics["total_interactions"] == 1
 
 
 # Performance Tests
@@ -495,9 +496,7 @@ class TestSignagePerformance:
             )
 
         # Filter by type
-        content, total = await service.list_content(
-            content_type="announcement", limit=100
-        )
+        content, total = await service.list_content(content_type="announcement", limit=100)
 
         assert total == 25
 

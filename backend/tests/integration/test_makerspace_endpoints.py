@@ -23,7 +23,7 @@ async def test_makerspace_resource(test_db):
         location="Makerspace Room A",
         status=ResourceStatus.available,
         requires_certification=False,
-        hourly_rate=Decimal("5.00"),
+        hourly_cost=Decimal("5.00"),
         max_reservation_hours=4,
     )
     test_db.add(resource)
@@ -44,7 +44,7 @@ async def test_makerspace_resource_requiring_cert(test_db, test_certification_ty
         location="Makerspace Room B",
         status=ResourceStatus.available,
         requires_certification=True,
-        hourly_rate=Decimal("10.00"),
+        hourly_cost=Decimal("10.00"),
         max_reservation_hours=2,
     )
     test_db.add(resource)
@@ -61,7 +61,7 @@ async def test_certification_type(test_db):
     cert_type = MakerspaceCertificationType(
         name="Laser Cutter Safety Certification",
         description="Required training for laser cutter operation.",
-        duration_hours=2,
+        training_duration_hours=2,
         validity_months=12,
         is_active=True,
     )
@@ -92,14 +92,14 @@ async def test_patron_certification(test_db, test_patron, test_certification_typ
 @pytest.fixture
 async def test_reservation(test_db, test_patron, test_makerspace_resource):
     """Create a test reservation."""
-    from app.models.makerspace import MakerspaceReservation, ReservationStatus
+    from app.models.makerspace import MakerspaceReservation, MakerspaceReservationStatus
 
     reservation = MakerspaceReservation(
         user_id=test_patron.id,
         resource_id=test_makerspace_resource.id,
         start_time=datetime.now() + timedelta(days=1),
         end_time=datetime.now() + timedelta(days=1, hours=2),
-        status=ReservationStatus.confirmed,
+        status=MakerspaceReservationStatus.confirmed,
     )
     test_db.add(reservation)
     await test_db.commit()
@@ -113,12 +113,19 @@ async def test_makerspace_job(test_db, test_patron, test_makerspace_resource):
     from app.models.makerspace import MakerspaceJob, JobStatus, JobPriority
 
     job = MakerspaceJob(
+        job_number="JOB-20260101-TEST01",
         user_id=test_patron.id,
         resource_id=test_makerspace_resource.id,
-        file_url="/uploads/test-file.stl",
+        project_name="Test Print Job",
+        file_path="/uploads/test-file.stl",
         status=JobStatus.pending_review,
         priority=JobPriority.normal,
         notes="Test print job",
+        # estimated_cost has a Column-level default=Decimal("0.00") but it
+        # doesn't reliably apply through every flush path this fixture hits
+        # (confirmed: a later staff review UPDATE re-sent estimated_cost as
+        # NULL) -- set it explicitly rather than rely on the column default.
+        estimated_cost=Decimal("0.00"),
     )
     test_db.add(job)
     await test_db.commit()
@@ -137,7 +144,7 @@ async def test_consumable(test_db):
         unit=ConsumableUnit.grams,
         cost_per_unit=Decimal("0.03"),
         quantity_in_stock=Decimal("5000"),
-        minimum_stock_level=Decimal("500"),
+        reorder_threshold=Decimal("500"),
         is_active=True,
     )
     test_db.add(consumable)
@@ -174,7 +181,9 @@ class TestMakerspaceResources:
         """Test listing makerspace resources."""
         response = await client.get("/api/v1/makerspace/resources")
         assert response.status_code == 200
-        data = response.json()
+        # PaginatedMakerspaceResourceSummaryResponse envelope key is "data",
+        # not "items" (app/api/v1/makerspace.py list_resources).
+        data = response.json()["data"]
         assert len(data) >= 1
         assert any(r["name"] == "Prusa MK4" for r in data)
 
@@ -195,7 +204,7 @@ class TestMakerspaceResources:
         """Test getting resource availability."""
         date = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
         response = await client.get(
-            f"/api/v1/makerspace/resources/{test_makerspace_resource.id}/availability?date={date}"
+            f"/api/v1/makerspace/resources/{test_makerspace_resource.id}/availability?target_date={date}"
         )
         assert response.status_code == 200
         data = response.json()
@@ -254,9 +263,7 @@ class TestMakerspaceReservations:
         response = await client.get("/api/v1/makerspace/my/reservations")
         assert response.status_code == 401
 
-    async def test_get_my_reservations(
-        self, client, test_patron, test_user_data, test_reservation
-    ):
+    async def test_get_my_reservations(self, client, test_patron, test_user_data, test_reservation):
         """Test patron can view their reservations."""
         token = await get_patron_token(client, test_user_data)
         response = await client.get(
@@ -326,9 +333,7 @@ class TestMakerspaceJobs:
         response = await client.get("/api/v1/makerspace/my/jobs")
         assert response.status_code == 401
 
-    async def test_get_my_jobs(
-        self, client, test_patron, test_user_data, test_makerspace_job
-    ):
+    async def test_get_my_jobs(self, client, test_patron, test_user_data, test_makerspace_job):
         """Test patron can view their jobs."""
         token = await get_patron_token(client, test_user_data)
         response = await client.get(
@@ -339,14 +344,12 @@ class TestMakerspaceJobs:
         data = response.json()
         assert len(data) >= 1
 
-    async def test_submit_job(
-        self, client, test_patron, test_user_data, test_makerspace_resource
-    ):
+    async def test_submit_job(self, client, test_patron, test_user_data, test_makerspace_resource):
         """Test submitting a print job."""
         token = await get_patron_token(client, test_user_data)
         job_data = {
             "resource_id": test_makerspace_resource.id,
-            "file_url": "/uploads/test-model.stl",
+            "project_name": "Blue PLA Test Print",
             "notes": "Please print in blue PLA",
         }
         response = await client.post(
@@ -356,14 +359,17 @@ class TestMakerspaceJobs:
         )
         assert response.status_code in [200, 201]
         data = response.json()
-        assert data["status"] == "pending_review"
+        # JobQueueService.submit() sets the initial status to "submitted",
+        # not "pending_review" (app/services/makerspace/job_queue_service.py).
+        assert data["status"] == "submitted"
 
     async def test_get_queue_status(self, client, test_makerspace_job):
         """Test getting queue status."""
         response = await client.get("/api/v1/makerspace/queue")
         assert response.status_code == 200
         data = response.json()
-        assert "queue_length" in data
+        # QueueStatusResponse's real key is "total_jobs", not "queue_length".
+        assert "total_jobs" in data
 
 
 @pytest.mark.integration
@@ -391,7 +397,7 @@ class TestStaffMakerspaceManagement:
             "location": "Makerspace Room C",
             "status": "available",
             "requires_certification": False,
-            "hourly_rate": "3.00",
+            "hourly_cost": "3.00",
         }
         response = await client.post(
             "/api/v1/staff/makerspace/resources",
@@ -411,7 +417,9 @@ class TestStaffMakerspaceManagement:
             "name": "Prusa MK4 Updated",
             "description": "Updated description",
         }
-        response = await client.patch(
+        # The resource-update route is PUT, not PATCH (PATCH is reserved
+        # for the separate .../status sub-route).
+        response = await client.put(
             f"/api/v1/staff/makerspace/resources/{test_makerspace_resource.id}",
             json=update_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -420,9 +428,7 @@ class TestStaffMakerspaceManagement:
         data = response.json()
         assert data["name"] == "Prusa MK4 Updated"
 
-    async def test_patron_cannot_create_resource(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_patron_cannot_create_resource(self, client, test_patron, test_user_data):
         """Test that patrons cannot create resources."""
         token = await get_patron_token(client, test_user_data)
         resource_data = {
@@ -442,9 +448,7 @@ class TestStaffMakerspaceManagement:
 class TestStaffJobManagement:
     """Test staff job queue management endpoints."""
 
-    async def test_staff_list_jobs(
-        self, client, test_staff, test_staff_data, test_makerspace_job
-    ):
+    async def test_staff_list_jobs(self, client, test_staff, test_staff_data, test_makerspace_job):
         """Test staff can list all jobs."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
@@ -480,6 +484,7 @@ class TestStaffJobManagement:
         if not user:
             from app.core.security import hash_password
             from app.models.user import UserRole
+
             user = User(
                 email="jobuser@example.com",
                 password_hash=hash_password("TestPassword123!"),
@@ -494,11 +499,14 @@ class TestStaffJobManagement:
             await test_db.refresh(user)
 
         job = MakerspaceJob(
+            job_number="JOB-20260101-REJECT1",
             user_id=user.id,
             resource_id=test_makerspace_resource.id,
-            file_url="/uploads/reject-test.stl",
+            project_name="Reject Test Print",
+            file_path="/uploads/reject-test.stl",
             status=JobStatus.pending_review,
             priority=JobPriority.normal,
+            estimated_cost=Decimal("0.00"),
         )
         test_db.add(job)
         await test_db.commit()
@@ -542,8 +550,11 @@ class TestStaffJobManagement:
         await test_db.commit()
 
         token = await get_staff_token(client, test_staff_data)
+        # JobComplete requires actual_print_time_minutes + actual_material_grams
+        # (both required, no default).
         response = await client.post(
             f"/api/v1/staff/makerspace/jobs/{test_makerspace_job.id}/complete",
+            json={"actual_print_time_minutes": 90, "actual_material_grams": "25.5"},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
@@ -577,13 +588,12 @@ class TestStaffCertificationManagement:
     ):
         """Test staff can certify a patron."""
         token = await get_staff_token(client, test_staff_data)
-        cert_data = {
-            "user_id": test_patron.id,
-            "certification_type_id": test_certification_type.id,
-        }
+        # certify_user (app/api/v1/staff_makerspace.py) takes user_id in the
+        # path and certification_type_id/notes as query params, not a JSON
+        # body -- there's no POST /certifications collection endpoint.
         response = await client.post(
-            "/api/v1/staff/makerspace/certifications",
-            json=cert_data,
+            f"/api/v1/staff/makerspace/certifications/{test_patron.id}/certify"
+            f"?certification_type_id={test_certification_type.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
         # May return 200/201 for success or 400 if already certified
@@ -614,7 +624,7 @@ class TestStaffConsumablesManagement:
             "unit": "grams",
             "cost_per_unit": "0.04",
             "quantity_in_stock": "3000",
-            "minimum_stock_level": "500",
+            "reorder_threshold": "500",
         }
         response = await client.post(
             "/api/v1/staff/makerspace/consumables",
@@ -628,12 +638,18 @@ class TestStaffConsumablesManagement:
     ):
         """Test staff can update consumable stock."""
         token = await get_staff_token(client, test_staff_data)
-        update_data = {
-            "quantity_in_stock": "4500",
+        # Stock changes go through the dedicated adjust-stock action
+        # (app/api/v1/staff_makerspace.py adjust_consumable_stock,
+        # ConsumableStockAdjustment: quantity delta + reason), not a
+        # PATCH on the base resource -- there is no PATCH route at all
+        # (base update is PUT, and it doesn't accept a bare stock delta).
+        adjust_data = {
+            "quantity": "500",
+            "reason": "Restock",
         }
-        response = await client.patch(
-            f"/api/v1/staff/makerspace/consumables/{test_consumable.id}",
-            json=update_data,
+        response = await client.post(
+            f"/api/v1/staff/makerspace/consumables/{test_consumable.id}/adjust-stock",
+            json=adjust_data,
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
@@ -658,10 +674,10 @@ class TestStaffReservationManagement:
         self, client, test_db, test_staff, test_staff_data, test_reservation
     ):
         """Test staff can approve a reservation."""
-        from app.models.makerspace import ReservationStatus
+        from app.models.makerspace import MakerspaceReservationStatus
 
         # Set to pending for approval
-        test_reservation.status = ReservationStatus.pending
+        test_reservation.status = MakerspaceReservationStatus.pending
         await test_db.commit()
 
         token = await get_staff_token(client, test_staff_data)
@@ -676,8 +692,12 @@ class TestStaffReservationManagement:
     ):
         """Test staff can check in a reservation."""
         token = await get_staff_token(client, test_staff_data)
+        # check_in_reservation requires a ReservationCheckIn body (all
+        # fields optional, but FastAPI still needs *a* JSON body to parse
+        # into the model -- an empty POST with no json= 422s).
         response = await client.post(
             f"/api/v1/staff/makerspace/reservations/{test_reservation.id}/check-in",
+            json={},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
@@ -691,20 +711,26 @@ class TestMakerspaceReports:
         self, client, test_staff, test_staff_data, test_reservation
     ):
         """Test staff can get utilization report."""
+        # start_date/end_date are required query params on every report
+        # endpoint below (app/api/v1/staff_makerspace.py).
+        start_date = (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d")
+        end_date = datetime.now().strftime("%Y-%m-%d")
+
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/makerspace/reports/utilization",
+            f"/api/v1/staff/makerspace/reports/utilization?start_date={start_date}&end_date={end_date}",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
 
-    async def test_staff_revenue_report(
-        self, client, test_staff, test_staff_data
-    ):
+    async def test_staff_revenue_report(self, client, test_staff, test_staff_data):
         """Test staff can get revenue report."""
+        start_date = (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d")
+        end_date = datetime.now().strftime("%Y-%m-%d")
+
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/makerspace/reports/revenue",
+            f"/api/v1/staff/makerspace/reports/revenue?start_date={start_date}&end_date={end_date}",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
@@ -713,16 +739,17 @@ class TestMakerspaceReports:
         self, client, test_staff, test_staff_data, test_reservation
     ):
         """Test staff can get popular equipment report."""
+        start_date = (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d")
+        end_date = datetime.now().strftime("%Y-%m-%d")
+
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/makerspace/reports/popular",
+            f"/api/v1/staff/makerspace/reports/popular-equipment?start_date={start_date}&end_date={end_date}",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
 
-    async def test_patron_cannot_access_reports(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_patron_cannot_access_reports(self, client, test_patron, test_user_data):
         """Test that patrons cannot access reports."""
         token = await get_patron_token(client, test_user_data)
         response = await client.get(
@@ -741,12 +768,18 @@ class TestSafetyIncidents:
     ):
         """Test staff can create a safety incident."""
         token = await get_staff_token(client, test_staff_data)
+        # SafetyIncidentCreate/SafetyIncidentBase (StrictInputSchema, extra
+        # fields forbidden) require incident_date + title, and use
+        # involved_user_id / immediate_action_taken -- not user_id /
+        # action_taken.
         incident_data = {
             "resource_id": test_makerspace_resource.id,
-            "user_id": test_patron.id,
+            "involved_user_id": test_patron.id,
+            "incident_date": datetime.now().isoformat(),
+            "title": "Minor burn from heated bed",
             "description": "Minor burn from heated bed",
             "severity": "minor",
-            "action_taken": "First aid administered, patron instructed on safety procedures",
+            "immediate_action_taken": "First aid administered, patron instructed on safety procedures",
         }
         response = await client.post(
             "/api/v1/staff/makerspace/incidents",
@@ -755,9 +788,7 @@ class TestSafetyIncidents:
         )
         assert response.status_code in [200, 201]
 
-    async def test_staff_list_incidents(
-        self, client, test_staff, test_staff_data
-    ):
+    async def test_staff_list_incidents(self, client, test_staff, test_staff_data):
         """Test staff can list safety incidents."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
@@ -779,8 +810,9 @@ class TestEquipmentMaintenance:
         maintenance_data = {
             "resource_id": test_makerspace_resource.id,
             "maintenance_type": "preventive",
+            "title": "Monthly calibration",
             "description": "Monthly calibration and cleaning",
-            "scheduled_date": (datetime.now() + timedelta(days=7)).isoformat(),
+            "scheduled_date": (datetime.now() + timedelta(days=7)).date().isoformat(),
         }
         response = await client.post(
             "/api/v1/staff/makerspace/maintenance",
@@ -789,9 +821,7 @@ class TestEquipmentMaintenance:
         )
         assert response.status_code in [200, 201]
 
-    async def test_staff_list_maintenance(
-        self, client, test_staff, test_staff_data
-    ):
+    async def test_staff_list_maintenance(self, client, test_staff, test_staff_data):
         """Test staff can list maintenance records."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
@@ -810,9 +840,11 @@ class TestCostCalculation:
     ):
         """Test calculating cost for a job."""
         token = await get_patron_token(client, test_user_data)
+        # CostCalculationRequest (StrictInputSchema) wants duration_hours,
+        # not estimated_duration_minutes.
         cost_data = {
             "resource_id": test_makerspace_resource.id,
-            "estimated_duration_minutes": 120,
+            "duration_hours": 2,
             "consumables": [],
         }
         response = await client.post(
@@ -864,7 +896,7 @@ async def test_walk_in_queue_sends_sms_notification(test_db, test_patron):
     await test_db.refresh(queue_entry)
 
     # Mock SMSService.queue_sms
-    with patch.object(SMSService, 'queue_sms', new_callable=AsyncMock) as mock_queue_sms:
+    with patch.object(SMSService, "queue_sms", new_callable=AsyncMock) as mock_queue_sms:
         # Call notify_queue_patrons
         count = await notify_queue_patrons(test_db, room.id)
 
@@ -879,24 +911,30 @@ async def test_walk_in_queue_sends_sms_notification(test_db, test_patron):
         kwargs = call_args.kwargs if call_args.kwargs else {}
 
         # Assert correct arguments
-        assert kwargs.get('user_id') == test_patron.id, "Should send to correct patron"
-        assert kwargs.get('phone_number') == test_patron.phone, "Should use patron's phone number"
-        assert kwargs.get('notification_type') == SMSNotificationType.WALK_IN_ALERT, "Should use WALK_IN_ALERT notification type"
+        assert kwargs.get("user_id") == test_patron.id, "Should send to correct patron"
+        assert kwargs.get("phone_number") == test_patron.phone, "Should use patron's phone number"
+        assert kwargs.get("notification_type") == SMSNotificationType.WALK_IN_ALERT, (
+            "Should use WALK_IN_ALERT notification type"
+        )
 
         # Check message contains expected content
-        message = kwargs.get('message', '')
-        assert 'ready' in message.lower() or 'reservation' in message.lower(), "Message should mention ready or reservation"
+        message = kwargs.get("message", "")
+        assert "ready" in message.lower() or "reservation" in message.lower(), (
+            "Message should mention ready or reservation"
+        )
         assert room.name in message, "Message should include room name"
 
         # Check bypass flags
-        assert kwargs.get('check_opt_out') == False, "Should bypass opt-out for emergency notification"
-        assert kwargs.get('check_dnd') == False, "Should bypass DND for emergency notification"
+        assert kwargs.get("check_opt_out") == False, (
+            "Should bypass opt-out for emergency notification"
+        )
+        assert kwargs.get("check_dnd") == False, "Should bypass DND for emergency notification"
 
         # Check context data
-        context_data = kwargs.get('context_data', {})
-        assert context_data.get('room_id') == room.id, "Context should include room_id"
-        assert context_data.get('room_name') == room.name, "Context should include room_name"
-        assert 'queue_position' in context_data, "Context should include queue_position"
+        context_data = kwargs.get("context_data", {})
+        assert context_data.get("room_id") == room.id, "Context should include room_id"
+        assert context_data.get("room_name") == room.name, "Context should include room_name"
+        assert "queue_position" in context_data, "Context should include queue_position"
 
         # Assert return value indicates notification was sent
         assert count > 0, "Should return count > 0 indicating notification was sent"

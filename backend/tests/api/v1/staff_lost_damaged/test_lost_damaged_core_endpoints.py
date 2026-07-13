@@ -35,30 +35,20 @@ class TestLostItemsEndpoints:
 
     async def test_report_lost_item(self, client: AsyncClient):
         """Test reporting a lost item."""
+        # Current route is POST /lost/{checkout_id}/mark-lost, not a bare
+        # POST /lost-items (that path is GET-only -- list endpoint).
         item_data = {
-            "item_id": 1,
             "checkout_id": 1,
-            "patron_id": 1,
-            "date_reported": date.today().isoformat(),
-            "description": "Lost while checking out",
-            "estimated_value": 25.00
+            "lost_type": "lost_by_patron",
+            "report_notes": "Lost while checking out",
         }
-        response = await client.post(
-            "/api/v1/staff/lost-damaged/lost-items",
-            json=item_data
-        )
+        response = await client.post("/api/v1/staff/lost-damaged/lost/1/mark-lost", json=item_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_update_lost_item(self, client: AsyncClient):
         """Test updating lost item status."""
-        update_data = {
-            "status": "resolved",
-            "resolution_notes": "Item returned by patron"
-        }
-        response = await client.put(
-            "/api/v1/staff/lost-damaged/lost-items/1",
-            json=update_data
-        )
+        update_data = {"status": "resolved", "resolution_notes": "Item returned by patron"}
+        response = await client.put("/api/v1/staff/lost-damaged/lost-items/1", json=update_data)
         assert response.status_code in [200, 401, 403, 404]
 
     async def test_filter_lost_items_by_status(self, client: AsyncClient):
@@ -82,9 +72,7 @@ class TestLostItemsEndpoints:
 
     async def test_mark_lost_item_found(self, client: AsyncClient):
         """Test marking lost item as found."""
-        response = await client.post(
-            "/api/v1/staff/lost-damaged/lost-items/1/found"
-        )
+        response = await client.post("/api/v1/staff/lost-damaged/lost-items/1/found")
         assert response.status_code in [200, 201, 401, 403, 404]
 
 
@@ -107,30 +95,21 @@ class TestDamagedItemsEndpoints:
 
     async def test_report_damaged_item(self, client: AsyncClient):
         """Test reporting a damaged item."""
+        # Current route is POST /damaged/report, not a bare POST
+        # /damaged-items (that path is GET-only -- list endpoint).
         item_data = {
-            "item_id": 1,
-            "damage_type": "water_damage",
-            "severity": "high",
-            "description": "Water damage from spill",
-            "date_discovered": date.today().isoformat(),
-            "discovered_by": 1
+            "item_copy_id": 1,
+            "damage_types": ["water_damage"],
+            "damage_description": "Water damage from spill",
+            "severity": "severe",
         }
-        response = await client.post(
-            "/api/v1/staff/lost-damaged/damaged-items",
-            json=item_data
-        )
+        response = await client.post("/api/v1/staff/lost-damaged/damaged/report", json=item_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_update_damaged_item(self, client: AsyncClient):
         """Test updating damaged item status."""
-        update_data = {
-            "status": "being_repaired",
-            "repair_notes": "Sent to bindery"
-        }
-        response = await client.put(
-            "/api/v1/staff/lost-damaged/damaged-items/1",
-            json=update_data
-        )
+        update_data = {"status": "being_repaired", "repair_notes": "Sent to bindery"}
+        response = await client.put("/api/v1/staff/lost-damaged/damaged-items/1", json=update_data)
         assert response.status_code in [200, 401, 403, 404]
 
     async def test_filter_damaged_items_by_severity(self, client: AsyncClient):
@@ -140,22 +119,22 @@ class TestDamagedItemsEndpoints:
 
     async def test_filter_damaged_items_by_type(self, client: AsyncClient):
         """Test filtering damaged items by damage type."""
-        response = await client.get("/api/v1/staff/lost-damaged/damaged-items?damage_type=water_damage")
+        response = await client.get(
+            "/api/v1/staff/lost-damaged/damaged-items?damage_type=water_damage"
+        )
         assert response.status_code in [200, 401, 403, 404]
 
     async def test_mark_damaged_item_repaired(self, client: AsyncClient):
         """Test marking damaged item as repaired."""
         response = await client.post(
             "/api/v1/staff/lost-damaged/damaged-items/1/repaired",
-            json={"repair_completion_date": date.today().isoformat()}
+            json={"repair_completion_date": date.today().isoformat()},
         )
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_mark_damaged_item_discarded(self, client: AsyncClient):
         """Test marking damaged item as discarded."""
-        response = await client.post(
-            "/api/v1/staff/lost-damaged/damaged-items/1/discard"
-        )
+        response = await client.post("/api/v1/staff/lost-damaged/damaged-items/1/discard")
         assert response.status_code in [200, 201, 401, 403, 404]
 
 
@@ -175,15 +154,14 @@ class TestClaimsReturnedEndpoints:
 
     async def test_record_item_returned(self, client: AsyncClient):
         """Test recording item returned after being claimed lost."""
+        # Current route is POST /claims-returned/file, not a bare POST
+        # /claims-returned (that path is GET-only -- list endpoint).
         return_data = {
-            "lost_item_id": 1,
-            "return_date": date.today().isoformat(),
-            "condition": "acceptable",
-            "return_location": "main_desk"
+            "checkout_id": 1,
+            "patron_statement": "I returned it to the book drop last week",
         }
         response = await client.post(
-            "/api/v1/staff/lost-damaged/claims-returned",
-            json=return_data
+            "/api/v1/staff/lost-damaged/claims-returned/file", json=return_data
         )
         assert response.status_code in [200, 201, 401, 403, 404]
 
@@ -192,11 +170,10 @@ class TestClaimsReturnedEndpoints:
         restitution_data = {
             "claims_returned_id": 1,
             "refund_amount": 25.00,
-            "refund_method": "cash"
+            "refund_method": "cash",
         }
         response = await client.post(
-            "/api/v1/staff/lost-damaged/claims-returned/1/refund",
-            json=restitution_data
+            "/api/v1/staff/lost-damaged/claims-returned/1/refund", json=restitution_data
         )
         assert response.status_code in [200, 201, 401, 403, 404]
 
@@ -217,14 +194,9 @@ class TestFinancialTrackingEndpoints:
 
     async def test_apply_replacement_charge(self, client: AsyncClient):
         """Test applying replacement charge."""
-        charge_data = {
-            "lost_item_id": 1,
-            "charge_amount": 25.00,
-            "charge_type": "replacement"
-        }
+        charge_data = {"lost_item_id": 1, "charge_amount": 25.00, "charge_type": "replacement"}
         response = await client.post(
-            "/api/v1/staff/lost-damaged/lost-items/1/charges",
-            json=charge_data
+            "/api/v1/staff/lost-damaged/lost-items/1/charges", json=charge_data
         )
         assert response.status_code in [200, 201, 401, 403, 404]
 
@@ -235,14 +207,9 @@ class TestFinancialTrackingEndpoints:
 
     async def test_record_repair_cost(self, client: AsyncClient):
         """Test recording repair cost."""
-        cost_data = {
-            "damaged_item_id": 1,
-            "cost_amount": 50.00,
-            "vendor": "Bindery Inc"
-        }
+        cost_data = {"damaged_item_id": 1, "cost_amount": 50.00, "vendor": "Bindery Inc"}
         response = await client.post(
-            "/api/v1/staff/lost-damaged/damaged-items/1/costs",
-            json=cost_data
+            "/api/v1/staff/lost-damaged/damaged-items/1/costs", json=cost_data
         )
         assert response.status_code in [200, 201, 401, 403, 404]
 
@@ -296,18 +263,14 @@ class TestLostDamagedIntegration:
         # Report lost
         report = await client.post(
             "/api/v1/staff/lost-damaged/lost-items",
-            json={
-                "item_id": 1,
-                "patron_id": 1,
-                "date_reported": date.today().isoformat()
-            }
+            json={"item_id": 1, "patron_id": 1, "date_reported": date.today().isoformat()},
         )
 
         if report.status_code in [200, 201]:
             # Apply charge
             charge = await client.post(
                 "/api/v1/staff/lost-damaged/lost-items/1/charges",
-                json={"charge_amount": 25.00, "charge_type": "replacement"}
+                json={"charge_amount": 25.00, "charge_type": "replacement"},
             )
             assert charge.status_code in [200, 201, 401, 403]
 
@@ -318,7 +281,7 @@ class TestLostDamagedIntegration:
             # Refund
             refund = await client.post(
                 "/api/v1/staff/lost-damaged/claims-returned/1/refund",
-                json={"refund_amount": 25.00, "refund_method": "cash"}
+                json={"refund_amount": 25.00, "refund_method": "cash"},
             )
             assert refund.status_code in [200, 201, 401, 403]
 
@@ -327,25 +290,21 @@ class TestLostDamagedIntegration:
         # Report damaged
         report = await client.post(
             "/api/v1/staff/lost-damaged/damaged-items",
-            json={
-                "item_id": 1,
-                "damage_type": "water_damage",
-                "severity": "high"
-            }
+            json={"item_id": 1, "damage_type": "water_damage", "severity": "high"},
         )
 
         if report.status_code in [200, 201]:
             # Record repair cost
             cost = await client.post(
                 "/api/v1/staff/lost-damaged/damaged-items/1/costs",
-                json={"cost_amount": 50.00, "vendor": "Bindery"}
+                json={"cost_amount": 50.00, "vendor": "Bindery"},
             )
             assert cost.status_code in [200, 201, 401, 403]
 
             # Mark repaired
             repair = await client.post(
                 "/api/v1/staff/lost-damaged/damaged-items/1/repaired",
-                json={"repair_completion_date": date.today().isoformat()}
+                json={"repair_completion_date": date.today().isoformat()},
             )
             assert repair.status_code in [200, 201, 401, 403]
 
@@ -388,15 +347,15 @@ class TestLostDamagedIntegration:
             json={
                 "lost_item_id": 1,
                 "return_date": date.today().isoformat(),
-                "condition": "acceptable"
-            }
+                "condition": "acceptable",
+            },
         )
 
         if return_record.status_code in [200, 201]:
             # Process refund
             refund = await client.post(
                 "/api/v1/staff/lost-damaged/claims-returned/1/refund",
-                json={"refund_amount": 25.00, "refund_method": "cash"}
+                json={"refund_amount": 25.00, "refund_method": "cash"},
             )
             assert refund.status_code in [200, 201, 401, 403]
 

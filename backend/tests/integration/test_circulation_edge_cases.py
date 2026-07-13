@@ -259,10 +259,13 @@ class TestFineCalculation:
         """Test that fines are updated when items become more overdue."""
         from app.services.fine_service import check_and_create_overdue_fine
 
-        # Create checkout overdue by 2 days
+        # Create checkout overdue by 2 days. checked_out_at must be explicit
+        # and before due_date (ck_checkout_due_after_checkout) -- it
+        # otherwise server-defaults to "now", which is after this due_date.
         checkout = Checkout(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
+            checked_out_at=utc_now() - timedelta(days=23),
             due_date=utc_now() - timedelta(days=2),
             status=CheckoutStatus.active,
         )
@@ -331,11 +334,26 @@ class TestReadingMinutesTracking:
         test_db.add(settings)
         await test_db.flush()
 
-        # Create overdue checkout
+        # Create overdue checkout. checked_out_at must be explicit and
+        # before due_date (ck_checkout_due_after_checkout).
+        #
+        # check_and_create_overdue_fine() applies a 48h grace period before
+        # counting overdue days (OVERDUE_GRACE_HOURS in
+        # app/core/time_config.py), then ceil()s the remainder to whole
+        # days -- overdue_days = ceil((overdue_hours - 48) / 24). Using an
+        # exact 3-day-overdue due_date used to land exactly on a ceil()
+        # boundary (72h - 48h = 24h = exactly 1 day), which made this test
+        # flaky: a few hundred ms of real setup time between computing
+        # due_date here and check_and_create_overdue_fine() computing "now"
+        # internally was enough to tip ceil() from 1 to 2. Using a half-day
+        # offset (84h overdue) keeps the result mid-interval and
+        # deterministic: (84-48)/24 = 1.5 -> ceil = 2, regardless of a few
+        # seconds of drift either way.
         checkout = Checkout(
             user_id=patron.id,
             item_id=test_catalog_item.id,
-            due_date=utc_now() - timedelta(days=3),
+            checked_out_at=utc_now() - timedelta(days=24),
+            due_date=utc_now() - timedelta(days=3, hours=12),
             status=CheckoutStatus.active,
             last_overdue_days_processed=0,
         )
@@ -346,7 +364,7 @@ class TestReadingMinutesTracking:
 
         from app.services.fine_service import check_and_create_overdue_fine
 
-        # First call - should add minutes for 3 days
+        # First call - should add minutes for 2 days (see grace-period note above)
         initial_minutes = patron.reading_minutes_owed
         await check_and_create_overdue_fine(checkout, test_db, patron)
         await test_db.commit()
@@ -354,8 +372,8 @@ class TestReadingMinutesTracking:
         await test_db.refresh(checkout)
 
         first_call_minutes = patron.reading_minutes_owed
-        assert first_call_minutes == initial_minutes + (3 * 15)  # 3 days * 15 min
-        assert checkout.last_overdue_days_processed == 3
+        assert first_call_minutes == initial_minutes + (2 * 15)  # 2 days * 15 min
+        assert checkout.last_overdue_days_processed == 2
 
         # Second call with same overdue days - should NOT add more minutes
         await check_and_create_overdue_fine(checkout, test_db, patron)
@@ -377,10 +395,12 @@ class TestPartialFinePayment:
         """Test that partially paid fines can still be updated as items become more overdue."""
         from app.services.fine_service import check_and_create_overdue_fine
 
-        # Create overdue checkout
+        # Create overdue checkout. checked_out_at must be explicit and
+        # before due_date (ck_checkout_due_after_checkout).
         checkout = Checkout(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
+            checked_out_at=utc_now() - timedelta(days=23),
             due_date=utc_now() - timedelta(days=2),
             status=CheckoutStatus.overdue,
         )

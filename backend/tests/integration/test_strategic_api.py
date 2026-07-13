@@ -342,7 +342,7 @@ class TestPlanCRUD:
         old_plan = result.scalar_one_or_none()
         assert old_plan is not None
         # Status might be string or enum, check both
-        status_str = old_plan.status.value if hasattr(old_plan.status, 'value') else old_plan.status
+        status_str = old_plan.status.value if hasattr(old_plan.status, "value") else old_plan.status
         assert status_str == "archived"
 
     async def test_get_active_plan(self, client, active_plan):
@@ -362,7 +362,9 @@ class TestPlanCRUD:
         # Should only see active plan
         assert all(p["status"] == "active" for p in data["items"])
 
-    async def test_list_plans_staff_sees_all(self, client, strategic_staff, sample_plan, active_plan):
+    async def test_list_plans_staff_sees_all(
+        self, client, strategic_staff, sample_plan, active_plan
+    ):
         """Test that staff can see all plans regardless of status."""
         headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
@@ -674,7 +676,9 @@ class TestPermissions:
 
     async def test_public_user_cannot_create_plan(self, client, strategic_patron):
         """Test that a patron/public user cannot create strategic plans."""
-        headers = await get_auth_headers(client, "strategic_patron@example.com", "PatronPassword123!")
+        headers = await get_auth_headers(
+            client, "strategic_patron@example.com", "PatronPassword123!"
+        )
         assert headers is not None
 
         plan_data = {
@@ -771,7 +775,9 @@ class TestPermissions:
 
     async def test_public_cannot_create_goal(self, client, strategic_patron, sample_plan):
         """Test that patron/public users cannot create goals."""
-        headers = await get_auth_headers(client, "strategic_patron@example.com", "PatronPassword123!")
+        headers = await get_auth_headers(
+            client, "strategic_patron@example.com", "PatronPassword123!"
+        )
         assert headers is not None
 
         goal_data = {
@@ -949,7 +955,9 @@ class TestDashboardAnalytics:
 class TestImportExport:
     """Test import and export functionality."""
 
-    async def test_export_plan(self, client, strategic_admin, sample_plan, sample_goal, sample_milestone):
+    async def test_export_plan(
+        self, client, strategic_admin, sample_plan, sample_goal, sample_milestone
+    ):
         """Test exporting a strategic plan."""
         headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
@@ -1134,7 +1142,9 @@ class TestStaffViews:
 
     async def test_staff_goals_unauthorized(self, client, strategic_patron):
         """Test that patrons cannot access staff goals view."""
-        headers = await get_auth_headers(client, "strategic_patron@example.com", "PatronPassword123!")
+        headers = await get_auth_headers(
+            client, "strategic_patron@example.com", "PatronPassword123!"
+        )
         assert headers is not None
 
         response = await client.get("/api/v1/strategic/staff/my-goals", headers=headers)

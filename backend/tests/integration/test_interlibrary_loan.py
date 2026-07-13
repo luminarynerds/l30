@@ -232,6 +232,10 @@ class TestILLRequestLifecycle:
         assert all(r.status != ILLRequestStatus.completed for r in active)
 
     async def test_update_request_status(self, ill_service, ill_request, test_staff, test_db):
+        # VALID_TRANSITIONS only allows submitted from 'located', not directly
+        # from 'pending' (pending -> searching/cancelled only).
+        ill_request.status = ILLRequestStatus.located
+        await test_db.commit()
         result = await ill_service.update_request(
             ill_request.id,
             test_staff.id,
@@ -241,7 +245,13 @@ class TestILLRequestLifecycle:
         assert result is not None
         assert result.status == ILLRequestStatus.submitted
 
-    async def test_update_request_sets_shipped_at(self, ill_service, ill_request, test_staff, test_db):
+    async def test_update_request_sets_shipped_at(
+        self, ill_service, ill_request, test_staff, test_db
+    ):
+        # VALID_TRANSITIONS only allows in_transit from 'approved', not
+        # directly from 'pending'.
+        ill_request.status = ILLRequestStatus.approved
+        await test_db.commit()
         result = await ill_service.update_request(
             ill_request.id,
             test_staff.id,
@@ -250,7 +260,9 @@ class TestILLRequestLifecycle:
         await test_db.commit()
         assert result.shipped_at is not None
 
-    async def test_update_request_sets_received_at(self, ill_service, ill_request, test_staff, test_db):
+    async def test_update_request_sets_received_at(
+        self, ill_service, ill_request, test_staff, test_db
+    ):
         ill_request.status = ILLRequestStatus.in_transit
         await test_db.commit()
         result = await ill_service.update_request(
@@ -281,7 +293,9 @@ class TestILLRequestLifecycle:
         assert result is not None
         assert result.status == ILLRequestStatus.cancelled
 
-    async def test_cancel_non_cancellable_request(self, ill_service, ill_request, test_patron, test_db):
+    async def test_cancel_non_cancellable_request(
+        self, ill_service, ill_request, test_patron, test_db
+    ):
         ill_request.status = ILLRequestStatus.checked_out
         await test_db.commit()
         result = await ill_service.cancel_request(ill_request.id, test_patron.id)
@@ -404,9 +418,7 @@ class TestCostTracking:
         assert cost.category == ILLCostCategory.shipping
 
     async def test_cost_updates_request_total(self, ill_service, ill_request, test_staff, test_db):
-        await ill_service.add_cost_record(
-            ill_request.id, ILLCostCategory.shipping, Decimal("4.50")
-        )
+        await ill_service.add_cost_record(ill_request.id, ILLCostCategory.shipping, Decimal("4.50"))
         await ill_service.add_cost_record(
             ill_request.id, ILLCostCategory.lending_fee, Decimal("5.00")
         )
@@ -415,9 +427,7 @@ class TestCostTracking:
         assert ill_request.actual_cost == Decimal("9.50")
 
     async def test_get_cost_records(self, ill_service, ill_request, test_staff, test_db):
-        await ill_service.add_cost_record(
-            ill_request.id, ILLCostCategory.shipping, Decimal("3.00")
-        )
+        await ill_service.add_cost_record(ill_request.id, ILLCostCategory.shipping, Decimal("3.00"))
         await ill_service.add_cost_record(
             ill_request.id, ILLCostCategory.processing, Decimal("2.00")
         )
@@ -426,9 +436,7 @@ class TestCostTracking:
         assert len(records) == 2
 
     async def test_get_cost_summary(self, ill_service, ill_request, test_staff, test_db):
-        await ill_service.add_cost_record(
-            ill_request.id, ILLCostCategory.shipping, Decimal("5.00")
-        )
+        await ill_service.add_cost_record(ill_request.id, ILLCostCategory.shipping, Decimal("5.00"))
         await test_db.commit()
         summary = await ill_service.get_cost_summary(
             period_start=date.today() - timedelta(days=30),
@@ -539,9 +547,7 @@ class TestReciprocalLendingDashboard:
         assert dashboard["total_partners"] >= 1
         assert dashboard["active_partners"] >= 1
 
-    async def test_dashboard_with_data(
-        self, ill_service, ill_request, partner_library, test_db
-    ):
+    async def test_dashboard_with_data(self, ill_service, ill_request, partner_library, test_db):
         dashboard = await ill_service.get_reciprocal_lending_dashboard(
             period_start=date.today() - timedelta(days=30),
             period_end=date.today() + timedelta(days=1),

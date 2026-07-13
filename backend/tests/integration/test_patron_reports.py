@@ -26,6 +26,16 @@ async def get_staff_token(client, test_staff_data):
     return response.json()["access_token"]
 
 
+async def get_admin_token(client, test_admin_data):
+    """Helper to get admin authentication token."""
+    login_data = {
+        "username": test_admin_data["email"],
+        "password": test_admin_data["password"],
+    }
+    response = await client.post("/api/v1/auth/login", json=login_data)
+    return response.json()["access_token"]
+
+
 # =============================================================================
 # Test Fixtures for Patron Reports
 # =============================================================================
@@ -632,9 +642,7 @@ class TestPatronsWithBlocksReports:
 
         assert data["patron_status"] == "blocked"
 
-    async def test_block_patron_action(
-        self, client, test_staff, test_staff_data, test_patron
-    ):
+    async def test_block_patron_action(self, client, test_staff, test_staff_data, test_patron):
         """Test blocking a patron via status update endpoint."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.post(
@@ -667,9 +675,7 @@ class TestPatronsWithBlocksReports:
 
         assert data["patron_status"] == "active"
 
-    async def test_suspend_patron_action(
-        self, client, test_staff, test_staff_data, test_patron
-    ):
+    async def test_suspend_patron_action(self, client, test_staff, test_staff_data, test_patron):
         """Test suspending a patron via status update endpoint."""
         token = await get_staff_token(client, test_staff_data)
         suspended_until = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
@@ -707,13 +713,20 @@ class TestPatronsWithBlocksReports:
     async def test_patrons_filter_by_status(
         self,
         client,
-        test_staff,
-        test_staff_data,
+        test_admin,
+        test_admin_data,
         test_patron,
         test_blocked_patron,
     ):
-        """Test filtering patrons list by status."""
-        token = await get_staff_token(client, test_staff_data)
+        """Test filtering patrons list by status.
+
+        Uses an admin caller: list_patrons is @pii_filtered and
+        app/core/pii_scope.py classifies email as SENSITIVE, which plain
+        STAFF (INTERNAL clearance) cannot see -- it comes back None with an
+        `email_masked` field populated instead. Only director/legal/admin+
+        see the raw email field this test checks for.
+        """
+        token = await get_admin_token(client, test_admin_data)
 
         # Filter for blocked patrons
         response = await client.get(

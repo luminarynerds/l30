@@ -16,9 +16,22 @@ TURNSTILE_DISABLED=true, naming the real scope and telling the operator
 what to do about it -- and that the warning does NOT fire when the flag is
 false.
 """
+
 import logging
 
 import pytest
+
+# Force app.main to import now, under whatever ambient (non-production) env
+# is active at collection time. app.main builds CORSMiddleware at MODULE
+# level from the process-global `settings = get_settings()` (app/main.py),
+# not a per-request lookup -- if this module were the first thing in the
+# session to trigger `from app.main import ...` (module caching means it
+# only executes once), and that first import happened AFTER the
+# production_env fixture below had already monkeypatched
+# ENVIRONMENT=production, the default cors_origins ("http://localhost:...")
+# would fail Settings' production CORS validation before the test body ever
+# runs. Importing it here, at module load, avoids that ordering hazard.
+import app.main  # noqa: F401
 
 
 def _clear_settings_cache():

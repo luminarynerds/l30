@@ -88,7 +88,7 @@ class TestNavigationEndpoint:
         # Should see staff operations
         assert data["canAccessStaff"] is True
         assert data["canAccessAdmin"] is False
-        assert data["role"] == "STAFF"
+        assert data["role"] == "staff"
 
         # Should have staff sections
         section_ids = [s["id"] for s in data["sections"]]
@@ -114,7 +114,7 @@ class TestNavigationEndpoint:
         # Should see both staff and admin
         assert data["canAccessStaff"] is True
         assert data["canAccessAdmin"] is True
-        assert data["role"] == "ADMIN"
+        assert data["role"] == "admin"
 
         # Should have both staff and admin sections
         section_ids = [s["id"] for s in data["sections"]]
@@ -136,7 +136,7 @@ class TestNavigationEndpoint:
         # Should see everything
         assert data["canAccessStaff"] is True
         assert data["canAccessAdmin"] is True
-        assert data["role"] == "SUPER_ADMIN"
+        assert data["role"] == "super_admin"
 
         # Should have all sections
         section_ids = [s["id"] for s in data["sections"]]
@@ -159,7 +159,7 @@ class TestNavigationEndpoint:
         # Should NOT see staff or admin
         assert data["canAccessStaff"] is False
         assert data["canAccessAdmin"] is False
-        assert data["role"] == "PATRON"
+        assert data["role"] == "patron"
 
         # Should have empty sections
         assert data["sections"] == []

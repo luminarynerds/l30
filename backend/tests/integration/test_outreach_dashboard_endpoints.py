@@ -64,6 +64,7 @@ async def patron_user(test_db):
 def staff_token(staff_user):
     """Create an access token for the staff user."""
     from app.core.security import create_access_token
+
     return create_access_token(staff_user.id, email=staff_user.email)
 
 
@@ -71,6 +72,7 @@ def staff_token(staff_user):
 def patron_token(patron_user):
     """Create an access token for the patron user."""
     from app.core.security import create_access_token
+
     return create_access_token(patron_user.id, email=patron_user.email)
 
 
@@ -291,8 +293,14 @@ async def deposit(test_db, sample_partner, staff_user):
 
 @pytest.fixture
 async def populated_data(
-    sample_partner, second_partner, completed_visit, scheduled_visit,
-    bulk_checkout, overdue_bulk_checkout, institutional_card, deposit
+    sample_partner,
+    second_partner,
+    completed_visit,
+    scheduled_visit,
+    bulk_checkout,
+    overdue_bulk_checkout,
+    institutional_card,
+    deposit,
 ):
     """Aggregate fixture that ensures all sample data is created."""
     return {
@@ -311,14 +319,10 @@ class TestOutreachDashboard:
     """Tests for GET /outreach/dashboard."""
 
     @pytest.mark.asyncio
-    async def test_dashboard_returns_metrics(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_dashboard_returns_metrics(self, async_client, staff_token, populated_data):
         """Test that dashboard returns all required metrics."""
         headers = {"Authorization": f"Bearer {staff_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/dashboard", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/dashboard", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -347,14 +351,10 @@ class TestOutreachDashboard:
         assert data["deposits_held"] >= 50.0
 
     @pytest.mark.asyncio
-    async def test_dashboard_includes_visit_lists(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_dashboard_includes_visit_lists(self, async_client, staff_token, populated_data):
         """Test that dashboard includes recent and upcoming visit lists."""
         headers = {"Authorization": f"Bearer {staff_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/dashboard", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/dashboard", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -370,14 +370,10 @@ class TestOutreachDashboard:
         assert len(data["upcoming_visits"]) >= 1
 
     @pytest.mark.asyncio
-    async def test_dashboard_includes_top_partners(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_dashboard_includes_top_partners(self, async_client, staff_token, populated_data):
         """Test that dashboard includes top partners by checkouts and visits."""
         headers = {"Authorization": f"Bearer {staff_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/dashboard", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/dashboard", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -404,18 +400,14 @@ class TestOutreachDashboard:
     async def test_dashboard_requires_staff(self, async_client, patron_token):
         """Test that dashboard requires staff role."""
         headers = {"Authorization": f"Bearer {patron_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/dashboard", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/dashboard", headers=headers)
         assert response.status_code == 403
 
     @pytest.mark.asyncio
     async def test_dashboard_empty_data(self, async_client, staff_token):
         """Test dashboard with no outreach data returns zero metrics."""
         headers = {"Authorization": f"Bearer {staff_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/dashboard", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/dashboard", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -434,14 +426,10 @@ class TestOutreachStatistics:
     """Tests for GET /outreach/statistics."""
 
     @pytest.mark.asyncio
-    async def test_statistics_returns_all_metrics(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_statistics_returns_all_metrics(self, async_client, staff_token, populated_data):
         """Test that statistics endpoint returns comprehensive metrics."""
         headers = {"Authorization": f"Bearer {staff_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/statistics", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/statistics", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -480,14 +468,10 @@ class TestOutreachStatistics:
         assert "new_cards_from_outreach" in data
 
     @pytest.mark.asyncio
-    async def test_statistics_partner_counts(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_statistics_partner_counts(self, async_client, staff_token, populated_data):
         """Test partner counts include correct totals."""
         headers = {"Authorization": f"Bearer {staff_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/statistics", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/statistics", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -499,14 +483,10 @@ class TestOutreachStatistics:
         assert "daycare" in data["partners_by_type"]
 
     @pytest.mark.asyncio
-    async def test_statistics_visit_totals(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_statistics_visit_totals(self, async_client, staff_token, populated_data):
         """Test visit totals are accurate."""
         headers = {"Authorization": f"Bearer {staff_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/statistics", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/statistics", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -516,14 +496,10 @@ class TestOutreachStatistics:
         assert data["total_attendees"] >= 25  # from completed_visit
 
     @pytest.mark.asyncio
-    async def test_statistics_cards_issued(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_statistics_cards_issued(self, async_client, staff_token, populated_data):
         """Test cards issued metrics."""
         headers = {"Authorization": f"Bearer {staff_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/statistics", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/statistics", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -533,14 +509,10 @@ class TestOutreachStatistics:
         assert data["institutional_cards_issued"] >= 1
 
     @pytest.mark.asyncio
-    async def test_statistics_items_circulated(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_statistics_items_circulated(self, async_client, staff_token, populated_data):
         """Test items circulated stats."""
         headers = {"Authorization": f"Bearer {staff_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/statistics", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/statistics", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -552,18 +524,14 @@ class TestOutreachStatistics:
     async def test_statistics_requires_staff(self, async_client, patron_token):
         """Test that statistics requires staff role."""
         headers = {"Authorization": f"Bearer {patron_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/statistics", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/statistics", headers=headers)
         assert response.status_code == 403
 
     @pytest.mark.asyncio
     async def test_statistics_empty_data(self, async_client, staff_token):
         """Test statistics with no data returns zero metrics."""
         headers = {"Authorization": f"Bearer {staff_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/statistics", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/statistics", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -579,9 +547,7 @@ class TestOutreachStatistics:
     ):
         """Test that statistics period covers the current month."""
         headers = {"Authorization": f"Bearer {staff_token}"}
-        response = await async_client.get(
-            "/api/v1/outreach/statistics", headers=headers
-        )
+        response = await async_client.get("/api/v1/outreach/statistics", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -599,9 +565,7 @@ class TestOutreachReports:
     """Tests for POST /outreach/reports."""
 
     @pytest.mark.asyncio
-    async def test_report_basic(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_report_basic(self, async_client, staff_token, populated_data):
         """Test basic report generation with date range."""
         headers = {"Authorization": f"Bearer {staff_token}"}
         today = date.today()
@@ -638,9 +602,7 @@ class TestOutreachReports:
         assert "visits_by_type" in stats
 
     @pytest.mark.asyncio
-    async def test_report_partner_counts(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_report_partner_counts(self, async_client, staff_token, populated_data):
         """Test report includes accurate partner counts."""
         headers = {"Authorization": f"Bearer {staff_token}"}
         today = date.today()
@@ -658,9 +620,7 @@ class TestOutreachReports:
         assert stats["active_partners"] >= 2
 
     @pytest.mark.asyncio
-    async def test_report_visit_totals(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_report_visit_totals(self, async_client, staff_token, populated_data):
         """Test report includes visit totals."""
         headers = {"Authorization": f"Bearer {staff_token}"}
         today = date.today()
@@ -680,9 +640,7 @@ class TestOutreachReports:
         assert stats["total_attendees"] >= 25
 
     @pytest.mark.asyncio
-    async def test_report_cards_issued(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_report_cards_issued(self, async_client, staff_token, populated_data):
         """Test report includes cards issued metrics."""
         headers = {"Authorization": f"Bearer {staff_token}"}
         today = date.today()
@@ -700,9 +658,7 @@ class TestOutreachReports:
         assert stats["new_cards_from_outreach"] >= 3  # from completed_visit
 
     @pytest.mark.asyncio
-    async def test_report_items_circulated(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_report_items_circulated(self, async_client, staff_token, populated_data):
         """Test report includes items circulated."""
         headers = {"Authorization": f"Bearer {staff_token}"}
         today = date.today()
@@ -720,9 +676,7 @@ class TestOutreachReports:
         assert stats["bulk_items_checked_out"] >= 50
 
     @pytest.mark.asyncio
-    async def test_report_with_include_details(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_report_with_include_details(self, async_client, staff_token, populated_data):
         """Test report with include_details returns detailed breakdowns."""
         headers = {"Authorization": f"Bearer {staff_token}"}
         today = date.today()
@@ -748,9 +702,7 @@ class TestOutreachReports:
         assert len(data["bulk_checkout_details"]) >= 1
 
     @pytest.mark.asyncio
-    async def test_report_filter_by_partner_ids(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_report_filter_by_partner_ids(self, async_client, staff_token, populated_data):
         """Test report filtered by specific partner IDs."""
         headers = {"Authorization": f"Bearer {staff_token}"}
         today = date.today()
@@ -770,9 +722,7 @@ class TestOutreachReports:
         assert stats["total_visits"] >= 1
 
     @pytest.mark.asyncio
-    async def test_report_filter_by_partner_types(
-        self, async_client, staff_token, populated_data
-    ):
+    async def test_report_filter_by_partner_types(self, async_client, staff_token, populated_data):
         """Test report filtered by partner types."""
         headers = {"Authorization": f"Bearer {staff_token}"}
         today = date.today()
@@ -791,9 +741,7 @@ class TestOutreachReports:
         assert stats["total_partners"] >= 1
 
     @pytest.mark.asyncio
-    async def test_report_invalid_date_range(
-        self, async_client, staff_token
-    ):
+    async def test_report_invalid_date_range(self, async_client, staff_token):
         """Test report with start_date after end_date returns 400."""
         headers = {"Authorization": f"Bearer {staff_token}"}
         today = date.today()
@@ -829,15 +777,11 @@ class TestOutreachReports:
             "start_date": str(today - timedelta(days=30)),
             "end_date": str(today),
         }
-        response = await async_client.post(
-            "/api/v1/outreach/reports", json=payload
-        )
+        response = await async_client.post("/api/v1/outreach/reports", json=payload)
         assert response.status_code in [401, 403]
 
     @pytest.mark.asyncio
-    async def test_report_empty_date_range(
-        self, async_client, staff_token
-    ):
+    async def test_report_empty_date_range(self, async_client, staff_token):
         """Test report with date range containing no data returns zero metrics."""
         headers = {"Authorization": f"Bearer {staff_token}"}
         payload = {

@@ -47,6 +47,7 @@ from app.models.user import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_patron(
     email: str,
     first_name: str = "Jamie",
@@ -495,12 +496,14 @@ class TestLibraryCardWithoutStandardId:
         details (shelter ID number, social worker reference, etc.)."""
         import json
 
-        alt_id = json.dumps({
-            "alternative_id_type": "shelter_id",
-            "alternative_id_number": "SM-2026-4421",
-            "issuing_organization": "City Mission Shelter",
-            "verified_by_staff": True,
-        })
+        alt_id = json.dumps(
+            {
+                "alternative_id_type": "shelter_id",
+                "alternative_id_number": "SM-2026-4421",
+                "issuing_organization": "City Mission Shelter",
+                "verified_by_staff": True,
+            }
+        )
         patron = _make_patron(
             "alt.id@lsc.test",
             custom_fields=alt_id,
@@ -571,6 +574,7 @@ class TestTraumaInformedFinePolicies:
             user_id=patron.id,
             item_id=item.id,
             status=CheckoutStatus.returned,
+            checked_out_at=datetime.now(timezone.utc) - timedelta(days=44),
             due_date=datetime.now(timezone.utc) - timedelta(days=30),
             returned_at=datetime.now(timezone.utc),
         )
@@ -811,7 +815,7 @@ class TestSensitiveStaffNotes:
             limited_mobility_assistance_needed=False,
             needs_extra_time_checkout=True,
             preference_notes="Patron prefers audio — may not have reliable reading light. "
-                             "Allow extra checkout time as they may not visit frequently.",
+            "Allow extra checkout time as they may not visit frequently.",
             set_by_id=staff.id,
         )
         test_db.add(pref)
@@ -880,6 +884,7 @@ class TestSocialServicesConnection:
             ResourceCategory,
             CircleType,
         )
+
         assert ResourceCategory.legal_rights is not None
         assert CircleType.social_integration is not None
 
@@ -1063,8 +1068,8 @@ class TestDignityInSystemDesign:
     async def test_homebond_and_bookmobile_roles_exist(self):
         """HOMEBOND and BOOKMOBILE roles bring library services to people
         who can't easily come to the library — inclusive design."""
-        assert UserRole.HOMEBOND.value == "HOMEBOND"
-        assert UserRole.BOOKMOBILE.value == "BOOKMOBILE"
+        assert UserRole.HOMEBOND.value == "homebond"
+        assert UserRole.BOOKMOBILE.value == "bookmobile"
 
     @pytest.mark.integration
     async def test_language_preference_field_exists(self):

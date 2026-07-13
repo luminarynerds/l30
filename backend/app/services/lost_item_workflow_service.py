@@ -18,10 +18,7 @@ from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.fine import Fine, FineStatus, FineType
 from ..models.inventory import ItemCopy, ItemCondition
-from ..models.lost_damaged import (
-    LostItemRecord, LostItemStatus, LostItemType,
-    LostDamagedSettings
-)
+from ..models.lost_damaged import LostItemRecord, LostItemStatus, LostItemType, LostDamagedSettings
 from ..models.user import User
 from . import operations_audit_service as ops_audit
 
@@ -60,7 +57,6 @@ class FoundItemResult:
 
 
 class LostItemWorkflowService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
         self._settings_cache = None
@@ -71,6 +67,7 @@ class LostItemWorkflowService:
         branch_location: Optional[str] = None,
     ) -> LostDamagedSettings:
         from ..core.branch_resolver import label_to_branch_id
+
         if branch_id is None:
             branch_id = label_to_branch_id(branch_location)
 
@@ -79,7 +76,7 @@ class LostItemWorkflowService:
             result = await self.db.execute(
                 select(LostDamagedSettings).where(
                     LostDamagedSettings.branch_id == branch_id,
-                    LostDamagedSettings.is_active == True
+                    LostDamagedSettings.is_active == True,
                 )
             )
             branch_settings = result.scalar_one_or_none()
@@ -91,7 +88,7 @@ class LostItemWorkflowService:
             select(LostDamagedSettings).where(
                 LostDamagedSettings.branch_id == None,
                 LostDamagedSettings.branch_location == None,
-                LostDamagedSettings.is_active == True
+                LostDamagedSettings.is_active == True,
             )
         )
         system_settings = result.scalar_one_or_none()
@@ -99,7 +96,7 @@ class LostItemWorkflowService:
         if system_settings:
             return system_settings
 
-        # Return default settings from config
+        # Return default settings from config.
         default_settings = LostDamagedSettings(
             lost_item_processing_fee=Decimal(str(settings.lost_item_processing_fee)),
             default_replacement_cost=Decimal(str(settings.lost_item_default_replacement_cost)),
@@ -108,6 +105,16 @@ class LostItemWorkflowService:
             found_item_credit_percentage=Decimal(str(settings.found_item_credit_percentage)),
             found_item_grace_period_days=settings.found_item_grace_period_days,
         )
+        # This row is never INSERTed, so SQLAlchemy has not applied any column
+        # defaults to it -- every field not set above would read back as None,
+        # including the notify_* flags (real default True), silently disabling
+        # patron notifications. Apply the model's own defaults, as an INSERT would.
+        for column in LostDamagedSettings.__table__.columns:
+            if getattr(default_settings, column.name, None) is not None:
+                continue
+            default = column.default
+            if default is not None and default.is_scalar:
+                setattr(default_settings, column.name, default.arg)
         return default_settings
 
     def calculate_replacement_cost(
@@ -125,7 +132,9 @@ class LostItemWorkflowService:
             item_price = Decimal(str(item_copy.replacement_cost))
             source = "item_copy"
         # Try CatalogItem price (from purchase order acquisition cost)
-        elif item_copy and item_copy.purchase_order_item and item_copy.purchase_order_item.unit_price:
+        elif (
+            item_copy and item_copy.purchase_order_item and item_copy.purchase_order_item.unit_price
+        ):
             item_price = Decimal(str(item_copy.purchase_order_item.unit_price))
             source = "catalog_item"
         # Fall back to default
@@ -136,17 +145,14 @@ class LostItemWorkflowService:
         total = item_price + processing_fee
 
         return ReplacementCostBreakdown(
-            item_price=item_price,
-            processing_fee=processing_fee,
-            total=total,
-            source=source
+            item_price=item_price, processing_fee=processing_fee, total=total, source=source
         )
 
     async def mark_item_lost(
         self,
         checkout_id: int,
         lost_type: LostItemType,
-        reported_by: User,
+        reported_by: Optional[User],
         report_notes: Optional[str] = None,
         custom_replacement_cost: Optional[Decimal] = None,
         send_notification: bool = True,
@@ -158,7 +164,7 @@ class LostItemWorkflowService:
             .options(
                 selectinload(Checkout.user),
                 selectinload(Checkout.item),
-                selectinload(Checkout.item_copy).selectinload(ItemCopy.purchase_order_item)
+                selectinload(Checkout.item_copy).selectinload(ItemCopy.purchase_order_item),
             )
             .where(Checkout.id == checkout_id)
             .with_for_update()
@@ -172,19 +178,23 @@ class LostItemWorkflowService:
                 fine=None,
                 notification_sent=False,
                 message="Checkout not found",
-                replacement_cost=None
+                replacement_cost=None,
             )
 
         # Check if already marked lost
-        if checkout.status in [CheckoutStatus.lost, CheckoutStatus.lost_by_patron,
-                               CheckoutStatus.lost_in_transit, CheckoutStatus.claims_returned]:
+        if checkout.status in [
+            CheckoutStatus.lost,
+            CheckoutStatus.lost_by_patron,
+            CheckoutStatus.lost_in_transit,
+            CheckoutStatus.claims_returned,
+        ]:
             return LostItemWorkflowResult(
                 success=False,
                 lost_item_record=None,
                 fine=None,
                 notification_sent=False,
                 message="Item is already marked as lost",
-                replacement_cost=None
+                replacement_cost=None,
             )
 
         # Get settings
@@ -198,14 +208,14 @@ class LostItemWorkflowService:
                 item_price=custom_replacement_cost,
                 processing_fee=Decimal("0.00"),
                 total=custom_replacement_cost,
-                source="custom"
+                source="custom",
             )
         else:
             cost_breakdown = self.calculate_replacement_cost(
                 item_copy=checkout.item_copy,
                 catalog_item=checkout.item,
                 processing_fee=workflow_settings.lost_item_processing_fee,
-                default_cost=workflow_settings.default_replacement_cost
+                default_cost=workflow_settings.default_replacement_cost,
             )
 
         # Calculate days overdue
@@ -247,7 +257,10 @@ class LostItemWorkflowService:
             replacement_cost=cost_breakdown.total,
             days_overdue_at_loss=days_overdue,
             report_notes=report_notes,
-            reported_by_id=reported_by.id,
+            # None for automated conversions -- no human reported it. The column
+            # is nullable; the old code passed an in-memory User(id=0) that was
+            # never inserted, tripping the users FK on every scheduled run.
+            reported_by_id=reported_by.id if reported_by else None,
             reported_at=now,
             last_known_location=checkout.item_copy.location if checkout.item_copy else None,
         )
@@ -339,7 +352,7 @@ class LostItemWorkflowService:
             fine=fine,
             notification_sent=notification_sent,
             message="Item marked as lost successfully",
-            replacement_cost=cost_breakdown
+            replacement_cost=cost_breakdown,
         )
 
     async def process_found_item(
@@ -358,7 +371,7 @@ class LostItemWorkflowService:
                 selectinload(LostItemRecord.catalog_item),
                 selectinload(LostItemRecord.patron),
                 selectinload(LostItemRecord.checkout),
-                selectinload(LostItemRecord.fine)
+                selectinload(LostItemRecord.fine),
             )
             .where(LostItemRecord.id == lost_record_id)
             .with_for_update()
@@ -373,7 +386,7 @@ class LostItemWorkflowService:
                 credit_fine=None,
                 item_restored=False,
                 notification_sent=False,
-                message="Lost item record not found"
+                message="Lost item record not found",
             )
 
         # Check if already resolved
@@ -385,7 +398,7 @@ class LostItemWorkflowService:
                 credit_fine=None,
                 item_restored=False,
                 notification_sent=False,
-                message="This lost item has already been resolved"
+                message="This lost item has already been resolved",
             )
 
         # Get settings
@@ -406,7 +419,9 @@ class LostItemWorkflowService:
                 if workflow_settings.found_item_full_credit:
                     credit_amount = lost_record.replacement_cost
                 else:
-                    credit_percentage = workflow_settings.found_item_credit_percentage / Decimal("100")
+                    credit_percentage = workflow_settings.found_item_credit_percentage / Decimal(
+                        "100"
+                    )
                     credit_amount = lost_record.replacement_cost * credit_percentage
 
                 # Handle the original fine
@@ -416,8 +431,9 @@ class LostItemWorkflowService:
                         lost_record.fine.status = FineStatus.waived
                         lost_record.fine.waived_at = now
                         lost_record.fine.waived_by_id = found_by.id
-                        lost_record.fine.notes = (lost_record.fine.notes or "") + \
-                            f"\nWaived: Item found and returned on {now.strftime('%Y-%m-%d')}"
+                        lost_record.fine.notes = (
+                            lost_record.fine.notes or ""
+                        ) + f"\nWaived: Item found and returned on {now.strftime('%Y-%m-%d')}"
                     elif lost_record.fine.status in [FineStatus.paid, FineStatus.partial]:
                         # Create a credit fine (negative amount adjustment)
                         amount_to_credit = min(credit_amount, lost_record.fine.amount_paid)
@@ -482,7 +498,7 @@ class LostItemWorkflowService:
             credit_fine=credit_fine,
             item_restored=item_restored,
             notification_sent=notification_sent,
-            message="Found item processed successfully"
+            message="Found item processed successfully",
         )
 
     async def write_off_lost_item(
@@ -506,7 +522,7 @@ class LostItemWorkflowService:
                 fine=None,
                 notification_sent=False,
                 message="Lost item record not found",
-                replacement_cost=None
+                replacement_cost=None,
             )
 
         now = datetime.now(timezone.utc)
@@ -532,7 +548,7 @@ class LostItemWorkflowService:
             fine=None,
             notification_sent=False,
             message="Lost item written off successfully",
-            replacement_cost=None
+            replacement_cost=None,
         )
 
     async def get_lost_items(
@@ -548,7 +564,7 @@ class LostItemWorkflowService:
             selectinload(LostItemRecord.patron),
             selectinload(LostItemRecord.catalog_item),
             selectinload(LostItemRecord.item_copy),
-            selectinload(LostItemRecord.fine)
+            selectinload(LostItemRecord.fine),
         )
 
         conditions = []
@@ -601,19 +617,17 @@ class LostItemWorkflowService:
             .options(
                 selectinload(Checkout.user),
                 selectinload(Checkout.item),
-                selectinload(Checkout.item_copy).selectinload(ItemCopy.purchase_order_item)
+                selectinload(Checkout.item_copy).selectinload(ItemCopy.purchase_order_item),
             )
             .where(
                 Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
-                Checkout.due_date < threshold_date
+                Checkout.due_date < threshold_date,
             )
             .with_for_update(skip_locked=True)
         )
         overdue_checkouts = result.scalars().all()
 
         results = []
-        # Create a system user for automated actions
-        system_user = User(id=0, first_name="System", last_name="Auto-Lost")
 
         for checkout in overdue_checkouts:
             if dry_run:
@@ -625,21 +639,23 @@ class LostItemWorkflowService:
                     checkout.item_copy,
                     checkout.item,
                     workflow_settings.lost_item_processing_fee,
-                    workflow_settings.default_replacement_cost
+                    workflow_settings.default_replacement_cost,
                 )
-                results.append(LostItemWorkflowResult(
-                    success=True,
-                    lost_item_record=None,
-                    fine=None,
-                    notification_sent=False,
-                    message=f"Would mark checkout {checkout.id} as lost",
-                    replacement_cost=cost
-                ))
+                results.append(
+                    LostItemWorkflowResult(
+                        success=True,
+                        lost_item_record=None,
+                        fine=None,
+                        notification_sent=False,
+                        message=f"Would mark checkout {checkout.id} as lost",
+                        replacement_cost=cost,
+                    )
+                )
             else:
                 result = await self.mark_item_lost(
                     checkout_id=checkout.id,
                     lost_type=LostItemType.OVERDUE_CONVERSION,
-                    reported_by=system_user,
+                    reported_by=None,
                     report_notes=f"Auto-converted from overdue after {threshold_days} days",
                     send_notification=False,
                     commit=False,
@@ -664,7 +680,11 @@ class LostItemWorkflowService:
                     if wf_settings.notify_patron_on_lost:
                         cost = wf_result.replacement_cost
                         if cost:
-                            days_overdue = max(0, (datetime.now(timezone.utc) - checkout.due_date).days) if checkout.due_date else 0
+                            days_overdue = (
+                                max(0, (datetime.now(timezone.utc) - checkout.due_date).days)
+                                if checkout.due_date
+                                else 0
+                            )
                             await self._send_lost_item_notification(
                                 patron=checkout.user,
                                 item=checkout.item,
@@ -686,7 +706,11 @@ class LostItemWorkflowService:
         account_url = routes.url(settings.frontend_url, routes.account_fines)
         item_title = item.title if item else "Unknown item"
         item_author = item.author if item else None
-        author_line = f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {item_author}</p>" if item_author else ""
+        author_line = (
+            f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">by {item_author}</p>'
+            if item_author
+            else ""
+        )
 
         type_descriptions = {
             LostItemType.LOST_BY_PATRON: "marked as lost",
@@ -699,31 +723,31 @@ class LostItemWorkflowService:
 
         html = f"""
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h2 style="color: {COLORS['heading']};">Item Marked as Lost</h2>
+            <h2 style="color: {COLORS["heading"]};">Item Marked as Lost</h2>
             <p>Hi {patron.first_name},</p>
             <p>The following item has been {type_desc}. A replacement fee has been added to your account.</p>
 
             <div style="background-color: #FEF3E2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #E89B44;">
-                <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item_title}</h3>
+                <h3 style="color: {COLORS["heading"]}; margin-top: 0;">{item_title}</h3>
                 {author_line}
 
                 <table style="width: 100%; margin-top: 15px;">
                     <tr>
-                        <td style="padding: 8px 0; font-weight: bold; color: {COLORS['heading']};">Item Value:</td>
+                        <td style="padding: 8px 0; font-weight: bold; color: {COLORS["heading"]};">Item Value:</td>
                         <td style="padding: 8px 0;">${cost_breakdown.item_price:.2f}</td>
                     </tr>
                     <tr>
-                        <td style="padding: 8px 0; font-weight: bold; color: {COLORS['heading']};">Processing Fee:</td>
+                        <td style="padding: 8px 0; font-weight: bold; color: {COLORS["heading"]};">Processing Fee:</td>
                         <td style="padding: 8px 0;">${cost_breakdown.processing_fee:.2f}</td>
                     </tr>
-                    <tr style="border-top: 1px solid {COLORS['divider']};">
-                        <td style="padding: 8px 0; font-weight: bold; color: {COLORS['heading']};">Total Due:</td>
+                    <tr style="border-top: 1px solid {COLORS["divider"]};">
+                        <td style="padding: 8px 0; font-weight: bold; color: {COLORS["heading"]};">Total Due:</td>
                         <td style="padding: 8px 0; color: #C0392B; font-weight: bold;">${cost_breakdown.total:.2f}</td>
                     </tr>
                 </table>
             </div>
 
-            <p style="color: {COLORS['body']};">
+            <p style="color: {COLORS["body"]};">
                 <strong>Found the item?</strong> If you locate this item and return it in good condition,
                 we may be able to waive or reduce the replacement fee. Please bring it to the library
                 as soon as possible.
@@ -731,14 +755,14 @@ class LostItemWorkflowService:
 
             <p style="text-align: center; margin: 30px 0;">
                 <a href="{account_url}"
-                   style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                   style="background-color: {COLORS["button"]}; color: white; padding: 12px 30px;
                           text-decoration: none; border-radius: 5px; display: inline-block;">
                     View My Account
                 </a>
             </p>
 
-            <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-            <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            <hr style="border: none; border-top: 1px solid {COLORS["divider"]}; margin: 30px 0;">
+            <p style="color: {COLORS["text_light"]}; font-size: 12px;">
                 {settings.app_name}<br>
                 If you believe this is an error or have questions, please contact the library.
             </p>
@@ -772,26 +796,26 @@ class LostItemWorkflowService:
 
         html = f"""
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h2 style="color: {COLORS['heading']};">Good News - Item Found!</h2>
+            <h2 style="color: {COLORS["heading"]};">Good News - Item Found!</h2>
             <p>Hi {patron.first_name},</p>
             <p>Great news! The following item that was previously marked as lost has been found:</p>
 
             <div style="background-color: #E8F4FD; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #3498DB;">
-                <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item_title}</h3>
+                <h3 style="color: {COLORS["heading"]}; margin-top: 0;">{item_title}</h3>
             </div>
 
             {credit_section}
 
             <p style="text-align: center; margin: 30px 0;">
                 <a href="{account_url}"
-                   style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                   style="background-color: {COLORS["button"]}; color: white; padding: 12px 30px;
                           text-decoration: none; border-radius: 5px; display: inline-block;">
                     View My Account
                 </a>
             </p>
 
-            <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-            <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            <hr style="border: none; border-top: 1px solid {COLORS["divider"]}; margin: 30px 0;">
+            <p style="color: {COLORS["text_light"]}; font-size: 12px;">
                 {settings.app_name}<br>
                 Thank you for your patience while we located this item.
             </p>

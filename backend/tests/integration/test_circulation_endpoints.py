@@ -10,6 +10,16 @@ from decimal import Decimal
 import pytest
 
 
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
+
+
 @pytest.fixture
 async def test_available_item(test_db):
     """Create a test catalog item that is available for checkout."""
@@ -31,9 +41,21 @@ async def test_available_item(test_db):
 
 
 @pytest.fixture
-async def test_checked_out_item(test_db):
-    """Create a test catalog item that is checked out."""
+async def test_checked_out_item(test_db, second_patron):
+    """Create a test catalog item that is checked out.
+
+    Availability is derived from active-loan counts against the item's
+    (real or virtual single-copy) copy count now, not the title-level
+    status field alone -- see app/services/checkout_service.py's
+    "Titles with no copy records... circulate as ONE virtual copy" note.
+    Flipping just item.status here (the old approach) left the sole
+    virtual copy uncounted-for, so both checkout-availability and
+    hold-ready-vs-pending logic saw it as free. Give it a real
+    outstanding loan (to a different patron) so it's actually unavailable.
+    """
+    from datetime import datetime, timedelta
     from app.models.catalog import CatalogItem, ItemStatus
+    from app.models.circulation import Checkout, CheckoutStatus
 
     item = CatalogItem(
         title="Checked Out Book",
@@ -47,6 +69,16 @@ async def test_checked_out_item(test_db):
     test_db.add(item)
     await test_db.commit()
     await test_db.refresh(item)
+
+    loan = Checkout(
+        user_id=second_patron.id,
+        item_id=item.id,
+        status=CheckoutStatus.active,
+        checked_out_at=datetime.now(),
+        due_date=datetime.now() + timedelta(days=21),
+    )
+    test_db.add(loan)
+    await test_db.commit()
     return item
 
 
@@ -145,8 +177,8 @@ class TestCheckoutEndpoints:
         )
         assert response.status_code == 200
         data = response.json()
-        assert len(data) >= 1
-        assert data[0]["user_id"] == test_patron.id
+        assert len(data["data"]) >= 1
+        assert data["data"][0]["user_id"] == test_patron.id
 
     async def test_create_checkout_success(
         self, client, test_patron, test_user_data, test_available_item
@@ -159,16 +191,14 @@ class TestCheckoutEndpoints:
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         assert data["user_id"] == test_patron.id
         assert data["item_id"] == test_available_item.id
         assert data["status"] == "active"
         assert data["item_title"] == test_available_item.title
 
-    async def test_create_checkout_item_not_found(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_create_checkout_item_not_found(self, client, test_patron, test_user_data):
         """Test checkout fails when item not found."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         checkout_data = {"item_id": 99999}
@@ -178,7 +208,7 @@ class TestCheckoutEndpoints:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 404
-        assert "not found" in response.json()["detail"].lower()
+        assert "could not find" in _error_detail(response).lower()
 
     async def test_create_checkout_item_not_available(
         self, client, test_patron, test_user_data, test_checked_out_item
@@ -191,8 +221,8 @@ class TestCheckoutEndpoints:
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
-        assert "not available" in response.json()["detail"].lower()
+        assert response.status_code == 409
+        assert "checked out" in _error_detail(response).lower()
 
     async def test_create_checkout_already_has_item(
         self, client, test_patron, test_user_data, test_active_checkout, test_catalog_item
@@ -205,8 +235,8 @@ class TestCheckoutEndpoints:
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
-        assert "already" in response.json()["detail"].lower()
+        assert response.status_code == 409
+        assert "already" in _error_detail(response).lower()
 
     async def test_get_checkout_history(
         self, client, test_patron, test_user_data, test_active_checkout
@@ -219,7 +249,7 @@ class TestCheckoutEndpoints:
         )
         assert response.status_code == 200
         data = response.json()
-        assert isinstance(data, list)
+        assert isinstance(data["data"], list)
 
 
 @pytest.mark.integration
@@ -243,7 +273,7 @@ class TestHoldEndpoints:
             json=hold_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         assert data["user_id"] == test_patron.id
         assert data["item_id"] == test_checked_out_item.id
@@ -261,13 +291,13 @@ class TestHoldEndpoints:
             json=hold_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         assert data["status"] == "ready"
         assert data["notified_at"] is not None
 
     async def test_create_hold_rejects_unknown_pickup_location(
-        self, client, test_user_data, test_checked_out_item
+        self, client, test_patron, test_user_data, test_checked_out_item
     ):
         """Test hold creation validates pickup location before write."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
@@ -278,7 +308,7 @@ class TestHoldEndpoints:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "invalid pickup_location_id" in response.json()["detail"].lower()
+        assert "pickup location" in _error_detail(response).lower()
 
     async def test_create_hold_duplicate_fails(
         self, client, test_patron, test_user_data, test_catalog_item, test_hold
@@ -294,7 +324,7 @@ class TestHoldEndpoints:
         )
         # Should fail because test_hold already exists for this patron/item
         assert response.status_code == 400
-        assert "already" in response.json()["detail"].lower()
+        assert "already" in _error_detail(response).lower()
 
     async def test_create_hold_on_checked_out_item_fails(
         self, client, test_patron, test_user_data, test_active_checkout, test_catalog_item
@@ -308,11 +338,9 @@ class TestHoldEndpoints:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "checked out" in response.json()["detail"].lower()
+        assert "checked out" in _error_detail(response).lower()
 
-    async def test_list_patron_holds(
-        self, client, test_patron, test_user_data, test_hold
-    ):
+    async def test_list_patron_holds(self, client, test_patron, test_user_data, test_hold):
         """Test patron can view their holds."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.get(
@@ -321,8 +349,8 @@ class TestHoldEndpoints:
         )
         assert response.status_code == 200
         data = response.json()
-        assert len(data) >= 1
-        assert data[0]["user_id"] == test_patron.id
+        assert len(data["data"]) >= 1
+        assert data["data"][0]["user_id"] == test_patron.id
 
     async def test_hold_queue_position(
         self, client, test_db, test_patron, test_user_data, second_patron, test_checked_out_item
@@ -348,14 +376,12 @@ class TestHoldEndpoints:
             json=hold_data,
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         # Should be position 2
         assert data["position"] == 2
 
-    async def test_cancel_hold_success(
-        self, client, test_patron, test_user_data, test_hold
-    ):
+    async def test_cancel_hold_success(self, client, test_patron, test_user_data, test_hold):
         """Test patron can cancel their own pending hold."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.delete(
@@ -364,21 +390,20 @@ class TestHoldEndpoints:
         )
         assert response.status_code == 204
 
-    async def test_cancel_hold_with_reason(
-        self, client, test_patron, test_user_data, test_hold
-    ):
+    async def test_cancel_hold_with_reason(self, client, test_patron, test_user_data, test_hold):
         """Test patron can cancel hold with a reason."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
-        response = await client.delete(
+        # httpx's AsyncClient.delete() no longer accepts a json= body kwarg
+        # directly; use .request() for a DELETE with a JSON payload.
+        response = await client.request(
+            "DELETE",
             f"/api/v1/circulation/holds/{test_hold.id}",
             headers={"Authorization": f"Bearer {token}"},
             json={"reason": "No longer needed"},
         )
         assert response.status_code == 204
 
-    async def test_cancel_hold_not_found(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_cancel_hold_not_found(self, client, test_patron, test_user_data):
         """Test cancelling non-existent hold fails."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.delete(
@@ -409,7 +434,7 @@ class TestHoldEndpoints:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "cannot cancel" in response.json()["detail"].lower()
+        assert "already been cancelled" in _error_detail(response).lower()
 
     async def test_cancel_hold_fulfilled_fails(
         self, client, test_db, test_patron, test_user_data, test_catalog_item
@@ -472,9 +497,7 @@ class TestReturnEndpoints:
         assert data["status"] == "returned"
         assert data["returned_at"] is not None
 
-    async def test_return_item_not_found(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_return_item_not_found(self, client, test_patron, test_user_data):
         """Test return fails for non-existent checkout."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.post(
@@ -482,7 +505,7 @@ class TestReturnEndpoints:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 404
-        assert "not found" in response.json()["detail"].lower()
+        assert "couldn't find" in _error_detail(response).lower()
 
     async def test_return_already_returned(
         self, client, test_db, test_patron, test_user_data, test_active_checkout
@@ -501,10 +524,17 @@ class TestReturnEndpoints:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "not active" in response.json()["detail"].lower()
+        assert "already been returned" in _error_detail(response).lower()
 
     async def test_return_triggers_next_hold(
-        self, client, test_db, test_patron, test_user_data, test_active_checkout, test_catalog_item, second_patron
+        self,
+        client,
+        test_db,
+        test_patron,
+        test_user_data,
+        test_active_checkout,
+        test_catalog_item,
+        second_patron,
     ):
         """Test returning item notifies next person in hold queue."""
         from app.models.circulation import Hold, HoldStatus
@@ -584,9 +614,7 @@ class TestOverdueHandling:
             assert fine.status == FineStatus.unpaid
             assert fine.amount > Decimal("0")
 
-    async def test_get_user_fines(
-        self, client, test_patron, test_user_data, test_fine
-    ):
+    async def test_get_user_fines(self, client, test_patron, test_user_data, test_fine):
         """Test patron can view their fines."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.get(
@@ -595,12 +623,10 @@ class TestOverdueHandling:
         )
         assert response.status_code == 200
         data = response.json()
-        assert isinstance(data, list)
-        assert len(data) >= 1
+        assert isinstance(data["data"], list)
+        assert len(data["data"]) >= 1
 
-    async def test_get_fines_summary(
-        self, client, test_patron, test_user_data, test_fine
-    ):
+    async def test_get_fines_summary(self, client, test_patron, test_user_data, test_fine):
         """Test patron can view fines summary."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.get(
@@ -629,9 +655,7 @@ class TestOverdueHandling:
         new_due = datetime.fromisoformat(data["due_date"].replace("Z", "+00:00"))
         assert new_due > original_due_date.replace(tzinfo=new_due.tzinfo)
 
-    async def test_renew_checkout_not_found(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_renew_checkout_not_found(self, client, test_patron, test_user_data):
         """Test renewal fails for non-existent checkout."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.post(
@@ -641,7 +665,14 @@ class TestOverdueHandling:
         assert response.status_code == 404
 
     async def test_renew_fails_when_hold_exists(
-        self, client, test_db, test_patron, test_user_data, test_active_checkout, test_catalog_item, second_patron
+        self,
+        client,
+        test_db,
+        test_patron,
+        test_user_data,
+        test_active_checkout,
+        test_catalog_item,
+        second_patron,
     ):
         """Test renewal fails when holds exist on the item."""
         from app.models.circulation import Hold, HoldStatus
@@ -661,8 +692,8 @@ class TestOverdueHandling:
             f"/api/v1/circulation/renew/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
-        assert "hold" in response.json()["detail"].lower()
+        assert response.status_code == 409
+        assert "waiting" in _error_detail(response).lower()
 
     async def test_renew_fails_when_already_returned(
         self, client, test_db, test_patron, test_user_data, test_active_checkout
@@ -679,8 +710,8 @@ class TestOverdueHandling:
             f"/api/v1/circulation/renew/{test_active_checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
-        assert "active" in response.json()["detail"].lower()
+        assert response.status_code == 409
+        assert "cannot be renewed" in _error_detail(response).lower()
 
     async def test_renew_limit_enforced(
         self, client, test_db, test_patron, test_user_data, test_active_checkout
@@ -696,7 +727,7 @@ class TestOverdueHandling:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "limit" in response.json()["detail"].lower()
+        assert "maximum" in _error_detail(response).lower()
 
 
 @pytest.mark.integration
@@ -748,17 +779,15 @@ class TestCheckoutLimits:
             json={"item_id": new_item.id},
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert response.status_code == 400
-        assert "limit" in response.json()["detail"].lower()
+        assert response.status_code == 422
+        assert "limit" in _error_detail(response).lower()
 
 
 @pytest.mark.integration
 class TestHoldLimits:
     """Test hold limit enforcement."""
 
-    async def test_hold_limit_prevents_new_hold(
-        self, client, test_db, test_patron, test_user_data
-    ):
+    async def test_hold_limit_prevents_new_hold(self, client, test_db, test_patron, test_user_data):
         """Test that hold limit prevents new holds."""
         from app.models.catalog import CatalogItem, ItemStatus
         from app.models.circulation import Hold, HoldStatus
@@ -802,7 +831,7 @@ class TestHoldLimits:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "limit" in response.json()["detail"].lower()
+        assert "maximum" in _error_detail(response).lower()
 
     async def test_patron_on_way_unified_endpoint(
         self, client, test_db, test_patron, test_user_data, test_available_item
@@ -833,7 +862,13 @@ class TestHoldLimits:
         assert "message" in data
 
     async def test_patron_on_way_status_endpoint(
-        self, client, test_db, test_patron, test_user_data, test_available_item, test_checked_out_item
+        self,
+        client,
+        test_db,
+        test_patron,
+        test_user_data,
+        test_available_item,
+        test_checked_out_item,
     ):
         """Test GET /circulation/patron-on-way/status endpoint."""
         from app.models.circulation import Hold, HoldStatus
@@ -945,7 +980,7 @@ class TestHoldLimits:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "ready" in response.json()["detail"].lower()
+        assert "ready" in _error_detail(response).lower()
 
     async def test_patron_on_way_cancel_not_on_way_fails(
         self, client, test_db, test_patron, test_user_data, test_available_item
@@ -969,7 +1004,7 @@ class TestHoldLimits:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "not marked" in response.json()["detail"].lower()
+        assert "on-my-way signal" in _error_detail(response).lower()
 
     async def test_patron_on_way_authorization(
         self, client, test_db, test_patron, test_user_data, test_available_item

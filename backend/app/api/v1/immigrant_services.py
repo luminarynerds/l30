@@ -25,37 +25,75 @@ from sqlalchemy import select
 
 from ...core.database import get_db
 from ...models.immigrant_services import (
-    CitizenshipResource, ESLClass, ESLEnrollment,
-    ConversationCircle, CulturalProgram, CulturalProgramRegistration,
-    TranslationService, TranslationRequest,
-    CommunityLiaisonContact, MultilingualResource,
-    WelcomePacket, WelcomePacketAssembly, WelcomePacketDistribution,
-    PartnerOrganization, ImpactStory,
-    ClassScheduleStatus, TranslationStatus, ImpactStoryStatus, PartnerStatus
+    CitizenshipResource,
+    ESLClass,
+    ESLEnrollment,
+    ConversationCircle,
+    CulturalProgram,
+    CulturalProgramRegistration,
+    TranslationService,
+    TranslationRequest,
+    CommunityLiaisonContact,
+    MultilingualResource,
+    WelcomePacket,
+    WelcomePacketAssembly,
+    WelcomePacketDistribution,
+    PartnerOrganization,
+    ImpactStory,
+    ClassScheduleStatus,
+    TranslationStatus,
+    ImpactStoryStatus,
+    PartnerStatus,
 )
 from ...schemas.immigrant_services import (
-    CitizenshipResourceCreate, CitizenshipResourceUpdate, CitizenshipResourceResponse,
+    CitizenshipResourceCreate,
+    CitizenshipResourceUpdate,
+    CitizenshipResourceResponse,
     CitizenshipResourceListResponse,
-    ESLClassCreate, ESLClassUpdate, ESLClassResponse, ESLClassListResponse,
-    ESLEnrollmentCreate, ESLEnrollmentUpdate, ESLEnrollmentResponse,
-    ESLEnrollmentWithPatronResponse, ESLEnrollmentWithPatronListResponse,
-    ConversationCircleCreate, ConversationCircleUpdate, ConversationCircleResponse,
+    ESLClassCreate,
+    ESLClassUpdate,
+    ESLClassResponse,
+    ESLClassListResponse,
+    ESLEnrollmentCreate,
+    ESLEnrollmentUpdate,
+    ESLEnrollmentResponse,
+    ESLEnrollmentWithPatronResponse,
+    ESLEnrollmentWithPatronListResponse,
+    ConversationCircleCreate,
+    ConversationCircleUpdate,
+    ConversationCircleResponse,
     ConversationCircleListResponse,
-    CulturalProgramCreate, CulturalProgramUpdate, CulturalProgramResponse,
+    CulturalProgramCreate,
+    CulturalProgramUpdate,
+    CulturalProgramResponse,
     CulturalProgramListResponse,
-    TranslationServiceCreate, TranslationServiceUpdate, TranslationServiceResponse,
+    TranslationServiceCreate,
+    TranslationServiceUpdate,
+    TranslationServiceResponse,
     TranslationServiceListResponse,
-    TranslationRequestCreate, TranslationRequestUpdate, TranslationRequestResponse,
+    TranslationRequestCreate,
+    TranslationRequestUpdate,
+    TranslationRequestResponse,
     TranslationRequestListResponse,
-    CommunityLiaisonContactCreate, CommunityLiaisonContactUpdate,
-    CommunityLiaisonContactResponse, CommunityLiaisonContactListResponse,
-    MultilingualResourceCreate, MultilingualResourceUpdate, MultilingualResourceResponse,
+    CommunityLiaisonContactCreate,
+    CommunityLiaisonContactUpdate,
+    CommunityLiaisonContactResponse,
+    CommunityLiaisonContactListResponse,
+    MultilingualResourceCreate,
+    MultilingualResourceUpdate,
+    MultilingualResourceResponse,
     MultilingualResourceListResponse,
-    WelcomePacketCreate, WelcomePacketUpdate, WelcomePacketResponse,
+    WelcomePacketCreate,
+    WelcomePacketUpdate,
+    WelcomePacketResponse,
     WelcomePacketListResponse,
-    PartnerOrganizationCreate, PartnerOrganizationUpdate, PartnerOrganizationResponse,
+    PartnerOrganizationCreate,
+    PartnerOrganizationUpdate,
+    PartnerOrganizationResponse,
     PartnerOrganizationListResponse,
-    ImpactStoryCreate, ImpactStoryUpdate, ImpactStoryResponse,
+    ImpactStoryCreate,
+    ImpactStoryUpdate,
+    ImpactStoryResponse,
     ImpactStoryListResponse,
 )
 from .dependencies import require_staff
@@ -68,7 +106,12 @@ router = APIRouter(prefix="/immigrant-services", tags=["immigrant-services"])
 # Citizenship Resources Routes
 # ============================================================================
 
-@router.post("/citizenship-resources", response_model=CitizenshipResourceResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/citizenship-resources",
+    response_model=CitizenshipResourceResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_citizenship_resource(
     resource_data: CitizenshipResourceCreate,
     db: AsyncSession = Depends(get_db),
@@ -105,11 +148,11 @@ async def list_citizenship_resources(
     if language:
         query = query.where(CitizenshipResource.languages_available.contains([language]))
 
-    total = await db.scalar(select(func.count(CitizenshipResource.id)).select_from(select(CitizenshipResource).where(
-        CitizenshipResource.is_active == (not is_active if not is_active else True)
-    ).subquery()))
+    total = await db.scalar(select(func.count()).select_from(query.subquery()))
 
-    result = await db.execute(query.order_by(desc(CitizenshipResource.created_at)).limit(limit).offset(offset))
+    result = await db.execute(
+        query.order_by(desc(CitizenshipResource.created_at)).limit(limit).offset(offset)
+    )
     items = result.scalars().all()
 
     return CitizenshipResourceListResponse(
@@ -170,6 +213,7 @@ async def delete_citizenship_resource(
 # ============================================================================
 # ESL Classes Routes
 # ============================================================================
+
 
 @router.post("/esl-classes", response_model=ESLClassResponse, status_code=status.HTTP_201_CREATED)
 async def create_esl_class(
@@ -265,7 +309,10 @@ async def delete_esl_class(
 # ESL Enrollments Routes
 # ============================================================================
 
-@router.post("/esl-enrollments", response_model=ESLEnrollmentResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/esl-enrollments", response_model=ESLEnrollmentResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_esl_enrollment(
     enrollment_data: ESLEnrollmentCreate,
     db: AsyncSession = Depends(get_db),
@@ -367,7 +414,12 @@ async def list_esl_class_enrollments(
 # Conversation Circles Routes
 # ============================================================================
 
-@router.post("/conversation-circles", response_model=ConversationCircleResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/conversation-circles",
+    response_model=ConversationCircleResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_conversation_circle(
     circle_data: ConversationCircleCreate,
     db: AsyncSession = Depends(get_db),
@@ -395,9 +447,13 @@ async def list_conversation_circles(
     if circle_type:
         query = query.where(ConversationCircle.circle_type == circle_type)
 
-    total = await db.scalar(select(func.count(ConversationCircle.id)).where(ConversationCircle.is_active == is_active))
+    total = await db.scalar(
+        select(func.count(ConversationCircle.id)).where(ConversationCircle.is_active == is_active)
+    )
 
-    result = await db.execute(query.order_by(ConversationCircle.start_date).limit(limit).offset(offset))
+    result = await db.execute(
+        query.order_by(ConversationCircle.start_date).limit(limit).offset(offset)
+    )
     items = result.scalars().all()
 
     return ConversationCircleListResponse(
@@ -444,7 +500,12 @@ async def update_conversation_circle(
 # Cultural Programs Routes
 # ============================================================================
 
-@router.post("/cultural-programs", response_model=CulturalProgramResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/cultural-programs",
+    response_model=CulturalProgramResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_cultural_program(
     program_data: CulturalProgramCreate,
     db: AsyncSession = Depends(get_db),
@@ -476,7 +537,9 @@ async def list_cultural_programs(
 
     total = await db.scalar(select(func.count(CulturalProgram.id)))
 
-    result = await db.execute(query.order_by(desc(CulturalProgram.event_date)).limit(limit).offset(offset))
+    result = await db.execute(
+        query.order_by(desc(CulturalProgram.event_date)).limit(limit).offset(offset)
+    )
     items = result.scalars().all()
 
     return CulturalProgramListResponse(
@@ -523,7 +586,12 @@ async def update_cultural_program(
 # Translation Services Routes
 # ============================================================================
 
-@router.post("/translation-services", response_model=TranslationServiceResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/translation-services",
+    response_model=TranslationServiceResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_translation_service(
     service_data: TranslationServiceCreate,
     db: AsyncSession = Depends(get_db),
@@ -554,7 +622,9 @@ async def list_translation_services(
     if target_language:
         query = query.where(TranslationService.target_language == target_language)
 
-    total = await db.scalar(select(func.count(TranslationService.id)).where(TranslationService.is_active == is_active))
+    total = await db.scalar(
+        select(func.count(TranslationService.id)).where(TranslationService.is_active == is_active)
+    )
 
     result = await db.execute(query.limit(limit).offset(offset))
     items = result.scalars().all()
@@ -603,7 +673,12 @@ async def update_translation_service(
 # Translation Requests Routes
 # ============================================================================
 
-@router.post("/translation-requests", response_model=TranslationRequestResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/translation-requests",
+    response_model=TranslationRequestResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_translation_request(
     request_data: TranslationRequestCreate,
     db: AsyncSession = Depends(get_db),
@@ -611,10 +686,8 @@ async def create_translation_request(
 ):
     """Create a new translation request."""
     from datetime import date
-    translation_request = TranslationRequest(
-        **request_data.model_dump(),
-        request_date=date.today()
-    )
+
+    translation_request = TranslationRequest(**request_data.model_dump(), request_date=date.today())
     db.add(translation_request)
     await db.commit()
     await db.refresh(translation_request)
@@ -636,7 +709,9 @@ async def list_translation_requests(
 
     total = await db.scalar(select(func.count(TranslationRequest.id)))
 
-    result = await db.execute(query.order_by(desc(TranslationRequest.request_date)).limit(limit).offset(offset))
+    result = await db.execute(
+        query.order_by(desc(TranslationRequest.request_date)).limit(limit).offset(offset)
+    )
     items = result.scalars().all()
 
     return TranslationRequestListResponse(
@@ -671,7 +746,12 @@ async def update_translation_request(
 # Community Liaison Contacts Routes
 # ============================================================================
 
-@router.post("/community-liaison-contacts", response_model=CommunityLiaisonContactResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/community-liaison-contacts",
+    response_model=CommunityLiaisonContactResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_community_liaison_contact(
     contact_data: CommunityLiaisonContactCreate,
     db: AsyncSession = Depends(get_db),
@@ -699,9 +779,15 @@ async def list_community_liaison_contacts(
     if role:
         query = query.where(CommunityLiaisonContact.role == role)
 
-    total = await db.scalar(select(func.count(CommunityLiaisonContact.id)).where(CommunityLiaisonContact.is_active == is_active))
+    total = await db.scalar(
+        select(func.count(CommunityLiaisonContact.id)).where(
+            CommunityLiaisonContact.is_active == is_active
+        )
+    )
 
-    result = await db.execute(query.order_by(CommunityLiaisonContact.last_name).limit(limit).offset(offset))
+    result = await db.execute(
+        query.order_by(CommunityLiaisonContact.last_name).limit(limit).offset(offset)
+    )
     items = result.scalars().all()
 
     return CommunityLiaisonContactListResponse(
@@ -712,7 +798,9 @@ async def list_community_liaison_contacts(
     )
 
 
-@router.get("/community-liaison-contacts/{contact_id}", response_model=CommunityLiaisonContactResponse)
+@router.get(
+    "/community-liaison-contacts/{contact_id}", response_model=CommunityLiaisonContactResponse
+)
 async def get_community_liaison_contact(
     contact_id: int,
     db: AsyncSession = Depends(get_db),
@@ -724,7 +812,9 @@ async def get_community_liaison_contact(
     return contact
 
 
-@router.patch("/community-liaison-contacts/{contact_id}", response_model=CommunityLiaisonContactResponse)
+@router.patch(
+    "/community-liaison-contacts/{contact_id}", response_model=CommunityLiaisonContactResponse
+)
 async def update_community_liaison_contact(
     contact_id: int,
     contact_data: CommunityLiaisonContactUpdate,
@@ -748,7 +838,12 @@ async def update_community_liaison_contact(
 # Multilingual Resources Routes
 # ============================================================================
 
-@router.post("/multilingual-resources", response_model=MultilingualResourceResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/multilingual-resources",
+    response_model=MultilingualResourceResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_multilingual_resource(
     resource_data: MultilingualResourceCreate,
     db: AsyncSession = Depends(get_db),
@@ -779,9 +874,15 @@ async def list_multilingual_resources(
     if resource_type:
         query = query.where(MultilingualResource.resource_type == resource_type)
 
-    total = await db.scalar(select(func.count(MultilingualResource.id)).where(MultilingualResource.is_active == is_active))
+    total = await db.scalar(
+        select(func.count(MultilingualResource.id)).where(
+            MultilingualResource.is_active == is_active
+        )
+    )
 
-    result = await db.execute(query.order_by(MultilingualResource.title).limit(limit).offset(offset))
+    result = await db.execute(
+        query.order_by(MultilingualResource.title).limit(limit).offset(offset)
+    )
     items = result.scalars().all()
 
     return MultilingualResourceListResponse(
@@ -828,7 +929,10 @@ async def update_multilingual_resource(
 # Welcome Packets Routes
 # ============================================================================
 
-@router.post("/welcome-packets", response_model=WelcomePacketResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/welcome-packets", response_model=WelcomePacketResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_welcome_packet(
     packet_data: WelcomePacketCreate,
     db: AsyncSession = Depends(get_db),
@@ -836,10 +940,8 @@ async def create_welcome_packet(
 ):
     """Create a new welcome packet."""
     from datetime import date
-    packet = WelcomePacket(
-        **packet_data.model_dump(),
-        creation_date=date.today()
-    )
+
+    packet = WelcomePacket(**packet_data.model_dump(), creation_date=date.today())
     db.add(packet)
     await db.commit()
     await db.refresh(packet)
@@ -860,7 +962,9 @@ async def list_welcome_packets(
     if packet_type:
         query = query.where(WelcomePacket.packet_type == packet_type)
 
-    total = await db.scalar(select(func.count(WelcomePacket.id)).where(WelcomePacket.is_active == is_active))
+    total = await db.scalar(
+        select(func.count(WelcomePacket.id)).where(WelcomePacket.is_active == is_active)
+    )
 
     result = await db.execute(query.order_by(WelcomePacket.title).limit(limit).offset(offset))
     items = result.scalars().all()
@@ -909,7 +1013,12 @@ async def update_welcome_packet(
 # Partner Organizations Routes
 # ============================================================================
 
-@router.post("/partner-organizations", response_model=PartnerOrganizationResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/partner-organizations",
+    response_model=PartnerOrganizationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_partner_organization(
     org_data: PartnerOrganizationCreate,
     db: AsyncSession = Depends(get_db),
@@ -985,7 +1094,10 @@ async def update_partner_organization(
 # Impact Stories Routes
 # ============================================================================
 
-@router.post("/impact-stories", response_model=ImpactStoryResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/impact-stories", response_model=ImpactStoryResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_impact_story(
     story_data: ImpactStoryCreate,
     db: AsyncSession = Depends(get_db),
@@ -993,10 +1105,8 @@ async def create_impact_story(
 ):
     """Create a new impact story."""
     from datetime import date
-    story = ImpactStory(
-        **story_data.model_dump(),
-        submitted_date=date.today()
-    )
+
+    story = ImpactStory(**story_data.model_dump(), submitted_date=date.today())
     db.add(story)
     await db.commit()
     await db.refresh(story)
@@ -1021,7 +1131,9 @@ async def list_impact_stories(
 
     total = await db.scalar(select(func.count(ImpactStory.id)))
 
-    result = await db.execute(query.order_by(desc(ImpactStory.submitted_date)).limit(limit).offset(offset))
+    result = await db.execute(
+        query.order_by(desc(ImpactStory.submitted_date)).limit(limit).offset(offset)
+    )
     items = result.scalars().all()
 
     return ImpactStoryListResponse(

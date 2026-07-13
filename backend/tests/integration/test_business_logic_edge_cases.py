@@ -11,7 +11,7 @@ Tests for critical edge cases:
 """
 
 import asyncio
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta, date, timezone
 from decimal import Decimal
 
 import pytest
@@ -47,7 +47,7 @@ class TestHoldExpirationEdgeCases:
     ):
         """Test that a ready hold is considered expired after 7 days."""
         # Create a hold that was set to ready 8 days ago (should be expired)
-        expired_time = datetime.now() - timedelta(days=8)
+        expired_time = datetime.now(timezone.utc) - timedelta(days=8)
         expires_at = expired_time + timedelta(days=7)  # Expired 1 day ago
 
         hold = Hold(
@@ -64,7 +64,7 @@ class TestHoldExpirationEdgeCases:
         await test_db.refresh(hold)
 
         # Verify the hold's expires_at is in the past
-        assert hold.expires_at < datetime.now(), "Hold should be past expiration"
+        assert hold.expires_at < datetime.now(timezone.utc), "Hold should be past expiration"
 
         # BUG DETECTED: The system has no mechanism to transition this to expired status
         # This hold remains "ready" indefinitely even though expires_at has passed
@@ -79,7 +79,7 @@ class TestHoldExpirationEdgeCases:
         test_catalog_item.status = ItemStatus.on_hold
 
         # Create an expired hold
-        expired_time = datetime.now() - timedelta(days=10)
+        expired_time = datetime.now(timezone.utc) - timedelta(days=10)
         hold = Hold(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
@@ -125,7 +125,7 @@ class TestHoldExpirationEdgeCases:
         await test_db.commit()
 
         # Create expired ready hold for patron1 (position 1)
-        expired_time = datetime.now() - timedelta(days=10)
+        expired_time = datetime.now(timezone.utc) - timedelta(days=10)
         hold1 = Hold(
             user_id=patron1.id,
             item_id=test_catalog_item.id,
@@ -142,7 +142,7 @@ class TestHoldExpirationEdgeCases:
             item_id=test_catalog_item.id,
             status=HoldStatus.pending,
             position=2,
-            created_at=datetime.now() - timedelta(days=5),
+            created_at=datetime.now(timezone.utc) - timedelta(days=5),
         )
 
         test_db.add_all([hold1, hold2])
@@ -161,7 +161,7 @@ class TestHoldExpirationEdgeCases:
     ):
         """Test hold at exactly the 7-day expiration boundary."""
         # Create hold that expires exactly now
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         hold = Hold(
             user_id=test_patron.id,
             item_id=test_catalog_item.id,
@@ -176,7 +176,7 @@ class TestHoldExpirationEdgeCases:
 
         # Hold at exact boundary - should this be expired or not?
         # Without an expiration check, it's neither handled
-        assert hold.expires_at <= datetime.now()
+        assert hold.expires_at <= datetime.now(timezone.utc)
         assert hold.status == HoldStatus.ready  # Still ready, never transitions
 
     @pytest.mark.asyncio
@@ -194,9 +194,9 @@ class TestHoldExpirationEdgeCases:
             item_id=test_catalog_item.id,
             status=HoldStatus.ready,
             position=1,
-            created_at=datetime.now() - timedelta(days=10),
-            notified_at=datetime.now() - timedelta(days=10),
-            expires_at=datetime.now() - timedelta(days=3),
+            created_at=datetime.now(timezone.utc) - timedelta(days=10),
+            notified_at=datetime.now(timezone.utc) - timedelta(days=10),
+            expires_at=datetime.now(timezone.utc) - timedelta(days=3),
         )
         test_db.add(hold)
         await test_db.commit()
@@ -283,13 +283,13 @@ class TestConcurrentCheckoutEdgeCases:
         checkout1 = Checkout(
             user_id=patron1.id,
             item_id=test_catalog_item.id,
-            due_date=datetime.now() + timedelta(days=21),
+            due_date=datetime.now(timezone.utc) + timedelta(days=21),
             status=CheckoutStatus.active,
         )
         checkout2 = Checkout(
             user_id=patron2.id,
             item_id=test_catalog_item.id,
-            due_date=datetime.now() + timedelta(days=21),
+            due_date=datetime.now(timezone.utc) + timedelta(days=21),
             status=CheckoutStatus.active,
         )
 
@@ -351,7 +351,7 @@ class TestConcurrentCheckoutEdgeCases:
             checkout = Checkout(
                 user_id=test_patron.id,
                 item_id=item.id,
-                due_date=datetime.now() + timedelta(days=21),
+                due_date=datetime.now(timezone.utc) + timedelta(days=21),
                 status=CheckoutStatus.active,
             )
             test_db.add(checkout)
@@ -385,13 +385,13 @@ class TestConcurrentCheckoutEdgeCases:
         checkout3 = Checkout(
             user_id=test_patron.id,
             item_id=items[2].id,
-            due_date=datetime.now() + timedelta(days=21),
+            due_date=datetime.now(timezone.utc) + timedelta(days=21),
             status=CheckoutStatus.active,
         )
         checkout4 = Checkout(
             user_id=test_patron.id,
             item_id=items[3].id,
-            due_date=datetime.now() + timedelta(days=21),
+            due_date=datetime.now(timezone.utc) + timedelta(days=21),
             status=CheckoutStatus.active,
         )
 
@@ -439,9 +439,9 @@ class TestConcurrentCheckoutEdgeCases:
             item_id=test_catalog_item.id,
             status=HoldStatus.ready,
             position=1,
-            created_at=datetime.now(),
-            notified_at=datetime.now(),
-            expires_at=datetime.now() + timedelta(days=7),
+            created_at=datetime.now(timezone.utc),
+            notified_at=datetime.now(timezone.utc),
+            expires_at=datetime.now(timezone.utc) + timedelta(days=7),
         )
         test_db.add(hold)
         await test_db.commit()
@@ -470,7 +470,7 @@ class TestConcurrentCheckoutEdgeCases:
         checkout1 = Checkout(
             user_id=patron.id,
             item_id=test_catalog_item.id,
-            due_date=datetime.now() + timedelta(days=21),
+            due_date=datetime.now(timezone.utc) + timedelta(days=21),
             status=CheckoutStatus.active,
         )
         test_db.add(checkout1)
@@ -481,7 +481,7 @@ class TestConcurrentCheckoutEdgeCases:
         checkout2 = Checkout(
             user_id=patron.id,
             item_id=test_catalog_item.id,
-            due_date=datetime.now() + timedelta(days=21),
+            due_date=datetime.now(timezone.utc) + timedelta(days=21),
             status=CheckoutStatus.active,
         )
         test_db.add(checkout2)
@@ -709,7 +709,17 @@ class TestReadingMinutesEdgeCases:
     async def test_negative_reading_minutes_handling(
         self, test_db: AsyncSession
     ):
-        """Test behavior if reading minutes somehow become negative."""
+        """A negative reading_minutes_owed is now rejected outright.
+
+        app/models/user.py added ck_user_reading_minutes_owed_non_negative
+        (CheckConstraint("reading_minutes_owed >= 0")) after this test was
+        written -- the DB no longer lets the "shouldn't happen" state exist
+        at all, so the old assertion (insert succeeds, balance clamps via
+        max(0, ...)) is obsolete. This now verifies the stronger guarantee:
+        the constraint rejects the insert.
+        """
+        from sqlalchemy.exc import IntegrityError
+
         child = User(
             email="child_negative@example.com",
             password_hash=hash_password("TestPassword123!"),
@@ -722,14 +732,9 @@ class TestReadingMinutesEdgeCases:
             reading_minutes_logged=0,
         )
         test_db.add(child)
-        await test_db.commit()
-
-        # Balance calculation handles negative gracefully
-        # max(0, -10 - 0) = max(0, -10) = 0
-        assert child.reading_minutes_balance == 0
-
-        # But the negative value persists in database
-        assert child.reading_minutes_owed == -10
+        with pytest.raises(IntegrityError):
+            await test_db.commit()
+        await test_db.rollback()
 
 
 # =============================================================================
@@ -980,9 +985,9 @@ class TestCombinedEdgeCases:
             item_id=test_catalog_item.id,
             status=HoldStatus.ready,
             position=1,
-            created_at=datetime.now() - timedelta(days=7),
-            notified_at=datetime.now() - timedelta(days=7),
-            expires_at=datetime.now() + timedelta(seconds=1),  # About to expire
+            created_at=datetime.now(timezone.utc) - timedelta(days=7),
+            notified_at=datetime.now(timezone.utc) - timedelta(days=7),
+            expires_at=datetime.now(timezone.utc) + timedelta(seconds=1),  # About to expire
         )
         test_db.add(hold)
         await test_db.commit()
@@ -993,7 +998,7 @@ class TestCombinedEdgeCases:
         # User tries to checkout - hold is expired but status is still "ready"
         await test_db.refresh(hold)
 
-        assert hold.expires_at < datetime.now(), "Hold should be expired"
+        assert hold.expires_at < datetime.now(timezone.utc), "Hold should be expired"
         assert hold.status == HoldStatus.ready, \
             "Hold status not updated even though expired"
 
@@ -1001,7 +1006,7 @@ class TestCombinedEdgeCases:
         checkout = Checkout(
             user_id=patron.id,
             item_id=test_catalog_item.id,
-            due_date=datetime.now() + timedelta(days=21),
+            due_date=datetime.now(timezone.utc) + timedelta(days=21),
             status=CheckoutStatus.active,
         )
         test_db.add(checkout)

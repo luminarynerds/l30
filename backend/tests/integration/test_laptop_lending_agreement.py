@@ -252,9 +252,7 @@ class TestLaptopAgreementTemplate:
 class TestSignAgreement:
     """Test the agreement signing flow through the service layer."""
 
-    async def test_sign_laptop_agreement(
-        self, test_db: AsyncSession, patron: User
-    ):
+    async def test_sign_laptop_agreement(self, test_db: AsyncSession, patron: User):
         """Patron signs a laptop lending agreement."""
         # Step 1: Create the agreement
         agreement = await equipment_service.get_or_create_agreement(
@@ -313,9 +311,7 @@ class TestSignAgreement:
             )
         assert "already signed" in str(exc_info.value.detail).lower()
 
-    async def test_sign_nonexistent_agreement_raises_404(
-        self, test_db: AsyncSession, patron: User
-    ):
+    async def test_sign_nonexistent_agreement_raises_404(self, test_db: AsyncSession, patron: User):
         """Signing a non-existent agreement raises 404."""
         with pytest.raises(Exception) as exc_info:
             await equipment_service.sign_agreement(
@@ -336,9 +332,7 @@ class TestSignAgreement:
 class TestAgreementStatusAfterSigning:
     """Verify agreement status reflects signed state correctly."""
 
-    async def test_agreement_status_shows_signed_true(
-        self, test_db: AsyncSession, patron: User
-    ):
+    async def test_agreement_status_shows_signed_true(self, test_db: AsyncSession, patron: User):
         """After signing, check_patron_agreement returns True."""
         # Create and sign agreement
         agreement = await equipment_service.get_or_create_agreement(
@@ -417,9 +411,7 @@ class TestAgreementStatusAfterSigning:
 
         assert has_valid is False
 
-    async def test_agreement_is_valid_property(
-        self, test_db: AsyncSession, patron: User
-    ):
+    async def test_agreement_is_valid_property(self, test_db: AsyncSession, patron: User):
         """The is_valid property on the model returns True after signing."""
         agreement = await equipment_service.get_or_create_agreement(
             db=test_db,
@@ -685,9 +677,7 @@ class TestVisitCompletionWithMetrics:
         await test_db.commit()
 
         # Query back from database
-        result = await test_db.execute(
-            select(OutreachVisit).where(OutreachVisit.id == visit_id)
-        )
+        result = await test_db.execute(select(OutreachVisit).where(OutreachVisit.id == visit_id))
         fetched = result.scalar_one()
 
         assert fetched.status == "completed"
@@ -781,9 +771,7 @@ class TestVisitCancellation:
         await test_db.commit()
 
         # Query back
-        result = await test_db.execute(
-            select(OutreachVisit).where(OutreachVisit.id == visit_id)
-        )
+        result = await test_db.execute(select(OutreachVisit).where(OutreachVisit.id == visit_id))
         fetched = result.scalar_one()
 
         assert fetched.status == "cancelled"

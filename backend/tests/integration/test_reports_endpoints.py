@@ -61,13 +61,32 @@ async def test_multiple_checkouts(test_db, test_patron, test_catalog_item):
 
 
 @pytest.fixture
-async def test_ready_hold(test_db, test_patron, test_catalog_item):
-    """Create a hold that is ready for pickup."""
+async def test_ready_hold(test_db, test_patron):
+    """Create a hold that is ready for pickup.
+
+    Uses its own CatalogItem rather than the shared test_catalog_item: the
+    conftest `test_hold` fixture (status=pending) already holds
+    (test_patron, test_catalog_item), and ix_active_user_item_hold is a
+    partial unique index on (user_id, item_id) WHERE status IN ('pending',
+    'ready') -- reusing test_catalog_item here would collide whenever a
+    test pulls in both fixtures together.
+    """
+    from app.models.catalog import CatalogItem, ItemStatus, ItemType
     from app.models.circulation import Hold, HoldStatus
+
+    item = CatalogItem(
+        title="Ready Hold Test Item",
+        author="Test Author",
+        isbn="978-0-999999-99-9",
+        item_type=ItemType.book,
+        status=ItemStatus.on_hold,
+    )
+    test_db.add(item)
+    await test_db.flush()
 
     hold = Hold(
         user_id=test_patron.id,
-        item_id=test_catalog_item.id,
+        item_id=item.id,
         status=HoldStatus.ready,
         position=1,
         created_at=datetime.now(),
@@ -113,8 +132,7 @@ class TestCirculationReports:
         """Test daily stats returns proper structure with authenticated staff user."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/reports/circulation/daily",
-            headers={"Authorization": f"Bearer {token}"}
+            "/api/v1/reports/circulation/daily", headers={"Authorization": f"Bearer {token}"}
         )
         assert response.status_code == 200
         data = response.json()
@@ -136,12 +154,13 @@ class TestCirculationReports:
         # Verify counts are reasonable (should have at least 1 active checkout from fixture)
         assert data["active_checkouts"] >= 1
 
-    async def test_overdue_items_report(self, client, test_staff, test_staff_data, test_overdue_checkout):
+    async def test_overdue_items_report(
+        self, client, test_staff, test_staff_data, test_overdue_checkout
+    ):
         """Test overdue items report returns list of overdue checkouts."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/reports/circulation/overdue",
-            headers={"Authorization": f"Bearer {token}"}
+            "/api/v1/reports/circulation/overdue", headers={"Authorization": f"Bearer {token}"}
         )
         assert response.status_code == 200
         data = response.json()
@@ -161,19 +180,25 @@ class TestCirculationReports:
         overdue_item = data["items"][0]
         assert "checkout_id" in overdue_item
         assert "patron_name" in overdue_item
-        assert "patron_email" in overdue_item
+        # @pii_filtered (app/api/v1/reports.py) drops the raw patron_email
+        # for roles below SENSITIVE clearance (STAFF is INTERNAL) and emits
+        # patron_email_masked instead -- see app/core/pii_scope.py's
+        # _MASKABLE_FIELDS / filter_patron_data.
+        assert "patron_email" in overdue_item or "patron_email_masked" in overdue_item
         assert "item_title" in overdue_item
         assert "due_date" in overdue_item
         assert "days_overdue" in overdue_item
         assert isinstance(overdue_item["days_overdue"], int)
         assert overdue_item["days_overdue"] >= 0
 
-    async def test_popular_items_report(self, client, test_staff, test_staff_data, test_multiple_checkouts):
+    async def test_popular_items_report(
+        self, client, test_staff, test_staff_data, test_multiple_checkouts
+    ):
         """Test popular items report returns ranked items by checkout count."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
             "/api/v1/reports/circulation/popular?days=30&limit=10",
-            headers={"Authorization": f"Bearer {token}"}
+            headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
         data = response.json()
@@ -196,12 +221,13 @@ class TestCirculationReports:
         assert isinstance(popular_item["checkout_count"], int)
         assert popular_item["checkout_count"] > 0
 
-    async def test_holds_stats(self, client, test_staff, test_staff_data, test_hold, test_ready_hold):
+    async def test_holds_stats(
+        self, client, test_staff, test_staff_data, test_hold, test_ready_hold
+    ):
         """Test hold queue statistics endpoint."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/reports/circulation/holds",
-            headers={"Authorization": f"Bearer {token}"}
+            "/api/v1/reports/circulation/holds", headers={"Authorization": f"Bearer {token}"}
         )
         assert response.status_code == 200
         data = response.json()
@@ -230,12 +256,13 @@ class TestFineReports:
         response = await client.get("/api/v1/reports/circulation/fines")
         assert response.status_code == 401
 
-    async def test_fine_stats_structure(self, client, test_staff, test_staff_data, test_fine, test_paid_fine):
+    async def test_fine_stats_structure(
+        self, client, test_staff, test_staff_data, test_fine, test_paid_fine
+    ):
         """Test fine stats returns proper structure with authenticated staff user."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/reports/circulation/fines",
-            headers={"Authorization": f"Bearer {token}"}
+            "/api/v1/reports/circulation/fines", headers={"Authorization": f"Bearer {token}"}
         )
         assert response.status_code == 200
         data = response.json()
@@ -263,12 +290,14 @@ class TestFineReports:
 class TestCirculationTrends:
     """Test circulation trend endpoints."""
 
-    async def test_circulation_trends(self, client, test_staff, test_staff_data, test_multiple_checkouts):
+    async def test_circulation_trends(
+        self, client, test_staff, test_staff_data, test_multiple_checkouts
+    ):
         """Test circulation trends endpoint returns daily checkout data."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
             "/api/v1/reports/circulation/trends?days=30",
-            headers={"Authorization": f"Bearer {token}"}
+            headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
         data = response.json()

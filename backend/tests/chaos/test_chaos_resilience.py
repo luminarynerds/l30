@@ -498,13 +498,17 @@ class TestRecoveryMechanisms:
     async def test_exponential_backoff_retry(self):
         """Test exponential backoff retry strategy."""
 
-        async def retry_with_backoff(coro, max_retries=5, base_delay=0.1):
+        async def retry_with_backoff(coro_func, max_retries=5, base_delay=0.1):
+            # coro_func must be a zero-arg callable that returns a *fresh*
+            # coroutine each call -- a coroutine object can only be awaited
+            # once, so retrying by re-awaiting the same one raises
+            # "RuntimeError: cannot reuse already awaited coroutine".
             attempt = 0
             last_error = None
 
             while attempt < max_retries:
                 try:
-                    return await coro
+                    return await coro_func()
                 except Exception as e:
                     last_error = e
                     attempt += 1
@@ -522,7 +526,7 @@ class TestRecoveryMechanisms:
                 raise Exception("Temporary failure")
             return "success"
 
-        result = await retry_with_backoff(failing_coro())
+        result = await retry_with_backoff(failing_coro)
         assert result == "success"
         assert len(attempts) == 3
 

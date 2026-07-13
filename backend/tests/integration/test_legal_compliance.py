@@ -9,6 +9,7 @@ Tests all 4 phases:
 - Phase 3: Review cycles and audit logging
 - Phase 4: Alerts, metrics, and regulatory tracking
 """
+
 import pytest
 from datetime import date, datetime, timedelta
 from httpx import AsyncClient
@@ -16,14 +17,28 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.legal_compliance import (
-    LegalDocument, DocumentVersion, LegalComplianceRequirement,
-    ComplianceDocumentLink, ComplianceChecklistItem,
-    DocumentReviewCycle, DocumentReview, ComplianceAlert,
-    RegulatoryChange, PolicyEnforcementTracking,
-    ComplianceDashboardMetric, DocumentAuditLog,
-    LegalDocumentType, DocumentCategory, LegalDocumentStatus,
-    RequirementType, ComplianceStatus, ReviewFrequency, ReviewStatus,
-    LegalAlertSeverity, AlertStatus, LegalChangeType
+    LegalDocument,
+    DocumentVersion,
+    LegalComplianceRequirement,
+    ComplianceDocumentLink,
+    ComplianceChecklistItem,
+    DocumentReviewCycle,
+    DocumentReview,
+    ComplianceAlert,
+    RegulatoryChange,
+    PolicyEnforcementTracking,
+    ComplianceDashboardMetric,
+    DocumentAuditLog,
+    LegalDocumentType,
+    DocumentCategory,
+    LegalDocumentStatus,
+    RequirementType,
+    ComplianceStatus,
+    ReviewFrequency,
+    ReviewStatus,
+    LegalAlertSeverity,
+    AlertStatus,
+    LegalChangeType,
 )
 from app.core.security import create_access_token
 from app.models.user import User
@@ -39,6 +54,7 @@ def staff_token(test_staff) -> str:
 # Phase 1: Document Management Tests
 # ============================================================================
 
+
 @pytest.mark.asyncio
 async def test_create_legal_document(client: AsyncClient, staff_token: str):
     """Test creating a legal document."""
@@ -51,8 +67,8 @@ async def test_create_legal_document(client: AsyncClient, staff_token: str):
             "category": "privacy_data",
             "description": "Test policy for data privacy",
             "purpose": "Ensure patron data protection",
-            "effective_date": date.today().isoformat()
-        }
+            "effective_date": date.today().isoformat(),
+        },
     )
     assert response.status_code == 200
     data = response.json()
@@ -75,7 +91,7 @@ async def test_list_documents(client: AsyncClient, staff_token: str, db: AsyncSe
         category=DocumentCategory.privacy_data,
         status=LegalDocumentStatus.active,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     doc2 = LegalDocument(
         title="Policy B",
@@ -84,15 +100,14 @@ async def test_list_documents(client: AsyncClient, staff_token: str, db: AsyncSe
         category=DocumentCategory.accessibility,
         status=LegalDocumentStatus.draft,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add_all([doc1, doc2])
     await db.commit()
 
     # Test listing all documents
     response = await client.get(
-        "/api/v1/legal/documents",
-        headers={"Authorization": f"Bearer {staff_token}"}
+        "/api/v1/legal/documents", headers={"Authorization": f"Bearer {staff_token}"}
     )
     assert response.status_code == 200
     data = response.json()
@@ -100,8 +115,7 @@ async def test_list_documents(client: AsyncClient, staff_token: str, db: AsyncSe
 
     # Test filtering by status
     response = await client.get(
-        "/api/v1/legal/documents?status=active",
-        headers={"Authorization": f"Bearer {staff_token}"}
+        "/api/v1/legal/documents?status=active", headers={"Authorization": f"Bearer {staff_token}"}
     )
     assert response.status_code == 200
     data = response.json()
@@ -122,15 +136,14 @@ async def test_get_document_details(client: AsyncClient, staff_token: str, db: A
         description="Detailed test policy",
         status=LegalDocumentStatus.active,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(doc)
     await db.commit()
     await db.refresh(doc)
 
     response = await client.get(
-        f"/api/v1/legal/documents/{doc.id}",
-        headers={"Authorization": f"Bearer {staff_token}"}
+        f"/api/v1/legal/documents/{doc.id}", headers={"Authorization": f"Bearer {staff_token}"}
     )
     assert response.status_code == 200
     data = response.json()
@@ -152,7 +165,7 @@ async def test_update_document(client: AsyncClient, staff_token: str, db: AsyncS
         category=DocumentCategory.hr_employment,
         status=LegalDocumentStatus.draft,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(doc)
     await db.commit()
@@ -161,10 +174,7 @@ async def test_update_document(client: AsyncClient, staff_token: str, db: AsyncS
     response = await client.put(
         f"/api/v1/legal/documents/{doc.id}",
         headers={"Authorization": f"Bearer {staff_token}"},
-        params={
-            "title": "Updated Title",
-            "description": "Updated description"
-        }
+        params={"title": "Updated Title", "description": "Updated description"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -184,7 +194,7 @@ async def test_create_document_version(client: AsyncClient, staff_token: str, db
         category=DocumentCategory.technology,
         status=LegalDocumentStatus.active,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(doc)
     await db.commit()
@@ -196,8 +206,8 @@ async def test_create_document_version(client: AsyncClient, staff_token: str, db
         params={
             "version_number": "2.0",
             "change_summary": "Major update to policy",
-            "content": "Updated policy content"
-        }
+            "content": "Updated policy content",
+        },
     )
     assert response.status_code == 200
     data = response.json()
@@ -218,7 +228,7 @@ async def test_approve_document(client: AsyncClient, staff_token: str, db: Async
         category=DocumentCategory.finance,
         status=LegalDocumentStatus.draft,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(doc)
     await db.commit()
@@ -227,7 +237,7 @@ async def test_approve_document(client: AsyncClient, staff_token: str, db: Async
     response = await client.post(
         f"/api/v1/legal/documents/{doc.id}/approve",
         headers={"Authorization": f"Bearer {staff_token}"},
-        params={"approval_notes": "Approved after review"}
+        params={"approval_notes": "Approved after review"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -238,6 +248,7 @@ async def test_approve_document(client: AsyncClient, staff_token: str, db: Async
 # ============================================================================
 # Phase 2: Compliance Tracking Tests
 # ============================================================================
+
 
 @pytest.mark.asyncio
 async def test_create_compliance_requirement(client: AsyncClient, staff_token: str):
@@ -251,8 +262,8 @@ async def test_create_compliance_requirement(client: AsyncClient, staff_token: s
             "description": "Test requirement for compliance",
             "effective_date": date.today().isoformat(),
             "risk_level": "High",
-            "jurisdiction": "Federal"
-        }
+            "jurisdiction": "Federal",
+        },
     )
     assert response.status_code == 200
     data = response.json()
@@ -261,7 +272,9 @@ async def test_create_compliance_requirement(client: AsyncClient, staff_token: s
 
 
 @pytest.mark.asyncio
-async def test_list_compliance_requirements(client: AsyncClient, staff_token: str, db: AsyncSession):
+async def test_list_compliance_requirements(
+    client: AsyncClient, staff_token: str, db: AsyncSession
+):
     """Test listing compliance requirements."""
     user = await db.execute(select(User).limit(1))
     user = user.scalar_one()
@@ -274,14 +287,13 @@ async def test_list_compliance_requirements(client: AsyncClient, staff_token: st
         effective_date=date.today(),
         compliance_status=ComplianceStatus.compliant,
         compliance_officer_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(req)
     await db.commit()
 
     response = await client.get(
-        "/api/v1/legal/compliance/requirements",
-        headers={"Authorization": f"Bearer {staff_token}"}
+        "/api/v1/legal/compliance/requirements", headers={"Authorization": f"Bearer {staff_token}"}
     )
     assert response.status_code == 200
     data = response.json()
@@ -302,7 +314,7 @@ async def test_update_requirement_status(client: AsyncClient, staff_token: str, 
         effective_date=date.today(),
         compliance_status=ComplianceStatus.under_review,
         compliance_officer_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(req)
     await db.commit()
@@ -311,10 +323,7 @@ async def test_update_requirement_status(client: AsyncClient, staff_token: str, 
     response = await client.put(
         f"/api/v1/legal/compliance/requirements/{req.id}/status",
         headers={"Authorization": f"Bearer {staff_token}"},
-        params={
-            "compliance_status": "compliant",
-            "assessment_notes": "Verified compliance"
-        }
+        params={"compliance_status": "compliant", "assessment_notes": "Verified compliance"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -322,7 +331,9 @@ async def test_update_requirement_status(client: AsyncClient, staff_token: str, 
 
 
 @pytest.mark.asyncio
-async def test_link_document_to_requirement(client: AsyncClient, staff_token: str, db: AsyncSession):
+async def test_link_document_to_requirement(
+    client: AsyncClient, staff_token: str, db: AsyncSession
+):
     """Test linking a document to a requirement."""
     user = await db.execute(select(User).limit(1))
     user = user.scalar_one()
@@ -334,7 +345,7 @@ async def test_link_document_to_requirement(client: AsyncClient, staff_token: st
         category=DocumentCategory.privacy_data,
         status=LegalDocumentStatus.active,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     req = LegalComplianceRequirement(
         title="Link Test Req",
@@ -343,7 +354,7 @@ async def test_link_document_to_requirement(client: AsyncClient, staff_token: st
         description="Test linking",
         effective_date=date.today(),
         compliance_officer_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add_all([doc, req])
     await db.commit()
@@ -356,8 +367,8 @@ async def test_link_document_to_requirement(client: AsyncClient, staff_token: st
         params={
             "document_id": doc.id,
             "relationship_type": "implements",
-            "notes": "Document implements requirement"
-        }
+            "notes": "Document implements requirement",
+        },
     )
     assert response.status_code == 200
     data = response.json()
@@ -378,7 +389,7 @@ async def test_add_checklist_item(client: AsyncClient, staff_token: str, db: Asy
         description="Test checklist",
         effective_date=date.today(),
         compliance_officer_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(req)
     await db.commit()
@@ -387,10 +398,7 @@ async def test_add_checklist_item(client: AsyncClient, staff_token: str, db: Asy
     response = await client.post(
         f"/api/v1/legal/compliance/requirements/{req.id}/checklist",
         headers={"Authorization": f"Bearer {staff_token}"},
-        params={
-            "item_text": "Verify documentation is complete",
-            "item_order": 1
-        }
+        params={"item_text": "Verify documentation is complete", "item_order": 1},
     )
     assert response.status_code == 200
     data = response.json()
@@ -410,15 +418,13 @@ async def test_complete_checklist_item(client: AsyncClient, staff_token: str, db
         description="Test completion",
         effective_date=date.today(),
         compliance_officer_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(req)
     await db.flush()
 
     item = ComplianceChecklistItem(
-        requirement_id=req.id,
-        item_text="Complete this item",
-        item_order=1
+        requirement_id=req.id, item_text="Complete this item", item_order=1
     )
     db.add(item)
     await db.commit()
@@ -427,7 +433,7 @@ async def test_complete_checklist_item(client: AsyncClient, staff_token: str, db
     response = await client.put(
         f"/api/v1/legal/compliance/checklist-items/{item.id}/complete",
         headers={"Authorization": f"Bearer {staff_token}"},
-        params={"notes": "Completed successfully"}
+        params={"notes": "Completed successfully"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -437,6 +443,7 @@ async def test_complete_checklist_item(client: AsyncClient, staff_token: str, db
 # ============================================================================
 # Phase 3: Review Cycles and Audit Tests
 # ============================================================================
+
 
 @pytest.mark.asyncio
 async def test_create_review_cycle(client: AsyncClient, staff_token: str, db: AsyncSession):
@@ -451,7 +458,7 @@ async def test_create_review_cycle(client: AsyncClient, staff_token: str, db: As
         category=DocumentCategory.collections,
         status=LegalDocumentStatus.active,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(doc)
     await db.commit()
@@ -464,8 +471,8 @@ async def test_create_review_cycle(client: AsyncClient, staff_token: str, db: As
             "document_id": doc.id,
             "review_frequency": "annual",
             "scheduled_date": date.today().isoformat(),
-            "assigned_to_id": user.id
-        }
+            "assigned_to_id": user.id,
+        },
     )
     assert response.status_code == 200
     data = response.json()
@@ -486,7 +493,7 @@ async def test_start_review_cycle(client: AsyncClient, staff_token: str, db: Asy
         category=DocumentCategory.safety_security,
         status=LegalDocumentStatus.active,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(doc)
     await db.flush()
@@ -498,7 +505,7 @@ async def test_start_review_cycle(client: AsyncClient, staff_token: str, db: Asy
         due_date=date.today() + timedelta(days=30),
         status=ReviewStatus.pending,
         assigned_to_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(cycle)
     await db.commit()
@@ -506,7 +513,7 @@ async def test_start_review_cycle(client: AsyncClient, staff_token: str, db: Asy
 
     response = await client.post(
         f"/api/v1/legal/reviews/cycles/{cycle.id}/start",
-        headers={"Authorization": f"Bearer {staff_token}"}
+        headers={"Authorization": f"Bearer {staff_token}"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -526,7 +533,7 @@ async def test_add_review_to_cycle(client: AsyncClient, staff_token: str, db: As
         category=DocumentCategory.youth_services,
         status=LegalDocumentStatus.active,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(doc)
     await db.flush()
@@ -538,7 +545,7 @@ async def test_add_review_to_cycle(client: AsyncClient, staff_token: str, db: As
         due_date=date.today() + timedelta(days=30),
         status=ReviewStatus.in_progress,
         assigned_to_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(cycle)
     await db.commit()
@@ -553,8 +560,8 @@ async def test_add_review_to_cycle(client: AsyncClient, staff_token: str, db: As
             "approved": True,
             "legal_accuracy_rating": 5,
             "clarity_rating": 4,
-            "completeness_rating": 5
-        }
+            "completeness_rating": 5,
+        },
     )
     assert response.status_code == 200
     data = response.json()
@@ -574,7 +581,7 @@ async def test_complete_review_cycle(client: AsyncClient, staff_token: str, db: 
         category=DocumentCategory.facilities,
         status=LegalDocumentStatus.active,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(doc)
     await db.flush()
@@ -586,7 +593,7 @@ async def test_complete_review_cycle(client: AsyncClient, staff_token: str, db: 
         due_date=date.today() + timedelta(days=30),
         status=ReviewStatus.in_progress,
         assigned_to_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(cycle)
     await db.commit()
@@ -595,9 +602,7 @@ async def test_complete_review_cycle(client: AsyncClient, staff_token: str, db: 
     response = await client.post(
         f"/api/v1/legal/reviews/cycles/{cycle.id}/complete",
         headers={"Authorization": f"Bearer {staff_token}"},
-        params={
-            "outcome_summary": "Review completed successfully"
-        }
+        params={"outcome_summary": "Review completed successfully"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -617,26 +622,27 @@ async def test_get_audit_log(client: AsyncClient, staff_token: str, db: AsyncSes
         category=DocumentCategory.governance,
         status=LegalDocumentStatus.active,
         owner_id=user.id,
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(doc)
     await db.flush()
 
     # Create audit log entry
     from app.models.legal_compliance import DocumentAuditLog, AuditEventType
+
     audit = DocumentAuditLog(
         document_id=doc.id,
         event_type=AuditEventType.created,
         event_description="Document created",
         user_id=user.id,
-        user_role="admin"
+        user_role="admin",
     )
     db.add(audit)
     await db.commit()
 
     response = await client.get(
         f"/api/v1/legal/reviews/audit-log?document_id={doc.id}",
-        headers={"Authorization": f"Bearer {staff_token}"}
+        headers={"Authorization": f"Bearer {staff_token}"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -647,12 +653,12 @@ async def test_get_audit_log(client: AsyncClient, staff_token: str, db: AsyncSes
 # Phase 4: Alerts, Metrics, and Reporting Tests
 # ============================================================================
 
+
 @pytest.mark.asyncio
 async def test_get_dashboard_metrics(client: AsyncClient, staff_token: str):
     """Test getting dashboard metrics."""
     response = await client.get(
-        "/api/v1/legal/reporting/dashboard",
-        headers={"Authorization": f"Bearer {staff_token}"}
+        "/api/v1/legal/reporting/dashboard", headers={"Authorization": f"Bearer {staff_token}"}
     )
     assert response.status_code == 200
     data = response.json()
@@ -672,8 +678,8 @@ async def test_create_alert(client: AsyncClient, staff_token: str):
             "title": "Test Alert",
             "message": "This is a test alert",
             "severity": "high",
-            "alert_type": "test_alert"
-        }
+            "alert_type": "test_alert",
+        },
     )
     assert response.status_code == 200
     data = response.json()
@@ -692,7 +698,7 @@ async def test_acknowledge_alert(client: AsyncClient, staff_token: str, db: Asyn
         message="Test alert to acknowledge",
         severity=LegalAlertSeverity.medium,
         alert_type="test",
-        status=AlertStatus.active
+        status=AlertStatus.active,
     )
     db.add(alert)
     await db.commit()
@@ -700,7 +706,7 @@ async def test_acknowledge_alert(client: AsyncClient, staff_token: str, db: Asyn
 
     response = await client.put(
         f"/api/v1/legal/reporting/alerts/{alert.id}/acknowledge",
-        headers={"Authorization": f"Bearer {staff_token}"}
+        headers={"Authorization": f"Bearer {staff_token}"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -715,7 +721,7 @@ async def test_resolve_alert(client: AsyncClient, staff_token: str, db: AsyncSes
         message="Test alert to resolve",
         severity=LegalAlertSeverity.low,
         alert_type="test",
-        status=AlertStatus.acknowledged
+        status=AlertStatus.acknowledged,
     )
     db.add(alert)
     await db.commit()
@@ -724,7 +730,7 @@ async def test_resolve_alert(client: AsyncClient, staff_token: str, db: AsyncSes
     response = await client.put(
         f"/api/v1/legal/reporting/alerts/{alert.id}/resolve",
         headers={"Authorization": f"Bearer {staff_token}"},
-        params={"resolution_notes": "Alert resolved"}
+        params={"resolution_notes": "Alert resolved"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -743,8 +749,8 @@ async def test_create_regulatory_change(client: AsyncClient, staff_token: str):
             "description": "Test regulation amendment",
             "announcement_date": date.today().isoformat(),
             "jurisdiction": "Federal",
-            "impact_level": "High"
-        }
+            "impact_level": "High",
+        },
     )
     assert response.status_code == 200
     data = response.json()
@@ -765,14 +771,14 @@ async def test_list_regulatory_changes(client: AsyncClient, staff_token: str, db
         announcement_date=date.today(),
         jurisdiction="State",
         impact_level="Medium",
-        created_by_id=user.id
+        created_by_id=user.id,
     )
     db.add(change)
     await db.commit()
 
     response = await client.get(
         "/api/v1/legal/reporting/regulatory-changes",
-        headers={"Authorization": f"Bearer {staff_token}"}
+        headers={"Authorization": f"Bearer {staff_token}"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -784,7 +790,7 @@ async def test_get_compliance_summary(client: AsyncClient, staff_token: str):
     """Test getting compliance summary."""
     response = await client.get(
         "/api/v1/legal/reporting/compliance-summary",
-        headers={"Authorization": f"Bearer {staff_token}"}
+        headers={"Authorization": f"Bearer {staff_token}"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -797,6 +803,7 @@ async def test_get_compliance_summary(client: AsyncClient, staff_token: str):
 # ============================================================================
 # Service Tests
 # ============================================================================
+
 
 @pytest.mark.asyncio
 async def test_legal_compliance_service_metrics(db: AsyncSession):
@@ -823,10 +830,15 @@ async def test_alert_generation(db: AsyncSession):
 
 
 @pytest.mark.asyncio
-async def test_document_health_score(db: AsyncSession):
+async def test_document_health_score(db: AsyncSession, test_staff):
     """Test document health score calculation."""
     from app.services.legal_compliance_service import LegalComplianceService
 
+    # Every other test in this file depends on `staff_token` (-> test_staff),
+    # which guarantees at least one User row exists for the ambient
+    # `select(User).limit(1)` lookup below. This test was missing that
+    # dependency, so on a DB with no other seeded users it raised
+    # NoResultFound.
     user = await db.execute(select(User).limit(1))
     user = user.scalar_one()
 
@@ -838,7 +850,7 @@ async def test_document_health_score(db: AsyncSession):
         status=LegalDocumentStatus.active,
         owner_id=user.id,
         created_by_id=user.id,
-        next_review_date=date.today() + timedelta(days=60)
+        next_review_date=date.today() + timedelta(days=60),
     )
     db.add(doc)
     await db.commit()

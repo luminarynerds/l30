@@ -140,7 +140,7 @@ def _setup_test_app(test_db: AsyncSession, switcher: _UserSwitcher) -> None:
     """Configure app dependency overrides for testing."""
     from app.main import app
     from app.core.database import get_db
-    from app.api.v1.auth import get_current_user
+    from app.api.v1.auth import get_current_user, get_current_user_optional
 
     async def _override_db():
         yield test_db
@@ -150,11 +150,16 @@ def _setup_test_app(test_db: AsyncSession, switcher: _UserSwitcher) -> None:
 
     app.dependency_overrides[get_db] = _override_db
     app.dependency_overrides[get_current_user] = _override_user
+    # Public board endpoints (GET single/list meeting, search) gate on notice
+    # status via get_current_user_optional rather than get_current_user --
+    # override both so the switcher's identity is honored everywhere.
+    app.dependency_overrides[get_current_user_optional] = _override_user
 
 
 def _make_client() -> AsyncClient:
     """Create an AsyncClient connected to the app."""
     from app.main import app
+
     transport = ASGITransport(app=app)
     return AsyncClient(transport=transport, base_url="http://test")
 
@@ -221,9 +226,7 @@ class TestBoardMeetingFullWorkflow:
                 "is_virtual": True,
                 "virtual_meeting_url": "https://meet.example.com/board-march",
             }
-            resp = await client.put(
-                f"/api/v1/board/meetings/{meeting_id}", json=update_data
-            )
+            resp = await client.put(f"/api/v1/board/meetings/{meeting_id}", json=update_data)
             assert resp.status_code == 200, f"Failed to update meeting: {resp.text}"
             updated = resp.json()
             assert updated["is_virtual"] is True
@@ -315,9 +318,7 @@ class TestBoardMeetingFullWorkflow:
             assert resp.status_code == 200
 
             # ─── Step 5: Check quorum ───
-            resp = await client.get(
-                f"/api/v1/board/meetings/{meeting_id}/quorum"
-            )
+            resp = await client.get(f"/api/v1/board/meetings/{meeting_id}/quorum")
             assert resp.status_code == 200
             quorum = resp.json()
             assert quorum["total_board_members"] == 5
@@ -394,7 +395,10 @@ class TestBoardMeetingFullWorkflow:
             # Update document metadata
             resp = await client.put(
                 f"/api/v1/board/documents/{doc_id}",
-                json={"title": "March Board Meeting Agenda (Revised)", "description": "Updated agenda"},
+                json={
+                    "title": "March Board Meeting Agenda (Revised)",
+                    "description": "Updated agenda",
+                },
             )
             assert resp.status_code == 200
             assert resp.json()["title"] == "March Board Meeting Agenda (Revised)"
@@ -505,6 +509,7 @@ class TestBoardMeetingFullWorkflow:
         finally:
             await client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
 
@@ -512,7 +517,9 @@ class TestBoardMeetingFullWorkflow:
 class TestVotingWorkflows:
     """Test various voting scenarios: simple majority, two-thirds, unanimous."""
 
-    async def _setup_vote(self, test_db, admin, client, switcher, vote_type, title, quorum_required=3):
+    async def _setup_vote(
+        self, test_db, admin, client, switcher, vote_type, title, quorum_required=3
+    ):
         """Helper to create a meeting and an open vote."""
         meeting = BoardMeeting(
             meeting_type="regular",
@@ -568,8 +575,12 @@ class TestVotingWorkflows:
         _setup_test_app(test_db, switcher)
         client = _make_client()
         try:
-            vote_id = await self._setup_vote(test_db, admin, client, switcher, "two_thirds", "Bylaws Amendment")
-            await self._cast_votes(member_users, client, switcher, vote_id, ["yes", "yes", "yes", "yes", "no"])
+            vote_id = await self._setup_vote(
+                test_db, admin, client, switcher, "two_thirds", "Bylaws Amendment"
+            )
+            await self._cast_votes(
+                member_users, client, switcher, vote_id, ["yes", "yes", "yes", "yes", "no"]
+            )
             result = await self._close_and_check(admin, client, switcher, vote_id)
             assert result["passed"] is True
             assert result["yes"] == 4
@@ -577,6 +588,7 @@ class TestVotingWorkflows:
         finally:
             await client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
     async def test_two_thirds_majority_vote_fails(
@@ -587,8 +599,12 @@ class TestVotingWorkflows:
         _setup_test_app(test_db, switcher)
         client = _make_client()
         try:
-            vote_id = await self._setup_vote(test_db, admin, client, switcher, "two_thirds", "Controversial Amendment")
-            await self._cast_votes(member_users, client, switcher, vote_id, ["yes", "yes", "yes", "no", "no"])
+            vote_id = await self._setup_vote(
+                test_db, admin, client, switcher, "two_thirds", "Controversial Amendment"
+            )
+            await self._cast_votes(
+                member_users, client, switcher, vote_id, ["yes", "yes", "yes", "no", "no"]
+            )
             result = await self._close_and_check(admin, client, switcher, vote_id)
             assert result["passed"] is False
             assert result["yes"] == 3
@@ -596,23 +612,27 @@ class TestVotingWorkflows:
         finally:
             await client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
-    async def test_unanimous_vote_passes(
-        self, test_db: AsyncSession, admin: User, member_users
-    ):
+    async def test_unanimous_vote_passes(self, test_db: AsyncSession, admin: User, member_users):
         """Unanimous vote passes when all vote yes (abstentions don't count as no)."""
         switcher = _UserSwitcher()
         _setup_test_app(test_db, switcher)
         client = _make_client()
         try:
-            vote_id = await self._setup_vote(test_db, admin, client, switcher, "unanimous", "Honorary Recognition")
-            await self._cast_votes(member_users, client, switcher, vote_id, ["yes", "yes", "yes", "yes", "abstain"])
+            vote_id = await self._setup_vote(
+                test_db, admin, client, switcher, "unanimous", "Honorary Recognition"
+            )
+            await self._cast_votes(
+                member_users, client, switcher, vote_id, ["yes", "yes", "yes", "yes", "abstain"]
+            )
             result = await self._close_and_check(admin, client, switcher, vote_id)
             assert result["passed"] is True
         finally:
             await client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
     async def test_unanimous_vote_fails_with_single_no(
@@ -623,26 +643,34 @@ class TestVotingWorkflows:
         _setup_test_app(test_db, switcher)
         client = _make_client()
         try:
-            vote_id = await self._setup_vote(test_db, admin, client, switcher, "unanimous", "Contentious Recognition")
-            await self._cast_votes(member_users, client, switcher, vote_id, ["yes", "yes", "yes", "yes", "no"])
+            vote_id = await self._setup_vote(
+                test_db, admin, client, switcher, "unanimous", "Contentious Recognition"
+            )
+            await self._cast_votes(
+                member_users, client, switcher, vote_id, ["yes", "yes", "yes", "yes", "no"]
+            )
             result = await self._close_and_check(admin, client, switcher, vote_id)
             assert result["passed"] is False
         finally:
             await client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
-    async def test_vote_fails_quorum(
-        self, test_db: AsyncSession, admin: User, member_users
-    ):
+    async def test_vote_fails_quorum(self, test_db: AsyncSession, admin: User, member_users):
         """Vote fails when quorum not met."""
         switcher = _UserSwitcher()
         _setup_test_app(test_db, switcher)
         client = _make_client()
         try:
             vote_id = await self._setup_vote(
-                test_db, admin, client, switcher, "simple_majority",
-                "Vote Without Quorum", quorum_required=4
+                test_db,
+                admin,
+                client,
+                switcher,
+                "simple_majority",
+                "Vote Without Quorum",
+                quorum_required=4,
             )
             await self._cast_votes(member_users, client, switcher, vote_id, ["yes", "yes"])
             result = await self._close_and_check(admin, client, switcher, vote_id)
@@ -651,19 +679,23 @@ class TestVotingWorkflows:
         finally:
             await client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
-    async def test_cannot_vote_twice(
-        self, test_db: AsyncSession, admin: User, member_users
-    ):
+    async def test_cannot_vote_twice(self, test_db: AsyncSession, admin: User, member_users):
         """Board member cannot cast the same vote twice."""
         switcher = _UserSwitcher()
         _setup_test_app(test_db, switcher)
         client = _make_client()
         try:
             vote_id = await self._setup_vote(
-                test_db, admin, client, switcher, "simple_majority",
-                "Double Vote Test", quorum_required=1
+                test_db,
+                admin,
+                client,
+                switcher,
+                "simple_majority",
+                "Double Vote Test",
+                quorum_required=1,
             )
 
             user, bm = member_users[0]
@@ -686,6 +718,7 @@ class TestVotingWorkflows:
         finally:
             await client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
     async def test_cannot_vote_on_closed_vote(
@@ -738,6 +771,7 @@ class TestVotingWorkflows:
         finally:
             await client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
 
@@ -745,9 +779,7 @@ class TestVotingWorkflows:
 class TestVoteStateTransitions:
     """Test vote lifecycle state machine: upcoming -> open -> closed."""
 
-    async def test_cannot_open_already_open_vote(
-        self, test_db: AsyncSession, admin: User
-    ):
+    async def test_cannot_open_already_open_vote(self, test_db: AsyncSession, admin: User):
         """Cannot open a vote that is already open."""
         admin_client = await _make_authed_client(test_db, admin)
         try:
@@ -782,11 +814,10 @@ class TestVoteStateTransitions:
         finally:
             await admin_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
-    async def test_cannot_close_upcoming_vote(
-        self, test_db: AsyncSession, admin: User
-    ):
+    async def test_cannot_close_upcoming_vote(self, test_db: AsyncSession, admin: User):
         """Cannot close a vote that hasn't been opened yet."""
         admin_client = await _make_authed_client(test_db, admin)
         try:
@@ -821,11 +852,10 @@ class TestVoteStateTransitions:
         finally:
             await admin_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
-    async def test_cannot_delete_closed_vote(
-        self, test_db: AsyncSession, admin: User
-    ):
+    async def test_cannot_delete_closed_vote(self, test_db: AsyncSession, admin: User):
         """Closed votes cannot be deleted - results must be preserved."""
         admin_client = await _make_authed_client(test_db, admin)
         try:
@@ -863,6 +893,7 @@ class TestVoteStateTransitions:
         finally:
             await admin_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
 
@@ -870,9 +901,7 @@ class TestVoteStateTransitions:
 class TestDocumentLifecycle:
     """Test document lifecycle: draft -> published -> archived."""
 
-    async def test_cannot_archive_draft_document(
-        self, test_db: AsyncSession, staff: User
-    ):
+    async def test_cannot_archive_draft_document(self, test_db: AsyncSession, staff: User):
         """Cannot archive a document that hasn't been published first."""
         staff_client = await _make_authed_client(test_db, staff)
         try:
@@ -895,11 +924,10 @@ class TestDocumentLifecycle:
         finally:
             await staff_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
-    async def test_document_view_count_increments(
-        self, test_db: AsyncSession, staff: User
-    ):
+    async def test_document_view_count_increments(self, test_db: AsyncSession, staff: User):
         """View count increments each time a document is accessed."""
         doc = BoardDocument(
             document_type="minutes",
@@ -939,9 +967,7 @@ class TestDocumentLifecycle:
 class TestMeetingCancellation:
     """Test meeting cancellation and constraints."""
 
-    async def test_cancel_meeting(
-        self, test_db: AsyncSession, admin: User
-    ):
+    async def test_cancel_meeting(self, test_db: AsyncSession, admin: User):
         """Test cancelling a meeting with reason."""
         admin_client = await _make_authed_client(test_db, admin)
         try:
@@ -967,11 +993,10 @@ class TestMeetingCancellation:
         finally:
             await admin_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
-    async def test_cannot_add_agenda_to_cancelled_meeting(
-        self, test_db: AsyncSession, staff: User
-    ):
+    async def test_cannot_add_agenda_to_cancelled_meeting(self, test_db: AsyncSession, staff: User):
         """Cannot add agenda items to a cancelled meeting."""
         staff_client = await _make_authed_client(test_db, staff)
         try:
@@ -1000,6 +1025,7 @@ class TestMeetingCancellation:
         finally:
             await staff_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
     async def test_cannot_add_attendance_to_cancelled_meeting(
@@ -1033,6 +1059,7 @@ class TestMeetingCancellation:
         finally:
             await staff_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
 
@@ -1081,6 +1108,7 @@ class TestAttendanceEdgeCases:
         finally:
             await staff_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
     async def test_cannot_checkout_before_checkin(
@@ -1119,11 +1147,10 @@ class TestAttendanceEdgeCases:
         finally:
             await staff_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
-    async def test_cannot_double_checkin(
-        self, test_db: AsyncSession, staff: User, member_users
-    ):
+    async def test_cannot_double_checkin(self, test_db: AsyncSession, staff: User, member_users):
         """Cannot check in an attendee twice."""
         staff_client = await _make_authed_client(test_db, staff)
         try:
@@ -1156,6 +1183,7 @@ class TestAttendanceEdgeCases:
         finally:
             await staff_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
 
@@ -1163,9 +1191,7 @@ class TestAttendanceEdgeCases:
 class TestAuthorizationGuards:
     """Test that endpoints enforce proper role-based access control."""
 
-    async def test_patron_cannot_create_meeting(
-        self, test_db: AsyncSession, member_users
-    ):
+    async def test_patron_cannot_create_meeting(self, test_db: AsyncSession, member_users):
         """Regular patron (board member user) cannot create meetings."""
         user, bm = member_users[0]
         patron_client = await _make_authed_client(test_db, user)
@@ -1182,11 +1208,10 @@ class TestAuthorizationGuards:
         finally:
             await patron_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
-    async def test_patron_cannot_create_vote(
-        self, test_db: AsyncSession, member_users
-    ):
+    async def test_patron_cannot_create_vote(self, test_db: AsyncSession, member_users):
         """Regular patron cannot create votes."""
         user, bm = member_users[0]
         patron_client = await _make_authed_client(test_db, user)
@@ -1206,11 +1231,10 @@ class TestAuthorizationGuards:
         finally:
             await patron_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
-    async def test_patron_cannot_upload_document(
-        self, test_db: AsyncSession, member_users
-    ):
+    async def test_patron_cannot_upload_document(self, test_db: AsyncSession, member_users):
         """Regular patron cannot upload board documents."""
         user, bm = member_users[0]
         patron_client = await _make_authed_client(test_db, user)
@@ -1228,11 +1252,10 @@ class TestAuthorizationGuards:
         finally:
             await patron_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
-    async def test_staff_cannot_delete_meeting(
-        self, test_db: AsyncSession, staff: User
-    ):
+    async def test_staff_cannot_delete_meeting(self, test_db: AsyncSession, staff: User):
         """Staff can manage meetings but cannot delete them (admin only)."""
         staff_client = await _make_authed_client(test_db, staff)
         try:
@@ -1251,6 +1274,7 @@ class TestAuthorizationGuards:
         finally:
             await staff_client.aclose()
             from app.main import app
+
             app.dependency_overrides.clear()
 
 
@@ -1258,16 +1282,21 @@ class TestAuthorizationGuards:
 class TestMeetingSearch:
     """Test meeting search functionality."""
 
-    async def test_search_meetings_by_title(
-        self, test_db: AsyncSession, admin: User
-    ):
+    async def test_search_meetings_by_title(self, test_db: AsyncSession, admin: User):
         """Search for meetings by title keyword."""
-        for title in ["Budget Review Meeting", "Library Renovation Discussion", "Annual Budget Planning"]:
+        for title in [
+            "Budget Review Meeting",
+            "Library Renovation Discussion",
+            "Annual Budget Planning",
+        ]:
             meeting = BoardMeeting(
                 meeting_type="regular",
                 title=title,
                 scheduled_date=datetime.now(timezone.utc) + timedelta(days=7),
                 created_by_id=admin.id,
+                # Search is called anonymously below, so only posted/published
+                # meetings are visible (see _PUBLIC_NOTICE_STATUSES).
+                notice_status="posted",
             )
             test_db.add(meeting)
         await test_db.commit()
@@ -1293,9 +1322,7 @@ class TestMeetingSearch:
             await client.aclose()
             app.dependency_overrides.clear()
 
-    async def test_search_meetings_by_type(
-        self, test_db: AsyncSession, admin: User
-    ):
+    async def test_search_meetings_by_type(self, test_db: AsyncSession, admin: User):
         """Filter meetings by meeting type."""
         special = BoardMeeting(
             meeting_type="special",

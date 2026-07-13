@@ -77,12 +77,12 @@ def sample_resource():
     resource = MagicMock(spec=MakerspaceResource)
     resource.id = 1
     resource.name = "3D Printer - Ultimaker S5"
-    resource.resource_type = ResourceType.THREE_D_PRINTER
-    resource.status = ResourceStatus.AVAILABLE
+    resource.resource_type = ResourceType.printer_3d
+    resource.status = ResourceStatus.available
     resource.is_active = True
     resource.requires_certification = True
     resource.certification_type_id = 1
-    resource.hourly_rate = Decimal("10.00")
+    resource.hourly_cost = Decimal("10.00")
     resource.available_from = "09:00"
     resource.available_until = "21:00"
     resource.available_days = [0, 1, 2, 3, 4]  # Mon-Fri
@@ -513,20 +513,20 @@ class TestResourceStatusManagement:
 
     def test_resource_status_enum_values(self):
         """Verify resource status enum has all required values."""
-        assert ResourceStatus.AVAILABLE is not None
-        assert ResourceStatus.IN_USE is not None
-        assert ResourceStatus.MAINTENANCE is not None
-        assert ResourceStatus.OUT_OF_ORDER is not None
-        assert ResourceStatus.RESERVED is not None
-        assert ResourceStatus.RETIRED is not None
+        assert ResourceStatus.available is not None
+        assert ResourceStatus.in_use is not None
+        assert ResourceStatus.maintenance is not None
+        assert ResourceStatus.out_of_order is not None
+        assert ResourceStatus.reserved is not None
+        assert ResourceStatus.retired is not None
 
     def test_resource_type_enum_values(self):
         """Verify resource type enum has all required values."""
-        assert ResourceType.THREE_D_PRINTER is not None
-        assert ResourceType.LASER_CUTTER is not None
-        assert ResourceType.CNC_MACHINE is not None
-        assert ResourceType.VINYL_CUTTER is not None
-        assert ResourceType.SEWING_MACHINE is not None
+        assert ResourceType.printer_3d is not None
+        assert ResourceType.laser_cutter is not None
+        assert ResourceType.cnc_router is not None
+        assert ResourceType.vinyl_cutter is not None
+        assert ResourceType.sewing_machine is not None
 
     def test_resource_availability_attributes(self, sample_resource):
         """Verify resource has availability configuration."""
