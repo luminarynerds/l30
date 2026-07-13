@@ -545,26 +545,6 @@ class TestItemStatusUpdates:
 class TestPatronNotification:
     """Tests for patron notification when marking item lost."""
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/services/lost_item_workflow_service.py:99 LostItemWorkflowService.get_settings() "
-        "falls back to an UNPERSISTED, in-memory `LostDamagedSettings(...)` object when no "
-        "settings row exists in the DB (the normal state for a fresh library that hasn't "
-        "visited Setup > Lost & Damaged yet). That fallback constructor only sets 6 of the "
-        "model's ~20 fields (lost_item_processing_fee, default_replacement_cost, "
-        "overdue_to_lost_days, auto_convert_overdue_enabled, found_item_credit_percentage, "
-        "found_item_grace_period_days) -- every boolean notification flag "
-        "(notify_patron_on_lost, notify_patron_on_damaged_charge, notify_patron_on_found, "
-        "notify_staff_on_claims) and every damage-charge percentage is left unset, so on a "
-        "plain Python object (no DB insert = no server-side column default applied) they "
-        "come back None instead of the documented default=True. mark_item_lost's `if "
-        "workflow_settings.notify_patron_on_lost:` gate (line 312) is therefore always "
-        "False and patron lost-item notifications silently never send in production until "
-        "someone visits the settings page once. Confirmed via traceback (mock_send_email "
-        "never called) plus reading get_settings(). Not fixed here per policy (never touch "
-        "app/ code) -- flagged for a follow-up PR to have the fallback either persist a "
-        "default settings row or pass every column default explicitly."
-    )
     @pytest.mark.asyncio
     async def test_notification_sent_when_enabled(
         self, test_db, overdue_checkout_for_lost, test_staff
@@ -615,13 +595,6 @@ class TestPatronNotification:
             assert result.notification_sent is False
             mock_send_email.assert_not_called()
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same root cause as test_notification_sent_when_enabled above -- "
-        "notify_patron_on_lost comes back None (falsy) from the unpersisted settings "
-        "fallback, so send_email is never called. Not fixed here per policy -- flagged "
-        "for the same follow-up PR."
-    )
     @pytest.mark.asyncio
     async def test_notification_includes_patron_email(
         self, test_db, overdue_checkout_for_lost, test_staff, patron_with_email
@@ -650,12 +623,6 @@ class TestPatronNotification:
             # First argument should be the patron's email
             assert call_args[0][0] == patron_with_email.email
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same root cause as test_notification_sent_when_enabled above -- send_email is "
-        "never called (mock_send_email.call_args is None), so call_args[0][1] TypeErrors. "
-        "Not fixed here per policy -- flagged for the same follow-up PR."
-    )
     @pytest.mark.asyncio
     async def test_notification_includes_item_title_in_subject(
         self, test_db, overdue_checkout_for_lost, test_staff
@@ -685,12 +652,6 @@ class TestPatronNotification:
             assert "Item Marked as Lost" in subject
             assert "Test Book" in subject
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same root cause as test_notification_sent_when_enabled above -- send_email is "
-        "never called, so call_args[0][2] TypeErrors. Not fixed here per policy -- "
-        "flagged for the same follow-up PR."
-    )
     @pytest.mark.asyncio
     async def test_notification_body_contains_cost_breakdown(
         self, test_db, overdue_checkout_for_lost, test_staff
@@ -724,12 +685,6 @@ class TestPatronNotification:
             assert "Total Due" in html_body
             assert "$45.99" in html_body  # Item price
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same root cause as test_notification_sent_when_enabled above -- send_email is "
-        "never called, so call_args[0][2] TypeErrors. Not fixed here per policy -- "
-        "flagged for the same follow-up PR."
-    )
     @pytest.mark.asyncio
     async def test_notification_body_contains_found_item_message(
         self, test_db, overdue_checkout_for_lost, test_staff

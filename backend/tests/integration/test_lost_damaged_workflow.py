@@ -154,21 +154,6 @@ class TestLostWorkflow:
         assert result.fine is not None
         assert result.fine.amount > Decimal("0")
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/services/lost_item_workflow_service.py:616 auto_convert_overdue_items "
-        'builds `system_user = User(id=0, first_name="System", last_name="Auto-Lost")` '
-        "as an in-memory placeholder that is never inserted into the database, then "
-        "passes it to mark_item_lost() which persists reported_by_id=0 on the new "
-        "LostItemRecord. No user with id=0 exists, so this trips "
-        "lost_item_records_reported_by_id_fkey on every real invocation -- the "
-        "auto-convert-overdue-to-lost job (scheduled/cron path) is completely broken "
-        "in production, not just in this test. Confirmed via traceback: "
-        "asyncpg.exceptions.ForeignKeyViolationError: Key (reported_by_id)=(0) is not "
-        'present in table "users". Not fixed here per policy (never touch app/ code) '
-        "-- flagged for a follow-up PR to either persist a real system/service-account "
-        "user row, or make reported_by_id nullable for automated conversions."
-    )
     async def test_auto_convert_overdue_to_lost(
         self,
         db: AsyncSession,
@@ -197,7 +182,13 @@ class TestLostWorkflow:
 
         assert len(results) > 0
         assert results[0].success
-        assert results[0].lost_item_record.status == LostItemStatus.REPORTED
+        # mark_item_lost raises the replacement fine immediately, moving the
+        # record REPORTED -> CHARGED. REPORTED is only the transient initial
+        # state, never what an auto-converted record settles in.
+        assert results[0].lost_item_record.status == LostItemStatus.CHARGED
+        assert results[0].lost_item_record.fine_id is not None
+        # No human reported this -- the scheduled job converted it.
+        assert results[0].lost_item_record.reported_by_id is None
 
     async def test_mark_item_found(
         self,
