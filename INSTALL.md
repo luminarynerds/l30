@@ -195,12 +195,22 @@ nginx -t
 systemctl restart nginx
 ```
 
-## Step 8: Run the setup wizard
+## Step 8: First boot -- explore the demo or set up your library
 
-Visit https://yourlibrary.org in your browser. On first boot L30 shows its
-setup wizard -- the system stays locked until setup is complete.
+Visit https://yourlibrary.org in your browser. On first boot L30 shows a
+landing page with two choices; the system stays locked until you finish
+one of them.
 
-The wizard walks you through:
+**Explore Demo** loads a complete fictional library (Little Schitt Creek:
+about 2,000 catalog items, patrons, staff, events, active checkouts) and
+unlocks the site immediately, so you can try everything before
+configuring anything. See "Demo logins" below for the accounts to use.
+To switch from demo to a real install afterwards, wipe the stack and
+start over: `docker compose -f docker-compose.dist.yml down -v` destroys
+all demo data, and the next `up -d` boots fresh.
+
+**Set Up My Library** starts the real setup wizard, which walks you
+through:
 
 1. **Library name and your admin account** -- the founding administrator.
    This form is only open while no admin exists; once you've created yours,
@@ -211,6 +221,33 @@ The wizard walks you through:
 5. **Review and finish.**
 
 When you finish, the site unlocks for patrons and you're logged in as admin.
+
+### Demo logins
+
+Demo accounts use per-role passwords in the form `demo-2026-<role>`. The
+seeded staff roster is fixed, so these work on any fresh demo:
+
+| Try out | Log in as | Password |
+|---------|-----------|----------|
+| A patron | `marcus.fitzgerald1@example.org` | `demo-2026-patron` |
+| Front-desk staff | `priya.nakamura@littleschittcreek.example.org` | `demo-2026-staff` |
+| A library admin | `helena.vogt@littleschittcreek.example.org` | `demo-2026-admin` |
+| The director | `derek.whitfield@littleschittcreek.example.org` | `demo-2026-director` |
+
+The other seeded patrons (about 60) use the same `demo-2026-patron`
+password (`demo-2026-kid` for under-13 accounts); browse the patrons list
+from any staff account to see them.
+
+Two optional env vars adjust this. Both live in `.env` and are read when
+the backend starts, so set them before `up -d` (or recreate the backend
+after changing them):
+
+- `DEMO_LOGIN_PASSWORD` replaces the `demo-2026` base with your own
+  value. **Do this on any internet-facing demo** -- the passwords above
+  are public knowledge, straight from this file.
+- `DEMO_SUPERADMIN_PASSWORD` opts in to a full-access super-admin demo
+  account (`avery.sinclair@littleschittcreek.example.org`). Without it,
+  no super-admin demo login exists at all -- secure by default.
 
 ## Feature presets
 
