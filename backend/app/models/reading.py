@@ -21,11 +21,12 @@ class ReadingLogStatus(StrEnum):
 
 
 class ReadingLog(Base, TimestampMixin):
-
     __tablename__ = "reading_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
 
     # Reading details
     minutes = Column(Integer, nullable=False)
@@ -35,20 +36,25 @@ class ReadingLog(Base, TimestampMixin):
 
     # Status
     status = Column(
-        SQLEnum(ReadingLogStatus, name="readinglogstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            ReadingLogStatus,
+            name="readinglogstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=ReadingLogStatus.pending,
         nullable=False,
     )
 
     # Approval tracking
-    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    reviewed_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     rejection_reason = Column(Text, nullable=True)
 
     # Timestamps
-    reading_date = Column(
-        DateTime(timezone=True), nullable=False
-    )  # When they did the reading
+    reading_date = Column(DateTime(timezone=True), nullable=False)  # When they did the reading
 
     __table_args__ = (
         CheckConstraint(
@@ -65,7 +71,6 @@ class ReadingLog(Base, TimestampMixin):
 
 
 class ReadingStats(Base):
-
     __tablename__ = "reading_stats"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -103,7 +108,6 @@ class ReadingStats(Base):
 
 
 class ReadingExport(Base):
-
     __tablename__ = "reading_exports"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -123,7 +127,9 @@ class ReadingExport(Base):
     # Stats snapshot at time of export
     total_minutes = Column(Integer, default=0)
     total_sessions = Column(Integer, default=0)
-    books_read = Column(Text, nullable=True)  # JSON array of book titles, server_default=func.now())
+    books_read = Column(
+        Text, nullable=True
+    )  # JSON array of book titles, server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=True)  # Optional expiry
 
     # Relationships
@@ -136,7 +142,6 @@ class ReadingExport(Base):
 
 
 class ReadingProgramType(StrEnum):
-
     summer = "summer"  # Summer reading challenge
     winter = "winter"  # Winter reading challenge
     year_round = "year_round"  # Ongoing reading program
@@ -144,7 +149,6 @@ class ReadingProgramType(StrEnum):
 
 
 class ReadingProgram(Base, TimestampMixin):
-
     __tablename__ = "reading_programs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -153,15 +157,18 @@ class ReadingProgram(Base, TimestampMixin):
 
     # Program type
     program_type = Column(
-        SQLEnum(ReadingProgramType, name="readingprogramtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            ReadingProgramType,
+            name="readingprogramtype",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=ReadingProgramType.year_round,
         nullable=False,
     )
 
     # Target audience
-    age_group = Column(
-        String(50), nullable=True
-    )  # e.g. "Children", "Teens", "Adults", "All Ages"
+    age_group = Column(String(50), nullable=True)  # e.g. "Children", "Teens", "Adults", "All Ages"
     target_age_min = Column(Integer, nullable=True)
     target_age_max = Column(Integer, nullable=True)
 
@@ -177,14 +184,26 @@ class ReadingProgram(Base, TimestampMixin):
     is_active = Column(Boolean, default=True, nullable=False)
 
     # School partnership fields
-    is_school_program = Column(Boolean, default=False, nullable=False)  # Is this a school-specific program?
-    partner_id = Column(Integer, ForeignKey("outreach_partners.id", ondelete="SET NULL"), nullable=True, index=True)  # Specific school if applicable
-    curriculum_alignment = Column(String(100), nullable=True)  # e.g., "Language Arts", "STEM", "Social Studies"
-    grade_levels = Column(JSON, default=list, nullable=False)  # e.g., ["3", "4", "5"] for school programs
-    reading_levels = Column(JSON, default=list, nullable=False)  # e.g., ["2.5", "3.0", "3.5"] for grade-level reading levels
+    is_school_program = Column(
+        Boolean, default=False, nullable=False
+    )  # Is this a school-specific program?
+    partner_id = Column(
+        Integer, ForeignKey("outreach_partners.id", ondelete="SET NULL"), nullable=True, index=True
+    )  # Specific school if applicable
+    curriculum_alignment = Column(
+        String(100), nullable=True
+    )  # e.g., "Language Arts", "STEM", "Social Studies"
+    grade_levels = Column(
+        JSON, default=list, nullable=False
+    )  # e.g., ["3", "4", "5"] for school programs
+    reading_levels = Column(
+        JSON, default=list, nullable=False
+    )  # e.g., ["2.5", "3.0", "3.5"] for grade-level reading levels
 
     # Metadata, server_default=func.now())
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    created_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     # Relationships
     registrations = relationship(
@@ -195,7 +214,6 @@ class ReadingProgram(Base, TimestampMixin):
 
 
 class ReadingRegistration(Base):
-
     __tablename__ = "reading_registrations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -211,9 +229,7 @@ class ReadingRegistration(Base):
 
     # Registration details
     registered_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    goal_target = Column(
-        Integer, nullable=True
-    )  # Personal goal (can override program default)
+    goal_target = Column(Integer, nullable=True)  # Personal goal (can override program default)
 
     # Paper log / kiosk claim code. Single-use 8-char code printed on
     # patron paper logs; staff or kiosk redemption credits log entries.
@@ -231,7 +247,6 @@ class ReadingRegistration(Base):
 
 
 class ReadingLogFormat(StrEnum):
-
     print = "print"
     large_print = "large_print"
     ebook = "ebook"
@@ -240,7 +255,6 @@ class ReadingLogFormat(StrEnum):
 
 
 class ReadingLogEntry(Base):
-
     __tablename__ = "reading_log_entries"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -297,7 +311,6 @@ class ReadingLogEntry(Base):
 
 
 class EventReadingProgramCredit(Base, TimestampMixin):
-
     __tablename__ = "event_reading_program_credits"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -322,14 +335,11 @@ class EventReadingProgramCredit(Base, TimestampMixin):
     program = relationship("ReadingProgram")
 
     __table_args__ = (
-        UniqueConstraint(
-            "event_id", "program_id", name="uq_event_program_credit_pair"
-        ),
+        UniqueConstraint("event_id", "program_id", name="uq_event_program_credit_pair"),
     )
 
 
 class ReadingAchievement(Base):
-
     __tablename__ = "reading_achievements"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -344,9 +354,7 @@ class ReadingAchievement(Base):
     )
 
     # Badge details
-    badge_id = Column(
-        String(100), nullable=False
-    )  # e.g. "first-book", "bookworm", "speed-reader"
+    badge_id = Column(String(100), nullable=False)  # e.g. "first-book", "bookworm", "speed-reader"
     badge_name = Column(String(200), nullable=False)  # Display name
     badge_description = Column(Text, nullable=True)  # What this badge is for
 
@@ -359,7 +367,6 @@ class ReadingAchievement(Base):
 
 
 class SharedReadingList(Base):
-
     __tablename__ = "shared_reading_lists"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -375,7 +382,9 @@ class SharedReadingList(Base):
     )
 
     # Metadata
-    curriculum_alignment = Column(String(100), nullable=True)  # e.g., "Language Arts", "Unit 3: Westward Expansion"
+    curriculum_alignment = Column(
+        String(100), nullable=True
+    )  # e.g., "Language Arts", "Unit 3: Westward Expansion"
     grade_levels = Column(JSON, default=list)  # Grades applicable
     reading_levels = Column(JSON, default=list)  # Lexile/level ranges
     topics = Column(JSON, default=list)  # Subjects/themes
@@ -385,10 +394,14 @@ class SharedReadingList(Base):
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    created_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -402,12 +415,14 @@ class SharedReadingList(Base):
 
 
 class SharedReadingListItem(Base):
-
     __tablename__ = "shared_reading_list_items"
 
     id = Column(Integer, primary_key=True, index=True)
     reading_list_id = Column(
-        Integer, ForeignKey("shared_reading_lists.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer,
+        ForeignKey("shared_reading_lists.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
 
     # Book reference
@@ -435,7 +450,6 @@ class SharedReadingListItem(Base):
 
 
 class ReadingListRequest(Base):
-
     __tablename__ = "reading_list_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -477,7 +491,6 @@ class ReadingListRequest(Base):
 
 
 class SchoolBadge(Base):
-
     __tablename__ = "school_badges"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -491,7 +504,9 @@ class SchoolBadge(Base):
     badge_icon_url = Column(String(500), nullable=True)
 
     # Badge criteria
-    threshold_type = Column(String(20), nullable=False)  # "minutes", "books", "pages", "achievement_count", "streak"
+    threshold_type = Column(
+        String(20), nullable=False
+    )  # "minutes", "books", "pages", "achievement_count", "streak"
     threshold_value = Column(Integer, nullable=False)  # e.g., 50 books
 
     # Status
@@ -502,13 +517,10 @@ class SchoolBadge(Base):
 
     # Relationships
     partner = relationship("OutreachPartner", backref="school_badges")
-    earned = relationship(
-        "SchoolBadgeEarned", back_populates="badge", cascade="all, delete-orphan"
-    )
+    earned = relationship("SchoolBadgeEarned", back_populates="badge", cascade="all, delete-orphan")
 
 
 class SchoolBadgeEarned(Base):
-
     __tablename__ = "school_badges_earned"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -533,7 +545,6 @@ class SchoolBadgeEarned(Base):
 
 
 class FamilyReadingChallenge(Base):
-
     __tablename__ = "family_reading_challenges"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -572,12 +583,14 @@ class FamilyReadingChallenge(Base):
 
 
 class FamilyChallengeRegistration(Base):
-
     __tablename__ = "family_challenge_registrations"
 
     id = Column(Integer, primary_key=True, index=True)
     challenge_id = Column(
-        Integer, ForeignKey("family_reading_challenges.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer,
+        ForeignKey("family_reading_challenges.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     # Optional user FKs.  Pilot teachers register families by free-text name +
     # student age rather than picking from user accounts, so these are nullable.
@@ -607,12 +620,13 @@ class FamilyChallengeRegistration(Base):
 
     # Relationships
     challenge = relationship("FamilyReadingChallenge", back_populates="registrations")
-    parent = relationship("User", foreign_keys=[parent_user_id], backref="family_challenges_as_parent")
+    parent = relationship(
+        "User", foreign_keys=[parent_user_id], backref="family_challenges_as_parent"
+    )
     child = relationship("User", foreign_keys=[child_user_id], backref="family_challenges_as_child")
 
 
 class TakeHomeReadingBundle(Base):
-
     __tablename__ = "take_home_reading_bundles"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -649,16 +663,24 @@ class TakeHomeReadingBundle(Base):
 
 
 class BundleDistribution(Base):
-
     __tablename__ = "bundle_distributions"
 
     id = Column(Integer, primary_key=True, index=True)
     bundle_id = Column(
-        Integer, ForeignKey("take_home_reading_bundles.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer,
+        ForeignKey("take_home_reading_bundles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
-    )
+    # Nullable: take-home bundles are handed to schoolchildren who are usually
+    # not library patrons, so most distributions have no patron account. When a
+    # child IS a patron this links the row for reading-minutes tracking.
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    # Free-text roster labels captured at hand-out time. These carry a child's
+    # name/class and sit OUTSIDE the patron-identity boundary (they are not
+    # _PATRON_ID_FIELDS); treat as child PII for retention purposes.
+    student_name = Column(String(200), nullable=True)
+    class_name = Column(String(100), nullable=True)
 
     # Distribution details
     distributed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -680,7 +702,6 @@ class BundleDistribution(Base):
 
 
 class TeacherTrainingModule(Base):
-
     __tablename__ = "teacher_training_modules"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -695,7 +716,9 @@ class TeacherTrainingModule(Base):
     duration_minutes = Column(Integer, nullable=True)  # Estimated completion time
 
     # Module category
-    category = Column(String(50), nullable=False)  # "reading-strategies", "engagement", "assessment", "technology"
+    category = Column(
+        String(50), nullable=False
+    )  # "reading-strategies", "engagement", "assessment", "technology"
     level = Column(String(50), nullable=False)  # "beginner", "intermediate", "advanced"
 
     # Status
@@ -712,12 +735,14 @@ class TeacherTrainingModule(Base):
 
 
 class TrainingCompletion(Base):
-
     __tablename__ = "training_completions"
 
     id = Column(Integer, primary_key=True, index=True)
     module_id = Column(
-        Integer, ForeignKey("teacher_training_modules.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer,
+        ForeignKey("teacher_training_modules.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
@@ -726,7 +751,9 @@ class TrainingCompletion(Base):
     # Completion tracking
     started_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
-    status = Column(String(50), default="pending")  # "pending", "in_progress", "completed", "certified"
+    status = Column(
+        String(50), default="pending"
+    )  # "pending", "in_progress", "completed", "certified"
 
     # Assessment
     quiz_score = Column(Integer, nullable=True)  # Percentage score
@@ -738,7 +765,6 @@ class TrainingCompletion(Base):
 
 
 class LibraryVisitRequest(Base):
-
     __tablename__ = "library_visit_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -767,13 +793,10 @@ class LibraryVisitRequest(Base):
     teacher = relationship("User", foreign_keys=[teacher_user_id])
     approver = relationship("User", foreign_keys=[approved_by_user_id])
 
-    __table_args__ = (
-        Index("ix_library_visit_requests_school_status", "school_id", "status"),
-    )
+    __table_args__ = (Index("ix_library_visit_requests_school_status", "school_id", "status"),)
 
 
 class ReadingAmbassadorCertification(Base):
-
     __tablename__ = "reading_ambassador_certifications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -785,8 +808,12 @@ class ReadingAmbassadorCertification(Base):
     )
 
     # Certification details
-    certification_level = Column(String(50), nullable=False)  # "bronze", "silver", "gold", "platinum"
-    certification_name = Column(String(200), nullable=False)  # e.g., "Reading Champion", "Literacy Leader"
+    certification_level = Column(
+        String(50), nullable=False
+    )  # "bronze", "silver", "gold", "platinum"
+    certification_name = Column(
+        String(200), nullable=False
+    )  # e.g., "Reading Champion", "Literacy Leader"
     certification_number = Column(String(50), unique=True, nullable=True, index=True)
 
     # Training requirements
@@ -810,7 +837,6 @@ class ReadingAmbassadorCertification(Base):
 
 
 class LibrarianConsultationSlot(Base):
-
     __tablename__ = "librarian_consultation_slots"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -824,7 +850,9 @@ class LibrarianConsultationSlot(Base):
     # Consultation details
     title = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
-    consultation_type = Column(String(50), nullable=False)  # "curriculum-planning", "reading-strategies", "assessment", "program-design"
+    consultation_type = Column(
+        String(50), nullable=False
+    )  # "curriculum-planning", "reading-strategies", "assessment", "program-design"
 
     # Scheduling
     scheduled_date = Column(Date, nullable=False)
@@ -852,12 +880,14 @@ class LibrarianConsultationSlot(Base):
 
 
 class ConsultationAttendee(Base):
-
     __tablename__ = "consultation_attendees"
 
     id = Column(Integer, primary_key=True, index=True)
     slot_id = Column(
-        Integer, ForeignKey("librarian_consultation_slots.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer,
+        ForeignKey("librarian_consultation_slots.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
@@ -878,12 +908,13 @@ class ConsultationAttendee(Base):
 
 # Prize/Reward System Models
 
+
 class PrizeType(StrEnum):
-    PHYSICAL = "physical"      # Books, bookmarks, etc
-    DIGITAL = "digital"        # eBook, audiobook credits
+    PHYSICAL = "physical"  # Books, bookmarks, etc
+    DIGITAL = "digital"  # eBook, audiobook credits
     EXPERIENCE = "experience"  # Library event, author visit
     CERTIFICATE = "certificate"  # Digital/printed certificate
-    BADGE = "badge"            # Digital badge/trophy
+    BADGE = "badge"  # Digital badge/trophy
 
 
 class ReadingPrize(Base, TimestampMixin):
@@ -893,20 +924,16 @@ class ReadingPrize(Base, TimestampMixin):
 
     # Prize identification
     program_id = Column(
-        Integer,
-        ForeignKey("reading_programs.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        Integer, ForeignKey("reading_programs.id", ondelete="CASCADE"), nullable=False, index=True
     )
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
 
     # Prize type and value
-    prize_type = Column(
-        String(50),
-        nullable=False
-    )
-    prize_value = Column(String(500), nullable=True)  # e.g., "$10", "1 month free pass", "Book title"
+    prize_type = Column(String(50), nullable=False)
+    prize_value = Column(
+        String(500), nullable=True
+    )  # e.g., "$10", "1 month free pass", "Book title"
     image_url = Column(String(500), nullable=True)
 
     # Eligibility criteria
@@ -925,19 +952,13 @@ class ReadingPrize(Base, TimestampMixin):
     # Metadata
     sort_order = Column(Integer, default=0, nullable=False)
     notes = Column(Text, nullable=True)
-    created_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     program = relationship("ReadingProgram", backref="prizes")
     created_by = relationship("User", foreign_keys=[created_by_id])
     redemptions = relationship(
-        "PrizeRedemption",
-        back_populates="prize",
-        cascade="all, delete-orphan"
+        "PrizeRedemption", back_populates="prize", cascade="all, delete-orphan"
     )
 
     __table_args__ = (
@@ -949,23 +970,25 @@ class ReadingPrize(Base, TimestampMixin):
     @property
     def remaining_quantity(self) -> int:
         if self.quantity_available is None:
-            return float('inf')
+            return float("inf")
         return max(0, self.quantity_available - self.quantity_redeemed)
 
     @property
     def is_available_now(self) -> bool:
         today = date.today()
-        return (self.is_active and
-                self.remaining_quantity > 0 and
-                self.available_from <= today <= self.available_until)
+        return (
+            self.is_active
+            and self.remaining_quantity > 0
+            and self.available_from <= today <= self.available_until
+        )
 
 
 class RedemptionStatus(StrEnum):
-    PENDING = "pending"       # Claimed but not yet delivered
-    APPROVED = "approved"     # Verified and approved
-    DELIVERED = "delivered"   # Prize distributed
-    CANCELLED = "cancelled"   # Redemption cancelled
-    EXPIRED = "expired"       # Redemption expired before completion
+    PENDING = "pending"  # Claimed but not yet delivered
+    APPROVED = "approved"  # Verified and approved
+    DELIVERED = "delivered"  # Prize distributed
+    CANCELLED = "cancelled"  # Redemption cancelled
+    EXPIRED = "expired"  # Redemption expired before completion
 
 
 class PrizeRedemption(Base, TimestampMixin):
@@ -975,45 +998,30 @@ class PrizeRedemption(Base, TimestampMixin):
 
     # References
     prize_id = Column(
-        Integer,
-        ForeignKey("reading_prizes.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        Integer, ForeignKey("reading_prizes.id", ondelete="CASCADE"), nullable=False, index=True
     )
     user_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     registration_id = Column(
         Integer,
         ForeignKey("reading_registrations.id", ondelete="SET NULL"),
         nullable=True,
-        index=True
+        index=True,
     )
 
     # Verification
     verification_code = Column(String(50), unique=True, nullable=False, index=True)
 
     # Status tracking
-    status = Column(
-        String(50),
-        default=RedemptionStatus.PENDING,
-        nullable=False,
-        index=True
-    )
+    status = Column(String(50), default=RedemptionStatus.PENDING, nullable=False, index=True)
     claimed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     approved_at = Column(DateTime(timezone=True), nullable=True)
     delivered_at = Column(DateTime(timezone=True), nullable=True)
     cancelled_at = Column(DateTime(timezone=True), nullable=True)
 
     # Approval workflow
-    approved_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approval_notes = Column(Text, nullable=True)
 
     # Delivery tracking
@@ -1026,11 +1034,7 @@ class PrizeRedemption(Base, TimestampMixin):
 
     # Cancellation
     cancellation_reason = Column(String(255), nullable=True)
-    cancelled_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    cancelled_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     prize = relationship("ReadingPrize", back_populates="redemptions")
@@ -1064,7 +1068,7 @@ class CertificateTemplate(Base, TimestampMixin):
     program_id = Column(
         Integer,
         ForeignKey("reading_programs.id", ondelete="CASCADE"),
-        nullable=True  # NULL = organization-wide default
+        nullable=True,  # NULL = organization-wide default
     )
 
     # Template design
@@ -1085,19 +1089,13 @@ class CertificateTemplate(Base, TimestampMixin):
     # Metadata
     is_active = Column(Boolean, default=True, nullable=False)
     is_default = Column(Boolean, default=False, nullable=False)
-    created_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     program = relationship("ReadingProgram", backref="certificate_templates")
     created_by = relationship("User", foreign_keys=[created_by_id])
     certificates = relationship(
-        "CompletionCertificate",
-        back_populates="template",
-        cascade="all, delete-orphan"
+        "CompletionCertificate", back_populates="template", cascade="all, delete-orphan"
     )
 
     __table_args__ = (
@@ -1112,49 +1110,37 @@ class CompletionCertificate(Base, TimestampMixin):
     id = Column(Integer, primary_key=True, index=True)
 
     # Certificate identification
-    certificate_code = Column(String(50), unique=True, nullable=False, index=True)  # e.g., "CERT-2024-ABC123"
+    certificate_code = Column(
+        String(50), unique=True, nullable=False, index=True
+    )  # e.g., "CERT-2024-ABC123"
 
     # References
     user_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     program_id = Column(
-        Integer,
-        ForeignKey("reading_programs.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        Integer, ForeignKey("reading_programs.id", ondelete="CASCADE"), nullable=False, index=True
     )
     registration_id = Column(
-        Integer,
-        ForeignKey("reading_registrations.id", ondelete="SET NULL"),
-        nullable=True
+        Integer, ForeignKey("reading_registrations.id", ondelete="SET NULL"), nullable=True
     )
     template_id = Column(
-        Integer,
-        ForeignKey("certificate_templates.id", ondelete="SET NULL"),
-        nullable=True
+        Integer, ForeignKey("certificate_templates.id", ondelete="SET NULL"), nullable=True
     )
 
     # Achievement data
     completion_date = Column(Date, nullable=False)
     reading_goal_achieved = Column(Integer, nullable=False)  # Total books/minutes achieved
-    reading_goal_target = Column(Integer, nullable=False)    # Program target
+    reading_goal_target = Column(Integer, nullable=False)  # Program target
 
     # Certificate generation
     issued_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     certificate_pdf_url = Column(String(500), nullable=True)  # Generated PDF location
-    digital_badge_url = Column(String(500), nullable=True)    # Digital badge image
+    digital_badge_url = Column(String(500), nullable=True)  # Digital badge image
 
     # Verification
     is_verified = Column(Boolean, default=False, nullable=False)
-    verified_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    verified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     verified_at = Column(DateTime(timezone=True), nullable=True)
 
     # Distribution
@@ -1187,11 +1173,11 @@ class CompletionCertificate(Base, TimestampMixin):
 
 
 class LeaderboardType(StrEnum):
-    PROGRAM = "program"        # Specific reading program
-    REGIONAL = "regional"      # By region/branch
-    AGE_GROUP = "age_group"    # By age group
-    GLOBAL = "global"          # All participants
-    SCHOOL = "school"          # School partnership
+    PROGRAM = "program"  # Specific reading program
+    REGIONAL = "regional"  # By region/branch
+    AGE_GROUP = "age_group"  # By age group
+    GLOBAL = "global"  # All participants
+    SCHOOL = "school"  # School partnership
 
 
 class LeaderboardPeriod(StrEnum):
@@ -1212,38 +1198,20 @@ class Leaderboard(Base, TimestampMixin):
     description = Column(Text, nullable=True)
 
     # Configuration
-    leaderboard_type = Column(
-        String(50),
-        nullable=False,
-        index=True
-    )
-    period = Column(
-        String(50),
-        nullable=False,
-        index=True
-    )
+    leaderboard_type = Column(String(50), nullable=False, index=True)
+    period = Column(String(50), nullable=False, index=True)
 
     # Scope
     program_id = Column(
         Integer,
         ForeignKey("reading_programs.id", ondelete="CASCADE"),
-        nullable=True  # NULL for global leaderboards
+        nullable=True,  # NULL for global leaderboards
     )
-    region_id = Column(
-        Integer,
-        ForeignKey("regions.id", ondelete="CASCADE"),
-        nullable=True
-    )
-    branch_id = Column(
-        Integer,
-        ForeignKey("branches.id", ondelete="CASCADE"),
-        nullable=True
-    )
+    region_id = Column(Integer, ForeignKey("regions.id", ondelete="CASCADE"), nullable=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=True)
     age_group = Column(String(50), nullable=True)  # e.g., "teen_13_18"
     school_partner_id = Column(
-        Integer,
-        ForeignKey("outreach_partners.id", ondelete="CASCADE"),
-        nullable=True
+        Integer, ForeignKey("outreach_partners.id", ondelete="CASCADE"), nullable=True
     )
 
     # Scoring
@@ -1262,19 +1230,13 @@ class Leaderboard(Base, TimestampMixin):
     show_top_n = Column(Integer, default=100)  # Show top 100 entries
 
     # Metadata
-    created_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     program = relationship("ReadingProgram", backref="leaderboards")
     created_by = relationship("User", foreign_keys=[created_by_id])
     entries = relationship(
-        "LeaderboardEntry",
-        back_populates="leaderboard",
-        cascade="all, delete-orphan"
+        "LeaderboardEntry", back_populates="leaderboard", cascade="all, delete-orphan"
     )
 
     __table_args__ = (
@@ -1291,16 +1253,10 @@ class LeaderboardEntry(Base):
 
     # References
     leaderboard_id = Column(
-        Integer,
-        ForeignKey("leaderboards.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        Integer, ForeignKey("leaderboards.id", ondelete="CASCADE"), nullable=False, index=True
     )
     user_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     # Ranking
@@ -1346,16 +1302,10 @@ class LeaderboardHistory(Base):
 
     # Reference
     leaderboard_id = Column(
-        Integer,
-        ForeignKey("leaderboards.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        Integer, ForeignKey("leaderboards.id", ondelete="CASCADE"), nullable=False, index=True
     )
     user_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     # Snapshot data
@@ -1380,7 +1330,6 @@ class LeaderboardHistory(Base):
 
 
 class ProgramBooklistItem(Base):
-
     __tablename__ = "program_booklist"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1398,19 +1347,13 @@ class ProgramBooklistItem(Base):
     )
     display_order = Column(Integer, nullable=False, default=0)
     note = Column(String(500), nullable=True)
-    added_by_user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
-    added_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
+    added_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     program = relationship("ReadingProgram", lazy="raise")
     catalog_item = relationship("CatalogItem", lazy="raise")
     added_by = relationship("User", lazy="raise")
 
     __table_args__ = (
-        UniqueConstraint(
-            "program_id", "catalog_item_id", name="uq_program_booklist_item"
-        ),
+        UniqueConstraint("program_id", "catalog_item_id", name="uq_program_booklist_item"),
     )
