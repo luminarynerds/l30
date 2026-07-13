@@ -182,18 +182,6 @@ class TestPublicRecordsAccessControl:
 class TestPublicRecordsRequestSubmission:
     """Test public records request submission."""
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-12 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "POST /api/v1/public-records (app/api/v1/public_records.py create_request) returns "
-        "only {id, tracking_number, response_deadline, status} -- request_type and "
-        "requester_name (which this test needs) are never included, even though they're "
-        "already on request_data with no DB round-trip required. The GET single-request "
-        "handler in the same file returns a much richer dict (jurisdiction, description, "
-        "requester_name, etc.) -- the create response is a real gap, not a rename. Also "
-        "used the wrong enum value ('foia', now fixed to 'foia_federal' -- not the actual "
-        "blocker). Flagged in the triage doc real-bug ledger; un-skip once the create "
-        "endpoint's response is widened to match GET's shape."
-    )
     async def test_create_foia_request(self, client, test_admin, test_admin_data):
         """Test creating a new FOIA request."""
         token = await get_admin_token(client, test_admin_data)
@@ -224,13 +212,6 @@ class TestPublicRecordsRequestSubmission:
         assert data["status"] == "received"
         assert data["requester_name"] == "Jane Smith"
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-12 (W1 rebaseline): REAL PRODUCT BUG, same root cause "
-        "as test_create_foia_request above -- POST /api/v1/public-records's response is "
-        "missing 'jurisdiction' (and other fields this test needs). See that test's skip "
-        "reason for the full explanation; un-skip once the create endpoint's response is "
-        "widened."
-    )
     async def test_create_state_open_records_request(self, client, test_admin, test_admin_data):
         """Test creating a state open records request."""
         token = await get_admin_token(client, test_admin_data)
@@ -312,18 +293,6 @@ class TestPublicRecordsTracking:
         assert "total" in data
         assert len(data["items"]) >= 1
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "GET /api/v1/public-records/{id} (app/api/v1/public_records.py get_request, "
-        "~L484) unconditionally reads `prr.created_at` in its response dict, but "
-        "PublicRecordsRequest (app/models/public_records_request.py) has no `created_at` "
-        "column at all (only `date_received`) -- every call to this endpoint raises "
-        "AttributeError: 'PublicRecordsRequest' object has no attribute 'created_at'. "
-        "Confirmed via full traceback. This is the core detail-view endpoint for public "
-        "records requests and it 500s unconditionally in production right now. Not fixed "
-        "here per policy (never touch app/ code) -- one-line fix is dropping the "
-        "created_at key or aliasing it to date_received; flagged for a follow-up PR."
-    )
     async def test_get_request_detail(self, client, test_admin, test_admin_data, test_pr_request):
         """Test retrieving request detail."""
         token = await get_admin_token(client, test_admin_data)
@@ -643,11 +612,15 @@ class TestPublicRecordsRedaction:
         data = response.json()
         # records_withheld_count > 0 -> the service classifies this as a
         # partial denial (app/services/public_records_service.py
-        # record_response), not a plain "responded" status. The response
-        # envelope uses records_provided/records_withheld, not the _count
-        # suffix from the request schema.
+        # record_response), not a plain "responded" status.
         assert data["status"] == "partially_denied"
-        assert data["records_provided"] == 150
+        # The envelope now uses the same *_count names as the model, the input
+        # schema and the GET detail view. It was previously the only place in
+        # the codebase using the short names.
+        assert data["records_provided_count"] == 150
+        assert data["records_withheld_count"] == 25
+        assert data["response_date"] is not None
+        assert data["response_method"] == "electronic"
 
     async def test_deny_request(self, client, test_admin, test_admin_data, test_pr_request):
         """Test denying a request."""
@@ -927,16 +900,6 @@ class TestPublicRecordsStatistics:
 class TestPublicRecordsCompliance:
     """Test compliance with legal requirements."""
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-12 (W1 rebaseline): REAL PRODUCT BUG, same root cause "
-        "as TestPublicRecordsRequestSubmission.test_create_foia_request -- POST "
-        "/api/v1/public-records's response is missing 'date_received' and 'jurisdiction' "
-        "(only returns id/tracking_number/response_deadline/status). This test documents "
-        "an actual FOIA-compliance expectation (tracking number + received date + "
-        "deadline + status + jurisdiction all visible on creation), so the gap is worth "
-        "fixing, not just renaming. See test_create_foia_request's skip reason for detail; "
-        "un-skip once the create endpoint's response is widened."
-    )
     async def test_foia_tracking_requirements(self, client, test_admin, test_admin_data):
         """Test that FOIA request tracking meets requirements."""
         token = await get_admin_token(client, test_admin_data)
@@ -987,18 +950,6 @@ class TestPublicRecordsCompliance:
         # Should fail validation
         assert response.status_code == 422 or response.status_code == 400
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, same shape as "
-        "TestPublicRecordsRequestSubmission.test_create_foia_request -- POST "
-        "/api/v1/public-records/{id}/respond (app/api/v1/public_records.py "
-        "record_response, ~L800) returns only "
-        "{message, status, records_provided, records_withheld}. It never echoes back "
-        "response_date or response_method even though the caller just supplied them and "
-        "the compliance record for a public-records response should show them without a "
-        "follow-up GET. Confirmed by reading the endpoint. Not fixed here per policy "
-        "(never touch app/ code) -- flagged for a follow-up PR alongside the "
-        "create_request response-shape gap."
-    )
     async def test_response_documentation_complete(
         self, client, test_admin, test_admin_data, test_pr_request
     ):

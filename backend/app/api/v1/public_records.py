@@ -172,14 +172,11 @@ class PublicRecordsRequestResponse(BaseModel):
 
 
 class PublicRecordsRequestPublicSubmit(BaseModel):
-
     requester_name: str = Field(..., min_length=1, max_length=200)
     requester_email: str = Field(..., min_length=3, max_length=255)
     description: str = Field(..., min_length=10, max_length=4000)
 
-    preferred_format: Optional[str] = Field(
-        default='digital', pattern='^(digital|paper|either)$'
-    )
+    preferred_format: Optional[str] = Field(default="digital", pattern="^(digital|paper|either)$")
     jurisdiction: Optional[JurisdictionType] = Field(default=JurisdictionType.OHIO)
 
     # Optional context linkage
@@ -191,7 +188,6 @@ class PublicRecordsRequestPublicSubmit(BaseModel):
 
 
 class PublicRecordsRequestPublicLogEntry(BaseModel):
-
     tracking_number: str
     request_type: str
     jurisdiction: str
@@ -246,7 +242,6 @@ async def create_request(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     prr = await service.create_request(
         request_type=request_data.request_type,
@@ -271,6 +266,10 @@ async def create_request(
     return {
         "id": prr.id,
         "tracking_number": prr.tracking_number,
+        "request_type": str(prr.request_type),
+        "jurisdiction": str(prr.jurisdiction),
+        "requester_name": prr.requester_name,
+        "date_received": prr.date_received.isoformat(),
         "response_deadline": prr.response_deadline.isoformat(),
         "status": str(prr.status),
     }
@@ -295,7 +294,6 @@ async def list_requests(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     requests, total = await service.list_requests(
         skip=skip,
@@ -318,7 +316,9 @@ async def list_requests(
                 "requester_organization": r.requester_organization,
                 "date_received": r.date_received.isoformat(),
                 "response_deadline": r.response_deadline.isoformat(),
-                "extended_deadline": r.extended_deadline.isoformat() if r.extended_deadline else None,
+                "extended_deadline": r.extended_deadline.isoformat()
+                if r.extended_deadline
+                else None,
                 "status": str(r.status),
                 "assigned_to": r.assigned_to.full_name if r.assigned_to else None,
                 "is_overdue": r.is_overdue,
@@ -342,7 +342,6 @@ async def get_overdue_requests(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-
 
     service = PublicRecordsService(db)
     overdue = await service.get_overdue_requests()
@@ -376,7 +375,6 @@ async def get_statistics(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     return await service.get_statistics(year)
 
@@ -395,7 +393,6 @@ async def get_disclosure_log(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     return await service.get_disclosure_log(year, include_pending)
 
@@ -413,7 +410,6 @@ async def get_request(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     prr = await service.get_request(
         request_id=request_id,
@@ -423,10 +419,7 @@ async def get_request(
     )
 
     if not prr:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Request not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
 
     return {
         "id": prr.id,
@@ -443,8 +436,12 @@ async def get_request(
         "date_received": prr.date_received.isoformat(),
         "date_acknowledged": prr.date_acknowledged.isoformat() if prr.date_acknowledged else None,
         "description": prr.description,
-        "records_date_range_start": prr.records_date_range_start.isoformat() if prr.records_date_range_start else None,
-        "records_date_range_end": prr.records_date_range_end.isoformat() if prr.records_date_range_end else None,
+        "records_date_range_start": prr.records_date_range_start.isoformat()
+        if prr.records_date_range_start
+        else None,
+        "records_date_range_end": prr.records_date_range_end.isoformat()
+        if prr.records_date_range_end
+        else None,
         "preferred_format": prr.preferred_format,
         "response_deadline": prr.response_deadline.isoformat(),
         "extended_deadline": prr.extended_deadline.isoformat() if prr.extended_deadline else None,
@@ -481,7 +478,6 @@ async def get_request(
             }
             for red in prr.redactions
         ],
-        "created_at": prr.created_at.isoformat() if prr.created_at else None,
     }
 
 
@@ -498,7 +494,6 @@ async def acknowledge_request(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-
 
     service = PublicRecordsService(db)
     prr = await service.acknowledge_request(
@@ -528,7 +523,6 @@ async def update_status(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-
 
     service = PublicRecordsService(db)
     prr = await service.update_status(
@@ -560,7 +554,6 @@ async def assign_request(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     prr = await service.assign_request(
         request_id=request_id,
@@ -589,7 +582,6 @@ async def grant_extension(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-
 
     service = PublicRecordsService(db)
     prr = await service.grant_extension(
@@ -623,7 +615,6 @@ async def estimate_fees(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-
 
     service = PublicRecordsService(db)
     prr = await service.estimate_fees(
@@ -662,7 +653,6 @@ async def waive_fees(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     prr = await service.waive_fees(
         request_id=request_id,
@@ -691,7 +681,6 @@ async def record_fee_payment(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-
 
     service = PublicRecordsService(db)
     prr = await service.record_fee_payment(
@@ -726,7 +715,6 @@ async def add_redaction(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     red = await service.add_redaction(
         request_id=request_id,
@@ -759,7 +747,6 @@ async def get_redactions(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-
 
     service = PublicRecordsService(db)
     redactions = await service.get_redactions(request_id)
@@ -799,7 +786,6 @@ async def record_response(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     prr = await service.record_response(
         request_id=request_id,
@@ -820,8 +806,14 @@ async def record_response(
     return {
         "message": "Response recorded",
         "status": str(prr.status),
-        "records_provided": prr.records_provided_count,
-        "records_withheld": prr.records_withheld_count,
+        # Key names match the GET detail view, the generated OpenAPI schema and
+        # the frontend client (public-records-api.ts), which all use *_count.
+        # This endpoint was the only place using the short names.
+        "records_provided_count": prr.records_provided_count,
+        "records_withheld_count": prr.records_withheld_count,
+        # A FOIA response record has to document when and how it was answered.
+        "response_date": prr.response_date.isoformat() if prr.response_date else None,
+        "response_method": prr.response_method,
     }
 
 
@@ -838,7 +830,6 @@ async def deny_request(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-
 
     service = PublicRecordsService(db)
     prr = await service.deny_request(
@@ -874,7 +865,6 @@ async def record_appeal(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     prr = await service.record_appeal(
         request_id=request_id,
@@ -903,7 +893,6 @@ async def record_appeal_decision(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-
 
     service = PublicRecordsService(db)
     prr = await service.record_appeal_decision(
@@ -939,7 +928,6 @@ async def get_audit_log(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     logs = await service.get_audit_log(request_id, skip, limit)
 
@@ -971,7 +959,6 @@ async def add_note(
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
 
-
     service = PublicRecordsService(db)
     log = await service.add_note(
         request_id=request_id,
@@ -991,6 +978,7 @@ async def add_note(
 
 async def _send_requester_confirmation_email(prr: "PublicRecordsRequest") -> None:
     from ...core.email import send_email
+
     if not prr.requester_email:
         return
     settings = get_settings()
@@ -1015,12 +1003,11 @@ async def _send_requester_confirmation_email(prr: "PublicRecordsRequest") -> Non
 
 async def _send_clerk_notification_email(prr: "PublicRecordsRequest") -> None:
     from ...core.email import send_email
+
     settings = get_settings()
     clerk_addr = getattr(settings, "public_records_clerk_email", None)
     if not clerk_addr:
-        logger.warning(
-            "PUBLIC_RECORDS_CLERK_EMAIL not configured; skipping clerk notification"
-        )
+        logger.warning("PUBLIC_RECORDS_CLERK_EMAIL not configured; skipping clerk notification")
         return
     body_html = f"""
 <p>A new public records request was submitted via the public form.</p>
@@ -1098,6 +1085,7 @@ async def public_disclosure_log(
 ):
     """Public disclosure log — PII-redacted, no auth required."""
     from datetime import date as date_type
+
     year = year or date_type.today().year
 
     service = PublicRecordsService(db)
@@ -1112,4 +1100,3 @@ async def public_disclosure_log(
     )
     response.headers["Cache-Control"] = "public, max-age=600"
     return response
-
