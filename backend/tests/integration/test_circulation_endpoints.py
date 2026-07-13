@@ -198,9 +198,7 @@ class TestCheckoutEndpoints:
         assert data["status"] == "active"
         assert data["item_title"] == test_available_item.title
 
-    async def test_create_checkout_item_not_found(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_create_checkout_item_not_found(self, client, test_patron, test_user_data):
         """Test checkout fails when item not found."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         checkout_data = {"item_id": 99999}
@@ -310,7 +308,7 @@ class TestHoldEndpoints:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "invalid pickup_location_id" in _error_detail(response).lower()
+        assert "pickup location" in _error_detail(response).lower()
 
     async def test_create_hold_duplicate_fails(
         self, client, test_patron, test_user_data, test_catalog_item, test_hold
@@ -342,9 +340,7 @@ class TestHoldEndpoints:
         assert response.status_code == 400
         assert "checked out" in _error_detail(response).lower()
 
-    async def test_list_patron_holds(
-        self, client, test_patron, test_user_data, test_hold
-    ):
+    async def test_list_patron_holds(self, client, test_patron, test_user_data, test_hold):
         """Test patron can view their holds."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.get(
@@ -385,9 +381,7 @@ class TestHoldEndpoints:
         # Should be position 2
         assert data["position"] == 2
 
-    async def test_cancel_hold_success(
-        self, client, test_patron, test_user_data, test_hold
-    ):
+    async def test_cancel_hold_success(self, client, test_patron, test_user_data, test_hold):
         """Test patron can cancel their own pending hold."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.delete(
@@ -396,9 +390,7 @@ class TestHoldEndpoints:
         )
         assert response.status_code == 204
 
-    async def test_cancel_hold_with_reason(
-        self, client, test_patron, test_user_data, test_hold
-    ):
+    async def test_cancel_hold_with_reason(self, client, test_patron, test_user_data, test_hold):
         """Test patron can cancel hold with a reason."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         # httpx's AsyncClient.delete() no longer accepts a json= body kwarg
@@ -411,9 +403,7 @@ class TestHoldEndpoints:
         )
         assert response.status_code == 204
 
-    async def test_cancel_hold_not_found(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_cancel_hold_not_found(self, client, test_patron, test_user_data):
         """Test cancelling non-existent hold fails."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.delete(
@@ -444,7 +434,7 @@ class TestHoldEndpoints:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "cannot cancel" in _error_detail(response).lower()
+        assert "already been cancelled" in _error_detail(response).lower()
 
     async def test_cancel_hold_fulfilled_fails(
         self, client, test_db, test_patron, test_user_data, test_catalog_item
@@ -507,9 +497,7 @@ class TestReturnEndpoints:
         assert data["status"] == "returned"
         assert data["returned_at"] is not None
 
-    async def test_return_item_not_found(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_return_item_not_found(self, client, test_patron, test_user_data):
         """Test return fails for non-existent checkout."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.post(
@@ -539,7 +527,14 @@ class TestReturnEndpoints:
         assert "already been returned" in _error_detail(response).lower()
 
     async def test_return_triggers_next_hold(
-        self, client, test_db, test_patron, test_user_data, test_active_checkout, test_catalog_item, second_patron
+        self,
+        client,
+        test_db,
+        test_patron,
+        test_user_data,
+        test_active_checkout,
+        test_catalog_item,
+        second_patron,
     ):
         """Test returning item notifies next person in hold queue."""
         from app.models.circulation import Hold, HoldStatus
@@ -619,9 +614,7 @@ class TestOverdueHandling:
             assert fine.status == FineStatus.unpaid
             assert fine.amount > Decimal("0")
 
-    async def test_get_user_fines(
-        self, client, test_patron, test_user_data, test_fine
-    ):
+    async def test_get_user_fines(self, client, test_patron, test_user_data, test_fine):
         """Test patron can view their fines."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.get(
@@ -633,9 +626,7 @@ class TestOverdueHandling:
         assert isinstance(data["data"], list)
         assert len(data["data"]) >= 1
 
-    async def test_get_fines_summary(
-        self, client, test_patron, test_user_data, test_fine
-    ):
+    async def test_get_fines_summary(self, client, test_patron, test_user_data, test_fine):
         """Test patron can view fines summary."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.get(
@@ -664,9 +655,7 @@ class TestOverdueHandling:
         new_due = datetime.fromisoformat(data["due_date"].replace("Z", "+00:00"))
         assert new_due > original_due_date.replace(tzinfo=new_due.tzinfo)
 
-    async def test_renew_checkout_not_found(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_renew_checkout_not_found(self, client, test_patron, test_user_data):
         """Test renewal fails for non-existent checkout."""
         token = await get_patron_token(client, test_user_data["email"], test_user_data["password"])
         response = await client.post(
@@ -676,7 +665,14 @@ class TestOverdueHandling:
         assert response.status_code == 404
 
     async def test_renew_fails_when_hold_exists(
-        self, client, test_db, test_patron, test_user_data, test_active_checkout, test_catalog_item, second_patron
+        self,
+        client,
+        test_db,
+        test_patron,
+        test_user_data,
+        test_active_checkout,
+        test_catalog_item,
+        second_patron,
     ):
         """Test renewal fails when holds exist on the item."""
         from app.models.circulation import Hold, HoldStatus
@@ -791,9 +787,7 @@ class TestCheckoutLimits:
 class TestHoldLimits:
     """Test hold limit enforcement."""
 
-    async def test_hold_limit_prevents_new_hold(
-        self, client, test_db, test_patron, test_user_data
-    ):
+    async def test_hold_limit_prevents_new_hold(self, client, test_db, test_patron, test_user_data):
         """Test that hold limit prevents new holds."""
         from app.models.catalog import CatalogItem, ItemStatus
         from app.models.circulation import Hold, HoldStatus
@@ -868,7 +862,13 @@ class TestHoldLimits:
         assert "message" in data
 
     async def test_patron_on_way_status_endpoint(
-        self, client, test_db, test_patron, test_user_data, test_available_item, test_checked_out_item
+        self,
+        client,
+        test_db,
+        test_patron,
+        test_user_data,
+        test_available_item,
+        test_checked_out_item,
     ):
         """Test GET /circulation/patron-on-way/status endpoint."""
         from app.models.circulation import Hold, HoldStatus

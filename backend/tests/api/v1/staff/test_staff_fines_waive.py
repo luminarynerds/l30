@@ -19,6 +19,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from app.models.fine import Fine, FineStatus, FineType
+from app.models.fine_waiver import FineWaiverStatus
 from app.models.audit_log import AuditLog, AuditAction
 from app.models.user import User, UserRole
 from app.models.circulation import Checkout, CheckoutStatus
@@ -28,8 +29,18 @@ from app.core.security import create_access_token
 
 def get_auth_headers(user: User) -> dict:
     """Get authentication headers for requests."""
-    token = create_access_token(subject=user.email, user_id=user.id)
+    token = create_access_token(subject=user.id, email=user.email)
     return {"Authorization": f"Bearer {token}"}
+
+
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
 
 
 @pytest.mark.asyncio
@@ -37,12 +48,7 @@ class TestStaffFineWaiverEndpoint:
     """Test the staff fine waiver endpoint."""
 
     async def test_waive_fine_with_valid_request(
-        self,
-        client: AsyncClient,
-        test_db,
-        test_patron,
-        test_staff,
-        test_catalog_item
+        self, client: AsyncClient, test_db, test_patron, test_staff, test_catalog_item
     ):
         """
         Test POST /staff/fines/{fine_id}/waive with valid request.
@@ -82,30 +88,33 @@ class TestStaffFineWaiverEndpoint:
         await test_db.commit()
         await test_db.refresh(fine)
 
-        # Call the waive endpoint
+        # Call the waive endpoint. Real route is under /staff (see
+        # app/api/v1/staff_fines/fines.py); the fine is $1.25, under the
+        # $5.00 auto-waive threshold, so a STAFF-role actor auto-waives
+        # immediately (no pending_approval gate).
         waive_reason = "First-time patron, goodwill waiver"
         response = await client.post(
-            f"/api/v1/fines/{fine.id}/waive",
+            f"/api/v1/staff/fines/{fine.id}/waive",
             json={"reason": waive_reason},
             headers=get_auth_headers(test_staff),
         )
 
-        # Verify response status and content
-        assert response.status_code == 200, f"Unexpected status: {response.status_code}, response: {response.text}"
+        # Verify response status and content. The endpoint now returns a
+        # FineWaiverResponse (waiver_id/fine_id/amount_waived/...), not the
+        # raw fine, and money fields serialize as JSON floats (MoneyDecimal).
+        assert response.status_code == 200, (
+            f"Unexpected status: {response.status_code}, response: {response.text}"
+        )
         data = response.json()
 
-        assert data["id"] == fine.id
-        assert data["status"] == FineStatus.waived.value
-        assert data["user_id"] == test_patron.id
-        assert data["fine_type"] == FineType.overdue.value
-        assert data["amount"] == "1.25"
+        assert data["fine_id"] == fine.id
+        assert data["status"] == FineWaiverStatus.waived.value
+        assert data["waived_by"] == test_staff.id
+        assert Decimal(str(data["amount_waived"])) == Decimal("1.25")
+        assert Decimal(str(data["remaining_balance"])) == Decimal("0.00")
 
     async def test_waive_fine_status_changes_to_waived(
-        self,
-        test_db,
-        test_patron,
-        test_staff,
-        test_catalog_item
+        self, test_db, test_patron, test_staff, test_catalog_item
     ):
         """
         Test that fine status changes to WAIVED after waive.
@@ -147,9 +156,14 @@ class TestStaffFineWaiverEndpoint:
         assert fine.waived_at is None
         assert fine.waived_by_id is None
 
-        # Waive the fine (simulating the endpoint logic)
+        # Waive the fine (simulating the endpoint logic). Fine.balance is a
+        # computed property (amount - amount_paid), so a real waive also
+        # has to move the waived amount into amount_paid -- see
+        # _apply_waiver_to_fine() in app/api/v1/staff_fines/fines.py.
         from app.models.fine import FineStatus as FineStatusEnum
+
         waive_reason = "Testing status change"
+        fine.amount_paid = fine.amount
         fine.status = FineStatusEnum.waived
         fine.waived_at = datetime.now(timezone.utc)
         fine.waived_by_id = test_staff.id
@@ -166,11 +180,7 @@ class TestStaffFineWaiverEndpoint:
         assert waive_reason in fine.notes
 
     async def test_waive_fine_creates_audit_log_entry(
-        self,
-        test_db,
-        test_patron,
-        test_staff,
-        test_catalog_item
+        self, test_db, test_patron, test_staff, test_catalog_item
     ):
         """
         Test that AuditLog entry captures the waiver.
@@ -220,12 +230,14 @@ class TestStaffFineWaiverEndpoint:
         test_db.add(fine)
         await test_db.commit()
 
-        # Create audit log entry
+        # Create audit log entry. Use str() rather than .value: attributes
+        # re-read off an expired ORM instance after commit come back as
+        # plain strings here, not enum members.
         audit_details = {
             "fine_id": fine.id,
-            "fine_type": fine.fine_type.value,
+            "fine_type": str(fine.fine_type),
             "amount_waived": str(amount_waived),
-            "previous_status": prev_status.value,
+            "previous_status": str(prev_status),
             "new_status": FineStatus.waived.value,
             "waive_reason": waive_reason,
             "patron_id": test_patron.id,
@@ -254,11 +266,7 @@ class TestStaffFineWaiverEndpoint:
         assert audit_log.details["new_status"] == "waived"
 
     async def test_waive_fine_removes_amount_from_outstanding_balance(
-        self,
-        test_db,
-        test_patron,
-        test_staff,
-        test_catalog_item
+        self, test_db, test_patron, test_staff, test_catalog_item
     ):
         """
         Test that waived amount is removed from patron's outstanding balance.
@@ -318,8 +326,8 @@ class TestStaffFineWaiverEndpoint:
         # Get total outstanding balance before waiver
         result = await test_db.execute(
             select(Fine).where(
-                (Fine.user_id == test_patron.id) &
-                (Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
+                (Fine.user_id == test_patron.id)
+                & (Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
             )
         )
         outstanding_fines_before = result.scalars().all()
@@ -329,7 +337,10 @@ class TestStaffFineWaiverEndpoint:
         assert fine1.balance == Decimal("1.25")
         assert fine2.balance == Decimal("0.75")
 
-        # Waive fine1
+        # Waive fine1. Fine.balance is computed from amount - amount_paid,
+        # so waiving also has to move the waived amount into amount_paid
+        # (see _apply_waiver_to_fine() in app/api/v1/staff_fines/fines.py).
+        fine1.amount_paid = fine1.amount
         fine1.status = FineStatus.waived
         fine1.waived_at = datetime.now(timezone.utc)
         fine1.waived_by_id = test_staff.id
@@ -340,8 +351,8 @@ class TestStaffFineWaiverEndpoint:
         # Get total outstanding balance after waiver
         result = await test_db.execute(
             select(Fine).where(
-                (Fine.user_id == test_patron.id) &
-                (Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
+                (Fine.user_id == test_patron.id)
+                & (Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
             )
         )
         outstanding_fines_after = result.scalars().all()
@@ -354,11 +365,7 @@ class TestStaffFineWaiverEndpoint:
         assert total_balance_after == total_balance_before - Decimal("1.25")
 
     async def test_waive_partially_paid_fine(
-        self,
-        test_db,
-        test_patron,
-        test_staff,
-        test_catalog_item
+        self, test_db, test_patron, test_staff, test_catalog_item
     ):
         """
         Test waiving a partially paid fine.
@@ -399,7 +406,11 @@ class TestStaffFineWaiverEndpoint:
         # Calculate amount that will be waived
         amount_waived = fine.amount - fine.amount_paid
 
-        # Waive the fine
+        # Waive the fine. Fine.balance is computed from amount -
+        # amount_paid, so waiving also has to move the waived amount into
+        # amount_paid (see _apply_waiver_to_fine() in
+        # app/api/v1/staff_fines/fines.py).
+        fine.amount_paid = fine.amount
         fine.status = FineStatus.waived
         fine.waived_at = datetime.now(timezone.utc)
         fine.waived_by_id = test_staff.id
@@ -413,11 +424,7 @@ class TestStaffFineWaiverEndpoint:
         assert amount_waived == Decimal("0.60")
 
     async def test_cannot_waive_already_paid_fine(
-        self,
-        test_db,
-        test_patron,
-        test_staff,
-        test_catalog_item
+        self, test_db, test_patron, test_staff, test_catalog_item
     ):
         """
         Test that already paid fines cannot be waived.
@@ -460,11 +467,7 @@ class TestStaffFineWaiverEndpoint:
         # The endpoint should reject this with a 400 error
         # This is enforced in the waive_fine handler
 
-    async def test_waive_fine_with_missing_fine_id(
-        self,
-        client: AsyncClient,
-        test_staff
-    ):
+    async def test_waive_fine_with_missing_fine_id(self, client: AsyncClient, test_staff):
         """
         Test that waiving non-existent fine returns 404.
 
@@ -474,11 +477,10 @@ class TestStaffFineWaiverEndpoint:
         """
         # Attempt to waive non-existent fine
         response = await client.post(
-            "/api/v1/fines/99999/waive",
+            "/api/v1/staff/fines/99999/waive",
             json={"reason": "Non-existent fine"},
             headers=get_auth_headers(test_staff),
         )
 
         assert response.status_code == 404
-        data = response.json()
-        assert "not found" in data.get("detail", "").lower()
+        assert "not found" in _error_detail(response).lower()

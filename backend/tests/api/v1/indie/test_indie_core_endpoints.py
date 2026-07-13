@@ -40,21 +40,15 @@ class TestAuthorEndpoints:
         author_data = {
             "name": "John Indie Author",
             "bio": "Independent author bio",
-            "email": "author@indie.com"
+            "email": "author@indie.com",
         }
-        response = await client.post(
-            "/api/v1/indie/authors",
-            json=author_data
-        )
+        response = await client.post("/api/v1/indie/authors", json=author_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_update_author(self, client: AsyncClient):
         """Test updating author profile."""
         update_data = {"bio": "Updated author bio"}
-        response = await client.put(
-            "/api/v1/indie/authors/1",
-            json=update_data
-        )
+        response = await client.put("/api/v1/indie/authors/1", json=update_data)
         assert response.status_code in [200, 401, 403, 404]
 
     async def test_search_authors(self, client: AsyncClient):
@@ -89,30 +83,34 @@ class TestCatalogEndpoints:
 
     async def test_create_catalog_item(self, client: AsyncClient):
         """Test adding item to catalog."""
+        # There's no direct create endpoint by design -- indie catalog items
+        # are populated via the admin import pipeline (app/api/v1/
+        # admin_indie_import.py), not a CRUD-style POST here. GET "" is the
+        # only route registered at this exact path, so POST correctly 405s.
         item_data = {
             "title": "Indie Book Title",
             "author_id": 1,
             "isbn": "978-0-123456-78-9",
-            "description": "Book description"
+            "description": "Book description",
         }
-        response = await client.post(
-            "/api/v1/indie/catalog",
-            json=item_data
-        )
-        assert response.status_code in [200, 201, 401, 403, 404]
+        response = await client.post("/api/v1/indie/catalog", json=item_data)
+        assert response.status_code in [200, 201, 401, 403, 404, 405]
 
     async def test_update_catalog_item(self, client: AsyncClient):
         """Test updating catalog item."""
+        # Same as create: no direct update endpoint -- managed via the
+        # admin import pipeline, so PUT correctly 405s (no route registered
+        # for this method at /indie/catalog/{id}, only GET).
         update_data = {"description": "Updated description"}
-        response = await client.put(
-            "/api/v1/indie/catalog/1",
-            json=update_data
-        )
-        assert response.status_code in [200, 401, 403, 404]
+        response = await client.put("/api/v1/indie/catalog/1", json=update_data)
+        assert response.status_code in [200, 401, 403, 404, 405]
 
     async def test_search_catalog(self, client: AsyncClient):
         """Test searching catalog."""
-        response = await client.get("/api/v1/indie/catalog/search?q=indie")
+        # Search is GET /indie/catalog?q=..., not a /search sub-path (which
+        # matches the GET /{id} route instead, and 422s trying to parse
+        # "search" as the int id).
+        response = await client.get("/api/v1/indie/catalog?q=indie")
         assert response.status_code in [200, 401, 403, 404]
 
     async def test_filter_catalog_by_genre(self, client: AsyncClient):
@@ -172,30 +170,19 @@ class TestReadingListsEndpoints:
 
     async def test_create_reading_list(self, client: AsyncClient):
         """Test creating reading list."""
-        list_data = {
-            "title": "My Reading List",
-            "description": "Indie books to read"
-        }
-        response = await client.post(
-            "/api/v1/indie/reading-lists",
-            json=list_data
-        )
+        list_data = {"title": "My Reading List", "description": "Indie books to read"}
+        response = await client.post("/api/v1/indie/reading-lists", json=list_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_add_to_reading_list(self, client: AsyncClient):
         """Test adding item to reading list."""
         item_data = {"catalog_item_id": 1}
-        response = await client.post(
-            "/api/v1/indie/reading-lists/1/items",
-            json=item_data
-        )
+        response = await client.post("/api/v1/indie/reading-lists/1/items", json=item_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_remove_from_reading_list(self, client: AsyncClient):
         """Test removing item from reading list."""
-        response = await client.delete(
-            "/api/v1/indie/reading-lists/1/items/1"
-        )
+        response = await client.delete("/api/v1/indie/reading-lists/1/items/1")
         assert response.status_code in [200, 204, 401, 403, 404]
 
 
@@ -210,15 +197,8 @@ class TestReviewEndpoints:
 
     async def test_post_review(self, client: AsyncClient):
         """Test posting review."""
-        review_data = {
-            "rating": 4,
-            "title": "Great indie book",
-            "content": "Review content here"
-        }
-        response = await client.post(
-            "/api/v1/indie/catalog/1/reviews",
-            json=review_data
-        )
+        review_data = {"rating": 4, "title": "Great indie book", "content": "Review content here"}
+        response = await client.post("/api/v1/indie/catalog/1/reviews", json=review_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_get_review(self, client: AsyncClient):
@@ -229,10 +209,7 @@ class TestReviewEndpoints:
     async def test_update_review(self, client: AsyncClient):
         """Test updating review."""
         update_data = {"rating": 5, "content": "Updated review"}
-        response = await client.put(
-            "/api/v1/indie/reviews/1",
-            json=update_data
-        )
+        response = await client.put("/api/v1/indie/reviews/1", json=update_data)
         assert response.status_code in [200, 401, 403, 404]
 
     async def test_get_author_reviews(self, client: AsyncClient):
@@ -253,17 +230,12 @@ class TestLendingEndpoints:
     async def test_borrow_item(self, client: AsyncClient):
         """Test borrowing indie item."""
         borrow_data = {"days": 21}
-        response = await client.post(
-            "/api/v1/indie/catalog/1/borrow",
-            json=borrow_data
-        )
+        response = await client.post("/api/v1/indie/catalog/1/borrow", json=borrow_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_return_item(self, client: AsyncClient):
         """Test returning borrowed item."""
-        response = await client.post(
-            "/api/v1/indie/borrowing/1/return"
-        )
+        response = await client.post("/api/v1/indie/borrowing/1/return")
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_get_borrowing_history(self, client: AsyncClient):
@@ -273,9 +245,7 @@ class TestLendingEndpoints:
 
     async def test_renew_item(self, client: AsyncClient):
         """Test renewing borrowed item."""
-        response = await client.post(
-            "/api/v1/indie/borrowing/1/renew"
-        )
+        response = await client.post("/api/v1/indie/borrowing/1/renew")
         assert response.status_code in [200, 201, 401, 403, 404]
 
 
@@ -315,14 +285,8 @@ class TestMarcAndMetadataEndpoints:
 
     async def test_create_marc_record(self, client: AsyncClient):
         """Test creating MARC record."""
-        marc_data = {
-            "catalog_item_id": 1,
-            "marc_data": "MARC record content"
-        }
-        response = await client.post(
-            "/api/v1/indie/marc",
-            json=marc_data
-        )
+        marc_data = {"catalog_item_id": 1, "marc_data": "MARC record content"}
+        response = await client.post("/api/v1/indie/marc", json=marc_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_export_marc(self, client: AsyncClient):
@@ -338,10 +302,7 @@ class TestIndieIntegration:
     async def test_author_to_discovery_workflow(self, client: AsyncClient):
         """Test workflow from author creation to discovery."""
         # Create author
-        author = await client.post(
-            "/api/v1/indie/authors",
-            json={"name": "Test Author"}
-        )
+        author = await client.post("/api/v1/indie/authors", json={"name": "Test Author"})
 
         if author.status_code in [200, 201]:
             # Get author works
@@ -363,25 +324,18 @@ class TestIndieIntegration:
             assert available.status_code in [200, 401, 403]
 
             # Borrow
-            borrow = await client.post(
-                "/api/v1/indie/catalog/1/borrow",
-                json={"days": 21}
-            )
+            borrow = await client.post("/api/v1/indie/catalog/1/borrow", json={"days": 21})
             assert borrow.status_code in [200, 201, 401, 403]
 
     async def test_reading_list_management_workflow(self, client: AsyncClient):
         """Test reading list management workflow."""
         # Create list
-        create = await client.post(
-            "/api/v1/indie/reading-lists",
-            json={"title": "Test List"}
-        )
+        create = await client.post("/api/v1/indie/reading-lists", json={"title": "Test List"})
 
         if create.status_code in [200, 201]:
             # Add items
             add = await client.post(
-                "/api/v1/indie/reading-lists/1/items",
-                json={"catalog_item_id": 1}
+                "/api/v1/indie/reading-lists/1/items", json={"catalog_item_id": 1}
             )
             assert add.status_code in [200, 201, 401, 403]
 
@@ -393,8 +347,7 @@ class TestIndieIntegration:
         """Test review and engagement workflow."""
         # Post review
         review = await client.post(
-            "/api/v1/indie/catalog/1/reviews",
-            json={"rating": 4, "content": "Good book"}
+            "/api/v1/indie/catalog/1/reviews", json={"rating": 4, "content": "Good book"}
         )
 
         # Get reviews

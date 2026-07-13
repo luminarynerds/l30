@@ -7,6 +7,7 @@ Tests login, logout, token refresh, and JWT edge cases via API endpoints.
 Location: tests/integration/test_auth_flow_endpoints.py
 """
 
+import asyncio
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
@@ -101,9 +102,7 @@ class TestLoginFlow:
 
         # Check that failed_login_attempts was incremented
         test_db.expire_all()
-        result = await test_db.execute(
-            select(User).where(User.email == test_user_data["email"])
-        )
+        result = await test_db.execute(select(User).where(User.email == test_user_data["email"]))
         user = result.scalar_one_or_none()
         assert user.failed_login_attempts >= 1
 
@@ -116,9 +115,7 @@ class TestLoginFlow:
         from app.models.user import User
 
         # First, set failed attempts
-        result = await test_db.execute(
-            select(User).where(User.email == test_user_data["email"])
-        )
+        result = await test_db.execute(select(User).where(User.email == test_user_data["email"]))
         user = result.scalar_one_or_none()
         user.failed_login_attempts = 3
         await test_db.commit()
@@ -133,9 +130,7 @@ class TestLoginFlow:
 
         # Check that failed_login_attempts was reset
         test_db.expire_all()
-        result = await test_db.execute(
-            select(User).where(User.email == test_user_data["email"])
-        )
+        result = await test_db.execute(select(User).where(User.email == test_user_data["email"]))
         user = result.scalar_one_or_none()
         assert user.failed_login_attempts == 0
 
@@ -146,9 +141,7 @@ class TestLoginFlow:
         from app.models.user import User
 
         # Lock the account
-        result = await test_db.execute(
-            select(User).where(User.email == test_user_data["email"])
-        )
+        result = await test_db.execute(select(User).where(User.email == test_user_data["email"]))
         user = result.scalar_one_or_none()
         user.failed_login_attempts = 5
         user.locked_until = datetime.now(timezone.utc) + timedelta(minutes=15)
@@ -163,18 +156,14 @@ class TestLoginFlow:
         assert response.status_code == 423
         assert "locked" in _error_detail(response).lower()
 
-    async def test_login_after_lockout_expires(
-        self, client, test_patron, test_user_data, test_db
-    ):
+    async def test_login_after_lockout_expires(self, client, test_patron, test_user_data, test_db):
         """Login should succeed after lockout period expires."""
         from sqlalchemy import select
 
         from app.models.user import User
 
         # Set expired lockout
-        result = await test_db.execute(
-            select(User).where(User.email == test_user_data["email"])
-        )
+        result = await test_db.execute(select(User).where(User.email == test_user_data["email"]))
         user = result.scalar_one_or_none()
         user.failed_login_attempts = 5
         user.locked_until = datetime.now(timezone.utc) - timedelta(minutes=1)  # Expired
@@ -296,9 +285,7 @@ class TestLogoutFlow:
 class TestTokenRefreshFlow:
     """Integration tests for token refresh endpoint edge cases."""
 
-    async def test_refresh_returns_new_access_token(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_refresh_returns_new_access_token(self, client, test_patron, test_user_data):
         """Token refresh should return new access token."""
         # Login to get tokens
         login_data = {
@@ -309,6 +296,12 @@ class TestTokenRefreshFlow:
         # Refresh token is an httpOnly cookie, not in the JSON body
         refresh_token = login_response.cookies.get("refresh_token")
         old_access_token = login_response.json()["access_token"]
+
+        # create_access_token's exp claim is second-granularity with no jti,
+        # so two tokens minted within the same wall-clock second are
+        # byte-identical -- sleep past the second boundary so the new token
+        # actually differs.
+        await asyncio.sleep(1.1)
 
         # Refresh
         response = await client.post(
@@ -371,9 +364,7 @@ class TestTokenRefreshFlow:
             # If included, should be same token
             assert data["refresh_token"] == original_refresh_token
 
-    async def test_refresh_after_logout_fails(
-        self, client, test_patron, test_user_data, test_db
-    ):
+    async def test_refresh_after_logout_fails(self, client, test_patron, test_user_data, test_db):
         """Refresh should fail after logout (token revoked)."""
         # Login
         login_data = {
@@ -403,9 +394,7 @@ class TestTokenRefreshFlow:
 class TestProtectedEndpointsFlow:
     """Integration tests for protected endpoint access."""
 
-    async def test_protected_endpoint_with_valid_token(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_protected_endpoint_with_valid_token(self, client, test_patron, test_user_data):
         """Protected endpoint should accept valid token."""
         # Login
         login_data = {
@@ -440,9 +429,7 @@ class TestProtectedEndpointsFlow:
             response = await client.get("/api/v1/auth/me", headers=header)
             assert response.status_code in [401, 403, 422]
 
-    async def test_protected_endpoint_with_expired_token(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_protected_endpoint_with_expired_token(self, client, test_patron, test_user_data):
         """Protected endpoint should reject expired token."""
         from app.core.security import create_access_token
 
@@ -457,9 +444,7 @@ class TestProtectedEndpointsFlow:
         )
         assert response.status_code == 401
 
-    async def test_protected_endpoint_with_revoked_token(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_protected_endpoint_with_revoked_token(self, client, test_patron, test_user_data):
         """Protected endpoint should reject revoked token."""
         from app.core.security import create_access_token
 
@@ -566,9 +551,7 @@ class TestChangePasswordFlow:
 
         assert response.status_code in [400, 401, 404]
 
-    async def test_change_password_weak_new_password(
-        self, client, test_patron, test_user_data
-    ):
+    async def test_change_password_weak_new_password(self, client, test_patron, test_user_data):
         """Password change should fail with weak new password."""
         # Login
         login_data = {

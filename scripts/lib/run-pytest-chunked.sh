@@ -63,7 +63,7 @@ run_heavy() {
     done
 }
 
-find tests -name 'test_*.py' -not -path 'tests/api/*' > "$RESULTS_DIR/root_files_all.txt"
+find tests -name 'test_*.py' -not -path 'tests/api/*' -not -path 'tests/quarantine/*' > "$RESULTS_DIR/root_files_all.txt"
 for hf in $HEAVY_FILES; do
     grep -vF "$hf" "$RESULTS_DIR/root_files_all.txt" > "$RESULTS_DIR/root_files_all.txt.tmp" || true
     mv "$RESULTS_DIR/root_files_all.txt.tmp" "$RESULTS_DIR/root_files_all.txt"

@@ -10,6 +10,7 @@ Covers:
 - table-missing 503 path (mocked SQLAlchemy raise).
 - Audit-log row is written for the viewer.
 """
+
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
@@ -31,7 +32,10 @@ from app.models.user import User, UserRole
 # Helpers
 # ---------------------------------------------------------------------------
 
-async def _seed_user(db, *, email: str, role: UserRole, first: str = "First", last: str = "Last") -> User:
+
+async def _seed_user(
+    db, *, email: str, role: UserRole, first: str = "First", last: str = "Last"
+) -> User:
     u = User(
         email=email,
         password_hash=hash_password("TestPassword123!"),
@@ -98,6 +102,7 @@ def _clear_overrides() -> None:
 # Role gating
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.integration
 @pytest.mark.parametrize(
     "role,expected",
@@ -124,10 +129,15 @@ async def test_pii_access_log_role_gating(db, role, expected):
 # Happy-path filters
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.integration
 async def test_pii_access_log_happy_path_lists_entries(db):
-    admin = await _seed_user(db, email="pii.happy.admin@test.com", role=UserRole.SUPER_ADMIN, first="Sue", last="Admin")
-    actor = await _seed_user(db, email="pii.happy.actor@test.com", role=UserRole.STAFF, first="Alex", last="Staff")
+    admin = await _seed_user(
+        db, email="pii.happy.admin@test.com", role=UserRole.SUPER_ADMIN, first="Sue", last="Admin"
+    )
+    actor = await _seed_user(
+        db, email="pii.happy.actor@test.com", role=UserRole.STAFF, first="Alex", last="Staff"
+    )
     await _seed_log(db, user_id=actor.id, user_role="staff", patron_ids=[42])
     await _seed_log(db, user_id=actor.id, user_role="staff", patron_ids=[42, 99])
 
@@ -244,6 +254,7 @@ async def test_pii_access_log_pagination_boundary(db):
 # Audit-the-auditor
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.integration
 async def test_pii_access_log_writes_audit_row(db):
     admin = await _seed_user(db, email="pii.audit.admin@test.com", role=UserRole.SUPER_ADMIN)
@@ -258,22 +269,24 @@ async def test_pii_access_log_writes_audit_row(db):
             _clear_overrides()
 
     audit_rows = (
-        await db.execute(
-            select(AuditLog).where(
-                AuditLog.admin_id == admin.id,
-                AuditLog.action == AuditAction.VIEWED,
+        (
+            await db.execute(
+                select(AuditLog).where(
+                    AuditLog.admin_id == admin.id,
+                    AuditLog.action == AuditAction.VIEWED,
+                )
             )
         )
-    ).scalars().all()
-    assert any(
-        (r.details or {}).get("resource") == "pii_access_log"
-        for r in audit_rows
+        .scalars()
+        .all()
     )
+    assert any((r.details or {}).get("resource") == "pii_access_log" for r in audit_rows)
 
 
 # ---------------------------------------------------------------------------
 # Table-missing 503 path
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.integration
 async def test_pii_access_log_table_missing_returns_503(db):
@@ -286,7 +299,7 @@ async def test_pii_access_log_table_missing_returns_503(db):
         sql_text = str(getattr(stmt, "compile", lambda: stmt)())
         if "pii_access_log" in sql_text:
             raise ProgrammingError(
-                "select 1", {}, Exception("relation \"pii_access_log\" does not exist")
+                "select 1", {}, Exception('relation "pii_access_log" does not exist')
             )
         return await original_execute(stmt, *args, **kwargs)
 
@@ -295,6 +308,9 @@ async def test_pii_access_log_table_missing_returns_503(db):
             try:
                 resp = await ac.get("/api/v1/staff/pii-access-log")
                 assert resp.status_code == 503, resp.text
-                assert "alembic upgrade head" in resp.json()["detail"]
+                # HTTPException responses are wrapped as {"error": {"message": ...}}
+                # by app.core.exception_handlers.http_exception_handler, not the
+                # FastAPI default {"detail": ...}.
+                assert "alembic upgrade head" in resp.json()["error"]["message"]
             finally:
                 _clear_overrides()

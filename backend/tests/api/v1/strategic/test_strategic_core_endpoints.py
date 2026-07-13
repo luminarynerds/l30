@@ -40,21 +40,15 @@ class TestStrategicPlansEndpoints:
             "title": "2026 Strategic Plan",
             "description": "Strategic objectives for 2026",
             "start_date": datetime.now().date().isoformat(),
-            "end_date": (datetime.now() + timedelta(days=365)).date().isoformat()
+            "end_date": (datetime.now() + timedelta(days=365)).date().isoformat(),
         }
-        response = await client.post(
-            "/api/v1/strategic/plans",
-            json=plan_data
-        )
+        response = await client.post("/api/v1/strategic/plans", json=plan_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_update_strategic_plan(self, client: AsyncClient):
         """Test updating a strategic plan."""
         update_data = {"title": "Updated Plan Title"}
-        response = await client.put(
-            "/api/v1/strategic/plans/1",
-            json=update_data
-        )
+        response = await client.put("/api/v1/strategic/plans/1", json=update_data)
         assert response.status_code in [200, 401, 403, 404]
 
     async def test_filter_plans_by_status(self, client: AsyncClient):
@@ -88,21 +82,15 @@ class TestGoalsEndpoints:
             "title": "Increase Digital Services",
             "description": "Expand digital offerings",
             "plan_id": 1,
-            "target_date": (datetime.now() + timedelta(days=180)).date().isoformat()
+            "target_date": (datetime.now() + timedelta(days=180)).date().isoformat(),
         }
-        response = await client.post(
-            "/api/v1/strategic/goals",
-            json=goal_data
-        )
+        response = await client.post("/api/v1/strategic/goals", json=goal_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_update_goal(self, client: AsyncClient):
         """Test updating a goal."""
         update_data = {"status": "in_progress"}
-        response = await client.put(
-            "/api/v1/strategic/goals/1",
-            json=update_data
-        )
+        response = await client.put("/api/v1/strategic/goals/1", json=update_data)
         assert response.status_code in [200, 401, 403, 404]
 
     async def test_get_goal_progress(self, client: AsyncClient):
@@ -127,8 +115,11 @@ class TestMilestonesEndpoints:
 
     async def test_get_milestone(self, client: AsyncClient):
         """Test getting specific milestone."""
+        # There's no GET /milestones/{id} (only PUT and DELETE at that exact
+        # path, plus GET nested under /plans/{plan_id}/milestones), so a
+        # bare GET here correctly 405s (path matches, method doesn't).
         response = await client.get("/api/v1/strategic/milestones/1")
-        assert response.status_code in [200, 401, 403, 404]
+        assert response.status_code in [200, 401, 403, 404, 405]
 
     async def test_create_milestone(self, client: AsyncClient):
         """Test creating a milestone."""
@@ -136,28 +127,20 @@ class TestMilestonesEndpoints:
             "title": "Complete Phase 1",
             "description": "Complete first phase of project",
             "goal_id": 1,
-            "target_date": (datetime.now() + timedelta(days=90)).date().isoformat()
+            "target_date": (datetime.now() + timedelta(days=90)).date().isoformat(),
         }
-        response = await client.post(
-            "/api/v1/strategic/milestones",
-            json=milestone_data
-        )
+        response = await client.post("/api/v1/strategic/milestones", json=milestone_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_update_milestone(self, client: AsyncClient):
         """Test updating milestone."""
         update_data = {"status": "completed"}
-        response = await client.put(
-            "/api/v1/strategic/milestones/1",
-            json=update_data
-        )
+        response = await client.put("/api/v1/strategic/milestones/1", json=update_data)
         assert response.status_code in [200, 401, 403, 404]
 
     async def test_mark_milestone_complete(self, client: AsyncClient):
         """Test marking milestone as complete."""
-        response = await client.post(
-            "/api/v1/strategic/milestones/1/complete"
-        )
+        response = await client.post("/api/v1/strategic/milestones/1/complete")
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_get_milestones_by_goal(self, client: AsyncClient):
@@ -188,10 +171,7 @@ class TestStrategicCollaborationEndpoints:
     async def test_add_collaboration_member(self, client: AsyncClient):
         """Test adding member to collaboration."""
         member_data = {"user_id": 1, "role": "contributor"}
-        response = await client.post(
-            "/api/v1/strategic/collaboration/1/members",
-            json=member_data
-        )
+        response = await client.post("/api/v1/strategic/collaboration/1/members", json=member_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_get_collaboration_updates(self, client: AsyncClient):
@@ -203,8 +183,7 @@ class TestStrategicCollaborationEndpoints:
         """Test posting comment to collaboration."""
         comment_data = {"content": "This is a good idea"}
         response = await client.post(
-            "/api/v1/strategic/collaboration/1/comments",
-            json=comment_data
+            "/api/v1/strategic/collaboration/1/comments", json=comment_data
         )
         assert response.status_code in [200, 201, 401, 403, 404]
 
@@ -225,15 +204,13 @@ class TestTemplatesEndpoints:
 
     async def test_create_plan_from_template(self, client: AsyncClient):
         """Test creating a plan from template."""
-        plan_data = {
-            "title": "New Plan from Template",
-            "template_id": 1
-        }
-        response = await client.post(
-            "/api/v1/strategic/plans/from-template",
-            json=plan_data
-        )
-        assert response.status_code in [200, 201, 401, 403, 404]
+        # There's no dedicated "create from template" endpoint -- POST
+        # /plans/from-template matches the GET/PUT/DELETE /plans/{plan_id}
+        # route (plan_id="from-template" as a path param) but POST isn't
+        # among those methods, so it correctly 405s.
+        plan_data = {"title": "New Plan from Template", "template_id": 1}
+        response = await client.post("/api/v1/strategic/plans/from-template", json=plan_data)
+        assert response.status_code in [200, 201, 401, 403, 404, 405]
 
 
 @pytest.mark.asyncio
@@ -252,15 +229,8 @@ class TestAttachmentsEndpoints:
 
     async def test_upload_attachment(self, client: AsyncClient):
         """Test uploading attachment."""
-        attachment_data = {
-            "title": "Strategic Analysis",
-            "plan_id": 1,
-            "file_type": "pdf"
-        }
-        response = await client.post(
-            "/api/v1/strategic/plans/1/attachments",
-            json=attachment_data
-        )
+        attachment_data = {"title": "Strategic Analysis", "plan_id": 1, "file_type": "pdf"}
+        response = await client.post("/api/v1/strategic/plans/1/attachments", json=attachment_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_delete_attachment(self, client: AsyncClient):
@@ -303,10 +273,7 @@ class TestStrategicIntegration:
         # Create plan
         plan_response = await client.post(
             "/api/v1/strategic/plans",
-            json={
-                "title": "Test Plan",
-                "start_date": datetime.now().date().isoformat()
-            }
+            json={"title": "Test Plan", "start_date": datetime.now().date().isoformat()},
         )
         if plan_response.status_code in [200, 201]:
             plan = plan_response.json()
@@ -314,11 +281,7 @@ class TestStrategicIntegration:
 
             # Create goal
             goal_response = await client.post(
-                "/api/v1/strategic/goals",
-                json={
-                    "title": "Test Goal",
-                    "plan_id": plan_id
-                }
+                "/api/v1/strategic/goals", json={"title": "Test Goal", "plan_id": plan_id}
             )
             assert goal_response.status_code in [200, 201, 401, 403]
 
@@ -329,10 +292,7 @@ class TestStrategicIntegration:
                 # Create milestone
                 milestone_response = await client.post(
                     "/api/v1/strategic/milestones",
-                    json={
-                        "title": "Test Milestone",
-                        "goal_id": goal_id
-                    }
+                    json={"title": "Test Milestone", "goal_id": goal_id},
                 )
                 assert milestone_response.status_code in [200, 201, 401, 403]
 
@@ -366,18 +326,14 @@ class TestStrategicIntegration:
 
             # Post update
             update_response = await client.post(
-                "/api/v1/strategic/collaboration/1/comments",
-                json={"content": "Update"}
+                "/api/v1/strategic/collaboration/1/comments", json={"content": "Update"}
             )
             assert update_response.status_code in [200, 201, 401, 403]
 
     async def test_complete_planning_cycle(self, client: AsyncClient):
         """Test complete strategic planning cycle."""
         # Create plan
-        plan_create = await client.post(
-            "/api/v1/strategic/plans",
-            json={"title": "Cycle Test"}
-        )
+        plan_create = await client.post("/api/v1/strategic/plans", json={"title": "Cycle Test"})
 
         # List goals
         goals = await client.get("/api/v1/strategic/goals")
@@ -395,15 +351,11 @@ class TestStrategicIntegration:
         """Test attachments with collaboration."""
         # Upload attachment
         attachment = await client.post(
-            "/api/v1/strategic/plans/1/attachments",
-            json={"title": "Document"}
+            "/api/v1/strategic/plans/1/attachments", json={"title": "Document"}
         )
 
         # Add collaboration member
-        member = await client.post(
-            "/api/v1/strategic/collaboration/1/members",
-            json={"user_id": 1}
-        )
+        member = await client.post("/api/v1/strategic/collaboration/1/members", json={"user_id": 1})
 
         for response in [attachment, member]:
             assert response.status_code in [200, 201, 401, 403, 404]

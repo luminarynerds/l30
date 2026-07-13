@@ -332,9 +332,7 @@ class TestProduceExactlyWhatsRequested:
         assert result.profile is not None
         assert result.checkouts is None
 
-    async def test_reading_history_excluded_by_default(
-        self, test_db, director, subpoena_request
-    ):
+    async def test_reading_history_excluded_by_default(self, test_db, director, subpoena_request):
         """Reading history defaults to NOT included -- patron privacy protection."""
         export_req = PatronDataExportRequest(request_id=subpoena_request.id)
         assert export_req.include_reading_history is False
@@ -374,9 +372,7 @@ class TestProduceExactlyWhatsRequested:
 class TestVerifyLegalValidity:
     """Verify the system supports legal review and validity verification."""
 
-    async def test_subpoena_requires_legal_review_before_response(
-        self, test_db, subpoena_request
-    ):
+    async def test_subpoena_requires_legal_review_before_response(self, test_db, subpoena_request):
         """New subpoena starts in PENDING_REVIEW, not auto-approved."""
         assert subpoena_request.legal_review_status == LegalReviewStatus.PENDING_REVIEW
         assert subpoena_request.workflow_status == WorkflowStatus.RECEIVED
@@ -442,9 +438,7 @@ class TestVerifyLegalValidity:
                 ChecklistItemType.VERIFY_JURISDICTION,
                 ChecklistItemType.VERIFY_SCOPE,
             ):
-                assert item.is_required is True, (
-                    f"{item.item_type.value} should be required"
-                )
+                assert item.is_required is True, f"{item.item_type.value} should be required"
 
 
 # =============================================================================
@@ -475,16 +469,12 @@ class TestAuditTrail:
 
         logs = await service.get_audit_log(request.id)
         assert len(logs) >= 1
-        creation_log = next(
-            (l for l in logs if l.action == AuditActionType.REQUEST_CREATED), None
-        )
+        creation_log = next((l for l in logs if l.action == AuditActionType.REQUEST_CREATED), None)
         assert creation_log is not None
         assert creation_log.performed_by_id == director.id
         assert creation_log.ip_address == "192.168.1.100"
 
-    async def test_viewing_request_is_audited(
-        self, test_db, director, subpoena_request
-    ):
+    async def test_viewing_request_is_audited(self, test_db, director, subpoena_request):
         """Every view of a law enforcement request is logged."""
         service = LawEnforcementService(test_db)
         await service.get_request(
@@ -494,9 +484,7 @@ class TestAuditTrail:
         )
 
         logs = await service.get_audit_log(subpoena_request.id)
-        view_log = next(
-            (l for l in logs if l.action == AuditActionType.VIEWED), None
-        )
+        view_log = next((l for l in logs if l.action == AuditActionType.VIEWED), None)
         assert view_log is not None
         assert view_log.performed_by_id == director.id
         assert view_log.ip_address == "10.0.0.50"
@@ -521,18 +509,14 @@ class TestAuditTrail:
         )
 
         logs = await service.get_audit_log(subpoena_request.id)
-        export_log = next(
-            (l for l in logs if l.action == AuditActionType.DATA_EXPORTED), None
-        )
+        export_log = next((l for l in logs if l.action == AuditActionType.DATA_EXPORTED), None)
         assert export_log is not None
         assert export_log.details is not None
         assert "profile" in export_log.details["categories_exported"]
         assert "checkouts" in export_log.details["categories_exported"]
         assert "holds" not in export_log.details["categories_exported"]
 
-    async def test_legal_review_is_audited(
-        self, test_db, legal_counsel, subpoena_request
-    ):
+    async def test_legal_review_is_audited(self, test_db, legal_counsel, subpoena_request):
         """Legal review decisions are audited with old/new status."""
         service = LawEnforcementService(test_db)
         review = LegalReviewUpdate(
@@ -554,9 +538,7 @@ class TestAuditTrail:
         assert review_log.details["old_status"] == "pending_review"
         assert review_log.details["new_status"] == "approved"
 
-    async def test_audit_log_is_append_only(
-        self, test_db, director, subpoena_request
-    ):
+    async def test_audit_log_is_append_only(self, test_db, director, subpoena_request):
         """Audit log only grows; entries are never removed."""
         service = LawEnforcementService(test_db)
 
@@ -572,9 +554,7 @@ class TestAuditTrail:
         note_count = sum(1 for l in logs if l.action == AuditActionType.NOTE_ADDED)
         assert note_count == 3
 
-    async def test_audit_log_records_timestamps(
-        self, test_db, director, subpoena_request
-    ):
+    async def test_audit_log_records_timestamps(self, test_db, director, subpoena_request):
         """Each audit entry has a timestamp."""
         service = LawEnforcementService(test_db)
         await service.add_note(
@@ -673,8 +653,13 @@ class TestRedactNonSubpoenaedPatrons:
     """Verify that data export is scoped to only the named patron."""
 
     async def test_export_only_returns_target_patron_data(
-        self, test_db, director, subpoena_request,
-        patron_checkouts, other_patron_checkouts, other_patron
+        self,
+        test_db,
+        director,
+        subpoena_request,
+        patron_checkouts,
+        other_patron_checkouts,
+        other_patron,
     ):
         """Export returns ONLY the subpoenaed patron's data, not other patrons'."""
         service = LawEnforcementService(test_db)
@@ -701,8 +686,13 @@ class TestRedactNonSubpoenaedPatrons:
         assert result.profile["last_name"] == "Rose"
 
     async def test_export_does_not_include_other_patron_checkouts(
-        self, test_db, director, subpoena_request,
-        patron_checkouts, other_patron_checkouts, other_patron
+        self,
+        test_db,
+        director,
+        subpoena_request,
+        patron_checkouts,
+        other_patron_checkouts,
+        other_patron,
     ):
         """Checkouts exported belong only to the subpoenaed patron."""
         service = LawEnforcementService(test_db)
@@ -743,9 +733,21 @@ class TestRedactNonSubpoenaedPatrons:
 class TestCheckoutHistoryRetention:
     """Verify that checkout history is anonymized per retention policy."""
 
-    async def test_anonymized_checkout_has_no_user_link(self, test_db, patron_under_subpoena, catalog_items):
-        """Anonymized checkout records have user_id set to NULL."""
+    async def test_anonymized_checkout_has_no_user_link(
+        self, test_db, patron_under_subpoena, catalog_items
+    ):
+        """Anonymized checkout records are re-pointed at the sentinel
+        anonymized-patron account, not NULLed.
+
+        checkouts.user_id is NOT NULL with ondelete=RESTRICT by design (see
+        app/services/data_retention_service.py's ANONYMIZED_PATRON_EMAIL /
+        get_or_create_anonymized_patron) -- the standard ILS pattern (Koha's
+        AnonymousPatron) severs the real-patron link by repointing at a
+        dedicated inactive sentinel user, not by setting user_id=None
+        (which violates the NOT NULL constraint).
+        """
         from sqlalchemy import select, update
+        from app.services.data_retention_service import get_or_create_anonymized_patron
 
         # Create a checkout and anonymize it (simulating retention job)
         old_checkout = Checkout(
@@ -761,18 +763,16 @@ class TestCheckoutHistoryRetention:
         await test_db.refresh(old_checkout)
 
         # Simulate anonymization (what the retention service does)
+        anon_id = await get_or_create_anonymized_patron(test_db)
         await test_db.execute(
-            update(Checkout)
-            .where(Checkout.id == old_checkout.id)
-            .values(user_id=None)
+            update(Checkout).where(Checkout.id == old_checkout.id).values(user_id=anon_id)
         )
         await test_db.commit()
 
-        result = await test_db.execute(
-            select(Checkout).where(Checkout.id == old_checkout.id)
-        )
+        result = await test_db.execute(select(Checkout).where(Checkout.id == old_checkout.id))
         anonymized = result.scalar_one()
-        assert anonymized.user_id is None
+        assert anonymized.user_id == anon_id
+        assert anonymized.user_id != patron_under_subpoena.id
 
     async def test_data_retention_constants_defined(self):
         """Data retention periods are defined in policy constants."""
@@ -785,8 +785,11 @@ class TestCheckoutHistoryRetention:
     async def test_anonymized_checkouts_not_in_patron_export(
         self, test_db, director, subpoena_request, patron_under_subpoena, catalog_items
     ):
-        """Anonymized (user_id=NULL) checkouts don't appear in a patron's export."""
+        """Anonymized checkouts (re-pointed at the sentinel anonymized-patron
+        account -- see test_anonymized_checkout_has_no_user_link) don't
+        appear in a patron's export."""
         from sqlalchemy import update
+        from app.services.data_retention_service import get_or_create_anonymized_patron
 
         # Create and anonymize a checkout
         checkout = Checkout(
@@ -802,8 +805,9 @@ class TestCheckoutHistoryRetention:
         await test_db.refresh(checkout)
         anonymized_id = checkout.id
 
+        anon_id = await get_or_create_anonymized_patron(test_db)
         await test_db.execute(
-            update(Checkout).where(Checkout.id == anonymized_id).values(user_id=None)
+            update(Checkout).where(Checkout.id == anonymized_id).values(user_id=anon_id)
         )
         await test_db.commit()
 
@@ -835,9 +839,7 @@ class TestCheckoutHistoryRetention:
 class TestProveAbsenceOfData:
     """Verify the system can demonstrate what data was NOT available."""
 
-    async def test_empty_export_when_no_matching_records(
-        self, test_db, director, subpoena_request
-    ):
+    async def test_empty_export_when_no_matching_records(self, test_db, director, subpoena_request):
         """Export returns empty lists when patron has no records in a category."""
         service = LawEnforcementService(test_db)
 
@@ -859,9 +861,7 @@ class TestProveAbsenceOfData:
         assert result.holds == [] or result.holds is not None
         assert result.fines == [] or result.fines is not None
 
-    async def test_export_documents_categories_included(
-        self, test_db, director, subpoena_request
-    ):
+    async def test_export_documents_categories_included(self, test_db, director, subpoena_request):
         """Export response lists which data categories were searched."""
         service = LawEnforcementService(test_db)
 
@@ -907,15 +907,11 @@ class TestProveAbsenceOfData:
         )
 
         logs = await service.get_audit_log(subpoena_request.id)
-        export_log = next(
-            (l for l in logs if l.action == AuditActionType.DATA_EXPORTED), None
-        )
+        export_log = next((l for l in logs if l.action == AuditActionType.DATA_EXPORTED), None)
         assert export_log is not None
         assert "categories_exported" in export_log.details
 
-    async def test_transparency_report_shows_zero_requests_for_empty_year(
-        self, test_db
-    ):
+    async def test_transparency_report_shows_zero_requests_for_empty_year(self, test_db):
         """Transparency report for a year with no requests shows zero."""
         service = LawEnforcementService(test_db)
         report = await service.generate_transparency_report(year=2020)
@@ -959,9 +955,7 @@ class TestAuthorizedResponders:
         authorized = {UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.DIRECTOR, UserRole.LEGAL}
         assert UserRole.PATRON not in authorized
 
-    async def test_director_approval_is_required_checklist_step(
-        self, test_db, subpoena_request
-    ):
+    async def test_director_approval_is_required_checklist_step(self, test_db, subpoena_request):
         """Director approval is a required checklist step."""
         service = LawEnforcementService(test_db)
         checklist = await service.get_checklist(subpoena_request.id)
@@ -977,9 +971,7 @@ class TestAuthorizedResponders:
         """The user who created the LE request is tracked."""
         assert subpoena_request.created_by_id == director.id
 
-    async def test_responding_staff_tracked_on_response(
-        self, test_db, director, subpoena_request
-    ):
+    async def test_responding_staff_tracked_on_response(self, test_db, director, subpoena_request):
         """When a response is recorded, the responding staff ID is captured."""
         from app.schemas.law_enforcement_request import ResponseUpdate
 
@@ -1015,9 +1007,7 @@ class TestPatronNotificationPolicy:
         """Subpoenas generally permit patron notification."""
         assert subpoena_request.patron_notification_permitted is True
 
-    async def test_record_patron_notification(
-        self, test_db, director, subpoena_request
-    ):
+    async def test_record_patron_notification(self, test_db, director, subpoena_request):
         """Can record that the patron was notified, with method and timestamp."""
         service = LawEnforcementService(test_db)
         result = await service.record_patron_notification(
@@ -1061,9 +1051,7 @@ class TestPatronNotificationPolicy:
                 notified_by=director,
             )
 
-    async def test_gag_order_expiration_tracked(
-        self, test_db, director, patron_under_subpoena
-    ):
+    async def test_gag_order_expiration_tracked(self, test_db, director, patron_under_subpoena):
         """Gag order expiration date is stored on the request."""
         now = datetime.now(timezone.utc)
         gag_expiry = now + timedelta(days=180)
@@ -1093,9 +1081,7 @@ class TestPatronNotificationPolicy:
         else:
             assert gag_date > now
 
-    async def test_patron_notification_is_audited(
-        self, test_db, director, subpoena_request
-    ):
+    async def test_patron_notification_is_audited(self, test_db, director, subpoena_request):
         """Patron notification action is captured in the audit log."""
         service = LawEnforcementService(test_db)
         await service.record_patron_notification(
@@ -1106,16 +1092,15 @@ class TestPatronNotificationPolicy:
         )
 
         logs = await service.get_audit_log(subpoena_request.id)
-        notify_log = next(
-            (l for l in logs if l.action == AuditActionType.PATRON_NOTIFIED), None
-        )
+        notify_log = next((l for l in logs if l.action == AuditActionType.PATRON_NOTIFIED), None)
         assert notify_log is not None
         assert notify_log.details["notification_method"] == "email"
 
     async def test_notify_patron_checklist_is_optional_for_nsl(self):
         """Patron notification is not required for National Security Letters."""
         notify_item = next(
-            item for item in DEFAULT_CHECKLIST_ITEMS
+            item
+            for item in DEFAULT_CHECKLIST_ITEMS
             if item["item_type"] == ChecklistItemType.NOTIFY_PATRON
         )
         # It's marked as not-required because gag orders may prevent it

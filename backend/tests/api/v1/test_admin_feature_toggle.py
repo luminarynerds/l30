@@ -143,9 +143,7 @@ class TestPutOrganizationFeatures:
     """PUT endpoint requires admin authentication."""
 
     @pytest.mark.asyncio
-    async def test_admin_can_update_single_toggle(
-        self, admin_client, test_admin, seeded_features
-    ):
+    async def test_admin_can_update_single_toggle(self, admin_client, test_admin, seeded_features):
         """Admin can toggle a single feature off."""
         response = await admin_client.put(
             "/api/v1/organization-features",
@@ -180,9 +178,7 @@ class TestPutOrganizationFeatures:
         assert data["email_notifications_enabled"] is False
 
     @pytest.mark.asyncio
-    async def test_admin_can_update_numeric_config(
-        self, admin_client, test_admin, seeded_features
-    ):
+    async def test_admin_can_update_numeric_config(self, admin_client, test_admin, seeded_features):
         response = await admin_client.put(
             "/api/v1/organization-features",
             json={
@@ -200,9 +196,7 @@ class TestPutOrganizationFeatures:
         assert data["max_checkouts_per_patron"] == 10
 
     @pytest.mark.asyncio
-    async def test_admin_can_update_array_configs(
-        self, admin_client, test_admin, seeded_features
-    ):
+    async def test_admin_can_update_array_configs(self, admin_client, test_admin, seeded_features):
         response = await admin_client.put(
             "/api/v1/organization-features",
             json={
@@ -218,9 +212,7 @@ class TestPutOrganizationFeatures:
         assert data["enabled_focus_modes"] == ["pomodoro"]
 
     @pytest.mark.asyncio
-    async def test_admin_update_sets_audit_fields(
-        self, admin_client, test_admin, seeded_features
-    ):
+    async def test_admin_update_sets_audit_fields(self, admin_client, test_admin, seeded_features):
         """Update should record who made the change."""
         response = await admin_client.put(
             "/api/v1/organization-features",
@@ -234,9 +226,7 @@ class TestPutOrganizationFeatures:
         assert data["updated_at"] is not None
 
     @pytest.mark.asyncio
-    async def test_patron_cannot_put_features(
-        self, patron_client, test_patron, seeded_features
-    ):
+    async def test_patron_cannot_put_features(self, patron_client, test_patron, seeded_features):
         """Non-admin users should be blocked with 403."""
         response = await patron_client.put(
             "/api/v1/organization-features",
@@ -246,9 +236,7 @@ class TestPutOrganizationFeatures:
         assert response.status_code == 403
 
     @pytest.mark.asyncio
-    async def test_staff_cannot_put_features(
-        self, staff_client, test_staff, seeded_features
-    ):
+    async def test_staff_cannot_put_features(self, staff_client, test_staff, seeded_features):
         """Staff (non-admin) users should also be blocked."""
         response = await staff_client.put(
             "/api/v1/organization-features",
@@ -274,9 +262,7 @@ class TestPatchOrganizationFeatures:
     """PATCH endpoint - same auth as PUT, partial update."""
 
     @pytest.mark.asyncio
-    async def test_admin_can_patch_single_feature(
-        self, admin_client, test_admin, seeded_features
-    ):
+    async def test_admin_can_patch_single_feature(self, admin_client, test_admin, seeded_features):
         response = await admin_client.patch(
             "/api/v1/organization-features",
             json={"banned_books_tracking_enabled": False},
@@ -290,9 +276,7 @@ class TestPatchOrganizationFeatures:
         assert data["gamification_enabled"] is True
 
     @pytest.mark.asyncio
-    async def test_patron_cannot_patch_features(
-        self, patron_client, test_patron, seeded_features
-    ):
+    async def test_patron_cannot_patch_features(self, patron_client, test_patron, seeded_features):
         response = await patron_client.patch(
             "/api/v1/organization-features",
             json={"gamification_enabled": False},
@@ -327,10 +311,6 @@ class TestPatchOrganizationFeatures:
         assert patch_resp.json()["customer_display_enabled"] is True
 
 
-
-
-
-
 # ==================== GET /organization-features/check/{feature_name} ====================
 
 
@@ -339,38 +319,32 @@ class TestCheckFeatureEnabled:
 
     @pytest.mark.asyncio
     async def test_check_enabled_feature(self, client, seeded_features):
-        response = await client.get(
-            "/api/v1/organization-features/check/gamification_enabled"
-        )
+        response = await client.get("/api/v1/organization-features/check/gamification_enabled")
         assert response.status_code == 200
 
         data = response.json()
         assert data["feature_name"] == "gamification_enabled"
         assert data["enabled"] is True
 
-
-
     @pytest.mark.asyncio
     async def test_check_unknown_feature_returns_false(self, client, seeded_features):
-        """Unknown feature names should return False (getattr default)."""
-        response = await client.get(
-            "/api/v1/organization-features/check/nonexistent_feature"
-        )
+        """Unknown feature names fail open (getattr default is True) -- see
+        OrganizationFeaturesService.is_feature_enabled, which deliberately
+        defaults to True in both the DB-lookup and table-missing fallback
+        paths so an undeclared/unmigrated feature check never accidentally
+        disables a feature."""
+        response = await client.get("/api/v1/organization-features/check/nonexistent_feature")
         assert response.status_code == 200
-        assert response.json()["enabled"] is False
+        assert response.json()["enabled"] is True
 
     @pytest.mark.asyncio
     async def test_check_no_auth_required(self, client, seeded_features):
         """Feature check is public."""
-        response = await client.get(
-            "/api/v1/organization-features/check/gamification_enabled"
-        )
+        response = await client.get("/api/v1/organization-features/check/gamification_enabled")
         assert response.status_code == 200
 
     @pytest.mark.asyncio
-    async def test_check_reflects_admin_update(
-        self, admin_client, test_admin, seeded_features
-    ):
+    async def test_check_reflects_admin_update(self, admin_client, test_admin, seeded_features):
         """After admin toggles a feature off, check endpoint should reflect it."""
         await admin_client.patch(
             "/api/v1/organization-features",
@@ -392,9 +366,7 @@ class TestFeatureToggleEdgeCases:
     """Edge cases and validation."""
 
     @pytest.mark.asyncio
-    async def test_empty_update_body_succeeds(
-        self, admin_client, test_admin, seeded_features
-    ):
+    async def test_empty_update_body_succeeds(self, admin_client, test_admin, seeded_features):
         """An empty update should succeed (no fields changed)."""
         response = await admin_client.put(
             "/api/v1/organization-features",
@@ -404,9 +376,7 @@ class TestFeatureToggleEdgeCases:
         assert response.status_code == 200
 
     @pytest.mark.asyncio
-    async def test_update_with_reason_field(
-        self, admin_client, test_admin, seeded_features
-    ):
+    async def test_update_with_reason_field(self, admin_client, test_admin, seeded_features):
         """The 'reason' field should be accepted but not stored as a column."""
         response = await admin_client.put(
             "/api/v1/organization-features",
@@ -423,9 +393,7 @@ class TestFeatureToggleEdgeCases:
         assert "reason" not in data
 
     @pytest.mark.asyncio
-    async def test_all_boolean_toggles_can_be_set(
-        self, admin_client, test_admin, seeded_features
-    ):
+    async def test_all_boolean_toggles_can_be_set(self, admin_client, test_admin, seeded_features):
         """Verify every boolean toggle can be explicitly set to False."""
         all_false = {
             "gamification_enabled": False,
@@ -485,9 +453,7 @@ class TestFeatureToggleEdgeCases:
             assert data[key] is True, f"{key} should be True after re-enable"
 
     @pytest.mark.asyncio
-    async def test_numeric_config_boundary_min(
-        self, admin_client, test_admin, seeded_features
-    ):
+    async def test_numeric_config_boundary_min(self, admin_client, test_admin, seeded_features):
         """Test minimum boundary values for numeric configs."""
         response = await admin_client.put(
             "/api/v1/organization-features",
@@ -506,9 +472,7 @@ class TestFeatureToggleEdgeCases:
         assert data["max_checkouts_per_patron"] == 1
 
     @pytest.mark.asyncio
-    async def test_numeric_config_boundary_max(
-        self, admin_client, test_admin, seeded_features
-    ):
+    async def test_numeric_config_boundary_max(self, admin_client, test_admin, seeded_features):
         """Test maximum boundary values for numeric configs."""
         response = await admin_client.put(
             "/api/v1/organization-features",

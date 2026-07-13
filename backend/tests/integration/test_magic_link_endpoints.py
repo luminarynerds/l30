@@ -215,7 +215,11 @@ class TestMagicLinkVerify:
             json={"token": "completely-invalid-token"},
         )
         assert response.status_code == 401
-        assert "invalid" in _error_detail(response).lower() or "expired" in _error_detail(response).lower()
+        # Copy changed to a friendlier UX message ("This sign-in link is no
+        # longer valid. Please request a new one.") -- consistent across
+        # app/api/v1/auth/login.py + password.py's other link-expiry paths.
+        detail = _error_detail(response).lower()
+        assert "no longer valid" in detail or "expired" in detail
 
     async def test_verify_magic_link_expired_token(self, client, test_db, test_patron):
         """Expired magic link should be rejected."""
@@ -264,7 +268,9 @@ class TestMagicLinkVerify:
         )
         assert response.status_code == 401
 
-    async def test_verify_magic_link_resets_failed_login_attempts(self, client, test_db, test_patron):
+    async def test_verify_magic_link_resets_failed_login_attempts(
+        self, client, test_db, test_patron
+    ):
         """Successful magic link login should reset failed login attempts."""
         test_patron.failed_login_attempts = 3
         await test_db.commit()

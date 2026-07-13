@@ -121,9 +121,18 @@ class TestStaffPatronSearchMatrix:
         assert response.status_code == 200
         data = response.json()
         assert len(data["patrons"]) >= 1
-        assert any(p["email"] == "alice.smith@example.com" for p in data["patrons"])
+        # UserResponse.email is above STAFF clearance (PIISensitivity.SENSITIVE
+        # vs STAFF's INTERNAL, see app/core/pii_scope.py) so the PII filter
+        # redacts it to None and populates email_masked instead
+        # ("a***@example.com" -- see mask_email).
+        assert any(
+            p["email"] == "alice.smith@example.com" or p.get("email_masked") == "a***@example.com"
+            for p in data["patrons"]
+        )
 
-    async def test_search_by_first_name(self, client, test_staff, test_staff_data, search_test_patrons):
+    async def test_search_by_first_name(
+        self, client, test_staff, test_staff_data, search_test_patrons
+    ):
         """Test searching patrons by first name."""
         from tests.conftest import get_staff_token
 
@@ -138,7 +147,9 @@ class TestStaffPatronSearchMatrix:
         assert len(data["patrons"]) >= 1
         assert any(p["first_name"] == "Alice" for p in data["patrons"])
 
-    async def test_search_by_last_name(self, client, test_staff, test_staff_data, search_test_patrons):
+    async def test_search_by_last_name(
+        self, client, test_staff, test_staff_data, search_test_patrons
+    ):
         """Test searching patrons by last name."""
         from tests.conftest import get_staff_token
 
@@ -166,7 +177,9 @@ class TestStaffPatronSearchMatrix:
         data = response.json()
         assert len(data["patrons"]) >= 1
 
-    async def test_search_by_library_card(self, client, test_staff, test_staff_data, search_test_patrons):
+    async def test_search_by_library_card(
+        self, client, test_staff, test_staff_data, search_test_patrons
+    ):
         """Test searching patrons by library card number."""
         from tests.conftest import get_staff_token
 
@@ -180,7 +193,9 @@ class TestStaffPatronSearchMatrix:
         data = response.json()
         assert len(data["patrons"]) >= 1
 
-    async def test_search_filters_inactive(self, client, test_staff, test_staff_data, search_test_patrons):
+    async def test_search_filters_inactive(
+        self, client, test_staff, test_staff_data, search_test_patrons
+    ):
         """Test that search includes inactive patrons by default."""
         from tests.conftest import get_staff_token
 
@@ -194,7 +209,9 @@ class TestStaffPatronSearchMatrix:
         data = response.json()
         assert len(data["patrons"]) >= 1
 
-    async def test_search_active_only_filter(self, client, test_staff, test_staff_data, search_test_patrons):
+    async def test_search_active_only_filter(
+        self, client, test_staff, test_staff_data, search_test_patrons
+    ):
         """Test filtering search results to active patrons only."""
         from tests.conftest import get_staff_token
 
@@ -207,9 +224,13 @@ class TestStaffPatronSearchMatrix:
         assert response.status_code == 200
         data = response.json()
         # Eve Miller is inactive, should not appear with active_only=true
-        assert not any(p.get("last_name") == "Miller" and not p.get("is_active") for p in data["patrons"])
+        assert not any(
+            p.get("last_name") == "Miller" and not p.get("is_active") for p in data["patrons"]
+        )
 
-    async def test_search_pagination_limit(self, client, test_staff, test_staff_data, search_test_patrons):
+    async def test_search_pagination_limit(
+        self, client, test_staff, test_staff_data, search_test_patrons
+    ):
         """Test pagination with limit parameter."""
         from tests.conftest import get_staff_token
 
@@ -223,7 +244,9 @@ class TestStaffPatronSearchMatrix:
         data = response.json()
         assert len(data["patrons"]) <= 2
 
-    async def test_search_pagination_offset(self, client, test_staff, test_staff_data, search_test_patrons):
+    async def test_search_pagination_offset(
+        self, client, test_staff, test_staff_data, search_test_patrons
+    ):
         """Test pagination with offset parameter."""
         from tests.conftest import get_staff_token
 
@@ -251,13 +274,22 @@ class TestStaffPatronSearchMatrix:
         ids2 = {p["id"] for p in data2["patrons"]}
         assert ids1 != ids2 or len(ids1) == 0
 
-    async def test_search_partial_match(self, client, test_staff, test_staff_data, search_test_patrons):
-        """Test that search performs partial matching."""
+    async def test_search_partial_match(
+        self, client, test_staff, test_staff_data, search_test_patrons
+    ):
+        """Test that search performs partial matching.
+
+        name_search_clause (app/models/user.py) only supports last-name
+        PREFIX matching via a blind index -- first/last name are encrypted
+        at rest, and "substring-anywhere is intentionally not supported"
+        (Sam's decision, see the docstring). A first-name prefix like "Ali"
+        for "Alice" can't match; "Smi" for last name "Smith" can.
+        """
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
-            "/api/v1/staff/patrons?search=Ali",  # Partial match for Alice
+            "/api/v1/staff/patrons?search=Smi",  # Partial match for last name Smith
             headers={"Authorization": f"Bearer {token}"},
         )
 
@@ -265,7 +297,9 @@ class TestStaffPatronSearchMatrix:
         data = response.json()
         assert len(data["patrons"]) >= 1
 
-    async def test_search_case_insensitive(self, client, test_staff, test_staff_data, search_test_patrons):
+    async def test_search_case_insensitive(
+        self, client, test_staff, test_staff_data, search_test_patrons
+    ):
         """Test that search is case-insensitive."""
         from tests.conftest import get_staff_token
 
@@ -289,7 +323,9 @@ class TestStaffPatronSearchMatrix:
         data_lower = response_lower.json()
         assert len(data_upper["patrons"]) == len(data_lower["patrons"])
 
-    async def test_search_empty_query(self, client, test_staff, test_staff_data, search_test_patrons):
+    async def test_search_empty_query(
+        self, client, test_staff, test_staff_data, search_test_patrons
+    ):
         """Test search with empty query returns all patrons."""
         from tests.conftest import get_staff_token
 
@@ -315,7 +351,9 @@ class TestStaffPatronSearchMatrix:
 
         assert response.status_code == 403
 
-    async def test_search_returns_expected_fields(self, client, test_staff, test_staff_data, search_test_patrons):
+    async def test_search_returns_expected_fields(
+        self, client, test_staff, test_staff_data, search_test_patrons
+    ):
         """Test that search results contain expected user fields."""
         from tests.conftest import get_staff_token
 

@@ -106,7 +106,7 @@ async def test_holds_data(test_db, test_patron, test_catalog_item):
         (HoldStatus.ready, 1, "ready_for_pickup"),
         (HoldStatus.pending, 2, "waiting_in_queue"),
         (HoldStatus.pending, 3, "waiting_in_queue_2"),
-        (HoldStatus.transit, 1, "in_transit"),
+        (HoldStatus.expired, 1, "expired_hold"),
     ]
 
     for status, position, desc in hold_data:
@@ -136,15 +136,57 @@ async def test_comprehensive_fines(test_db, test_patron, test_admin):
 
     fine_data = [
         # Paid fines
-        (FineType.overdue, FineStatus.paid, Decimal("15.00"), Decimal("15.00"), 10, "paid_overdue_1"),
-        (FineType.lost_item, FineStatus.paid, Decimal("50.00"), Decimal("50.00"), 15, "paid_lost_1"),
-        (FineType.damaged_item, FineStatus.paid, Decimal("25.00"), Decimal("25.00"), 20, "paid_damage_1"),
+        (
+            FineType.overdue,
+            FineStatus.paid,
+            Decimal("15.00"),
+            Decimal("15.00"),
+            10,
+            "paid_overdue_1",
+        ),
+        (
+            FineType.lost_item,
+            FineStatus.paid,
+            Decimal("50.00"),
+            Decimal("50.00"),
+            15,
+            "paid_lost_1",
+        ),
+        (
+            FineType.damaged_item,
+            FineStatus.paid,
+            Decimal("25.00"),
+            Decimal("25.00"),
+            20,
+            "paid_damage_1",
+        ),
         # Unpaid fines
-        (FineType.overdue, FineStatus.unpaid, Decimal("20.00"), Decimal("0.00"), 5, "unpaid_overdue_1"),
-        (FineType.lost_item, FineStatus.unpaid, Decimal("60.00"), Decimal("0.00"), 8, "unpaid_lost_1"),
+        (
+            FineType.overdue,
+            FineStatus.unpaid,
+            Decimal("20.00"),
+            Decimal("0.00"),
+            5,
+            "unpaid_overdue_1",
+        ),
+        (
+            FineType.lost_item,
+            FineStatus.unpaid,
+            Decimal("60.00"),
+            Decimal("0.00"),
+            8,
+            "unpaid_lost_1",
+        ),
         # Partial payments
         (FineType.overdue, FineStatus.partial, Decimal("30.00"), Decimal("10.00"), 3, "partial_1"),
-        (FineType.damaged_item, FineStatus.partial, Decimal("40.00"), Decimal("15.00"), 12, "partial_2"),
+        (
+            FineType.damaged_item,
+            FineStatus.partial,
+            Decimal("40.00"),
+            Decimal("15.00"),
+            12,
+            "partial_2",
+        ),
         # Waived fines
         (FineType.overdue, FineStatus.waived, Decimal("10.00"), Decimal("0.00"), 25, "waived_1"),
         (FineType.lost_item, FineStatus.waived, Decimal("75.00"), Decimal("0.00"), 30, "waived_2"),
@@ -217,7 +259,9 @@ class TestExecutiveDashboardKPIs:
         assert "overdue_count" in data
         assert "outstanding_fines_total" in data
 
-    async def test_dashboard_activity_feed(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
+    async def test_dashboard_activity_feed(
+        self, client, test_staff, test_staff_data, test_comprehensive_checkouts
+    ):
         """Test dashboard activity feed for recent transactions."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
@@ -230,7 +274,9 @@ class TestExecutiveDashboardKPIs:
         # Verify activity feed structure
         assert isinstance(data, (list, dict))
 
-    async def test_kpi_values_are_numeric(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
+    async def test_kpi_values_are_numeric(
+        self, client, test_staff, test_staff_data, test_comprehensive_checkouts
+    ):
         """Test that KPI values are properly typed as numbers."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
@@ -267,13 +313,14 @@ class TestExecutiveDashboardKPIs:
 class TestCirculationStatistics:
     """Test circulation statistics accuracy."""
 
-    @pytest.mark.skip(reason=(
-
-        "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
-
-    ))
-
-    async def test_daily_circulation_stats(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
+    @pytest.mark.skip(
+        reason=(
+            "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
+        )
+    )
+    async def test_daily_circulation_stats(
+        self, client, test_staff, test_staff_data, test_comprehensive_checkouts
+    ):
         """Test daily circulation statistics endpoint."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
@@ -288,7 +335,9 @@ class TestCirculationStatistics:
         assert "returns_today" in data
         assert "holds_ready" in data
 
-    async def test_overdue_items_report(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
+    async def test_overdue_items_report(
+        self, client, test_staff, test_staff_data, test_comprehensive_checkouts
+    ):
         """Test overdue items report accuracy."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
@@ -301,7 +350,9 @@ class TestCirculationStatistics:
         # Verify structure
         assert "items" in data or "overdue_items" in data or isinstance(data, list)
 
-    async def test_popular_items_report(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
+    async def test_popular_items_report(
+        self, client, test_staff, test_staff_data, test_comprehensive_checkouts
+    ):
         """Test popular items report ranking."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
@@ -314,7 +365,9 @@ class TestCirculationStatistics:
         # Verify response structure
         assert "items" in data or isinstance(data, list)
 
-    async def test_holds_queue_statistics(self, client, test_staff, test_staff_data, test_holds_data):
+    async def test_holds_queue_statistics(
+        self, client, test_staff, test_staff_data, test_holds_data
+    ):
         """Test hold queue statistics."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
@@ -327,13 +380,14 @@ class TestCirculationStatistics:
         # Verify hold statistics
         assert isinstance(data, dict)
 
-    @pytest.mark.skip(reason=(
-
-        "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
-
-    ))
-
-    async def test_circulation_trends_report(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
+    @pytest.mark.skip(
+        reason=(
+            "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
+        )
+    )
+    async def test_circulation_trends_report(
+        self, client, test_staff, test_staff_data, test_comprehensive_checkouts
+    ):
         """Test circulation trends over time."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
@@ -374,7 +428,9 @@ class TestCirculationStatistics:
 class TestFinancialReports:
     """Test financial reports and budget tracking."""
 
-    async def test_revenue_summary_endpoint(self, client, test_admin, test_admin_data, test_comprehensive_fines):
+    async def test_revenue_summary_endpoint(
+        self, client, test_admin, test_admin_data, test_comprehensive_fines
+    ):
         """Test revenue summary report."""
         token = await get_admin_token(client, test_admin_data)
         response = await client.get(
@@ -396,18 +452,17 @@ class TestFinancialReports:
         result = await service.get_revenue_summary(use_cache=False)
 
         # Verify total is sum of all types
-        total_by_types = sum(
-            cat["total"] for cat in result["by_type"].values() if "total" in cat
-        )
+        total_by_types = sum(cat["total"] for cat in result["by_type"].values() if "total" in cat)
         assert abs(result["total_revenue"] - total_by_types) < 0.01
 
-    @pytest.mark.skip(reason=(
-
-        "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
-
-    ))
-
-    async def test_fine_trends_endpoint(self, client, test_admin, test_admin_data, test_comprehensive_fines):
+    @pytest.mark.skip(
+        reason=(
+            "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
+        )
+    )
+    async def test_fine_trends_endpoint(
+        self, client, test_admin, test_admin_data, test_comprehensive_fines
+    ):
         """Test fine collection trends."""
         token = await get_admin_token(client, test_admin_data)
         response = await client.get(
@@ -419,7 +474,9 @@ class TestFinancialReports:
 
         assert "daily_collection" in data or "trends" in data
 
-    async def test_payment_methods_breakdown(self, client, test_admin, test_admin_data, test_comprehensive_fines):
+    async def test_payment_methods_breakdown(
+        self, client, test_admin, test_admin_data, test_comprehensive_fines
+    ):
         """Test payment method breakdown report."""
         token = await get_admin_token(client, test_admin_data)
         response = await client.get(
@@ -432,7 +489,9 @@ class TestFinancialReports:
         assert "payment_methods" in data
         assert isinstance(data["payment_methods"], dict)
 
-    async def test_waived_fines_report(self, client, test_admin, test_admin_data, test_comprehensive_fines):
+    async def test_waived_fines_report(
+        self, client, test_admin, test_admin_data, test_comprehensive_fines
+    ):
         """Test waived fines report."""
         token = await get_admin_token(client, test_admin_data)
         response = await client.get(
@@ -445,13 +504,14 @@ class TestFinancialReports:
         assert "fines" in data or "waived_fines" in data
         assert "summary" in data
 
-    @pytest.mark.skip(reason=(
-
-        "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
-
-    ))
-
-    async def test_outstanding_balances_report(self, client, test_admin, test_admin_data, test_comprehensive_fines):
+    @pytest.mark.skip(
+        reason=(
+            "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
+        )
+    )
+    async def test_outstanding_balances_report(
+        self, client, test_admin, test_admin_data, test_comprehensive_fines
+    ):
         """Test outstanding balances aging report."""
         token = await get_admin_token(client, test_admin_data)
         response = await client.get(
@@ -558,7 +618,9 @@ class TestStaffPerformanceMetrics:
 class TestExportFunctionality:
     """Test export functionality for reports."""
 
-    async def test_financial_export_csv(self, client, test_admin, test_admin_data, test_comprehensive_fines):
+    async def test_financial_export_csv(
+        self, client, test_admin, test_admin_data, test_comprehensive_fines
+    ):
         """Test CSV export for financial reports."""
         token = await get_admin_token(client, test_admin_data)
         response = await client.get(
@@ -575,7 +637,9 @@ class TestExportFunctionality:
         rows = list(reader)
         assert len(rows) > 0
 
-    async def test_financial_export_json(self, client, test_admin, test_admin_data, test_comprehensive_fines):
+    async def test_financial_export_json(
+        self, client, test_admin, test_admin_data, test_comprehensive_fines
+    ):
         """Test JSON export for financial reports."""
         token = await get_admin_token(client, test_admin_data)
         response = await client.get(
@@ -624,7 +688,9 @@ class TestExportFunctionality:
 class TestDateRangeFiltering:
     """Test date range filtering functionality."""
 
-    async def test_circulation_filtering_by_days(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
+    async def test_circulation_filtering_by_days(
+        self, client, test_staff, test_staff_data, test_comprehensive_checkouts
+    ):
         """Test circulation filtering by preset days."""
         token = await get_staff_token(client, test_staff_data)
 
@@ -635,13 +701,14 @@ class TestDateRangeFiltering:
             )
             assert response.status_code == 200
 
-    @pytest.mark.skip(reason=(
-
-        "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
-
-    ))
-
-    async def test_financial_filtering_by_date_range(self, client, test_admin, test_admin_data, test_comprehensive_fines):
+    @pytest.mark.skip(
+        reason=(
+            "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
+        )
+    )
+    async def test_financial_filtering_by_date_range(
+        self, client, test_admin, test_admin_data, test_comprehensive_fines
+    ):
         """Test financial reports with date range filtering."""
         token = await get_admin_token(client, test_admin_data)
 
@@ -657,7 +724,9 @@ class TestDateRangeFiltering:
 
         assert "period" in data
 
-    async def test_fine_trends_by_days_parameter(self, client, test_admin, test_admin_data, test_comprehensive_fines):
+    async def test_fine_trends_by_days_parameter(
+        self, client, test_admin, test_admin_data, test_comprehensive_fines
+    ):
         """Test fine trends with days parameter."""
         token = await get_admin_token(client, test_admin_data)
 
@@ -714,7 +783,9 @@ class TestReportingEndpointsVerification:
             )
             assert response.status_code == 200, f"Endpoint {endpoint} failed"
 
-    async def test_all_circulation_endpoints_respond(self, client, test_staff, test_staff_data, test_comprehensive_checkouts):
+    async def test_all_circulation_endpoints_respond(
+        self, client, test_staff, test_staff_data, test_comprehensive_checkouts
+    ):
         """Test that all circulation endpoints respond successfully."""
         token = await get_staff_token(client, test_staff_data)
         endpoints = [
@@ -733,7 +804,9 @@ class TestReportingEndpointsVerification:
             )
             assert response.status_code == 200, f"Circulation endpoint {endpoint} failed"
 
-    async def test_all_financial_endpoints_respond(self, client, test_admin, test_admin_data, test_comprehensive_fines):
+    async def test_all_financial_endpoints_respond(
+        self, client, test_admin, test_admin_data, test_comprehensive_fines
+    ):
         """Test that all financial endpoints respond successfully."""
         token = await get_admin_token(client, test_admin_data)
         endpoints = [
@@ -801,12 +874,11 @@ class TestReportingEndpointsVerification:
         data = response.json()
         assert isinstance(data, dict)
 
-    @pytest.mark.skip(reason=(
-
-        "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
-
-    ))
-
+    @pytest.mark.skip(
+        reason=(
+            "Response-shape/status-code drift not yet root-caused in this pass -- unlike the sibling KPI-field-name fixes in this file, this one needs a closer read of the endpoint before guessing at the intended fix. Quarantined 2026-07-09 re-baseline for follow-up rather than guessed at; see the re-baseline triage doc."
+        )
+    )
     async def test_endpoint_error_handling(self, client, test_staff, test_staff_data):
         """Test that endpoints handle errors gracefully."""
         token = await get_staff_token(client, test_staff_data)

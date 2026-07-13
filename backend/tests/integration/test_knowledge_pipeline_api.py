@@ -71,6 +71,24 @@ class TestRouterStructure:
             "/knowledge-pipeline/entries/{entry_id}",
             "/knowledge-pipeline/entries/{entry_id}/history",
             "/knowledge-pipeline/stats",
+            # Patron opt-out/opt-in + admin retention routes added since this
+            # test was written.
+            "/knowledge-pipeline/patron-opt-out",
+            "/knowledge-pipeline/patron-opt-in",
+            "/knowledge-pipeline/patron-opt-out/status",
+            "/knowledge-pipeline/admin/purge",
+            "/knowledge-pipeline/admin/retention-stats",
+            "/knowledge-pipeline/admin/run-retention",
+            # Training-example review/export routes added since this test
+            # was written.
+            "/knowledge-pipeline/training/review-queue",
+            "/knowledge-pipeline/training/{example_id}/approve",
+            "/knowledge-pipeline/training/{example_id}/reject",
+            "/knowledge-pipeline/training/{example_id}/override",
+            "/knowledge-pipeline/training/stats",
+            "/knowledge-pipeline/training/readiness/{persona_domain}",
+            "/knowledge-pipeline/training/export",
+            "/knowledge-pipeline/training/process-batch",
         }
         actual_paths = {path for path, _ in routes}
         assert expected_paths == actual_paths, (
@@ -81,7 +99,7 @@ class TestRouterStructure:
     def test_router_route_count(self):
         from app.api.v1.knowledge_pipeline import router
 
-        assert len(router.routes) == 7
+        assert len(router.routes) == 21
 
     def test_router_prefix(self):
         from app.api.v1.knowledge_pipeline import router
@@ -301,9 +319,7 @@ class TestIngestManualEndpoint:
         )
         current_user = _make_user()
 
-        with patch(
-            "app.api.v1.knowledge_pipeline.KnowledgePipelineService"
-        ) as MockSvc:
+        with patch("app.api.v1.knowledge_pipeline.KnowledgePipelineService") as MockSvc:
             instance = MockSvc.return_value
             instance.ingest_manual = AsyncMock(return_value=mock_entry)
 
@@ -335,9 +351,9 @@ class TestIngestDocumentEndpoint:
         background_tasks.add_task.assert_called_once()
         call_args = background_tasks.add_task.call_args
         # First positional arg is the coroutine function, rest are its arguments
-        assert call_args.args[1] == 99   # document_id
+        assert call_args.args[1] == 99  # document_id
         assert call_args.args[2] == "policy"  # category
-        assert call_args.args[3] == "youth"   # persona_domain
+        assert call_args.args[3] == "youth"  # persona_domain
         assert result["status"] == "accepted"
 
 
@@ -358,7 +374,7 @@ class TestGenerateSyntheticEndpoint:
         background_tasks.add_task.assert_called_once()
         call_args = background_tasks.add_task.call_args
         assert call_args.args[1] == "digital"  # persona_domain
-        assert call_args.args[2] == 25          # limit
+        assert call_args.args[2] == 25  # limit
         assert result["status"] == "accepted"
 
 
@@ -372,14 +388,16 @@ class TestScanConflictsEndpoint:
 
         expected_conflicts = [
             {
-                "entry_a_id": 1, "entry_a_title": "A", "entry_b_id": 2,
-                "entry_b_title": "B", "similarity": 0.95, "domain": "reference",
+                "entry_a_id": 1,
+                "entry_a_title": "A",
+                "entry_b_id": 2,
+                "entry_b_title": "B",
+                "similarity": 0.95,
+                "domain": "reference",
             }
         ]
 
-        with patch(
-            "app.api.v1.knowledge_pipeline.ConflictDetectionService"
-        ) as MockSvc:
+        with patch("app.api.v1.knowledge_pipeline.ConflictDetectionService") as MockSvc:
             instance = MockSvc.return_value
             instance.scan_all = AsyncMock(return_value=expected_conflicts)
 
@@ -397,9 +415,7 @@ class TestScanConflictsEndpoint:
         mock_db = AsyncMock()
         current_user = _make_user()
 
-        with patch(
-            "app.api.v1.knowledge_pipeline.ConflictDetectionService"
-        ) as MockSvc:
+        with patch("app.api.v1.knowledge_pipeline.ConflictDetectionService") as MockSvc:
             instance = MockSvc.return_value
             instance.scan_all = AsyncMock(return_value=[])
 
@@ -425,9 +441,7 @@ class TestUpdateEntryEndpoint:
             change_reason="Fixed typo",
         )
 
-        with patch(
-            "app.api.v1.knowledge_pipeline.KnowledgePipelineService"
-        ) as MockSvc:
+        with patch("app.api.v1.knowledge_pipeline.KnowledgePipelineService") as MockSvc:
             instance = MockSvc.return_value
             instance.update_entry = AsyncMock(return_value=mock_entry)
 
@@ -453,9 +467,7 @@ class TestUpdateEntryEndpoint:
         current_user = _make_user()
         payload = EntryUpdateRequest(title="X")
 
-        with patch(
-            "app.api.v1.knowledge_pipeline.KnowledgePipelineService"
-        ) as MockSvc:
+        with patch("app.api.v1.knowledge_pipeline.KnowledgePipelineService") as MockSvc:
             instance = MockSvc.return_value
             instance.update_entry = AsyncMock(return_value=None)
 
@@ -539,7 +551,11 @@ class TestGetStatsEndpoint:
             return r
 
         mock_db.execute = AsyncMock(
-            side_effect=[make_result(source_rows), make_result(status_rows), make_result(domain_rows)]
+            side_effect=[
+                make_result(source_rows),
+                make_result(status_rows),
+                make_result(domain_rows),
+            ]
         )
 
         result = await get_stats(current_user=current_user, db=mock_db)

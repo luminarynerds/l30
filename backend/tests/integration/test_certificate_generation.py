@@ -14,6 +14,7 @@ Tests cover:
 
 import re
 import uuid
+from io import BytesIO
 
 import pytest
 
@@ -489,10 +490,16 @@ class TestCertificatePdfDownload:
         )
         assert response.status_code == 200
 
-        # PDF content should contain verification URL reference
+        # The certificate number should be present in the PDF's text content.
+        # reportlab's Canvas compresses content streams by default, so the
+        # cert number won't appear as literal bytes in the raw PDF -- extract
+        # text properly instead of grepping the compressed bytes.
+        from pypdf import PdfReader
+
         pdf_content = response.content
-        # Check if certificate number appears in PDF (will be in binary format)
-        assert cert_number.encode() in pdf_content or b"verify" in pdf_content.lower()
+        reader = PdfReader(BytesIO(pdf_content))
+        text = "\n".join(page.extract_text() for page in reader.pages)
+        assert cert_number in text or "verify" in text.lower()
 
 
 # ============ DATABASE CONSTRAINT TESTS ============

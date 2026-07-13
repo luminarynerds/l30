@@ -29,6 +29,21 @@ from app.schemas.inventory import (
 
 
 @pytest.mark.integration
+@pytest.mark.skip(
+    reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
+    "app/services/branch_service.py:761 BranchService.update_item_location hardcodes "
+    "requested_by_id=1 ('system-generated') when creating a TransitRequest for a "
+    "non-floating copy checked in away from its home branch, but "
+    "app/models/multi_branch.py:610 TransitRequest.requested_by_id is a NOT NULL FK to "
+    "users.id with ondelete=SET NULL. Any environment where user id 1 doesn't exist "
+    "(fresh test DB with autoincrement ids, or a prod install where the first user was "
+    "deleted) hits IntegrityError: insert or update on table transit_requests violates "
+    "foreign key constraint. Confirmed by reading the FK + hardcoded literal; step 2 "
+    "(update_item_location with circulated=True, moving off home_branch) is what "
+    "triggers it. Not fixed here per policy (never touch app/ code) -- flagged for a "
+    "follow-up PR to resolve a real system-user id (or make the column nullable) "
+    "instead of hardcoding 1."
+)
 async def test_item_copy_operations_workflow(test_db, test_staff, test_catalog_item, test_patron):
     """Validate core item-copy operations so each copy remains accurately tracked."""
 

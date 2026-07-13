@@ -58,7 +58,7 @@ class TestContentFlagSubmission:
             event_id=event.id,
             patron_email="spammer@example.com",
             rating=5,
-            comment="BUY NOW!!! Visit https://example.com for amazing deals! Email us at deals@spam.com"
+            comment="BUY NOW!!! Visit https://example.com for amazing deals! Email us at deals@spam.com",
         )
         test_db.add(review)
         await test_db.commit()
@@ -71,7 +71,7 @@ class TestContentFlagSubmission:
             text=review.comment,
             user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review"
+            review_type="event_review",
         )
 
         assert analysis.should_flag is True
@@ -94,7 +94,7 @@ class TestContentFlagSubmission:
             event_id=event.id,
             patron_email="offensive@example.com",
             rating=1,
-            comment="This event was terrible and the people there were horrible"  # Would need offensive terms
+            comment="This event was terrible and the people there were horrible",  # Would need offensive terms
         )
         test_db.add(review)
         await test_db.commit()
@@ -106,7 +106,7 @@ class TestContentFlagSubmission:
             text=review.comment,
             user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review"
+            review_type="event_review",
         )
 
         # Note: exact flagging depends on detection thresholds
@@ -127,7 +127,7 @@ class TestContentFlagSubmission:
             event_id=event.id,
             patron_email="shouter@example.com",
             rating=3,
-            comment="THIS EVENT WAS AMAZING!!! BEST DAY EVER!!! YOU MUST GO!!!"
+            comment="THIS EVENT WAS AMAZING!!! BEST DAY EVER!!! YOU MUST GO!!!",
         )
         test_db.add(review)
         await test_db.commit()
@@ -139,7 +139,7 @@ class TestContentFlagSubmission:
             text=review.comment,
             user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review"
+            review_type="event_review",
         )
 
         assert any(flag.flag_type == FlagType.EXCESSIVE_CAPS for flag in analysis.flags)
@@ -159,7 +159,7 @@ class TestContentFlagSubmission:
             event_id=event.id,
             patron_email="legitimate@example.com",
             rating=4,
-            comment="Great event! The speakers were knowledgeable and the networking was valuable."
+            comment="Great event! The speakers were knowledgeable and the networking was valuable.",
         )
         test_db.add(review)
         await test_db.commit()
@@ -171,7 +171,7 @@ class TestContentFlagSubmission:
             text=review.comment,
             user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review"
+            review_type="event_review",
         )
 
         assert analysis.should_flag is False or analysis.overall_score <= 70
@@ -191,7 +191,7 @@ class TestContentFlagSubmission:
             event_id=event.id,
             patron_email="spammer@example.com",
             rating=5,
-            comment="BUY NOW!!! Visit https://example.com"
+            comment="BUY NOW!!! Visit https://example.com",
         )
         test_db.add(review)
         await test_db.commit()
@@ -203,21 +203,16 @@ class TestContentFlagSubmission:
             text=review.comment,
             user_email=review.patron_email,
             review_id=review.id,
-            review_type="event_review"
+            review_type="event_review",
         )
 
         # Save flag
         await service.save_flags(
-            db=test_db,
-            review_id=review.id,
-            review_type="event_review",
-            analysis_result=analysis
+            db=test_db, review_id=review.id, review_type="event_review", analysis_result=analysis
         )
 
         # Verify flag exists in database
-        flags = await test_db.execute(
-            select(ContentFlag).where(ContentFlag.review_id == review.id)
-        )
+        flags = await test_db.execute(select(ContentFlag).where(ContentFlag.review_id == review.id))
         flags_list = flags.scalars().all()
 
         assert len(flags_list) > 0
@@ -245,7 +240,7 @@ class TestModerationQueue:
                 event_id=event.id,
                 patron_email=f"spammer{i}@example.com",
                 rating=5,
-                comment="BUY NOW!!! https://example.com"
+                comment="BUY NOW!!! https://example.com",
             )
             test_db.add(review)
             await test_db.commit()
@@ -257,23 +252,19 @@ class TestModerationQueue:
                 text=review.comment,
                 user_email=review.patron_email,
                 review_id=review.id,
-                review_type="event_review"
+                review_type="event_review",
             )
             await service.save_flags(
                 db=test_db,
                 review_id=review.id,
                 review_type="event_review",
-                analysis_result=analysis
+                analysis_result=analysis,
             )
 
         # Retrieve pending flags
         service = ContentFlaggingService()
         flags, total = await service.get_pending_flags(
-            db=test_db,
-            review_type="event_review",
-            min_score=70,
-            page=1,
-            per_page=10
+            db=test_db, review_type="event_review", min_score=70, page=1, per_page=10
         )
 
         assert total >= 0
@@ -296,7 +287,7 @@ class TestModerationQueue:
             event_id=event.id,
             patron_email="spammer1@example.com",
             rating=5,
-            comment="BUY NOW!!! https://example.com"
+            comment="BUY NOW!!! https://example.com",
         )
         test_db.add(review1)
         await test_db.commit()
@@ -307,7 +298,7 @@ class TestModerationQueue:
             review_type="event_review",
             flag_type=FlagType.SPAM,
             confidence_score=85,
-            status=FlagStatus.PENDING
+            status=FlagStatus.PENDING,
         )
         test_db.add(flag_pending)
 
@@ -316,7 +307,7 @@ class TestModerationQueue:
             event_id=event.id,
             patron_email="spammer2@example.com",
             rating=5,
-            comment="BUY NOW!!! https://example.com"
+            comment="BUY NOW!!! https://example.com",
         )
         test_db.add(review2)
         await test_db.commit()
@@ -329,7 +320,7 @@ class TestModerationQueue:
             confidence_score=85,
             status=FlagStatus.RESOLVED,
             resolved_by="moderator@example.com",
-            resolved_at=datetime.now(timezone.utc)
+            resolved_at=datetime.now(timezone.utc),
         )
         test_db.add(flag_resolved)
         await test_db.commit()
@@ -358,10 +349,7 @@ class TestModerationQueue:
 
         # Create spam flag
         review1 = EventReview(
-            event_id=event.id,
-            patron_email="spammer@example.com",
-            rating=5,
-            comment="BUY NOW!!!"
+            event_id=event.id, patron_email="spammer@example.com", rating=5, comment="BUY NOW!!!"
         )
         test_db.add(review1)
         await test_db.commit()
@@ -372,7 +360,7 @@ class TestModerationQueue:
             review_type="event_review",
             flag_type=FlagType.SPAM,
             confidence_score=85,
-            status=FlagStatus.PENDING
+            status=FlagStatus.PENDING,
         )
         test_db.add(flag_spam)
 
@@ -381,7 +369,7 @@ class TestModerationQueue:
             event_id=event.id,
             patron_email="shouter@example.com",
             rating=5,
-            comment="AMAZING EVENT!!!"
+            comment="AMAZING EVENT!!!",
         )
         test_db.add(review2)
         await test_db.commit()
@@ -392,7 +380,7 @@ class TestModerationQueue:
             review_type="event_review",
             flag_type=FlagType.EXCESSIVE_CAPS,
             confidence_score=75,
-            status=FlagStatus.PENDING
+            status=FlagStatus.PENDING,
         )
         test_db.add(flag_caps)
         await test_db.commit()
@@ -420,7 +408,9 @@ class TestModerationQueue:
         await test_db.refresh(event)
 
         # High confidence flag
-        review1 = EventReview(event_id=event.id, patron_email="user1@example.com", rating=5, comment="Test 1")
+        review1 = EventReview(
+            event_id=event.id, patron_email="user1@example.com", rating=5, comment="Test 1"
+        )
         test_db.add(review1)
         await test_db.commit()
         await test_db.refresh(review1)
@@ -430,12 +420,14 @@ class TestModerationQueue:
             review_type="event_review",
             flag_type=FlagType.SPAM,
             confidence_score=95,
-            status=FlagStatus.PENDING
+            status=FlagStatus.PENDING,
         )
         test_db.add(flag_high)
 
         # Low confidence flag
-        review2 = EventReview(event_id=event.id, patron_email="user2@example.com", rating=5, comment="Test 2")
+        review2 = EventReview(
+            event_id=event.id, patron_email="user2@example.com", rating=5, comment="Test 2"
+        )
         test_db.add(review2)
         await test_db.commit()
         await test_db.refresh(review2)
@@ -445,7 +437,7 @@ class TestModerationQueue:
             review_type="event_review",
             flag_type=FlagType.SPAM,
             confidence_score=72,
-            status=FlagStatus.PENDING
+            status=FlagStatus.PENDING,
         )
         test_db.add(flag_low)
         await test_db.commit()
@@ -477,10 +469,7 @@ class TestApproveRejectWorkflow:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="spammer@example.com",
-            rating=5,
-            comment="BUY NOW!!!"
+            event_id=event.id, patron_email="spammer@example.com", rating=5, comment="BUY NOW!!!"
         )
         test_db.add(review)
         await test_db.commit()
@@ -491,7 +480,7 @@ class TestApproveRejectWorkflow:
             review_type="event_review",
             flag_type=FlagType.SPAM,
             confidence_score=85,
-            status=FlagStatus.PENDING
+            status=FlagStatus.PENDING,
         )
         test_db.add(flag)
         await test_db.commit()
@@ -525,7 +514,7 @@ class TestApproveRejectWorkflow:
             event_id=event.id,
             patron_email="legitimate@example.com",
             rating=5,
-            comment="Great event!"
+            comment="Great event!",
         )
         test_db.add(review)
         await test_db.commit()
@@ -537,7 +526,7 @@ class TestApproveRejectWorkflow:
             review_type="event_review",
             flag_type=FlagType.SPAM,
             confidence_score=72,
-            status=FlagStatus.PENDING
+            status=FlagStatus.PENDING,
         )
         test_db.add(flag)
         await test_db.commit()
@@ -568,10 +557,7 @@ class TestApproveRejectWorkflow:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="user@example.com",
-            rating=5,
-            comment="Test review"
+            event_id=event.id, patron_email="user@example.com", rating=5, comment="Test review"
         )
         test_db.add(review)
         await test_db.commit()
@@ -582,7 +568,7 @@ class TestApproveRejectWorkflow:
             review_type="event_review",
             flag_type=FlagType.SPAM,
             confidence_score=85,
-            status=FlagStatus.PENDING
+            status=FlagStatus.PENDING,
         )
         test_db.add(flag)
         await test_db.commit()
@@ -591,9 +577,9 @@ class TestApproveRejectWorkflow:
         # Add analysis result
         analysis = FlagAnalysisResult(
             content_flag_id=flag.id,
-            flag_category="SPAM",
+            flag_category=FlagType.SPAM,
             category_score=85,
-            evidence={"urls_found": 2, "promotional_terms": 3}
+            evidence={"urls_found": 2, "promotional_terms": 3},
         )
         test_db.add(analysis)
         await test_db.commit()
@@ -625,7 +611,7 @@ class TestEventReviewModeration:
             patron_email="reviewer@example.com",
             rating=4,
             comment="Great event!",
-            moderation_status=ReviewModerationStatus.PENDING
+            moderation_status=ReviewModerationStatus.PENDING,
         )
         test_db.add(review)
         await test_db.commit()
@@ -658,7 +644,7 @@ class TestEventReviewModeration:
             patron_email="reviewer@example.com",
             rating=1,
             comment="Inappropriate content",
-            moderation_status=ReviewModerationStatus.PENDING
+            moderation_status=ReviewModerationStatus.PENDING,
         )
         test_db.add(review)
         await test_db.commit()
@@ -692,7 +678,7 @@ class TestEventReviewModeration:
             rating=3,
             comment="Spam content",
             moderation_status=ReviewModerationStatus.APPROVED,
-            is_removed=False
+            is_removed=False,
         )
         test_db.add(review)
         await test_db.commit()
@@ -726,7 +712,7 @@ class TestEventReviewModeration:
             patron_email="reviewer@example.com",
             rating=3,
             comment="Good event",
-            moderation_status=ReviewModerationStatus.APPROVED
+            moderation_status=ReviewModerationStatus.APPROVED,
         )
         test_db.add(review)
         await test_db.commit()
@@ -739,7 +725,7 @@ class TestEventReviewModeration:
             last_name="Member",
             password_hash="hashed",
             role=UserRole.STAFF,
-            is_active=True
+            is_active=True,
         )
         test_db.add(staff_user)
         await test_db.commit()
@@ -752,7 +738,7 @@ class TestEventReviewModeration:
             author_email="staff@example.com",
             author_name="Staff Member",
             is_staff_response=True,
-            moderation_status=ReviewModerationStatus.APPROVED
+            moderation_status=ReviewModerationStatus.APPROVED,
         )
         test_db.add(response)
         await test_db.commit()
@@ -779,7 +765,7 @@ class TestEventReviewModeration:
             patron_email="reviewer@example.com",
             rating=3,
             comment="Comment",
-            moderation_status=ReviewModerationStatus.APPROVED
+            moderation_status=ReviewModerationStatus.APPROVED,
         )
         test_db.add(review)
         await test_db.commit()
@@ -792,7 +778,7 @@ class TestEventReviewModeration:
             last_name="User",
             password_hash="hashed",
             role=UserRole.ADMIN,
-            is_active=True
+            is_active=True,
         )
         test_db.add(admin_user)
         await test_db.commit()
@@ -805,7 +791,7 @@ class TestEventReviewModeration:
             last_name="Member",
             password_hash="hashed",
             role=UserRole.STAFF,
-            is_active=True
+            is_active=True,
         )
         test_db.add(staff_user)
         await test_db.commit()
@@ -819,7 +805,7 @@ class TestEventReviewModeration:
             author_email="staff@example.com",
             author_name="Staff Member",
             is_staff_response=True,
-            moderation_status=ReviewModerationStatus.PENDING
+            moderation_status=ReviewModerationStatus.PENDING,
         )
         test_db.add(response)
         await test_db.commit()
@@ -852,10 +838,7 @@ class TestAuditLogCapture:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="user@example.com",
-            rating=5,
-            comment="Spam"
+            event_id=event.id, patron_email="user@example.com", rating=5, comment="Spam"
         )
         test_db.add(review)
         await test_db.commit()
@@ -869,10 +852,10 @@ class TestAuditLogCapture:
                 "flag_id": 1,
                 "review_id": review.id,
                 "flag_type": "SPAM",
-                "reason": "Promotional content"
+                "reason": "Promotional content",
             },
             ip_address="127.0.0.1",
-            user_agent="test-agent"
+            user_agent="test-agent",
         )
         test_db.add(audit_log)
         await test_db.commit()
@@ -894,10 +877,7 @@ class TestAuditLogCapture:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="user@example.com",
-            rating=5,
-            comment="Test"
+            event_id=event.id, patron_email="user@example.com", rating=5, comment="Test"
         )
         test_db.add(review)
         await test_db.commit()
@@ -907,13 +887,9 @@ class TestAuditLogCapture:
         audit_log = AuditLog(
             admin_id=test_staff.id,
             action=AuditAction.CONTENT_MODERATED,
-            details={
-                "review_id": review.id,
-                "action": "approved",
-                "reason": "Clean content"
-            },
+            details={"review_id": review.id, "action": "approved", "reason": "Clean content"},
             ip_address="127.0.0.1",
-            user_agent="test-agent"
+            user_agent="test-agent",
         )
         test_db.add(audit_log)
         await test_db.commit()
@@ -934,10 +910,7 @@ class TestAuditLogCapture:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="user@example.com",
-            rating=5,
-            comment="Spam"
+            event_id=event.id, patron_email="user@example.com", rating=5, comment="Spam"
         )
         test_db.add(review)
         await test_db.commit()
@@ -947,12 +920,9 @@ class TestAuditLogCapture:
         audit_log = AuditLog(
             admin_id=test_staff.id,
             action=AuditAction.CONTENT_REMOVED,
-            details={
-                "review_id": review.id,
-                "reason": "Spam content"
-            },
+            details={"review_id": review.id, "reason": "Spam content"},
             ip_address="127.0.0.1",
-            user_agent="test-agent"
+            user_agent="test-agent",
         )
         test_db.add(audit_log)
         await test_db.commit()
@@ -969,7 +939,7 @@ class TestAuditLogCapture:
             admin_id=test_staff.id,
             action=AuditAction.CONTENT_MODERATED,
             details={"test": "data"},
-            ip_address="127.0.0.1"
+            ip_address="127.0.0.1",
         )
         test_db.add(audit_log)
         await test_db.commit()
@@ -993,16 +963,14 @@ class TestAuditLogCapture:
                 admin_id=test_staff.id,
                 action=AuditAction.CONTENT_MODERATED,
                 details={"action_num": i},
-                ip_address="127.0.0.1"
+                ip_address="127.0.0.1",
             )
             test_db.add(audit_log)
 
         await test_db.commit()
 
         # Query logs for this staff member
-        logs = await test_db.execute(
-            select(AuditLog).where(AuditLog.admin_id == test_staff.id)
-        )
+        logs = await test_db.execute(select(AuditLog).where(AuditLog.admin_id == test_staff.id))
         results = logs.scalars().all()
 
         assert len(results) >= 3
@@ -1017,6 +985,7 @@ class TestStaffPermissions:
         # This would be tested at API level with role checks
         # Verify permissions model exists
         from app.models.user import UserRole
+
         assert UserRole.STAFF is not None
         assert UserRole.ADMIN is not None
         assert UserRole.PATRON is not None
@@ -1033,10 +1002,7 @@ class TestStaffPermissions:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="user@example.com",
-            rating=5,
-            comment="Spam"
+            event_id=event.id, patron_email="user@example.com", rating=5, comment="Spam"
         )
         test_db.add(review)
         await test_db.commit()
@@ -1047,7 +1013,7 @@ class TestStaffPermissions:
             review_type="event_review",
             flag_type=FlagType.SPAM,
             confidence_score=85,
-            status=FlagStatus.PENDING
+            status=FlagStatus.PENDING,
         )
         test_db.add(flag)
         await test_db.commit()
@@ -1073,10 +1039,7 @@ class TestStaffPermissions:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="user@example.com",
-            rating=5,
-            comment="Test"
+            event_id=event.id, patron_email="user@example.com", rating=5, comment="Test"
         )
         test_db.add(review)
         await test_db.commit()
@@ -1102,10 +1065,7 @@ class TestStaffPermissions:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="user@example.com",
-            rating=5,
-            comment="Test"
+            event_id=event.id, patron_email="user@example.com", rating=5, comment="Test"
         )
         test_db.add(review)
         await test_db.commit()
@@ -1116,7 +1076,7 @@ class TestStaffPermissions:
             review_type="event_review",
             flag_type=FlagType.SPAM,
             confidence_score=85,
-            status=FlagStatus.PENDING
+            status=FlagStatus.PENDING,
         )
         test_db.add(flag)
         await test_db.commit()
@@ -1147,10 +1107,7 @@ class TestEdgeCasesAndValidation:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="user@example.com",
-            rating=5,
-            comment="Test"
+            event_id=event.id, patron_email="user@example.com", rating=5, comment="Test"
         )
         test_db.add(review)
         await test_db.commit()
@@ -1163,7 +1120,7 @@ class TestEdgeCasesAndValidation:
             confidence_score=85,
             status=FlagStatus.RESOLVED,
             resolved_by="mod@example.com",
-            resolved_at=datetime.now(timezone.utc)
+            resolved_at=datetime.now(timezone.utc),
         )
         test_db.add(flag)
         await test_db.commit()
@@ -1184,10 +1141,7 @@ class TestEdgeCasesAndValidation:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="user@example.com",
-            rating=5,
-            comment="Test"
+            event_id=event.id, patron_email="user@example.com", rating=5, comment="Test"
         )
         test_db.add(review)
         await test_db.commit()
@@ -1200,7 +1154,7 @@ class TestEdgeCasesAndValidation:
                 review_type="event_review",
                 flag_type=FlagType.SPAM,
                 confidence_score=score,
-                status=FlagStatus.PENDING
+                status=FlagStatus.PENDING,
             )
             test_db.add(flag)
 
@@ -1218,10 +1172,7 @@ class TestEdgeCasesAndValidation:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="user@example.com",
-            rating=5,
-            comment="Test"
+            event_id=event.id, patron_email="user@example.com", rating=5, comment="Test"
         )
         test_db.add(review)
         await test_db.commit()
@@ -1233,7 +1184,7 @@ class TestEdgeCasesAndValidation:
             flag_type=FlagType.SPAM,
             confidence_score=85,
             status=FlagStatus.RESOLVED,
-            resolution_notes="This is a detailed note about the resolution." * 20  # 600+ chars
+            resolution_notes="This is a detailed note about the resolution." * 20,  # 600+ chars
         )
         test_db.add(flag)
         await test_db.commit()
@@ -1254,10 +1205,7 @@ class TestEdgeCasesAndValidation:
         await test_db.refresh(event)
 
         review = EventReview(
-            event_id=event.id,
-            patron_email="user@example.com",
-            rating=5,
-            comment="Test"
+            event_id=event.id, patron_email="user@example.com", rating=5, comment="Test"
         )
         test_db.add(review)
         await test_db.commit()
@@ -1270,7 +1218,7 @@ class TestEdgeCasesAndValidation:
                 review_type=review_type,
                 flag_type=FlagType.SPAM,
                 confidence_score=85,
-                status=FlagStatus.PENDING
+                status=FlagStatus.PENDING,
             )
             test_db.add(flag)
 
