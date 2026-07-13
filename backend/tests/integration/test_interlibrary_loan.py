@@ -341,22 +341,6 @@ class TestAutoSearch:
         assert len(results) >= 1
         assert results[0]["partner_library_name"] == partner_library.name
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT/TESTABILITY GAP, "
-        "not a rename or stale assertion. app/services/interlibrary_loan_service.py:353 "
-        "search_partner_catalogs marks partner_available = len(federated_results) > 0 -- "
-        "every partner's availability depends entirely on FederatedSearchService's live "
-        "outbound network call (app/services/federated_search.py), with no local/offline "
-        "fallback and no injectable seam for tests. When federated search returns nothing "
-        "(network unavailable in this sandbox, or the source times out), "
-        "auto_search_and_submit falls through to ILLRequestStatus.not_found instead of "
-        "'submitted' -- confirmed by reading search_partner_catalogs and "
-        "auto_search_and_submit. The sibling test_auto_search_prefers_free_partners isn't "
-        "in this failure list, meaning this is flaky-on-live-network rather than "
-        "deterministically broken. Not fixed here per policy (never touch app/ code) -- "
-        "flagged for a follow-up PR to give ILL a local-partner fallback or a test seam "
-        "to mock FederatedSearchService."
-    )
     async def test_auto_search_and_submit(
         self, ill_service, ill_request, test_staff, partner_library, test_db
     ):

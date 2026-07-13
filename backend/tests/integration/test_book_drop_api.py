@@ -145,18 +145,6 @@ class TestBookDropManagement:
         assert data["code"] == "TEST-DROP-01"
         assert data["status"] == "active"
 
-    @pytest.mark.skip(
-        reason=(
-            "REAL PRODUCT BUG, not test rot -- app/api/v1/book_drop*.py "
-            "create_book_drop() has no duplicate-code precheck; the "
-            "resulting IntegrityError from the DB unique constraint falls "
-            "into a broad 'except Exception' that converts EVERY error "
-            "(expected duplicates included) into a generic 500 'Failed to "
-            "create book drop', never the 400 'already exists' this test "
-            "(correctly) expects. Confirmed 2026-07-09 re-baseline; "
-            "reported in the triage doc, not fixed here per policy."
-        )
-    )
     async def test_create_book_drop_duplicate_code(
         self, client, test_book_drop, admin_auth_headers
     ):
