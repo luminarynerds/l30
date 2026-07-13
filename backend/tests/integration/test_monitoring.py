@@ -28,17 +28,28 @@ class TestRequestLoggingMiddleware:
         assert response.status_code == 200
         # Health check should not be logged
 
-    async def test_request_logging_includes_duration(self, client: TestClient):
-        """Verify response includes X-Process-Time header."""
-        response = await client.get("/api/v1/health")
-        assert "x-process-time" in response.headers
-        # Duration should be a float
-        duration = float(response.headers["x-process-time"])
-        assert duration >= 0
+    async def test_request_logging_excludes_duration_header(self, client: TestClient):
+        """Verify response does NOT include X-Process-Time header.
+
+        app/middleware/logging_middleware.py RequestLoggingMiddleware.dispatch
+        deliberately commented this header out ("removed: timing oracle") --
+        exposing precise response timing is a side-channel that can leak
+        information (e.g. cache hits, auth short-circuits), so it was
+        intentionally dropped. This used to assert the header's presence;
+        now documents its intentional absence.
+        """
+        response = await client.get("/api/v1/catalog/search?q=test")
+        assert "x-process-time" not in response.headers
 
     async def test_request_logging_includes_request_id(self, client: TestClient):
-        """Verify response includes X-Request-ID header."""
-        response = await client.get("/api/v1/health")
+        """Verify response includes X-Request-ID header.
+
+        /health and /api/v1/health are explicitly exempted from
+        RequestLoggingMiddleware ("Skip logging for health checks"), so they
+        never get this header -- use a normal endpoint instead to exercise
+        the middleware path that actually sets it.
+        """
+        response = await client.get("/api/v1/catalog/search?q=test")
         assert "x-request-id" in response.headers
 
     async def test_request_logging_masks_sensitive_data(self, client: TestClient):
@@ -84,24 +95,29 @@ class TestLoggingConfiguration:
         logger = get_logger("test")
         assert logger is not None
 
-    async def test_logger_creates_log_files(self, tmp_path):
-        """Verify logger creates log files."""
-        import logging.config
+    async def test_logger_creates_log_files(self):
+        """Verify logger creates log files.
+
+        app/core/logging.py computes LOG_DIR and creates it as a MODULE-LEVEL
+        side effect at first import (`os.makedirs("logs", ...)`), not inside
+        setup_logging() itself. By the time this test runs, app.core.logging
+        is already imported and cached (via app fixtures), so chdir'ing and
+        re-"importing" it here was a no-op against a fresh location -- the
+        cached module's LOG_DIR (a bare relative "logs" string) doesn't
+        rebase to tmp_path, and calling setup_logging() after chdir just
+        makes RotatingFileHandler try to open "logs/error.log" relative to
+        the NEW cwd, whose "logs" subdir was never created there --
+        ValueError: Unable to configure handler 'error_file'. Real app
+        startup never chdirs after import, so this only verifies the
+        directory setup_logging() actually uses, without chdir.
+        """
         import os
 
-        # Temporarily change to tmp directory
-        original_cwd = os.getcwd()
-        try:
-            os.chdir(tmp_path)
+        from app.core.logging import LOG_DIR, setup_logging
 
-            from app.core.logging import setup_logging
+        setup_logging()
 
-            setup_logging()
-
-            # Check logs directory was created
-            assert os.path.exists(tmp_path / "logs")
-        finally:
-            os.chdir(original_cwd)
+        assert os.path.exists(LOG_DIR)
 
     async def test_json_formatter_outputs_valid_json(self):
         """Verify JSON formatter produces valid JSON output."""
@@ -205,9 +221,24 @@ class TestApplicationStartupShutdown:
         # Startup logging may have occurred
         # (Difficult to test with test client due to event handling)
 
-    async def test_health_check_endpoint_returns_version(self, client: TestClient):
-        """Verify health check endpoint includes version."""
-        response = await client.get("/api/v1/health")
+    async def test_health_check_endpoint_returns_version(self, client: TestClient, test_staff):
+        """Verify health check endpoint includes version.
+
+        /api/v1/health is the bare liveness probe and is intentionally
+        minimal ("no DB or Redis calls" -- see app/api/v1/health.py
+        health_check): it returns status/service/timestamp/version only,
+        never "environment". /api/v1/health/detailed is the endpoint that
+        includes environment plus dependency checks, but it's staff-gated
+        (Depends(require_staff)).
+        """
+        from app.api.v1.auth import get_current_user
+        from app.main import app
+
+        app.dependency_overrides[get_current_user] = lambda: test_staff
+        try:
+            response = await client.get("/api/v1/health/detailed")
+        finally:
+            app.dependency_overrides.pop(get_current_user, None)
         assert response.status_code == 200
 
         data = response.json()

@@ -16,6 +16,8 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.core.security import create_access_token, hash_password
 from app.models.blog import BlogPost, BlogPostStatus, BlogPostTag, BlogTag
@@ -162,7 +164,21 @@ async def _make_post(
     )
     test_db.add(post)
     await test_db.commit()
-    await test_db.refresh(post)
+    # BlogPost.author/co_authors are lazy="selectin" (see app/models/blog.py --
+    # "to avoid the MissingGreenlet landmine when Pydantic serializes a
+    # BlogPost outside an async-context-aware lazy loader"), but
+    # Session.refresh() does NOT honor that: it always emits a genuine lazy
+    # load for relationship attributes regardless of the mapper's configured
+    # strategy, which app/core/lazy_load_guard.py then blocks in tests. Real
+    # endpoints avoid this by re-SELECTing with selectinload() instead of
+    # refresh() (see e.g. schedule_post's _refetch_post_by_id) -- do the same
+    # here rather than test_db.refresh(post).
+    refreshed = await test_db.execute(
+        select(BlogPost)
+        .options(selectinload(BlogPost.author), selectinload(BlogPost.co_authors))
+        .where(BlogPost.id == post.id)
+    )
+    post = refreshed.scalar_one()
     if tag_names:
         for name in tag_names:
             tag_slug = name.lower().replace(" ", "-")
@@ -272,10 +288,12 @@ async def test_upload_media_anonymous_rejected(client, temp_uploads):
 async def test_schedule_future_date_happy(client, staff_headers, test_db):
     post = await _make_post(test_db, status=BlogPostStatus.draft)
     when = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+    # app/api/v1/blog.py schedule_post takes scheduled_at as a query param
+    # ("The frontend sends scheduled_at as a query param"), not a JSON body.
     res = await client.put(
         f"/api/v1/blog/posts/{post.id}/schedule",
         headers=staff_headers,
-        json={"scheduled_at": when},
+        params={"scheduled_at": when},
     )
     assert res.status_code == 200, res.text
     # DB-side assertion is more robust than response body when host-venv
@@ -296,7 +314,7 @@ async def test_schedule_past_date_rejected(client, staff_headers, test_db):
     res = await client.put(
         f"/api/v1/blog/posts/{post.id}/schedule",
         headers=staff_headers,
-        json={"scheduled_at": when},
+        params={"scheduled_at": when},
     )
     assert res.status_code == 400
 
@@ -308,7 +326,7 @@ async def test_schedule_non_draft_rejected(client, staff_headers, test_db):
     res = await client.put(
         f"/api/v1/blog/posts/{post.id}/schedule",
         headers=staff_headers,
-        json={"scheduled_at": when},
+        params={"scheduled_at": when},
     )
     assert res.status_code == 400
 
@@ -319,7 +337,7 @@ async def test_schedule_missing_post_returns_404(client, staff_headers):
     res = await client.put(
         "/api/v1/blog/posts/9999999/schedule",
         headers=staff_headers,
-        json={"scheduled_at": when},
+        params={"scheduled_at": when},
     )
     assert res.status_code == 404
 
@@ -348,17 +366,30 @@ def _mock_request(headers: dict[str, str], client_host: str | None = "127.0.0.1"
     return _Req(headers, _Client(client_host) if client_host else None)
 
 
-def test_extract_client_ip_prefers_xff_first_hop():
+def test_extract_client_ip_prefers_cf_connecting_ip():
+    """_extract_client_ip delegates to app/core/rate_limit.py's client_ip(),
+    which was hardened to deliberately NOT trust X-Forwarded-For ("nginx
+    appends to it ... its leftmost entry is attacker-controlled" -- and an
+    attacker-controlled view-count dedup key is exactly the "rotate XFF to
+    inflate view counts" attack the original _extract_client_ip docstring
+    warns about). Precedence is now CF-Connecting-IP -> X-Real-IP -> peer.
+    """
     from app.api.v1.blog import _extract_client_ip
 
-    req = _mock_request({"X-Forwarded-For": "203.0.113.5, 10.0.0.1"}, client_host="172.17.0.5")
+    req = _mock_request(
+        {"CF-Connecting-IP": "203.0.113.5", "X-Forwarded-For": "10.0.0.1"},
+        client_host="172.17.0.5",
+    )
     assert _extract_client_ip(req) == "203.0.113.5"
 
 
-def test_extract_client_ip_strips_whitespace():
+def test_extract_client_ip_strips_x_real_ip_whitespace():
+    """X-Real-IP is the fallback below CF-Connecting-IP (see
+    test_extract_client_ip_prefers_cf_connecting_ip) and is whitespace-
+    stripped."""
     from app.api.v1.blog import _extract_client_ip
 
-    req = _mock_request({"X-Forwarded-For": "  203.0.113.5  , 10.0.0.1"}, client_host="172.17.0.5")
+    req = _mock_request({"X-Real-IP": "  203.0.113.5  "}, client_host="172.17.0.5")
     assert _extract_client_ip(req) == "203.0.113.5"
 
 
@@ -377,10 +408,14 @@ def test_extract_client_ip_handles_empty_xff():
 
 
 def test_extract_client_ip_handles_missing_client():
+    """No CF-Connecting-IP/X-Real-IP and no socket peer falls through to
+    slowapi's get_remote_address(), whose own no-client fallback is the
+    literal string "127.0.0.1" (a safe non-empty default), not "".
+    """
     from app.api.v1.blog import _extract_client_ip
 
     req = _mock_request({}, client_host=None)
-    assert _extract_client_ip(req) == ""
+    assert _extract_client_ip(req) == "127.0.0.1"
 
 
 def test_view_dedup_hashes_same_for_same_xff_first_hop():
@@ -400,11 +435,17 @@ def test_view_dedup_hashes_same_for_same_xff_first_hop():
 
 
 def test_view_dedup_hashes_differ_for_distinct_first_hops():
+    """See test_extract_client_ip_prefers_cf_connecting_ip -- X-Forwarded-For
+    is no longer trusted for the dedup key, so distinct XFF values alone
+    (with the same unset peer default) no longer produce distinct hashes.
+    Use distinct CF-Connecting-IP values instead, which IS the signal the
+    dedup key is keyed on now.
+    """
     import hashlib as _h
     from app.api.v1.blog import _extract_client_ip
 
-    r1 = _mock_request({"X-Forwarded-For": "203.0.113.5", "User-Agent": "ua/1"})
-    r2 = _mock_request({"X-Forwarded-For": "203.0.113.99", "User-Agent": "ua/1"})
+    r1 = _mock_request({"CF-Connecting-IP": "203.0.113.5", "User-Agent": "ua/1"})
+    r2 = _mock_request({"CF-Connecting-IP": "203.0.113.99", "User-Agent": "ua/1"})
 
     def _viewer_hash(req):
         ip = _extract_client_ip(req)

@@ -35,6 +35,16 @@ async def get_patron_token(client, test_user_data):
     return response.json()["access_token"]
 
 
+async def get_admin_token(client, test_admin_data):
+    """Helper to get admin authentication token."""
+    login_data = {
+        "username": test_admin_data["email"],
+        "password": test_admin_data["password"],
+    }
+    response = await client.post("/api/v1/auth/login", json=login_data)
+    return response.json()["access_token"]
+
+
 @pytest.fixture
 async def patron_with_contact_info(test_db):
     """Create a patron with full contact information."""
@@ -231,10 +241,18 @@ class TestOverdueReportsPatronContactInfo:
     """Test overdue reports include patron contact information."""
 
     async def test_overdue_report_includes_basic_patron_info(
-        self, client, test_staff, test_staff_data, overdue_checkouts_varied
+        self, client, test_admin, test_admin_data, overdue_checkouts_varied
     ):
-        """Test that overdue report includes basic patron name and email."""
-        token = await get_staff_token(client, test_staff_data)
+        """Test that overdue report includes basic patron name and email.
+
+        Uses an admin caller: app/core/pii_scope.py classifies patron_email
+        as SENSITIVE, and plain STAFF only has INTERNAL clearance, so staff
+        callers get it redacted to a masked `patron_email_masked` field
+        instead (by design -- see filter_patron_data). Only
+        director/legal/admin+ see the raw patron_email field this test
+        checks for.
+        """
+        token = await get_admin_token(client, test_admin_data)
         response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
@@ -265,10 +283,7 @@ class TestOverdueReportsPatronContactInfo:
         data = response.json()
 
         # Find item with phone number
-        items_with_phone = [
-            item for item in data["items"]
-            if item.get("patron_phone") is not None
-        ]
+        items_with_phone = [item for item in data["items"] if item.get("patron_phone") is not None]
         # At least some patrons should have phone numbers
         assert len(items_with_phone) >= 0  # Phone field should exist
 
@@ -363,7 +378,9 @@ class TestOverdueReportsFilterOptions:
 
         # All items should be at least 7 days overdue
         for item in data["items"]:
-            assert item["days_overdue"] >= 7, f"Item has {item['days_overdue']} days overdue, expected >= 7"
+            assert item["days_overdue"] >= 7, (
+                f"Item has {item['days_overdue']} days overdue, expected >= 7"
+            )
 
     async def test_filter_by_max_days_overdue(
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
@@ -379,7 +396,9 @@ class TestOverdueReportsFilterOptions:
 
         # All items should be at most 10 days overdue
         for item in data["items"]:
-            assert item["days_overdue"] <= 10, f"Item has {item['days_overdue']} days overdue, expected <= 10"
+            assert item["days_overdue"] <= 10, (
+                f"Item has {item['days_overdue']} days overdue, expected <= 10"
+            )
 
     async def test_filter_by_days_overdue_range(
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
@@ -395,10 +414,17 @@ class TestOverdueReportsFilterOptions:
 
         # All items should be within 5-20 days overdue range
         for item in data["items"]:
-            assert 5 <= item["days_overdue"] <= 20, f"Item has {item['days_overdue']} days overdue, expected 5-20"
+            assert 5 <= item["days_overdue"] <= 20, (
+                f"Item has {item['days_overdue']} days overdue, expected 5-20"
+            )
 
     async def test_filter_by_patron_type_adult(
-        self, client, test_staff, test_staff_data, overdue_checkouts_varied, patron_with_contact_info
+        self,
+        client,
+        test_staff,
+        test_staff_data,
+        overdue_checkouts_varied,
+        patron_with_contact_info,
     ):
         """Test filtering by patron type (adult)."""
         token = await get_staff_token(client, test_staff_data)
@@ -413,7 +439,10 @@ class TestOverdueReportsFilterOptions:
         if len(data["items"]) > 0:
             # Verify all items belong to adult patron
             for item in data["items"]:
-                assert item.get("patron_type") == "adult" or item.get("patron_email") == patron_with_contact_info.email
+                assert (
+                    item.get("patron_type") == "adult"
+                    or item.get("patron_email") == patron_with_contact_info.email
+                )
 
     async def test_filter_by_patron_type_teen(
         self, client, test_staff, test_staff_data, overdue_checkouts_varied, patron_teen
@@ -430,7 +459,10 @@ class TestOverdueReportsFilterOptions:
         # Should only return items for teen patrons
         if len(data["items"]) > 0:
             for item in data["items"]:
-                assert item.get("patron_type") == "teen" or item.get("patron_email") == patron_teen.email
+                assert (
+                    item.get("patron_type") == "teen"
+                    or item.get("patron_email") == patron_teen.email
+                )
 
     async def test_filter_by_patron_type_child(
         self, client, test_staff, test_staff_data, overdue_checkouts_varied, patron_child
@@ -447,13 +479,26 @@ class TestOverdueReportsFilterOptions:
         # Should only return items for child patrons
         if len(data["items"]) > 0:
             for item in data["items"]:
-                assert item.get("patron_type") == "child" or item.get("patron_email") == patron_child.email
+                assert (
+                    item.get("patron_type") == "child"
+                    or item.get("patron_email") == patron_child.email
+                )
 
     async def test_filter_by_patron_id(
-        self, client, test_staff, test_staff_data, overdue_checkouts_varied, patron_with_contact_info
+        self,
+        client,
+        test_admin,
+        test_admin_data,
+        overdue_checkouts_varied,
+        patron_with_contact_info,
     ):
-        """Test filtering by specific patron ID."""
-        token = await get_staff_token(client, test_staff_data)
+        """Test filtering by specific patron ID.
+
+        Uses an admin caller so the raw patron_email field is visible (see
+        test_overdue_report_includes_basic_patron_info for why a plain
+        STAFF caller only gets patron_email_masked).
+        """
+        token = await get_admin_token(client, test_admin_data)
         response = await client.get(
             f"/api/v1/reports/circulation/overdue?patron_id={patron_with_contact_info.id}",
             headers={"Authorization": f"Bearer {token}"},
@@ -501,7 +546,9 @@ class TestOverdueReportsSortOptions:
         if len(data["items"]) > 1:
             days_values = [item["days_overdue"] for item in data["items"]]
             # Should be in ascending order
-            assert days_values == sorted(days_values), "Items should be sorted by days_overdue ascending"
+            assert days_values == sorted(days_values), (
+                "Items should be sorted by days_overdue ascending"
+            )
 
     async def test_sort_by_days_overdue_descending(
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
@@ -518,12 +565,21 @@ class TestOverdueReportsSortOptions:
         if len(data["items"]) > 1:
             days_values = [item["days_overdue"] for item in data["items"]]
             # Should be in descending order
-            assert days_values == sorted(days_values, reverse=True), "Items should be sorted by days_overdue descending"
+            assert days_values == sorted(days_values, reverse=True), (
+                "Items should be sorted by days_overdue descending"
+            )
 
     async def test_sort_by_patron_name_ascending(
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
-        """Test sorting by patron name in ascending order."""
+        """Test sorting by patron name in ascending order.
+
+        `sort_by=patron_name` orders by User.last_name (see
+        app/api/v1/reports.py get_overdue_items) -- the standard
+        phonebook-style sort for a patron contact list -- not by a literal
+        string sort of the "First Last" display name. Compare on the last
+        name component accordingly.
+        """
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
             "/api/v1/reports/circulation/overdue?sort_by=patron_name&sort_order=asc",
@@ -533,14 +589,20 @@ class TestOverdueReportsSortOptions:
         data = response.json()
 
         if len(data["items"]) > 1:
-            names = [item["patron_name"] for item in data["items"]]
-            # Should be in ascending alphabetical order
-            assert names == sorted(names), "Items should be sorted by patron_name ascending"
+            last_names = [item["patron_name"].split()[-1] for item in data["items"]]
+            # Should be in ascending order by last name
+            assert last_names == sorted(last_names), (
+                "Items should be sorted by patron last name ascending"
+            )
 
     async def test_sort_by_patron_name_descending(
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
     ):
-        """Test sorting by patron name in descending order."""
+        """Test sorting by patron name in descending order.
+
+        See test_sort_by_patron_name_ascending -- sorts by last name, not a
+        literal string sort of the "First Last" display name.
+        """
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
             "/api/v1/reports/circulation/overdue?sort_by=patron_name&sort_order=desc",
@@ -550,9 +612,11 @@ class TestOverdueReportsSortOptions:
         data = response.json()
 
         if len(data["items"]) > 1:
-            names = [item["patron_name"] for item in data["items"]]
-            # Should be in descending alphabetical order
-            assert names == sorted(names, reverse=True), "Items should be sorted by patron_name descending"
+            last_names = [item["patron_name"].split()[-1] for item in data["items"]]
+            # Should be in descending order by last name
+            assert last_names == sorted(last_names, reverse=True), (
+                "Items should be sorted by patron last name descending"
+            )
 
     async def test_sort_by_due_date_ascending(
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
@@ -586,7 +650,9 @@ class TestOverdueReportsSortOptions:
         if len(data["items"]) > 1:
             dates = [item["due_date"] for item in data["items"]]
             # Should be in descending order (most recent due date first)
-            assert dates == sorted(dates, reverse=True), "Items should be sorted by due_date descending"
+            assert dates == sorted(dates, reverse=True), (
+                "Items should be sorted by due_date descending"
+            )
 
     async def test_sort_by_item_title(
         self, client, test_staff, test_staff_data, overdue_checkouts_varied
@@ -797,10 +863,15 @@ class TestOverdueReportsResponseStructure:
         assert isinstance(data["page"], int)
 
     async def test_item_has_required_fields(
-        self, client, test_staff, test_staff_data, overdue_checkouts_varied
+        self, client, test_admin, test_admin_data, overdue_checkouts_varied
     ):
-        """Test that each item has all required fields."""
-        token = await get_staff_token(client, test_staff_data)
+        """Test that each item has all required fields.
+
+        Uses an admin caller so the raw patron_email field is present (see
+        test_overdue_report_includes_basic_patron_info for why a plain
+        STAFF caller only gets patron_email_masked).
+        """
+        token = await get_admin_token(client, test_admin_data)
         response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"},
@@ -840,7 +911,8 @@ class TestOverdueReportsResponseStructure:
             # Should be parseable as ISO date
             try:
                 from datetime import datetime
-                datetime.fromisoformat(due_date.replace('Z', '+00:00'))
+
+                datetime.fromisoformat(due_date.replace("Z", "+00:00"))
             except ValueError:
                 pytest.fail(f"due_date '{due_date}' is not in ISO format")
 
@@ -849,9 +921,7 @@ class TestOverdueReportsResponseStructure:
 class TestOverdueReportsEdgeCases:
     """Test edge cases for overdue reports."""
 
-    async def test_empty_results_when_no_overdue_items(
-        self, client, test_staff, test_staff_data
-    ):
+    async def test_empty_results_when_no_overdue_items(self, client, test_staff, test_staff_data):
         """Test response when there are no overdue items."""
         token = await get_staff_token(client, test_staff_data)
         response = await client.get(
