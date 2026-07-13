@@ -27,16 +27,10 @@ from app.core.database import get_db
 # Fixtures
 # =============================================================================
 
-@pytest.fixture
-async def db_session():
-    """Create a test database session."""
-    from tests.conftest import get_session_factory, ensure_tables_created
-    await ensure_tables_created()
-
-    SessionLocal = get_session_factory()
-    async with SessionLocal() as session:
-        yield session
-        await session.rollback()
+# db_session: use the shared conftest fixture (real DELETE-all cleanup). The
+# former local shadow here only rolled back a session whose fixtures had already
+# committed, so committed rows (e.g. moderator@l30.org) leaked across tests and
+# the second test hit a UniqueViolation on ix_users_email_hash.
 
 
 @pytest.fixture
@@ -48,6 +42,8 @@ async def async_client(db_session):
         yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
+    # FirstBootMiddleware 503s every request until setup is marked complete.
+    app.state.setup_complete = True
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -95,13 +91,13 @@ async def second_staff_user(db_session: AsyncSession) -> User:
 @pytest.fixture
 def staff_user_token(staff_user: User) -> str:
     """Create an access token for the staff user."""
-    return create_access_token(staff_user.email)
+    return create_access_token(str(staff_user.id))
 
 
 @pytest.fixture
 def second_staff_token(second_staff_user: User) -> str:
     """Create an access token for the second staff user."""
-    return create_access_token(second_staff_user.email)
+    return create_access_token(str(second_staff_user.id))
 
 
 @pytest.fixture
@@ -125,11 +121,13 @@ async def patron_user(db_session: AsyncSession) -> User:
 @pytest.fixture
 def patron_user_token(patron_user: User) -> str:
     """Create an access token for the patron user."""
-    return create_access_token(patron_user.email)
+    return create_access_token(str(patron_user.id))
 
 
 @pytest.fixture
-async def sample_content_flags(db_session: AsyncSession, staff_user: User, second_staff_user: User) -> list[ContentFlag]:
+async def sample_content_flags(
+    db_session: AsyncSession, staff_user: User, second_staff_user: User
+) -> list[ContentFlag]:
     """Create a diverse set of content flags for testing filters."""
     now = datetime.now(timezone.utc)
 
@@ -223,6 +221,7 @@ async def sample_content_flags(db_session: AsyncSession, staff_user: User, secon
 # Test Content Type Filtering
 # =============================================================================
 
+
 @pytest.mark.asyncio
 class TestContentTypeFiltering:
     """Test filtering moderation queue by content type (review_type)."""
@@ -234,8 +233,7 @@ class TestContentTypeFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?review_type=event_review&min_score=0",
-            headers=headers
+            "/api/v1/admin/content-flags/?review_type=event_review&min_score=0", headers=headers
         )
 
         assert response.status_code == 200
@@ -251,8 +249,7 @@ class TestContentTypeFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?review_type=indie_review&min_score=0",
-            headers=headers
+            "/api/v1/admin/content-flags/?review_type=indie_review&min_score=0", headers=headers
         )
 
         assert response.status_code == 200
@@ -268,8 +265,7 @@ class TestContentTypeFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?review_type=nonexistent_type&min_score=0",
-            headers=headers
+            "/api/v1/admin/content-flags/?review_type=nonexistent_type&min_score=0", headers=headers
         )
 
         assert response.status_code == 200
@@ -282,6 +278,7 @@ class TestContentTypeFiltering:
 # Test Flag Severity Filtering
 # =============================================================================
 
+
 @pytest.mark.asyncio
 class TestFlagSeverityFiltering:
     """Test filtering moderation queue by flag severity (confidence score)."""
@@ -293,8 +290,7 @@ class TestFlagSeverityFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?min_score=90",
-            headers=headers
+            "/api/v1/admin/content-flags/?min_score=90", headers=headers
         )
 
         assert response.status_code == 200
@@ -311,8 +307,7 @@ class TestFlagSeverityFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?min_score=75&max_score=89",
-            headers=headers
+            "/api/v1/admin/content-flags/?min_score=75&max_score=89", headers=headers
         )
 
         assert response.status_code == 200
@@ -329,8 +324,7 @@ class TestFlagSeverityFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?min_score=0&max_score=75",
-            headers=headers
+            "/api/v1/admin/content-flags/?min_score=0&max_score=75", headers=headers
         )
 
         assert response.status_code == 200
@@ -347,8 +341,7 @@ class TestFlagSeverityFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?flag_type=SPAM&min_score=0",
-            headers=headers
+            "/api/v1/admin/content-flags/?flag_type=SPAM&min_score=0", headers=headers
         )
 
         assert response.status_code == 200
@@ -365,8 +358,7 @@ class TestFlagSeverityFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?flag_type=HATE_SPEECH&min_score=0",
-            headers=headers
+            "/api/v1/admin/content-flags/?flag_type=HATE_SPEECH&min_score=0", headers=headers
         )
 
         assert response.status_code == 200
@@ -381,8 +373,7 @@ class TestFlagSeverityFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?flag_type=INVALID_TYPE&min_score=0",
-            headers=headers
+            "/api/v1/admin/content-flags/?flag_type=INVALID_TYPE&min_score=0", headers=headers
         )
 
         assert response.status_code == 400
@@ -395,10 +386,7 @@ class TestFlagSeverityFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         # With default min_score of 70, all our sample flags should be included
-        response = await async_client.get(
-            "/api/v1/admin/content-flags/",
-            headers=headers
-        )
+        response = await async_client.get("/api/v1/admin/content-flags/", headers=headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -412,6 +400,7 @@ class TestFlagSeverityFiltering:
 # Test Date Range Filtering
 # =============================================================================
 
+
 @pytest.mark.asyncio
 class TestDateRangeFiltering:
     """Test filtering moderation queue by date range."""
@@ -424,8 +413,7 @@ class TestDateRangeFiltering:
         date_from = (datetime.now(timezone.utc) - timedelta(days=5)).isoformat()
 
         response = await async_client.get(
-            f"/api/v1/admin/content-flags/?date_from={date_from}&min_score=0",
-            headers=headers
+            f"/api/v1/admin/content-flags/?date_from={date_from}&min_score=0", headers=headers
         )
 
         assert response.status_code == 200
@@ -441,8 +429,7 @@ class TestDateRangeFiltering:
         date_to = (datetime.now(timezone.utc) - timedelta(days=4)).isoformat()
 
         response = await async_client.get(
-            f"/api/v1/admin/content-flags/?date_to={date_to}&min_score=0",
-            headers=headers
+            f"/api/v1/admin/content-flags/?date_to={date_to}&min_score=0", headers=headers
         )
 
         assert response.status_code == 200
@@ -460,7 +447,7 @@ class TestDateRangeFiltering:
 
         response = await async_client.get(
             f"/api/v1/admin/content-flags/?date_from={date_from}&date_to={date_to}&min_score=0",
-            headers=headers
+            headers=headers,
         )
 
         assert response.status_code == 200
@@ -477,8 +464,7 @@ class TestDateRangeFiltering:
         date_from = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
 
         response = await async_client.get(
-            f"/api/v1/admin/content-flags/?date_from={date_from}&min_score=0",
-            headers=headers
+            f"/api/v1/admin/content-flags/?date_from={date_from}&min_score=0", headers=headers
         )
 
         assert response.status_code == 200
@@ -494,8 +480,7 @@ class TestDateRangeFiltering:
         date_to = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()
 
         response = await async_client.get(
-            f"/api/v1/admin/content-flags/?date_to={date_to}&min_score=0",
-            headers=headers
+            f"/api/v1/admin/content-flags/?date_to={date_to}&min_score=0", headers=headers
         )
 
         assert response.status_code == 200
@@ -508,19 +493,24 @@ class TestDateRangeFiltering:
 # Test Assigned Moderator Filtering
 # =============================================================================
 
+
 @pytest.mark.asyncio
 class TestAssignedModeratorFiltering:
     """Test filtering moderation queue by assigned moderator (resolved_by)."""
 
     async def test_filter_by_first_moderator(
-        self, async_client: AsyncClient, staff_user_token: str, staff_user: User, sample_content_flags
+        self,
+        async_client: AsyncClient,
+        staff_user_token: str,
+        staff_user: User,
+        sample_content_flags,
     ):
         """Test filtering flags resolved by the first moderator."""
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
             f"/api/v1/admin/content-flags/?resolved_by={staff_user.email}&min_score=0",
-            headers=headers
+            headers=headers,
         )
 
         assert response.status_code == 200
@@ -532,14 +522,18 @@ class TestAssignedModeratorFiltering:
             pass
 
     async def test_filter_by_second_moderator(
-        self, async_client: AsyncClient, staff_user_token: str, second_staff_user: User, sample_content_flags
+        self,
+        async_client: AsyncClient,
+        staff_user_token: str,
+        second_staff_user: User,
+        sample_content_flags,
     ):
         """Test filtering flags resolved by the second moderator."""
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
             f"/api/v1/admin/content-flags/?resolved_by={second_staff_user.email}&min_score=0",
-            headers=headers
+            headers=headers,
         )
 
         assert response.status_code == 200
@@ -555,7 +549,7 @@ class TestAssignedModeratorFiltering:
 
         response = await async_client.get(
             "/api/v1/admin/content-flags/?resolved_by=nonexistent@l30.org&min_score=0",
-            headers=headers
+            headers=headers,
         )
 
         assert response.status_code == 200
@@ -570,8 +564,7 @@ class TestAssignedModeratorFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?status=PENDING&min_score=0",
-            headers=headers
+            "/api/v1/admin/content-flags/?status=PENDING&min_score=0", headers=headers
         )
 
         assert response.status_code == 200
@@ -586,6 +579,7 @@ class TestAssignedModeratorFiltering:
 # Test Combined Filters
 # =============================================================================
 
+
 @pytest.mark.asyncio
 class TestCombinedFilters:
     """Test combining multiple filters together."""
@@ -597,8 +591,7 @@ class TestCombinedFilters:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?review_type=event_review&min_score=80",
-            headers=headers
+            "/api/v1/admin/content-flags/?review_type=event_review&min_score=80", headers=headers
         )
 
         assert response.status_code == 200
@@ -617,7 +610,7 @@ class TestCombinedFilters:
 
         response = await async_client.get(
             "/api/v1/admin/content-flags/?review_type=indie_review&status=PENDING&min_score=0",
-            headers=headers
+            headers=headers,
         )
 
         assert response.status_code == 200
@@ -628,7 +621,11 @@ class TestCombinedFilters:
         assert data["items"][0]["status"] == "PENDING"
 
     async def test_combine_date_range_and_moderator(
-        self, async_client: AsyncClient, staff_user_token: str, staff_user: User, sample_content_flags
+        self,
+        async_client: AsyncClient,
+        staff_user_token: str,
+        staff_user: User,
+        sample_content_flags,
     ):
         """Test combining date range and moderator filters."""
         headers = {"Authorization": f"Bearer {staff_user_token}"}
@@ -636,7 +633,7 @@ class TestCombinedFilters:
 
         response = await async_client.get(
             f"/api/v1/admin/content-flags/?date_from={date_from}&resolved_by={staff_user.email}&min_score=0",
-            headers=headers
+            headers=headers,
         )
 
         assert response.status_code == 200
@@ -646,7 +643,11 @@ class TestCombinedFilters:
         assert data["total"] == 2
 
     async def test_combine_all_filters(
-        self, async_client: AsyncClient, staff_user_token: str, staff_user: User, sample_content_flags
+        self,
+        async_client: AsyncClient,
+        staff_user_token: str,
+        staff_user: User,
+        sample_content_flags,
     ):
         """Test combining all filter types."""
         headers = {"Authorization": f"Bearer {staff_user_token}"}
@@ -659,7 +660,7 @@ class TestCombinedFilters:
             f"&min_score=90"
             f"&date_from={date_from}"
             f"&resolved_by={staff_user.email}",
-            headers=headers
+            headers=headers,
         )
 
         assert response.status_code == 200
@@ -675,8 +676,7 @@ class TestCombinedFilters:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?flag_type=SPAM&min_score=85&max_score=95",
-            headers=headers
+            "/api/v1/admin/content-flags/?flag_type=SPAM&min_score=85&max_score=95", headers=headers
         )
 
         assert response.status_code == 200
@@ -692,6 +692,7 @@ class TestCombinedFilters:
 # Test Authorization and Edge Cases
 # =============================================================================
 
+
 @pytest.mark.asyncio
 class TestAuthorizationAndEdgeCases:
     """Test authorization requirements and edge cases."""
@@ -700,9 +701,7 @@ class TestAuthorizationAndEdgeCases:
         self, async_client: AsyncClient, sample_content_flags
     ):
         """Test that filtering requires authentication."""
-        response = await async_client.get(
-            "/api/v1/admin/content-flags/?review_type=event_review"
-        )
+        response = await async_client.get("/api/v1/admin/content-flags/?review_type=event_review")
 
         assert response.status_code == 401
 
@@ -713,8 +712,7 @@ class TestAuthorizationAndEdgeCases:
         headers = {"Authorization": f"Bearer {patron_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?review_type=event_review",
-            headers=headers
+            "/api/v1/admin/content-flags/?review_type=event_review", headers=headers
         )
 
         assert response.status_code == 403
@@ -730,7 +728,7 @@ class TestAuthorizationAndEdgeCases:
             "?review_type=event_review"
             "&status=FALSE_NEGATIVE"
             "&min_score=99",
-            headers=headers
+            headers=headers,
         )
 
         assert response.status_code == 200
@@ -746,8 +744,7 @@ class TestAuthorizationAndEdgeCases:
 
         # Get first page with 2 items per page
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?min_score=0&page=1&per_page=2",
-            headers=headers
+            "/api/v1/admin/content-flags/?min_score=0&page=1&per_page=2", headers=headers
         )
 
         assert response.status_code == 200
@@ -760,8 +757,7 @@ class TestAuthorizationAndEdgeCases:
 
         # Get second page
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?min_score=0&page=2&per_page=2",
-            headers=headers
+            "/api/v1/admin/content-flags/?min_score=0&page=2&per_page=2", headers=headers
         )
 
         assert response.status_code == 200
