@@ -5,8 +5,19 @@ from decimal import Decimal
 from enum import Enum, StrEnum
 
 from sqlalchemy import (
-    Boolean, Column, DateTime, Date, Index, Text, text,
-    Enum as SQLEnum, ForeignKey, Integer, Numeric, String, ARRAY
+    Boolean,
+    Column,
+    DateTime,
+    Date,
+    Index,
+    Text,
+    text,
+    Enum as SQLEnum,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    ARRAY,
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -18,6 +29,7 @@ from ..core.database import Base
 # =============================================================================
 # Enums
 # =============================================================================
+
 
 class ResourceType(StrEnum):
     printer_3d = "printer_3d"
@@ -45,28 +57,28 @@ class ResourceStatus(StrEnum):
 
 
 class MakerspaceReservationStatus(StrEnum):
-    pending = "pending"           # Awaiting staff approval
-    confirmed = "confirmed"       # Approved and scheduled
-    checked_in = "checked_in"     # Patron has started session
-    completed = "completed"       # Session finished
-    cancelled = "cancelled"       # Cancelled by patron or staff
-    no_show = "no_show"          # Patron didn't show up
-    expired = "expired"          # Passed without completion
+    pending = "pending"  # Awaiting staff approval
+    confirmed = "confirmed"  # Approved and scheduled
+    checked_in = "checked_in"  # Patron has started session
+    completed = "completed"  # Session finished
+    cancelled = "cancelled"  # Cancelled by patron or staff
+    no_show = "no_show"  # Patron didn't show up
+    expired = "expired"  # Passed without completion
 
 
 class JobStatus(StrEnum):
-    submitted = "submitted"       # Initial submission
+    submitted = "submitted"  # Initial submission
     pending_review = "pending_review"  # Awaiting staff review
-    rejected = "rejected"         # Staff rejected the job
-    approved = "approved"         # Staff approved, awaiting queue
-    queued = "queued"            # In the print queue
-    in_progress = "in_progress"   # Currently printing
-    paused = "paused"            # Temporarily paused
-    failed = "failed"            # Print failed
-    completed = "completed"       # Finished successfully
-    ready_pickup = "ready_pickup" # Ready for patron pickup
-    picked_up = "picked_up"       # Patron collected the item
-    cancelled = "cancelled"       # Cancelled
+    rejected = "rejected"  # Staff rejected the job
+    approved = "approved"  # Staff approved, awaiting queue
+    queued = "queued"  # In the print queue
+    in_progress = "in_progress"  # Currently printing
+    paused = "paused"  # Temporarily paused
+    failed = "failed"  # Print failed
+    completed = "completed"  # Finished successfully
+    ready_pickup = "ready_pickup"  # Ready for patron pickup
+    picked_up = "picked_up"  # Patron collected the item
+    cancelled = "cancelled"  # Cancelled
 
 
 class JobPriority(StrEnum):
@@ -77,27 +89,27 @@ class JobPriority(StrEnum):
 
 
 class CertificationStatus(StrEnum):
-    pending = "pending"           # Training scheduled/in progress
-    active = "active"            # Certified and can use equipment
-    expired = "expired"          # Certification expired
-    suspended = "suspended"       # Suspended due to incident/violation
-    revoked = "revoked"          # Permanently revoked
+    pending = "pending"  # Training scheduled/in progress
+    active = "active"  # Certified and can use equipment
+    expired = "expired"  # Certification expired
+    suspended = "suspended"  # Suspended due to incident/violation
+    revoked = "revoked"  # Permanently revoked
 
 
 class MakerspaceIncidentSeverity(StrEnum):
-    minor = "minor"              # No injury, minor issue
-    moderate = "moderate"         # Minor injury or near-miss
-    serious = "serious"          # Injury requiring first aid
-    critical = "critical"        # Serious injury, equipment damage
+    minor = "minor"  # No injury, minor issue
+    moderate = "moderate"  # Minor injury or near-miss
+    serious = "serious"  # Injury requiring first aid
+    critical = "critical"  # Serious injury, equipment damage
 
 
 class MaintenanceType(StrEnum):
-    preventive = "preventive"     # Scheduled routine maintenance
-    corrective = "corrective"     # Fix a known issue
-    emergency = "emergency"       # Urgent repair needed
-    calibration = "calibration"   # Calibration/alignment
-    cleaning = "cleaning"         # Regular cleaning
-    upgrade = "upgrade"           # Hardware/software upgrade
+    preventive = "preventive"  # Scheduled routine maintenance
+    corrective = "corrective"  # Fix a known issue
+    emergency = "emergency"  # Urgent repair needed
+    calibration = "calibration"  # Calibration/alignment
+    cleaning = "cleaning"  # Regular cleaning
+    upgrade = "upgrade"  # Hardware/software upgrade
 
 
 class MaintenanceStatus(StrEnum):
@@ -131,6 +143,7 @@ class PaymentStatus(StrEnum):
 # Makerspace Resource Model
 # =============================================================================
 
+
 class MakerspaceResource(Base):
     __tablename__ = "makerspace_resources"
 
@@ -140,8 +153,13 @@ class MakerspaceResource(Base):
     name = Column(String(200), nullable=False, index=True)
     description = Column(Text, nullable=True)
     resource_type = Column(
-        SQLEnum(ResourceType, name="resourcetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        nullable=False
+        SQLEnum(
+            ResourceType,
+            name="resourcetype",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
+        nullable=False,
     )
 
     # Location & identification
@@ -153,17 +171,21 @@ class MakerspaceResource(Base):
 
     # Status
     status = Column(
-        SQLEnum(ResourceStatus, name="resourcestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            ResourceStatus,
+            name="resourcestatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=ResourceStatus.available,
-        nullable=False
+        nullable=False,
     )
     status_notes = Column(Text, nullable=True)
 
     # Certification requirements
     requires_certification = Column(Boolean, default=True, nullable=False)
     certification_type_id = Column(
-        Integer, ForeignKey("makerspace_certification_types.id", ondelete="SET NULL"),
-        nullable=True
+        Integer, ForeignKey("makerspace_certification_types.id", ondelete="SET NULL"), nullable=True
     )
     minimum_age = Column(Integer, default=0, nullable=False)
 
@@ -211,21 +233,33 @@ class MakerspaceResource(Base):
 
     # Audit
     is_active = Column(Boolean, default=True, nullable=False)
-    created_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     certification_type = relationship(
         "MakerspaceCertificationType",
         back_populates="resources",
-        foreign_keys=[certification_type_id]
+        foreign_keys=[certification_type_id],
     )
-    reservations = relationship("MakerspaceReservation", back_populates="resource", foreign_keys="MakerspaceReservation.resource_id")
-    jobs = relationship("MakerspaceJob", back_populates="resource", foreign_keys="MakerspaceJob.resource_id")
-    maintenance_records = relationship("MakerspaceEquipmentMaintenance", back_populates="resource", foreign_keys="MakerspaceEquipmentMaintenance.resource_id")
-    incidents = relationship("SafetyIncident", back_populates="resource", foreign_keys="SafetyIncident.resource_id")
-    consumable_usage = relationship("ConsumableUsage", back_populates="resource", foreign_keys="ConsumableUsage.resource_id")
+    reservations = relationship(
+        "MakerspaceReservation",
+        back_populates="resource",
+        foreign_keys="MakerspaceReservation.resource_id",
+    )
+    jobs = relationship(
+        "MakerspaceJob", back_populates="resource", foreign_keys="MakerspaceJob.resource_id"
+    )
+    maintenance_records = relationship(
+        "MakerspaceEquipmentMaintenance",
+        back_populates="resource",
+        foreign_keys="MakerspaceEquipmentMaintenance.resource_id",
+    )
+    incidents = relationship(
+        "SafetyIncident", back_populates="resource", foreign_keys="SafetyIncident.resource_id"
+    )
+    consumable_usage = relationship(
+        "ConsumableUsage", back_populates="resource", foreign_keys="ConsumableUsage.resource_id"
+    )
     created_by = relationship("User", foreign_keys=[created_by_id])
 
     __table_args__ = (
@@ -237,6 +271,7 @@ class MakerspaceResource(Base):
 # =============================================================================
 # Certification Types & Patron Certifications
 # =============================================================================
+
 
 class MakerspaceCertificationType(Base):
     __tablename__ = "makerspace_certification_types"
@@ -272,7 +307,9 @@ class MakerspaceCertificationType(Base):
     is_active = Column(Boolean, default=True, nullable=False, index=True)
 
     # Patron certifications
-    patron_certifications = relationship("MakerspaceCertification", back_populates="certification_type")
+    patron_certifications = relationship(
+        "MakerspaceCertification", back_populates="certification_type"
+    )
 
 
 class MakerspaceCertification(Base, TimestampMixin):
@@ -280,19 +317,20 @@ class MakerspaceCertification(Base, TimestampMixin):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False
-    )
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     certification_type_id = Column(
-        Integer, ForeignKey("makerspace_certification_types.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("makerspace_certification_types.id", ondelete="CASCADE"), nullable=False
     )
 
     status = Column(
-        SQLEnum(CertificationStatus, name="certificationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            CertificationStatus,
+            name="certificationstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=CertificationStatus.pending,
-        nullable=False
+        nullable=False,
     )
 
     # Training records
@@ -305,16 +343,12 @@ class MakerspaceCertification(Base, TimestampMixin):
     expires_at = Column(DateTime(timezone=True), nullable=True)
 
     # Staff who certified
-    certified_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    certified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Suspension/revocation
     suspended_at = Column(DateTime(timezone=True), nullable=True)
     suspended_reason = Column(Text, nullable=True)
-    suspended_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    suspended_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Renewal tracking
     renewal_count = Column(Integer, default=0, nullable=False)
@@ -324,16 +358,19 @@ class MakerspaceCertification(Base, TimestampMixin):
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="makerspace_certifications")
-    certification_type = relationship("MakerspaceCertificationType", back_populates="patron_certifications")
+    certification_type = relationship(
+        "MakerspaceCertificationType", back_populates="patron_certifications"
+    )
     certified_by = relationship("User", foreign_keys=[certified_by_id])
     suspended_by = relationship("User", foreign_keys=[suspended_by_id])
 
     __table_args__ = (
         Index(
             "ix_unique_active_certification",
-            "user_id", "certification_type_id",
+            "user_id",
+            "certification_type_id",
             unique=True,
-            postgresql_where=text("status IN ('pending', 'active')")
+            postgresql_where=text("status IN ('pending', 'active')"),
         ),
         Index("ix_makerspace_certs_user_status", "user_id", "status"),
     )
@@ -343,24 +380,26 @@ class MakerspaceCertification(Base, TimestampMixin):
 # Reservations
 # =============================================================================
 
+
 class MakerspaceReservation(Base):
     __tablename__ = "makerspace_reservations"
 
     id = Column(Integer, primary_key=True)
 
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     resource_id = Column(
-        Integer, ForeignKey("makerspace_resources.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("makerspace_resources.id", ondelete="CASCADE"), nullable=False
     )
 
     status = Column(
-        SQLEnum(MakerspaceReservationStatus, name="reservationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            MakerspaceReservationStatus,
+            name="reservationstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=MakerspaceReservationStatus.pending,
-        nullable=False
+        nullable=False,
     )
 
     # Time slot
@@ -382,23 +421,26 @@ class MakerspaceReservation(Base):
 
     # Payment
     payment_status = Column(
-        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            PaymentStatus,
+            name="makerspacepaystatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=PaymentStatus.pending,
-        nullable=False
+        nullable=False,
     )
-    payment_id = Column(Integer, ForeignKey("makerspace_payments.id", ondelete="SET NULL"), nullable=True)
+    payment_id = Column(
+        Integer, ForeignKey("makerspace_payments.id", ondelete="SET NULL"), nullable=True
+    )
 
     # Staff who approved/processed
-    approved_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Cancellation
     cancelled_at = Column(DateTime(timezone=True), nullable=True)
-    cancelled_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    cancelled_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     cancellation_reason = Column(Text, nullable=True)
 
     notes = Column(Text, nullable=True)
@@ -427,6 +469,7 @@ class MakerspaceReservation(Base):
 # Job Queue (3D Printing, etc.)
 # =============================================================================
 
+
 class MakerspaceJob(Base):
     __tablename__ = "makerspace_jobs"
 
@@ -435,24 +478,30 @@ class MakerspaceJob(Base):
     # Job number for easy reference
     job_number = Column(String(20), unique=True, nullable=False)
 
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     resource_id = Column(
-        Integer, ForeignKey("makerspace_resources.id", ondelete="SET NULL"),
-        nullable=True
+        Integer, ForeignKey("makerspace_resources.id", ondelete="SET NULL"), nullable=True
     )
 
     status = Column(
-        SQLEnum(JobStatus, name="jobstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            JobStatus,
+            name="jobstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=JobStatus.submitted,
-        nullable=False
+        nullable=False,
     )
     priority = Column(
-        SQLEnum(JobPriority, name="jobpriority", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            JobPriority,
+            name="jobpriority",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=JobPriority.normal,
-        nullable=False
+        nullable=False,
     )
 
     # Queue position
@@ -491,16 +540,21 @@ class MakerspaceJob(Base):
 
     # Payment
     payment_status = Column(
-        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            PaymentStatus,
+            name="makerspacepaystatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=PaymentStatus.pending,
-        nullable=False
+        nullable=False,
     )
-    payment_id = Column(Integer, ForeignKey("makerspace_payments.id", ondelete="SET NULL"), nullable=True)
+    payment_id = Column(
+        Integer, ForeignKey("makerspace_payments.id", ondelete="SET NULL"), nullable=True
+    )
 
     # Review process
-    reviewed_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     review_notes = Column(Text, nullable=True)
     rejection_reason = Column(Text, nullable=True)
@@ -515,9 +569,7 @@ class MakerspaceJob(Base):
     ready_for_pickup_at = Column(DateTime(timezone=True), nullable=True)
     pickup_notified_at = Column(DateTime(timezone=True), nullable=True)
     picked_up_at = Column(DateTime(timezone=True), nullable=True)
-    picked_up_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    picked_up_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Patron contact for pickup notification
     contact_email = Column(String(255), nullable=True)
@@ -528,7 +580,9 @@ class MakerspaceJob(Base):
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="makerspace_jobs")
@@ -549,24 +603,27 @@ class MakerspaceJob(Base):
 # Payments
 # =============================================================================
 
+
 class MakerspacePayment(Base):
     __tablename__ = "makerspace_payments"
 
     id = Column(Integer, primary_key=True)
 
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Payment details
     amount = Column(Numeric(10, 2), nullable=False)
     payment_method = Column(String(50), nullable=False)  # cash, card, account_credit
 
     status = Column(
-        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            PaymentStatus,
+            name="makerspacepaystatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=PaymentStatus.pending,
-        nullable=False
+        nullable=False,
     )
 
     # External payment reference (Stripe, Square, etc.)
@@ -584,11 +641,16 @@ class MakerspacePayment(Base):
     refund_reason = Column(Text, nullable=True)
 
     # Staff processing
-    processed_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    processed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     notes = Column(Text, nullable=True)
+
+    # When the payment was recorded. Required by the revenue report's date
+    # filter (reports_service.get_revenue_report); the column was missing, so
+    # that report 500'd on MakerspacePayment.created_at.
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="makerspace_payments")
@@ -600,6 +662,7 @@ class MakerspacePayment(Base):
 # =============================================================================
 # Consumables Inventory
 # =============================================================================
+
 
 class ConsumableItem(Base):
     __tablename__ = "makerspace_consumables"
@@ -620,9 +683,14 @@ class ConsumableItem(Base):
 
     # Inventory
     unit = Column(
-        SQLEnum(ConsumableUnit, name="consumableunit", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            ConsumableUnit,
+            name="consumableunit",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=ConsumableUnit.grams,
-        nullable=False
+        nullable=False,
     )
     quantity_in_stock = Column(Numeric(12, 2), default=Decimal("0.00"), nullable=False)
     reorder_threshold = Column(Numeric(12, 2), default=Decimal("100.00"), nullable=False)
@@ -630,7 +698,9 @@ class ConsumableItem(Base):
 
     # Costs
     cost_per_unit = Column(Numeric(10, 4), default=Decimal("0.00"), nullable=False)
-    price_per_unit = Column(Numeric(10, 4), default=Decimal("0.00"), nullable=False)  # What we charge patrons
+    price_per_unit = Column(
+        Numeric(10, 4), default=Decimal("0.00"), nullable=False
+    )  # What we charge patrons
 
     # Supplier info
     supplier_name = Column(String(200), nullable=True)
@@ -645,9 +715,7 @@ class ConsumableItem(Base):
     # Relationships
     usage_records = relationship("ConsumableUsage", back_populates="consumable")
 
-    __table_args__ = (
-        Index("ix_consumable_category_type", "category", "material_type"),
-    )
+    __table_args__ = (Index("ix_consumable_category_type", "category", "material_type"),)
 
 
 class ConsumableUsage(Base):
@@ -656,30 +724,30 @@ class ConsumableUsage(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     consumable_id = Column(
-        Integer, ForeignKey("makerspace_consumables.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        Integer,
+        ForeignKey("makerspace_consumables.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
 
     # Either a job or reservation
     job_id = Column(
-        Integer, ForeignKey("makerspace_jobs.id", ondelete="CASCADE"),
-        nullable=True, index=True
+        Integer, ForeignKey("makerspace_jobs.id", ondelete="CASCADE"), nullable=True, index=True
     )
     reservation_id = Column(
-        Integer, ForeignKey("makerspace_reservations.id", ondelete="CASCADE"),
-        nullable=True, index=True
+        Integer,
+        ForeignKey("makerspace_reservations.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
     )
     resource_id = Column(
-        Integer, ForeignKey("makerspace_resources.id", ondelete="SET NULL"),
-        nullable=True
+        Integer, ForeignKey("makerspace_resources.id", ondelete="SET NULL"), nullable=True
     )
 
     quantity_used = Column(Numeric(12, 2), nullable=False)
     cost = Column(Numeric(10, 2), nullable=False)
 
-    recorded_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     consumable = relationship("ConsumableItem", back_populates="usage_records")
@@ -693,6 +761,7 @@ class ConsumableUsage(Base):
 # Safety Incidents
 # =============================================================================
 
+
 class SafetyIncident(Base):
     __tablename__ = "makerspace_safety_incidents"
 
@@ -702,26 +771,24 @@ class SafetyIncident(Base):
     incident_number = Column(String(20), unique=True, nullable=False)
 
     resource_id = Column(
-        Integer, ForeignKey("makerspace_resources.id", ondelete="SET NULL"),
-        nullable=True
+        Integer, ForeignKey("makerspace_resources.id", ondelete="SET NULL"), nullable=True
     )
 
     # People involved
-    reported_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
-    involved_user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    reported_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    involved_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Incident details
     incident_date = Column(DateTime(timezone=True), nullable=False)
     severity = Column(
-        SQLEnum(MakerspaceIncidentSeverity, name="incidentseverity", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            MakerspaceIncidentSeverity,
+            name="incidentseverity",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=MakerspaceIncidentSeverity.minor,
-        nullable=False
+        nullable=False,
     )
 
     title = Column(String(300), nullable=False)
@@ -740,9 +807,7 @@ class SafetyIncident(Base):
     emergency_services_called = Column(Boolean, default=False, nullable=False)
 
     # Investigation
-    investigated_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    investigated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     investigation_notes = Column(Text, nullable=True)
     root_cause = Column(Text, nullable=True)
 
@@ -758,9 +823,7 @@ class SafetyIncident(Base):
     # Status
     is_resolved = Column(Boolean, default=False, nullable=False)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
-    resolved_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     resource = relationship("MakerspaceResource", back_populates="incidents")
@@ -769,9 +832,7 @@ class SafetyIncident(Base):
     investigated_by = relationship("User", foreign_keys=[investigated_by_id])
     resolved_by = relationship("User", foreign_keys=[resolved_by_id])
 
-    __table_args__ = (
-        Index("ix_incident_date_severity", "incident_date", "severity"),
-    )
+    __table_args__ = (Index("ix_incident_date_severity", "incident_date", "severity"),)
 
 
 # =============================================================================
@@ -781,6 +842,7 @@ class SafetyIncident(Base):
 # =============================================================================
 # Equipment Waitlist
 # =============================================================================
+
 
 class MakerspaceWaitlistStatus(StrEnum):
     waiting = "waiting"
@@ -795,25 +857,28 @@ class MakerspaceWaitlist(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False
-    )
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     resource_id = Column(
-        Integer, ForeignKey("makerspace_resources.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("makerspace_resources.id", ondelete="CASCADE"), nullable=False
     )
 
     # Desired date/time range
     preferred_date = Column(Date, nullable=False)
     preferred_start_time = Column(String(5), nullable=True)  # HH:MM format, null = any time
     preferred_end_time = Column(String(5), nullable=True)
-    flexible_dates = Column(Boolean, default=False, nullable=False)  # Willing to take alternate dates
+    flexible_dates = Column(
+        Boolean, default=False, nullable=False
+    )  # Willing to take alternate dates
 
     status = Column(
-        SQLEnum(MakerspaceWaitlistStatus, name="waitliststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            MakerspaceWaitlistStatus,
+            name="waitliststatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=MakerspaceWaitlistStatus.waiting,
-        nullable=False
+        nullable=False,
     )
 
     # Queue position (for priority)
@@ -847,6 +912,7 @@ class MakerspaceWaitlist(Base):
 # Workshop/Class System
 # =============================================================================
 
+
 class WorkshopStatus(StrEnum):
     draft = "draft"
     published = "published"
@@ -873,8 +939,7 @@ class MakerspaceWorkshop(Base):
     # Workshop type
     is_certification_training = Column(Boolean, default=False, nullable=False)
     certification_type_id = Column(
-        Integer, ForeignKey("makerspace_certification_types.id", ondelete="SET NULL"),
-        nullable=True
+        Integer, ForeignKey("makerspace_certification_types.id", ondelete="SET NULL"), nullable=True
     )
 
     # Scheduling
@@ -896,18 +961,20 @@ class MakerspaceWorkshop(Base):
     waitlist_count = Column(Integer, default=0, nullable=False)
 
     # Instructor
-    instructor_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    instructor_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     instructor_name = Column(String(200), nullable=True)  # For external instructors
     instructor_bio = Column(Text, nullable=True)
 
     # Requirements
     skill_level = Column(
-        SQLEnum(WorkshopLevel, name="workshoplevel", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            WorkshopLevel,
+            name="workshoplevel",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=WorkshopLevel.beginner,
-        nullable=False
+        nullable=False,
     )
     prerequisites = Column(Text, nullable=True)  # JSON array of certification_type_ids
     age_requirement = Column(Integer, default=0, nullable=False)
@@ -926,9 +993,14 @@ class MakerspaceWorkshop(Base):
 
     # Status
     status = Column(
-        SQLEnum(WorkshopStatus, name="workshopstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            WorkshopStatus,
+            name="workshopstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=WorkshopStatus.draft,
-        nullable=False
+        nullable=False,
     )
 
     # Resources used in workshop
@@ -943,17 +1015,14 @@ class MakerspaceWorkshop(Base):
     is_recurring = Column(Boolean, default=False, nullable=False)
     recurrence_pattern = Column(String(50), nullable=True)  # weekly, monthly, etc.
     parent_workshop_id = Column(
-        Integer, ForeignKey("makerspace_workshops.id", ondelete="SET NULL"),
-        nullable=True
+        Integer, ForeignKey("makerspace_workshops.id", ondelete="SET NULL"), nullable=True
     )
 
     # Tags for discoverability
     tags = Column(ARRAY(String(50)), nullable=True, default=list)
 
     # Audit
-    created_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     certification_type = relationship("MakerspaceCertificationType", backref="workshops")
@@ -963,15 +1032,10 @@ class MakerspaceWorkshop(Base):
     room = relationship("Room")
     # Self-referential relationship with lazy loading to prevent circular reference GC issues
     parent_workshop = relationship(
-        "MakerspaceWorkshop",
-        remote_side=[id],
-        back_populates="child_workshops",
-        lazy="select"
+        "MakerspaceWorkshop", remote_side=[id], back_populates="child_workshops", lazy="select"
     )
     child_workshops = relationship(
-        "MakerspaceWorkshop",
-        back_populates="parent_workshop",
-        lazy="select"
+        "MakerspaceWorkshop", back_populates="parent_workshop", lazy="select"
     )
 
     __table_args__ = (
@@ -995,18 +1059,19 @@ class WorkshopRegistration(Base, TimestampMixin):
     id = Column(Integer, primary_key=True, index=True)
 
     workshop_id = Column(
-        Integer, ForeignKey("makerspace_workshops.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("makerspace_workshops.id", ondelete="CASCADE"), nullable=False
     )
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False
-    )
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
 
     status = Column(
-        SQLEnum(MakerspaceRegistrationStatus, name="workshopregistrationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            MakerspaceRegistrationStatus,
+            name="workshopregistrationstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=MakerspaceRegistrationStatus.registered,
-        nullable=False
+        nullable=False,
     )
 
     # Waitlist position (null if not waitlisted)
@@ -1018,23 +1083,27 @@ class WorkshopRegistration(Base, TimestampMixin):
 
     # Payment (if fee required)
     payment_status = Column(
-        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            PaymentStatus,
+            name="makerspacepaystatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=PaymentStatus.pending,
-        nullable=False
+        nullable=False,
     )
-    payment_id = Column(Integer, ForeignKey("makerspace_payments.id", ondelete="SET NULL"), nullable=True)
+    payment_id = Column(
+        Integer, ForeignKey("makerspace_payments.id", ondelete="SET NULL"), nullable=True
+    )
     amount_paid = Column(Numeric(10, 2), default=Decimal("0.00"), nullable=False)
 
     # Attendance
     checked_in_at = Column(DateTime(timezone=True), nullable=True)
-    checked_in_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    checked_in_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Certification awarded (if certification training)
     certification_awarded_id = Column(
-        Integer, ForeignKey("makerspace_certifications.id", ondelete="SET NULL"),
-        nullable=True
+        Integer, ForeignKey("makerspace_certifications.id", ondelete="SET NULL"), nullable=True
     )
 
     # Cancellation
@@ -1058,9 +1127,10 @@ class WorkshopRegistration(Base, TimestampMixin):
     __table_args__ = (
         Index(
             "ix_unique_workshop_registration",
-            "workshop_id", "user_id",
+            "workshop_id",
+            "user_id",
             unique=True,
-            postgresql_where=text("status NOT IN ('cancelled')")
+            postgresql_where=text("status NOT IN ('cancelled')"),
         ),
         Index("ix_registration_workshop_status", "workshop_id", "status"),
         Index("ix_registration_user", "user_id"),
@@ -1073,26 +1143,33 @@ class MakerspaceEquipmentMaintenance(Base):
     id = Column(Integer, primary_key=True)
 
     resource_id = Column(
-        Integer, ForeignKey("makerspace_resources.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("makerspace_resources.id", ondelete="CASCADE"), nullable=False
     )
 
     maintenance_type = Column(
-        SQLEnum(MaintenanceType, name="maintenancetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            MaintenanceType,
+            name="maintenancetype",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=MaintenanceType.preventive,
-        nullable=False
+        nullable=False,
     )
     status = Column(
-        SQLEnum(MaintenanceStatus, name="maintenancestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            MaintenanceStatus,
+            name="maintenancestatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=MaintenanceStatus.scheduled,
-        nullable=False
+        nullable=False,
     )
 
     # Schedule
     scheduled_date = Column(Date, nullable=False)
-    scheduled_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    scheduled_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Task details
     title = Column(String(300), nullable=False)
@@ -1102,9 +1179,7 @@ class MakerspaceEquipmentMaintenance(Base):
     # Execution
     started_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
-    performed_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    performed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Findings
     findings = Column(Text, nullable=True)
