@@ -25,6 +25,7 @@ from app.models.permission import RoleSettings
 # SECTION 1: HOLD EXPIRATION FIX TESTS
 # =============================================================================
 
+
 @pytest.mark.integration
 class TestHoldExpirationFixes:
     """Test that hold expiration handling now works correctly."""
@@ -161,6 +162,7 @@ class TestHoldExpirationFixes:
 # SECTION 2: CONCURRENT CHECKOUT FIX TESTS
 # =============================================================================
 
+
 @pytest.mark.integration
 class TestConcurrentCheckoutFixes:
     """Test that concurrent checkout protection is in place."""
@@ -197,20 +199,22 @@ class TestConcurrentCheckoutFixes:
         table_args = Checkout.__table_args__
         assert table_args is not None
 
-        # Find our index
+        # Find our index. Renamed ix_active_item_checkout -> ix_active_item_copy_checkout
+        # when checkouts moved to per-copy (item_copy_id) tracking.
         found_index = False
         for arg in table_args:
-            if hasattr(arg, 'name') and arg.name == 'ix_active_item_checkout':
+            if hasattr(arg, "name") and arg.name == "ix_active_item_copy_checkout":
                 found_index = True
                 assert arg.unique is True
                 break
 
-        assert found_index, "Unique index ix_active_item_checkout not found on Checkout model"
+        assert found_index, "Unique index ix_active_item_copy_checkout not found on Checkout model"
 
 
 # =============================================================================
 # SECTION 3: READING MINUTES CAP FIX TESTS
 # =============================================================================
+
 
 @pytest.mark.integration
 class TestReadingMinutesCapFixes:
@@ -297,6 +301,7 @@ class TestReadingMinutesCapFixes:
 # =============================================================================
 # SECTION 4: FISCAL YEAR ROLLOVER FIX TESTS
 # =============================================================================
+
 
 @pytest.mark.integration
 class TestFiscalYearRolloverFixes:
@@ -426,7 +431,7 @@ class TestFiscalYearRolloverFixes:
         """Test that PO creation is blocked for closed funds."""
         from app.api.v1.acquisition.po import create_purchase_order
         from app.schemas.acquisition import PurchaseOrderCreate
-        from fastapi import HTTPException
+        from app.core.exceptions import ValidationError
 
         # Create staff user
         staff = User(
@@ -467,18 +472,18 @@ class TestFiscalYearRolloverFixes:
             order_date=date(2025, 6, 15),
         )
 
-        with pytest.raises(HTTPException) as exc_info:
+        with pytest.raises(ValidationError) as exc_info:
             await create_purchase_order(po_create, test_db, staff)
 
         assert exc_info.value.status_code == 400
-        assert "closed" in exc_info.value.detail.lower()
+        assert "closed" in exc_info.value.message.lower()
 
     @pytest.mark.asyncio
     async def test_po_creation_validates_fiscal_year_match(self, test_db):
         """Test that PO order date must match fund fiscal year."""
         from app.api.v1.acquisition.po import create_purchase_order
         from app.schemas.acquisition import PurchaseOrderCreate
-        from fastapi import HTTPException
+        from app.core.exceptions import ValidationError
 
         # Create staff user
         staff = User(
@@ -519,11 +524,11 @@ class TestFiscalYearRolloverFixes:
             order_date=date(2026, 1, 15),  # Wrong year
         )
 
-        with pytest.raises(HTTPException) as exc_info:
+        with pytest.raises(ValidationError) as exc_info:
             await create_purchase_order(po_create, test_db, staff)
 
         assert exc_info.value.status_code == 400
-        assert "fiscal year" in exc_info.value.detail.lower()
+        assert "fiscal year" in exc_info.value.message.lower()
 
     @pytest.mark.asyncio
     async def test_fund_update_blocked_when_closed(self, test_db):
@@ -565,10 +570,16 @@ class TestFiscalYearRolloverFixes:
         assert "closed fund" in exc_info.value.detail.lower()
 
     @pytest.mark.asyncio
-    async def test_fund_can_be_reopened(self, test_db):
-        """Test that a closed fund can be reopened by updating status."""
+    async def test_fund_cannot_be_reopened(self, test_db):
+        """Closed funds are final: update_fund now blocks ALL modifications
+        to a closed fund, including a status-only change back to ACTIVE
+        (see app/api/v1/acquisition/main.py update_fund -- "Closed funds
+        are final and cannot be reopened."). Previously this test asserted
+        the opposite (that status-only updates were allowed through); that
+        was superseded by this explicit finality policy."""
         from app.api.v1.acquisition.main import update_fund
         from app.schemas.acquisition import FundUpdate
+        from fastapi import HTTPException
 
         # Create admin user
         admin = User(
@@ -593,16 +604,19 @@ class TestFiscalYearRolloverFixes:
         test_db.add(closed_fund)
         await test_db.commit()
 
-        # Reopen by updating only status
+        # Attempt to reopen by updating only status -- must be rejected.
         fund_update = FundUpdate(status=FundStatus.ACTIVE)
-        result = await update_fund(closed_fund.id, fund_update, test_db, admin)
+        with pytest.raises(HTTPException) as exc_info:
+            await update_fund(closed_fund.id, fund_update, test_db, admin)
 
-        assert result.status == FundStatus.ACTIVE
+        assert exc_info.value.status_code == 400
+        assert "cannot be reopened" in exc_info.value.detail.lower()
 
 
 # =============================================================================
 # SECTION 5: COMBINED EDGE CASE TESTS
 # =============================================================================
+
 
 @pytest.mark.integration
 class TestCombinedEdgeCaseFixes:
