@@ -43,18 +43,6 @@ def patron_token(test_patron):
 class TestLockUserEndpoint:
     """Test the lock user endpoint."""
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/api/v1/users.py:613 POST /{user_id}/lock (and :649 /unlock, admin-only, "
-        "Depends(require_admin)) declares response_model=UserResponse, but "
-        "app/schemas/user.py:130 UserResponse doesn't include locked_until -- that field "
-        "only exists on the UserAdminResponse subclass (schemas/user.py:187). Pydantic "
-        "silently drops the field on serialization, so an admin calling lock/unlock gets "
-        "no confirmation the lock actually took (or cleared) in the response body. "
-        "Confirmed by reading both schemas. Not fixed here per policy (never touch app/ "
-        "code) -- flagged for a follow-up PR to switch these 2 endpoints to "
-        "response_model=UserAdminResponse."
-    )
     async def test_lock_user_endpoint_success(
         self, client: TestClient, test_admin, test_patron, admin_token
     ):
@@ -141,14 +129,6 @@ class TestLockUserEndpoint:
 class TestUnlockUserEndpoint:
     """Test the unlock user endpoint."""
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, same root cause "
-        "as TestLockUserEndpoint::test_lock_user_endpoint_success. "
-        "app/api/v1/users.py:649 POST /{user_id}/unlock declares response_model=UserResponse, "
-        "which doesn't include locked_until (only UserAdminResponse does), so an admin "
-        "unlocking a user gets no confirmation the field cleared in the response body. Not "
-        "fixed here per policy (never touch app/ code) -- flagged for the same follow-up PR."
-    )
     async def test_unlock_user_endpoint_success(
         self, client: TestClient, test_admin, test_patron, admin_token, test_db
     ):

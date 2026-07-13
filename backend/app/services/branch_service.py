@@ -38,7 +38,6 @@ from app.models.user import User
 
 
 class BranchService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -46,17 +45,8 @@ class BranchService:
     # LIBRARY SYSTEM MANAGEMENT
     # =========================================================================
 
-    async def create_library_system(
-        self,
-        code: str,
-        name: str,
-        **kwargs
-    ) -> LibrarySystem:
-        system = LibrarySystem(
-            code=code.upper(),
-            name=name,
-            **kwargs
-        )
+    async def create_library_system(self, code: str, name: str, **kwargs) -> LibrarySystem:
+        system = LibrarySystem(code=code.upper(), name=name, **kwargs)
         self.db.add(system)
         await self.db.flush()
 
@@ -86,10 +76,7 @@ class BranchService:
         )
         return result.scalar_one_or_none()
 
-    async def list_library_systems(
-        self,
-        active_only: bool = True
-    ) -> list[LibrarySystem]:
+    async def list_library_systems(self, active_only: bool = True) -> list[LibrarySystem]:
         query = select(LibrarySystem)
         if active_only:
             query = query.where(LibrarySystem.is_active == True)
@@ -98,11 +85,7 @@ class BranchService:
         result = await self.db.execute(query)
         return list(result.scalars().all())
 
-    async def update_library_system(
-        self,
-        system_id: int,
-        **kwargs
-    ) -> LibrarySystem | None:
+    async def update_library_system(self, system_id: int, **kwargs) -> LibrarySystem | None:
         system = await self.get_library_system(system_id)
         if not system:
             return None
@@ -119,19 +102,8 @@ class BranchService:
     # REGION MANAGEMENT
     # =========================================================================
 
-    async def create_region(
-        self,
-        library_system_id: int,
-        code: str,
-        name: str,
-        **kwargs
-    ) -> Region:
-        region = Region(
-            library_system_id=library_system_id,
-            code=code.upper(),
-            name=name,
-            **kwargs
-        )
+    async def create_region(self, library_system_id: int, code: str, name: str, **kwargs) -> Region:
+        region = Region(library_system_id=library_system_id, code=code.upper(), name=name, **kwargs)
         self.db.add(region)
         await self.db.commit()
         await self.db.refresh(region)
@@ -139,17 +111,11 @@ class BranchService:
 
     async def get_region(self, region_id: int) -> Region | None:
         result = await self.db.execute(
-            select(Region)
-            .options(selectinload(Region.branches))
-            .where(Region.id == region_id)
+            select(Region).options(selectinload(Region.branches)).where(Region.id == region_id)
         )
         return result.scalar_one_or_none()
 
-    async def list_regions(
-        self,
-        library_system_id: int,
-        active_only: bool = True
-    ) -> list[Region]:
+    async def list_regions(self, library_system_id: int, active_only: bool = True) -> list[Region]:
         query = select(Region).where(Region.library_system_id == library_system_id)
         if active_only:
             query = query.where(Region.is_active == True)
@@ -169,7 +135,7 @@ class BranchService:
         name: str,
         branch_type: BranchType = BranchType.BRANCH,
         region_id: int | None = None,
-        **kwargs
+        **kwargs,
     ) -> Branch:
         branch = Branch(
             library_system_id=library_system_id,
@@ -177,7 +143,7 @@ class BranchService:
             code=code.upper(),
             name=name,
             branch_type=branch_type,
-            **kwargs
+            **kwargs,
         )
         self.db.add(branch)
         await self.db.flush()
@@ -223,17 +189,10 @@ class BranchService:
 
         return branch
 
-    async def get_branch_by_code(
-        self,
-        library_system_id: int,
-        code: str
-    ) -> Branch | None:
+    async def get_branch_by_code(self, library_system_id: int, code: str) -> Branch | None:
         result = await self.db.execute(
             select(Branch).where(
-                and_(
-                    Branch.library_system_id == library_system_id,
-                    Branch.code == code.upper()
-                )
+                and_(Branch.library_system_id == library_system_id, Branch.code == code.upper())
             )
         )
         return result.scalar_one_or_none()
@@ -244,7 +203,7 @@ class BranchService:
         region_id: int | None = None,
         branch_type: BranchType | None = None,
         status: BranchStatus | None = None,
-        active_only: bool = True
+        active_only: bool = True,
     ) -> list[Branch]:
         query = select(Branch)
 
@@ -264,11 +223,7 @@ class BranchService:
         result = await self.db.execute(query)
         return list(result.scalars().all())
 
-    async def update_branch(
-        self,
-        branch_id: int,
-        **kwargs
-    ) -> Branch | None:
+    async def update_branch(self, branch_id: int, **kwargs) -> Branch | None:
         branch = await self.get_branch(branch_id)
         if not branch:
             return None
@@ -294,7 +249,7 @@ class BranchService:
         close_time: time | None = None,
         effective_from: date | None = None,
         effective_until: date | None = None,
-        **kwargs
+        **kwargs,
     ) -> BranchHours:
         # Check if hours already exist for this day
         result = await self.db.execute(
@@ -326,7 +281,7 @@ class BranchService:
                 close_time=close_time,
                 effective_from=effective_from,
                 effective_until=effective_until,
-                **kwargs
+                **kwargs,
             )
             self.db.add(hours)
 
@@ -335,9 +290,7 @@ class BranchService:
         return hours
 
     async def get_branch_hours(
-        self,
-        branch_id: int,
-        effective_date: date | None = None
+        self, branch_id: int, effective_date: date | None = None
     ) -> list[BranchHours]:
         query = select(BranchHours).where(BranchHours.branch_id == branch_id)
 
@@ -345,12 +298,12 @@ class BranchService:
             query = query.where(
                 or_(
                     BranchHours.effective_from.is_(None),
-                    BranchHours.effective_from <= effective_date
+                    BranchHours.effective_from <= effective_date,
                 )
             ).where(
                 or_(
                     BranchHours.effective_until.is_(None),
-                    BranchHours.effective_until >= effective_date
+                    BranchHours.effective_until >= effective_date,
                 )
             )
 
@@ -359,18 +312,14 @@ class BranchService:
         return list(result.scalars().all())
 
     async def is_branch_open(
-        self,
-        branch_id: int,
-        check_datetime: datetime | None = None
+        self, branch_id: int, check_datetime: datetime | None = None
     ) -> tuple[bool, str | None]:
         if check_datetime is None:
             check_datetime = datetime.now(timezone.utc)
 
         # Fetch branch with library_system to get timezone
         result = await self.db.execute(
-            select(Branch)
-            .options(joinedload(Branch.library_system))
-            .where(Branch.id == branch_id)
+            select(Branch).options(joinedload(Branch.library_system)).where(Branch.id == branch_id)
         )
         branch = result.scalar_one_or_none()
 
@@ -395,7 +344,7 @@ class BranchService:
                 and_(
                     BranchClosure.branch_id == branch_id,
                     BranchClosure.start_date <= check_date,
-                    BranchClosure.end_date >= check_date
+                    BranchClosure.end_date >= check_date,
                 )
             )
         )
@@ -414,10 +363,7 @@ class BranchService:
         day_of_week = DayOfWeek(day_name)
 
         hours = await self.get_branch_hours(branch_id, check_date)
-        day_hours = next(
-            (h for h in hours if h.day_of_week == day_of_week),
-            None
-        )
+        day_hours = next((h for h in hours if h.day_of_week == day_of_week), None)
 
         if not day_hours:
             return False, "No hours set"
@@ -447,7 +393,7 @@ class BranchService:
         end_date: date,
         reason: str,
         created_by_id: int,
-        **kwargs
+        **kwargs,
     ) -> BranchClosure:
         closure = BranchClosure(
             branch_id=branch_id,
@@ -455,7 +401,7 @@ class BranchService:
             end_date=end_date,
             reason=reason,
             created_by_id=created_by_id,
-            **kwargs
+            **kwargs,
         )
         self.db.add(closure)
         await self.db.commit()
@@ -466,7 +412,7 @@ class BranchService:
         self,
         branch_id: int | None = None,
         library_system_id: int | None = None,
-        days_ahead: int = 30
+        days_ahead: int = 30,
     ) -> list[BranchClosure]:
         # Determine "today" based on the appropriate timezone
         if branch_id:
@@ -493,18 +439,13 @@ class BranchService:
 
         # Build query: closures that haven't ended yet AND start within the date range
         query = select(BranchClosure).where(
-            and_(
-                BranchClosure.end_date >= today,
-                BranchClosure.start_date <= end_date
-            )
+            and_(BranchClosure.end_date >= today, BranchClosure.start_date <= end_date)
         )
 
         if branch_id:
             query = query.where(BranchClosure.branch_id == branch_id)
         elif library_system_id:
-            query = query.join(Branch).where(
-                Branch.library_system_id == library_system_id
-            )
+            query = query.join(Branch).where(Branch.library_system_id == library_system_id)
 
         query = query.order_by(BranchClosure.start_date)
         result = await self.db.execute(query)
@@ -520,7 +461,7 @@ class BranchService:
         branch_id: int | None = None,
         region_id: int | None = None,
         library_system_id: int | None = None,
-        consortium_id: int | None = None
+        consortium_id: int | None = None,
     ) -> Any:
         # Get the setting definition
         result = await self.db.execute(
@@ -539,7 +480,9 @@ class BranchService:
         if region_id:
             scopes_to_check.append((SettingScopeLevel.REGION, region_id, "region_id"))
         if library_system_id:
-            scopes_to_check.append((SettingScopeLevel.SYSTEM, library_system_id, "library_system_id"))
+            scopes_to_check.append(
+                (SettingScopeLevel.SYSTEM, library_system_id, "library_system_id")
+            )
         if consortium_id:
             scopes_to_check.append((SettingScopeLevel.CONSORTIUM, consortium_id, "consortium_id"))
 
@@ -549,7 +492,7 @@ class BranchService:
                     and_(
                         SettingOverride.setting_definition_id == definition.id,
                         SettingOverride.scope_level == scope_level,
-                        getattr(SettingOverride, id_field) == scope_id
+                        getattr(SettingOverride, id_field) == scope_id,
                     )
                 )
             )
@@ -580,6 +523,7 @@ class BranchService:
             return value.lower() in ("true", "1", "yes")
         elif data_type == "json":
             import json
+
             return json.loads(value)
         else:
             return value
@@ -592,7 +536,7 @@ class BranchService:
         scope_id: int,
         set_by_id: int,
         effective_from: datetime | None = None,
-        effective_until: datetime | None = None
+        effective_until: datetime | None = None,
     ) -> SettingOverride:
         # Get the setting definition
         result = await self.db.execute(
@@ -608,7 +552,7 @@ class BranchService:
             SettingScopeLevel.CONSORTIUM,
             SettingScopeLevel.SYSTEM,
             SettingScopeLevel.REGION,
-            SettingScopeLevel.BRANCH
+            SettingScopeLevel.BRANCH,
         ]
 
         min_index = scope_order.index(definition.min_scope_level)
@@ -634,7 +578,7 @@ class BranchService:
                 and_(
                     SettingOverride.setting_definition_id == definition.id,
                     SettingOverride.scope_level == scope_level,
-                    getattr(SettingOverride, id_field) == scope_id
+                    getattr(SettingOverride, id_field) == scope_id,
                 )
             )
         )
@@ -645,6 +589,7 @@ class BranchService:
             str_value = "true" if value else "false"
         elif isinstance(value, (dict, list)):
             import json
+
             str_value = json.dumps(value)
         else:
             str_value = str(value)
@@ -664,7 +609,7 @@ class BranchService:
                 set_by_id=set_by_id,
                 effective_from=effective_from,
                 effective_until=effective_until,
-                **{id_field: scope_id}
+                **{id_field: scope_id},
             )
             self.db.add(override)
 
@@ -683,7 +628,7 @@ class BranchService:
         is_floating: bool = False,
         float_scope: FloatingCollectionType = FloatingCollectionType.NO_FLOAT,
         shelving_location: str | None = None,
-        set_as_home: bool = True
+        set_as_home: bool = True,
     ) -> BranchItemCopy:
         # Check if assignment already exists
         result = await self.db.execute(
@@ -708,7 +653,7 @@ class BranchService:
                 is_floating=is_floating,
                 float_scope=float_scope,
                 shelving_location=shelving_location,
-                last_seen_at=datetime.now(timezone.utc)
+                last_seen_at=datetime.now(timezone.utc),
             )
             self.db.add(assignment)
 
@@ -721,7 +666,7 @@ class BranchService:
         item_copy_id: int,
         current_branch_id: int,
         shelving_location: str | None = None,
-        circulated: bool = False
+        circulated: bool = False,
     ) -> BranchItemCopy | None:
         result = await self.db.execute(
             select(BranchItemCopy).where(BranchItemCopy.item_copy_id == item_copy_id)
@@ -758,7 +703,11 @@ class BranchService:
                 reason=TransitReason.RETURN_TO_HOME,
                 priority=TransitPriority.NORMAL,
                 status=TransitStatus.REQUESTED,
-                requested_by_id=1,  # system-generated
+                # System-generated: no user requested this transit. The old
+                # hardcoded id 1 assumed a user that need not exist (fresh
+                # install, or the first user was deleted) and tripped the
+                # users FK.
+                requested_by_id=None,
             )
             self.db.add(transit)
 
@@ -767,27 +716,20 @@ class BranchService:
         return assignment
 
     async def get_branch_inventory(
-        self,
-        branch_id: int,
-        include_in_transit: bool = False
+        self, branch_id: int, include_in_transit: bool = False
     ) -> list[BranchItemCopy]:
-        query = select(BranchItemCopy).where(
-            BranchItemCopy.current_branch_id == branch_id
-        )
+        query = select(BranchItemCopy).where(BranchItemCopy.current_branch_id == branch_id)
 
         result = await self.db.execute(query)
         return list(result.scalars().all())
 
-    async def get_items_away_from_home(
-        self,
-        branch_id: int
-    ) -> list[BranchItemCopy]:
+    async def get_items_away_from_home(self, branch_id: int) -> list[BranchItemCopy]:
         result = await self.db.execute(
             select(BranchItemCopy).where(
                 and_(
                     BranchItemCopy.home_branch_id == branch_id,
                     BranchItemCopy.current_branch_id != branch_id,
-                    BranchItemCopy.is_floating == False
+                    BranchItemCopy.is_floating == False,
                 )
             )
         )
@@ -797,14 +739,8 @@ class BranchService:
     # STAFF BRANCH ASSIGNMENT
     # =========================================================================
 
-    async def assign_staff_to_branch(
-        self,
-        user_id: int,
-        branch_id: int
-    ) -> User:
-        result = await self.db.execute(
-            select(User).where(User.id == user_id)
-        )
+    async def assign_staff_to_branch(self, user_id: int, branch_id: int) -> User:
+        result = await self.db.execute(select(User).where(User.id == user_id))
         user = result.scalar_one_or_none()
 
         if not user:
@@ -815,27 +751,16 @@ class BranchService:
         await self.db.refresh(user)
         return user
 
-    async def get_branch_staff(
-        self,
-        branch_id: int
-    ) -> list[User]:
-        result = await self.db.execute(
-            select(User).where(User.work_branch_id == branch_id)
-        )
+    async def get_branch_staff(self, branch_id: int) -> list[User]:
+        result = await self.db.execute(select(User).where(User.work_branch_id == branch_id))
         return list(result.scalars().all())
 
     # =========================================================================
     # PATRON HOME BRANCH
     # =========================================================================
 
-    async def set_patron_home_branch(
-        self,
-        user_id: int,
-        branch_id: int
-    ) -> User:
-        result = await self.db.execute(
-            select(User).where(User.id == user_id)
-        )
+    async def set_patron_home_branch(self, user_id: int, branch_id: int) -> User:
+        result = await self.db.execute(select(User).where(User.id == user_id))
         user = result.scalar_one_or_none()
 
         if not user:
@@ -852,11 +777,7 @@ class BranchService:
         await self.db.refresh(user)
         return user
 
-    async def get_branch_patrons(
-        self,
-        branch_id: int,
-        active_only: bool = True
-    ) -> list[User]:
+    async def get_branch_patrons(self, branch_id: int, active_only: bool = True) -> list[User]:
         query = select(User).where(User.home_branch_id == branch_id)
         if active_only:
             query = query.where(User.is_active == True)
