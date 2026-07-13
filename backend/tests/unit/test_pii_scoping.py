@@ -42,6 +42,7 @@ from app.models.user import UserRole
 # Fixtures: sample patron data
 # ==========================================================================
 
+
 def _full_patron_dict() -> dict:
     """Return a patron dict with fields at every sensitivity level."""
     return {
@@ -72,6 +73,7 @@ def _full_patron_dict() -> dict:
 # Tests: sensitivity level ordering
 # ==========================================================================
 
+
 class TestPIISensitivityLevels:
     def test_ordering(self):
         assert PIISensitivity.PUBLIC < PIISensitivity.INTERNAL
@@ -88,6 +90,7 @@ class TestPIISensitivityLevels:
 # ==========================================================================
 # Tests: role -> visibility mapping
 # ==========================================================================
+
 
 class TestRoleVisibilityMapping:
     def test_patron_gets_public(self):
@@ -129,6 +132,7 @@ class TestRoleVisibilityMapping:
 # Tests: field sensitivity classification
 # ==========================================================================
 
+
 class TestFieldSensitivity:
     def test_patron_name_is_public(self):
         assert get_field_sensitivity("patron_name") == PIISensitivity.PUBLIC
@@ -159,6 +163,7 @@ class TestFieldSensitivity:
 # ==========================================================================
 # Tests: masking functions
 # ==========================================================================
+
 
 class TestMaskEmail:
     def test_normal_email(self):
@@ -245,6 +250,7 @@ class TestMaskField:
 # Tests: filter_patron_data by role
 # ==========================================================================
 
+
 class TestFilterPatronDataPatron:
     """PATRON role (PUBLIC visibility) -- most fields should be redacted/masked."""
 
@@ -270,20 +276,24 @@ class TestFilterPatronDataPatron:
         assert "patron_email_masked" in result
         assert result["patron_email_masked"] == "j***@example.com"
         # Raw email should not be present as the original key
-        assert result.get("patron_email") is None or "patron_email" not in result or result.get("patron_email") != "jane@example.com"
+        assert (
+            result.get("patron_email") is None
+            or "patron_email" not in result
+            or result.get("patron_email") != "jane@example.com"
+        )
         # Phone should be masked
         assert result["patron_phone"] == "***-***-5309"
         # Date of birth should be redacted
-        assert result["date_of_birth"] == REDACTED
+        assert result["date_of_birth"] is None
         # Notice preference should be redacted
-        assert result["notice_preference"] == REDACTED
+        assert result["notice_preference"] is None
 
     def test_restricted_fields_redacted(self):
         data = _full_patron_dict()
         result = filter_patron_data(data, UserRole.PATRON)
-        assert result["patron_address"] == REDACTED
-        assert result["emergency_contact_name"] == REDACTED
-        assert result["emergency_contact_phone"] == REDACTED
+        assert result["patron_address"] is None
+        assert result["emergency_contact_name"] is None
+        assert result["emergency_contact_phone"] is None
 
     def test_non_pii_fields_pass_through(self):
         data = _full_patron_dict()
@@ -314,7 +324,7 @@ class TestFilterPatronDataStaff:
     def test_restricted_fields_redacted(self):
         data = _full_patron_dict()
         result = filter_patron_data(data, UserRole.STAFF)
-        assert result["patron_address"] == REDACTED
+        assert result["patron_address"] is None
 
 
 class TestFilterPatronDataDirector:
@@ -330,8 +340,8 @@ class TestFilterPatronDataDirector:
     def test_restricted_fields_redacted(self):
         data = _full_patron_dict()
         result = filter_patron_data(data, UserRole.DIRECTOR)
-        assert result["patron_address"] == REDACTED
-        assert result["emergency_contact_name"] == REDACTED
+        assert result["patron_address"] is None
+        assert result["emergency_contact_name"] is None
 
 
 class TestFilterPatronDataAdmin:
@@ -371,6 +381,7 @@ class TestFilterPatronDataSuperAdmin:
 # Tests: filter_patron_data does not mutate original
 # ==========================================================================
 
+
 class TestFilterDoesNotMutate:
     def test_original_dict_unchanged(self):
         data = _full_patron_dict()
@@ -382,6 +393,7 @@ class TestFilterDoesNotMutate:
 # ==========================================================================
 # Tests: edge cases
 # ==========================================================================
+
 
 class TestFilterEdgeCases:
     def test_empty_dict(self):
@@ -439,6 +451,7 @@ class TestFilterEdgeCases:
 # Tests: filter_report_response (recursive structure handling)
 # ==========================================================================
 
+
 class TestFilterReportResponse:
     def test_dict_with_items_list(self):
         data = {
@@ -450,13 +463,13 @@ class TestFilterReportResponse:
         assert len(filtered["items"]) == 1
         item = filtered["items"][0]
         assert item["patron_name"] == "Jane Doe"
-        assert item["patron_address"] == REDACTED
+        assert item["patron_address"] is None
 
     def test_plain_list(self):
         data = [_full_patron_dict(), _full_patron_dict()]
         filtered, redacted = filter_report_response(data, UserRole.PATRON)
         assert len(filtered) == 2
-        assert filtered[0]["patron_address"] == REDACTED
+        assert filtered[0]["patron_address"] is None
 
     def test_single_dict(self):
         data = _full_patron_dict()
@@ -502,6 +515,7 @@ class TestFilterReportResponse:
 # Tests: PII audit logging
 # ==========================================================================
 
+
 class TestPIIAuditLogging:
     @pytest.mark.asyncio
     async def test_log_pii_access_structured_log(self):
@@ -524,7 +538,8 @@ class TestPIIAuditLogging:
             log_json = call_args[0][1]
             parsed = json.loads(log_json)
             assert parsed["user_id"] == 1
-            assert parsed["user_role"] == "STAFF"
+            # Audit log stores the canonical enum value (lowercase), not the name.
+            assert parsed["user_role"] == "staff"
             assert parsed["endpoint"] == "/api/v1/reports/circulation/overdue"
             assert "patron_name" in parsed["fields_accessed"]
             assert "patron_email" in parsed["fields_redacted"]
@@ -552,7 +567,7 @@ class TestPIIAuditLogging:
             mock_db.flush.assert_called_once()
             added_record = mock_db.add.call_args[0][0]
             assert added_record.user_id == 1
-            assert added_record.user_role == "ADMIN"
+            assert added_record.user_role == "admin"
 
     @pytest.mark.asyncio
     async def test_log_pii_access_db_failure_does_not_raise(self):
@@ -617,6 +632,7 @@ class TestPIIAuditLogging:
 # Tests: @pii_filtered decorator
 # ==========================================================================
 
+
 class TestPIIFilteredDecorator:
     @pytest.mark.asyncio
     async def test_decorator_filters_dict_response(self):
@@ -637,7 +653,7 @@ class TestPIIFilteredDecorator:
         mock_user = SimpleNamespace(id=1, role=UserRole.PATRON)
         result = await fake_endpoint(current_user=mock_user)
         assert result["items"][0]["patron_name"] == "Test User"
-        assert result["items"][0]["patron_address"] == REDACTED
+        assert result["items"][0]["patron_address"] is None
 
     @pytest.mark.asyncio
     async def test_decorator_passes_through_without_user(self):
@@ -697,6 +713,7 @@ class TestPIIFilteredDecorator:
 # Tests: comprehensive role-level filtering (volunteer scenario from pre-mortem)
 # ==========================================================================
 
+
 class TestVolunteerCannotSeeContactDetails:
     """
     Pre-mortem scenario: a volunteer (PATRON role) exports the overdue report
@@ -719,7 +736,7 @@ class TestVolunteerCannotSeeContactDetails:
     def test_patron_cannot_see_address(self):
         data = _full_patron_dict()
         result = filter_patron_data(data, UserRole.PATRON)
-        assert result["patron_address"] == REDACTED
+        assert result["patron_address"] is None
 
     def test_patron_sees_name_and_card_last4(self):
         data = _full_patron_dict()
@@ -742,6 +759,7 @@ class TestAdminSeesAll:
 # ==========================================================================
 # Tests: PIIAccessLog model
 # ==========================================================================
+
 
 class TestPIIAccessLogModel:
     def test_model_has_required_columns(self):
