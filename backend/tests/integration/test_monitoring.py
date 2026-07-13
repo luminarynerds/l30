@@ -192,12 +192,11 @@ class TestSentryIntegration:
 
     async def test_sentry_ignores_http_exceptions(self):
         """Verify Sentry ignores HTTPException to reduce noise."""
-        from app.core.monitoring import setup_sentry
+        from app.core.monitoring import setup_sentry  # noqa: F401
 
         # Sentry should be configured to ignore HTTPException
         # (This test documents the behavior)
         # HTTPExceptions are expected 404s, auth failures, etc.
-        pass
 
 
 @pytest.mark.integration

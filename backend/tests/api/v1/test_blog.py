@@ -11,6 +11,7 @@ Tests for backend blog quality fixes:
 
 from __future__ import annotations
 
+import contextlib
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -132,10 +133,8 @@ def temp_uploads(monkeypatch, tmp_path):
     original = settings.storage_local_path
     object.__setattr__(settings, "storage_local_path", str(tmp_path))
     yield tmp_path
-    try:
+    with contextlib.suppress(Exception):
         object.__setattr__(settings, "storage_local_path", original)
-    except Exception:
-        pass
 
 
 # ============================================================================
