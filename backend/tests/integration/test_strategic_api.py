@@ -1286,16 +1286,6 @@ class TestEdgeCases:
 class TestComments:
     """Test comment functionality (if endpoints exist)."""
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-12 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/models/strategic.py:1031 StrategicComment has no updated_at column (only "
-        "created_at), but app/api/v1/strategic/collaboration.py:74 create_comment builds "
-        "CommentResponse with updated_at=comment.updated_at, which raises AttributeError on "
-        "any real POST /api/v1/strategic/goals/{goal_id}/comments call. Confirmed via full "
-        "traceback. Not fixed here per policy (never touch app/ code) -- flagged for a "
-        "follow-up PR to add the updated_at column + a migration, or drop the field from "
-        "CommentResponse."
-    )
     async def test_create_comment_endpoint_exists(self, client, strategic_staff, sample_goal):
         """Test if comment creation endpoint exists."""
         headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")

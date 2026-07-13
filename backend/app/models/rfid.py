@@ -14,15 +14,16 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
+from .mixins import TimestampMixin
 
 
 class RFIDReaderType(StrEnum):
-    CIRCULATION_DESK = "circulation_desk"      # Fixed reader at circulation desk
-    SELF_CHECKOUT = "self_checkout"            # Self-checkout kiosk
-    SECURITY_GATE = "security_gate"            # Security/exit gate
-    HANDHELD = "handheld"                      # Portable inventory scanner
-    SHELF_READER = "shelf_reader"              # Fixed shelf scanning
-    BOOK_DROP = "book_drop"                    # Automated return station
+    CIRCULATION_DESK = "circulation_desk"  # Fixed reader at circulation desk
+    SELF_CHECKOUT = "self_checkout"  # Self-checkout kiosk
+    SECURITY_GATE = "security_gate"  # Security/exit gate
+    HANDHELD = "handheld"  # Portable inventory scanner
+    SHELF_READER = "shelf_reader"  # Fixed shelf scanning
+    BOOK_DROP = "book_drop"  # Automated return station
 
 
 class RFIDReaderStatus(StrEnum):
@@ -33,31 +34,30 @@ class RFIDReaderStatus(StrEnum):
 
 
 class RFIDProtocol(StrEnum):
-    SIP2 = "sip2"                              # Standard Interchange Protocol 2
-    NCIP = "ncip"                              # NISO Circulation Interchange Protocol
-    REST_API = "rest_api"                      # Modern REST API
-    TCP_SOCKET = "tcp_socket"                  # Raw TCP socket communication
-    SERIAL = "serial"                          # Serial/RS-232 communication
+    SIP2 = "sip2"  # Standard Interchange Protocol 2
+    NCIP = "ncip"  # NISO Circulation Interchange Protocol
+    REST_API = "rest_api"  # Modern REST API
+    TCP_SOCKET = "tcp_socket"  # Raw TCP socket communication
+    SERIAL = "serial"  # Serial/RS-232 communication
 
 
 class RFIDSessionType(StrEnum):
-    BATCH_CHECKOUT = "batch_checkout"          # Multiple items checkout
-    BATCH_CHECKIN = "batch_checkin"            # Multiple items return
-    INVENTORY_SCAN = "inventory_scan"          # Inventory audit mode
-    SHELF_READ = "shelf_read"                  # Shelf reading verification
-    TAG_PROGRAMMING = "tag_programming"        # Programming new tags
-    SECURITY_MONITOR = "security_monitor"      # Security gate monitoring
+    BATCH_CHECKOUT = "batch_checkout"  # Multiple items checkout
+    BATCH_CHECKIN = "batch_checkin"  # Multiple items return
+    INVENTORY_SCAN = "inventory_scan"  # Inventory audit mode
+    SHELF_READ = "shelf_read"  # Shelf reading verification
+    TAG_PROGRAMMING = "tag_programming"  # Programming new tags
+    SECURITY_MONITOR = "security_monitor"  # Security gate monitoring
 
 
 class SecurityAlertType(StrEnum):
-    UNAUTHORIZED_EXIT = "unauthorized_exit"    # Non-desensitized item at gate
-    MISSING_TAG = "missing_tag"                # Item without RFID tag
-    INVALID_TAG = "invalid_tag"                # Unrecognized tag ID
-    MULTIPLE_ALERTS = "multiple_alerts"        # Multiple security violations
+    UNAUTHORIZED_EXIT = "unauthorized_exit"  # Non-desensitized item at gate
+    MISSING_TAG = "missing_tag"  # Item without RFID tag
+    INVALID_TAG = "invalid_tag"  # Unrecognized tag ID
+    MULTIPLE_ALERTS = "multiple_alerts"  # Multiple security violations
 
 
-class RFIDReader(Base):
-
+class RFIDReader(Base, TimestampMixin):
     __tablename__ = "rfid_readers"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -103,7 +103,6 @@ class RFIDReader(Base):
 
     # Audit
     is_active = Column(Boolean, default=True, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     tags = relationship("RFIDTag", back_populates="programmed_by_reader")
@@ -111,8 +110,7 @@ class RFIDReader(Base):
     security_alerts = relationship("SecurityAlert", back_populates="reader")
 
 
-class RFIDTag(Base):
-
+class RFIDTag(Base, TimestampMixin):
     __tablename__ = "rfid_tags"
     __table_args__ = (
         UniqueConstraint("tag_id", name="uq_rfid_tag_id"),
@@ -157,16 +155,18 @@ class RFIDTag(Base):
     deactivation_reason = Column(String(255))
 
     # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
-    item_copy = relationship("ItemCopy", foreign_keys=[item_barcode], primaryjoin="RFIDTag.item_barcode == ItemCopy.barcode")
+    item_copy = relationship(
+        "ItemCopy",
+        foreign_keys=[item_barcode],
+        primaryjoin="RFIDTag.item_barcode == ItemCopy.barcode",
+    )
     programmed_by = relationship("User")
     programmed_by_reader = relationship("RFIDReader", back_populates="tags")
 
 
 class RFIDSession(Base):
-
     __tablename__ = "rfid_sessions"
     __table_args__ = (
         Index("ix_rfid_sessions_reader_started", "reader_id", "started_at"),
@@ -192,9 +192,7 @@ class RFIDSession(Base):
     target_location = Column(String(100))  # Location being scanned
 
     # Session timing
-    started_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
+    started_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     ended_at = Column(DateTime(timezone=True))
     is_active = Column(Boolean, default=True, nullable=False)
 
@@ -215,7 +213,6 @@ class RFIDSession(Base):
 
 
 class RFIDScan(Base):
-
     __tablename__ = "rfid_scans"
     __table_args__ = (
         Index("ix_rfid_scans_session_scanned", "session_id", "scanned_at"),
@@ -232,7 +229,9 @@ class RFIDScan(Base):
 
     # Tag identification
     tag_id = Column(String(64), nullable=False)  # The scanned tag ID
-    rfid_tag_id = Column(Integer, ForeignKey("rfid_tags.id", ondelete="SET NULL"))  # Link to registered tag
+    rfid_tag_id = Column(
+        Integer, ForeignKey("rfid_tags.id", ondelete="SET NULL")
+    )  # Link to registered tag
 
     # Scan result
     item_barcode = Column(String(50))  # Resolved barcode
@@ -253,9 +252,7 @@ class RFIDScan(Base):
     is_misplaced = Column(Boolean, default=False)
 
     # Timing
-    scanned_at = Column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
+    scanned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     processed_at = Column(DateTime(timezone=True))
 
     # Relationships
@@ -264,7 +261,6 @@ class RFIDScan(Base):
 
 
 class SecurityAlert(Base):
-
     __tablename__ = "security_alerts"
     __table_args__ = (
         Index("ix_security_alerts_reader_created", "reader_id", "created_at"),

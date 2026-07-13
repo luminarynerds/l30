@@ -689,15 +689,6 @@ class TestLawEnforcementTemplateRendering:
         templates = response.json()
         assert isinstance(templates, list)
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-12 (W1 rebaseline): REAL PRODUCT BUG, same root cause "
-        "as test_law_enforcement_endpoints.py::TestLawEnforcementTemplates::test_create_template. "
-        "app/models/law_enforcement_request.py:302 LawEnforcementResponseTemplate has no "
-        "created_at/updated_at columns, but app/api/v1/law_enforcement.py:844 create_template "
-        "accesses template.created_at/updated_at, raising AttributeError on any real POST "
-        "/api/v1/law-enforcement/templates call. Not fixed here per policy (never touch app/ "
-        "code) -- flagged for a follow-up PR to add the timestamp columns + a migration."
-    )
     async def test_create_compliance_response_template(self, client, test_admin, test_admin_data):
         """Test creating a compliance response template."""
         token = await get_admin_token(client, test_admin_data)

@@ -131,20 +131,6 @@ class TestRFIDReaderEndpoints:
         response = await client.get("/api/v1/rfid/readers")
         assert response.status_code == 401
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/models/rfid.py RFIDReader has no updated_at column (only created_at), but "
-        "app/schemas/rfid.py:66 RFIDReaderResponse declares `updated_at: datetime | None` "
-        "with no default, making it a required field. Pydantic's from_attributes lookup "
-        "fails to find the attribute on the ORM instance, so ANY response through this "
-        "schema 500s with ResponseValidationError -- this is not test-only, it breaks the "
-        "real GET/POST /api/v1/rfid/readers endpoints in production. Confirmed via "
-        "traceback: pydantic_core.ValidationError: 1 validation error for "
-        "RFIDReaderResponse / updated_at / Field required. Not fixed here per policy "
-        "(never touch app/ code) -- flagged for a follow-up PR to either add an "
-        "updated_at column (onupdate=func.now()) to RFIDReader or drop the field from "
-        "RFIDReaderResponse."
-    )
     @pytest.mark.asyncio
     async def test_list_readers_as_staff(
         self, client, test_staff, test_staff_data, test_rfid_reader
@@ -181,15 +167,6 @@ class TestRFIDReaderEndpoints:
         )
         assert response.status_code == 403
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same root cause as test_list_readers_as_staff above -- "
-        "app/models/rfid.py RFIDReader has no updated_at column but "
-        "app/schemas/rfid.py:66 RFIDReaderResponse requires one, so "
-        "POST /api/v1/rfid/readers 500s with ResponseValidationError at "
-        "app/api/v1/rfid.py:104 create_reader. Confirmed via traceback. Not fixed here "
-        "per policy -- flagged for the same follow-up PR."
-    )
     @pytest.mark.asyncio
     async def test_create_reader_as_admin(self, client, test_admin, test_admin_data):
         """Test creating a reader as admin."""
@@ -210,19 +187,12 @@ class TestRFIDReaderEndpoints:
                 "port": 8080,
             },
         )
-        assert response.status_code == 200
+        # POST /readers creates a resource; the route declares 201.
+        assert response.status_code == 201, response.text
         data = response.json()
         assert data["name"] == "New Test Reader"
         assert data["serial_number"] == "NEW-TEST-002"
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same root cause as test_list_readers_as_staff above -- "
-        "GET /api/v1/rfid/readers/{id} 500s with ResponseValidationError at "
-        "app/api/v1/rfid.py:127 get_reader (RFIDReaderResponse.updated_at has no "
-        "matching model column). Confirmed via traceback. Not fixed here per policy -- "
-        "flagged for the same follow-up PR."
-    )
     @pytest.mark.asyncio
     async def test_get_reader_details(self, client, test_staff, test_staff_data, test_rfid_reader):
         """Test getting reader details."""
@@ -243,16 +213,6 @@ class TestRFIDReaderEndpoints:
 class TestRFIDTagEndpoints:
     """Tests for RFID tag management endpoints."""
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/models/rfid.py RFIDTag has no updated_at column (only created_at), but "
-        "app/schemas/rfid.py:127 RFIDTagResponse declares `updated_at: datetime | None` "
-        "with no default, making it required. GET /api/v1/rfid/tags 500s with "
-        "pydantic ValidationError: 1 validation error for RFIDTagResponse / updated_at "
-        "/ Field required. Confirmed via traceback. Not fixed here per policy (never "
-        "touch app/ code) -- flagged for a follow-up PR to either add an updated_at "
-        "column (onupdate=func.now()) to RFIDTag or drop the field from RFIDTagResponse."
-    )
     @pytest.mark.asyncio
     async def test_list_tags(self, client, test_staff, test_staff_data, test_rfid_tag):
         """Test listing RFID tags."""
@@ -267,13 +227,6 @@ class TestRFIDTagEndpoints:
         data = response.json()
         assert "items" in data
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same root cause as test_list_tags above -- GET /api/v1/rfid/tags/{tag_id} "
-        "500s with ResponseValidationError (RFIDTagResponse.updated_at has no matching "
-        "model column). Confirmed via traceback. Not fixed here per policy -- flagged "
-        "for the same follow-up PR."
-    )
     @pytest.mark.asyncio
     async def test_get_tag_by_id(self, client, test_staff, test_staff_data, test_rfid_tag):
         """Test getting a tag by tag ID."""
@@ -289,13 +242,6 @@ class TestRFIDTagEndpoints:
         data = response.json()
         assert data["tag_id"] == test_rfid_tag.tag_id
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same root cause as test_list_tags above -- POST /api/v1/rfid/tags/program "
-        "500s with ResponseValidationError (RFIDTagResponse.updated_at has no matching "
-        "model column). Confirmed via traceback. Not fixed here per policy -- flagged "
-        "for the same follow-up PR."
-    )
     @pytest.mark.asyncio
     async def test_program_tag(
         self, client, test_staff, test_staff_data, test_rfid_reader, test_item_copy_for_rfid
