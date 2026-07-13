@@ -676,18 +676,6 @@ class TestOutreachReports:
         assert stats["bulk_items_checked_out"] >= 50
 
     @pytest.mark.asyncio
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/api/v1/outreach/statistics.py's POST /reports handler (bulk_detail_query, "
-        "~line 589) only selectinload(BulkCheckout.partner), not BulkCheckout.items, but "
-        "app/schemas/outreach.py:787 BulkCheckoutResponse declares "
-        "items: list[BulkCheckoutItemResponse] -- BulkCheckoutResponse.model_validate(bc) "
-        "then lazily accesses bc.items from a sync pydantic validation path, raising "
-        "MissingGreenlet on any real POST with include_details=True. Confirmed via full "
-        "traceback (pydantic ValidationError wrapping MissingGreenlet on the items field). "
-        "Not fixed here per policy (never touch app/ code) -- flagged for a follow-up PR "
-        "to add selectinload(BulkCheckout.items) to bulk_detail_query."
-    )
     async def test_report_with_include_details(self, async_client, staff_token, populated_data):
         """Test report with include_details returns detailed breakdowns."""
         headers = {"Authorization": f"Bearer {staff_token}"}

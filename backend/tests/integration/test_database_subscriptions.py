@@ -506,20 +506,6 @@ class TestAccessLogging:
 class TestUsageStatistics:
     """Tests for usage statistics."""
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "POST /api/v1/databases/subscriptions/{id}/usage (upsert_usage_stats, "
-        "app/api/v1/database_subscriptions.py:917) returns `stats` through "
-        "DatabaseUsageStatsResponse, whose `cost_per_use` field maps to the "
-        "DatabaseUsageStats.cost_per_use @property (app/models/database_subscription.py:391), "
-        "which lazily accesses `self.subscription`. That relationship is never "
-        "eager-loaded before the response is serialized, so ANY real POST to this "
-        "endpoint 500s with ResponseValidationError: MissingGreenlet -- this breaks the "
-        "entire manual usage-stats entry workflow in production, not just this test. "
-        "Confirmed via traceback. Not fixed here per policy (never touch app/ code) -- "
-        "flagged for a follow-up PR to add `selectinload(DatabaseUsageStats.subscription)` "
-        "to the query in upsert_usage_stats (and update_usage_stats, same bug)."
-    )
     async def test_add_usage_stats(self, client, staff_auth_header, subscription_data):
         """Staff should be able to add usage statistics."""
         # Create subscription
@@ -549,13 +535,6 @@ class TestUsageStatistics:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["total_item_requests"] == 150
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same root cause as test_add_usage_stats above -- POST .../usage 500s with "
-        "ResponseValidationError (DatabaseUsageStatsResponse.cost_per_use lazy-loads "
-        "an un-eager-loaded relationship). Confirmed via traceback. Not fixed here per "
-        "policy -- flagged for the same follow-up PR."
-    )
     async def test_upsert_usage_stats_idempotent(
         self, client, staff_auth_header, subscription_data
     ):
@@ -603,14 +582,6 @@ class TestUsageStatistics:
         feb_rows = [r for r in all_rows.json() if r["stat_month"] == 2]
         assert len(feb_rows) == 1
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Setup POST .../usage 500s (same root cause as test_add_usage_stats above), "
-        "so this never reaches its own PUT .../usage/{id} assertion (update_usage_stats, "
-        "app/api/v1/database_subscriptions.py:969, has the identical missing-eager-load "
-        "bug). Confirmed via traceback. Not fixed here per policy -- flagged for the "
-        "same follow-up PR."
-    )
     async def test_put_usage_stats_partial_update(
         self, client, staff_auth_header, subscription_data
     ):
@@ -645,12 +616,6 @@ class TestUsageStatistics:
         assert updated.json()["total_item_requests"] == 999
         assert updated.json()["searches_regular"] == 50
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Setup POST .../usage 500s (same root cause as test_add_usage_stats above), so "
-        "this test never reaches its own DELETE assertion. Confirmed via traceback. Not "
-        "fixed here per policy -- flagged for the same follow-up PR."
-    )
     async def test_delete_usage_stats(self, client, staff_auth_header, subscription_data):
         """DELETE removes the row."""
         create_response = await client.post(
@@ -679,14 +644,6 @@ class TestUsageStatistics:
         )
         assert deleted.status_code == status.HTTP_204_NO_CONTENT
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Setup POSTs to .../usage 500 (same root cause as test_add_usage_stats above) "
-        "before this test ever reaches the /reports/usage assertions -- the report "
-        "endpoint itself does NOT have this bug (it computes cost_per_use via "
-        "estimate_cost_per_use() rather than the lazy model property). Confirmed via "
-        "traceback. Not fixed here per policy -- flagged for the same follow-up PR."
-    )
     async def test_usage_report_json_preview(self, client, staff_auth_header, subscription_data):
         """JSON preview aggregates monthly stats per subscription."""
         sub_id = (
@@ -722,12 +679,6 @@ class TestUsageStatistics:
         assert our_row["total_item_requests"] == 225  # 100 + 50 + 75
         assert our_row["searches_regular"] == 112  # 50 + 25 + 37
 
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Setup POST to .../usage 500s (same root cause as test_add_usage_stats above) "
-        "before this test ever reaches the TSV download assertions. Confirmed via "
-        "traceback. Not fixed here per policy -- flagged for the same follow-up PR."
-    )
     async def test_usage_report_tsv_download(self, client, staff_auth_header, subscription_data):
         """TSV download contains Report_Header and DR_D1 columns."""
         sub_id = (

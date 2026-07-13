@@ -241,10 +241,7 @@ async def list_works(
 
     if format == "jsonld":
         # Return JSON-LD graph
-        jsonld_works = [
-            bibframe_rdf_service.work_to_jsonld(w, embed_context=False)
-            for w in works
-        ]
+        jsonld_works = [bibframe_rdf_service.work_to_jsonld(w, embed_context=False) for w in works]
         return create_linked_data_response(
             {
                 "@context": bibframe_rdf_service.JSONLD_CONTEXT,
@@ -263,12 +260,8 @@ async def list_works(
                 subtitle=w.subtitle,
                 work_type=str(w.work_type) if w.work_type else None,
                 language=w.language,
-                contributors=[
-                    WorkListContributor(id=c.id, name=c.name) for c in w.contributors
-                ],
-                subjects=[
-                    WorkListSubject(id=s.id, label=s.label) for s in w.subjects
-                ],
+                contributors=[WorkListContributor(id=c.id, name=c.name) for c in w.contributors],
+                subjects=[WorkListSubject(id=s.id, label=s.label) for s in w.subjects],
                 created_at=None,
             )
             for w in works
@@ -305,13 +298,19 @@ async def get_work(
     - Authority links for the work itself
     - Instances with their own contributors (if requested)
     """
-    query = select(BibframeWork).where(BibframeWork.id == work_id).options(
-        # Load contributors and their relationships
-        selectinload(BibframeWork.contributors).selectinload(BibframeContributor.authority_links),
-        # Load subjects and their relationships
-        selectinload(BibframeWork.subjects),
-        # Load work authority links
-        selectinload(BibframeWork.authority_links),
+    query = (
+        select(BibframeWork)
+        .where(BibframeWork.id == work_id)
+        .options(
+            # Load contributors and their relationships
+            selectinload(BibframeWork.contributors).selectinload(
+                BibframeContributor.authority_links
+            ),
+            # Load subjects and their relationships
+            selectinload(BibframeWork.subjects),
+            # Load work authority links
+            selectinload(BibframeWork.authority_links),
+        )
     )
 
     if include_instances:
@@ -373,11 +372,15 @@ async def get_work(
         "instances": [
             {"id": i.id, "title": i.title, "isbn": i.isbn_13, "publisher": i.publisher}
             for i in (work.instances or [])
-        ] if include_instances else None,
+        ]
+        if include_instances
+        else None,
         "authority_links": [
             {"source": l.source, "authority_id": l.authority_id, "uri": l.authority_uri}
             for l in work.authority_links
-        ] if include_authorities else None,
+        ]
+        if include_authorities
+        else None,
         "source": work.source,
         "created_at": None,
         "updated_at": None,
@@ -434,9 +437,7 @@ async def create_work(
     # Link subjects if provided
     if work_data.subject_ids:
         for subj_id in work_data.subject_ids:
-            await db.execute(
-                work_subjects.insert().values(work_id=work.id, subject_id=subj_id)
-            )
+            await db.execute(work_subjects.insert().values(work_id=work.id, subject_id=subj_id))
         await db.commit()
 
     return WorkResponse.model_validate(work)
@@ -548,8 +549,7 @@ async def list_instances(
 
     if format == "jsonld":
         jsonld_instances = [
-            bibframe_rdf_service.instance_to_jsonld(i, embed_context=False)
-            for i in instances
+            bibframe_rdf_service.instance_to_jsonld(i, embed_context=False) for i in instances
         ]
         return create_linked_data_response(
             {
@@ -591,9 +591,13 @@ async def get_instance(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a single BIBFRAME Instance with content negotiation."""
-    query = select(BibframeInstance).where(BibframeInstance.id == instance_id).options(
-        selectinload(BibframeInstance.contributors),
-        selectinload(BibframeInstance.authority_links),
+    query = (
+        select(BibframeInstance)
+        .where(BibframeInstance.id == instance_id)
+        .options(
+            selectinload(BibframeInstance.contributors),
+            selectinload(BibframeInstance.authority_links),
+        )
     )
 
     if include_work:
@@ -648,11 +652,15 @@ async def get_instance(
         "work": {
             "id": instance.work.id,
             "title": instance.work.title,
-        } if instance.work else None,
+        }
+        if instance.work
+        else None,
         "items": [
             {"id": it.id, "barcode": it.barcode, "status": it.circulation_status}
             for it in (instance.items or [])
-        ] if include_items else None,
+        ]
+        if include_items
+        else None,
         "created_at": instance.created_at.isoformat() if instance.created_at else None,
     }
 
@@ -788,9 +796,13 @@ async def get_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a single BIBFRAME Item with content negotiation."""
-    query = select(BibframeItem).where(BibframeItem.id == item_id).options(
-        selectinload(BibframeItem.instance),
-        selectinload(BibframeItem.authority_links),
+    query = (
+        select(BibframeItem)
+        .where(BibframeItem.id == item_id)
+        .options(
+            selectinload(BibframeItem.instance),
+            selectinload(BibframeItem.authority_links),
+        )
     )
 
     result = await db.execute(query)
@@ -827,7 +839,9 @@ async def get_item(
         "instance": {
             "id": item.instance.id,
             "title": item.instance.title,
-        } if item.instance else None,
+        }
+        if item.instance
+        else None,
         "created_at": item.created_at.isoformat() if item.created_at else None,
     }
 
@@ -929,7 +943,9 @@ async def get_contributor(
     }
 
 
-@router.post("/contributors", response_model=ContributorResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/contributors", response_model=ContributorResponse, status_code=status.HTTP_201_CREATED
+)
 @limiter.limit("30/minute")
 async def create_contributor(
     request: Request,
@@ -1048,13 +1064,20 @@ async def convert_marc_to_bibframe(
     elif data.marc_json:
         # For JSON, we need to convert to pymarc Record first
         # This is a simplified approach
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="MARC JSON not yet supported. Use MARC XML.")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="MARC JSON not yet supported. Use MARC XML.",
+        )
     elif data.catalog_item_id:
         # Convert from existing catalog item
-        catalog_item = await get_or_404(db, CatalogItem, data.catalog_item_id, "Catalog item not found")
+        catalog_item = await get_or_404(
+            db, CatalogItem, data.catalog_item_id, "Catalog item not found"
+        )
         result = marc_to_bibframe_service.convert_catalog_item(catalog_item)
     else:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Provide marc_xml or catalog_item_id")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Provide marc_xml or catalog_item_id"
+        )
 
     if not result or not result.get("work"):
         return MarcToBibframeResponse(
@@ -1093,7 +1116,9 @@ async def convert_marc_to_bibframe(
 
     return MarcToBibframeResponse(
         work=WorkResponse.model_validate(result["work"]) if result.get("work") else None,
-        instance=InstanceResponse.model_validate(result["instance"]) if result.get("instance") else None,
+        instance=InstanceResponse.model_validate(result["instance"])
+        if result.get("instance")
+        else None,
         warnings=result.get("warnings", []),
     )
 
@@ -1200,8 +1225,7 @@ async def import_from_loc(
             title=work.title,
         ),
         instances=[
-            LocImportInstanceInfo(id=i.id, title=i.title, isbn=i.isbn_13)
-            for i in saved_instances
+            LocImportInstanceInfo(id=i.id, title=i.title, isbn=i.isbn_13) for i in saved_instances
         ],
         contributors_count=len(result.get("contributors", [])),
         subjects_count=len(result.get("subjects", [])),
@@ -1266,7 +1290,10 @@ async def get_instance_schema_org(
         select(BibframeInstance)
         .where(BibframeInstance.id == instance_id)
         .options(
-            selectinload(BibframeInstance.work),
+            # instance_to_schema_org reads work.contributors -- load the nested
+            # hop, not just the work, or the sync call lazy-loads it and raises
+            # MissingGreenlet.
+            selectinload(BibframeInstance.work).selectinload(BibframeWork.contributors),
             selectinload(BibframeInstance.items),
         )
     )
@@ -1363,10 +1390,7 @@ async def export_rdf(
         instances = result.scalars().all()
 
     if data.item_ids:
-        result = await db.execute(
-            select(BibframeItem)
-            .where(BibframeItem.id.in_(data.item_ids))
-        )
+        result = await db.execute(select(BibframeItem).where(BibframeItem.id.in_(data.item_ids)))
         items = result.scalars().all()
 
     output = bibframe_rdf_service.export_graph(
@@ -1413,7 +1437,9 @@ async def list_authority_links(
     return result.scalars().all()
 
 
-@router.post("/authority-links", response_model=AuthorityLinkResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/authority-links", response_model=AuthorityLinkResponse, status_code=status.HTTP_201_CREATED
+)
 @limiter.limit("30/minute")
 async def create_authority_link(
     request: Request,
@@ -1460,11 +1486,12 @@ async def lookup_authority(
     try:
         authority_source = AuthoritySource(source.lower())
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Unknown authority source: {source}") from None
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=f"Unknown authority source: {source}"
+        ) from None
 
     result = await db.execute(
-        select(AuthorityLink)
-        .where(
+        select(AuthorityLink).where(
             AuthorityLink.source == authority_source,
             AuthorityLink.authority_id == authority_id,
         )
@@ -1488,6 +1515,3 @@ async def lookup_authority(
             for l in links
         ],
     }
-
-
-
