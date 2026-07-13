@@ -31,6 +31,7 @@ async def meetings_across_time(test_db):
         end_time=now - timedelta(days=365) + timedelta(hours=2),
         location="Main Branch",
         is_cancelled=False,
+        notice_status="posted",
     )
     upcoming = BoardMeeting(
         meeting_type="regular",
@@ -41,6 +42,7 @@ async def meetings_across_time(test_db):
         end_time=now + timedelta(days=30) + timedelta(hours=2),
         location="Main Branch",
         is_cancelled=False,
+        notice_status="posted",
     )
     cancelled = BoardMeeting(
         meeting_type="regular",
@@ -48,6 +50,7 @@ async def meetings_across_time(test_db):
         description="Should not appear",
         scheduled_date=now + timedelta(days=14),
         is_cancelled=True,
+        notice_status="posted",
     )
     test_db.add_all([past, upcoming, cancelled])
     await test_db.commit()
