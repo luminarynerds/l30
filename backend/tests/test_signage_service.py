@@ -66,23 +66,6 @@ class TestSignageService:
         assert display.status == "active"
 
     @pytest.mark.asyncio
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/services/signage_service.py:120 SignageService.list_displays() builds its "
-        "count query as `select(func.count(SignageDisplay.id)).select_from(select(SignageDisplay)"
-        ".where(...))` -- referencing the OUTER SignageDisplay.id column while also "
-        "select_from()-ing an unrelated, uncorrelated subquery. SQLAlchemy has no join "
-        "condition between them (confirmed via the emitted SAWarning: 'SELECT statement "
-        'has a cartesian product between FROM element(s) "signage_display" and FROM '
-        'element "anon_1"\'), so the count is a CARTESIAN PRODUCT: rows_matching_filter '
-        "x total_rows_in_table, not just rows_matching_filter. With 5 displays this counted "
-        "5x5=25 instead of 5. Every paginated /signage/displays list response reports a "
-        "wildly wrong `total` in production, not just in this test. Confirmed by reading "
-        "the query and the warning in test output. Not fixed here per policy (never touch "
-        "app/ code) -- flagged for a follow-up PR to build the count query as "
-        "`select(func.count()).select_from(SignageDisplay).where(...)` (same filters, no "
-        "nested subquery) instead."
-    )
     async def test_list_displays(self, db: AsyncSession):
         """Test listing displays with filtering."""
         service = SignageService(db)
@@ -446,22 +429,6 @@ class TestSignageAnalyticsService:
         assert event.event_type == "view_start"
 
     @pytest.mark.asyncio
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/services/signage_service.py:638 SignageAnalyticsService.record_event() creates "
-        "a SignageAnalytics row with display_id/content_id/event_type/event_data/date only "
-        "-- it never sets view_count, interaction_count, or total_display_time_seconds based "
-        "on event_type, so every recorded event's counters default to 0 (see "
-        "app/models/signage.py:330-332, Column(..., default=0)). get_display_analytics() "
-        "then sums those always-zero counters, so total_views/total_interactions/"
-        "total_display_time are ALWAYS 0 no matter how many 'view_start'/'view_end'/"
-        "'interaction' events are recorded -- the entire signage analytics dashboard is "
-        "broken in production, not just in this test. Confirmed by reading both methods "
-        "and the model. Not fixed here per policy (never touch app/ code) -- flagged for a "
-        "follow-up PR to have record_event translate event_type into the matching counter "
-        "increment (e.g. view_start/view_end -> view_count=1, interaction -> "
-        "interaction_count=1)."
-    )
     async def test_get_display_analytics(self, db: AsyncSession):
         """Test getting display analytics summary."""
         service = SignageAnalyticsService(db)
@@ -475,18 +442,23 @@ class TestSignageAnalyticsService:
             title="Analytics Content", content_type="announcement"
         )
 
-        # Record events
+        # One complete view (start + end), plus one interaction.
         await service.record_event(
             display_id=display.id, content_id=content.id, event_type="view_start"
         )
         await service.record_event(
             display_id=display.id, content_id=content.id, event_type="view_end"
         )
+        await service.record_event(
+            display_id=display.id, content_id=content.id, event_type="interaction"
+        )
 
         analytics = await service.get_display_analytics(display_id=display.id)
 
         assert analytics["display_id"] == display.id
-        assert analytics["total_views"] == 2
+        # view_end closes the view view_start opened -- one view, not two.
+        assert analytics["total_views"] == 1
+        assert analytics["total_interactions"] == 1
 
 
 # Performance Tests
@@ -494,12 +466,6 @@ class TestSignagePerformance:
     """Test performance characteristics."""
 
     @pytest.mark.asyncio
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "Same cartesian-count bug as TestSignageService.test_list_displays above -- with "
-        "100 displays the count query returns 100x100=10000. Not fixed here per policy -- "
-        "flagged for the same follow-up PR."
-    )
     async def test_bulk_display_creation(self, db: AsyncSession):
         """Test creating many displays efficiently."""
         service = SignageService(db)
@@ -518,14 +484,6 @@ class TestSignagePerformance:
         assert len(displays) == 100
 
     @pytest.mark.asyncio
-    @pytest.mark.skip(
-        reason="QUARANTINED 2026-07-13 (W1 rebaseline): REAL PRODUCT BUG, not test rot. "
-        "app/services/signage_service.py:262 SignageContentService.list_content() has the "
-        "identical uncorrelated-subquery cartesian-count bug as "
-        "TestSignageService.test_list_displays above -- with 50 content items (25 "
-        "matching the 'announcement' filter), the count query returns 25x50=1250 instead "
-        "of 25. Not fixed here per policy -- flagged for the same follow-up PR."
-    )
     async def test_content_filtering_performance(self, db: AsyncSession):
         """Test filtering content performance."""
         service = SignageContentService(db)

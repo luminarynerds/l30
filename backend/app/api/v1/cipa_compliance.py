@@ -9,6 +9,7 @@ Provides endpoints for Children's Internet Protection Act compliance:
 - Computer session management
 - CIPA compliance reporting
 """
+
 from app.core.logging import get_logger
 import os
 import secrets
@@ -66,7 +67,9 @@ router = APIRouter(prefix="/cipa", tags=["cipa-compliance"])
 # =============================================================================
 
 
-@router.post("/policy/accept", response_model=PolicyAcceptanceResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/policy/accept", response_model=PolicyAcceptanceResponse, status_code=status.HTTP_201_CREATED
+)
 async def accept_internet_policy(  # noqa: role-check -- public CIPA policy acceptance, optional auth
     request: Request,
     acceptance: PolicyAcceptanceRequest,
@@ -99,7 +102,7 @@ async def accept_internet_policy(  # noqa: role-check -- public CIPA policy acce
     except ValueError:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid policy type. Must be one of: {[p.value for p in PolicyType]}"
+            detail=f"Invalid policy type. Must be one of: {[p.value for p in PolicyType]}",
         ) from None
 
     # Minors must accept the minor-specific policy
@@ -167,9 +170,7 @@ async def check_policy_acceptance(
     cutoff = now - timedelta(hours=24)
 
     # Build query based on provided parameters
-    query = select(InternetPolicyAcceptance).where(
-        InternetPolicyAcceptance.accepted_at >= cutoff
-    )
+    query = select(InternetPolicyAcceptance).where(InternetPolicyAcceptance.accepted_at >= cutoff)
 
     if session_id:
         query = query.where(InternetPolicyAcceptance.session_id == session_id)
@@ -180,7 +181,7 @@ async def check_policy_acceptance(
     else:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Must provide session_id, workstation_id, or be logged in"
+            detail="Must provide session_id, workstation_id, or be logged in",
         )
 
     query = query.order_by(InternetPolicyAcceptance.accepted_at.desc()).limit(1)
@@ -337,7 +338,7 @@ async def create_filter_bypass(
     if patron.is_minor:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Filter bypass is only available for adults (18+)"
+            detail="Filter bypass is only available for adults (18+)",
         )
 
     # Check for existing active bypass on this workstation
@@ -353,7 +354,7 @@ async def create_filter_bypass(
     if existing.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="An active bypass already exists for this workstation"
+            detail="An active bypass already exists for this workstation",
         )
 
     # Validate reason
@@ -362,7 +363,7 @@ async def create_filter_bypass(
     except ValueError:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid reason. Must be one of: {[r.value for r in BypassReason]}"
+            detail=f"Invalid reason. Must be one of: {[r.value for r in BypassReason]}",
         ) from None
 
     # Calculate bypass window
@@ -446,9 +447,7 @@ async def list_filter_bypasses(
         )
 
     # Get total count
-    count_result = await db.execute(
-        select(func.count(FilterBypassModel.id)).select_from(query.subquery())
-    )
+    count_result = await db.execute(select(func.count()).select_from(query.subquery()))
     total = count_result.scalar() or 0
 
     # Get active count
@@ -484,20 +483,22 @@ async def list_filter_bypasses(
         patron = users_by_id.get(bypass.patron_id)
         approver = users_by_id.get(bypass.approved_by_id)
 
-        bypass_responses.append(FilterBypassResponse(
-            id=bypass.id,
-            patron_id=bypass.patron_id,
-            patron_name=patron.full_name if patron else "Unknown",
-            approved_by_name=approver.full_name if approver else "Unknown",
-            reason=bypass.reason.value,
-            reason_details=bypass.reason_details,
-            workstation_id=bypass.workstation_id,
-            status=bypass.status.value,
-            bypass_start=bypass.bypass_start,
-            bypass_end=bypass.bypass_end,
-            duration_minutes=bypass.duration_minutes,
-            created_at=bypass.created_at,
-        ))
+        bypass_responses.append(
+            FilterBypassResponse(
+                id=bypass.id,
+                patron_id=bypass.patron_id,
+                patron_name=patron.full_name if patron else "Unknown",
+                approved_by_name=approver.full_name if approver else "Unknown",
+                reason=bypass.reason.value,
+                reason_details=bypass.reason_details,
+                workstation_id=bypass.workstation_id,
+                status=bypass.status.value,
+                bypass_start=bypass.bypass_start,
+                bypass_end=bypass.bypass_end,
+                duration_minutes=bypass.duration_minutes,
+                created_at=bypass.created_at,
+            )
+        )
 
     return FilterBypassListResponse(
         bypasses=bypass_responses,
@@ -523,7 +524,7 @@ async def revoke_filter_bypass(
     if bypass.status != BypassStatus.ACTIVE:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Bypass is not active (status: {bypass.status})"
+            detail=f"Bypass is not active (status: {bypass.status})",
         )
 
     # Revoke the bypass
@@ -567,7 +568,9 @@ async def revoke_filter_bypass(
 # =============================================================================
 
 
-@router.post("/session/start", response_model=ComputerSessionResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/session/start", response_model=ComputerSessionResponse, status_code=status.HTTP_201_CREATED
+)
 async def start_computer_session(
     request: Request,
     session_request: ComputerSessionStart,
@@ -592,7 +595,7 @@ async def start_computer_session(
     if existing.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Workstation already has an active session"
+            detail="Workstation already has an active session",
         )
 
     # Determine patron info
@@ -692,7 +695,7 @@ async def end_computer_session(
     if session.status != ComputerSessionStatus.ACTIVE:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Session is not active (status: {session.status})"
+            detail=f"Session is not active (status: {session.status})",
         )
 
     # End the session
@@ -710,8 +713,7 @@ async def end_computer_session(
         patron_name = patron.full_name if patron else None
 
     logger.info(
-        f"Computer session ended: session_id={session_id}, "
-        f"duration={session.duration_minutes}min"
+        f"Computer session ended: session_id={session_id}, duration={session.duration_minutes}min"
     )
 
     return ComputerSessionResponse(
@@ -749,12 +751,11 @@ async def get_active_sessions(
     Provides real-time view of computer lab usage for monitoring.
     """
     from ...core.branch_resolver import label_to_branch_id
+
     if branch_id is None:
         branch_id = label_to_branch_id(branch_location)
 
-    query = select(ComputerSession).where(
-        ComputerSession.status == ComputerSessionStatus.ACTIVE
-    )
+    query = select(ComputerSession).where(ComputerSession.status == ComputerSessionStatus.ACTIVE)
 
     if branch_id is not None:
         query = query.where(ComputerSession.branch_id == branch_id)
@@ -779,26 +780,28 @@ async def get_active_sessions(
         if session.is_overtime:
             overtime_count += 1
 
-        session_responses.append(ComputerSessionResponse(
-            id=session.id,
-            session_token=session.session_token,
-            patron_id=session.patron_id,
-            patron_name=patron_name,
-            workstation_id=session.workstation_id,
-            branch_id=session.branch_id,
-            branch_location=session.branch_location,
-            status=session.status.value,
-            is_minor=session.is_minor,
-            content_filtering_enabled=session.content_filtering_enabled,
-            minor_filtering_enabled=session.minor_filtering_enabled,
-            started_at=session.started_at,
-            scheduled_end=session.scheduled_end,
-            ended_at=session.ended_at,
-            duration_minutes=session.duration_minutes,
-            max_duration_minutes=session.max_duration_minutes,
-            extension_count=session.extension_count,
-            is_overtime=session.is_overtime,
-        ))
+        session_responses.append(
+            ComputerSessionResponse(
+                id=session.id,
+                session_token=session.session_token,
+                patron_id=session.patron_id,
+                patron_name=patron_name,
+                workstation_id=session.workstation_id,
+                branch_id=session.branch_id,
+                branch_location=session.branch_location,
+                status=session.status.value,
+                is_minor=session.is_minor,
+                content_filtering_enabled=session.content_filtering_enabled,
+                minor_filtering_enabled=session.minor_filtering_enabled,
+                started_at=session.started_at,
+                scheduled_end=session.scheduled_end,
+                ended_at=session.ended_at,
+                duration_minutes=session.duration_minutes,
+                max_duration_minutes=session.max_duration_minutes,
+                extension_count=session.extension_count,
+                is_overtime=session.is_overtime,
+            )
+        )
 
     # Get unique workstations in use
     workstations_in_use = len(set(s.workstation_id for s in sessions))
@@ -862,9 +865,7 @@ async def get_cipa_dashboard(
 
     # Sessions today
     sessions_today_result = await db.execute(
-        select(func.count(ComputerSession.id)).where(
-            ComputerSession.started_at >= today_start
-        )
+        select(func.count(ComputerSession.id)).where(ComputerSession.started_at >= today_start)
     )
     sessions_today = sessions_today_result.scalar() or 0
 
@@ -889,21 +890,15 @@ async def get_cipa_dashboard(
 
     # Bypass requests today
     bypass_today_result = await db.execute(
-        select(func.count(FilterBypassModel.id)).where(
-            FilterBypassModel.created_at >= today_start
-        )
+        select(func.count(FilterBypassModel.id)).where(FilterBypassModel.created_at >= today_start)
     )
     bypass_requests_today = bypass_today_result.scalar() or 0
 
     # Overtime sessions
     overtime_result = await db.execute(
-        select(ComputerSession).where(
-            ComputerSession.status == ComputerSessionStatus.ACTIVE
-        )
+        select(ComputerSession).where(ComputerSession.status == ComputerSessionStatus.ACTIVE)
     )
-    overtime_sessions = sum(
-        1 for s in overtime_result.scalars().all() if s.is_overtime
-    )
+    overtime_sessions = sum(1 for s in overtime_result.scalars().all() if s.is_overtime)
 
     # Expiring bypasses (within 15 minutes)
     expiring_threshold = now + timedelta(minutes=15)
@@ -936,8 +931,12 @@ async def get_cipa_dashboard(
         minor_sessions_today=minor_sessions_today,
         policy_acceptances_today=policy_acceptances_today,
         bypass_requests_today=bypass_requests_today,
-        filtering_enabled_rate=1.0 if active_sessions == 0 else (active_sessions - active_bypasses) / active_sessions,
-        policy_acceptance_compliance=1.0 if sessions_today == 0 else min(1.0, policy_acceptances_today / sessions_today),
+        filtering_enabled_rate=1.0
+        if active_sessions == 0
+        else (active_sessions - active_bypasses) / active_sessions,
+        policy_acceptance_compliance=1.0
+        if sessions_today == 0
+        else min(1.0, policy_acceptances_today / sessions_today),
         overtime_sessions=overtime_sessions,
         expiring_bypasses=expiring_bypasses,
     )
@@ -965,6 +964,7 @@ async def generate_cipa_report(
         )
     )
     from ...core.branch_resolver import label_to_branch_id
+
     report_branch_id = report_request.branch_id
     if report_branch_id is None:
         report_branch_id = label_to_branch_id(report_request.branch_location)
@@ -1092,4 +1092,3 @@ async def get_bypass__bypass_id__revoke_status(
 ):
     """Check status for /bypass/{bypass_id}/revoke action."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
