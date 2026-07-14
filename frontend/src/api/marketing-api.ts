@@ -10,7 +10,7 @@
  * - Interest categories
  * - New arrival alerts
  * - Email preferences
- * - Campaign analytics
+ * - Marketing analytics
  */
 
 import { fetchApi, isApiError } from '@/lib/api-client'
@@ -48,25 +48,6 @@ export interface InterestCategoryCreate {
 }
 
 // ==================== Newsletter Subscription Types ====================
-
-export interface NewsletterSubscription {
-  id: number
-  user_id: number | null
-  email: string
-  first_name: string | null
-  last_name: string | null
-  status: SubscriptionStatus
-  frequency: NewsletterFrequency
-  consent_given: boolean
-  consent_date: string | null
-  consent_source: ConsentSource
-  double_optin_confirmed_at: string | null
-  unsubscribed_at: string | null
-  unsubscribe_reason: UnsubscribeReason | null
-  created_at: string
-  updated_at: string | null
-  interests: InterestCategory[]
-}
 
 export interface NewsletterSignupRequest {
   email: string
@@ -110,53 +91,6 @@ export interface NewArrivalAlertCreate {
   frequency?: NewsletterFrequency
 }
 
-// ==================== Campaign Types ====================
-
-export interface MarketingCampaign {
-  id: number
-  name: string
-  description: string | null
-  campaign_type: 'newsletter' | 'promotion' | 'announcement' | 'event' | 'survey'
-  status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'paused' | 'cancelled'
-  subject: string
-  content: string
-  target_interests: number[]
-  target_segments: string[]
-  scheduled_at: string | null
-  sent_at: string | null
-  created_by: number
-  created_at: string
-  updated_at: string | null
-  stats?: CampaignStats
-}
-
-export interface CampaignStats {
-  total_recipients: number
-  delivered: number
-  opened: number
-  clicked: number
-  unsubscribed: number
-  bounced: number
-  open_rate: number
-  click_rate: number
-  unsubscribe_rate: number
-}
-
-export interface CampaignCreate {
-  name: string
-  description?: string
-  campaign_type: MarketingCampaign['campaign_type']
-  subject: string
-  content: string
-  target_interests?: number[]
-  target_segments?: string[]
-  scheduled_at?: string
-}
-
-export interface CampaignUpdate extends Partial<CampaignCreate> {
-  status?: MarketingCampaign['status']
-}
-
 // ==================== Analytics Types ====================
 
 export interface MarketingAnalytics {
@@ -170,20 +104,6 @@ export interface MarketingAnalytics {
   subscribers_by_frequency: Record<NewsletterFrequency, number>
   subscribers_by_interest: { interest: string; count: number }[]
   subscriber_trend: { date: string; count: number }[]
-}
-
-export interface SubscriberListResponse {
-  subscribers: NewsletterSubscription[]
-  total: number
-  page: number
-  per_page: number
-}
-
-export interface CampaignListResponse {
-  campaigns: MarketingCampaign[]
-  total: number
-  page: number
-  per_page: number
 }
 
 // ==================== Newsletter API Functions ====================
@@ -440,122 +360,6 @@ export async function updatePreferencesByToken(
   }
 }
 
-// ==================== Admin Campaign API Functions ====================
-
-export async function getCampaigns(
-  authToken: string,
-  options?: {
-    page?: number
-    per_page?: number
-    status?: MarketingCampaign['status']
-    campaign_type?: MarketingCampaign['campaign_type']
-  }
-): Promise<CampaignListResponse> {
-  try {
-    const params = new URLSearchParams()
-    if (options?.page) params.set('page', options.page.toString())
-    if (options?.per_page) params.set('per_page', options.per_page.toString())
-    if (options?.status) params.set('status', options.status)
-    if (options?.campaign_type) params.set('campaign_type', options.campaign_type)
-    const queryString = params.toString() ? `?${params.toString()}` : ''
-    return await fetchApi<CampaignListResponse>(`/marketing/admin/campaigns${queryString}`, {
-      token: authToken,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch campaigns')
-    }
-    throw error
-  }
-}
-
-export async function getCampaign(
-  authToken: string,
-  campaignId: number
-): Promise<MarketingCampaign> {
-  try {
-    return await fetchApi<MarketingCampaign>(`/marketing/admin/campaigns/${campaignId}`, {
-      token: authToken,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch campaign')
-    }
-    throw error
-  }
-}
-
-export async function createCampaign(
-  authToken: string,
-  data: CampaignCreate
-): Promise<MarketingCampaign> {
-  try {
-    return await fetchApi<MarketingCampaign>('/marketing/admin/campaigns', {
-      method: 'POST',
-      token: authToken,
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to create campaign')
-    }
-    throw error
-  }
-}
-
-export async function updateCampaign(
-  authToken: string,
-  campaignId: number,
-  data: CampaignUpdate
-): Promise<MarketingCampaign> {
-  try {
-    return await fetchApi<MarketingCampaign>(`/marketing/admin/campaigns/${campaignId}`, {
-      method: 'PUT',
-      token: authToken,
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to update campaign')
-    }
-    throw error
-  }
-}
-
-export async function deleteCampaign(
-  authToken: string,
-  campaignId: number
-): Promise<{ message: string }> {
-  try {
-    return await fetchApi<{ message: string }>(`/marketing/admin/campaigns/${campaignId}`, {
-      method: 'DELETE',
-      token: authToken,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to delete campaign')
-    }
-    throw error
-  }
-}
-
-export async function sendCampaign(
-  authToken: string,
-  campaignId: number
-): Promise<{ message: string; recipients: number }> {
-  try {
-    return await fetchApi<{ message: string; recipients: number }>(`/marketing/admin/campaigns/${campaignId}/send`, {
-      method: 'POST',
-      token: authToken,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to send campaign')
-    }
-    throw error
-  }
-}
-
 // ==================== Admin Analytics API Functions ====================
 
 export async function getMarketingAnalytics(
@@ -579,133 +383,5 @@ export async function getMarketingAnalytics(
   }
 }
 
-export async function getSubscribers(
-  authToken: string,
-  options?: {
-    page?: number
-    per_page?: number
-    status?: SubscriptionStatus
-    search?: string
-  }
-): Promise<SubscriberListResponse> {
-  const params = new URLSearchParams()
-  if (options?.page) params.set('page', options.page.toString())
-  if (options?.per_page) params.set('per_page', options.per_page.toString())
-  if (options?.status) params.set('status', options.status)
-  if (options?.search) params.set('search', options.search)
-  const queryString = params.toString() ? `?${params.toString()}` : ''
-  try {
-    return await fetchApi<SubscriberListResponse>(`/marketing/admin/subscribers${queryString}`, {
-      token: authToken,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch subscribers')
-    }
-    throw error
-  }
-}
-
-// ==================== Helper Functions ====================
-
-export function getFrequencyLabel(frequency: NewsletterFrequency): string {
-  switch (frequency) {
-    case 'daily':
-      return 'Daily'
-    case 'weekly':
-      return 'Weekly'
-    case 'biweekly':
-      return 'Bi-weekly'
-    case 'monthly':
-      return 'Monthly'
-    default:
-      return frequency
-  }
-}
-
-export function getStatusLabel(status: SubscriptionStatus): string {
-  switch (status) {
-    case 'active':
-      return 'Active'
-    case 'pending':
-      return 'Pending Confirmation'
-    case 'unsubscribed':
-      return 'Unsubscribed'
-    case 'bounced':
-      return 'Bounced'
-    default:
-      return status
-  }
-}
-
-export function getStatusColor(status: SubscriptionStatus): string {
-  switch (status) {
-    case 'active':
-      return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
-    case 'pending':
-      return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
-    case 'unsubscribed':
-      return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
-    case 'bounced':
-      return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400'
-    default:
-      return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
-  }
-}
-
-export function getCampaignStatusLabel(status: MarketingCampaign['status']): string {
-  switch (status) {
-    case 'draft':
-      return 'Draft'
-    case 'scheduled':
-      return 'Scheduled'
-    case 'sending':
-      return 'Sending'
-    case 'sent':
-      return 'Sent'
-    case 'paused':
-      return 'Paused'
-    case 'cancelled':
-      return 'Cancelled'
-    default:
-      return status
-  }
-}
-
-export function getCampaignStatusColor(status: MarketingCampaign['status']): string {
-  switch (status) {
-    case 'draft':
-      return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
-    case 'scheduled':
-      return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light'
-    case 'sending':
-      return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
-    case 'sent':
-      return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
-    case 'paused':
-      return 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
-    case 'cancelled':
-      return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400'
-    default:
-      return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
-  }
-}
-
-export function getCampaignTypeLabel(type: MarketingCampaign['campaign_type']): string {
-  switch (type) {
-    case 'newsletter':
-      return 'Newsletter'
-    case 'promotion':
-      return 'Promotion'
-    case 'announcement':
-      return 'Announcement'
-    case 'event':
-      return 'Event'
-    case 'survey':
-      return 'Survey'
-    default:
-      return type
-  }
-}
 
 

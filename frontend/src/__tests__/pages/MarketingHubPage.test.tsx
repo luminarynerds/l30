@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, vi, beforeAll } from 'vitest'
+import '@testing-library/jest-dom'
 import { screen, within, fireEvent } from '@testing-library/react'
 import { render } from '../utils/test-utils'
 
@@ -60,9 +61,6 @@ vi.mock('@/components/marketing-hub/StatsHeader', () => ({
 vi.mock('@/components/marketing-hub/HistoryTab', () => ({
   HistoryTab: () => <div data-testid="history-tab" />,
 }))
-vi.mock('@/components/marketing-hub/CampaignsTab', () => ({
-  CampaignsTab: () => <div data-testid="campaigns-tab" />,
-}))
 vi.mock('@/components/marketing-hub/AnalyticsTab', () => ({
   AnalyticsTab: () => <div data-testid="analytics-tab" />,
 }))
@@ -102,7 +100,7 @@ describe('MarketingHubPage', () => {
     mockFeatures.marketing_enabled = true
   })
 
-  it('renders 5 tabs in the canonical order with ARIA roles when all flags are on', () => {
+  it('renders 4 tabs in the canonical order with ARIA roles when all flags are on', () => {
     mockFeatures.ai_tools_enabled = true
     mockFeatures.outreach_enabled = true
 
@@ -110,11 +108,10 @@ describe('MarketingHubPage', () => {
 
     const tablist = getTablist()
     const tabs = within(tablist).getAllByRole('tab')
-    expect(tabs).toHaveLength(5)
+    expect(tabs).toHaveLength(4)
     expect(tabs.map((t) => t.textContent?.trim())).toEqual([
       'Create',
       'History',
-      'Campaigns',
       'Analytics',
       'Directory',
     ])
@@ -142,7 +139,7 @@ describe('MarketingHubPage', () => {
     // Every directory link preserved from the old MarketingHubNavigationPage,
     // except the self-referential "Marketing Hub" entry (dropped intentionally).
     const expectedLinks: Array<[string, string]> = [
-      ['Campaigns', '/staff/marketing'],
+      ['Interest Categories', '/staff/marketing'],
       ['Outreach', '/staff/outreach'],
       ['Social Sharing', '/staff/admin/social-sharing'],
       ['Sharing Analytics', '/staff/admin/analytics/sharing'],
@@ -154,7 +151,7 @@ describe('MarketingHubPage', () => {
     }
 
     // Both category headings present.
-    expect(within(panel).getByText('Campaigns', { selector: 'h2' })).toBeInTheDocument()
+    expect(within(panel).getByText('Outreach', { selector: 'h2' })).toBeInTheDocument()
     expect(within(panel).getByText('Analytics', { selector: 'h2' })).toBeInTheDocument()
   })
 
@@ -170,8 +167,8 @@ describe('MarketingHubPage', () => {
     // outreach-gated links are gone.
     expect(within(panel).queryByRole('link', { name: /Outreach/i })).toBeNull()
     expect(within(panel).queryByRole('link', { name: /Journey Analytics/i })).toBeNull()
-    // Outreach-gated "Campaigns" link is also gone.
-    expect(within(panel).queryByRole('link', { name: /^Campaigns/i })).toBeNull()
+    // Outreach-gated "Interest Categories" link is also gone.
+    expect(within(panel).queryByRole('link', { name: /Interest Categories/i })).toBeNull()
 
     // Non-gated links survive.
     expect(within(panel).getByRole('link', { name: /Social Sharing/i })).toHaveAttribute(
@@ -193,7 +190,6 @@ describe('MarketingHubPage', () => {
     const tablist = getTablist()
     const tabs = within(tablist).getAllByRole('tab')
     expect(tabs.map((t) => t.textContent?.trim())).toEqual([
-      'Campaigns',
       'Analytics',
       'Directory',
     ])

@@ -4,20 +4,18 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Sparkles, Star, Mail, TrendingUp } from 'lucide-react'
+import { Sparkles, Star, TrendingUp } from 'lucide-react'
 import {
   getSavedContent,
   type SavedContent,
   type SavedContentListResponse,
 } from '@/api/marketing-hub-api'
 import {
-  getCampaigns,
   getMarketingAnalytics,
-  type CampaignListResponse,
   type MarketingAnalytics,
 } from '@/api/marketing-api'
 
-type TabId = 'create' | 'history' | 'campaigns' | 'analytics'
+type TabId = 'create' | 'history' | 'analytics'
 
 interface StatsHeaderProps {
   token: string
@@ -45,8 +43,6 @@ function isCurrentMonth(iso: string, now: Date): boolean {
   return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
 }
 
-const ACTIVE_CAMPAIGN_STATUSES = new Set(['draft', 'scheduled', 'sending'])
-
 export default function StatsHeader({
   token,
   onSelectTab,
@@ -54,12 +50,6 @@ export default function StatsHeader({
   const savedQuery = useQuery<SavedContentListResponse>({
     queryKey: ['marketing-hub', 'saved-content', 'stats'],
     queryFn: () => getSavedContent(token, { limit: 200 }),
-    staleTime: STALE_TIME_MS,
-  })
-
-  const campaignsQuery = useQuery<CampaignListResponse>({
-    queryKey: ['marketing-hub', 'campaigns', 'stats'],
-    queryFn: () => getCampaigns(token, { per_page: 100 }),
     staleTime: STALE_TIME_MS,
   })
 
@@ -75,9 +65,6 @@ export default function StatsHeader({
     isCurrentMonth(item.created_at, now),
   ).length
   const favorites = savedItems.filter((item) => item.is_favorite === true).length
-  const activeCampaigns =
-    campaignsQuery.data?.campaigns.filter((c) => ACTIVE_CAMPAIGN_STATUSES.has(c.status))
-      .length ?? 0
   const openRate = analyticsQuery.data?.average_open_rate
 
   const tiles: TileSpec[] = [
@@ -107,19 +94,6 @@ export default function StatsHeader({
       tab: 'history',
     },
     {
-      key: 'campaigns',
-      label: 'Active campaigns',
-      icon: Mail,
-      value: campaignsQuery.isError ? null : activeCampaigns.toLocaleString(),
-      isLoading: campaignsQuery.isLoading,
-      isError: campaignsQuery.isError,
-      ariaValue: campaignsQuery.isError
-        ? 'data unavailable'
-        : `${activeCampaigns.toLocaleString()}`,
-      tab: 'campaigns',
-      fallbackHref: '/staff/marketing',
-    },
-    {
       key: 'open-rate',
       label: '30-day open rate',
       icon: TrendingUp,
@@ -147,13 +121,13 @@ export default function StatsHeader({
         </h1>
       </div>
       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
-        Create marketing materials with AI assistance using your library programs,
-        events, and campaigns.
+        Create marketing materials with AI assistance using your library programs
+        and events.
       </p>
 
       <ul
         role="list"
-        className="grid grid-cols-2 md:grid-cols-4 gap-4 list-none p-0 m-0"
+        className="grid grid-cols-2 md:grid-cols-3 gap-4 list-none p-0 m-0"
         aria-label="Marketing Hub at-a-glance stats"
       >
         {tiles.map((tile) => (
@@ -223,7 +197,7 @@ function StatTile({ tile, onSelectTab }: StatTileProps): React.ReactElement {
     'aria-label': isError ? 'data unavailable' : undefined,
   }
 
-  // Interactive: tab-switch callback present (works for all 4 tiles)
+  // Interactive: tab-switch callback present (works for all tiles)
   if (onSelectTab !== undefined) {
     return (
       <button
@@ -264,8 +238,6 @@ function tabLabel(tab: TabId): string {
       return 'Create'
     case 'history':
       return 'History'
-    case 'campaigns':
-      return 'Campaigns'
     case 'analytics':
       return 'Analytics'
   }
