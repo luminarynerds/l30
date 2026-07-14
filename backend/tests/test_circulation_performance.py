@@ -248,7 +248,24 @@ class TestQueryPerformanceWithIndexes:
 
 
 class TestPerformanceBenchmarks:
-    """Benchmark query performance with indexes"""
+    """Benchmark query performance with indexes.
+
+    These time a whole ORM round-trip (asyncpg call + SQLAlchemy materialising the
+    rows), not the query. The database side is ~0.2ms -- EXPLAIN ANALYZE on the
+    hold-queue query below reports 0.167ms execution -- so the wall clock here is
+    almost entirely Python and host jitter. Measured on this VPS at idle, a single
+    run of the hold-queue benchmark ranged from 15ms to 169ms.
+
+    The ceilings therefore bound *pathological* regressions (a dropped index turning
+    a lookup into a multi-second seq scan over a real table), not tens of
+    milliseconds. The previous 100ms ceiling sat below the host's own noise floor:
+    it failed roughly one run in four at idle, and it false-failed the deploy gate at
+    126ms -- blocking every backend deploy for no correctness reason.
+    """
+
+    # Wall-clock ceiling for a read benchmark. See the class docstring: this bounds
+    # pathology, not latency. Do not tighten it toward the host's noise floor.
+    READ_CEILING_MS = 1000
 
     @pytest.mark.asyncio
     async def test_indexed_query_performance_baseline(self, test_db: AsyncSession):
@@ -293,8 +310,7 @@ class TestPerformanceBenchmarks:
         end_time = time.perf_counter()
         query_time = (end_time - start_time) * 1000  # Convert to milliseconds
 
-        # Query should complete quickly (under 100ms for 100 records)
-        assert query_time < 100
+        assert query_time < self.READ_CEILING_MS
         assert len(checkouts) == 50  # Half are active
 
     @pytest.mark.asyncio
@@ -343,8 +359,7 @@ class TestPerformanceBenchmarks:
         end_time = time.perf_counter()
         query_time = (end_time - start_time) * 1000
 
-        # Query should complete quickly (under 150ms for 200 records)
-        assert query_time < 150
+        assert query_time < self.READ_CEILING_MS
         assert len(overdue) > 0
 
     @pytest.mark.asyncio
@@ -392,8 +407,7 @@ class TestPerformanceBenchmarks:
         end_time = time.perf_counter()
         query_time = (end_time - start_time) * 1000
 
-        # Query should complete quickly (under 100ms for 50 records)
-        assert query_time < 100
+        assert query_time < self.READ_CEILING_MS
         assert len(holds) == 50
         # Verify order
         assert holds[0].position == 1
