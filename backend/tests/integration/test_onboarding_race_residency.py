@@ -35,13 +35,16 @@ pytestmark = pytest.mark.asyncio
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture(autouse=True)
 def _bootstrap_test_env():
     """Disable rate limiter, stub Redis, and bypass DNS for EmailStr."""
     from app.core.rate_limit import limiter
+
     limiter.enabled = False
 
     import app.core.security as sec_module
+
     if not hasattr(sec_module, "_fake_redis_store"):
         sec_module._fake_redis_store = {}
 
@@ -59,12 +62,14 @@ def _bootstrap_test_env():
     sec_module._redis_available = True
 
     import email_validator
+
     email_validator.TEST_ENVIRONMENT = True
 
 
 # ---------------------------------------------------------------------------
 # 1. Race fix: get_or_create_progress under concurrent first-step calls
 # ---------------------------------------------------------------------------
+
 
 async def _create_patron(session) -> int:
     """Insert a fresh patron and return its id."""
@@ -94,13 +99,27 @@ async def test_get_or_create_progress_concurrent_first_call_is_race_safe(test_db
     """
     patron_id = await _create_patron(test_db)
 
+    async def _first_call(session):
+        """One request's worth of work: get-or-create, then commit.
+
+        The commit has to happen inside the racing task, exactly as it does at the
+        end of a real request. If both sessions hold their transactions open until
+        after gather(), the loser's INSERT just blocks on the UNIQUE index waiting
+        for the winner to end its transaction -- which cannot happen until gather()
+        returns -- so it dies on a lock-wait timeout instead of the IntegrityError
+        this test is about.
+        """
+        progress = await get_or_create_progress(patron_id, session)
+        await session.commit()
+        return progress
+
     # Two fresh sessions. Each will SELECT (None), then attempt INSERT.
     sess_a = AsyncSessionLocal()
     sess_b = AsyncSessionLocal()
     try:
         results = await asyncio.gather(
-            get_or_create_progress(patron_id, sess_a),
-            get_or_create_progress(patron_id, sess_b),
+            _first_call(sess_a),
+            _first_call(sess_b),
             return_exceptions=True,
         )
 
@@ -108,26 +127,29 @@ async def test_get_or_create_progress_concurrent_first_call_is_race_safe(test_db
         # IntegrityError on the UNIQUE(patron_id) constraint.
         for r in results:
             assert not isinstance(r, Exception), f"race raised: {r!r}"
-
-        # Both sessions must commit so the surviving row is visible.
-        await sess_a.commit()
-        await sess_b.commit()
     finally:
         await sess_a.close()
         await sess_b.close()
 
     # Exactly one row exists for this patron.
-    rows = (await test_db.execute(
-        select(PatronOnboardingProgress).where(
-            PatronOnboardingProgress.patron_id == patron_id
+    rows = (
+        (
+            await test_db.execute(
+                select(PatronOnboardingProgress).where(
+                    PatronOnboardingProgress.patron_id == patron_id
+                )
+            )
         )
-    )).scalars().all()
+        .scalars()
+        .all()
+    )
     assert len(rows) == 1, f"expected 1 progress row, got {len(rows)}"
 
 
 # ---------------------------------------------------------------------------
 # 2. Residency: registration must not silently flag is_resident
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.integration
 async def test_register_does_not_auto_set_is_resident(client, test_db):
@@ -142,9 +164,7 @@ async def test_register_does_not_auto_set_is_resident(client, test_db):
     resp = await client.post("/api/v1/auth/register", json=payload)
     assert resp.status_code == 201, resp.text
 
-    row = (await test_db.execute(
-        select(User).where(User.email == email)
-    )).scalar_one()
+    row = (await test_db.execute(select(User).where(User.email == email))).scalar_one()
     assert row.is_resident is None, (
         f"is_resident should be NULL for new signup, got {row.is_resident!r}"
     )

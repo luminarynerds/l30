@@ -5,6 +5,7 @@
 Commit 1 of the patron-PII-at-rest series. These tests are the deliverable:
 do not weaken or skip them to go green.
 """
+
 import pytest
 from sqlalchemy import select, text
 
@@ -15,6 +16,12 @@ from app.models.user import (
     last_name_prefix_hashes,
     name_search_clause,
 )
+
+# These assertions are only meaningful with encryption actually on; the deploy
+# gate runs the suite with PII_ENCRYPTION_ENABLED=false.
+from tests.pii_encryption_fixture import pii_encryption_on  # noqa: F401
+
+pytestmark = pytest.mark.usefixtures("pii_encryption_on")
 
 
 async def _make_patron(db, first, last, email):
@@ -58,9 +65,7 @@ async def test_name_roundtrip_decrypts(db_session):
     user = await _make_patron(db_session, "Grace", "Hopper", "grace@example.org")
     db_session.expunge(user)
 
-    reloaded = (
-        await db_session.execute(select(User).where(User.id == user.id))
-    ).scalar_one()
+    reloaded = (await db_session.execute(select(User).where(User.id == user.id))).scalar_one()
     assert reloaded.first_name == "Grace"
     assert reloaded.last_name == "Hopper"
     assert reloaded.full_name == "Grace Hopper"
@@ -87,10 +92,10 @@ async def test_exact_last_name_lookup_via_blind_index(db_session):
 
     target = name_blind_hash("qixlovelace")
     rows = (
-        await db_session.execute(
-            select(User).where(User.last_name_hash == target)
-        )
-    ).scalars().all()
+        (await db_session.execute(select(User).where(User.last_name_hash == target)))
+        .scalars()
+        .all()
+    )
     assert len(rows) == 1
     assert rows[0].first_name == "Ada"
 
@@ -102,12 +107,14 @@ async def test_last_name_prefix_lookup_via_blind_index(db_session):
 
     prefix_hash = name_blind_hash("lov")
     rows = (
-        await db_session.execute(
-            select(User).where(
-                User.last_name_prefix_hash.op("?")(prefix_hash)
+        (
+            await db_session.execute(
+                select(User).where(User.last_name_prefix_hash.op("?")(prefix_hash))
             )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     assert {r.last_name for r in rows} == {"Lovelace"}
 
 
@@ -117,10 +124,10 @@ async def test_full_name_lookup_via_search_clause(db_session):
     await _make_patron(db_session, "Qsam", "Qzsmyth", "sam@example.org")
 
     rows = (
-        await db_session.execute(
-            select(User).where(name_search_clause("Qalex Qzsmith"))
-        )
-    ).scalars().all()
+        (await db_session.execute(select(User).where(name_search_clause("Qalex Qzsmith"))))
+        .scalars()
+        .all()
+    )
     assert {r.email for r in rows} == {"alex@example.org"}
 
 
@@ -130,10 +137,8 @@ async def test_last_name_prefix_via_search_clause(db_session):
     await _make_patron(db_session, "Qsam", "Qzsmyth", "sam2@example.org")
 
     rows = (
-        await db_session.execute(
-            select(User).where(name_search_clause("Qzsmi"))
-        )
-    ).scalars().all()
+        (await db_session.execute(select(User).where(name_search_clause("Qzsmi")))).scalars().all()
+    )
     # "Qzsmi" is a prefix of Qzsmith but not Qzsmyth.
     assert {r.email for r in rows} == {"alex2@example.org"}
 
@@ -146,10 +151,12 @@ async def test_substring_anywhere_no_longer_matches(db_session):
 
     prefix_hash = name_blind_hash("lace")
     rows = (
-        await db_session.execute(
-            select(User).where(
-                User.last_name_prefix_hash.op("?")(prefix_hash)
+        (
+            await db_session.execute(
+                select(User).where(User.last_name_prefix_hash.op("?")(prefix_hash))
             )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     assert rows == []
