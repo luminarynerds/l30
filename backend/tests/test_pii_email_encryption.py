@@ -5,6 +5,7 @@
 Commit 2 of the patron-PII-at-rest series. These tests are the deliverable:
 do not weaken or skip them to go green.
 """
+
 import pytest
 from sqlalchemy import select, text
 
@@ -33,9 +34,7 @@ async def test_email_is_ciphertext_at_rest(db_session):
     user = await _make_patron(db_session, "ada@example.org")
 
     raw = (
-        await db_session.execute(
-            text("SELECT email FROM users WHERE id = :id"), {"id": user.id}
-        )
+        await db_session.execute(text("SELECT email FROM users WHERE id = :id"), {"id": user.id})
     ).scalar_one()
     assert raw != "ada@example.org"
     assert raw.startswith("gAAAAA")
@@ -45,9 +44,7 @@ async def test_email_is_ciphertext_at_rest(db_session):
 async def test_email_roundtrip_decrypts(db_session):
     user = await _make_patron(db_session, "grace@example.org")
     db_session.expunge(user)
-    reloaded = (
-        await db_session.execute(select(User).where(User.id == user.id))
-    ).scalar_one()
+    reloaded = (await db_session.execute(select(User).where(User.id == user.id))).scalar_one()
     assert reloaded.email == "grace@example.org"
 
 
@@ -64,9 +61,7 @@ async def test_email_lookup_via_hash(db_session):
     await _make_patron(db_session, "grace@example.org")
 
     target = email_blind_hash("ada@example.org")
-    rows = (
-        await db_session.execute(select(User).where(User.email_hash == target))
-    ).scalars().all()
+    rows = (await db_session.execute(select(User).where(User.email_hash == target))).scalars().all()
     assert len(rows) == 1
     assert rows[0].email == "ada@example.org"
 

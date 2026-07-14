@@ -5,6 +5,7 @@
 Commit 3 of the patron-PII-at-rest series. These tests are the deliverable:
 do not weaken or skip them to go green.
 """
+
 from datetime import date
 
 import pytest
@@ -58,9 +59,7 @@ async def test_dob_roundtrip_decrypts(db_session):
     dob = _years_ago(40)
     user = await _make_patron(db_session, dob)
     db_session.expunge(user)
-    reloaded = (
-        await db_session.execute(select(User).where(User.id == user.id))
-    ).scalar_one()
+    reloaded = (await db_session.execute(select(User).where(User.id == user.id))).scalar_one()
     assert reloaded.date_of_birth == dob
 
 
@@ -70,9 +69,7 @@ async def test_under_18_boolean_set_for_minor(db_session):
     assert user.under_18 is True
 
     raw = (
-        await db_session.execute(
-            text("SELECT under_18 FROM users WHERE id = :id"), {"id": user.id}
-        )
+        await db_session.execute(text("SELECT under_18 FROM users WHERE id = :id"), {"id": user.id})
     ).scalar_one()
     assert raw is True
 
@@ -88,8 +85,6 @@ async def test_under_18_can_be_filtered_in_sql(db_session):
     await _make_patron(db_session, _years_ago(8))
     await _make_patron(db_session, _years_ago(45))
 
-    minors = (
-        await db_session.execute(select(User).where(User.under_18.is_(True)))
-    ).scalars().all()
+    minors = (await db_session.execute(select(User).where(User.under_18.is_(True)))).scalars().all()
     assert len(minors) == 1
     assert minors[0].date_of_birth == _years_ago(8)
