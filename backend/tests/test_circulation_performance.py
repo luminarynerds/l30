@@ -99,7 +99,9 @@ class TestQueryPerformanceWithIndexes:
     """Test that queries use composite indexes for better performance"""
 
     @pytest.mark.asyncio
-    async def test_user_checkouts_query_uses_composite_index(self, test_db: AsyncSession, test_patron: User):
+    async def test_user_checkouts_query_uses_composite_index(
+        self, test_db: AsyncSession, test_patron: User
+    ):
         """Test that querying user's checkouts by status uses composite index"""
         # Create test data
         for i in range(10):
@@ -235,7 +237,7 @@ class TestQueryPerformanceWithIndexes:
                 WHERE item_id = :item_id AND status = :status
                 ORDER BY position
             """),
-            {"item_id": item.id, "status": "pending"}
+            {"item_id": item.id, "status": "pending"},
         )
         plan = result.fetchone()[0]
 
@@ -283,8 +285,7 @@ class TestPerformanceBenchmarks:
 
         result = await test_db.execute(
             select(Checkout).where(
-                Checkout.user_id == patron.id,
-                Checkout.status == CheckoutStatus.active
+                Checkout.user_id == patron.id, Checkout.status == CheckoutStatus.active
             )
         )
         checkouts = result.scalars().all()
@@ -334,8 +335,7 @@ class TestPerformanceBenchmarks:
 
         result = await test_db.execute(
             select(Checkout).where(
-                Checkout.due_date < datetime.now(),
-                Checkout.status == CheckoutStatus.active
+                Checkout.due_date < datetime.now(), Checkout.status == CheckoutStatus.active
             )
         )
         overdue = result.scalars().all()
@@ -383,10 +383,9 @@ class TestPerformanceBenchmarks:
         start_time = time.perf_counter()
 
         result = await test_db.execute(
-            select(Hold).where(
-                Hold.item_id == item.id,
-                Hold.status == HoldStatus.pending
-            ).order_by(Hold.position)
+            select(Hold)
+            .where(Hold.item_id == item.id, Hold.status == HoldStatus.pending)
+            .order_by(Hold.position)
         )
         holds = result.scalars().all()
 
