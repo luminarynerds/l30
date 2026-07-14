@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Clock,
-  Mail,
   Star,
   Trash2,
   Copy,
@@ -28,7 +27,6 @@ import {
 import { useTranslation, getCurrentLocale } from '@/i18n'
 import { clean } from '@/lib/utils'
 import ConfirmDialog from '@/components/ConfirmDialog'
-import { SendAsCampaignModal } from './SendAsCampaignModal'
 
 const PAGE_SIZE = 25
 
@@ -45,7 +43,6 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
   const [filterType, setFilterType] = useState<string>('all')
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState<SavedContent | null>(null)
-  const [sendAsCampaign, setSendAsCampaign] = useState<SavedContent | null>(null)
 
   // Search (debounced)
   const [searchInput, setSearchInput] = useState('')
@@ -471,15 +468,6 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setSendAsCampaign(item)}
-                        aria-label="Send as campaign"
-                        title="Send as campaign"
-                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
-                      >
-                        <Mail aria-hidden="true" className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
                         onClick={() => handleCopy(item.generated_text)}
                         aria-label="Copy content to clipboard"
                         title="Copy to clipboard"
@@ -567,12 +555,6 @@ export function HistoryTab({ token }: { token: string }): React.ReactElement {
         onConfirm={handleBulkDelete}
         onCancel={() => setBulkDeleteConfirm(false)}
         loading={bulkDeleting}
-      />
-
-      <SendAsCampaignModal
-        savedContent={sendAsCampaign}
-        token={token}
-        onClose={() => setSendAsCampaign(null)}
       />
     </div>
   )

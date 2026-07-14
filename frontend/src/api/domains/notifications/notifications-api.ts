@@ -108,26 +108,32 @@ function requireToken(): string {
 
 export const notificationAPI = {
   getNotifications: async () => {
-    return fetchApi('/notifications', {
+    return fetchApi('/notifications/live', {
       method: 'GET',
       token: requireToken(),
     })
   },
 
   markAsRead: async (notificationId: string) => {
-    return fetchApi(`/notifications/${notificationId}/read`, {
+    return fetchApi(`/notifications/live/${notificationId}/read`, {
       method: 'POST',
       token: requireToken(),
     })
   },
 
   deleteNotification: async (notificationId: string) => {
-    return fetchApi(`/notifications/${notificationId}`, {
+    return fetchApi(`/notifications/live/${notificationId}`, {
       method: 'DELETE',
       token: requireToken(),
     })
   },
 
+  // NOTE: no backend route exists for staff to send an ad-hoc notification
+  // to a user (the /notifications router is a read/dismiss feed of
+  // system-generated notifications only). Left pointed at the historical
+  // (nonexistent) path — this function has no caller anywhere in the app,
+  // it's unreachable scaffold. Needs a build/delete product decision, not a
+  // mechanical repoint (see W8 report).
   sendNotification: async (userId: string, message: string, type: string) => {
     return fetchApi('/notifications', {
       method: 'POST',

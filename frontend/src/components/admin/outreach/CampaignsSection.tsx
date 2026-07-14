@@ -3,14 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import {
-  Mail,
-  Users,
   BarChart3,
   Tag,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
-import { CampaignsTab } from '@/components/marketing/CampaignsTab'
-import { SubscribersTab } from '@/components/marketing/SubscribersTab'
 import { AnalyticsTab } from '@/components/marketing/AnalyticsTab'
 import { InterestsTab } from '@/components/marketing/InterestsTab'
 import { SectionShell } from '../ai-settings/SectionShell'
@@ -24,24 +20,20 @@ export function CampaignsSection({ onBack }: CampaignsSectionProps) {
 
   return (
     <SectionShell
-      title="Marketing Campaigns"
-      description="Create and manage email campaigns, track subscribers, and measure what resonates."
+      title="Marketing"
+      description="Manage the newsletter interest categories patrons can subscribe to, and see how the mail is performing."
       tabs={[
-        { id: 'campaigns', label: 'Campaigns', icon: Mail },
-        { id: 'subscribers', label: 'Subscribers', icon: Users },
-        { id: 'analytics', label: 'Analytics', icon: BarChart3 },
         { id: 'interests', label: 'Interest Categories', icon: Tag },
+        { id: 'analytics', label: 'Analytics', icon: BarChart3 },
       ]}
-      defaultTab="campaigns"
+      defaultTab="interests"
       backLabel="Back to Outreach Dashboard"
       onBack={onBack}
     >
       {(activeTab) => (
         <>
-          {activeTab === 'campaigns' && token && <CampaignsTab token={token} />}
-          {activeTab === 'subscribers' && token && <SubscribersTab token={token} />}
-          {activeTab === 'analytics' && token && <AnalyticsTab token={token} />}
           {activeTab === 'interests' && token && <InterestsTab token={token} />}
+          {activeTab === 'analytics' && token && <AnalyticsTab token={token} />}
         </>
       )}
     </SectionShell>

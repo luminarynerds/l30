@@ -5,8 +5,8 @@
 import { useState, useMemo, useId } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Sparkles, Clock, Mail, BarChart3, AlertCircle,
-  LayoutGrid, Megaphone, Heart, Users, TrendingUp, ChevronRight,
+  Sparkles, Clock, BarChart3, AlertCircle,
+  LayoutGrid, Megaphone, Heart, Users, TrendingUp, ChevronRight, Tag,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import AIContentGenerator from '@/components/marketing/AIContentGenerator'
@@ -14,7 +14,6 @@ import { useTranslation } from '@/i18n'
 import { StaffLayout } from '@/components/staff/StaffLayout'
 import StatsHeader from '@/components/marketing-hub/StatsHeader'
 import { HistoryTab } from '@/components/marketing-hub/HistoryTab'
-import { CampaignsTab } from '@/components/marketing-hub/CampaignsTab'
 import { AnalyticsTab } from '@/components/marketing-hub/AnalyticsTab'
 import {
   useOrganizationFeatures,
@@ -22,7 +21,7 @@ import {
 } from '@/contexts/OrganizationFeaturesContext'
 import PageContainer from '@/components/layout/PageContainer'
 
-type TabId = 'create' | 'history' | 'campaigns' | 'analytics' | 'directory'
+type TabId = 'create' | 'history' | 'analytics' | 'directory'
 
 interface Tab {
   id: TabId
@@ -34,7 +33,6 @@ interface Tab {
 const allTabs: Tab[] = [
   { id: 'create', labelKey: 'marketingHub.tabCreate', fallbackLabel: 'Create', icon: Sparkles },
   { id: 'history', labelKey: 'marketingHub.tabHistory', fallbackLabel: 'History', icon: Clock },
-  { id: 'campaigns', labelKey: 'marketingHub.tabCampaigns', fallbackLabel: 'Campaigns', icon: Mail },
   { id: 'analytics', labelKey: 'marketingHub.tabAnalytics', fallbackLabel: 'Analytics', icon: BarChart3 },
   { id: 'directory', labelKey: 'marketingHub.tabDirectory', fallbackLabel: 'Directory', icon: LayoutGrid },
 ]
@@ -56,9 +54,9 @@ interface DirectoryCategory {
 // The self-referential "Marketing Hub" entry was dropped (this IS the hub).
 const DIRECTORY_CATEGORIES: DirectoryCategory[] = [
   {
-    title: 'Campaigns',
+    title: 'Outreach',
     items: [
-      { label: 'Campaigns', path: '/staff/marketing', description: 'Create and track marketing campaigns', icon: Megaphone, featureFlag: 'outreach_enabled' },
+      { label: 'Interest Categories', path: '/staff/marketing', description: 'Newsletter interest categories patrons can subscribe to', icon: Tag, featureFlag: 'outreach_enabled' },
       { label: 'Outreach', path: '/staff/outreach', description: 'Community engagement and partnerships', icon: Heart, featureFlag: 'outreach_enabled' },
       { label: 'Social Sharing', path: '/staff/admin/social-sharing', description: 'Social media configuration', icon: Users },
     ],
@@ -159,7 +157,6 @@ export default function MarketingHubPage(): React.ReactElement {
             </div>
           )}
           {activeTab === 'history' && aiEnabled && <HistoryTab token={token} />}
-          {activeTab === 'campaigns' && <CampaignsTab token={token} />}
           {activeTab === 'analytics' && <AnalyticsTab token={token} />}
           {activeTab === 'directory' && (
             <DirectoryPanel categories={enabledCategories} />

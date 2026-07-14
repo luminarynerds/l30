@@ -209,8 +209,8 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
     {
       id: 'campaigns',
       icon: <Megaphone className="w-5 h-5 text-lsc-rose" />,
-      title: 'Marketing Campaigns',
-      description: 'Create and manage email campaigns, track subscribers, and measure what resonates.',
+      title: 'Marketing',
+      description: 'Manage the newsletter interest categories patrons can subscribe to, and see how the mail is performing.',
       channel: 'campaign',
       statusLine: null,
       statusError: false,

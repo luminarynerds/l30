@@ -4,8 +4,6 @@
  */
 import { useState, useId } from 'react'
 import {
-  Mail,
-  Users,
   BarChart3,
   Tag,
   AlertCircle,
@@ -13,13 +11,11 @@ import {
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
-import { CampaignsTab } from '../components/marketing/CampaignsTab'
-import { SubscribersTab } from '../components/marketing/SubscribersTab'
 import { AnalyticsTab } from '../components/marketing/AnalyticsTab'
 import { InterestsTab } from '../components/marketing/InterestsTab'
 import PageContainer from '@/components/layout/PageContainer'
 
-type TabId = 'campaigns' | 'subscribers' | 'analytics' | 'interests'
+type TabId = 'interests' | 'analytics'
 
 interface Tab {
   id: TabId
@@ -28,16 +24,14 @@ interface Tab {
 }
 
 const tabs: Tab[] = [
-  { id: 'campaigns', label: 'Campaigns', icon: Mail },
-  { id: 'subscribers', label: 'Subscribers', icon: Users },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'interests', label: 'Interest Categories', icon: Tag },
+  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
 ]
 
 export default function MarketingCampaignsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token } = useAuth()
-  const [activeTab, setActiveTab] = useState<TabId>('campaigns')
+  const [activeTab, setActiveTab] = useState<TabId>('interests')
   const tablistId = useId()
 
   if (!user || !token || !['admin', 'super_admin', 'staff'].includes(user.role)) {
@@ -53,21 +47,21 @@ export default function MarketingCampaignsPage(): React.ReactElement {
   }
 
   return (
-    <AdminShell title="Marketing Campaigns">
+    <AdminShell title="Marketing">
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
         <PageContainer>
           <div className="mb-8">
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-              Marketing Campaigns
+              Marketing
             </h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-              Manage newsletters, campaigns, subscribers, and marketing analytics
+              Manage newsletter interest categories and marketing analytics
             </p>
           </div>
 
           <div
             role="tablist"
-            aria-label="Marketing campaign sections"
+            aria-label="Marketing sections"
             id={tablistId}
             className="flex gap-2 mb-6 overflow-x-auto pb-2"
           >
@@ -101,10 +95,8 @@ export default function MarketingCampaignsPage(): React.ReactElement {
             aria-labelledby={`${tablistId}-${activeTab}`}
             tabIndex={0}
           >
-            {activeTab === 'campaigns' && <CampaignsTab token={token!} />}
-            {activeTab === 'subscribers' && <SubscribersTab token={token!} />}
-            {activeTab === 'analytics' && <AnalyticsTab token={token!} />}
             {activeTab === 'interests' && <InterestsTab token={token!} />}
+            {activeTab === 'analytics' && <AnalyticsTab token={token!} />}
           </div>
         </PageContainer>
       </div>
