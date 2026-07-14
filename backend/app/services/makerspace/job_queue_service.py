@@ -12,7 +12,9 @@ from sqlalchemy.orm import selectinload
 
 from ...models.makerspace import (
     MakerspaceJob,
-    ResourceStatus, JobStatus, JobPriority,
+    ResourceStatus,
+    JobStatus,
+    JobPriority,
 )
 from .base_service import BaseMakerspaceService
 
@@ -20,7 +22,6 @@ logger = get_logger(__name__)
 
 
 class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
-
     model = MakerspaceJob
 
     @staticmethod
@@ -36,7 +37,7 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         status: JobStatus | None = None,
         priority: JobPriority | None = None,
         page: int = 1,
-        per_page: int = 20
+        per_page: int = 20,
     ) -> tuple[list[MakerspaceJob], int]:
         query = select(MakerspaceJob)
         count_query = select(func.count(MakerspaceJob.id))
@@ -62,11 +63,7 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
 
         offset = (page - 1) * per_page
         query = (
-            query
-            .options(
-                selectinload(MakerspaceJob.resource),
-                selectinload(MakerspaceJob.user)
-            )
+            query.options(selectinload(MakerspaceJob.resource), selectinload(MakerspaceJob.user))
             .offset(offset)
             .limit(per_page)
             .order_by(MakerspaceJob.created_at.desc())
@@ -78,17 +75,9 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         return jobs, total
 
     @staticmethod
-    async def get_queue(
-        db: AsyncSession,
-        resource_id: int | None = None
-    ) -> list[MakerspaceJob]:
-        query = (
-            select(MakerspaceJob)
-            .where(MakerspaceJob.status.in_([
-                JobStatus.approved,
-                JobStatus.queued,
-                JobStatus.in_progress
-            ]))
+    async def get_queue(db: AsyncSession, resource_id: int | None = None) -> list[MakerspaceJob]:
+        query = select(MakerspaceJob).where(
+            MakerspaceJob.status.in_([JobStatus.approved, JobStatus.queued, JobStatus.in_progress])
         )
 
         if resource_id:
@@ -97,59 +86,41 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         query = query.order_by(
             MakerspaceJob.priority.desc(),
             MakerspaceJob.queue_position.nullsfirst(),
-            MakerspaceJob.created_at
+            MakerspaceJob.created_at,
         )
 
         result = await db.execute(
-            query.options(
-                selectinload(MakerspaceJob.user),
-                selectinload(MakerspaceJob.resource)
-            )
+            query.options(selectinload(MakerspaceJob.user), selectinload(MakerspaceJob.resource))
         )
         return list(result.scalars().all())
 
     @staticmethod
-    async def get_by_id(
-        db: AsyncSession,
-        job_id: int
-    ) -> MakerspaceJob | None:
+    async def get_by_id(db: AsyncSession, job_id: int) -> MakerspaceJob | None:
         result = await db.execute(
             select(MakerspaceJob)
-            .options(
-                selectinload(MakerspaceJob.resource),
-                selectinload(MakerspaceJob.user)
-            )
+            .options(selectinload(MakerspaceJob.resource), selectinload(MakerspaceJob.user))
             .where(MakerspaceJob.id == job_id)
         )
         return result.scalar_one_or_none()
 
     @staticmethod
-    async def get_by_job_number(
-        db: AsyncSession,
-        job_number: str
-    ) -> MakerspaceJob | None:
+    async def get_by_job_number(db: AsyncSession, job_number: str) -> MakerspaceJob | None:
         result = await db.execute(
             select(MakerspaceJob)
-            .options(
-                selectinload(MakerspaceJob.resource),
-                selectinload(MakerspaceJob.user)
-            )
+            .options(selectinload(MakerspaceJob.resource), selectinload(MakerspaceJob.user))
             .where(MakerspaceJob.job_number == job_number)
         )
         return result.scalar_one_or_none()
 
     @staticmethod
     async def submit(
-        db: AsyncSession,
-        user_id: int,
-        data: dict,
-        file_info: dict | None = None
+        db: AsyncSession, user_id: int, data: dict, file_info: dict | None = None
     ) -> MakerspaceJob:
         job = MakerspaceJob(
             job_number=JobQueueService._generate_job_number(),
             user_id=user_id,
             status=JobStatus.submitted,
-            **data
+            **data,
         )
 
         if file_info:
@@ -171,7 +142,7 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         approved: bool,
         notes: str | None = None,
         rejection_reason: str | None = None,
-        estimates: dict | None = None
+        estimates: dict | None = None,
     ) -> MakerspaceJob:
         if job.status not in [JobStatus.submitted, JobStatus.pending_review]:
             raise ValueError(f"Cannot review job in {job.status} status")
@@ -192,10 +163,7 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
             max_pos_result = await db.execute(
                 select(func.max(MakerspaceJob.queue_position))
                 .where(MakerspaceJob.resource_id == job.resource_id)
-                .where(MakerspaceJob.status.in_([
-                    JobStatus.approved,
-                    JobStatus.queued
-                ]))
+                .where(MakerspaceJob.status.in_([JobStatus.approved, JobStatus.queued]))
             )
             max_pos = max_pos_result.scalar() or 0
             job.queue_position = max_pos + 1
@@ -208,10 +176,7 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         return job
 
     @staticmethod
-    async def start_job(
-        db: AsyncSession,
-        job: MakerspaceJob
-    ) -> MakerspaceJob:
+    async def start_job(db: AsyncSession, job: MakerspaceJob) -> MakerspaceJob:
         if job.status not in [JobStatus.approved, JobStatus.queued]:
             raise ValueError(f"Cannot start job in {job.status} status")
 
@@ -233,7 +198,7 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         actual_time_minutes: int,
         actual_material_grams: Decimal,
         consumables_used: list[dict] | None = None,
-        notes: str | None = None
+        notes: str | None = None,
     ) -> MakerspaceJob:
         # Import here to avoid circular imports
         from .consumable_service import ConsumableService
@@ -258,7 +223,7 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
                     consumable_id=item["consumable_id"],
                     quantity=item["quantity_used"],
                     job_id=job.id,
-                    resource_id=job.resource_id
+                    resource_id=job.resource_id,
                 )
                 material_cost += usage.cost
 
@@ -280,10 +245,7 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         return job
 
     @staticmethod
-    async def mark_ready_for_pickup(
-        db: AsyncSession,
-        job: MakerspaceJob
-    ) -> MakerspaceJob:
+    async def mark_ready_for_pickup(db: AsyncSession, job: MakerspaceJob) -> MakerspaceJob:
         if job.status != JobStatus.completed:
             raise ValueError(f"Cannot mark job as ready in {job.status} status")
 
@@ -296,9 +258,7 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
 
     @staticmethod
     async def mark_picked_up(
-        db: AsyncSession,
-        job: MakerspaceJob,
-        picked_up_by_id: int | None = None
+        db: AsyncSession, job: MakerspaceJob, picked_up_by_id: int | None = None
     ) -> MakerspaceJob:
         if job.status != JobStatus.ready_pickup:
             raise ValueError(f"Cannot mark as picked up: job is in {job.status} status")
@@ -312,11 +272,7 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         return job
 
     @staticmethod
-    async def fail_job(
-        db: AsyncSession,
-        job: MakerspaceJob,
-        failure_reason: str
-    ) -> MakerspaceJob:
+    async def fail_job(db: AsyncSession, job: MakerspaceJob, failure_reason: str) -> MakerspaceJob:
         if job.status != JobStatus.in_progress:
             raise ValueError(f"Cannot fail job in {job.status} status")
 
@@ -334,9 +290,7 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
 
     @staticmethod
     async def cancel_job(
-        db: AsyncSession,
-        job: MakerspaceJob,
-        reason: str | None = None
+        db: AsyncSession, job: MakerspaceJob, reason: str | None = None
     ) -> MakerspaceJob:
         if job.status in [JobStatus.completed, JobStatus.picked_up, JobStatus.cancelled]:
             raise ValueError(f"Cannot cancel job in {job.status} status")
@@ -354,15 +308,10 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         return job
 
     @staticmethod
-    async def reorder_queue(
-        db: AsyncSession,
-        job_ids: list[int]
-    ) -> list[MakerspaceJob]:
+    async def reorder_queue(db: AsyncSession, job_ids: list[int]) -> list[MakerspaceJob]:
         jobs = []
         for position, job_id in enumerate(job_ids, start=1):
-            result = await db.execute(
-                select(MakerspaceJob).where(MakerspaceJob.id == job_id)
-            )
+            result = await db.execute(select(MakerspaceJob).where(MakerspaceJob.id == job_id))
             job = result.scalar_one_or_none()
             if job and job.status in [JobStatus.approved, JobStatus.queued]:
                 job.queue_position = position
