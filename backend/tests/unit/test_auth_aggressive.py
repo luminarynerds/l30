@@ -37,10 +37,12 @@ class TestPasswordHandlingAggressive:
         try:
             hashed = hash_password(long_password)
             assert hashed is not None
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             # If fails, should fail gracefully, not crash
             # Bcrypt has a 72-byte limit, so very long passwords may fail with various messages
-            assert any(term in str(e).lower() for term in ["length", "too long", "invalid", "password"])
+            assert any(
+                term in str(e).lower() for term in ["length", "too long", "invalid", "password"]
+            )
 
     def test_hash_password_special_chars(self):
         """Passwords with special characters should hash consistently or be rejected"""
@@ -119,7 +121,7 @@ class TestPasswordHandlingAggressive:
                 assert result is False
             except AssertionError:
                 raise
-            except BaseException as e:
+            except BaseException as e:  # noqa: BLE001
                 # Should raise ValueError or similar, not crash.
                 # NOTE: "$2b$12$invalid" currently escapes as a raw
                 # pyo3_runtime.PanicException from bcrypt's Rust extension
@@ -171,6 +173,7 @@ class TestJWTTokenAggressive:
 
         # Wait past expiry (give extra margin to account for timing variations)
         import time
+
         time.sleep(2)
 
         # Should now be expired
@@ -202,7 +205,7 @@ class TestJWTTokenAggressive:
             # If encoding succeeds, verify should reject
             with pytest.raises(Exception):  # jwt.InvalidAlgorithmError or JWTError
                 verify_token(token, check_revocation=False)
-        except Exception:
+        except Exception:  # noqa: BLE001
             # Some JWT libraries reject 'none' at encode time, that's fine
             pass
 
@@ -216,7 +219,11 @@ class TestJWTTokenAggressive:
         WRONG_KEY = "completely_different_key"
 
         # Sign with wrong key
-        token = jwt.encode({"sub": "user123", "email": "test@test.com", "exp": utc_now() + timedelta(hours=1)}, WRONG_KEY, algorithm="HS256")
+        token = jwt.encode(
+            {"sub": "user123", "email": "test@test.com", "exp": utc_now() + timedelta(hours=1)},
+            WRONG_KEY,
+            algorithm="HS256",
+        )
 
         # Verify with correct key should fail
         with pytest.raises(JWTError):
@@ -231,12 +238,16 @@ class TestJWTTokenAggressive:
         SECRET_KEY = os.getenv("SECRET_KEY", "test-secret-key")
 
         # Token signed with HS256
-        token_hs = jwt.encode({
-            "sub": "user123",
-            "email": "test@test.com",
-            "type": "access",
-            "exp": utc_now() + timedelta(hours=1)
-        }, SECRET_KEY, algorithm="HS256")
+        token_hs = jwt.encode(
+            {
+                "sub": "user123",
+                "email": "test@test.com",
+                "type": "access",
+                "exp": utc_now() + timedelta(hours=1),
+            },
+            SECRET_KEY,
+            algorithm="HS256",
+        )
 
         # Should succeed since app uses HS256
         try:
@@ -259,7 +270,7 @@ class TestJWTTokenAggressive:
         try:
             token = create_access_token(large_payload)
             assert token is not None
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             # Should fail gracefully with size limit error
             assert "size" in str(e).lower() or "large" in str(e).lower()
 
@@ -278,7 +289,7 @@ class TestJWTTokenAggressive:
                 "role": "patron",  # Real role
                 "email": "test@test.com",
                 "injected_admin": True,  # Attacker tries to inject
-                "exp": utc_now() + timedelta(hours=1)
+                "exp": utc_now() + timedelta(hours=1),
             },
             SECRET_KEY,
             algorithm="HS256",
@@ -295,10 +306,7 @@ class TestJWTTokenAggressive:
 class TestAuthorizationRoleEscalation:
     """Tests for role escalation and RBAC bypass attempts"""
 
-    @pytest.mark.skip(reason="Requires integration test setup")
-    async def test_patron_cannot_access_staff_endpoints(
-        self, client, test_patron_token
-    ):
+    async def test_patron_cannot_access_staff_endpoints(self, client, test_patron_token):
         """Patron token should be rejected for staff endpoints"""
         response = await client.get(
             "/api/v1/staff/circulation/dashboard",
@@ -307,7 +315,6 @@ class TestAuthorizationRoleEscalation:
 
         assert response.status_code == 403
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_patron_cannot_escalate_to_staff(self, client, test_patron):
         """Patron attempting to change own role should fail"""
         response = await client.put(
@@ -320,7 +327,6 @@ class TestAuthorizationRoleEscalation:
         updated_user = await get_user(test_patron.id)
         assert updated_user.role == "patron"
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_staff_cannot_escalate_to_admin(self, client, test_staff_token):
         """Staff should not be able to access admin endpoints"""
         response = await client.get(
@@ -330,10 +336,10 @@ class TestAuthorizationRoleEscalation:
 
         assert response.status_code == 403
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_token_for_deleted_user_rejected(self, client, test_patron):
         """Token from deleted user should be rejected"""
         from app.core.security import create_access_token
+
         token = create_access_token({"sub": test_patron.id})
 
         # Delete user
@@ -347,7 +353,6 @@ class TestAuthorizationRoleEscalation:
 
         assert response.status_code == 401
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_concurrent_role_changes(self, client, test_patron):
         """Rapid role changes should not cause inconsistency"""
         roles = ["patron", "staff", "board", "admin", "patron"]
@@ -365,7 +370,6 @@ class TestAuthorizationRoleEscalation:
 class TestSessionManagement:
     """Session and authentication state management tests"""
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_multiple_concurrent_sessions_same_user(self, client, test_patron):
         """Multiple simultaneous sessions for same user"""
         tokens = []
@@ -387,7 +391,6 @@ class TestSessionManagement:
             )
             assert response.status_code == 200
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_logout_invalidates_token_backend(self, client, test_patron_token):
         """Token should be invalid after logout"""
         # Logout
@@ -406,14 +409,12 @@ class TestSessionManagement:
         # Should be 401, not 200
         assert response.status_code == 401
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_token_refresh_edge_case(self, client, test_patron):
         """Token refresh at expiry boundary"""
         from app.core.security import create_access_token
+
         # Create token expiring in 1 second
-        token = create_access_token(
-            {"sub": test_patron.id}, expires_delta=timedelta(seconds=1)
-        )
+        token = create_access_token({"sub": test_patron.id}, expires_delta=timedelta(seconds=1))
 
         # Refresh immediately (should work)
         response = await client.post(
@@ -447,10 +448,10 @@ class TestSessionManagement:
 class TestPasswordResetAggressive:
     """Password reset token and flow edge cases"""
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_password_reset_token_expiry(self, client, test_patron):
         """Password reset token should expire"""
         from app.core.security import create_reset_token
+
         token = create_reset_token()
 
         # Use immediately (should work)
@@ -470,10 +471,10 @@ class TestPasswordResetAggressive:
         )
         assert response.status_code in [401, 400]  # Token expired or invalid
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_password_reset_token_reuse(self, client, test_patron):
         """Used password reset token should not be reusable"""
         from app.core.security import create_reset_token
+
         token = create_reset_token()
 
         # Use once
@@ -490,7 +491,6 @@ class TestPasswordResetAggressive:
         )
         assert response.status_code == 401  # Token already used
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_brute_force_password_reset(self, client):
         """Brute force protection on password reset"""
         email = "nonexistent@library.local"
@@ -513,10 +513,10 @@ class TestPasswordResetAggressive:
 class TestEmailVerification:
     """Email verification token edge cases"""
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_email_verification_token_double_verify(self, client, test_user):
         """Verifying same email twice should fail gracefully"""
         from app.core.security import create_verification_token
+
         token = create_verification_token()
 
         # First verification
@@ -533,10 +533,10 @@ class TestEmailVerification:
         )
         assert response.status_code == 400  # Token already used
 
-    @pytest.mark.skip(reason="Requires integration test setup")
     async def test_email_verification_spoofing(self, client):
         """Attacker shouldn't be able to verify another user's email"""
         from app.core.security import create_verification_token
+
         user_a_token = create_verification_token()
         user_b_token = create_verification_token()
 

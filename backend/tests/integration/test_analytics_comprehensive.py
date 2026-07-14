@@ -431,26 +431,6 @@ class TestCirculationStatistics:
         # Verify trend data exists
         assert "trend_data" in data or "trends" in data or isinstance(data, list)
 
-    @pytest.mark.skip(
-        reason="app.services.analytics_service.AnalyticsService was removed "
-        "(circulation stats now served directly by the reports.py router "
-        "function get_circulation_stats, not a standalone service class). "
-        "Quarantined 2026-07-09 re-baseline; test_circulation_trends_report "
-        "above covers the same data via the real HTTP endpoint."
-    )
-    async def test_circulation_statistics_accuracy(self, test_db, test_comprehensive_checkouts):
-        """Test that circulation statistics are calculated correctly."""
-        from app.services.analytics_service import AnalyticsService
-
-        service = AnalyticsService(test_db)
-        stats = await service.get_circulation_stats(use_cache=False)
-
-        # Verify counts are accurate
-        assert stats["total_checkouts"] >= 0
-        assert stats["active_checkouts"] >= 0
-        assert stats["returned_checkouts"] >= 0
-        assert stats["overdue_checkouts"] >= 0
-
 
 # ==================== Financial Reports Tests ====================
 
@@ -983,30 +963,6 @@ class TestAnalyticsCachingAndPerformance:
 @pytest.mark.integration
 class TestDataAccuracy:
     """Test accuracy of analytics data."""
-
-    @pytest.mark.skip(
-        reason="app.services.analytics_service.AnalyticsService was removed "
-        "(circulation stats now served directly by the reports.py router "
-        "function get_circulation_stats, not a standalone service class). "
-        "Quarantined 2026-07-09 re-baseline."
-    )
-    async def test_circulation_counts_match_database(self, test_db, test_comprehensive_checkouts):
-        """Test that circulation counts match database records."""
-        from app.services.analytics_service import AnalyticsService
-        from app.models.circulation import Checkout, CheckoutStatus
-
-        service = AnalyticsService(test_db)
-        stats = await service.get_circulation_stats(use_cache=False)
-
-        # Get actual counts from database
-        from sqlalchemy import select
-
-        # Count active checkouts
-        stmt = select(Checkout).where(Checkout.status == CheckoutStatus.active)
-        result = await test_db.execute(stmt)
-        active_count = len(result.scalars().all())
-
-        assert stats["active_checkouts"] == active_count
 
     async def test_fine_totals_match_database(self, test_db, test_comprehensive_fines):
         """Test that fine totals match database records."""

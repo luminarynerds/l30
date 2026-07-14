@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
     CatalogItem,
+    Collection,
     Event,
     ReadingProgram,
     StaffBio,
@@ -59,7 +60,7 @@ class TestSeedIdempotency:
                 cwd=str(BACKEND_PATH),
                 capture_output=True,
                 text=True,
-                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
             )
 
             # Should succeed both times
@@ -91,7 +92,7 @@ class TestSeedIdempotency:
                 cwd=str(BACKEND_PATH),
                 capture_output=True,
                 text=True,
-                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
             )
 
             if result.returncode != 0:
@@ -117,7 +118,7 @@ class TestSeedIdempotency:
                 cwd=str(BACKEND_PATH),
                 capture_output=True,
                 text=True,
-                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
             )
 
             if result.returncode != 0:
@@ -143,7 +144,7 @@ class TestSeedIdempotency:
                 cwd=str(BACKEND_PATH),
                 capture_output=True,
                 text=True,
-                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
             )
 
             if result.returncode != 0:
@@ -169,7 +170,7 @@ class TestSeedIdempotency:
                 cwd=str(BACKEND_PATH),
                 capture_output=True,
                 text=True,
-                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
             )
 
             if result.returncode != 0:
@@ -184,34 +185,31 @@ class TestSeedIdempotency:
                     f"Test accounts seed created duplicates: {count_after} vs {first_run_count}"
                 )
 
-    @pytest.mark.skip(reason="Collection model does not exist")
     @pytest.mark.asyncio
     async def test_collections_idempotent(self, test_db: AsyncSession):
         """Test seed_collections.py is idempotent."""
-        # Collection model doesn't exist - skipping test
-        pass
-        # initial_count = await get_table_count(test_db, Collection)
-        #
-        # for run_number in range(2):
-        #     result = subprocess.run(
-        #         [sys.executable, str(SCRIPTS_PATH / "seed_collections.py")],
-        #         cwd=str(BACKEND_PATH),
-        #         capture_output=True,
-        #         text=True,
-        #         env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
-        #     )
-        #
-        #     if result.returncode != 0:
-        #         pytest.skip(f"seed_collections.py not available: {result.stderr}")
-        #
-        #     count_after = await get_table_count(test_db, Collection)
-        #
-        #     if run_number == 0:
-        #         first_run_count = count_after
-        #     else:
-        #         assert count_after == first_run_count, (
-        #             f"Collections seed created duplicates: {count_after} vs {first_run_count}"
-        #         )
+        _ = await get_table_count(test_db, Collection)
+
+        for run_number in range(2):
+            result = subprocess.run(
+                [sys.executable, str(SCRIPTS_PATH / "seed_collections.py")],
+                cwd=str(BACKEND_PATH),
+                capture_output=True,
+                text=True,
+                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
+            )
+
+            if result.returncode != 0:
+                pytest.skip(f"seed_collections.py not available: {result.stderr}")
+
+            count_after = await get_table_count(test_db, Collection)
+
+            if run_number == 0:
+                first_run_count = count_after
+            else:
+                assert count_after == first_run_count, (
+                    f"Collections seed created duplicates: {count_after} vs {first_run_count}"
+                )
 
     @pytest.mark.asyncio
     async def test_database_subscriptions_idempotent(self, test_db: AsyncSession):
@@ -224,7 +222,7 @@ class TestSeedIdempotency:
                 cwd=str(BACKEND_PATH),
                 capture_output=True,
                 text=True,
-                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+                env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
             )
 
             if result.returncode != 0:
@@ -250,7 +248,7 @@ class TestSeedScriptSuccessful:
             cwd=str(BACKEND_PATH),
             capture_output=True,
             text=True,
-            env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+            env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
         )
         assert result.returncode == 0, f"seed_comprehensive.py failed: {result.stderr}"
 
@@ -261,7 +259,7 @@ class TestSeedScriptSuccessful:
             cwd=str(BACKEND_PATH),
             capture_output=True,
             text=True,
-            env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+            env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
         )
         assert result.returncode == 0, f"seed_test_accounts.py failed: {result.stderr}"
 
@@ -272,7 +270,7 @@ class TestSeedScriptSuccessful:
             cwd=str(BACKEND_PATH),
             capture_output=True,
             text=True,
-            env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+            env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
         )
         if result.returncode != 0:
             pytest.skip(f"seed_events.py not available: {result.stderr}")
@@ -284,7 +282,7 @@ class TestSeedScriptSuccessful:
             cwd=str(BACKEND_PATH),
             capture_output=True,
             text=True,
-            env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+            env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
         )
         if result.returncode != 0:
             pytest.skip(f"seed_reading_programs.py not available: {result.stderr}")
@@ -296,7 +294,7 @@ class TestSeedScriptSuccessful:
             cwd=str(BACKEND_PATH),
             capture_output=True,
             text=True,
-            env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")}
+            env={**os.environ, "DATABASE_URL": os.environ.get("DATABASE_URL")},
         )
         if result.returncode != 0:
             pytest.skip(f"seed_board_members.py not available: {result.stderr}")
