@@ -157,7 +157,11 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
             if estimates:
                 job.estimated_print_time_minutes = estimates.get("print_time_minutes")
                 job.estimated_material_grams = estimates.get("material_grams")
-                job.estimated_cost = estimates.get("cost", Decimal("0.00"))
+                # estimated_cost is NOT NULL. The caller always supplies a "cost" key,
+                # so .get()'s default never fires -- a review that omits the cost would
+                # send None and the UPDATE would violate the constraint.
+                cost = estimates.get("cost")
+                job.estimated_cost = Decimal("0.00") if cost is None else cost
 
             # Calculate queue position
             max_pos_result = await db.execute(

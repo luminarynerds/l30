@@ -666,25 +666,30 @@ async def review_job(
             rejection_reason=review.rejection_reason,
             estimates=estimates,
         )
-        logger.info(
-            f"Job {job.job_number} {'approved' if review.approved else 'rejected'} "
-            f"by user {current_user.id}"
-        )
-
-        # Send approval/rejection notification
-        try:
-            from ...services.makerspace_notification_service import MakerspaceNotificationService
-
-            if review.approved:
-                await MakerspaceNotificationService.notify_job_approved(db, job)
-            else:
-                await MakerspaceNotificationService.notify_job_rejected(db, job)
-        except Exception as e:  # noqa: BLE001  # best-effort job review notification
-            logger.warning(f"Failed to send job review notification: {e}")
-
-        return JobResponse.model_validate(job)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
+
+    logger.info(
+        f"Job {job.job_number} {'approved' if review.approved else 'rejected'} "
+        f"by user {current_user.id}"
+    )
+
+    # Serialize before notifying: the notification commits, which expires `job`, and
+    # serializing an expired instance lazy-loads outside the greenlet context.
+    response = JobResponse.model_validate(job)
+
+    # Send approval/rejection notification
+    try:
+        from ...services.makerspace_notification_service import MakerspaceNotificationService
+
+        if review.approved:
+            await MakerspaceNotificationService.notify_job_approved(db, job)
+        else:
+            await MakerspaceNotificationService.notify_job_rejected(db, job)
+    except Exception as e:  # noqa: BLE001  # best-effort job review notification
+        logger.warning(f"Failed to send job review notification: {e}")
+
+    return response
 
 
 @router.post("/jobs/{job_id}/start", response_model=JobResponse)
@@ -756,19 +761,24 @@ async def mark_ready_pickup(
 
     try:
         job = await JobQueueService.mark_ready_for_pickup(db, job)
-        logger.info(f"Job {job.job_number} marked ready for pickup by user {current_user.id}")
-
-        # Send ready-for-pickup notification
-        try:
-            from ...services.makerspace_notification_service import MakerspaceNotificationService
-
-            await MakerspaceNotificationService.notify_job_ready_pickup(db, job)
-        except Exception as e:  # noqa: BLE001  # best-effort pickup notification
-            logger.warning(f"Failed to send ready-for-pickup notification: {e}")
-
-        return JobResponse.model_validate(job)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
+
+    logger.info(f"Job {job.job_number} marked ready for pickup by user {current_user.id}")
+
+    # Serialize before notifying: the notification commits, which expires `job`, and
+    # serializing an expired instance lazy-loads outside the greenlet context.
+    response = JobResponse.model_validate(job)
+
+    # Send ready-for-pickup notification
+    try:
+        from ...services.makerspace_notification_service import MakerspaceNotificationService
+
+        await MakerspaceNotificationService.notify_job_ready_pickup(db, job)
+    except Exception as e:  # noqa: BLE001  # best-effort pickup notification
+        logger.warning(f"Failed to send ready-for-pickup notification: {e}")
+
+    return response
 
 
 @router.post("/jobs/{job_id}/pickup", response_model=JobResponse)

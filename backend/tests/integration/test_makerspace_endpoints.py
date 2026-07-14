@@ -576,7 +576,9 @@ class TestStaffJobManagement:
         )
         assert response.status_code == 200
         data = response.json()
-        assert data["status"] == "ready_for_pickup"
+        # JobStatus.ready_pickup == "ready_pickup" (the column is ready_for_pickup_at,
+        # the status is not); the makerspace frontend keys off "ready_pickup" too.
+        assert data["status"] == "ready_pickup"
 
 
 @pytest.mark.integration
