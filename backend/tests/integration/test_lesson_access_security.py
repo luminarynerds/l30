@@ -14,6 +14,16 @@ import pytest
 from datetime import datetime, timezone
 
 
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...}."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
+
+
 @pytest.fixture
 async def test_admin_user(test_db):
     """Create an admin user."""
@@ -288,7 +298,7 @@ class TestLessonAccessControl:
         )
 
         assert response.status_code == 403
-        assert "enroll" in response.json()["detail"].lower()
+        assert "enroll" in _error_detail(response).lower()
 
     async def test_enrolled_user_can_access_lesson(
         self, client, test_db, test_enrolled_patron, test_course_with_lesson
@@ -342,7 +352,7 @@ class TestLessonCompletionSecurity:
             f"SECURITY VULNERABILITY: Unenrolled user was able to complete lesson! "
             f"Expected 403, got {response.status_code}"
         )
-        assert "enroll" in response.json()["detail"].lower()
+        assert "enroll" in _error_detail(response).lower()
 
     async def test_enrolled_user_can_complete_lesson(
         self, client, test_db, test_enrolled_patron, test_course_with_lesson
@@ -402,7 +412,7 @@ class TestQuizSubmissionSecurity:
             f"SECURITY VULNERABILITY: Unenrolled user was able to submit quiz! "
             f"Expected 403, got {response.status_code}"
         )
-        assert "enroll" in response.json()["detail"].lower()
+        assert "enroll" in _error_detail(response).lower()
 
     async def test_unenrolled_user_cannot_start_quiz(
         self, client, test_patron_user, test_course_with_quiz
@@ -418,7 +428,7 @@ class TestQuizSubmissionSecurity:
 
         # Should fail - user is not enrolled
         assert response.status_code == 403
-        assert "enroll" in response.json()["detail"].lower()
+        assert "enroll" in _error_detail(response).lower()
 
     async def test_enrolled_user_can_submit_quiz(
         self, client, test_db, test_enrolled_patron, test_course_with_quiz
@@ -590,7 +600,7 @@ class TestPrerequisiteEnforcement:
         )
 
         assert response.status_code == 400
-        assert "prerequisite" in response.json()["detail"].lower()
+        assert "prerequisite" in _error_detail(response).lower()
 
     async def test_can_enroll_after_completing_prerequisites(
         self, client, test_db, test_enrolled_patron, prerequisite_course, course_with_prerequisites

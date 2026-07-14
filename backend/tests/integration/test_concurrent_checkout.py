@@ -28,7 +28,7 @@ async def catalog_item(test_db):
     item = CatalogItem(
         title="Concurrent Checkout Test Item",
         author="Test Author",
-        isbn="978-0-concurrent-copy-001",
+        isbn="9780000012349",  # isbn column is varchar(20); must fit
         description="Single copy item for concurrency testing",
         status=ItemStatus.available,
         call_number="CC-001",
@@ -92,33 +92,48 @@ async def test_concurrent_item_copy_checkout_only_one_succeeds(
     This tests the database-level partial unique index
     (ix_active_item_copy_checkout) that prevents two active checkouts
     from referencing the same item_copy_id.
-    """
-    patron_a, patron_b = two_patrons
 
-    async def attempt_checkout(patron):
-        """Try to create an active checkout for the shared item copy."""
+    Each attempt needs its OWN AsyncSession/connection: a single
+    AsyncSession is not safe for concurrent use from two coroutines at
+    once (SQLAlchemy's async Session serializes internally -- flushing
+    from two tasks against the same session races on session-internal
+    state, raising "Session is already flushing" / "another operation is
+    in progress" rather than exercising the real DB-level constraint).
+    """
+    from tests.conftest import get_session_factory
+
+    patron_a, patron_b = two_patrons
+    catalog_item_id = catalog_item.id
+    item_copy_id = item_copy.id
+
+    async def attempt_checkout(patron_id):
+        """Try to create an active checkout for the shared item copy, using
+        its own session so this genuinely races at the DB level."""
+        session = get_session_factory()()
         try:
             checkout = Checkout(
-                user_id=patron.id,
-                item_id=catalog_item.id,
-                item_copy_id=item_copy.id,
+                user_id=patron_id,
+                item_id=catalog_item_id,
+                item_copy_id=item_copy_id,
                 status=CheckoutStatus.active,
                 due_date=datetime.utcnow() + timedelta(days=21),
             )
-            test_db.add(checkout)
-            await test_db.flush()
-            await test_db.commit()
+            session.add(checkout)
+            await session.flush()
+            await session.commit()
             return {"success": True, "checkout_id": checkout.id}
         except IntegrityError:
-            await test_db.rollback()
+            await session.rollback()
             return {"success": False, "error": "integrity_error"}
-        except Exception as e:
-            await test_db.rollback()
+        except Exception as e:  # noqa: BLE001 - race test reports any failure mode
+            await session.rollback()
             return {"success": False, "error": str(e)}
+        finally:
+            await session.close()
 
     results = await asyncio.gather(
-        attempt_checkout(patron_a),
-        attempt_checkout(patron_b),
+        attempt_checkout(patron_a.id),
+        attempt_checkout(patron_b.id),
     )
 
     successful = [r for r in results if r["success"]]
@@ -127,15 +142,11 @@ async def test_concurrent_item_copy_checkout_only_one_succeeds(
     assert len(successful) == 1, (
         f"Exactly one checkout should succeed, but {len(successful)} did: {results}"
     )
-    assert len(failed) == 1, (
-        f"Exactly one checkout should fail, but {len(failed)} did: {results}"
-    )
+    assert len(failed) == 1, f"Exactly one checkout should fail, but {len(failed)} did: {results}"
 
 
 @pytest.mark.asyncio
-async def test_returned_checkout_allows_new_checkout(
-    test_db, catalog_item, item_copy, two_patrons
-):
+async def test_returned_checkout_allows_new_checkout(test_db, catalog_item, item_copy, two_patrons):
     """After a checkout is returned, a new active checkout on the same copy is allowed.
 
     Validates that the partial unique index only applies to status='active'.
@@ -176,9 +187,7 @@ async def test_returned_checkout_allows_new_checkout(
     assert checkout_b.item_copy_id == item_copy.id
 
     # Verify both checkouts exist in the database
-    result = await test_db.execute(
-        select(Checkout).where(Checkout.item_copy_id == item_copy.id)
-    )
+    result = await test_db.execute(select(Checkout).where(Checkout.item_copy_id == item_copy.id))
     all_checkouts = result.scalars().all()
     assert len(all_checkouts) == 2
 

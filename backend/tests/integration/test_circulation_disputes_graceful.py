@@ -72,7 +72,12 @@ class TestClaimsReturnedStatus:
         assert result.dispute.status == ClaimDisputeStatus.PENDING
 
     async def test_dispute_status_progression(
-        self, test_db, test_settings, test_patron_for_claim, test_staff_for_claim, test_active_checkout
+        self,
+        test_db,
+        test_settings,
+        test_patron_for_claim,
+        test_staff_for_claim,
+        test_active_checkout,
     ):
         """Dispute status progresses: PENDING -> UNDER_REVIEW -> SEARCH_IN_PROGRESS -> APPROVED/DENIED/ITEM_FOUND."""
         service = ClaimsReturnedService(test_db)
@@ -123,7 +128,14 @@ class TestDisputeHistoryTracking:
     async def test_patron_claims_history_comprehensive(
         self, test_db, test_settings, test_patron_for_claim, test_staff_for_claim
     ):
-        """Patron claims history tracks all dispute statistics accurately."""
+        """Patron claims history tracks all dispute statistics accurately.
+
+        test_settings caps max_claims_per_patron_year at 3, so only 3 of
+        these checkouts get a claim filed -- ClaimsReturnedService.file_claim
+        rejects (dispute=None) once claims_this_year reaches the cap. A 4th
+        checkout is still created here so the fixture setup matches the
+        original intent, but only 3 claims are filed to stay under the cap.
+        """
         # Create multiple checkouts for testing
         checkouts = []
         for i in range(4):
@@ -158,12 +170,12 @@ class TestDisputeHistoryTracking:
 
         service = ClaimsReturnedService(test_db)
 
-        # File 4 claims
+        # File claims up to the per-patron-per-year cap (3)
         disputes = []
-        for i, checkout in enumerate(checkouts):
+        for i, checkout in enumerate(checkouts[:3]):
             result = await service.file_claim(
                 checkout_id=checkout.id,
-                patron_statement=f"Claim {i+1}",
+                patron_statement=f"Claim {i + 1}",
                 filed_by=test_patron_for_claim,
                 send_notification=False,
             )
@@ -172,10 +184,10 @@ class TestDisputeHistoryTracking:
         # Check history
         history = await service.get_patron_claims_history(test_patron_for_claim.id)
 
-        assert history.total_claims == 4
-        assert history.claims_this_year == 4
-        assert history.pending_claims == 4
-        assert history.is_at_risk is True  # At or near limit of 3
+        assert history.total_claims == 3
+        assert history.claims_this_year == 3
+        assert history.pending_claims == 3
+        assert history.is_at_risk is True  # At the limit of 3
 
     async def test_history_tracks_outcome_breakdown(
         self, test_db, test_settings, test_patron_for_claim, test_staff_for_claim
@@ -294,7 +306,12 @@ class TestStaffNotesOnDispute:
     """Verify staff can document dispute investigation thoroughly."""
 
     async def test_investigation_notes_tracking(
-        self, test_db, test_settings, test_patron_for_claim, test_staff_for_claim, test_active_checkout
+        self,
+        test_db,
+        test_settings,
+        test_patron_for_claim,
+        test_staff_for_claim,
+        test_active_checkout,
     ):
         """Staff investigation notes are properly tracked through workflow."""
         service = ClaimsReturnedService(test_db)
@@ -325,7 +342,12 @@ class TestStaffNotesOnDispute:
         assert "overflow" in search_result.dispute.investigation_notes
 
     async def test_resolution_reason_documented(
-        self, test_db, test_settings, test_patron_for_claim, test_staff_for_claim, test_active_checkout
+        self,
+        test_db,
+        test_settings,
+        test_patron_for_claim,
+        test_staff_for_claim,
+        test_active_checkout,
     ):
         """Resolution reason is clearly documented with justification."""
         service = ClaimsReturnedService(test_db)
@@ -367,9 +389,7 @@ class TestStaffNotesOnDispute:
 class TestThresholdAlerts:
     """Verify alerts when patron reaches claim threshold."""
 
-    async def test_at_risk_flag_near_limit(
-        self, test_db, test_settings, test_patron_for_claim
-    ):
+    async def test_at_risk_flag_near_limit(self, test_db, test_settings, test_patron_for_claim):
         """is_at_risk flag activates when patron is near 3-claim limit."""
         lost_record = LostItemRecord(
             patron_id=test_patron_for_claim.id,
@@ -447,7 +467,12 @@ class TestItemFoundWorkflow:
     """Verify workflow when item is found after dispute filed."""
 
     async def test_item_found_status_resolves_dispute(
-        self, test_db, test_settings, test_patron_for_claim, test_staff_for_claim, test_active_checkout
+        self,
+        test_db,
+        test_settings,
+        test_patron_for_claim,
+        test_staff_for_claim,
+        test_active_checkout,
     ):
         """Item found status properly resolves dispute and credits patron."""
         service = ClaimsReturnedService(test_db)
@@ -479,7 +504,13 @@ class TestItemFoundWorkflow:
         assert file_result.dispute.lost_item_record.found_at is not None
 
     async def test_item_copy_condition_restored_when_found(
-        self, test_db, test_settings, test_patron_for_claim, test_staff_for_claim, test_item_copy_for_claim, test_active_checkout
+        self,
+        test_db,
+        test_settings,
+        test_patron_for_claim,
+        test_staff_for_claim,
+        test_item_copy_for_claim,
+        test_active_checkout,
     ):
         """When item found, copy condition restored to good."""
         service = ClaimsReturnedService(test_db)
@@ -518,7 +549,12 @@ class TestFairDisputeResolutionDocumentation:
     """Verify comprehensive documentation of fair resolution processes."""
 
     async def test_dispute_record_audit_trail(
-        self, test_db, test_settings, test_patron_for_claim, test_staff_for_claim, test_active_checkout
+        self,
+        test_db,
+        test_settings,
+        test_patron_for_claim,
+        test_staff_for_claim,
+        test_active_checkout,
     ):
         """Complete audit trail of dispute from filing to resolution."""
         service = ClaimsReturnedService(test_db)
@@ -564,7 +600,12 @@ class TestFairDisputeResolutionDocumentation:
         assert dispute.resolution == "approved"
 
     async def test_patron_previous_claims_recorded_for_context(
-        self, test_db, test_settings, test_patron_for_claim, test_staff_for_claim, test_active_checkout
+        self,
+        test_db,
+        test_settings,
+        test_patron_for_claim,
+        test_staff_for_claim,
+        test_active_checkout,
     ):
         """Patron's prior claim history is recorded on each dispute for fair decision-making."""
         service = ClaimsReturnedService(test_db)
@@ -696,7 +737,12 @@ class TestGracefulEdgeCaseHandling:
         assert ClaimDisputeStatus.PENDING in statuses
 
     async def test_dispute_with_special_characters_in_notes(
-        self, test_db, test_settings, test_patron_for_claim, test_staff_for_claim, test_active_checkout
+        self,
+        test_db,
+        test_settings,
+        test_patron_for_claim,
+        test_staff_for_claim,
+        test_active_checkout,
     ):
         """Staff notes with special characters, quotes, newlines handled gracefully."""
         service = ClaimsReturnedService(test_db)
@@ -709,7 +755,7 @@ class TestGracefulEdgeCaseHandling:
         )
 
         complex_notes = (
-            'Patron name: José García\n'
+            "Patron name: José García\n"
             'Notes: "Item was in good condition"\n'
             "Witness: Staff member @ circulation desk\n"
             'Quote: They said "saw it in drop box"'
@@ -755,7 +801,12 @@ class TestGracefulEdgeCaseHandling:
         assert history.total_claims == 1
 
     async def test_denied_claim_with_later_item_found(
-        self, test_db, test_settings, test_patron_for_claim, test_staff_for_claim, test_active_checkout
+        self,
+        test_db,
+        test_settings,
+        test_patron_for_claim,
+        test_staff_for_claim,
+        test_active_checkout,
     ):
         """If item is found after claim denial, system handles gracefully."""
         service = ClaimsReturnedService(test_db)

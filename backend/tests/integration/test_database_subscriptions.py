@@ -120,9 +120,7 @@ def subscription_data():
 class TestProxyConfigurationEndpoints:
     """Tests for proxy configuration management."""
 
-    async def test_create_proxy_config_as_admin(
-        self, client, admin_auth_header, proxy_config_data
-    ):
+    async def test_create_proxy_config_as_admin(self, client, admin_auth_header, proxy_config_data):
         """Admin should be able to create proxy configuration."""
         response = await client.post(
             "/api/v1/databases/proxy-configs",
@@ -165,9 +163,7 @@ class TestProxyConfigurationEndpoints:
 class TestVendorEndpoints:
     """Tests for vendor management."""
 
-    async def test_create_vendor_as_staff(
-        self, client, staff_auth_header, vendor_data
-    ):
+    async def test_create_vendor_as_staff(self, client, staff_auth_header, vendor_data):
         """Staff should be able to create vendors."""
         response = await client.post(
             "/api/v1/databases/vendors",
@@ -179,9 +175,7 @@ class TestVendorEndpoints:
         assert data["name"] == vendor_data["name"]
         assert data["short_name"] == vendor_data["short_name"]
 
-    async def test_create_duplicate_vendor(
-        self, client, staff_auth_header, vendor_data
-    ):
+    async def test_create_duplicate_vendor(self, client, staff_auth_header, vendor_data):
         """Creating a duplicate vendor should fail."""
         # Create first vendor
         await client.post(
@@ -250,9 +244,7 @@ class TestVendorEndpoints:
 class TestSubscriptionEndpoints:
     """Tests for database subscription management."""
 
-    async def test_create_subscription(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_create_subscription(self, client, staff_auth_header, subscription_data):
         """Staff should be able to create subscriptions."""
         response = await client.post(
             "/api/v1/databases/subscriptions",
@@ -291,9 +283,7 @@ class TestSubscriptionEndpoints:
         )
         assert response.status_code == status.HTTP_200_OK
 
-    async def test_get_subscription(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_get_subscription(self, client, staff_auth_header, subscription_data):
         """Staff should be able to get subscription details."""
         # Create subscription
         create_response = await client.post(
@@ -311,9 +301,7 @@ class TestSubscriptionEndpoints:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["name"] == subscription_data["name"]
 
-    async def test_update_subscription(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_update_subscription(self, client, staff_auth_header, subscription_data):
         """Staff should be able to update subscriptions."""
         # Create subscription
         create_response = await client.post(
@@ -386,9 +374,7 @@ class TestPublicDatabaseList:
         assert "total" in data
         assert "categories" in data
 
-    async def test_public_list_filters_inactive(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_public_list_filters_inactive(self, client, staff_auth_header, subscription_data):
         """Public list should only show active subscriptions."""
         # Create inactive subscription
         subscription_data["is_active"] = False
@@ -409,21 +395,15 @@ class TestPublicDatabaseList:
 
     async def test_public_list_filter_by_category(self, client):
         """Public list should filter by category."""
-        response = await client.get(
-            "/api/v1/databases/public/list?category=academic"
-        )
+        response = await client.get("/api/v1/databases/public/list?category=academic")
         assert response.status_code == status.HTTP_200_OK
 
     async def test_public_list_featured_only(self, client):
         """Public list should filter featured databases."""
-        response = await client.get(
-            "/api/v1/databases/public/list?featured_only=true"
-        )
+        response = await client.get("/api/v1/databases/public/list?featured_only=true")
         assert response.status_code == status.HTTP_200_OK
 
-    async def test_public_list_search(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_public_list_search(self, client, staff_auth_header, subscription_data):
         """Public list should support search."""
         # Create subscription with specific name
         subscription_data["name"] = "Unique Searchable Database"
@@ -434,14 +414,10 @@ class TestPublicDatabaseList:
         )
 
         # Search for it
-        response = await client.get(
-            "/api/v1/databases/public/list?search=Unique"
-        )
+        response = await client.get("/api/v1/databases/public/list?search=Unique")
         assert response.status_code == status.HTTP_200_OK
 
-    async def test_get_public_database(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_get_public_database(self, client, staff_auth_header, subscription_data):
         """Should be able to get individual database public info."""
         # Create subscription
         create_response = await client.post(
@@ -488,9 +464,7 @@ class TestAccessLogging:
         assert "url" in data
         assert "proxied" in data
 
-    async def test_log_access_unauthenticated(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_log_access_unauthenticated(self, client, staff_auth_header, subscription_data):
         """Unauthenticated users can also log access."""
         # Create subscription
         create_response = await client.post(
@@ -501,14 +475,10 @@ class TestAccessLogging:
         subscription_id = create_response.json()["id"]
 
         # Log access without auth
-        response = await client.post(
-            f"/api/v1/databases/access/{subscription_id}"
-        )
+        response = await client.post(f"/api/v1/databases/access/{subscription_id}")
         assert response.status_code == status.HTTP_201_CREATED
 
-    async def test_log_access_expired_subscription(
-        self, client, staff_auth_header
-    ):
+    async def test_log_access_expired_subscription(self, client, staff_auth_header):
         """Access to expired subscription should be denied."""
         today = date.today()
         expired_data = {
@@ -528,9 +498,7 @@ class TestAccessLogging:
         subscription_id = create_response.json()["id"]
 
         # Try to access
-        response = await client.post(
-            f"/api/v1/databases/access/{subscription_id}"
-        )
+        response = await client.post(f"/api/v1/databases/access/{subscription_id}")
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
 
@@ -538,9 +506,7 @@ class TestAccessLogging:
 class TestUsageStatistics:
     """Tests for usage statistics."""
 
-    async def test_add_usage_stats(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_add_usage_stats(self, client, staff_auth_header, subscription_data):
         """Staff should be able to add usage statistics."""
         # Create subscription
         create_response = await client.post(
@@ -627,17 +593,19 @@ class TestUsageStatistics:
         )
         subscription_id = create_response.json()["id"]
 
-        created = (await client.post(
-            f"/api/v1/databases/subscriptions/{subscription_id}/usage",
-            json={
-                "stat_year": 2026,
-                "stat_month": 3,
-                "total_item_requests": 100,
-                "searches_regular": 50,
-                "data_source": "manual",
-            },
-            headers=staff_auth_header,
-        )).json()
+        created = (
+            await client.post(
+                f"/api/v1/databases/subscriptions/{subscription_id}/usage",
+                json={
+                    "stat_year": 2026,
+                    "stat_month": 3,
+                    "total_item_requests": 100,
+                    "searches_regular": 50,
+                    "data_source": "manual",
+                },
+                headers=staff_auth_header,
+            )
+        ).json()
 
         updated = await client.put(
             f"/api/v1/databases/subscriptions/{subscription_id}/usage/{created['id']}",
@@ -648,9 +616,7 @@ class TestUsageStatistics:
         assert updated.json()["total_item_requests"] == 999
         assert updated.json()["searches_regular"] == 50
 
-    async def test_delete_usage_stats(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_delete_usage_stats(self, client, staff_auth_header, subscription_data):
         """DELETE removes the row."""
         create_response = await client.post(
             "/api/v1/databases/subscriptions",
@@ -659,16 +625,18 @@ class TestUsageStatistics:
         )
         subscription_id = create_response.json()["id"]
 
-        created = (await client.post(
-            f"/api/v1/databases/subscriptions/{subscription_id}/usage",
-            json={
-                "stat_year": 2026,
-                "stat_month": 4,
-                "total_item_requests": 50,
-                "data_source": "manual",
-            },
-            headers=staff_auth_header,
-        )).json()
+        created = (
+            await client.post(
+                f"/api/v1/databases/subscriptions/{subscription_id}/usage",
+                json={
+                    "stat_year": 2026,
+                    "stat_month": 4,
+                    "total_item_requests": 50,
+                    "data_source": "manual",
+                },
+                headers=staff_auth_header,
+            )
+        ).json()
 
         deleted = await client.delete(
             f"/api/v1/databases/subscriptions/{subscription_id}/usage/{created['id']}",
@@ -676,15 +644,15 @@ class TestUsageStatistics:
         )
         assert deleted.status_code == status.HTTP_204_NO_CONTENT
 
-    async def test_usage_report_json_preview(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_usage_report_json_preview(self, client, staff_auth_header, subscription_data):
         """JSON preview aggregates monthly stats per subscription."""
-        sub_id = (await client.post(
-            "/api/v1/databases/subscriptions",
-            json=subscription_data,
-            headers=staff_auth_header,
-        )).json()["id"]
+        sub_id = (
+            await client.post(
+                "/api/v1/databases/subscriptions",
+                json=subscription_data,
+                headers=staff_auth_header,
+            )
+        ).json()["id"]
 
         for month, requests in [(1, 100), (2, 50), (3, 75)]:
             await client.post(
@@ -711,15 +679,15 @@ class TestUsageStatistics:
         assert our_row["total_item_requests"] == 225  # 100 + 50 + 75
         assert our_row["searches_regular"] == 112  # 50 + 25 + 37
 
-    async def test_usage_report_tsv_download(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_usage_report_tsv_download(self, client, staff_auth_header, subscription_data):
         """TSV download contains Report_Header and DR_D1 columns."""
-        sub_id = (await client.post(
-            "/api/v1/databases/subscriptions",
-            json=subscription_data,
-            headers=staff_auth_header,
-        )).json()["id"]
+        sub_id = (
+            await client.post(
+                "/api/v1/databases/subscriptions",
+                json=subscription_data,
+                headers=staff_auth_header,
+            )
+        ).json()["id"]
         await client.post(
             f"/api/v1/databases/subscriptions/{sub_id}/usage",
             json={
@@ -741,9 +709,7 @@ class TestUsageStatistics:
         assert "Release\t5" in body
         assert "Database\tPublisher\tPlatform" in body
 
-    async def test_get_usage_stats(
-        self, client, staff_auth_header, subscription_data
-    ):
+    async def test_get_usage_stats(self, client, staff_auth_header, subscription_data):
         """Staff should be able to retrieve usage statistics."""
         # Create subscription
         create_response = await client.post(

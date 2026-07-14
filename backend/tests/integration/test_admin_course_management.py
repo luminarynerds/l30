@@ -17,6 +17,17 @@ from datetime import datetime, timedelta
 import pytest
 
 
+def _error_detail(response) -> str:
+    """Error responses are wrapped as {"error": {"message": ...}} by
+    app.core.exception_handlers.http_exception_handler, not the FastAPI
+    default {"detail": ...} -- fall back to "detail" for any endpoint that
+    still raises before that handler applies."""
+    data = response.json()
+    if "detail" in data:
+        return str(data["detail"])
+    return str(data.get("error", {}).get("message", data))
+
+
 @pytest.fixture
 async def test_admin_user(test_db):
     """Create an admin user for course management tests."""
@@ -228,7 +239,9 @@ class TestCourseCreate:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 403
-        assert "staff" in response.json()["detail"].lower() or "admin" in response.json()["detail"].lower()
+        assert (
+            "staff" in _error_detail(response).lower() or "admin" in _error_detail(response).lower()
+        )
 
     async def test_create_course_as_staff(self, client, test_staff_user):
         """Test that staff can create courses."""
@@ -344,9 +357,7 @@ class TestCourseRead:
         assert data["title"] == "Published Course"
         assert "modules" in data
 
-    async def test_get_unpublished_course_as_admin(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_get_unpublished_course_as_admin(self, client, test_admin_user, test_course):
         """Test admin can access unpublished course details."""
         token = await get_admin_token(client)
         response = await client.get(
@@ -377,9 +388,7 @@ class TestCourseRead:
 class TestCourseUpdate:
     """Tests for course updates."""
 
-    async def test_update_course_as_admin(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_update_course_as_admin(self, client, test_admin_user, test_course):
         """Test admin can update a course."""
         token = await get_admin_token(client)
         update_data = {
@@ -396,9 +405,7 @@ class TestCourseUpdate:
         assert data["title"] == "Updated Course Title"
         assert data["description"] == "Updated description"
 
-    async def test_update_course_partial(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_update_course_partial(self, client, test_admin_user, test_course):
         """Test partial course update (only some fields)."""
         token = await get_admin_token(client)
         original_description = test_course.description
@@ -415,9 +422,7 @@ class TestCourseUpdate:
         assert data["title"] == "Only Title Changed"
         assert data["description"] == original_description
 
-    async def test_update_course_as_patron_forbidden(
-        self, client, test_regular_user, test_course
-    ):
+    async def test_update_course_as_patron_forbidden(self, client, test_regular_user, test_course):
         """Test patron cannot update courses."""
         token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
         response = await client.put(
@@ -442,9 +447,7 @@ class TestCourseUpdate:
 class TestCourseDelete:
     """Tests for course deletion."""
 
-    async def test_delete_course_as_admin(
-        self, client, test_db, test_admin_user
-    ):
+    async def test_delete_course_as_admin(self, client, test_db, test_admin_user):
         """Test admin can delete a course.
 
         Deletion is a cascade-archive (see delete_course docstring), not a
@@ -491,9 +494,7 @@ class TestCourseDelete:
         response = await client.get(f"/api/v1/learning/courses/{course_id}")
         assert response.status_code == 404
 
-    async def test_delete_course_as_patron_forbidden(
-        self, client, test_regular_user, test_course
-    ):
+    async def test_delete_course_as_patron_forbidden(self, client, test_regular_user, test_course):
         """Test patron cannot delete courses."""
         token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
         response = await client.delete(
@@ -519,15 +520,14 @@ class TestCourseDelete:
 class TestModuleCreate:
     """Tests for module creation within courses."""
 
-    async def test_create_module_as_admin(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_create_module_as_admin(self, client, test_admin_user, test_course):
         """Test admin can create a module in a course."""
         token = await get_admin_token(client)
         module_data = {
             "title": "New Module",
             "description": "A new module for the course",
             "sort_order": 1,
+            "course_id": test_course.id,
         }
         response = await client.post(
             f"/api/v1/learning/courses/{test_course.id}/modules",
@@ -540,9 +540,7 @@ class TestModuleCreate:
         assert data["course_id"] == test_course.id
         assert data["sort_order"] == 1
 
-    async def test_create_module_as_patron_forbidden(
-        self, client, test_regular_user, test_course
-    ):
+    async def test_create_module_as_patron_forbidden(self, client, test_regular_user, test_course):
         """Test patron cannot create modules."""
         token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
         response = await client.post(
@@ -552,14 +550,12 @@ class TestModuleCreate:
         )
         assert response.status_code == 403
 
-    async def test_create_module_in_nonexistent_course(
-        self, client, test_admin_user
-    ):
+    async def test_create_module_in_nonexistent_course(self, client, test_admin_user):
         """Test creating module in nonexistent course fails."""
         token = await get_admin_token(client)
         response = await client.post(
             "/api/v1/learning/courses/99999/modules",
-            json={"title": "Orphan Module"},
+            json={"title": "Orphan Module", "course_id": 99999},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 404
@@ -569,9 +565,7 @@ class TestModuleCreate:
 class TestModuleUpdate:
     """Tests for module updates."""
 
-    async def test_update_module_as_admin(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_update_module_as_admin(self, client, test_admin_user, test_module):
         """Test admin can update a module."""
         token = await get_admin_token(client)
         update_data = {
@@ -587,9 +581,7 @@ class TestModuleUpdate:
         data = response.json()
         assert data["title"] == "Updated Module Title"
 
-    async def test_update_module_sort_order(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_update_module_sort_order(self, client, test_admin_user, test_module):
         """Test updating module sort order."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -615,9 +607,7 @@ class TestModuleUpdate:
 class TestModuleDelete:
     """Tests for module deletion."""
 
-    async def test_delete_module_as_admin(
-        self, client, test_db, test_admin_user, test_course
-    ):
+    async def test_delete_module_as_admin(self, client, test_db, test_admin_user, test_course):
         """Test admin can delete a module."""
         from app.models.learning import Module
 
@@ -657,9 +647,7 @@ class TestModuleDelete:
         assert response.status_code == 204
 
         # Verify lesson is also deleted
-        result = await test_db.execute(
-            select(Lesson).where(Lesson.id == lesson_id)
-        )
+        result = await test_db.execute(select(Lesson).where(Lesson.id == lesson_id))
         assert result.scalar_one_or_none() is None
 
 
@@ -670,9 +658,7 @@ class TestModuleDelete:
 class TestLessonCreate:
     """Tests for lesson creation within modules."""
 
-    async def test_create_lesson_as_admin(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_lesson_as_admin(self, client, test_admin_user, test_module):
         """Test admin can create a lesson in a module."""
         token = await get_admin_token(client)
         lesson_data = {
@@ -681,6 +667,7 @@ class TestLessonCreate:
             "content": {"text": "Lesson content here"},
             "estimated_minutes": 10,
             "sort_order": 1,
+            "module_id": test_module.id,
         }
         response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
@@ -693,9 +680,7 @@ class TestLessonCreate:
         assert data["lesson_type"] == "article"
         assert data["module_id"] == test_module.id
 
-    async def test_create_video_lesson(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_video_lesson(self, client, test_admin_user, test_module):
         """Test creating a video lesson."""
         token = await get_admin_token(client)
         lesson_data = {
@@ -706,6 +691,7 @@ class TestLessonCreate:
                 "transcript": "Video transcript here",
             },
             "estimated_minutes": 15,
+            "module_id": test_module.id,
         }
         response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
@@ -715,9 +701,7 @@ class TestLessonCreate:
         assert response.status_code == 201
         assert response.json()["lesson_type"] == "video"
 
-    async def test_create_quiz_lesson(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_quiz_lesson(self, client, test_admin_user, test_module):
         """Test creating a quiz lesson."""
         token = await get_admin_token(client)
         lesson_data = {
@@ -725,6 +709,7 @@ class TestLessonCreate:
             "lesson_type": "quiz",
             "content": {"instructions": "Answer the following questions"},
             "estimated_minutes": 20,
+            "module_id": test_module.id,
         }
         response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
@@ -734,9 +719,7 @@ class TestLessonCreate:
         assert response.status_code == 201
         assert response.json()["lesson_type"] == "quiz"
 
-    async def test_create_lesson_as_patron_forbidden(
-        self, client, test_regular_user, test_module
-    ):
+    async def test_create_lesson_as_patron_forbidden(self, client, test_regular_user, test_module):
         """Test patron cannot create lessons."""
         token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
         response = await client.post(
@@ -750,9 +733,7 @@ class TestLessonCreate:
         )
         assert response.status_code == 403
 
-    async def test_create_lesson_in_nonexistent_module(
-        self, client, test_admin_user
-    ):
+    async def test_create_lesson_in_nonexistent_module(self, client, test_admin_user):
         """Test creating lesson in nonexistent module fails."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -761,6 +742,7 @@ class TestLessonCreate:
                 "title": "Orphan Lesson",
                 "lesson_type": "article",
                 "content": {},
+                "module_id": 99999,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -771,9 +753,7 @@ class TestLessonCreate:
 class TestLessonUpdate:
     """Tests for lesson updates."""
 
-    async def test_update_lesson_as_admin(
-        self, client, test_admin_user, test_lesson
-    ):
+    async def test_update_lesson_as_admin(self, client, test_admin_user, test_lesson):
         """Test admin can update a lesson."""
         token = await get_admin_token(client)
         update_data = {
@@ -789,9 +769,7 @@ class TestLessonUpdate:
         data = response.json()
         assert data["title"] == "Updated Lesson Title"
 
-    async def test_update_lesson_type(
-        self, client, test_admin_user, test_lesson
-    ):
+    async def test_update_lesson_type(self, client, test_admin_user, test_lesson):
         """Test changing lesson type."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -805,9 +783,7 @@ class TestLessonUpdate:
         assert response.status_code == 200
         assert response.json()["lesson_type"] == "video"
 
-    async def test_update_lesson_accessibility_fields(
-        self, client, test_admin_user, test_lesson
-    ):
+    async def test_update_lesson_accessibility_fields(self, client, test_admin_user, test_lesson):
         """Test updating lesson accessibility fields."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -825,9 +801,7 @@ class TestLessonUpdate:
 class TestLessonDelete:
     """Tests for lesson deletion."""
 
-    async def test_delete_lesson_as_admin(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_delete_lesson_as_admin(self, client, test_db, test_admin_user, test_module):
         """Test admin can delete a lesson."""
         from app.models.learning import Lesson
 
@@ -972,9 +946,7 @@ class TestLessonReordering:
 class TestPublishingWorkflow:
     """Tests for course publishing workflow."""
 
-    async def test_published_course_visible_to_public(
-        self, client, test_published_course
-    ):
+    async def test_published_course_visible_to_public(self, client, test_published_course):
         """A published course (lifecycle_stage=published) appears in the
         public listing."""
         response = await client.get("/api/v1/learning/courses")
@@ -982,9 +954,7 @@ class TestPublishingWorkflow:
         titles = [c["title"] for c in response.json()]
         assert test_published_course.title in titles
 
-    async def test_unpublished_course_hidden_from_public(
-        self, client, test_course
-    ):
+    async def test_unpublished_course_hidden_from_public(self, client, test_course):
         """A non-published course (lifecycle_stage=draft) is hidden from
         the public listing."""
         response = await client.get("/api/v1/learning/courses")
@@ -992,9 +962,7 @@ class TestPublishingWorkflow:
         course_ids = [c["id"] for c in response.json()]
         assert test_course.id not in course_ids
 
-    async def test_patron_cannot_update_course(
-        self, client, test_regular_user, test_course
-    ):
+    async def test_patron_cannot_update_course(self, client, test_regular_user, test_course):
         """A patron cannot mutate a course (require_staff -> 403). Auth
         is enforced at the dependency layer, before body validation."""
         token = await get_user_token(client, "regularuser@example.com", "UserPassword123!")
@@ -1067,9 +1035,7 @@ class TestPrerequisiteManagement:
         assert response.status_code == 200
         assert response.json()["prerequisite_course_ids"] == []
 
-    async def test_cannot_set_self_as_prerequisite(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_cannot_set_self_as_prerequisite(self, client, test_admin_user, test_course):
         """Test course cannot require itself as prerequisite."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -1078,11 +1044,9 @@ class TestPrerequisiteManagement:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "circular" in response.json()["detail"].lower()
+        assert "circular" in _error_detail(response).lower()
 
-    async def test_cannot_create_circular_prerequisites(
-        self, client, test_db, test_admin_user
-    ):
+    async def test_cannot_create_circular_prerequisites(self, client, test_db, test_admin_user):
         """Test circular prerequisite dependencies are rejected."""
         from app.models.learning import Course, CourseLifecycleStage
 
@@ -1118,11 +1082,9 @@ class TestPrerequisiteManagement:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "circular" in response.json()["detail"].lower()
+        assert "circular" in _error_detail(response).lower()
 
-    async def test_prerequisite_with_nonexistent_course(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_prerequisite_with_nonexistent_course(self, client, test_admin_user, test_course):
         """Test setting nonexistent course as prerequisite fails."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -1131,7 +1093,7 @@ class TestPrerequisiteManagement:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 400
-        assert "do not exist" in response.json()["detail"].lower()
+        assert "do not exist" in _error_detail(response).lower()
 
 
 # ============ ACCESS LEVEL TESTS ============
@@ -1141,9 +1103,7 @@ class TestPrerequisiteManagement:
 class TestAccessLevelManagement:
     """Tests for course access level management."""
 
-    async def test_create_staff_only_course(
-        self, client, test_admin_user
-    ):
+    async def test_create_staff_only_course(self, client, test_admin_user):
         """Test creating a staff-only course."""
         token = await get_admin_token(client)
         course_data = {
@@ -1159,9 +1119,7 @@ class TestAccessLevelManagement:
         assert response.status_code == 201
         assert response.json()["access_level"] == "staff"
 
-    async def test_create_admin_only_course(
-        self, client, test_admin_user
-    ):
+    async def test_create_admin_only_course(self, client, test_admin_user):
         """Test creating an admin-only course."""
         token = await get_admin_token(client)
         course_data = {
@@ -1177,9 +1135,7 @@ class TestAccessLevelManagement:
         assert response.status_code == 201
         assert response.json()["access_level"] == "admin"
 
-    async def test_patron_cannot_access_staff_course(
-        self, client, test_db, test_regular_user
-    ):
+    async def test_patron_cannot_access_staff_course(self, client, test_db, test_regular_user):
         """Test patron cannot access staff-only course."""
         from app.models.learning import Course, CourseLifecycleStage
 
@@ -1201,9 +1157,7 @@ class TestAccessLevelManagement:
         )
         assert response.status_code == 403
 
-    async def test_staff_can_access_staff_course(
-        self, client, test_db, test_staff_user
-    ):
+    async def test_staff_can_access_staff_course(self, client, test_db, test_staff_user):
         """Test staff can access staff-only course."""
         from app.models.learning import Course, CourseLifecycleStage
 
@@ -1233,9 +1187,7 @@ class TestAccessLevelManagement:
 class TestFullCourseWorkflow:
     """End-to-end tests for complete course management workflows."""
 
-    async def test_complete_course_creation_workflow(
-        self, client, test_admin_user
-    ):
+    async def test_complete_course_creation_workflow(self, client, test_admin_user):
         """Test creating a complete course with modules and lessons."""
         token = await get_admin_token(client)
 
@@ -1260,6 +1212,7 @@ class TestFullCourseWorkflow:
                 "title": "Introduction Module",
                 "description": "Getting started",
                 "sort_order": 0,
+                "course_id": course_id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1275,6 +1228,7 @@ class TestFullCourseWorkflow:
                 "content": {"text": "Welcome to the course!"},
                 "estimated_minutes": 5,
                 "sort_order": 0,
+                "module_id": module1_id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1287,6 +1241,7 @@ class TestFullCourseWorkflow:
                 "title": "Core Content Module",
                 "description": "Main learning material",
                 "sort_order": 1,
+                "course_id": course_id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1302,6 +1257,7 @@ class TestFullCourseWorkflow:
                 "content": {"instructions": "Test your knowledge"},
                 "estimated_minutes": 15,
                 "sort_order": 0,
+                "module_id": module2_id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1333,6 +1289,7 @@ class TestFullCourseWorkflow:
         assert course_data["modules"][0]["title"] == "Introduction Module"
         assert len(course_data["modules"][0]["lessons"]) == 1
 
+
 # ============ ADDITIONAL LESSON TYPE TESTS ============
 
 
@@ -1340,9 +1297,7 @@ class TestFullCourseWorkflow:
 class TestLessonTypes:
     """Tests for different lesson types including sandbox and lab."""
 
-    async def test_create_sandbox_lesson(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_sandbox_lesson(self, client, test_admin_user, test_module):
         """Test creating a sandbox lesson for interactive practice."""
         token = await get_admin_token(client)
         lesson_data = {
@@ -1356,6 +1311,7 @@ class TestLessonTypes:
             },
             "estimated_minutes": 30,
             "sort_order": 0,
+            "module_id": test_module.id,
         }
         response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
@@ -1368,9 +1324,7 @@ class TestLessonTypes:
         assert data["title"] == "Practice Environment"
         assert data["content"]["environment"] == "python"
 
-    async def test_create_lab_lesson(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_lab_lesson(self, client, test_admin_user, test_module):
         """Test creating a lab lesson for guided exercises."""
         token = await get_admin_token(client)
         lesson_data = {
@@ -1387,6 +1341,7 @@ class TestLessonTypes:
             },
             "estimated_minutes": 45,
             "sort_order": 1,
+            "module_id": test_module.id,
         }
         response = await client.post(
             f"/api/v1/learning/modules/{test_module.id}/lessons",
@@ -1396,11 +1351,12 @@ class TestLessonTypes:
         assert response.status_code == 201
         data = response.json()
         assert data["lesson_type"] == "lab"
-        assert data["content"]["objectives"] == ["Learn database queries", "Practice CRUD operations"]
+        assert data["content"]["objectives"] == [
+            "Learn database queries",
+            "Practice CRUD operations",
+        ]
 
-    async def test_update_lesson_type_article_to_quiz(
-        self, client, test_admin_user, test_lesson
-    ):
+    async def test_update_lesson_type_article_to_quiz(self, client, test_admin_user, test_lesson):
         """Test converting an article lesson to a quiz."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -1427,9 +1383,7 @@ class TestLessonTypes:
 class TestBatchReordering:
     """Tests for batch reordering of modules and lessons."""
 
-    async def test_reorder_multiple_modules(
-        self, client, test_db, test_admin_user, test_course
-    ):
+    async def test_reorder_multiple_modules(self, client, test_db, test_admin_user, test_course):
         """Test reordering multiple modules at once."""
         from app.models.learning import Module
 
@@ -1487,9 +1441,7 @@ class TestBatchReordering:
         assert sorted_modules[2]["title"] == "Module 1"
         assert sorted_modules[3]["title"] == "Module 3"
 
-    async def test_reorder_multiple_lessons(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_reorder_multiple_lessons(self, client, test_db, test_admin_user, test_module):
         """Test reordering multiple lessons within a module."""
         from app.models.learning import Lesson
 
@@ -1521,9 +1473,7 @@ class TestBatchReordering:
         assert response.status_code == 200
         assert response.json()["sort_order"] == 0
 
-    async def test_reorder_preserves_other_data(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_reorder_preserves_other_data(self, client, test_admin_user, test_module):
         """Test that reordering preserves lesson content and metadata."""
         token = await get_admin_token(client)
 
@@ -1541,6 +1491,7 @@ class TestBatchReordering:
                 "estimated_minutes": 20,
                 "sensory_notes": "Contains images",
                 "sort_order": 5,
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1637,9 +1588,7 @@ class TestDeletionCascades:
         assert response.status_code == 204
 
         # Course row is untouched except for the lifecycle flip.
-        course_result = await test_db.execute(
-            select(Course).where(Course.id == course_id)
-        )
+        course_result = await test_db.execute(select(Course).where(Course.id == course_id))
         archived_course = course_result.scalar_one_or_none()
         assert archived_course is not None
         assert archived_course.deleted_at is None
@@ -1648,18 +1597,14 @@ class TestDeletionCascades:
         )
 
         # Module row is untouched — still attached to the archived course.
-        module_result = await test_db.execute(
-            select(Module).where(Module.id == module_id)
-        )
+        module_result = await test_db.execute(select(Module).where(Module.id == module_id))
         surviving_module = module_result.scalar_one_or_none()
         assert surviving_module is not None
         assert surviving_module.course_id == course_id
 
         # All lesson rows are untouched.
         for lesson_id in lesson_ids:
-            lesson_result = await test_db.execute(
-                select(Lesson).where(Lesson.id == lesson_id)
-            )
+            lesson_result = await test_db.execute(select(Lesson).where(Lesson.id == lesson_id))
             surviving_lesson = lesson_result.scalar_one_or_none()
             assert surviving_lesson is not None
             assert surviving_lesson.module_id == module_id
@@ -1669,9 +1614,7 @@ class TestDeletionCascades:
         anon_course_resp = await client.get(f"/api/v1/learning/courses/{course_id}")
         assert anon_course_resp.status_code == 404
 
-        anon_modules_resp = await client.get(
-            f"/api/v1/learning/courses/{course_id}/modules"
-        )
+        anon_modules_resp = await client.get(f"/api/v1/learning/courses/{course_id}/modules")
         assert anon_modules_resp.status_code in (401, 404)
 
         listing_resp = await client.get("/api/v1/learning/courses")
@@ -1715,9 +1658,7 @@ class TestDeletionCascades:
         assert response.status_code == 204
 
         # Verify course still exists
-        course_result = await test_db.execute(
-            select(Course).where(Course.id == test_course.id)
-        )
+        course_result = await test_db.execute(select(Course).where(Course.id == test_course.id))
         assert course_result.scalar_one_or_none() is not None
 
 
@@ -1728,9 +1669,7 @@ class TestDeletionCascades:
 class TestXPRewardConfiguration:
     """Tests for XP reward configuration on courses and lessons."""
 
-    async def test_create_course_with_xp_reward(
-        self, client, test_admin_user
-    ):
+    async def test_create_course_with_xp_reward(self, client, test_admin_user):
         """Test creating a course with custom XP reward."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -1745,9 +1684,7 @@ class TestXPRewardConfiguration:
         assert response.status_code == 201
         assert response.json()["xp_reward"] == 500
 
-    async def test_course_default_xp_reward(
-        self, client, test_admin_user
-    ):
+    async def test_course_default_xp_reward(self, client, test_admin_user):
         """Test that course has default XP reward when not specified."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -1762,9 +1699,7 @@ class TestXPRewardConfiguration:
         # Default XP reward is 100 according to model
         assert response.json()["xp_reward"] == 100
 
-    async def test_update_course_xp_reward(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_update_course_xp_reward(self, client, test_admin_user, test_course):
         """Test updating course XP reward."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -1775,9 +1710,7 @@ class TestXPRewardConfiguration:
         assert response.status_code == 200
         assert response.json()["xp_reward"] == 250
 
-    async def test_create_lesson_with_xp_reward(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_create_lesson_with_xp_reward(self, client, test_admin_user, test_module):
         """Test creating a lesson with custom XP reward."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -1787,15 +1720,14 @@ class TestXPRewardConfiguration:
                 "lesson_type": "article",
                 "content": {"text": "Learn this for extra XP"},
                 "xp_reward": 50,
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 201
         assert response.json()["xp_reward"] == 50
 
-    async def test_lesson_default_xp_reward(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_lesson_default_xp_reward(self, client, test_admin_user, test_module):
         """Test that lesson has default XP reward when not specified."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -1804,6 +1736,7 @@ class TestXPRewardConfiguration:
                 "title": "Default XP Lesson",
                 "lesson_type": "article",
                 "content": {"text": "Standard content"},
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1874,6 +1807,7 @@ class TestPublishingEdgeCases:
         titles = [c["title"] for c in response.json()]
         assert "Secret Unpublished Course XYZ" not in titles
 
+
 # ============ QUIZ PASSING THRESHOLD TESTS ============
 
 
@@ -1881,9 +1815,7 @@ class TestPublishingEdgeCases:
 class TestQuizPassingThreshold:
     """Tests for quiz passing threshold configuration."""
 
-    async def test_create_course_with_custom_passing_threshold(
-        self, client, test_admin_user
-    ):
+    async def test_create_course_with_custom_passing_threshold(self, client, test_admin_user):
         """Test creating course with custom quiz passing threshold."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -1898,9 +1830,7 @@ class TestQuizPassingThreshold:
         assert response.status_code == 201
         assert response.json()["quiz_passing_threshold"] == 90
 
-    async def test_update_course_passing_threshold(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_update_course_passing_threshold(self, client, test_admin_user, test_course):
         """Test updating quiz passing threshold."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -1911,9 +1841,7 @@ class TestQuizPassingThreshold:
         assert response.status_code == 200
         assert response.json()["quiz_passing_threshold"] == 80
 
-    async def test_default_passing_threshold(
-        self, client, test_admin_user
-    ):
+    async def test_default_passing_threshold(self, client, test_admin_user):
         """Test default quiz passing threshold is 70."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -1935,9 +1863,7 @@ class TestQuizPassingThreshold:
 class TestCourseEstimatedTime:
     """Tests for course and lesson estimated time configuration."""
 
-    async def test_create_course_with_estimated_minutes(
-        self, client, test_admin_user
-    ):
+    async def test_create_course_with_estimated_minutes(self, client, test_admin_user):
         """Test creating course with estimated completion time."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -1952,9 +1878,7 @@ class TestCourseEstimatedTime:
         assert response.status_code == 201
         assert response.json()["estimated_minutes"] == 120
 
-    async def test_update_lesson_estimated_minutes(
-        self, client, test_admin_user, test_lesson
-    ):
+    async def test_update_lesson_estimated_minutes(self, client, test_admin_user, test_lesson):
         """Test updating lesson estimated time."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -1973,9 +1897,7 @@ class TestCourseEstimatedTime:
 class TestSensoryWarnings:
     """Tests for sensory warnings and accessibility notes."""
 
-    async def test_create_course_with_sensory_warning(
-        self, client, test_admin_user
-    ):
+    async def test_create_course_with_sensory_warning(self, client, test_admin_user):
         """Test creating course with sensory warning for accessibility."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -1991,9 +1913,7 @@ class TestSensoryWarnings:
         data = response.json()
         assert "flashing images" in data["sensory_warning"]
 
-    async def test_lesson_sensory_notes(
-        self, client, test_admin_user, test_module
-    ):
+    async def test_lesson_sensory_notes(self, client, test_admin_user, test_module):
         """Test creating lesson with sensory notes."""
         token = await get_admin_token(client)
         response = await client.post(
@@ -2003,15 +1923,14 @@ class TestSensoryWarnings:
                 "lesson_type": "video",
                 "content": {"video_url": "https://example.com/video.mp4"},
                 "sensory_notes": "Contains background music and sound effects",
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 201
         assert response.json()["sensory_notes"] == "Contains background music and sound effects"
 
-    async def test_update_sensory_warning(
-        self, client, test_admin_user, test_course
-    ):
+    async def test_update_sensory_warning(self, client, test_admin_user, test_course):
         """Test updating course sensory warning."""
         token = await get_admin_token(client)
         response = await client.put(
@@ -2047,6 +1966,7 @@ class TestQuizQuestions:
                 "lesson_type": "quiz",
                 "content": {"instructions": "Answer all questions"},
                 "sort_order": 0,
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2086,6 +2006,7 @@ class TestQuizQuestions:
 
         # Verify questions were added
         from sqlalchemy import select
+
         result = await test_db.execute(
             select(QuizQuestion).where(QuizQuestion.lesson_id == lesson_id)
         )
@@ -2107,6 +2028,7 @@ class TestQuizQuestions:
                 "title": "Options Test Quiz",
                 "lesson_type": "quiz",
                 "content": {},
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2132,9 +2054,7 @@ class TestQuizQuestions:
         assert len(question.options) == 4
         assert question.options[1]["is_correct"] is True
 
-    async def test_quiz_question_sort_order(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_quiz_question_sort_order(self, client, test_db, test_admin_user, test_module):
         """Test quiz questions are ordered by sort_order."""
         from app.models.learning import QuizQuestion
         from sqlalchemy import select
@@ -2147,6 +2067,7 @@ class TestQuizQuestions:
                 "title": "Ordered Quiz",
                 "lesson_type": "quiz",
                 "content": {},
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2190,6 +2111,7 @@ class TestQuizQuestions:
                 "title": "Deletable Quiz",
                 "lesson_type": "quiz",
                 "content": {},
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2212,9 +2134,7 @@ class TestQuizQuestions:
         assert delete_response.status_code == 204
 
         # Verify question is deleted
-        result = await test_db.execute(
-            select(QuizQuestion).where(QuizQuestion.id == question_id)
-        )
+        result = await test_db.execute(select(QuizQuestion).where(QuizQuestion.id == question_id))
         assert result.scalar_one_or_none() is None
 
 
@@ -2225,9 +2145,7 @@ class TestQuizQuestions:
 class TestLessonResources:
     """Tests for lesson resource management."""
 
-    async def test_create_lesson_resource(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_create_lesson_resource(self, client, test_db, test_admin_user, test_module):
         """Test creating lesson resources attached to a lesson."""
         from app.models.learning import LessonResource
 
@@ -2239,6 +2157,7 @@ class TestLessonResources:
                 "title": "Lesson with Resources",
                 "lesson_type": "article",
                 "content": {"text": "Read the attached materials"},
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2269,6 +2188,7 @@ class TestLessonResources:
 
         # Verify resources
         from sqlalchemy import select
+
         result = await test_db.execute(
             select(LessonResource).where(LessonResource.lesson_id == lesson_id)
         )
@@ -2276,9 +2196,7 @@ class TestLessonResources:
         assert len(saved_resources) == 2
         assert saved_resources[0].resource_type == "pdf"
 
-    async def test_lesson_resource_types(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_lesson_resource_types(self, client, test_db, test_admin_user, test_module):
         """Test different resource types can be created."""
         from app.models.learning import LessonResource
 
@@ -2290,6 +2208,7 @@ class TestLessonResources:
                 "title": "Multi-Resource Lesson",
                 "lesson_type": "article",
                 "content": {"text": "Multiple resource types"},
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2310,6 +2229,7 @@ class TestLessonResources:
 
         # Verify all types were created
         from sqlalchemy import select
+
         result = await test_db.execute(
             select(LessonResource).where(LessonResource.lesson_id == lesson_id)
         )
@@ -2333,6 +2253,7 @@ class TestLessonResources:
                 "title": "Lesson to Delete",
                 "lesson_type": "article",
                 "content": {},
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2368,9 +2289,7 @@ class TestLessonResources:
 class TestLessonVariants:
     """Tests for lesson variant management (accessibility alternatives)."""
 
-    async def test_create_lesson_variants(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_create_lesson_variants(self, client, test_db, test_admin_user, test_module):
         """Test creating accessibility variants for a lesson."""
         from app.models.learning import LessonVariant
 
@@ -2382,6 +2301,7 @@ class TestLessonVariants:
                 "title": "Lesson with Variants",
                 "lesson_type": "article",
                 "content": {"text": "Main content"},
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2414,15 +2334,14 @@ class TestLessonVariants:
 
         # Verify variants
         from sqlalchemy import select
+
         result = await test_db.execute(
             select(LessonVariant).where(LessonVariant.lesson_id == lesson_id)
         )
         saved_variants = result.scalars().all()
         assert len(saved_variants) == 3
 
-    async def test_lesson_variant_types(
-        self, client, test_db, test_admin_user, test_module
-    ):
+    async def test_lesson_variant_types(self, client, test_db, test_admin_user, test_module):
         """Test different variant types for accessibility."""
         from app.models.learning import LessonVariant
 
@@ -2434,6 +2353,7 @@ class TestLessonVariants:
                 "title": "Full Variants Lesson",
                 "lesson_type": "video",
                 "content": {"video_url": "https://example.com/video.mp4"},
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2458,6 +2378,7 @@ class TestLessonVariants:
 
         # Verify all variants created
         from sqlalchemy import select
+
         result = await test_db.execute(
             select(LessonVariant).where(LessonVariant.lesson_id == lesson_id)
         )
@@ -2483,6 +2404,7 @@ class TestLessonVariants:
                 "title": "Variant Cascade Test",
                 "lesson_type": "article",
                 "content": {},
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -2504,9 +2426,7 @@ class TestLessonVariants:
         )
 
         # Verify variant is deleted
-        result = await test_db.execute(
-            select(LessonVariant).where(LessonVariant.id == variant_id)
-        )
+        result = await test_db.execute(select(LessonVariant).where(LessonVariant.id == variant_id))
         assert result.scalar_one_or_none() is None
 
 
@@ -2578,7 +2498,7 @@ class TestEnrollmentPrerequisiteEnforcement:
             headers={"Authorization": f"Bearer {user_token}"},
         )
         assert response.status_code == 400
-        assert "prerequisite" in response.json()["detail"].lower()
+        assert "prerequisite" in _error_detail(response).lower()
 
     async def test_enroll_with_completed_prerequisites_succeeds(
         self, client, test_db, test_admin_user, test_regular_user
@@ -2823,9 +2743,7 @@ class TestStaffCourseManagement:
         assert data["description"] == "Created by a staff member"
         assert data["is_published"] is False
 
-    async def test_staff_can_update_course(
-        self, client, test_staff_user, test_course
-    ):
+    async def test_staff_can_update_course(self, client, test_staff_user, test_course):
         """Test staff can update a course."""
         token = await get_staff_token(client)
         response = await client.put(
@@ -2841,9 +2759,7 @@ class TestStaffCourseManagement:
         assert data["title"] == "Staff Updated Title"
         assert data["description"] == "Updated by staff"
 
-    async def test_staff_can_delete_course(
-        self, client, test_db, test_staff_user
-    ):
+    async def test_staff_can_delete_course(self, client, test_db, test_staff_user):
         """Test staff can delete a course."""
         from app.models.learning import Course, CourseLifecycleStage
 
@@ -2863,9 +2779,7 @@ class TestStaffCourseManagement:
         )
         assert response.status_code == 204
 
-    async def test_staff_can_create_module(
-        self, client, test_staff_user, test_course
-    ):
+    async def test_staff_can_create_module(self, client, test_staff_user, test_course):
         """Test staff can create a module in a course."""
         token = await get_staff_token(client)
         response = await client.post(
@@ -2874,15 +2788,14 @@ class TestStaffCourseManagement:
                 "title": "Staff Module",
                 "description": "Created by staff",
                 "sort_order": 0,
+                "course_id": test_course.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 201
         assert response.json()["title"] == "Staff Module"
 
-    async def test_staff_can_update_module(
-        self, client, test_staff_user, test_module
-    ):
+    async def test_staff_can_update_module(self, client, test_staff_user, test_module):
         """Test staff can update a module."""
         token = await get_staff_token(client)
         response = await client.put(
@@ -2893,9 +2806,7 @@ class TestStaffCourseManagement:
         assert response.status_code == 200
         assert response.json()["title"] == "Staff Updated Module"
 
-    async def test_staff_can_delete_module(
-        self, client, test_db, test_staff_user, test_course
-    ):
+    async def test_staff_can_delete_module(self, client, test_db, test_staff_user, test_course):
         """Test staff can delete a module."""
         from app.models.learning import Module
 
@@ -2915,9 +2826,7 @@ class TestStaffCourseManagement:
         )
         assert response.status_code == 204
 
-    async def test_staff_can_create_lesson(
-        self, client, test_staff_user, test_module
-    ):
+    async def test_staff_can_create_lesson(self, client, test_staff_user, test_module):
         """Test staff can create a lesson in a module."""
         token = await get_staff_token(client)
         response = await client.post(
@@ -2927,15 +2836,14 @@ class TestStaffCourseManagement:
                 "lesson_type": "article",
                 "content": {"text": "Created by staff"},
                 "sort_order": 0,
+                "module_id": test_module.id,
             },
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 201
         assert response.json()["title"] == "Staff Lesson"
 
-    async def test_staff_can_update_lesson(
-        self, client, test_staff_user, test_lesson
-    ):
+    async def test_staff_can_update_lesson(self, client, test_staff_user, test_lesson):
         """Test staff can update a lesson."""
         token = await get_staff_token(client)
         response = await client.put(
@@ -2949,9 +2857,7 @@ class TestStaffCourseManagement:
         assert response.status_code == 200
         assert response.json()["title"] == "Staff Updated Lesson"
 
-    async def test_staff_can_delete_lesson(
-        self, client, test_db, test_staff_user, test_module
-    ):
+    async def test_staff_can_delete_lesson(self, client, test_db, test_staff_user, test_module):
         """Test staff can delete a lesson."""
         from app.models.learning import Lesson
 
@@ -2973,9 +2879,7 @@ class TestStaffCourseManagement:
         )
         assert response.status_code == 204
 
-    async def test_staff_can_view_unpublished_course(
-        self, client, test_staff_user, test_course
-    ):
+    async def test_staff_can_view_unpublished_course(self, client, test_staff_user, test_course):
         """Test staff can access unpublished course details."""
         token = await get_staff_token(client)
         response = await client.get(

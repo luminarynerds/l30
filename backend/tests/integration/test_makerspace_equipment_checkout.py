@@ -18,25 +18,38 @@ import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.makerspace import (
-    MakerspaceResource, MakerspaceReservation, MakerspaceCertification,
-    MakerspaceCertificationType, SafetyIncident,
-    ResourceType, ResourceStatus, MakerspaceReservationStatus, CertificationStatus,
+    MakerspaceResource,
+    MakerspaceReservation,
+    MakerspaceCertification,
+    MakerspaceCertificationType,
+    SafetyIncident,
+    ResourceType,
+    ResourceStatus,
+    MakerspaceReservationStatus,
+    CertificationStatus,
     MakerspaceIncidentSeverity,
 )
 from app.models.lost_damaged import (
-    DamagedItemRecord, LostItemRecord, MendingQueue,
-    DamagedItemStatus, DamageSeverity, LostItemStatus,
+    DamagedItemRecord,
+    LostItemRecord,
+    MendingQueue,
+    DamagedItemStatus,
+    DamageSeverity,
+    LostItemStatus,
 )
 from app.models.user import User, UserRole
 from app.services.makerspace_service import (
-    MakerspaceResourceService, CertificationService,
-    ReservationService, SafetyIncidentService,
+    MakerspaceResourceService,
+    CertificationService,
+    ReservationService,
+    SafetyIncidentService,
 )
 
 
 # =============================================================================
 # Test Fixtures
 # =============================================================================
+
 
 @pytest.fixture
 def mock_db():
@@ -77,12 +90,12 @@ def sample_resource():
     resource = MagicMock(spec=MakerspaceResource)
     resource.id = 1
     resource.name = "3D Printer - Ultimaker S5"
-    resource.resource_type = ResourceType.THREE_D_PRINTER
-    resource.status = ResourceStatus.AVAILABLE
+    resource.resource_type = ResourceType.printer_3d
+    resource.status = ResourceStatus.available
     resource.is_active = True
     resource.requires_certification = True
     resource.certification_type_id = 1
-    resource.hourly_rate = Decimal("10.00")
+    resource.hourly_cost = Decimal("10.00")
     resource.available_from = "09:00"
     resource.available_until = "21:00"
     resource.available_days = [0, 1, 2, 3, 4]  # Mon-Fri
@@ -145,6 +158,7 @@ def sample_reservation(sample_user, sample_resource):
 # Training/Certification Verification Tests
 # =============================================================================
 
+
 class TestCertificationVerification:
     """Tests for training and certification verification system."""
 
@@ -180,7 +194,9 @@ class TestCertificationVerification:
         assert sample_certification.status == CertificationStatus.active
         assert sample_certification.expires_at > datetime.now(timezone.utc)
 
-    def test_certification_is_pending_before_completion(self, sample_user, sample_certification_type):
+    def test_certification_is_pending_before_completion(
+        self, sample_user, sample_certification_type
+    ):
         """Verify certification starts in pending status."""
         cert = MagicMock(spec=MakerspaceCertification)
         cert.status = CertificationStatus.pending
@@ -258,15 +274,18 @@ class TestTrainingVerification:
         start_time = datetime.now(timezone.utc) + timedelta(days=1)
         end_time = start_time + timedelta(hours=2)
 
-        with patch.object(
-            MakerspaceResourceService,
-            "get_by_id",
-            AsyncMock(return_value=sample_resource),
-        ), patch.object(
-            CertificationService,
-            "check_user_certified",
-            AsyncMock(return_value=False),
-        ) as check_certified:
+        with (
+            patch.object(
+                MakerspaceResourceService,
+                "get_by_id",
+                AsyncMock(return_value=sample_resource),
+            ),
+            patch.object(
+                CertificationService,
+                "check_user_certified",
+                AsyncMock(return_value=False),
+            ) as check_certified,
+        ):
             with pytest.raises(ValueError, match="not certified"):
                 await ReservationService.create(
                     mock_db,
@@ -284,6 +303,7 @@ class TestTrainingVerification:
 # =============================================================================
 # Reservation Approval Workflow Tests
 # =============================================================================
+
 
 class TestReservationApprovalWorkflow:
     """Tests for reservation approval workflow."""
@@ -383,25 +403,26 @@ class TestReservationApprovalWorkflow:
 # Damage Reporting Functionality Tests
 # =============================================================================
 
+
 class TestDamageReportingFunctionality:
     """Tests for damage reporting functionality."""
 
     def test_damage_severity_enum_values(self):
         """Verify damage severity enum has all required values."""
-        assert DamageSeverity.minor is not None
-        assert DamageSeverity.moderate is not None
-        assert DamageSeverity.severe is not None
-        assert DamageSeverity.total_loss is not None
+        assert DamageSeverity.MINOR is not None
+        assert DamageSeverity.MODERATE is not None
+        assert DamageSeverity.SEVERE is not None
+        assert DamageSeverity.TOTAL_LOSS is not None
 
     def test_damaged_item_status_enum_values(self):
         """Verify damaged item status enum has all required values."""
-        assert DamagedItemStatus.reported is not None
-        assert DamagedItemStatus.assessment_pending is not None
-        assert DamagedItemStatus.repairable is not None
-        assert DamagedItemStatus.in_mending is not None
-        assert DamagedItemStatus.repaired is not None
-        assert DamagedItemStatus.withdrawn is not None
-        assert DamagedItemStatus.charged is not None
+        assert DamagedItemStatus.REPORTED is not None
+        assert DamagedItemStatus.ASSESSMENT_PENDING is not None
+        assert DamagedItemStatus.REPAIRABLE is not None
+        assert DamagedItemStatus.IN_MENDING is not None
+        assert DamagedItemStatus.REPAIRED is not None
+        assert DamagedItemStatus.WITHDRAWN is not None
+        assert DamagedItemStatus.CHARGED is not None
 
     def test_damaged_item_model_creation(self):
         """Verify damaged item record can be created with required fields."""
@@ -409,44 +430,44 @@ class TestDamageReportingFunctionality:
         record.id = 1
         record.item_copy_id = 100
         record.patron_id = 1
-        record.severity = DamageSeverity.moderate
-        record.status = DamagedItemStatus.reported
+        record.severity = DamageSeverity.MODERATE
+        record.status = DamagedItemStatus.REPORTED
         record.damage_description = "Broken screen"
         record.is_patron_responsible = True
         record.reported_at = datetime.now(timezone.utc)
 
         assert record.id is not None
-        assert record.severity == DamageSeverity.moderate
-        assert record.status == DamagedItemStatus.reported
+        assert record.severity == DamageSeverity.MODERATE
+        assert record.status == DamagedItemStatus.REPORTED
         assert record.is_patron_responsible is True
 
     def test_damage_assessment_workflow(self):
         """Verify damage assessment workflow."""
         record = MagicMock(spec=DamagedItemRecord)
-        record.status = DamagedItemStatus.reported
+        record.status = DamagedItemStatus.REPORTED
 
         # Initial report
-        assert record.status == DamagedItemStatus.reported
+        assert record.status == DamagedItemStatus.REPORTED
 
         # Assessment pending
-        record.status = DamagedItemStatus.assessment_pending
-        assert record.status == DamagedItemStatus.assessment_pending
+        record.status = DamagedItemStatus.ASSESSMENT_PENDING
+        assert record.status == DamagedItemStatus.ASSESSMENT_PENDING
 
         # Assessment complete - repairable
-        record.status = DamagedItemStatus.repairable
+        record.status = DamagedItemStatus.REPAIRABLE
         record.estimated_repair_cost = Decimal("50.00")
         record.assessed_at = datetime.now(timezone.utc)
 
-        assert record.status == DamagedItemStatus.repairable
+        assert record.status == DamagedItemStatus.REPAIRABLE
         assert record.estimated_repair_cost is not None
 
     def test_damage_mending_queue_workflow(self):
         """Verify damage mending queue workflow."""
         record = MagicMock(spec=DamagedItemRecord)
-        record.status = DamagedItemStatus.repairable
+        record.status = DamagedItemStatus.REPAIRABLE
 
         # Send to mending
-        record.status = DamagedItemStatus.in_mending
+        record.status = DamagedItemStatus.IN_MENDING
 
         # Create mending queue entry
         mending_entry = MagicMock(spec=MendingQueue)
@@ -457,33 +478,33 @@ class TestDamageReportingFunctionality:
         mending_entry.is_in_progress = False
         mending_entry.is_completed = False
 
-        assert record.status == DamagedItemStatus.in_mending
+        assert record.status == DamagedItemStatus.IN_MENDING
         assert mending_entry.damaged_item_record_id is not None
 
     def test_damage_repair_completion_workflow(self):
         """Verify damage repair completion workflow."""
         record = MagicMock(spec=DamagedItemRecord)
-        record.status = DamagedItemStatus.in_mending
+        record.status = DamagedItemStatus.IN_MENDING
 
         # Complete repair
-        record.status = DamagedItemStatus.repaired
+        record.status = DamagedItemStatus.REPAIRED
         record.actual_repair_cost = Decimal("45.00")
         record.resolved_at = datetime.now(timezone.utc)
 
-        assert record.status == DamagedItemStatus.repaired
+        assert record.status == DamagedItemStatus.REPAIRED
         assert record.actual_repair_cost is not None
 
     def test_damage_withdrawal_workflow(self):
         """Verify damage withdrawal workflow for unrepairable items."""
         record = MagicMock(spec=DamagedItemRecord)
-        record.severity = DamageSeverity.total_loss
-        record.status = DamagedItemStatus.assessment_pending
+        record.severity = DamageSeverity.TOTAL_LOSS
+        record.status = DamagedItemStatus.ASSESSMENT_PENDING
 
         # Withdraw item
-        record.status = DamagedItemStatus.withdrawn
+        record.status = DamagedItemStatus.WITHDRAWN
         record.resolved_at = datetime.now(timezone.utc)
 
-        assert record.status == DamagedItemStatus.withdrawn
+        assert record.status == DamagedItemStatus.WITHDRAWN
 
     def test_damage_patron_charge_calculation(self):
         """Verify patron charge calculation based on damage severity."""
@@ -508,25 +529,26 @@ class TestDamageReportingFunctionality:
 # Resource Status Tests
 # =============================================================================
 
+
 class TestResourceStatusManagement:
     """Tests for resource status management."""
 
     def test_resource_status_enum_values(self):
         """Verify resource status enum has all required values."""
-        assert ResourceStatus.AVAILABLE is not None
-        assert ResourceStatus.IN_USE is not None
-        assert ResourceStatus.MAINTENANCE is not None
-        assert ResourceStatus.OUT_OF_ORDER is not None
-        assert ResourceStatus.RESERVED is not None
-        assert ResourceStatus.RETIRED is not None
+        assert ResourceStatus.available is not None
+        assert ResourceStatus.in_use is not None
+        assert ResourceStatus.maintenance is not None
+        assert ResourceStatus.out_of_order is not None
+        assert ResourceStatus.reserved is not None
+        assert ResourceStatus.retired is not None
 
     def test_resource_type_enum_values(self):
         """Verify resource type enum has all required values."""
-        assert ResourceType.THREE_D_PRINTER is not None
-        assert ResourceType.LASER_CUTTER is not None
-        assert ResourceType.CNC_MACHINE is not None
-        assert ResourceType.VINYL_CUTTER is not None
-        assert ResourceType.SEWING_MACHINE is not None
+        assert ResourceType.printer_3d is not None
+        assert ResourceType.laser_cutter is not None
+        assert ResourceType.cnc_router is not None
+        assert ResourceType.vinyl_cutter is not None
+        assert ResourceType.sewing_machine is not None
 
     def test_resource_availability_attributes(self, sample_resource):
         """Verify resource has availability configuration."""
@@ -545,6 +567,7 @@ class TestResourceStatusManagement:
 # Safety Incident Tests
 # =============================================================================
 
+
 class TestSafetyIncidentReporting:
     """Tests for safety incident reporting."""
 
@@ -552,7 +575,7 @@ class TestSafetyIncidentReporting:
         """Verify incident severity enum has all required values."""
         assert MakerspaceIncidentSeverity.minor is not None
         assert MakerspaceIncidentSeverity.moderate is not None
-        assert MakerspaceIncidentSeverity.major is not None
+        assert MakerspaceIncidentSeverity.serious is not None
         assert MakerspaceIncidentSeverity.critical is not None
 
     def test_safety_incident_creation(self, sample_resource, staff_user):
@@ -587,6 +610,7 @@ class TestSafetyIncidentReporting:
 # =============================================================================
 # Integration Workflow Tests
 # =============================================================================
+
 
 class TestEndToEndWorkflows:
     """Integration tests for complete workflows."""
@@ -651,17 +675,17 @@ class TestEndToEndWorkflows:
         # 1. Report damage
         record = MagicMock(spec=DamagedItemRecord)
         record.patron_id = sample_user.id
-        record.severity = DamageSeverity.moderate
-        record.status = DamagedItemStatus.reported
+        record.severity = DamageSeverity.MODERATE
+        record.status = DamagedItemStatus.REPORTED
         record.is_patron_responsible = True
 
         # 2. Assess damage
-        record.status = DamagedItemStatus.repairable
+        record.status = DamagedItemStatus.REPAIRABLE
         record.estimated_repair_cost = Decimal("50.00")
         record.charge_amount = Decimal("25.00")  # 50% of repair cost
 
         # 3. Send to mending
-        record.status = DamagedItemStatus.in_mending
+        record.status = DamagedItemStatus.IN_MENDING
 
         mending_entry = MagicMock(spec=MendingQueue)
         mending_entry.damaged_item_record_id = record.id
@@ -672,16 +696,17 @@ class TestEndToEndWorkflows:
         mending_entry.is_completed = True
         mending_entry.completed_at = datetime.now(timezone.utc)
 
-        record.status = DamagedItemStatus.repaired
+        record.status = DamagedItemStatus.REPAIRED
         record.actual_repair_cost = Decimal("45.00")
 
-        assert record.status == DamagedItemStatus.repaired
+        assert record.status == DamagedItemStatus.REPAIRED
         assert mending_entry.is_completed is True
 
 
 # =============================================================================
 # API Endpoint Verification Tests
 # =============================================================================
+
 
 class TestAPIEndpointStructure:
     """Tests to verify API endpoint structure matches expected patterns."""

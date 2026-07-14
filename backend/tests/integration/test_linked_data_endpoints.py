@@ -162,7 +162,12 @@ class TestLinkedDataWorkEndpoints:
         data = response.json()
         assert "@context" in data
         assert "@type" in data
-        assert data["@type"] == "bf:Work"
+        # @type can carry multiple BIBFRAME classes now (e.g. ["bf:Work"])
+        type_value = data["@type"]
+        if isinstance(type_value, list):
+            assert "bf:Work" in type_value
+        else:
+            assert type_value == "bf:Work"
 
     async def test_get_work_turtle(self, client, test_bibframe_work):
         """Test getting a work as Turtle RDF."""
@@ -435,7 +440,9 @@ class TestSchemaOrgEndpoints:
 
     async def test_instance_schema_org(self, client, test_bibframe_instance):
         """Test getting Schema.org markup for an instance."""
-        response = await client.get(f"/api/v1/linked-data/schema-org/instance/{test_bibframe_instance.id}")
+        response = await client.get(
+            f"/api/v1/linked-data/schema-org/instance/{test_bibframe_instance.id}"
+        )
 
         assert response.status_code == 200
         data = response.json()
@@ -449,7 +456,13 @@ class TestSchemaOrgEndpoints:
         assert response.status_code == 200
         data = response.json()
         assert data["@context"] == "https://schema.org"
-        assert data["@type"] == "Library"
+        # @type can carry multiple Schema.org classes now (e.g.
+        # ["Library", "LocalBusiness"])
+        type_value = data["@type"]
+        if isinstance(type_value, list):
+            assert "Library" in type_value
+        else:
+            assert type_value == "Library"
 
 
 # ============================================================================
@@ -463,7 +476,9 @@ class TestContributorSubjectEndpoints:
 
     async def test_get_contributor(self, client, test_bibframe_contributor):
         """Test getting a contributor."""
-        response = await client.get(f"/api/v1/linked-data/contributors/{test_bibframe_contributor.id}")
+        response = await client.get(
+            f"/api/v1/linked-data/contributors/{test_bibframe_contributor.id}"
+        )
 
         assert response.status_code == 200
         data = response.json()

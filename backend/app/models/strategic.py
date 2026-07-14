@@ -5,17 +5,28 @@ import enum
 from enum import StrEnum
 from datetime import datetime
 
-from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Index, Integer,
-                        String, Text, Numeric, Date)
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    Numeric,
+    Date,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
+from .mixins import TimestampMixin
 
 
 class PlanStatus(StrEnum):
-
     DRAFT = "draft"
     ACTIVE = "active"
     COMPLETED = "completed"
@@ -23,7 +34,6 @@ class PlanStatus(StrEnum):
 
 
 class GoalStatus(StrEnum):
-
     NOT_STARTED = "not_started"
     ON_TRACK = "on_track"
     IN_PROGRESS = "in_progress"
@@ -33,7 +43,6 @@ class GoalStatus(StrEnum):
 
 
 class InitiativeStatus(StrEnum):
-
     PLANNING = "planning"
     APPROVED = "approved"
     IN_PROGRESS = "in_progress"
@@ -43,7 +52,6 @@ class InitiativeStatus(StrEnum):
 
 
 class RiskLevel(StrEnum):
-
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
@@ -51,7 +59,6 @@ class RiskLevel(StrEnum):
 
 
 class RiskStatus(StrEnum):
-
     IDENTIFIED = "identified"
     ASSESSING = "assessing"
     MITIGATING = "mitigating"
@@ -61,7 +68,6 @@ class RiskStatus(StrEnum):
 
 
 class KPIFrequency(StrEnum):
-
     DAILY = "daily"
     WEEKLY = "weekly"
     MONTHLY = "monthly"
@@ -70,14 +76,12 @@ class KPIFrequency(StrEnum):
 
 
 class StrategicAlertSeverity(StrEnum):
-
     INFO = "info"
     WARNING = "warning"
     CRITICAL = "critical"
 
 
 class BudgetStatus(StrEnum):
-
     DRAFT = "draft"
     PROPOSED = "proposed"
     APPROVED = "approved"
@@ -86,7 +90,6 @@ class BudgetStatus(StrEnum):
 
 
 class BudgetTransactionType(StrEnum):
-
     ALLOCATION = "allocation"
     EXPENSE = "expense"
     TRANSFER = "transfer"
@@ -95,7 +98,6 @@ class BudgetTransactionType(StrEnum):
 
 
 class ReportFrequency(StrEnum):
-
     WEEKLY = "weekly"
     MONTHLY = "monthly"
     QUARTERLY = "quarterly"
@@ -103,7 +105,6 @@ class ReportFrequency(StrEnum):
 
 
 class StrategicPlan(Base):
-
     __tablename__ = "strategic_plans"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -140,24 +141,16 @@ class StrategicPlan(Base):
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
-    goals = relationship(
-        "StrategicGoal", back_populates="plan", cascade="all, delete-orphan"
-    )
+    goals = relationship("StrategicGoal", back_populates="plan", cascade="all, delete-orphan")
     milestones = relationship(
         "StrategicMilestone", back_populates="plan", cascade="all, delete-orphan"
     )
     initiatives = relationship(
         "StrategicInitiative", back_populates="plan", cascade="all, delete-orphan"
     )
-    kpis = relationship(
-        "StrategicKPI", back_populates="plan", cascade="all, delete-orphan"
-    )
-    budgets = relationship(
-        "StrategicBudget", back_populates="plan", cascade="all, delete-orphan"
-    )
-    risks = relationship(
-        "StrategicRisk", back_populates="plan", cascade="all, delete-orphan"
-    )
+    kpis = relationship("StrategicKPI", back_populates="plan", cascade="all, delete-orphan")
+    budgets = relationship("StrategicBudget", back_populates="plan", cascade="all, delete-orphan")
+    risks = relationship("StrategicRisk", back_populates="plan", cascade="all, delete-orphan")
     dashboards = relationship(
         "ExecutiveDashboard", back_populates="plan", cascade="all, delete-orphan"
     )
@@ -170,8 +163,8 @@ class StrategicPlan(Base):
 # PHASE 1: Strategic Initiatives & Board Linkage
 # ============================================================================
 
-class StrategicInitiative(Base):
 
+class StrategicInitiative(Base):
     __tablename__ = "strategic_initiatives"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -210,19 +203,24 @@ class StrategicInitiative(Base):
     # Relationships
     plan = relationship("StrategicPlan", back_populates="initiatives")
     assigned_leader = relationship("User", foreign_keys=[assigned_leader_id])
-    milestones = relationship("InitiativeMilestone", back_populates="initiative", cascade="all, delete-orphan")
-    board_decisions = relationship("BoardDecisionLink", back_populates="initiative", cascade="all, delete-orphan")
+    milestones = relationship(
+        "InitiativeMilestone", back_populates="initiative", cascade="all, delete-orphan"
+    )
+    board_decisions = relationship(
+        "BoardDecisionLink", back_populates="initiative", cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<StrategicInitiative {self.title}>"
 
 
 class InitiativeMilestone(Base):
-
     __tablename__ = "initiative_milestones"
 
     id = Column(Integer, primary_key=True, index=True)
-    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id", ondelete="CASCADE"), nullable=False)
+    initiative_id = Column(
+        Integer, ForeignKey("strategic_initiatives.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Milestone details
     title = Column(String(300), nullable=False)
@@ -248,11 +246,12 @@ class InitiativeMilestone(Base):
 
 
 class BoardDecisionLink(Base):
-
     __tablename__ = "board_decision_links"
 
     id = Column(Integer, primary_key=True, index=True)
-    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id", ondelete="CASCADE"), nullable=False)
+    initiative_id = Column(
+        Integer, ForeignKey("strategic_initiatives.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Board meeting details
     meeting_date = Column(DateTime(timezone=True), nullable=False)
@@ -278,8 +277,8 @@ class BoardDecisionLink(Base):
 # PHASE 2: KPI Tracking & Performance Dashboards
 # ============================================================================
 
-class StrategicKPI(Base):
 
+class StrategicKPI(Base):
     __tablename__ = "strategic_kpis"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -326,9 +325,7 @@ class StrategicKPI(Base):
     # Relationships
     plan = relationship("StrategicPlan", back_populates="kpis")
     responsible_person = relationship("User", foreign_keys=[responsible_person_id])
-    outcome_indicator = relationship(
-        "OutcomeIndicator", foreign_keys=[outcome_indicator_id]
-    )
+    outcome_indicator = relationship("OutcomeIndicator", foreign_keys=[outcome_indicator_id])
     values = relationship("KPIValue", back_populates="kpi", cascade="all, delete-orphan")
     alerts = relationship("KPIAlert", back_populates="kpi", cascade="all, delete-orphan")
 
@@ -337,7 +334,6 @@ class StrategicKPI(Base):
 
 
 class KPIValue(Base):
-
     __tablename__ = "kpi_values"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -364,7 +360,6 @@ class KPIValue(Base):
 
 
 class KPIDashboard(Base):
-
     __tablename__ = "kpi_dashboards"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -394,7 +389,6 @@ class KPIDashboard(Base):
 
 
 class KPIAlert(Base):
-
     __tablename__ = "kpi_alerts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -429,8 +423,8 @@ class KPIAlert(Base):
 # PHASE 3: Budget Tracking & Financial Planning
 # ============================================================================
 
-class StrategicBudget(Base):
 
+class StrategicBudget(Base):
     __tablename__ = "strategic_budgets"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -461,19 +455,24 @@ class StrategicBudget(Base):
     approved_by = relationship("User", foreign_keys=[approved_by_id])
     budget_owner = relationship("User", foreign_keys=[budget_owner_id])
     items = relationship("BudgetItem", back_populates="budget", cascade="all, delete-orphan")
-    allocations = relationship("BudgetAllocation", back_populates="budget", cascade="all, delete-orphan")
-    transactions = relationship("BudgetTransaction", back_populates="budget", cascade="all, delete-orphan")
+    allocations = relationship(
+        "BudgetAllocation", back_populates="budget", cascade="all, delete-orphan"
+    )
+    transactions = relationship(
+        "BudgetTransaction", back_populates="budget", cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<StrategicBudget {self.name} FY{self.fiscal_year}>"
 
 
 class BudgetItem(Base):
-
     __tablename__ = "budget_items"
 
     id = Column(Integer, primary_key=True, index=True)
-    budget_id = Column(Integer, ForeignKey("strategic_budgets.id", ondelete="CASCADE"), nullable=False)
+    budget_id = Column(
+        Integer, ForeignKey("strategic_budgets.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Item details
     category = Column(String(100), nullable=False)  # Personnel, Technology, Facilities, etc.
@@ -503,11 +502,12 @@ class BudgetItem(Base):
 
 
 class BudgetAllocation(Base):
-
     __tablename__ = "budget_allocations"
 
     id = Column(Integer, primary_key=True, index=True)
-    budget_id = Column(Integer, ForeignKey("strategic_budgets.id", ondelete="CASCADE"), nullable=False)
+    budget_id = Column(
+        Integer, ForeignKey("strategic_budgets.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Allocation details
     description = Column(String(300), nullable=False)
@@ -532,11 +532,12 @@ class BudgetAllocation(Base):
 
 
 class BudgetTransaction(Base):
-
     __tablename__ = "budget_transactions"
 
     id = Column(Integer, primary_key=True, index=True)
-    budget_id = Column(Integer, ForeignKey("strategic_budgets.id", ondelete="CASCADE"), nullable=False)
+    budget_id = Column(
+        Integer, ForeignKey("strategic_budgets.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Transaction details
     transaction_type = Column(String(50), nullable=False)
@@ -569,8 +570,8 @@ class BudgetTransaction(Base):
 # PHASE 4: Risk Management
 # ============================================================================
 
-class StrategicRisk(Base):
 
+class StrategicRisk(Base):
     __tablename__ = "strategic_risks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -607,8 +608,12 @@ class StrategicRisk(Base):
     plan = relationship("StrategicPlan", back_populates="risks")
     owner = relationship("User", foreign_keys=[owner_id])
     initiative = relationship("StrategicInitiative")
-    assessments = relationship("RiskAssessment", back_populates="risk", cascade="all, delete-orphan")
-    mitigation_strategies = relationship("RiskMitigationStrategy", back_populates="risk", cascade="all, delete-orphan")
+    assessments = relationship(
+        "RiskAssessment", back_populates="risk", cascade="all, delete-orphan"
+    )
+    mitigation_strategies = relationship(
+        "RiskMitigationStrategy", back_populates="risk", cascade="all, delete-orphan"
+    )
     reviews = relationship("RiskReview", back_populates="risk", cascade="all, delete-orphan")
 
     def __repr__(self):
@@ -616,7 +621,6 @@ class StrategicRisk(Base):
 
 
 class RiskAssessment(Base):
-
     __tablename__ = "risk_assessments"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -647,7 +651,6 @@ class RiskAssessment(Base):
 
 
 class RiskMitigationStrategy(Base):
-
     __tablename__ = "risk_mitigation_strategies"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -682,7 +685,6 @@ class RiskMitigationStrategy(Base):
 
 
 class RiskReview(Base):
-
     __tablename__ = "risk_reviews"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -716,8 +718,8 @@ class RiskReview(Base):
 # PHASE 5: Executive Dashboards & Reporting
 # ============================================================================
 
-class ExecutiveDashboard(Base):
 
+class ExecutiveDashboard(Base):
     __tablename__ = "executive_dashboards"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -748,18 +750,21 @@ class ExecutiveDashboard(Base):
     plan = relationship("StrategicPlan", back_populates="dashboards")
     created_by = relationship("User", foreign_keys=[created_by_id])
     last_modified_by = relationship("User", foreign_keys=[last_modified_by_id])
-    widgets = relationship("DashboardWidget", back_populates="dashboard", cascade="all, delete-orphan")
+    widgets = relationship(
+        "DashboardWidget", back_populates="dashboard", cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<ExecutiveDashboard {self.name}>"
 
 
 class DashboardWidget(Base):
-
     __tablename__ = "dashboard_widgets"
 
     id = Column(Integer, primary_key=True, index=True)
-    dashboard_id = Column(Integer, ForeignKey("executive_dashboards.id", ondelete="CASCADE"), nullable=False)
+    dashboard_id = Column(
+        Integer, ForeignKey("executive_dashboards.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Widget details
     title = Column(String(200), nullable=False)
@@ -790,7 +795,6 @@ class DashboardWidget(Base):
 
 
 class ExecutiveReport(Base):
-
     __tablename__ = "executive_reports"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -836,18 +840,21 @@ class ExecutiveReport(Base):
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
     approved_by = relationship("User", foreign_keys=[approved_by_id])
-    schedules = relationship("ReportSchedule", back_populates="report_template", cascade="all, delete-orphan")
+    schedules = relationship(
+        "ReportSchedule", back_populates="report_template", cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<ExecutiveReport {self.title}>"
 
 
 class ReportSchedule(Base):
-
     __tablename__ = "report_schedules"
 
     id = Column(Integer, primary_key=True, index=True)
-    report_template_id = Column(Integer, ForeignKey("executive_reports.id", ondelete="CASCADE"), nullable=False)
+    report_template_id = Column(
+        Integer, ForeignKey("executive_reports.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Schedule details
     name = Column(String(200), nullable=False)
@@ -880,21 +887,17 @@ class ReportSchedule(Base):
 # Existing models (keeping for compatibility)
 # ============================================================================
 
-class StrategicGoal(Base):
 
+class StrategicGoal(Base):
     __tablename__ = "strategic_goals"
 
     id = Column(Integer, primary_key=True, index=True)
-    plan_id = Column(
-        Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False
-    )
+    plan_id = Column(Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False)
 
     # Goal details
     title = Column(String(300), nullable=False)
     description = Column(Text)
-    category = Column(
-        String(100)
-    )  # e.g., "Community Engagement", "Collections", "Technology"
+    category = Column(String(100))  # e.g., "Community Engagement", "Collections", "Technology"
 
     # Timeline
     target_date = Column(DateTime(timezone=True))
@@ -924,9 +927,7 @@ class StrategicGoal(Base):
     department = Column(
         String(100)
     )  # Which staff department owns this (e.g., "Youth Services", "Technical Services")
-    staff_can_update = Column(
-        Boolean, default=False
-    )  # Allow staff to contribute progress updates
+    staff_can_update = Column(Boolean, default=False)  # Allow staff to contribute progress updates
     is_public = Column(Boolean, default=True)  # Show on public page
 
     # Sub-goals hierarchy
@@ -949,19 +950,10 @@ class StrategicGoal(Base):
     milestones = relationship("StrategicMilestone", back_populates="goal")
     # Self-referential relationship with lazy loading to prevent circular reference GC issues
     parent_goal = relationship(
-        "StrategicGoal",
-        remote_side="StrategicGoal.id",
-        back_populates="sub_goals",
-        lazy="select"
+        "StrategicGoal", remote_side="StrategicGoal.id", back_populates="sub_goals", lazy="select"
     )
-    sub_goals = relationship(
-        "StrategicGoal",
-        back_populates="parent_goal",
-        lazy="select"
-    )
-    comments = relationship(
-        "StrategicComment", back_populates="goal", cascade="all, delete-orphan"
-    )
+    sub_goals = relationship("StrategicGoal", back_populates="parent_goal", lazy="select")
+    comments = relationship("StrategicComment", back_populates="goal", cascade="all, delete-orphan")
     attachments = relationship(
         "StrategicAttachment", back_populates="goal", cascade="all, delete-orphan"
     )
@@ -974,16 +966,11 @@ class StrategicGoal(Base):
 
 
 class StrategicMilestone(Base):
-
     __tablename__ = "strategic_milestones"
 
     id = Column(Integer, primary_key=True, index=True)
-    plan_id = Column(
-        Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False
-    )
-    goal_id = Column(
-        Integer, ForeignKey("strategic_goals.id", ondelete="SET NULL"), nullable=True
-    )
+    plan_id = Column(Integer, ForeignKey("strategic_plans.id", ondelete="CASCADE"), nullable=False)
+    goal_id = Column(Integer, ForeignKey("strategic_goals.id", ondelete="SET NULL"), nullable=True)
 
     # Milestone details
     title = Column(String(300), nullable=False)
@@ -991,9 +978,7 @@ class StrategicMilestone(Base):
     achieved_date = Column(DateTime(timezone=True))
 
     # Public celebration content
-    celebration_text = Column(
-        Text
-    )  # Public-facing celebration message (e.g., "We did it!")
+    celebration_text = Column(Text)  # Public-facing celebration message (e.g., "We did it!")
     impact_story = Column(Text)  # Community impact narrative
     photo_url = Column(String(500))  # Optional celebration image
 
@@ -1028,23 +1013,16 @@ class StrategicMilestone(Base):
         return f"<StrategicMilestone {self.title}>"
 
 
-class StrategicComment(Base):
-
+class StrategicComment(Base, TimestampMixin):
     __tablename__ = "strategic_comments"
 
     id = Column(Integer, primary_key=True, index=True)
-    goal_id = Column(
-        Integer, ForeignKey("strategic_goals.id", ondelete="CASCADE"), nullable=False
-    )
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    goal_id = Column(Integer, ForeignKey("strategic_goals.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     content = Column(Text, nullable=False)
     parent_id = Column(
         Integer, ForeignKey("strategic_comments.id", ondelete="CASCADE"), nullable=True
     )
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     goal = relationship("StrategicGoal", back_populates="comments")
@@ -1054,13 +1032,10 @@ class StrategicComment(Base):
         "StrategicComment",
         remote_side="StrategicComment.id",
         back_populates="replies",
-        lazy="select"
+        lazy="select",
     )
     replies = relationship(
-        "StrategicComment",
-        back_populates="parent",
-        cascade="all, delete-orphan",
-        lazy="select"
+        "StrategicComment", back_populates="parent", cascade="all, delete-orphan", lazy="select"
     )
 
     def __repr__(self):
@@ -1068,10 +1043,9 @@ class StrategicComment(Base):
 
 
 class StrategicNotification(Base):
-
     __tablename__ = "strategic_notifications"
     __table_args__ = (
-        Index('idx_user_unread', 'user_id', 'is_read'),  # Fast unread count queries
+        Index("idx_user_unread", "user_id", "is_read"),  # Fast unread count queries
     )
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1110,13 +1084,10 @@ class StrategicNotification(Base):
 
 
 class StrategicAttachment(Base):
-
     __tablename__ = "strategic_attachments"
 
     id = Column(Integer, primary_key=True, index=True)
-    goal_id = Column(
-        Integer, ForeignKey("strategic_goals.id", ondelete="CASCADE"), nullable=True
-    )
+    goal_id = Column(Integer, ForeignKey("strategic_goals.id", ondelete="CASCADE"), nullable=True)
     milestone_id = Column(
         Integer, ForeignKey("strategic_milestones.id", ondelete="CASCADE"), nullable=True
     )
@@ -1131,9 +1102,7 @@ class StrategicAttachment(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Audit
-    uploaded_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    uploaded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     goal = relationship("StrategicGoal", back_populates="attachments")
@@ -1145,13 +1114,10 @@ class StrategicAttachment(Base):
 
 
 class StrategicMetric(Base):
-
     __tablename__ = "strategic_metrics"
 
     id = Column(Integer, primary_key=True, index=True)
-    goal_id = Column(
-        Integer, ForeignKey("strategic_goals.id", ondelete="CASCADE"), nullable=False
-    )
+    goal_id = Column(Integer, ForeignKey("strategic_goals.id", ondelete="CASCADE"), nullable=False)
 
     # Metric definition
     name = Column(String(200), nullable=False)
@@ -1179,7 +1145,6 @@ class StrategicMetric(Base):
 
 
 class StrategicMetricHistory(Base):
-
     __tablename__ = "strategic_metric_history"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1190,9 +1155,7 @@ class StrategicMetricHistory(Base):
     # Recorded value
     value = Column(Float, nullable=False)
     recorded_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    recorded_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     metric = relationship("StrategicMetric", back_populates="history")
@@ -1203,7 +1166,6 @@ class StrategicMetricHistory(Base):
 
 
 class StrategicGoalTemplate(Base):
-
     __tablename__ = "strategic_goal_templates"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1225,7 +1187,6 @@ class StrategicGoalTemplate(Base):
 
 
 class StrategicAuditLog(Base):
-
     __tablename__ = "strategic_audit_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1239,9 +1200,7 @@ class StrategicAuditLog(Base):
     changes = Column(JSONB)  # Before/after values
 
     # User tracking
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     ip_address = Column(String(45))  # IPv4 or IPv6
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

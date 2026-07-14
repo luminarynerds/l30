@@ -21,6 +21,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
+from .mixins import TimestampMixin
 
 
 class RequestType(StrEnum):
@@ -100,8 +101,7 @@ class LawEnforcementRequest(Base):
 
     # Request details
     request_type = Column(
-        SQLEnum(RequestType, values_callable=lambda x: [e.value for e in x]),
-        nullable=False
+        SQLEnum(RequestType, values_callable=lambda x: [e.value for e in x]), nullable=False
     )
     date_received = Column(DateTime(timezone=True), nullable=False)
     date_due = Column(DateTime(timezone=True), nullable=True)  # Deadline for response
@@ -125,13 +125,9 @@ class LawEnforcementRequest(Base):
         SQLEnum(LegalReviewStatus, values_callable=lambda x: [e.value for e in x]),
         default=LegalReviewStatus.PENDING_REVIEW,
         nullable=False,
-        index=True
+        index=True,
     )
-    legal_reviewer_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    legal_reviewer_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     legal_review_date = Column(DateTime(timezone=True), nullable=True)
     legal_review_notes = Column(Text, nullable=True)
 
@@ -139,15 +135,13 @@ class LawEnforcementRequest(Base):
     workflow_status = Column(
         SQLEnum(WorkflowStatus, values_callable=lambda x: [e.value for e in x]),
         default=WorkflowStatus.RECEIVED,
-        nullable=False
+        nullable=False,
     )
 
     # Response tracking
     response_date = Column(DateTime(timezone=True), nullable=True)
     responding_staff_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     response_method = Column(String(100), nullable=True)  # email, mail, in-person, etc.
     response_summary = Column(Text, nullable=True)
@@ -167,11 +161,7 @@ class LawEnforcementRequest(Base):
     internal_notes = Column(Text, nullable=True)
 
     # Metadata
-    created_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="law_enforcement_requests")
@@ -183,18 +173,16 @@ class LawEnforcementRequest(Base):
         "LawEnforcementAuditLog",
         back_populates="request",
         cascade="all, delete-orphan",
-        order_by="LawEnforcementAuditLog.created_at"
+        order_by="LawEnforcementAuditLog.created_at",
     )
     checklist_items = relationship(
-        "LawEnforcementChecklist",
-        back_populates="request",
-        cascade="all, delete-orphan"
+        "LawEnforcementChecklist", back_populates="request", cascade="all, delete-orphan"
     )
 
     # Indexes for common queries
     __table_args__ = (
-        Index('ix_le_request_date_status', 'date_received', 'workflow_status'),
-        Index('ix_le_request_type_status', 'request_type', 'workflow_status'),
+        Index("ix_le_request_date_status", "date_received", "workflow_status"),
+        Index("ix_le_request_type_status", "request_type", "workflow_status"),
         # Note: Functional index on EXTRACT requires IMMUTABLE function workaround
         # Index('ix_le_request_year', func.extract('year', date_received)),
     )
@@ -210,20 +198,17 @@ class LawEnforcementAuditLog(Base):
 
     # Link to the request
     request_id = Column(
-        Integer,
-        ForeignKey("law_enforcement_requests.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("law_enforcement_requests.id", ondelete="CASCADE"), nullable=False
     )
 
     # What action was taken
-    action = Column(SQLEnum(AuditActionType, values_callable=lambda x: [e.value for e in x]), nullable=False)
+    action = Column(
+        SQLEnum(AuditActionType, values_callable=lambda x: [e.value for e in x]), nullable=False
+    )
 
     # Who performed the action
     performed_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
-        index=True
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
     )
 
     # Details of the action (JSON for flexibility)
@@ -235,19 +220,15 @@ class LawEnforcementAuditLog(Base):
     user_agent = Column(String(500), nullable=True)
 
     # Timestamp (immutable - set once at creation)
-    created_at = Column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        nullable=False
-    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     request = relationship("LawEnforcementRequest", back_populates="audit_logs")
     performed_by = relationship("User", foreign_keys=[performed_by_id])
 
     __table_args__ = (
-        Index('ix_le_audit_request_action', 'request_id', 'action'),
-        Index('ix_le_audit_date_range', 'created_at', 'request_id'),
+        Index("ix_le_audit_request_action", "request_id", "action"),
+        Index("ix_le_audit_date_range", "created_at", "request_id"),
     )
 
     def __repr__(self) -> str:
@@ -260,12 +241,12 @@ class LawEnforcementChecklist(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     request_id = Column(
-        Integer,
-        ForeignKey("law_enforcement_requests.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("law_enforcement_requests.id", ondelete="CASCADE"), nullable=False
     )
 
-    item_type = Column(SQLEnum(ChecklistItemType, values_callable=lambda x: [e.value for e in x]), nullable=False)
+    item_type = Column(
+        SQLEnum(ChecklistItemType, values_callable=lambda x: [e.value for e in x]), nullable=False
+    )
     item_description = Column(String(500), nullable=False)
 
     # Completion tracking
@@ -273,11 +254,7 @@ class LawEnforcementChecklist(Base):
     is_required = Column(Boolean, default=True, nullable=False)
     is_applicable = Column(Boolean, default=True, nullable=False)  # Some items may not apply
 
-    completed_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    completed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
     completion_notes = Column(Text, nullable=True)
 
@@ -291,15 +268,15 @@ class LawEnforcementChecklist(Base):
     completed_by = relationship("User", foreign_keys=[completed_by_id])
 
     __table_args__ = (
-        UniqueConstraint('request_id', 'item_type', name='uq_le_checklist_request_item'),
-        Index('ix_le_checklist_status', 'request_id', 'is_completed'),
+        UniqueConstraint("request_id", "item_type", name="uq_le_checklist_request_item"),
+        Index("ix_le_checklist_status", "request_id", "is_completed"),
     )
 
     def __repr__(self) -> str:
         return f"<LawEnforcementChecklist(request_id={self.request_id}, item={self.item_type}, completed={self.is_completed})>"
 
 
-class LawEnforcementResponseTemplate(Base):
+class LawEnforcementResponseTemplate(Base, TimestampMixin):
     __tablename__ = "law_enforcement_response_templates"
 
     id = Column(Integer, primary_key=True)
@@ -323,11 +300,7 @@ class LawEnforcementResponseTemplate(Base):
     is_active = Column(Boolean, default=True, nullable=False)
 
     # Metadata
-    created_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])

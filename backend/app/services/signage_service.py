@@ -29,7 +29,6 @@ from ..models.signage import (
 
 
 class SignageService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -70,9 +69,7 @@ class SignageService:
         result = await self.db.execute(stmt)
         return result.scalars().first()
 
-    async def update_display(
-        self, display_id: int, **updates
-    ) -> Optional[SignageDisplay]:
+    async def update_display(self, display_id: int, **updates) -> Optional[SignageDisplay]:
         display = await self.get_display(display_id)
         if not display:
             return None
@@ -120,16 +117,10 @@ class SignageService:
         if display_type:
             stmt = stmt.where(SignageDisplay.display_type == display_type)
 
-        # Get total count
-        count_stmt = select(func.count(SignageDisplay.id)).select_from(
-            select(SignageDisplay).where(
-                and_(
-                    SignageDisplay.status == status if status else True,
-                    SignageDisplay.branch_id == branch_id if branch_id else True,
-                    SignageDisplay.display_type == display_type if display_type else True,
-                )
-            )
-        )
+        # Count over the already-filtered stmt. A bare count() is required:
+        # count(SignageDisplay.id) would re-add the table to the FROM clause
+        # alongside the subquery, producing a cartesian product.
+        count_stmt = select(func.count()).select_from(stmt.subquery())
         count_result = await self.db.execute(count_stmt)
         total = count_result.scalar() or 0
 
@@ -154,7 +145,6 @@ class SignageService:
 
 
 class SignageContentService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -200,9 +190,7 @@ class SignageContentService:
         result = await self.db.execute(stmt)
         return result.scalars().first()
 
-    async def submit_for_approval(
-        self, content_id: int
-    ) -> Optional[SignageContent]:
+    async def submit_for_approval(self, content_id: int) -> Optional[SignageContent]:
         content = await self.get_content(content_id)
         if not content or content.approval_status != SignageApprovalStatus.draft.value:
             return None
@@ -212,9 +200,7 @@ class SignageContentService:
         await self.db.refresh(content)
         return content
 
-    async def approve_content(
-        self, content_id: int, reviewer_id: int
-    ) -> Optional[SignageContent]:
+    async def approve_content(self, content_id: int, reviewer_id: int) -> Optional[SignageContent]:
         content = await self.get_content(content_id)
         if not content:
             return None
@@ -258,18 +244,7 @@ class SignageContentService:
         if branch_id:
             stmt = stmt.where(SignageContent.branch_id == branch_id)
 
-        # Count total
-        count_stmt = select(func.count(SignageContent.id)).select_from(
-            select(SignageContent).where(
-                and_(
-                    SignageContent.approval_status == approval_status
-                    if approval_status
-                    else True,
-                    SignageContent.content_type == content_type if content_type else True,
-                    SignageContent.branch_id == branch_id if branch_id else True,
-                )
-            )
-        )
+        count_stmt = select(func.count()).select_from(stmt.subquery())
         count_result = await self.db.execute(count_stmt)
         total = count_result.scalar() or 0
 
@@ -277,9 +252,7 @@ class SignageContentService:
         result = await self.db.execute(stmt)
         return result.scalars().all(), total
 
-    async def update_content(
-        self, content_id: int, **updates
-    ) -> Optional[SignageContent]:
+    async def update_content(self, content_id: int, **updates) -> Optional[SignageContent]:
         content = await self.get_content(content_id)
         if not content or content.approval_status != SignageApprovalStatus.draft.value:
             return None
@@ -313,7 +286,6 @@ class SignageContentService:
 
 
 class SignageTemplateService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -364,15 +336,7 @@ class SignageTemplateService:
         if is_public is not None:
             stmt = stmt.where(SignageTemplate.is_public == is_public)
 
-        # Count total
-        count_stmt = select(func.count(SignageTemplate.id)).select_from(
-            select(SignageTemplate).where(
-                and_(
-                    SignageTemplate.category == category if category else True,
-                    SignageTemplate.is_public == is_public if is_public is not None else True,
-                )
-            )
-        )
+        count_stmt = select(func.count()).select_from(stmt.subquery())
         count_result = await self.db.execute(count_stmt)
         total = count_result.scalar() or 0
 
@@ -380,9 +344,7 @@ class SignageTemplateService:
         result = await self.db.execute(stmt)
         return result.scalars().all(), total
 
-    async def update_template(
-        self, template_id: int, **updates
-    ) -> Optional[SignageTemplate]:
+    async def update_template(self, template_id: int, **updates) -> Optional[SignageTemplate]:
         template = await self.get_template(template_id)
         if not template:
             return None
@@ -405,7 +367,6 @@ class SignageTemplateService:
 
 
 class SignageScheduleService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -442,9 +403,7 @@ class SignageScheduleService:
         result = await self.db.execute(stmt)
         return result.scalars().first()
 
-    async def get_active_content_for_display(
-        self, display_id: int
-    ) -> Optional[SignageContent]:
+    async def get_active_content_for_display(self, display_id: int) -> Optional[SignageContent]:
         # 1. Emergency override has top priority. Predicate matches
         # SignageEmergencyService.get_active_emergency_messages.
         emergency_stmt = (
@@ -490,8 +449,7 @@ class SignageScheduleService:
                         SignageSchedule.end_datetime == None,
                         SignageSchedule.end_datetime >= now,
                     ),
-                    SignageContent.approval_status
-                    == SignageApprovalStatus.approved.value,
+                    SignageContent.approval_status == SignageApprovalStatus.approved.value,
                 )
             )
             .order_by(SignageSchedule.display_priority.asc())
@@ -513,9 +471,7 @@ class SignageScheduleService:
         result = await self.db.execute(stmt)
         return result.scalars().all()
 
-    async def update_schedule(
-        self, schedule_id: int, **updates
-    ) -> Optional[SignageSchedule]:
+    async def update_schedule(self, schedule_id: int, **updates) -> Optional[SignageSchedule]:
         schedule = await self.get_schedule(schedule_id)
         if not schedule:
             return None
@@ -539,13 +495,10 @@ class SignageScheduleService:
     async def deactivate_expired_schedules(self) -> int:
         now = datetime.now()
 
-        stmt = (
-            select(SignageSchedule)
-            .where(
-                and_(
-                    SignageSchedule.is_active == True,
-                    SignageSchedule.end_datetime < now,
-                )
+        stmt = select(SignageSchedule).where(
+            and_(
+                SignageSchedule.is_active == True,
+                SignageSchedule.end_datetime < now,
             )
         )
 
@@ -560,7 +513,6 @@ class SignageScheduleService:
 
 
 class SignageEmergencyService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -581,11 +533,7 @@ class SignageEmergencyService:
             display_id=display_id,
             applies_to_all_displays=applies_to_all,
             message_type=message_type,
-            **{
-                k: v
-                for k, v in kwargs.items()
-                if hasattr(SignageEmergencyMessage, k)
-            },
+            **{k: v for k, v in kwargs.items() if hasattr(SignageEmergencyMessage, k)},
         )
         self.db.add(message)
         await self.db.flush()
@@ -595,9 +543,7 @@ class SignageEmergencyService:
     async def get_active_emergency_messages(
         self, display_id: Optional[int] = None
     ) -> List[SignageEmergencyMessage]:
-        stmt = select(SignageEmergencyMessage).where(
-            SignageEmergencyMessage.is_active == True
-        )
+        stmt = select(SignageEmergencyMessage).where(SignageEmergencyMessage.is_active == True)
 
         if display_id:
             stmt = stmt.where(
@@ -614,9 +560,7 @@ class SignageEmergencyService:
     async def deactivate_emergency_message(
         self, message_id: int
     ) -> Optional[SignageEmergencyMessage]:
-        stmt = select(SignageEmergencyMessage).where(
-            SignageEmergencyMessage.id == message_id
-        )
+        stmt = select(SignageEmergencyMessage).where(SignageEmergencyMessage.id == message_id)
         result = await self.db.execute(stmt)
         message = result.scalars().first()
 
@@ -631,7 +575,6 @@ class SignageEmergencyService:
 
 
 class SignageAnalyticsService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -642,11 +585,17 @@ class SignageAnalyticsService:
         event_type: str,
         event_data: Optional[Dict[str, Any]] = None,
     ) -> SignageAnalytics:
+        # Set the counter this event represents. get_display_analytics sums
+        # these columns; leaving them at their 0 default made every display
+        # report zero views forever. view_end closes the view that view_start
+        # opened, so it must not count as a second view.
         event = SignageAnalytics(
             display_id=display_id,
             content_id=content_id,
             event_type=event_type,
             event_data=event_data,
+            view_count=1 if event_type == "view_start" else 0,
+            interaction_count=1 if event_type == "interaction" else 0,
             date=datetime.now().strftime("%Y-%m-%d"),
         )
         self.db.add(event)
@@ -686,7 +635,9 @@ class SignageAnalyticsService:
         avg_display_time = total_display_time / len(events) if events else 0
 
         # Engagement score (0-100): interaction rate (0-50) + display time (0-50)
-        interaction_score = min((total_interactions / total_views * 100), 50) if total_views > 0 else 0
+        interaction_score = (
+            min((total_interactions / total_views * 100), 50) if total_views > 0 else 0
+        )
         time_score = min(avg_display_time / 60 * 50, 50)  # 60s+ = full marks
         engagement_score = round(interaction_score + time_score, 1)
 
@@ -748,7 +699,6 @@ class SignageAnalyticsService:
 
 
 class SignageWayfinderService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -798,7 +748,6 @@ class SignageWayfinderService:
 
 
 class SignageEventPromotionService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -852,15 +801,7 @@ class SignageEventPromotionService:
         if is_active is not None:
             stmt = stmt.where(SignageEventPromotion.is_active == is_active)
 
-        count_stmt = select(func.count(SignageEventPromotion.id)).select_from(
-            select(SignageEventPromotion).where(
-                and_(
-                    SignageEventPromotion.event_id == event_id if event_id else True,
-                    SignageEventPromotion.display_id == display_id if display_id else True,
-                    SignageEventPromotion.is_active == is_active if is_active is not None else True,
-                )
-            )
-        )
+        count_stmt = select(func.count()).select_from(stmt.subquery())
         count_result = await self.db.execute(count_stmt)
         total = count_result.scalar() or 0
 
@@ -917,7 +858,6 @@ class SignageEventPromotionService:
 
 
 class SignageBranchContentService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -967,15 +907,7 @@ class SignageBranchContentService:
         if is_active is not None:
             stmt = stmt.where(SignageBranchContent.is_active == is_active)
 
-        count_stmt = select(func.count(SignageBranchContent.id)).select_from(
-            select(SignageBranchContent).where(
-                and_(
-                    SignageBranchContent.branch_id == branch_id if branch_id else True,
-                    SignageBranchContent.content_id == content_id if content_id else True,
-                    SignageBranchContent.is_active == is_active if is_active is not None else True,
-                )
-            )
-        )
+        count_stmt = select(func.count()).select_from(stmt.subquery())
         count_result = await self.db.execute(count_stmt)
         total = count_result.scalar() or 0
 

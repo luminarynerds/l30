@@ -58,8 +58,34 @@ async def reading_list(test_db, school):
 
 
 @pytest.fixture
-async def other_teacher(test_db):
-    """A second teacher for cross-user isolation."""
+async def teacher(test_db, school):
+    """The primary teacher identity for these tests. The endpoint requires
+    role TEACHER or STAFF ("Teacher or staff access required") AND, for
+    TEACHER-role callers, that user.school_id match the school in the URL
+    ("Teachers can only access their assigned school") -- the global
+    test_patron fixture is role=PATRON and has no school_id, so it doesn't
+    qualify."""
+    from app.core.security import hash_password
+
+    u = User(
+        email="teacher.rlr@example.com",
+        password_hash=hash_password("TeacherPassword123!"),
+        first_name="Test",
+        last_name="Teacher",
+        role=UserRole.TEACHER,
+        school_id=school.id,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(u)
+    await test_db.commit()
+    await test_db.refresh(u)
+    return u
+
+
+@pytest.fixture
+async def other_teacher(test_db, school):
+    """A second teacher, at the same school, for cross-user isolation."""
     from app.core.security import hash_password
 
     u = User(
@@ -67,7 +93,8 @@ async def other_teacher(test_db):
         password_hash=hash_password("OtherPassword123!"),
         first_name="Other",
         last_name="Teacher",
-        role=UserRole.PATRON,
+        role=UserRole.TEACHER,
+        school_id=school.id,
         is_active=True,
         email_verified=True,
     )
@@ -86,8 +113,8 @@ def _bypass_first_boot():
 
 
 @pytest.fixture
-def teacher_client(client, test_patron):
-    app.dependency_overrides[get_current_user] = lambda: test_patron
+def teacher_client(client, teacher):
+    app.dependency_overrides[get_current_user] = lambda: teacher
     yield client
     app.dependency_overrides.pop(get_current_user, None)
 
@@ -116,9 +143,7 @@ def _list_url(school_id: int) -> str:
 
 
 @pytest.mark.asyncio
-async def test_create_request_returns_201_and_pending_status(
-    teacher_client, school, reading_list
-):
+async def test_create_request_returns_201_and_pending_status(teacher_client, school, reading_list):
     resp = await teacher_client.post(
         _create_url(school.id, reading_list.id),
         json={"copies": 25, "notes": "For Spring unit"},
@@ -136,10 +161,13 @@ async def test_create_request_returns_201_and_pending_status(
 
 
 @pytest.mark.asyncio
-async def test_create_request_unknown_school_returns_404(
-    teacher_client, reading_list
-):
-    resp = await teacher_client.post(
+async def test_create_request_unknown_school_returns_404(staff_client, reading_list):
+    # Use staff_client: a TEACHER-role caller is scoped to their own
+    # school_id and would 403 before the school-existence check ever runs
+    # (assert_teacher_access_to_school checks role/school binding first).
+    # Staff has no per-school binding, so this exercises the actual
+    # not-found path.
+    resp = await staff_client.post(
         _create_url(999_999, reading_list.id),
         json={"copies": 1},
     )
@@ -157,18 +185,19 @@ async def test_create_request_unknown_list_returns_404(teacher_client, school):
 
 @pytest.mark.asyncio
 async def test_create_request_list_from_other_school_returns_404(
-    teacher_client, test_db, school, reading_list
+    staff_client, test_db, school, reading_list
 ):
     # A second school with no reading list; using `reading_list.id` (which
     # belongs to `school`) should 404 when requested via the other school.
-    other = OutreachPartner(
-        name="Other School", partner_type="school", status="active"
-    )
+    # Use staff_client for the same reason as the unknown-school test above:
+    # a TEACHER-role caller is scoped to their own school_id and would 403
+    # before this list/school mismatch is ever checked.
+    other = OutreachPartner(name="Other School", partner_type="school", status="active")
     test_db.add(other)
     await test_db.commit()
     await test_db.refresh(other)
 
-    resp = await teacher_client.post(
+    resp = await staff_client.post(
         _create_url(other.id, reading_list.id),
         json={"copies": 1},
     )
@@ -180,28 +209,22 @@ async def test_create_request_list_from_other_school_returns_404(
 
 @pytest.mark.asyncio
 async def test_list_requests_returns_only_my_requests(
-    teacher_client, school, reading_list, test_patron, other_teacher
+    teacher_client, school, reading_list, teacher, other_teacher
 ):
     # Teacher A submits two
-    _as(test_patron)
-    r1 = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 10}
-    )
-    r2 = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 5}
-    )
+    _as(teacher)
+    r1 = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 10})
+    r2 = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 5})
     assert r1.status_code == 201
     assert r2.status_code == 201
 
     # Teacher B submits one - should NOT appear in A's list
     _as(other_teacher)
-    r3 = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 3}
-    )
+    r3 = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 3})
     assert r3.status_code == 201
 
     # Teacher A lists
-    _as(test_patron)
+    _as(teacher)
     listing = await teacher_client.get(_list_url(school.id))
     assert listing.status_code == 200
     requests = listing.json()["requests"]
@@ -224,9 +247,7 @@ async def test_list_requests_returns_only_my_requests(
 async def test_staff_can_approve_pending_request(
     teacher_client, staff_client, school, reading_list
 ):
-    create = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 12}
-    )
+    create = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 12})
     req_id = create.json()["id"]
 
     approve = await staff_client.post(
@@ -240,9 +261,7 @@ async def test_staff_can_approve_pending_request(
 
 @pytest.mark.asyncio
 async def test_teacher_cannot_approve(teacher_client, school, reading_list):
-    create = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 1}
-    )
+    create = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 1})
     req_id = create.json()["id"]
 
     approve = await teacher_client.post(
@@ -255,9 +274,7 @@ async def test_teacher_cannot_approve(teacher_client, school, reading_list):
 async def test_approve_already_approved_returns_400(
     teacher_client, staff_client, school, reading_list
 ):
-    create = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 1}
-    )
+    create = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 1})
     req_id = create.json()["id"]
 
     first = await staff_client.post(
@@ -278,9 +295,7 @@ async def test_approve_already_approved_returns_400(
 async def test_staff_can_fulfill_pending_request(
     teacher_client, staff_client, school, reading_list
 ):
-    create = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 1}
-    )
+    create = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 1})
     req_id = create.json()["id"]
 
     fulfill = await staff_client.post(
@@ -297,9 +312,7 @@ async def test_staff_can_fulfill_pending_request(
 async def test_staff_can_fulfill_approved_request(
     teacher_client, staff_client, school, reading_list
 ):
-    create = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 1}
-    )
+    create = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 1})
     req_id = create.json()["id"]
     approve = await staff_client.post(
         f"/api/v1/school-partnerships/reading-list-requests/{req_id}/approve"
@@ -317,12 +330,8 @@ async def test_staff_can_fulfill_approved_request(
 
 
 @pytest.mark.asyncio
-async def test_staff_can_reject_pending_request(
-    teacher_client, staff_client, school, reading_list
-):
-    create = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 1}
-    )
+async def test_staff_can_reject_pending_request(teacher_client, staff_client, school, reading_list):
+    create = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 1})
     req_id = create.json()["id"]
 
     reject = await staff_client.post(
@@ -336,12 +345,8 @@ async def test_staff_can_reject_pending_request(
 
 
 @pytest.mark.asyncio
-async def test_reject_after_fulfill_returns_400(
-    teacher_client, staff_client, school, reading_list
-):
-    create = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 1}
-    )
+async def test_reject_after_fulfill_returns_400(teacher_client, staff_client, school, reading_list):
+    create = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 1})
     req_id = create.json()["id"]
     fulfilled = await staff_client.post(
         f"/api/v1/school-partnerships/reading-list-requests/{req_id}/fulfill"
@@ -359,12 +364,8 @@ async def test_reject_after_fulfill_returns_400(
 
 
 @pytest.mark.asyncio
-async def test_cancel_own_request_succeeds(
-    teacher_client, school, reading_list
-):
-    create = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 1}
-    )
+async def test_cancel_own_request_succeeds(teacher_client, school, reading_list):
+    create = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 1})
     req_id = create.json()["id"]
 
     cancel = await teacher_client.delete(
@@ -381,15 +382,13 @@ async def test_cancel_own_request_succeeds(
 
 @pytest.mark.asyncio
 async def test_cancel_other_users_request_returns_403(
-    teacher_client, school, reading_list, test_patron, other_teacher
+    teacher_client, school, reading_list, teacher, other_teacher
 ):
     _as(other_teacher)
-    create = await teacher_client.post(
-        _create_url(school.id, reading_list.id), json={"copies": 1}
-    )
+    create = await teacher_client.post(_create_url(school.id, reading_list.id), json={"copies": 1})
     req_id = create.json()["id"]
 
-    _as(test_patron)
+    _as(teacher)
     cancel = await teacher_client.delete(
         f"/api/v1/school-partnerships/reading-list-requests/{req_id}"
     )
@@ -453,13 +452,8 @@ async def test_email_fanout_dispatches_in_background_without_blocking():
         "librarian2.fanout@example.com",
     ]
     # Per-recipient Resend tag + notification_type are preserved.
-    assert seen_kwargs[0]["categories"] == [
-        "teacher_action_reading_list_request_u1"
-    ]
-    assert (
-        seen_kwargs[0]["notification_type"]
-        == "teacher_action_reading_list_request"
-    )
+    assert seen_kwargs[0]["categories"] == ["teacher_action_reading_list_request_u1"]
+    assert seen_kwargs[0]["notification_type"] == "teacher_action_reading_list_request"
 
 
 @pytest.mark.asyncio
@@ -506,6 +500,4 @@ async def test_resolve_recipients_restricts_to_childrens_teen_and_admin(test_db)
     got = {u.email for u in recipients}
 
     assert set(included) <= got, f"missing expected recipients: {set(included) - got}"
-    assert got.isdisjoint(set(excluded)), (
-        f"leaked excluded recipients: {got & set(excluded)}"
-    )
+    assert got.isdisjoint(set(excluded)), f"leaked excluded recipients: {got & set(excluded)}"

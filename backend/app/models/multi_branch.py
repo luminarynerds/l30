@@ -8,8 +8,21 @@ from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy import (
-    Boolean, Column, Date, DateTime, Float, ForeignKey, Integer,
-    Numeric, String, Text, Time, UniqueConstraint, Index, JSON, and_
+    Boolean,
+    Column,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    Time,
+    UniqueConstraint,
+    Index,
+    JSON,
+    and_,
 )
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import relationship, foreign
@@ -22,6 +35,7 @@ from app.models.mixins import TimestampMixin
 # =============================================================================
 # ENUMS
 # =============================================================================
+
 
 class BranchType(StrEnum):
     MAIN = "main"
@@ -147,6 +161,7 @@ class FloatingCollectionType(StrEnum):
 # LIBRARY SYSTEM (Top-level organization)
 # =============================================================================
 
+
 class LibrarySystem(TimestampMixin, Base):
     __tablename__ = "library_systems"
 
@@ -186,15 +201,24 @@ class LibrarySystem(TimestampMixin, Base):
     # Relationships
     regions = relationship("Region", back_populates="library_system", cascade="all, delete-orphan")
     branches = relationship("Branch", back_populates="library_system", cascade="all, delete-orphan")
-    consortium_membership = relationship("ConsortiumMember", back_populates="library_system", uselist=False)
-    system_settings = relationship("SystemSettings", back_populates="library_system", uselist=False, cascade="all, delete-orphan")
+    consortium_membership = relationship(
+        "ConsortiumMember", back_populates="library_system", uselist=False
+    )
+    system_settings = relationship(
+        "SystemSettings",
+        back_populates="library_system",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
 
 
 class SystemSettings(Base):
     __tablename__ = "system_settings"
 
     id = Column(Integer, primary_key=True, index=True)
-    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False, unique=True)
+    library_system_id = Column(
+        Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
 
     # Circulation policies (system defaults)
     default_loan_period_days = Column(Integer, default=21)
@@ -231,9 +255,15 @@ class SystemSettings(Base):
     card_expiry_years = Column(Integer, default=3)
 
     # Age-based account transition settings
-    age_transition_threshold = Column(Integer, default=18)  # Age at which CHILD accounts auto-transition to PATRON
-    auto_transition_enabled = Column(Boolean, default=True)  # Enable/disable automatic child-to-adult transitions
-    forgive_reading_minutes_on_transition = Column(Boolean, default=True)  # Forgive outstanding reading minutes on transition
+    age_transition_threshold = Column(
+        Integer, default=18
+    )  # Age at which CHILD accounts auto-transition to PATRON
+    auto_transition_enabled = Column(
+        Boolean, default=True
+    )  # Enable/disable automatic child-to-adult transitions
+    forgive_reading_minutes_on_transition = Column(
+        Boolean, default=True
+    )  # Forgive outstanding reading minutes on transition
 
     # Notifications
     overdue_notice_days = Column(JSON)  # [1, 7, 14, 21] - days after due date
@@ -257,11 +287,14 @@ class SystemSettings(Base):
 # REGION (Optional grouping level)
 # =============================================================================
 
+
 class Region(TimestampMixin, Base):
     __tablename__ = "regions"
 
     id = Column(Integer, primary_key=True)
-    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False)
+    library_system_id = Column(
+        Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False
+    )
 
     code = Column(String(20), nullable=False, index=True)  # e.g., "NORTH"
     name = Column(String(255), nullable=False)
@@ -278,20 +311,21 @@ class Region(TimestampMixin, Base):
     branches = relationship("Branch", back_populates="region")
     manager = relationship("User", foreign_keys=[manager_user_id])
 
-    __table_args__ = (
-        UniqueConstraint("library_system_id", "code", name="uq_region_system_code"),
-    )
+    __table_args__ = (UniqueConstraint("library_system_id", "code", name="uq_region_system_code"),)
 
 
 # =============================================================================
 # BRANCH
 # =============================================================================
 
+
 class Branch(Base, TimestampMixin):
     __tablename__ = "branches"
 
     id = Column(Integer, primary_key=True, index=True)
-    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False)
+    library_system_id = Column(
+        Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False
+    )
     region_id = Column(Integer, ForeignKey("regions.id", ondelete="SET NULL"), index=True)
 
     # Identification
@@ -300,16 +334,8 @@ class Branch(Base, TimestampMixin):
     short_name = Column(String(50))  # For display in compact views
 
     # Type and status
-    branch_type = Column(
-        String(50),
-        default=BranchType.BRANCH,
-        nullable=False
-    )
-    status = Column(
-        String(50),
-        default=BranchStatus.ACTIVE,
-        nullable=False
-    )
+    branch_type = Column(String(50), default=BranchType.BRANCH, nullable=False)
+    status = Column(String(50), default=BranchStatus.ACTIVE, nullable=False)
 
     # Contact information
     phone = Column(String(20))
@@ -384,10 +410,7 @@ class BranchHours(TimestampMixin, Base):
     id = Column(Integer, primary_key=True, index=True)
     branch_id = Column(Integer, nullable=False)
 
-    day_of_week = Column(
-        String(50),
-        nullable=False
-    )
+    day_of_week = Column(String(50), nullable=False)
 
     # Regular hours
     is_closed = Column(Boolean, default=False)
@@ -499,17 +522,16 @@ class BranchSettings(Base):
     allow_returns = Column(Boolean, default=True)  # Accept returns from other branches
 
     # Floating collection behavior
-    floating_type = Column(
-        String(50),
-        default=FloatingCollectionType.NO_FLOAT
-    )
+    floating_type = Column(String(50), default=FloatingCollectionType.NO_FLOAT)
 
     # Notification settings
     default_pickup_branch = Column(Boolean, default=True)  # Default pickup for web holds
 
     # Hold shelf capacity management
     hold_shelf_capacity = Column(Integer, default=500)  # Max items that can be on hold shelf
-    hold_shelf_warning_threshold = Column(Integer, default=80)  # Percentage: warn when shelf is 80% full
+    hold_shelf_warning_threshold = Column(
+        Integer, default=80
+    )  # Percentage: warn when shelf is 80% full
 
     # Custom messaging
     checkout_message = Column(Text)  # Displayed at checkout
@@ -529,6 +551,7 @@ class BranchSettings(Base):
 # BRANCH-SCOPED INVENTORY
 # =============================================================================
 
+
 class BranchItemCopy(Base):
     __tablename__ = "branch_item_copies"
 
@@ -543,10 +566,7 @@ class BranchItemCopy(Base):
 
     # For floating collections
     is_floating = Column(Boolean, default=False)
-    float_scope = Column(
-        String(50),
-        default=FloatingCollectionType.NO_FLOAT
-    )
+    float_scope = Column(String(50), default=FloatingCollectionType.NO_FLOAT)
 
     # Status tracking
     last_seen_at = Column(DateTime(timezone=True))
@@ -574,6 +594,7 @@ class BranchItemCopy(Base):
 # TRANSIT SYSTEM
 # =============================================================================
 
+
 class TransitRequest(Base):
     __tablename__ = "transit_requests"
 
@@ -587,27 +608,20 @@ class TransitRequest(Base):
     to_branch_id = Column(Integer, nullable=False)
 
     # Request details
-    reason = Column(
-        String(50),
-        nullable=False
-    )
-    priority = Column(
-        String(50),
-        default=TransitPriority.NORMAL,
-        nullable=False
-    )
-    status = Column(
-        String(50),
-        default=TransitStatus.REQUESTED,
-        nullable=False
-    )
+    reason = Column(String(50), nullable=False)
+    priority = Column(String(50), default=TransitPriority.NORMAL, nullable=False)
+    status = Column(String(50), default=TransitStatus.REQUESTED, nullable=False)
 
     # Associated hold (if for hold fulfillment)
     hold_id = Column(Integer, ForeignKey("holds.id", ondelete="SET NULL"))
 
     # Tracking (SET NULL: preserve audit trail of staff actions)
     requested_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    requested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
+    # Nullable: system-generated transits (e.g. auto return-to-home on
+    # check-in) have no requesting user. This also makes the column
+    # consistent with its own ondelete="SET NULL", which could never have
+    # fired against a NOT NULL column.
+    requested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     approved_at = Column(DateTime(timezone=True))
     approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
@@ -687,15 +701,21 @@ class TransitShipment(Base):
     created_by = relationship("User", foreign_keys=[created_by_id])
     shipped_by = relationship("User", foreign_keys=[shipped_by_id])
     received_by = relationship("User", foreign_keys=[received_by_id])
-    items = relationship("TransitShipmentItem", back_populates="shipment", cascade="all, delete-orphan")
+    items = relationship(
+        "TransitShipmentItem", back_populates="shipment", cascade="all, delete-orphan"
+    )
 
 
 class TransitShipmentItem(Base):
     __tablename__ = "transit_shipment_items"
 
     id = Column(Integer, primary_key=True)
-    shipment_id = Column(Integer, ForeignKey("transit_shipments.id", ondelete="CASCADE"), nullable=False, index=True)
-    transit_request_id = Column(Integer, ForeignKey("transit_requests.id", ondelete="CASCADE"), nullable=False)
+    shipment_id = Column(
+        Integer, ForeignKey("transit_shipments.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    transit_request_id = Column(
+        Integer, ForeignKey("transit_requests.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Tracking
     scanned_in_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -717,6 +737,7 @@ class TransitShipmentItem(Base):
 # =============================================================================
 # CONSORTIUM
 # =============================================================================
+
 
 class Consortium(TimestampMixin, Base):
     __tablename__ = "consortiums"
@@ -749,29 +770,34 @@ class Consortium(TimestampMixin, Base):
     is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
-    members = relationship("ConsortiumMember", back_populates="consortium", cascade="all, delete-orphan")
-    settings = relationship("ConsortiumSettings", back_populates="consortium", uselist=False, cascade="all, delete-orphan")
-    billing_records = relationship("ConsortiumBilling", back_populates="consortium", cascade="all, delete-orphan")
+    members = relationship(
+        "ConsortiumMember", back_populates="consortium", cascade="all, delete-orphan"
+    )
+    settings = relationship(
+        "ConsortiumSettings",
+        back_populates="consortium",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+    billing_records = relationship(
+        "ConsortiumBilling", back_populates="consortium", cascade="all, delete-orphan"
+    )
 
 
 class ConsortiumMember(TimestampMixin, Base):
     __tablename__ = "consortium_members"
 
     id = Column(Integer, primary_key=True, index=True)
-    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False)
-    library_system_id = Column(Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False)
+    consortium_id = Column(
+        Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False
+    )
+    library_system_id = Column(
+        Integer, ForeignKey("library_systems.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Membership details
-    member_type = Column(
-        String(50),
-        default=ConsortiumMemberType.FULL,
-        nullable=False
-    )
-    status = Column(
-        String(50),
-        default=ConsortiumMemberStatus.ACTIVE,
-        nullable=False
-    )
+    member_type = Column(String(50), default=ConsortiumMemberType.FULL, nullable=False)
+    status = Column(String(50), default=ConsortiumMemberStatus.ACTIVE, nullable=False)
 
     # Dates
     joined_date = Column(Date, nullable=False)
@@ -792,8 +818,15 @@ class ConsortiumMember(TimestampMixin, Base):
     consortium = relationship("Consortium", back_populates="members")
     library_system = relationship("LibrarySystem", back_populates="consortium_membership")
     liaison = relationship("User")
-    reciprocal_settings = relationship("ReciprocalBorrowingSettings", back_populates="member", uselist=False, cascade="all, delete-orphan")
-    white_label = relationship("ConsortiumWhiteLabel", back_populates="member", uselist=False, cascade="all, delete-orphan")
+    reciprocal_settings = relationship(
+        "ReciprocalBorrowingSettings",
+        back_populates="member",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+    white_label = relationship(
+        "ConsortiumWhiteLabel", back_populates="member", uselist=False, cascade="all, delete-orphan"
+    )
 
     __table_args__ = (
         UniqueConstraint("consortium_id", "library_system_id", name="uq_consortium_member"),
@@ -804,7 +837,9 @@ class ConsortiumSettings(Base):
     __tablename__ = "consortium_settings"
 
     id = Column(Integer, primary_key=True)
-    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False, unique=True)
+    consortium_id = Column(
+        Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
 
     # Shared catalog settings
     enable_shared_catalog = Column(Boolean, default=True)
@@ -830,15 +865,14 @@ class ConsortiumSettings(Base):
     sso_config = Column(JSON)  # Provider-specific configuration
 
     # Cost sharing model
-    cost_sharing_model = Column(String(50))  # e.g., "per_transaction", "fixed_fee", "population_based"
+    cost_sharing_model = Column(
+        String(50)
+    )  # e.g., "per_transaction", "fixed_fee", "population_based"
     ill_fee_per_item = Column(Numeric(10, 2), default=0.00)
     transit_fee_per_item = Column(Numeric(10, 2), default=0.00)
 
     # Billing
-    billing_cycle = Column(
-        String(50),
-        default=BillingCycleType.QUARTERLY
-    )
+    billing_cycle = Column(String(50), default=BillingCycleType.QUARTERLY)
 
     # Floating collections
     enable_consortium_float = Column(Boolean, default=False)
@@ -853,7 +887,12 @@ class ReciprocalBorrowingSettings(Base):
     __tablename__ = "reciprocal_borrowing_settings"
 
     id = Column(Integer, primary_key=True)
-    member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False, unique=True)
+    member_id = Column(
+        Integer,
+        ForeignKey("consortium_members.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+    )
 
     # Allow patrons from other systems to borrow here
     allow_incoming_borrowers = Column(Boolean, default=True)
@@ -881,24 +920,28 @@ class ReciprocalBorrowingSettings(Base):
 # COST SHARING / BILLING
 # =============================================================================
 
+
 class ConsortiumBilling(TimestampMixin, Base):
     __tablename__ = "consortium_billing"
 
     id = Column(Integer, primary_key=True)
-    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False)
+    consortium_id = Column(
+        Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Billing parties
-    billing_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False)
-    billed_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False, index=True)
+    billing_member_id = Column(
+        Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False
+    )
+    billed_member_id = Column(
+        Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False, index=True
+    )
 
     # Billing details
     billing_period_start = Column(Date, nullable=False)
     billing_period_end = Column(Date, nullable=False)
 
-    item_type = Column(
-        String(50),
-        nullable=False
-    )
+    item_type = Column(String(50), nullable=False)
 
     # Amount
     quantity = Column(Integer, default=1)
@@ -906,11 +949,7 @@ class ConsortiumBilling(TimestampMixin, Base):
     total_amount = Column(Numeric(10, 2), nullable=False)
 
     # Status
-    status = Column(
-        String(50),
-        default=BillingStatus.PENDING,
-        nullable=False
-    )
+    status = Column(String(50), default=BillingStatus.PENDING, nullable=False)
 
     # Invoice tracking
     invoice_number = Column(String(50), index=True)
@@ -943,14 +982,20 @@ class ConsortiumTransaction(Base):
     __tablename__ = "consortium_transactions"
 
     id = Column(Integer, primary_key=True, index=True)
-    consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False)
+    consortium_id = Column(
+        Integer, ForeignKey("consortiums.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Transaction type
-    transaction_type = Column(String(50), nullable=False)  # e.g., "ill_loan", "reciprocal_checkout", "transit"
+    transaction_type = Column(
+        String(50), nullable=False
+    )  # e.g., "ill_loan", "reciprocal_checkout", "transit"
 
     # Parties involved (SET NULL: preserve transaction history)
     lending_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="SET NULL"))
-    borrowing_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="SET NULL"), index=True)
+    borrowing_member_id = Column(
+        Integer, ForeignKey("consortium_members.id", ondelete="SET NULL"), index=True
+    )
 
     # Item and patron (if applicable)
     item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="SET NULL"))
@@ -989,17 +1034,24 @@ class ConsortiumTransaction(Base):
 # CONSORTIUM AUTHENTICATION
 # =============================================================================
 
+
 class ConsortiumPatronLink(TimestampMixin, Base):
     __tablename__ = "consortium_patron_links"
 
     id = Column(Integer, primary_key=True, index=True)
 
     # The home system patron
-    home_user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    home_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False, index=True)
+    home_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    home_member_id = Column(
+        Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False, index=True
+    )
 
     # Linked system
-    linked_member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False)
+    linked_member_id = Column(
+        Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Registration at linked system
     linked_card_number = Column(String(50))  # Card number at the linked system
@@ -1030,11 +1082,17 @@ class ConsortiumPatronLink(TimestampMixin, Base):
 # WHITE LABELING
 # =============================================================================
 
+
 class ConsortiumWhiteLabel(Base):
     __tablename__ = "consortium_white_labels"
 
     id = Column(Integer, primary_key=True, index=True)
-    member_id = Column(Integer, ForeignKey("consortium_members.id", ondelete="CASCADE"), nullable=False, unique=True)
+    member_id = Column(
+        Integer,
+        ForeignKey("consortium_members.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+    )
 
     # Branding
     logo_url = Column(String(255))
@@ -1085,6 +1143,7 @@ class ConsortiumWhiteLabel(Base):
 # GOVERNANCE - SETTING OVERRIDES
 # =============================================================================
 
+
 class SettingDefinition(TimestampMixin, Base):
     __tablename__ = "setting_definitions"
 
@@ -1097,16 +1156,15 @@ class SettingDefinition(TimestampMixin, Base):
     category = Column(String(50), nullable=False)  # e.g., "circulation", "fines", "holds"
 
     # What level can configure this
-    min_scope_level = Column(
-        String(50),
-        nullable=False
-    )
+    min_scope_level = Column(String(50), nullable=False)
 
     # Can lower levels override?
     allow_override = Column(Boolean, default=True)
 
     # Data type
-    data_type = Column(String(20), nullable=False)  # "integer", "decimal", "boolean", "string", "json"
+    data_type = Column(
+        String(20), nullable=False
+    )  # "integer", "decimal", "boolean", "string", "json"
     default_value = Column(Text)
 
     # Validation
@@ -1122,13 +1180,12 @@ class SettingOverride(Base):
     __tablename__ = "setting_overrides"
 
     id = Column(Integer, primary_key=True, index=True)
-    setting_definition_id = Column(Integer, ForeignKey("setting_definitions.id", ondelete="CASCADE"), nullable=False)
+    setting_definition_id = Column(
+        Integer, ForeignKey("setting_definitions.id", ondelete="CASCADE"), nullable=False
+    )
 
     # Scope level
-    scope_level = Column(
-        String(50),
-        nullable=False
-    )
+    scope_level = Column(String(50), nullable=False)
 
     # Scope entity (one of these will be set based on scope_level)
     consortium_id = Column(Integer, ForeignKey("consortiums.id", ondelete="CASCADE"))
@@ -1155,14 +1212,13 @@ class SettingOverride(Base):
     # DISABLED: # DISABLED: branch relationship
     set_by = relationship("User")
 
-    __table_args__ = (
-        Index("ix_setting_override_key", "setting_definition_id", "scope_level"),
-    )
+    __table_args__ = (Index("ix_setting_override_key", "setting_definition_id", "scope_level"),)
 
 
 # =============================================================================
 # BRANCH REPORTING
 # =============================================================================
+
 
 class BranchStatistics(Base):
     __tablename__ = "branch_statistics"

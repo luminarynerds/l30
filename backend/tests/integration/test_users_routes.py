@@ -43,7 +43,9 @@ def patron_token(test_patron):
 class TestLockUserEndpoint:
     """Test the lock user endpoint."""
 
-    async def test_lock_user_endpoint_success(self, client: TestClient, test_admin, test_patron, admin_token):
+    async def test_lock_user_endpoint_success(
+        self, client: TestClient, test_admin, test_patron, admin_token
+    ):
         """Test that lock user endpoint works for admin."""
         response = await client.post(
             f"/api/v1/users/{test_patron.id}/lock",
@@ -55,7 +57,9 @@ class TestLockUserEndpoint:
         assert data["id"] == test_patron.id
         assert data["locked_until"] is not None
 
-    async def test_lock_user_prevents_login(self, client: TestClient, test_admin, admin_token, test_db):
+    async def test_lock_user_prevents_login(
+        self, client: TestClient, test_admin, admin_token, test_db
+    ):
         """Test that a locked user cannot login."""
         # Create a user to lock
         from app.core.security import hash_password
@@ -72,6 +76,7 @@ class TestLockUserEndpoint:
         test_db.add(user)
         # We need to commit synchronously in this context
         import asyncio
+
         await test_db.commit()
         await test_db.refresh(user)
 
@@ -124,7 +129,9 @@ class TestLockUserEndpoint:
 class TestUnlockUserEndpoint:
     """Test the unlock user endpoint."""
 
-    async def test_unlock_user_endpoint_success(self, client: TestClient, test_admin, test_patron, admin_token, test_db):
+    async def test_unlock_user_endpoint_success(
+        self, client: TestClient, test_admin, test_patron, admin_token, test_db
+    ):
         """Test that unlock user endpoint works for admin."""
         import asyncio
 
@@ -144,7 +151,9 @@ class TestUnlockUserEndpoint:
         assert data["id"] == test_patron.id
         assert data["locked_until"] is None
 
-    async def test_unlock_user_allows_login(self, client: TestClient, test_admin, admin_token, test_db):
+    async def test_unlock_user_allows_login(
+        self, client: TestClient, test_admin, admin_token, test_db
+    ):
         """Test that an unlocked user can login again."""
         from app.core.security import hash_password
         import asyncio
@@ -195,7 +204,9 @@ class TestUnlockUserEndpoint:
 
         assert response.status_code in [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN]
 
-    async def test_unlock_clears_failed_attempts(self, client: TestClient, test_admin, test_patron, admin_token, test_db):
+    async def test_unlock_clears_failed_attempts(
+        self, client: TestClient, test_admin, test_patron, admin_token, test_db
+    ):
         """Test that unlocking also clears failed login attempts."""
         import asyncio
 
@@ -262,7 +273,9 @@ class TestUserListEndpoint:
 class TestUserDeactivation:
     """Test user deactivation endpoint."""
 
-    async def test_deactivate_user_success(self, client: TestClient, test_admin, test_patron, admin_token):
+    async def test_deactivate_user_success(
+        self, client: TestClient, test_admin, test_patron, admin_token
+    ):
         """Test that admin can deactivate a user."""
         response = await client.delete(
             f"/api/v1/users/{test_patron.id}",

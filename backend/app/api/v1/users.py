@@ -28,7 +28,7 @@ from ...core.security import (
 )
 from ...models.audit_log import AuditAction, AuditLog
 from ...models.user import User, UserRole, name_search_clause, email_match_clause, email_blind_hash
-from ...schemas.user import UserResponse, UserListResponse
+from ...schemas.user import UserResponse, UserAdminResponse, UserListResponse
 
 from .auth import get_current_user
 from .dependencies import require_admin
@@ -214,9 +214,7 @@ async def get_user_stats(
     total_users = total_result.scalar_one()
 
     # Active users (is_active = True)
-    active_result = await db.execute(
-        select(func.count(User.id)).where(User.is_active == True)
-    )
+    active_result = await db.execute(select(func.count(User.id)).where(User.is_active == True))
     active_users = active_result.scalar_one()
 
     # New users this month
@@ -290,9 +288,7 @@ async def export_users_csv(
         elif status.lower() == "inactive":
             query = query.where(User.is_active == False)
         elif status.lower() == "locked":
-            query = query.where(User.locked_until != None).where(
-                User.locked_until > now
-            )
+            query = query.where(User.locked_until != None).where(User.locked_until > now)
 
     if search:
         # SECURITY: Escape SQL ILIKE special characters to prevent injection
@@ -316,7 +312,19 @@ async def export_users_csv(
     async def generate_csv():
         output = io.StringIO()
         writer = csv.writer(output)
-        writer.writerow(["ID", "Email", "First Name", "Last Name", "Role", "Status", "Locked", "Created Date", "Last Login"])
+        writer.writerow(
+            [
+                "ID",
+                "Email",
+                "First Name",
+                "Last Name",
+                "Role",
+                "Status",
+                "Locked",
+                "Created Date",
+                "Last Login",
+            ]
+        )
         yield output.getvalue()
 
         batch_size = 1000
@@ -335,18 +343,22 @@ async def export_users_csv(
                 is_locked = user.locked_until is not None and user.locked_until > now
                 locked_str = "Yes" if is_locked else "No"
                 created_date = user.created_at.strftime("%Y-%m-%d") if user.created_at else ""
-                last_login_date = user.last_login.strftime("%Y-%m-%d %H:%M:%S") if user.last_login else "Never"
-                writer.writerow([
-                    user.id,
-                    user.email,
-                    user.first_name or "",
-                    user.last_name or "",
-                    str(user.role) if user.role else "",
-                    user_status,
-                    locked_str,
-                    created_date,
-                    last_login_date,
-                ])
+                last_login_date = (
+                    user.last_login.strftime("%Y-%m-%d %H:%M:%S") if user.last_login else "Never"
+                )
+                writer.writerow(
+                    [
+                        user.id,
+                        user.email,
+                        user.first_name or "",
+                        user.last_name or "",
+                        str(user.role) if user.role else "",
+                        user_status,
+                        locked_str,
+                        created_date,
+                        last_login_date,
+                    ]
+                )
             yield output.getvalue()
 
             if len(users) < batch_size:
@@ -375,7 +387,9 @@ async def list_users(
     role: UserRole | None = None,
     status: str | None = Query(None, description="Filter by status: active, inactive, or locked"),
     search: str | None = None,
-    sort_by: str | None = Query(None, description="Field to sort by: name, email, role, created_at"),
+    sort_by: str | None = Query(
+        None, description="Field to sort by: name, email, role, created_at"
+    ),
     sort_order: str | None = Query(None, description="Sort order: asc or desc"),
     admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
@@ -390,6 +404,7 @@ async def list_users(
     # Status filtering: active, inactive, or locked
     if status:
         from datetime import datetime, timezone
+
         if status.lower() == "active":
             # Active users: is_active=True AND not locked (locked_until is None or in the past)
             query = query.where(User.is_active == True).where(
@@ -459,16 +474,18 @@ async def create_user(
         if admin_user.role != UserRole.SUPER_ADMIN:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Only SUPER_ADMIN can create SUPER_ADMIN users"
+                detail="Only SUPER_ADMIN can create SUPER_ADMIN users",
             )
 
-    existing = await db.execute(select(User).where(User.email_hash == email_blind_hash(user_data.email)))
-    if existing.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
-
-    library_card = (
-        generate_library_card() if user_data.role == UserRole.PATRON else None
+    existing = await db.execute(
+        select(User).where(User.email_hash == email_blind_hash(user_data.email))
     )
+    if existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered"
+        )
+
+    library_card = generate_library_card() if user_data.role == UserRole.PATRON else None
 
     user = User(
         email=user_data.email,
@@ -515,9 +532,7 @@ async def get_user(
     db: AsyncSession = Depends(get_db),
 ):
     """Get user by ID"""
-    result = await db.execute(
-        select(User).where(User.id == user_id)
-    )
+    result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
@@ -542,7 +557,7 @@ async def update_user(
         if admin_user.role != UserRole.SUPER_ADMIN:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Only SUPER_ADMIN can promote users to SUPER_ADMIN role"
+                detail="Only SUPER_ADMIN can promote users to SUPER_ADMIN role",
             )
 
     # Capture old values before update for audit logging
@@ -610,7 +625,7 @@ async def deactivate_user(
     return {"message": f"User {user.email} deactivated successfully"}
 
 
-@router.post("/{user_id}/lock", response_model=UserResponse)
+@router.post("/{user_id}/lock", response_model=UserAdminResponse)
 async def lock_user(
     user_id: int,
     request: Request,
@@ -646,7 +661,7 @@ async def lock_user(
     return user
 
 
-@router.post("/{user_id}/unlock", response_model=UserResponse)
+@router.post("/{user_id}/unlock", response_model=UserAdminResponse)
 async def unlock_user(
     user_id: int,
     request: Request,
@@ -707,7 +722,7 @@ async def admin_reset_password(
     if user.is_locked():
         raise HTTPException(
             status_code=400,
-            detail="Cannot send password reset to a locked account. Please unlock the account first."
+            detail="Cannot send password reset to a locked account. Please unlock the account first.",
         )
 
     # Generate a secure reset token
@@ -1008,7 +1023,6 @@ async def get_bulk_activate_status(
     return {"status": "pending", "processed": 0, "total": 0}
 
 
-
 @router.get("/bulk-deactivate")
 async def get_bulk_deactivate_status(
     db: AsyncSession = Depends(get_db),
@@ -1016,7 +1030,6 @@ async def get_bulk_deactivate_status(
 ):
     """Get status of /bulk-deactivate operation."""
     return {"status": "pending", "processed": 0, "total": 0}
-
 
 
 @router.get("/bulk-delete")
@@ -1028,7 +1041,6 @@ async def get_bulk_delete_status(
     return {"status": "pending", "processed": 0, "total": 0}
 
 
-
 @router.get("/bulk-lock")
 async def get_bulk_lock_status(
     db: AsyncSession = Depends(get_db),
@@ -1038,7 +1050,6 @@ async def get_bulk_lock_status(
     return {"status": "pending", "processed": 0, "total": 0}
 
 
-
 @router.get("/bulk-unlock")
 async def get_bulk_unlock_status(
     db: AsyncSession = Depends(get_db),
@@ -1046,4 +1057,3 @@ async def get_bulk_unlock_status(
 ):
     """Get status of /bulk-unlock operation."""
     return {"status": "pending", "processed": 0, "total": 0}
-

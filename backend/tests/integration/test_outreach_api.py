@@ -241,7 +241,10 @@ async def test_partner_with_contacts(test_db, sample_partner):
     test_db.add_all([contact1, contact2])
     await test_db.commit()
 
-    await test_db.refresh(sample_partner)
+    # A bare refresh() only reloads column attributes; the relationship
+    # needs to be named explicitly or accessing it lazily outside an
+    # awaited context raises MissingGreenlet.
+    await test_db.refresh(sample_partner, attribute_names=["contacts"])
     assert len(sample_partner.contacts) == 2
 
 
@@ -291,7 +294,9 @@ async def test_deposit_refund(test_db, sample_deposit, outreach_staff):
     await test_db.commit()
     await test_db.refresh(sample_deposit)
 
-    remaining = sample_deposit.amount - sample_deposit.amount_applied - sample_deposit.amount_refunded
+    remaining = (
+        sample_deposit.amount - sample_deposit.amount_applied - sample_deposit.amount_refunded
+    )
     assert remaining == 25.0
 
 
@@ -505,7 +510,10 @@ async def test_add_items_to_bulk_checkout(test_db, sample_bulk_checkout):
 
     sample_bulk_checkout.total_items = 5
     await test_db.commit()
-    await test_db.refresh(sample_bulk_checkout)
+    # Name the relationship explicitly -- a bare refresh() only reloads
+    # column attributes; lazily accessing .items afterward outside an
+    # awaited context raises MissingGreenlet.
+    await test_db.refresh(sample_bulk_checkout, attribute_names=["items"])
 
     assert sample_bulk_checkout.total_items == 5
     assert len(sample_bulk_checkout.items) == 5
@@ -531,7 +539,7 @@ async def test_return_bulk_checkout_items(test_db, sample_bulk_checkout):
     await test_db.commit()
 
     # Return 2 items
-    await test_db.refresh(sample_bulk_checkout)
+    await test_db.refresh(sample_bulk_checkout, attribute_names=["items"])
     for i, item in enumerate(sample_bulk_checkout.items[:2]):
         item.status = "returned"
         item.returned_at = datetime.now(timezone.utc)
@@ -598,9 +606,7 @@ async def test_create_outreach_statistics(test_db, outreach_staff):
 @pytest.mark.asyncio
 async def test_partner_cascade_delete(test_db, sample_partner):
     """Test that deleting a partner cascades to related records."""
-    from app.models.outreach import (
-        OutreachPartnerContact, OutreachVisit, BulkCheckout
-    )
+    from app.models.outreach import OutreachPartnerContact, OutreachVisit, BulkCheckout
 
     # Add related records
     contact = OutreachPartnerContact(
@@ -631,6 +637,7 @@ async def test_partner_cascade_delete(test_db, sample_partner):
 
     # Verify cascade
     from sqlalchemy import select
+
     contact_result = await test_db.execute(
         select(OutreachPartnerContact).where(OutreachPartnerContact.partner_id == sample_partner.id)
     )
@@ -648,7 +655,9 @@ async def test_deposit_full_application(test_db, sample_deposit):
     await test_db.commit()
     await test_db.refresh(sample_deposit)
 
-    remaining = sample_deposit.amount - sample_deposit.amount_applied - sample_deposit.amount_refunded
+    remaining = (
+        sample_deposit.amount - sample_deposit.amount_applied - sample_deposit.amount_refunded
+    )
     assert remaining == 0
     assert sample_deposit.status == "fully_applied"
 
@@ -767,12 +776,20 @@ async def test_outreach_visit_full_lifecycle(test_db, outreach_staff):
     visit.partner_feedback = "Excellent program, kids loved it."
     visit.staff_notes = "Brought extra picture books which were a big hit."
     visit.actual_start_time = datetime(
-        next_tuesday.year, next_tuesday.month, next_tuesday.day,
-        9, 30, tzinfo=timezone.utc,
+        next_tuesday.year,
+        next_tuesday.month,
+        next_tuesday.day,
+        9,
+        30,
+        tzinfo=timezone.utc,
     )
     visit.actual_end_time = datetime(
-        next_tuesday.year, next_tuesday.month, next_tuesday.day,
-        10, 30, tzinfo=timezone.utc,
+        next_tuesday.year,
+        next_tuesday.month,
+        next_tuesday.day,
+        10,
+        30,
+        tzinfo=timezone.utc,
     )
     await test_db.commit()
     await test_db.refresh(visit)
@@ -819,7 +836,9 @@ async def test_outreach_visit_full_lifecycle(test_db, outreach_staff):
 
     # Verify CANCELLED status
     assert visit_to_cancel.status == "cancelled"
-    assert visit_to_cancel.cancellation_reason == "Partner requested postponement due to school event"
+    assert (
+        visit_to_cancel.cancellation_reason == "Partner requested postponement due to school event"
+    )
     assert visit_to_cancel.cancelled_by_id == outreach_staff.id
     assert visit_to_cancel.cancelled_at is not None
 

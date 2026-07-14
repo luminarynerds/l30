@@ -10,6 +10,7 @@ This module provides endpoints for:
 - Patron context card (for card scanning)
 - Patron statistics (dashboard)
 """
+
 import contextlib
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -31,7 +32,15 @@ from ....core.rate_limit import limiter
 from ....models.catalog import CatalogItem
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.fine import Fine, FineStatus
-from ....models.user import User, UserRole, PatronStatus, name_blind_hash, name_search_clause, email_match_clause, email_blind_hash
+from ....models.user import (
+    User,
+    UserRole,
+    PatronStatus,
+    name_blind_hash,
+    name_search_clause,
+    email_match_clause,
+    email_blind_hash,
+)
 from ....schemas.circulation import CheckoutResponse, HoldResponse
 from ....schemas.fine import FineResponse
 from ....schemas.user import UserResponse, UserUpdate
@@ -95,8 +104,10 @@ from .patrons_schemas import (
     ReturnAllResponse,
 )
 
+
 def _cardholder_filter():
     return or_(User.role == UserRole.PATRON, User.library_card.isnot(None))
+
 
 router = APIRouter(prefix="/staff/patrons", tags=["staff-patron-operations"])
 
@@ -130,8 +141,12 @@ def _card_status_today_bounds(now: Optional[datetime] = None):
     anchor = now or datetime.now(timezone.utc)
     today_date = anchor.date()
     today_start = datetime.combine(today_date, datetime.min.time(), tzinfo=timezone.utc)
-    plus_30d_end = datetime.combine(today_date + timedelta(days=30), datetime.max.time(), tzinfo=timezone.utc)
-    plus_90d_end = datetime.combine(today_date + timedelta(days=90), datetime.max.time(), tzinfo=timezone.utc)
+    plus_30d_end = datetime.combine(
+        today_date + timedelta(days=30), datetime.max.time(), tzinfo=timezone.utc
+    )
+    plus_90d_end = datetime.combine(
+        today_date + timedelta(days=90), datetime.max.time(), tzinfo=timezone.utc
+    )
     return today_start, plus_30d_end, plus_90d_end
 
 
@@ -190,7 +205,9 @@ def _build_patron_search_filter(search: str):
     if compact_search:
         text_filters.extend(
             [
-                User.phone_last4.contains(compact_search[-4:]) if len(compact_search) >= 4 else User.phone_last4.contains(compact_search),
+                User.phone_last4.contains(compact_search[-4:])
+                if len(compact_search) >= 4
+                else User.phone_last4.contains(compact_search),
                 _normalized_contact_search(User.library_card, compact_search),
             ]
         )
@@ -276,9 +293,7 @@ class PatronStatisticsResponse(BaseModel):
 @router.get("", response_model=PatronListResponse)
 @pii_filtered
 async def list_patrons(
-    search: Optional[str] = Query(
-        None, description="Search by name, email, or card number"
-    ),
+    search: Optional[str] = Query(None, description="Search by name, email, or card number"),
     is_active: Optional[bool] = Query(None, description="Filter by active status"),
     # Advanced filters
     member_since_from: Optional[date] = Query(
@@ -287,12 +302,8 @@ async def list_patrons(
     member_since_to: Optional[date] = Query(
         None, description="Filter patrons who joined on or before this date"
     ),
-    fines_min: Optional[float] = Query(
-        None, ge=0, description="Minimum fines balance"
-    ),
-    fines_max: Optional[float] = Query(
-        None, ge=0, description="Maximum fines balance"
-    ),
+    fines_min: Optional[float] = Query(None, ge=0, description="Minimum fines balance"),
+    fines_max: Optional[float] = Query(None, ge=0, description="Maximum fines balance"),
     checkout_count_min: Optional[int] = Query(
         None, ge=0, description="Minimum total checkout count"
     ),
@@ -310,12 +321,8 @@ async def list_patrons(
         ),
     ),
     # Sorting
-    sort_by: PatronSortField = Query(
-        PatronSortField.name, description="Field to sort by"
-    ),
-    sort_direction: SortDirection = Query(
-        SortDirection.asc, description="Sort direction"
-    ),
+    sort_by: PatronSortField = Query(PatronSortField.name, description="Field to sort by"),
+    sort_direction: SortDirection = Query(SortDirection.asc, description="Sort direction"),
     # Pagination
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
@@ -358,12 +365,20 @@ async def list_patrons(
 
     # Member since date range filter
     if member_since_from:
-        query = query.where(User.created_at >= datetime.combine(member_since_from, datetime.min.time()))
-        count_query = count_query.where(User.created_at >= datetime.combine(member_since_from, datetime.min.time()))
+        query = query.where(
+            User.created_at >= datetime.combine(member_since_from, datetime.min.time())
+        )
+        count_query = count_query.where(
+            User.created_at >= datetime.combine(member_since_from, datetime.min.time())
+        )
 
     if member_since_to:
-        query = query.where(User.created_at <= datetime.combine(member_since_to, datetime.max.time()))
-        count_query = count_query.where(User.created_at <= datetime.combine(member_since_to, datetime.max.time()))
+        query = query.where(
+            User.created_at <= datetime.combine(member_since_to, datetime.max.time())
+        )
+        count_query = count_query.where(
+            User.created_at <= datetime.combine(member_since_to, datetime.max.time())
+        )
 
     # Fines balance range filter - requires subquery for computed field
     if fines_min is not None or fines_max is not None:
@@ -371,7 +386,9 @@ async def list_patrons(
         fines_subquery = (
             select(
                 Fine.user_id,
-                func.coalesce(func.sum(Fine.amount - Fine.amount_paid), Decimal("0.00")).label("fines_balance")
+                func.coalesce(func.sum(Fine.amount - Fine.amount_paid), Decimal("0.00")).label(
+                    "fines_balance"
+                ),
             )
             .where(Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
             .group_by(Fine.user_id)
@@ -401,20 +418,19 @@ async def list_patrons(
             )
             if fines_min is not None:
                 count_query = count_query.where(
-                    func.coalesce(fines_subquery.c.fines_balance, Decimal("0.00")) <= fines_max_decimal
+                    func.coalesce(fines_subquery.c.fines_balance, Decimal("0.00"))
+                    <= fines_max_decimal
                 )
             else:
                 count_query = count_query_base.where(
-                    func.coalesce(fines_subquery.c.fines_balance, Decimal("0.00")) <= fines_max_decimal
+                    func.coalesce(fines_subquery.c.fines_balance, Decimal("0.00"))
+                    <= fines_max_decimal
                 )
 
     # Checkout count threshold filter - requires subquery
     if checkout_count_min is not None:
         checkout_subquery = (
-            select(
-                Checkout.user_id,
-                func.count(Checkout.id).label("total_checkouts")
-            )
+            select(Checkout.user_id, func.count(Checkout.id).label("total_checkouts"))
             .group_by(Checkout.user_id)
             .subquery()
         )
@@ -435,12 +451,7 @@ async def list_patrons(
     if has_overdue and has_overdue != OverdueFilter.all:
         overdue_subquery = (
             select(Checkout.user_id)
-            .where(
-                and_(
-                    Checkout.status == CheckoutStatus.overdue,
-                    Checkout.returned_at.is_(None)
-                )
-            )
+            .where(and_(Checkout.status == CheckoutStatus.overdue, Checkout.returned_at.is_(None)))
             .distinct()
             .subquery()
         )
@@ -479,7 +490,9 @@ async def list_patrons(
             fines_sort_subquery = (
                 select(
                     Fine.user_id,
-                    func.coalesce(func.sum(Fine.amount - Fine.amount_paid), Decimal("0.00")).label("fines_balance")
+                    func.coalesce(func.sum(Fine.amount - Fine.amount_paid), Decimal("0.00")).label(
+                        "fines_balance"
+                    ),
                 )
                 .where(Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
                 .group_by(Fine.user_id)
@@ -498,14 +511,13 @@ async def list_patrons(
         # For checkout count sorting, we need the checkout subquery if not already joined
         if checkout_count_min is None:
             checkout_sort_subquery = (
-                select(
-                    Checkout.user_id,
-                    func.count(Checkout.id).label("total_checkouts")
-                )
+                select(Checkout.user_id, func.count(Checkout.id).label("total_checkouts"))
                 .group_by(Checkout.user_id)
                 .subquery()
             )
-            query = query.outerjoin(checkout_sort_subquery, User.id == checkout_sort_subquery.c.user_id)
+            query = query.outerjoin(
+                checkout_sort_subquery, User.id == checkout_sort_subquery.c.user_id
+            )
             checkout_col = func.coalesce(checkout_sort_subquery.c.total_checkouts, 0)
         else:
             checkout_col = func.coalesce(checkout_subquery.c.total_checkouts, 0)
@@ -552,8 +564,12 @@ async def list_patrons(
         fuzzy_matches = []
         for candidate in candidates:
             full_name = f"{candidate.first_name} {candidate.last_name}".lower()
-            first_ratio = SequenceMatcher(None, normalized_search.lower(), candidate.first_name.lower()).ratio()
-            last_ratio = SequenceMatcher(None, normalized_search.lower(), candidate.last_name.lower()).ratio()
+            first_ratio = SequenceMatcher(
+                None, normalized_search.lower(), candidate.first_name.lower()
+            ).ratio()
+            last_ratio = SequenceMatcher(
+                None, normalized_search.lower(), candidate.last_name.lower()
+            ).ratio()
             full_ratio = SequenceMatcher(None, normalized_search.lower(), full_name).ratio()
             score = max(first_ratio, last_ratio, full_ratio)
             if score >= 0.72:
@@ -562,7 +578,7 @@ async def list_patrons(
         fuzzy_matches.sort(key=lambda item: item[0], reverse=True)
         fuzzy_patrons = [candidate for _, candidate in fuzzy_matches]
         total_count = len(fuzzy_patrons)
-        patrons = fuzzy_patrons[offset:offset + limit]
+        patrons = fuzzy_patrons[offset : offset + limit]
 
     # Fetch aggregated counts for the current page in three constant queries
     # (one each for checkouts, holds, fines) keyed on the page patron ids.
@@ -597,9 +613,9 @@ async def list_patrons(
         fine_rows = await db.execute(
             select(
                 Fine.user_id,
-                func.coalesce(
-                    func.sum(Fine.amount - Fine.amount_paid), Decimal("0.00")
-                ).label("balance"),
+                func.coalesce(func.sum(Fine.amount - Fine.amount_paid), Decimal("0.00")).label(
+                    "balance"
+                ),
             )
             .where(
                 Fine.user_id.in_(page_ids),
@@ -621,7 +637,6 @@ async def list_patrons(
     return {"patrons": filtered_patrons, "total_count": total_count}
 
 
-
 # =============================================================================
 # Literal-prefix routes (declared before /{patron_id} so FastAPI matches them
 # verbatim instead of trying to parse the literal segment as an int patron_id)
@@ -633,8 +648,8 @@ async def get_patron_statistics(
     range_start: Optional[date] = Query(
         None,
         description="Anchor date for new_this_week/new_this_month counts. "
-                    "Both range_start and range_end must be provided together. "
-                    "When omitted, behavior is relative to now (this week / this month).",
+        "Both range_start and range_end must be provided together. "
+        "When omitted, behavior is relative to now (this week / this month).",
     ),
     range_end: Optional[date] = Query(
         None,
@@ -671,16 +686,11 @@ async def get_patron_statistics(
         if month_ago < range_floor:
             month_ago = range_floor
 
-    total_result = await db.execute(
-        select(func.count(User.id)).where(User.role == UserRole.PATRON)
-    )
+    total_result = await db.execute(select(func.count(User.id)).where(User.role == UserRole.PATRON))
     total_patrons = total_result.scalar() or 0
 
     active_result = await db.execute(
-        select(func.count(User.id)).where(
-            User.role == UserRole.PATRON,
-            User.is_active == True
-        )
+        select(func.count(User.id)).where(User.role == UserRole.PATRON, User.is_active == True)
     )
     active_patrons = active_result.scalar() or 0
     blocked_patrons = total_patrons - active_patrons
@@ -712,21 +722,14 @@ async def get_patron_statistics(
 
     overdue_result = await db.execute(
         select(func.count(Checkout.id)).where(
-            Checkout.status == CheckoutStatus.overdue,
-            Checkout.returned_at.is_(None)
+            Checkout.status == CheckoutStatus.overdue, Checkout.returned_at.is_(None)
         )
     )
     total_overdue_items = overdue_result.scalar() or 0
 
     overdue_subquery = (
-        select(
-            Checkout.user_id,
-            func.count(Checkout.id).label("overdue_count")
-        )
-        .where(
-            Checkout.status == CheckoutStatus.overdue,
-            Checkout.returned_at.is_(None)
-        )
+        select(Checkout.user_id, func.count(Checkout.id).label("overdue_count"))
+        .where(Checkout.status == CheckoutStatus.overdue, Checkout.returned_at.is_(None))
         .group_by(Checkout.user_id)
         .having(func.count(Checkout.id) >= 3)
         .subquery()
@@ -741,16 +744,11 @@ async def get_patron_statistics(
     )
     patrons_with_many_overdue_rows = many_overdue_result.all()
 
-    many_overdue_count_result = await db.execute(
-        select(func.count()).select_from(overdue_subquery)
-    )
+    many_overdue_count_result = await db.execute(select(func.count()).select_from(overdue_subquery))
     patrons_with_many_overdue_count = many_overdue_count_result.scalar() or 0
 
     high_fines_subquery = (
-        select(
-            Fine.user_id,
-            func.sum(Fine.amount - Fine.amount_paid).label("fines_balance")
-        )
+        select(Fine.user_id, func.sum(Fine.amount - Fine.amount_paid).label("fines_balance"))
         .where(Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
         .group_by(Fine.user_id)
         .having(func.sum(Fine.amount - Fine.amount_paid) > Decimal("25.00"))
@@ -786,8 +784,7 @@ async def get_patron_statistics(
     inactive_patrons_rows = inactive_result.all()
 
     inactive_count_result = await db.execute(
-        select(func.count(User.id))
-        .where(
+        select(func.count(User.id)).where(
             User.role == UserRole.PATRON,
             User.is_active == True,
             last_activity_expr < ninety_days_ago,
@@ -944,7 +941,9 @@ async def bulk_send_notification(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     if not notify_data.subject or not notify_data.message:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Subject and message are required")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Subject and message are required"
+        )
 
     result = await svc_bulk_notify(
         db=db,
@@ -981,7 +980,9 @@ async def export_patrons(
             if ids:
                 query = query.where(User.id.in_(ids))
         except ValueError:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid patron IDs format") from None
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid patron IDs format"
+            ) from None
 
     if status_filter == "active":
         query = query.where(User.is_active == True)
@@ -995,8 +996,7 @@ async def export_patrons(
     ).subquery()
 
     total_checkouts_sq = (
-        select(Checkout.user_id, func.count(Checkout.id).label("cnt"))
-        .group_by(Checkout.user_id)
+        select(Checkout.user_id, func.count(Checkout.id).label("cnt")).group_by(Checkout.user_id)
     ).subquery()
 
     current_holds_sq = (
@@ -1031,48 +1031,73 @@ async def export_patrons(
     patron_data = []
     for row in rows:
         patron = row[0]
-        patron_data.append(PatronExportData(
-            id=patron.id,
-            first_name=patron.first_name,
-            last_name=patron.last_name,
-            email=patron.email,
-            library_card=patron.library_card,
-            phone=patron.phone,
-            address=patron.address,
-            is_active=patron.is_active,
-            created_at=patron.created_at.isoformat(),
-            fines_balance=row.fines_balance,
-            current_checkouts=row.current_checkouts,
-            current_holds=row.current_holds,
-            total_checkouts=row.total_checkouts,
-        ))
+        patron_data.append(
+            PatronExportData(
+                id=patron.id,
+                first_name=patron.first_name,
+                last_name=patron.last_name,
+                email=patron.email,
+                library_card=patron.library_card,
+                phone=patron.phone,
+                address=patron.address,
+                is_active=patron.is_active,
+                created_at=patron.created_at.isoformat(),
+                fines_balance=row.fines_balance,
+                current_checkouts=row.current_checkouts,
+                current_holds=row.current_holds,
+                total_checkouts=row.total_checkouts,
+            )
+        )
 
     if format == "csv":
         output = io.StringIO()
         writer = csv.writer(output)
-        writer.writerow([
-            "ID", "First Name", "Last Name", "Email", "Library Card",
-            "Phone", "Address", "Status", "Member Since", "Fines Balance",
-            "Current Checkouts", "Current Holds", "Total Checkouts"
-        ])
+        writer.writerow(
+            [
+                "ID",
+                "First Name",
+                "Last Name",
+                "Email",
+                "Library Card",
+                "Phone",
+                "Address",
+                "Status",
+                "Member Since",
+                "Fines Balance",
+                "Current Checkouts",
+                "Current Holds",
+                "Total Checkouts",
+            ]
+        )
         for p in patron_data:
-            writer.writerow([
-                p.id, p.first_name, p.last_name, p.email, p.library_card or "",
-                p.phone or "", p.address or "", "Active" if p.is_active else "Blocked",
-                p.created_at, f"${p.fines_balance:.2f}", p.current_checkouts,
-                p.current_holds, p.total_checkouts
-            ])
+            writer.writerow(
+                [
+                    p.id,
+                    p.first_name,
+                    p.last_name,
+                    p.email,
+                    p.library_card or "",
+                    p.phone or "",
+                    p.address or "",
+                    "Active" if p.is_active else "Blocked",
+                    p.created_at,
+                    f"${p.fines_balance:.2f}",
+                    p.current_checkouts,
+                    p.current_holds,
+                    p.total_checkouts,
+                ]
+            )
         csv_content = output.getvalue()
         return Response(
             content=csv_content,
             media_type="text/csv",
-            headers={"Content-Disposition": "attachment; filename=patrons_export.csv"}
+            headers={"Content-Disposition": "attachment; filename=patrons_export.csv"},
         )
 
     return PatronExportResponse(
         patrons=patron_data,
         total_count=len(patron_data),
-        exported_at=datetime.now(timezone.utc).isoformat()
+        exported_at=datetime.now(timezone.utc).isoformat(),
     )
 
 
@@ -1089,36 +1114,32 @@ async def get_patron_detail(
 
     # Audit log: staff viewed patron record
     from ....models.audit_log import AuditAction, AuditLog
-    db.add(AuditLog(
-        admin_id=current_user.id,
-        target_user_id=patron.id,
-        action=AuditAction.VIEWED,
-        details={"resource_type": "patron_record", "endpoint": "get_patron_detail"},
-        ip_address=request.client.host if request.client else None,
-    ))
+
+    db.add(
+        AuditLog(
+            admin_id=current_user.id,
+            target_user_id=patron.id,
+            action=AuditAction.VIEWED,
+            details={"resource_type": "patron_record", "endpoint": "get_patron_detail"},
+            ip_address=request.client.host if request.client else None,
+        )
+    )
     await db.flush()
 
     checkouts, holds, fines, total_owed = await assemble_patron_detail_fields(patron_id, db)
 
+    # Build from the ORM object rather than hand-listing kwargs. The old explicit
+    # list passed 15 of UserResponse's ~30 fields, and pydantic silently defaulted
+    # the rest -- so patron_type, language_preference and parental_consent_given
+    # (COPPA consent) always read back as None/False to staff regardless of what
+    # was actually on the record, and the detail view showed LESS than the list
+    # view, which already does exactly this (see get_patrons above).
     return PatronDetailResponse(
-        id=patron.id,
-        email=patron.email,
-        first_name=patron.first_name,
-        last_name=patron.last_name,
-        role=patron.role,
-        is_active=patron.is_active,
-        library_card=patron.library_card,
-        phone=patron.phone,
-        address=patron.address,
-        email_verified=patron.email_verified,
-        track_reading_history=patron.track_reading_history,
-        created_at=patron.created_at,
+        **UserResponse.model_validate(patron).model_dump(),
         checkouts=checkouts,
         holds=holds,
         fines=fines,
         total_fines_owed=total_owed,
-        patron_status=patron.patron_status,
-        card_expires_at=patron.card_expires_at,
     )
 
 
@@ -1147,13 +1168,16 @@ async def get_patron_context_card(
 
     # Audit log: staff viewed patron context card
     from ....models.audit_log import AuditAction, AuditLog
-    db.add(AuditLog(
-        admin_id=current_user.id,
-        target_user_id=patron.id,
-        action=AuditAction.VIEWED,
-        details={"resource_type": "patron_record", "endpoint": "get_patron_context_card"},
-        ip_address=request.client.host if request.client else None,
-    ))
+
+    db.add(
+        AuditLog(
+            admin_id=current_user.id,
+            target_user_id=patron.id,
+            action=AuditAction.VIEWED,
+            details={"resource_type": "patron_record", "endpoint": "get_patron_context_card"},
+            ip_address=request.client.host if request.client else None,
+        )
+    )
     await db.flush()
 
     return await assemble_patron_context_card(patron_id, patron, db)
@@ -1182,21 +1206,9 @@ async def get_patron_status_filters(
     - only_blocked: Shows only patrons who are blocked
     """
     filters = [
-        PatronStatusFilterOption(
-            key="all",
-            label="All Patrons",
-            filter_type="none"
-        ),
-        PatronStatusFilterOption(
-            key="active",
-            label="Active Only",
-            filter_type="exclude_blocked"
-        ),
-        PatronStatusFilterOption(
-            key="blocked",
-            label="Blocked Only",
-            filter_type="only_blocked"
-        ),
+        PatronStatusFilterOption(key="all", label="All Patrons", filter_type="none"),
+        PatronStatusFilterOption(key="active", label="Active Only", filter_type="exclude_blocked"),
+        PatronStatusFilterOption(key="blocked", label="Blocked Only", filter_type="only_blocked"),
     ]
     return filters
 
@@ -1289,9 +1301,8 @@ async def update_patron(
     # Re-fetch to avoid MissingGreenlet
     # error during UserResponse serialization
     from sqlalchemy import select as sa_select
-    result = await db.execute(
-        sa_select(User).where(User.id == patron_id)
-    )
+
+    result = await db.execute(sa_select(User).where(User.id == patron_id))
     patron = result.scalar_one()
 
     # Invalidate patron report cache after profile update
@@ -1369,12 +1380,14 @@ async def get_patron_fraud_alerts(
         select(AuditLog)
         .where(
             AuditLog.target_user_id == patron_id,
-            AuditLog.action.in_([
-                AuditAction.WAIVER_FREQUENCY_ALERT,
-                AuditAction.CLAIMS_RETURNED_ESCALATION,
-                AuditAction.CARD_REPORTED_STOLEN,
-                AuditAction.CHECK_BOUNCED,
-            ]),
+            AuditLog.action.in_(
+                [
+                    AuditAction.WAIVER_FREQUENCY_ALERT,
+                    AuditAction.CLAIMS_RETURNED_ESCALATION,
+                    AuditAction.CARD_REPORTED_STOLEN,
+                    AuditAction.CHECK_BOUNCED,
+                ]
+            ),
         )
         .order_by(AuditLog.created_at.desc())
     )
@@ -1396,7 +1409,6 @@ async def get_patron_fraud_alerts(
     }
 
 
-
 # =============================================================================
 # PATRON ONBOARDING STATUS (Staff view)
 # =============================================================================
@@ -1414,9 +1426,7 @@ async def get_patron_onboarding_status(
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     result = await db.execute(
-        select(PatronOnboardingProgress).where(
-            PatronOnboardingProgress.patron_id == patron_id
-        )
+        select(PatronOnboardingProgress).where(PatronOnboardingProgress.patron_id == patron_id)
     )
     progress = result.scalar_one_or_none()
 
@@ -1430,7 +1440,9 @@ async def get_patron_onboarding_status(
             "skipped": False,
             "completed_at": None,
             "started_at": None,
-            "onboarding_completed_at": patron.onboarding_completed_at.isoformat() if patron.onboarding_completed_at else None,
+            "onboarding_completed_at": patron.onboarding_completed_at.isoformat()
+            if patron.onboarding_completed_at
+            else None,
             "onboarding_skipped": patron.onboarding_skipped,
         }
 
@@ -1458,7 +1470,9 @@ async def get_patron_onboarding_status(
         "skipped": progress.skipped,
         "completed_at": progress.completed_at.isoformat() if progress.completed_at else None,
         "started_at": progress.started_at.isoformat() if progress.started_at else None,
-        "onboarding_completed_at": patron.onboarding_completed_at.isoformat() if patron.onboarding_completed_at else None,
+        "onboarding_completed_at": patron.onboarding_completed_at.isoformat()
+        if patron.onboarding_completed_at
+        else None,
         "onboarding_skipped": patron.onboarding_skipped,
     }
 
@@ -1475,9 +1489,7 @@ async def reset_patron_onboarding(
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     result = await db.execute(
-        select(PatronOnboardingProgress).where(
-            PatronOnboardingProgress.patron_id == patron_id
-        )
+        select(PatronOnboardingProgress).where(PatronOnboardingProgress.patron_id == patron_id)
     )
     progress = result.scalar_one_or_none()
 
@@ -1525,9 +1537,26 @@ def _generate_temp_credential() -> str:
     import secrets
 
     words = (
-        "Heron", "Maple", "River", "Cedar", "Willow", "Robin", "Sparrow",
-        "Birch", "Otter", "Falcon", "Aspen", "Pine", "Lark", "Ember",
-        "Hazel", "Quill", "Sage", "Coral", "Dune", "Fern",
+        "Heron",
+        "Maple",
+        "River",
+        "Cedar",
+        "Willow",
+        "Robin",
+        "Sparrow",
+        "Birch",
+        "Otter",
+        "Falcon",
+        "Aspen",
+        "Pine",
+        "Lark",
+        "Ember",
+        "Hazel",
+        "Quill",
+        "Sage",
+        "Coral",
+        "Dune",
+        "Fern",
     )
     w1 = secrets.choice(words)
     w2 = secrets.choice(words)
@@ -1540,9 +1569,7 @@ async def _generate_unique_library_card(db: AsyncSession) -> str:
 
     for _ in range(8):
         candidate = generate_library_card()
-        existing = await db.execute(
-            select(User.id).where(User.library_card == candidate)
-        )
+        existing = await db.execute(select(User.id).where(User.library_card == candidate))
         if existing.scalar_one_or_none() is None:
             return candidate
     raise HTTPException(
@@ -1588,6 +1615,7 @@ async def staff_create_patron(
         email_verified = False
     else:
         import secrets as _secrets
+
         email_for_record = f"walkin+{_secrets.token_hex(6)}@no-email.local"
         email_verified = False
 
@@ -1614,17 +1642,19 @@ async def staff_create_patron(
     db.add(patron)
     await db.flush()
 
-    db.add(AuditLog(
-        admin_id=staff_user.id,
-        target_user_id=patron.id,
-        action=AuditAction.CREATE_USER,
-        details={
-            "method": "staff_walkin_registration",
-            "library_card": library_card,
-            "email_provided": submitted_email is not None,
-            "created_by": staff_user.email,
-        },
-    ))
+    db.add(
+        AuditLog(
+            admin_id=staff_user.id,
+            target_user_id=patron.id,
+            action=AuditAction.CREATE_USER,
+            details={
+                "method": "staff_walkin_registration",
+                "library_card": library_card,
+                "email_provided": submitted_email is not None,
+                "created_by": staff_user.email,
+            },
+        )
+    )
 
     await db.commit()
     await db.refresh(patron)
@@ -1714,7 +1744,7 @@ async def update_patron_status(
             if not status_data.reason:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Reason is required for blocking a patron"
+                    detail="Reason is required for blocking a patron",
                 )
             await block_patron(
                 patron=patron,
@@ -1734,7 +1764,7 @@ async def update_patron_status(
             if not status_data.reason:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Reason is required for suspending a patron"
+                    detail="Reason is required for suspending a patron",
                 )
             await suspend_patron(
                 patron=patron,
@@ -1784,41 +1814,47 @@ async def get_patron_activity(
     for checkout, item in checkouts_result.all():
         title = item.title if item else "Unknown Item"
         author = item.author if item else None
-        activities.append(PatronActivityResponse(
-            id=checkout.id * 10000,
-            patron_id=patron_id,
-            activity_type="checkout",
-            description=f"Checked out: {title}",
-            item_id=checkout.item_id,
-            item_title=item.title if item else None,
-            item_author=author,
-            checkout_id=checkout.id,
-            created_at=checkout.checked_out_at,
-        ))
+        activities.append(
+            PatronActivityResponse(
+                id=checkout.id * 10000,
+                patron_id=patron_id,
+                activity_type="checkout",
+                description=f"Checked out: {title}",
+                item_id=checkout.item_id,
+                item_title=item.title if item else None,
+                item_author=author,
+                checkout_id=checkout.id,
+                created_at=checkout.checked_out_at,
+            )
+        )
         if checkout.returned_at:
-            activities.append(PatronActivityResponse(
-                id=checkout.id * 10000 + 1,
-                patron_id=patron_id,
-                activity_type="return",
-                description=f"Returned: {title}",
-                item_id=checkout.item_id,
-                item_title=item.title if item else None,
-                item_author=author,
-                checkout_id=checkout.id,
-                created_at=checkout.returned_at,
-            ))
+            activities.append(
+                PatronActivityResponse(
+                    id=checkout.id * 10000 + 1,
+                    patron_id=patron_id,
+                    activity_type="return",
+                    description=f"Returned: {title}",
+                    item_id=checkout.item_id,
+                    item_title=item.title if item else None,
+                    item_author=author,
+                    checkout_id=checkout.id,
+                    created_at=checkout.returned_at,
+                )
+            )
         if checkout.renewal_count > 0:
-            activities.append(PatronActivityResponse(
-                id=checkout.id * 10000 + 2,
-                patron_id=patron_id,
-                activity_type="renewal",
-                description=f"Renewed ({checkout.renewal_count}x): {title}",
-                item_id=checkout.item_id,
-                item_title=item.title if item else None,
-                item_author=author,
-                checkout_id=checkout.id,
-                created_at=checkout.due_date - timedelta(days=14 * checkout.renewal_count),
-            ))
+            activities.append(
+                PatronActivityResponse(
+                    id=checkout.id * 10000 + 2,
+                    patron_id=patron_id,
+                    activity_type="renewal",
+                    description=f"Renewed ({checkout.renewal_count}x): {title}",
+                    item_id=checkout.item_id,
+                    item_title=item.title if item else None,
+                    item_author=author,
+                    checkout_id=checkout.id,
+                    created_at=checkout.due_date - timedelta(days=14 * checkout.renewal_count),
+                )
+            )
 
     holds_result = await db.execute(
         select(Hold, CatalogItem)
@@ -1829,17 +1865,19 @@ async def get_patron_activity(
     for hold, item in holds_result.all():
         title = item.title if item else "Unknown Item"
         author = item.author if item else None
-        activities.append(PatronActivityResponse(
-            id=hold.id * 10000 + 5000,
-            patron_id=patron_id,
-            activity_type="hold_placed",
-            description=f"Placed hold: {title}",
-            item_id=hold.item_id,
-            item_title=item.title if item else None,
-            item_author=author,
-            hold_id=hold.id,
-            created_at=hold.created_at,
-        ))
+        activities.append(
+            PatronActivityResponse(
+                id=hold.id * 10000 + 5000,
+                patron_id=patron_id,
+                activity_type="hold_placed",
+                description=f"Placed hold: {title}",
+                item_id=hold.item_id,
+                item_title=item.title if item else None,
+                item_author=author,
+                hold_id=hold.id,
+                created_at=hold.created_at,
+            )
+        )
         _hold_status_map = {
             HoldStatus.fulfilled: ("hold_fulfilled", "Hold fulfilled", hold.notified_at),
             HoldStatus.cancelled: ("hold_cancelled", "Hold cancelled", hold.expires_at),
@@ -1847,61 +1885,71 @@ async def get_patron_activity(
         }
         if hold.status in _hold_status_map:
             act_type, act_desc, fallback_date = _hold_status_map[hold.status]
-            activities.append(PatronActivityResponse(
-                id=hold.id * 10000 + 5001 + list(_hold_status_map.keys()).index(hold.status),
-                patron_id=patron_id,
-                activity_type=act_type,
-                description=f"{act_desc}: {title}",
-                item_id=hold.item_id,
-                item_title=item.title if item else None,
-                item_author=author,
-                hold_id=hold.id,
-                created_at=fallback_date or hold.created_at,
-            ))
+            activities.append(
+                PatronActivityResponse(
+                    id=hold.id * 10000 + 5001 + list(_hold_status_map.keys()).index(hold.status),
+                    patron_id=patron_id,
+                    activity_type=act_type,
+                    description=f"{act_desc}: {title}",
+                    item_id=hold.item_id,
+                    item_title=item.title if item else None,
+                    item_author=author,
+                    hold_id=hold.id,
+                    created_at=fallback_date or hold.created_at,
+                )
+            )
 
     fines_result = await db.execute(
         select(Fine).where(Fine.user_id == patron_id).order_by(Fine.created_at.desc())
     )
     for fine in fines_result.scalars().all():
-        activities.append(PatronActivityResponse(
-            id=fine.id * 10000 + 8000,
-            patron_id=patron_id,
-            activity_type="fine_created",
-            description=f"Fine assessed: ${fine.amount:.2f} - {fine.description or fine.fine_type}",
-            fine_id=fine.id,
-            fine_amount=str(fine.amount),
-            checkout_id=fine.checkout_id,
-            created_at=fine.created_at,
-        ))
+        activities.append(
+            PatronActivityResponse(
+                id=fine.id * 10000 + 8000,
+                patron_id=patron_id,
+                activity_type="fine_created",
+                description=f"Fine assessed: ${fine.amount:.2f} - {fine.description or fine.fine_type}",
+                fine_id=fine.id,
+                fine_amount=str(fine.amount),
+                checkout_id=fine.checkout_id,
+                created_at=fine.created_at,
+            )
+        )
         if fine.paid_at:
-            activities.append(PatronActivityResponse(
-                id=fine.id * 10000 + 8001,
-                patron_id=patron_id,
-                activity_type="fine_paid",
-                description=f"Fine paid: ${fine.amount_paid:.2f}",
-                fine_id=fine.id,
-                fine_amount=str(fine.amount_paid),
-                created_at=fine.paid_at,
-            ))
+            activities.append(
+                PatronActivityResponse(
+                    id=fine.id * 10000 + 8001,
+                    patron_id=patron_id,
+                    activity_type="fine_paid",
+                    description=f"Fine paid: ${fine.amount_paid:.2f}",
+                    fine_id=fine.id,
+                    fine_amount=str(fine.amount_paid),
+                    created_at=fine.paid_at,
+                )
+            )
         if fine.waived_at:
-            activities.append(PatronActivityResponse(
-                id=fine.id * 10000 + 8002,
-                patron_id=patron_id,
-                activity_type="fine_waived",
-                description=f"Fine waived: ${fine.amount - fine.amount_paid:.2f}",
-                fine_id=fine.id,
-                fine_amount=str(fine.amount - fine.amount_paid),
-                staff_id=fine.waived_by_id,
-                created_at=fine.waived_at,
-            ))
+            activities.append(
+                PatronActivityResponse(
+                    id=fine.id * 10000 + 8002,
+                    patron_id=patron_id,
+                    activity_type="fine_waived",
+                    description=f"Fine waived: ${fine.amount - fine.amount_paid:.2f}",
+                    fine_id=fine.id,
+                    fine_amount=str(fine.amount - fine.amount_paid),
+                    staff_id=fine.waived_by_id,
+                    created_at=fine.waived_at,
+                )
+            )
 
-    activities.append(PatronActivityResponse(
-        id=patron_id * 10000 + 9000,
-        patron_id=patron_id,
-        activity_type="account_created",
-        description="Account created",
-        created_at=patron.created_at,
-    ))
+    activities.append(
+        PatronActivityResponse(
+            id=patron_id * 10000 + 9000,
+            patron_id=patron_id,
+            activity_type="account_created",
+            description="Account created",
+            created_at=patron.created_at,
+        )
+    )
 
     if activity_type:
         activities = [a for a in activities if a.activity_type == activity_type]
@@ -1909,7 +1957,7 @@ async def get_patron_activity(
     activities.sort(key=lambda x: x.created_at, reverse=True)
     total = len(activities)
     offset = (page - 1) * per_page
-    paginated_activities = activities[offset:offset + per_page]
+    paginated_activities = activities[offset : offset + per_page]
     has_more = offset + per_page < total
 
     return PatronActivityListResponse(
@@ -1941,14 +1989,21 @@ async def upload_patron_photo(
             photo_str = photo_str.split(",")[1]
         decoded = base64.b64decode(photo_str)
         if len(decoded) > 5 * 1024 * 1024:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Photo size exceeds 5MB limit")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Photo size exceeds 5MB limit"
+            )
         if photo_data.content_type not in ["image/jpeg", "image/png", "image/gif", "image/webp"]:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid image format. Supported: JPEG, PNG, GIF, WebP")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid image format. Supported: JPEG, PNG, GIF, WebP",
+            )
         photo_url = f"data:{photo_data.content_type};base64,{photo_str}"
     except HTTPException:
         raise
     except Exception:  # noqa: BLE001  # photo decode — translates to HTTP 400
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid photo data") from None
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid photo data"
+        ) from None
 
     patron.photo_url = photo_url
     await db.commit()
@@ -1971,7 +2026,11 @@ async def delete_patron_photo(
     await db.commit()
 
 
-@router.post("/{patron_id}/quick-checkout", response_model=QuickCheckoutResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{patron_id}/quick-checkout",
+    response_model=QuickCheckoutResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("60/minute")
 async def quick_checkout_for_patron(
     request: Request,
@@ -1984,20 +2043,28 @@ async def quick_checkout_for_patron(
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     normalized = checkout_data.barcode.replace("-", "")
-    result = await db.execute(select(ItemCopy).where(
-        (ItemCopy.barcode == checkout_data.barcode) | (ItemCopy.barcode == normalized)
-    ))
+    result = await db.execute(
+        select(ItemCopy).where(
+            (ItemCopy.barcode == checkout_data.barcode) | (ItemCopy.barcode == normalized)
+        )
+    )
     copy = result.scalar_one_or_none()
     if copy:
-        item_result = await db.execute(select(CatalogItem).where(CatalogItem.id == copy.catalog_item_id))
+        item_result = await db.execute(
+            select(CatalogItem).where(CatalogItem.id == copy.catalog_item_id)
+        )
         item = item_result.scalar_one_or_none()
     else:
-        result = await db.execute(select(CatalogItem).where(
-            (CatalogItem.barcode == checkout_data.barcode) | (CatalogItem.barcode == normalized)
-        ))
+        result = await db.execute(
+            select(CatalogItem).where(
+                (CatalogItem.barcode == checkout_data.barcode) | (CatalogItem.barcode == normalized)
+            )
+        )
         item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with that barcode")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with that barcode"
+        )
 
     deferred_notifications: list = []
     checkout_response, checked_out_item = await checkout_item(
@@ -2021,6 +2088,7 @@ async def quick_checkout_for_patron(
     await db.commit()
 
     from ....services.checkout_service import send_bumped_hold_notification
+
     for notification in deferred_notifications:
         await send_bumped_hold_notification(notification)
 
@@ -2063,30 +2131,37 @@ async def renew_all_eligible_for_patron(
             # Eligibility checks all run before any mutation, so a failed
             # item leaves the shared transaction clean for the next one.
             await renew_checkout(
-                checkout, patron, db, create_lifecycle_event,
+                checkout,
+                patron,
+                db,
+                create_lifecycle_event,
                 is_staff_operation=True,
             )
         except Exception as e:  # noqa: BLE001  # per-item boundary — record failure and continue
             reason = getattr(e, "detail", None) or getattr(e, "message", None) or str(e)
-            failures.append({
-                "item_id": checkout.item_id,
-                "item_title": item.title if item else "Unknown",
-                "reason": str(reason),
-            })
+            failures.append(
+                {
+                    "item_id": checkout.item_id,
+                    "item_title": item.title if item else "Unknown",
+                    "reason": str(reason),
+                }
+            )
             continue
 
-        renewals.append(CheckoutResponse(
-            id=checkout.id,
-            user_id=checkout.user_id,
-            item_id=checkout.item_id,
-            status=checkout.status,
-            checked_out_at=checkout.checked_out_at,
-            due_date=checkout.due_date,
-            returned_at=checkout.returned_at,
-            renewal_count=checkout.renewal_count,
-            item_title=item.title if item else None,
-            item_author=item.author if item else None,
-        ))
+        renewals.append(
+            CheckoutResponse(
+                id=checkout.id,
+                user_id=checkout.user_id,
+                item_id=checkout.item_id,
+                status=checkout.status,
+                checked_out_at=checkout.checked_out_at,
+                due_date=checkout.due_date,
+                returned_at=checkout.returned_at,
+                renewal_count=checkout.renewal_count,
+                item_title=item.title if item else None,
+                item_author=item.author if item else None,
+            )
+        )
 
     await db.commit()
 
@@ -2131,18 +2206,20 @@ async def return_all_for_patron(
         if ret_result.pending_notification:
             pending_notifications.append(ret_result.pending_notification)
         display_item = ret_result.item or item
-        returns.append(CheckoutResponse(
-            id=checkout.id,
-            user_id=checkout.user_id,
-            item_id=checkout.item_id,
-            status=checkout.status,
-            checked_out_at=checkout.checked_out_at,
-            due_date=checkout.due_date,
-            returned_at=checkout.returned_at,
-            renewal_count=checkout.renewal_count,
-            item_title=display_item.title if display_item else None,
-            item_author=display_item.author if display_item else None,
-        ))
+        returns.append(
+            CheckoutResponse(
+                id=checkout.id,
+                user_id=checkout.user_id,
+                item_id=checkout.item_id,
+                status=checkout.status,
+                checked_out_at=checkout.checked_out_at,
+                due_date=checkout.due_date,
+                returned_at=checkout.returned_at,
+                renewal_count=checkout.renewal_count,
+                item_title=display_item.title if display_item else None,
+                item_author=display_item.author if display_item else None,
+            )
+        )
 
     await check_and_lift_on_return(patron_id, db)
     await db.commit()
@@ -2159,7 +2236,11 @@ async def return_all_for_patron(
     )
 
 
-@router.post("/{patron_id}/place-hold", response_model=PlaceHoldForPatronResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{patron_id}/place-hold",
+    response_model=PlaceHoldForPatronResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("30/minute")
 async def place_hold_for_patron(
     request: Request,
@@ -2171,7 +2252,9 @@ async def place_hold_for_patron(
     """Place a hold on an item for a patron."""
     patron = await get_or_404(db, User, patron_id, "Patron not found")
     if not patron.is_active:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Patron account is blocked")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Patron account is blocked"
+        )
 
     item = await get_or_404(db, CatalogItem, hold_data.item_id, "Item not found")
 
@@ -2179,25 +2262,25 @@ async def place_hold_for_patron(
         select(Hold).where(
             Hold.user_id == patron_id,
             Hold.item_id == hold_data.item_id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
     )
     if existing_hold.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Patron already has a hold on this item")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Patron already has a hold on this item"
+        )
 
     position_result = await db.execute(
         select(func.count(Hold.id)).where(
             Hold.item_id == hold_data.item_id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
     )
     position = (position_result.scalar() or 0) + 1
 
     pickup_location_id = patron.home_branch_id
     if pickup_location_id is not None:
-        branch = await db.scalar(
-            select(Branch.id).where(Branch.id == pickup_location_id)
-        )
+        branch = await db.scalar(select(Branch.id).where(Branch.id == pickup_location_id))
         if branch is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -2338,9 +2421,7 @@ async def get_patron_family(
 
     parent_guardian = None
     if patron.parent_guardian_id:
-        parent_result = await db.execute(
-            select(User).where(User.id == patron.parent_guardian_id)
-        )
+        parent_result = await db.execute(select(User).where(User.id == patron.parent_guardian_id))
         parent = parent_result.scalar_one_or_none()
         if parent:
             parent_guardian = LinkedAccountInfo(
@@ -2352,9 +2433,7 @@ async def get_patron_family(
                 is_active=parent.is_active,
             )
 
-    children_result = await db.execute(
-        select(User).where(User.parent_guardian_id == patron_id)
-    )
+    children_result = await db.execute(select(User).where(User.parent_guardian_id == patron_id))
     children_list = children_result.scalars().all()
     children = [
         LinkedAccountInfo(
@@ -2413,18 +2492,24 @@ async def list_patron_active_holds(
     """Active holds (pending or ready) for one patron, flattened with bib title."""
     from sqlalchemy import text
 
-    rows = (await db.execute(
-        text(
-            "SELECT hold_id, hold_status, queue_position, hold_created_at, "
-            "       hold_notified_at, hold_expires_at, pickup_location_id, "
-            "       pickup_branch_name, catalog_item_id, hold_title, "
-            "       hold_author, hold_item_type, hold_cover_url "
-            "FROM patron_active_holds "
-            "WHERE user_id = :uid "
-            "ORDER BY hold_created_at ASC"
-        ),
-        {"uid": patron_id},
-    )).mappings().all()
+    rows = (
+        (
+            await db.execute(
+                text(
+                    "SELECT hold_id, hold_status, queue_position, hold_created_at, "
+                    "       hold_notified_at, hold_expires_at, pickup_location_id, "
+                    "       pickup_branch_name, catalog_item_id, hold_title, "
+                    "       hold_author, hold_item_type, hold_cover_url "
+                    "FROM patron_active_holds "
+                    "WHERE user_id = :uid "
+                    "ORDER BY hold_created_at ASC"
+                ),
+                {"uid": patron_id},
+            )
+        )
+        .mappings()
+        .all()
+    )
 
     holds = [
         PatronActiveHold(

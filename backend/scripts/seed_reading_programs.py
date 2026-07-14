@@ -5,6 +5,7 @@
 Reading Programs Seeder for Bébé Memorial Library
 Seeds reading programs data for the public reading programs pages using ORM models.
 """
+
 import sys
 import asyncio
 from pathlib import Path
@@ -24,7 +25,7 @@ from app.models.reading import (
     ReadingLogEntry,
     ReadingAchievement,
 )
-from app.models.user import User
+from app.models.user import User, UserRole
 
 
 def get_reading_programs():
@@ -179,7 +180,7 @@ async def seed_reading_programs():
     async with AsyncSessionLocal() as session:
         try:
             result = await session.execute(
-                select(User).where(User.role.in_(["ADMIN", "STAFF"])).limit(1)
+                select(User).where(User.role.in_([UserRole.ADMIN, UserRole.STAFF])).limit(1)
             )
             created_by_user = result.scalar_one_or_none()
             created_by_id = created_by_user.id if created_by_user else None
@@ -218,11 +219,13 @@ async def seed_reading_programs():
                     await session.flush()
                     added += 1
 
-                    goal_display = f"{program_data['reading_goal_value']} {program_data['reading_goal_type']}"
+                    goal_display = (
+                        f"{program_data['reading_goal_value']} {program_data['reading_goal_type']}"
+                    )
                     print(f"  CREATED: {program_data['name']}")
                     print(f"  Goal: {goal_display}, ID: {program.id}\n")
 
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     await session.rollback()
                     print(f"  ERROR: {str(e)}\n")
 
@@ -232,7 +235,7 @@ async def seed_reading_programs():
             print("=" * 70 + "\n")
             return added
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"ERROR: {str(e)}\n")
             raise
 
@@ -249,7 +252,7 @@ async def seed_reading_registrations():
             programs = programs_result.scalars().all()
 
             users_result = await session.execute(
-                select(User).where(User.role == "PATRON").limit(10)
+                select(User).where(User.role == UserRole.PATRON).limit(10)
             )
             patrons = users_result.scalars().all()
 
@@ -282,7 +285,7 @@ async def seed_reading_registrations():
                         print(f"  CREATED: {patron.first_name} -> {program.name}")
                         print(f"  Registration ID: {reg.id}\n")
 
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001
                         await session.rollback()
                         print(f"  ERROR: {str(e)}\n")
 
@@ -292,7 +295,7 @@ async def seed_reading_registrations():
             print("=" * 70 + "\n")
             return added
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"ERROR: {str(e)}\n")
             raise
 
@@ -333,7 +336,7 @@ async def seed_reading_log_entries():
                         print(f"  CREATED: Log entry for registration {reg.id}")
                         print(f"  Books: {entry.books_read}, Minutes: {entry.minutes_read}\n")
 
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001
                         await session.rollback()
                         print(f"  ERROR: {str(e)}\n")
 
@@ -343,7 +346,7 @@ async def seed_reading_log_entries():
             print("=" * 70 + "\n")
             return added
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"ERROR: {str(e)}\n")
             raise
 
@@ -355,10 +358,22 @@ async def seed_reading_achievements():
     print("=" * 70 + "\n")
 
     templates = [
-        {"badge_id": "first-book", "badge_name": "First Book Reader", "badge_description": "Read your first book!"},
+        {
+            "badge_id": "first-book",
+            "badge_name": "First Book Reader",
+            "badge_description": "Read your first book!",
+        },
         {"badge_id": "bookworm", "badge_name": "Bookworm", "badge_description": "Read 10 books!"},
-        {"badge_id": "speed-reader", "badge_name": "Speed Reader", "badge_description": "Read 500+ minutes!"},
-        {"badge_id": "goal-achiever", "badge_name": "Goal Achiever", "badge_description": "Reached your goal!"},
+        {
+            "badge_id": "speed-reader",
+            "badge_name": "Speed Reader",
+            "badge_description": "Read 500+ minutes!",
+        },
+        {
+            "badge_id": "goal-achiever",
+            "badge_name": "Goal Achiever",
+            "badge_description": "Reached your goal!",
+        },
     ]
 
     async with AsyncSessionLocal() as session:
@@ -400,7 +415,7 @@ async def seed_reading_achievements():
                         print(f"  CREATED: {template['badge_name']}")
                         print(f"  User ID: {reg.user_id}, Program ID: {reg.program_id}\n")
 
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001
                         await session.rollback()
                         print(f"  ERROR: {str(e)}\n")
 
@@ -410,7 +425,7 @@ async def seed_reading_achievements():
             print("=" * 70 + "\n")
             return added
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"ERROR: {str(e)}\n")
             raise
 
@@ -441,7 +456,7 @@ Total: {programs_added + registrations_added + log_entries_added + achievements_
         print("=" * 70 + "\n")
         return 0
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"FATAL ERROR: {str(e)}\n")
         return 1
 

@@ -71,13 +71,19 @@ else
     fi
     # PYTHONPATH pins `app` to the tree under deploy (matters for --tree
     # worktree deploys); PII_ENCRYPTION_ENABLED=false lets a worktree without
-    # .env import Settings.
+    # .env import Settings. Chunked (not one big invocation): a single
+    # whole-suite pytest run was confirmed (2026-07-09 re-baseline) to wedge
+    # the host indefinitely on certain slow/heavy files (e.g. the ~140-case
+    # off-button contract matrix) even with --timeout=120 on individual
+    # tests -- the CHUNK, not any one test, blew past any reasonable
+    # ceiling. run-pytest-chunked.sh bounds the damage to one chunk's
+    # timeout instead of the whole gate.
     ( cd "$TREE/backend" && \
       flock -w 7200 /tmp/l30_test_db.lock \
       env PYTHONPATH="$TREE/backend" PII_ENCRYPTION_ENABLED=false \
           DATABASE_URL="postgresql+asyncpg://l30:${_PGPW}@127.0.0.1:5435/l30_library" \
           REDIS_URL="redis://:${_ENC}@127.0.0.1:${_RPORT}/1" \
-          /opt/l30/backend/.venv/bin/pytest -q -p no:warnings --tb=line \
+          sh "$SCRIPT_DIR/lib/run-pytest-chunked.sh" \
     ) || {
         echo "deploy-backend: TEST SUITE FAILED -- refusing to deploy a red tree." >&2
         echo "Fix the failures; --skip-tests exists for genuine emergencies only." >&2

@@ -18,12 +18,17 @@ from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.circulation import Checkout, CheckoutStatus
-from app.models.inventory import ItemCopy, ItemCondition
+from app.models.inventory import ItemCopy, ItemCondition, DamageType
 from app.models.lost_damaged import (
-    LostItemRecord, LostItemStatus, LostItemType,
-    DamagedItemRecord, DamagedItemStatus, DamageSeverity,
-    ClaimsReturnedDispute, ClaimDisputeStatus,
-    MendingQueue
+    LostItemRecord,
+    LostItemStatus,
+    LostItemType,
+    DamagedItemRecord,
+    DamagedItemStatus,
+    DamageSeverity,
+    ClaimsReturnedDispute,
+    ClaimDisputeStatus,
+    MendingQueue,
 )
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.fine import Fine, FineStatus, FineType
@@ -99,15 +104,13 @@ async def item_copy(db: AsyncSession, catalog_item: CatalogItem) -> ItemCopy:
 
 
 @pytest.fixture
-async def active_checkout(
-    db: AsyncSession, patron: User, item_copy: ItemCopy
-) -> Checkout:
+async def active_checkout(db: AsyncSession, patron: User, item_copy: ItemCopy) -> Checkout:
     """Create an active checkout for testing."""
     from datetime import datetime, timedelta, timezone
 
     checkout = Checkout(
         user_id=patron.id,
-        item_id=None,  # Legacy field, can be null
+        item_id=item_copy.catalog_item_id,  # still nullable=False despite the copy-based model
         item_copy_id=item_copy.id,
         status=CheckoutStatus.active,
         checked_out_at=datetime.now(timezone.utc),
@@ -140,7 +143,12 @@ class TestLostWorkflow:
 
         assert result.success
         assert result.lost_item_record is not None
-        assert result.lost_item_record.status == LostItemStatus.REPORTED
+        # mark_item_lost creates the record at REPORTED, but for any
+        # lost_type other than CLAIMS_RETURNED it immediately creates a Fine
+        # and advances the SAME record to CHARGED before returning (see
+        # app/services/lost_item_workflow_service.py mark_item_lost) --
+        # REPORTED is a transient intermediate value, not the returned state.
+        assert result.lost_item_record.status == LostItemStatus.CHARGED
         assert result.lost_item_record.lost_type == LostItemType.LOST_BY_PATRON
         assert result.replacement_cost is not None
         assert result.fine is not None
@@ -160,6 +168,7 @@ class TestLostWorkflow:
         old_due_date = datetime.now(timezone.utc) - timedelta(days=35)
         checkout = Checkout(
             user_id=patron.id,
+            item_id=item_copy.catalog_item_id,  # still nullable=False
             item_copy_id=item_copy.id,
             status=CheckoutStatus.overdue,
             checked_out_at=datetime.now(timezone.utc) - timedelta(days=50),
@@ -173,7 +182,13 @@ class TestLostWorkflow:
 
         assert len(results) > 0
         assert results[0].success
-        assert results[0].lost_item_record.status == LostItemStatus.REPORTED
+        # mark_item_lost raises the replacement fine immediately, moving the
+        # record REPORTED -> CHARGED. REPORTED is only the transient initial
+        # state, never what an auto-converted record settles in.
+        assert results[0].lost_item_record.status == LostItemStatus.CHARGED
+        assert results[0].lost_item_record.fine_id is not None
+        # No human reported this -- the scheduled job converted it.
+        assert results[0].lost_item_record.reported_by_id is None
 
     async def test_mark_item_found(
         self,
@@ -247,7 +262,7 @@ class TestDamagedWorkflow:
         service = DamagedItemWorkflowService(db)
         result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["torn_pages", "water_damage"],
+            damage_types=[DamageType.TORN_PAGES, DamageType.WATER_DAMAGE],
             damage_description="Pages are torn and water damaged",
             severity=DamageSeverity.MODERATE,
             reported_by=staff_user,
@@ -255,7 +270,13 @@ class TestDamagedWorkflow:
 
         assert result.success
         assert result.damaged_item_record is not None
-        assert result.damaged_item_record.status == DamagedItemStatus.REPORTED
+        # report_damage creates the record at REPORTED but immediately
+        # advances the SAME record based on severity before returning (see
+        # app/services/damaged_item_workflow_service.py report_damage) --
+        # MODERATE severity lands on ASSESSMENT_PENDING (TOTAL_LOSS would
+        # land on WITHDRAWN instead). REPORTED is a transient intermediate
+        # value, not the returned state.
+        assert result.damaged_item_record.status == DamagedItemStatus.ASSESSMENT_PENDING
         assert result.assessment is not None
 
     async def test_assess_damaged_item(
@@ -270,7 +291,7 @@ class TestDamagedWorkflow:
         # Report damage first
         report_result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["spine_damage"],
+            damage_types=[DamageType.SPINE_DAMAGE],
             damage_description="Spine is damaged",
             severity=DamageSeverity.MODERATE,
             reported_by=staff_user,
@@ -301,7 +322,7 @@ class TestDamagedWorkflow:
         # Report and assess damage
         report_result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["binding_loose"],
+            damage_types=[DamageType.BINDING_LOOSE],
             damage_description="Binding is loose",
             severity=DamageSeverity.MODERATE,
             reported_by=staff_user,
@@ -334,7 +355,7 @@ class TestDamagedWorkflow:
         # Report, assess, and send to mending
         report_result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["torn_pages"],
+            damage_types=[DamageType.TORN_PAGES],
             damage_description="Torn pages",
             severity=DamageSeverity.MINOR,
             reported_by=staff_user,
@@ -375,7 +396,7 @@ class TestDamagedWorkflow:
         # Report severe damage
         report_result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["missing_pages", "water_damage"],
+            damage_types=[DamageType.MISSING_PAGES, DamageType.WATER_DAMAGE],
             damage_description="Multiple pages missing and water damaged",
             severity=DamageSeverity.TOTAL_LOSS,
             reported_by=staff_user,
@@ -519,13 +540,14 @@ class TestStateTransitions:
         """Verify valid lost item status transitions."""
         service = LostItemWorkflowService(db)
 
-        # reported -> charged (via mark_item_lost)
+        # reported -> charged (via mark_item_lost, in a single call -- see
+        # test_mark_item_lost above for why the final status is CHARGED)
         lost_result = await service.mark_item_lost(
             checkout_id=active_checkout.id,
             lost_type=LostItemType.LOST_BY_PATRON,
             reported_by=staff_user,
         )
-        assert lost_result.lost_item_record.status == LostItemStatus.REPORTED
+        assert lost_result.lost_item_record.status == LostItemStatus.CHARGED
 
     async def test_damaged_item_state_machine(
         self,
@@ -536,15 +558,16 @@ class TestStateTransitions:
         """Verify valid damaged item status transitions."""
         service = DamagedItemWorkflowService(db)
 
-        # reported -> repairable -> in_mending -> repaired
+        # reported -> assessment_pending (single call -- see
+        # test_report_damaged_item above) -> repairable
         report_result = await service.report_damage(
             item_copy_id=item_copy.id,
-            damage_types=["torn_pages"],
+            damage_types=[DamageType.TORN_PAGES],
             damage_description="Torn page",
             severity=DamageSeverity.MINOR,
             reported_by=staff_user,
         )
-        assert report_result.damaged_item_record.status == DamagedItemStatus.REPORTED
+        assert report_result.damaged_item_record.status == DamagedItemStatus.ASSESSMENT_PENDING
 
         assess_result = await service.complete_assessment(
             damage_record_id=report_result.damaged_item_record.id,

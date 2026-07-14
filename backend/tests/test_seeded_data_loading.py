@@ -27,6 +27,7 @@ from app.models import (
     StaffBio,
     BoardMember,
     Collection,
+    CollectionItem,
     DatabaseSubscription,
     Checkout,
     Hold,
@@ -45,10 +46,10 @@ SCRIPTS_PATH = BACKEND_PATH / "scripts"
 # run; the tests that do will fail with a clear "0 rows" assertion instead
 # of a mysterious NameError or empty DB.
 _SEED_SCRIPTS = [
-    "seed_comprehensive.py",       # catalog items, events, announcements
+    "seed_comprehensive.py",  # catalog items, events, announcements
     "seed_reading_programs.py",
     "seed_rooms.py",
-    "seed_lsc_features.py",        # staff bios (among other LSC features)
+    "seed_lsc_features.py",  # staff bios (among other LSC features)
     "seed_board_members.py",
     "seed_collections.py",
     "seed_databases_new.py",
@@ -81,7 +82,9 @@ def _seed_all_the_things():
             env=env,
         )
         if result.returncode != 0:
-            print(f"[_seed_all_the_things] {script} failed (rc={result.returncode}): {result.stderr[-2000:]}")
+            print(
+                f"[_seed_all_the_things] {script} failed (rc={result.returncode}): {result.stderr[-2000:]}"
+            )
 
 
 @pytest.fixture
@@ -111,9 +114,7 @@ class TestSeedDataLoading:
 
     async def test_catalog_items_have_required_fields(self, test_db: AsyncSession):
         """Verify catalog items have all required metadata."""
-        items = await test_db.execute(
-            select(CatalogItem).limit(5)
-        )
+        items = await test_db.execute(select(CatalogItem).limit(5))
         for item in items.scalars():
             assert item.title, f"Catalog item {item.id} missing title"
             assert item.item_type, f"Catalog item {item.id} missing item_type"
@@ -147,15 +148,20 @@ class TestSeedDataLoading:
         """Verify rooms include all required types."""
         rooms = await test_db.execute(select(Room))
         room_types = {room.room_type for room in rooms.scalars()}
-        expected_types = {"study", "meeting", "lab", "event"}
+        expected_types = {"study_room", "meeting_room", "computer_lab", "event_space"}
         missing_types = expected_types - room_types
         assert not missing_types, f"Missing room types: {missing_types}"
 
     async def test_room_amenities_loaded(self, test_db: AsyncSession):
-        """Verify rooms have amenities configured."""
-        count_result = await test_db.execute(select(func.count(RoomAmenity.id)))
-        count = count_result.scalar() or 0
-        assert count > 0, "Expected room amenities to be configured"
+        """Verify rooms have amenities configured.
+
+        Amenities are stored on Room.amenities (an ARRAY column) -- that is
+        what seed_rooms.py populates and what the API serves. The separate
+        room_amenities table is not written by any seeder.
+        """
+        rooms = await test_db.execute(select(Room))
+        with_amenities = [r for r in rooms.scalars() if r.amenities]
+        assert with_amenities, "Expected at least one room with amenities configured"
 
     async def test_staff_bios_loaded(self, test_db: AsyncSession):
         """Verify seed_comprehensive.py creates staff bios."""
@@ -177,9 +183,7 @@ class TestSeedDataLoading:
 
     async def test_database_subscriptions_loaded(self, test_db: AsyncSession):
         """Verify seed_databases_new.py creates database subscriptions."""
-        count_result = await test_db.execute(
-            select(func.count(DatabaseSubscription.id))
-        )
+        count_result = await test_db.execute(select(func.count(DatabaseSubscription.id)))
         count = count_result.scalar() or 0
         assert count >= 5, f"Expected at least 5 database subscriptions, got {count}"
 
@@ -197,9 +201,7 @@ class TestSeedDataLoading:
 
     async def test_test_admin_account_exists(self, test_db: AsyncSession):
         """Verify test admin account is available."""
-        admin = await test_db.execute(
-            select(User).where(User.email == "admin@l30.org")
-        )
+        admin = await test_db.execute(select(User).where(User.email == "admin@l30.org"))
         admin_user = admin.scalar()
         assert admin_user is not None, "Admin test account not found"
         assert admin_user.role.value == "admin", "Test admin account has wrong role"
@@ -247,18 +249,19 @@ class TestSeedDataCompletenessCoverage:
             assert room.capacity is not None, f"Room {room.id} missing capacity"
             assert room.capacity > 0, f"Room {room.id} has invalid capacity"
 
-    @pytest.mark.skip(reason="Collection model does not exist")
     async def test_seeded_collections_contain_items(self, test_db: AsyncSession):
         """Verify collections have catalog items assigned."""
-        # Collection model doesn't exist - skipping test
-        pass
-        # collections = await test_db.execute(select(Collection))
-        # for collection in collections.scalars():
-        #     assert collection.name, f"Collection {collection.id} missing name"
-        #     # Verify collection has items (if relationship exists)
-        #     if hasattr(collection, "items"):
-        #         # This is just checking the relationship exists
-        #         pass
+        collections = await test_db.execute(select(Collection))
+        for collection in collections.scalars():
+            assert collection.name, f"Collection {collection.id} missing name"
+            linked = await test_db.execute(
+                select(func.count(CollectionItem.id)).where(
+                    CollectionItem.collection_id == collection.id
+                )
+            )
+            assert (linked.scalar() or 0) > 0, (
+                f"Collection {collection.name!r} has no catalog items"
+            )
 
 
 @pytest.mark.asyncio
@@ -269,9 +272,9 @@ class TestSeedDataIntegrity:
         """Verify no duplicate ISBNs exist in seeded data."""
         # This should be enforced by DB constraints, but verify
         duplicates = await test_db.execute(
-            select(CatalogItem.isbn, func.count(CatalogItem.id)).group_by(
-                CatalogItem.isbn
-            ).having(func.count(CatalogItem.id) > 1)
+            select(CatalogItem.isbn, func.count(CatalogItem.id))
+            .group_by(CatalogItem.isbn)
+            .having(func.count(CatalogItem.id) > 1)
         )
         duplicate_isbns = [row[0] for row in duplicates.all() if row[0]]
         assert not duplicate_isbns, f"Duplicate ISBNs found: {duplicate_isbns}"
@@ -293,10 +296,7 @@ class TestSeedDataIntegrity:
                 # Verify it's a dict with day keys
                 assert isinstance(room.operating_hours, dict)
                 days = set(room.operating_hours.keys())
-                _ = {
-                    "monday", "tuesday", "wednesday", "thursday",
-                    "friday", "saturday", "sunday"
-                }
+                _ = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
                 # At least most days should be present
                 assert len(days) >= 5, f"Room {room.id} missing operating hours"
 
@@ -320,8 +320,7 @@ class TestEdgeCaseDataLoading:
 
         overdue = await test_db.execute(
             select(func.count(Checkout.id)).where(
-                Checkout.due_date < utc_now(),
-                Checkout.status == "active"
+                Checkout.due_date < utc_now(), Checkout.status == "active"
             )
         )
         count = overdue.scalar() or 0
@@ -331,9 +330,10 @@ class TestEdgeCaseDataLoading:
     async def test_items_with_holds_exist(self, test_db: AsyncSession):
         """Verify items with multiple holds exist for testing."""
         items_with_holds = await test_db.execute(
-            select(CatalogItem.id, func.count(Hold.id)).join(
-                Hold, CatalogItem.id == Hold.item_id
-            ).group_by(CatalogItem.id).having(func.count(Hold.id) > 0)
+            select(CatalogItem.id, func.count(Hold.id))
+            .join(Hold, CatalogItem.id == Hold.item_id)
+            .group_by(CatalogItem.id)
+            .having(func.count(Hold.id) > 0)
         )
         count = len(items_with_holds.all())
         # Edge case data should include holds

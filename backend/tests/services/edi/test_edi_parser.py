@@ -10,6 +10,7 @@ Reference: UN/EDIFACT D.96A composite C174, components 010 (6411,
 Measure unit qualifier, mandatory) and 020 (6314, Measurement value,
 conditional).
 """
+
 from __future__ import annotations
 
 import logging
@@ -62,9 +63,18 @@ def test_mea_missing_value_unit_preserved():
 
 def test_mea_malformed_value_logs_warning_and_returns_none(caplog):
     """Unparseable measurement value -> warning logged, total_weight None, no exception."""
-    msg = _wrap_desadv("MEA+WT++KGM:notanumber'")
-    with caplog.at_level(logging.WARNING, logger="app.services.edi.edi_parser"):
-        result = EDIParser().parse_desadv(msg)
+    # app.services.edi.edi_parser's logger is a child of the "app" logger,
+    # which is configured with propagate=False (app/core/logging.py) --
+    # caplog's default root-attached handler never sees it. Attach directly.
+    logger = logging.getLogger("app.services.edi.edi_parser")
+    logger.addHandler(caplog.handler)
+    logger.setLevel(logging.WARNING)
+    try:
+        msg = _wrap_desadv("MEA+WT++KGM:notanumber'")
+        with caplog.at_level(logging.WARNING, logger="app.services.edi.edi_parser"):
+            result = EDIParser().parse_desadv(msg)
+    finally:
+        logger.removeHandler(caplog.handler)
     assert result.weight_unit == "KGM"
     assert result.total_weight is None
     assert any("Failed to parse decimal" in record.message for record in caplog.records)

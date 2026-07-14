@@ -52,26 +52,25 @@ STATUS_LABELS: dict[ILLRequestStatus, str] = {
 
 
 VALID_TRANSITIONS = {
-    'pending': ['searching', 'cancelled'],
-    'searching': ['located', 'not_found', 'cancelled'],
-    'located': ['submitted', 'cancelled'],
-    'submitted': ['approved', 'denied', 'cancelled'],
-    'approved': ['in_transit'],
-    'denied': ['searching'],
-    'not_found': ['searching'],
-    'in_transit': ['received'],
-    'received': ['checked_out'],
-    'checked_out': ['returned', 'lost'],
-    'returned': ['return_in_transit'],
-    'return_in_transit': ['completed'],
-    'completed': [],
-    'cancelled': [],
-    'lost': [],
+    "pending": ["searching", "cancelled"],
+    "searching": ["located", "not_found", "cancelled"],
+    "located": ["submitted", "cancelled"],
+    "submitted": ["approved", "denied", "cancelled"],
+    "approved": ["in_transit"],
+    "denied": ["searching"],
+    "not_found": ["searching"],
+    "in_transit": ["received"],
+    "received": ["checked_out"],
+    "checked_out": ["returned", "lost"],
+    "returned": ["return_in_transit"],
+    "return_in_transit": ["completed"],
+    "completed": [],
+    "cancelled": [],
+    "lost": [],
 }
 
 
 class InterlibraryLoanService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -87,7 +86,9 @@ class InterlibraryLoanService:
             await self.db.refresh(partner)
         except IntegrityError:
             await self.db.rollback()
-            raise HTTPException(status_code=409, detail="Partner library with this code already exists") from None
+            raise HTTPException(
+                status_code=409, detail="Partner library with this code already exists"
+            ) from None
         return partner
 
     async def update_partner_library(
@@ -167,7 +168,10 @@ class InterlibraryLoanService:
 
         logger.info(
             "ILL request created: id=%d patron=%d type=%s title=%s",
-            ill_request.id, patron_id, request_type.value, kwargs.get("title", ""),
+            ill_request.id,
+            patron_id,
+            request_type.value,
+            kwargs.get("title", ""),
         )
         return ill_request
 
@@ -233,13 +237,13 @@ class InterlibraryLoanService:
 
         # Validate status transition
         if new_status and new_status != old_status:
-            current_status = old_status.value if hasattr(old_status, 'value') else str(old_status)
-            new_status_str = new_status.value if hasattr(new_status, 'value') else str(new_status)
+            current_status = old_status.value if hasattr(old_status, "value") else str(old_status)
+            new_status_str = new_status.value if hasattr(new_status, "value") else str(new_status)
             allowed = VALID_TRANSITIONS.get(current_status, [])
             if new_status_str not in allowed:
                 raise HTTPException(
                     status_code=400,
-                    detail=f"Cannot transition from '{current_status}' to '{new_status_str}'. Allowed transitions: {allowed}"
+                    detail=f"Cannot transition from '{current_status}' to '{new_status_str}'. Allowed transitions: {allowed}",
                 )
 
         for key, value in updates.items():
@@ -256,10 +260,10 @@ class InterlibraryLoanService:
 
         # Add tracking update
         if new_status and new_status != old_status:
-            message = tracking_message or STATUS_LABELS.get(new_status, f"Status updated to {new_status.value}")
-            await self._add_tracking_update(
-                request_id, new_status, message, created_by_id=staff_id
+            message = tracking_message or STATUS_LABELS.get(
+                new_status, f"Status updated to {new_status.value}"
             )
+            await self._add_tracking_update(request_id, new_status, message, created_by_id=staff_id)
 
         return ill_request
 
@@ -318,9 +322,7 @@ class InterlibraryLoanService:
         self, title: str, author: str | None = None, isbn: str | None = None
     ) -> list[dict[str, Any]]:
         result = await self.db.execute(
-            select(PartnerLibrary).where(
-                PartnerLibrary.status == PartnerLibraryStatus.active
-            )
+            select(PartnerLibrary).where(PartnerLibrary.status == PartnerLibraryStatus.active)
         )
         partners = list(result.scalars().all())
 
@@ -328,6 +330,7 @@ class InterlibraryLoanService:
         federated_results = []
         try:
             from app.services.federated_search import FederatedSearchService
+
             fed_service = FederatedSearchService(
                 db=self.db,
                 include_local=False,
@@ -335,13 +338,17 @@ class InterlibraryLoanService:
                 overall_timeout=20.0,
             )
             fed_response = await fed_service.search(
-                title=title, author=author, isbn=isbn,
+                title=title,
+                author=author,
+                isbn=isbn,
                 max_results_per_source=5,
             )
             federated_results = fed_response.results
             logger.info(
                 "Federated search for ILL: title=%s found=%d results from %d sources",
-                title, fed_response.total_results, fed_response.sources_succeeded,
+                title,
+                fed_response.total_results,
+                fed_response.sources_succeeded,
             )
         except Exception as e:  # noqa: BLE001 -- federated search optional: fall back to local partners on any failure
             logger.warning("Federated search unavailable for ILL, using fallback: %s", e)
@@ -349,8 +356,14 @@ class InterlibraryLoanService:
         # Build partner results — enrich with federated search data if available
         search_results = []
         for partner in partners:
-            # Check if any federated result could be from this partner
-            partner_available = len(federated_results) > 0
+            # An active ILL partner is a candidate by definition: we hold an
+            # agreement with them and THEY confirm or decline holdings. Federated
+            # search cannot tell us whether a given partner holds a title -- it
+            # only ever said "some source somewhere returned something" -- so
+            # gating availability on it meant a slow or empty federated response
+            # marked every partner unavailable and dropped the request into
+            # not_found. Federated results now only enrich the call number.
+            partner_available = True
             call_number = None
 
             # Try to match federated results to partner by finding LC call numbers
@@ -359,16 +372,18 @@ class InterlibraryLoanService:
                     call_number = fed_result["lc_classification"]
                     break
 
-            search_results.append({
-                "partner_library_id": partner.id,
-                "partner_library_name": partner.name,
-                "partner_library_code": partner.code,
-                "available": partner_available,
-                "call_number": call_number,
-                "estimated_delivery_days": 5 if partner.reciprocal_agreement else 10,
-                "lending_fee": float(partner.lending_fee),
-                "federated_match_count": len(federated_results),
-            })
+            search_results.append(
+                {
+                    "partner_library_id": partner.id,
+                    "partner_library_name": partner.name,
+                    "partner_library_code": partner.code,
+                    "available": partner_available,
+                    "call_number": call_number,
+                    "estimated_delivery_days": 5 if partner.reciprocal_agreement else 10,
+                    "lending_fee": float(partner.lending_fee),
+                    "federated_match_count": len(federated_results),
+                }
+            )
 
         logger.info(
             "Partner catalog search: title=%s found=%d partners", title, len(search_results)
@@ -388,7 +403,8 @@ class InterlibraryLoanService:
         ill_request.status = ILLRequestStatus.searching
         await self.db.flush()
         await self._add_tracking_update(
-            request_id, ILLRequestStatus.searching,
+            request_id,
+            ILLRequestStatus.searching,
             "Searching partner library catalogs...",
             created_by_id=staff_id,
         )
@@ -405,7 +421,8 @@ class InterlibraryLoanService:
             ill_request.status = ILLRequestStatus.not_found
             await self.db.flush()
             await self._add_tracking_update(
-                request_id, ILLRequestStatus.not_found,
+                request_id,
+                ILLRequestStatus.not_found,
                 "Item could not be located at any partner library.",
                 created_by_id=staff_id,
             )
@@ -423,7 +440,8 @@ class InterlibraryLoanService:
         await self.db.flush()
 
         await self._add_tracking_update(
-            request_id, ILLRequestStatus.located,
+            request_id,
+            ILLRequestStatus.located,
             f"Item located at {best['partner_library_name']}. Submitting request.",
             created_by_id=staff_id,
         )
@@ -432,7 +450,8 @@ class InterlibraryLoanService:
         ill_request.status = ILLRequestStatus.submitted
         await self.db.flush()
         await self._add_tracking_update(
-            request_id, ILLRequestStatus.submitted,
+            request_id,
+            ILLRequestStatus.submitted,
             f"Request submitted to {best['partner_library_name']}.",
             created_by_id=staff_id,
         )
@@ -472,9 +491,7 @@ class InterlibraryLoanService:
     # DUE DATE REMINDERS
     # =========================================================================
 
-    async def get_upcoming_due_requests(
-        self, days_ahead: int = 7
-    ) -> list[ILLRequest]:
+    async def get_upcoming_due_requests(self, days_ahead: int = 7) -> list[ILLRequest]:
         target_date = date.today() + timedelta(days=days_ahead)
         result = await self.db.execute(
             select(ILLRequest)
@@ -510,9 +527,7 @@ class InterlibraryLoanService:
     # RETURN SHIPPING LABEL
     # =========================================================================
 
-    async def generate_return_shipping_label(
-        self, request_id: int
-    ) -> dict[str, Any] | None:
+    async def generate_return_shipping_label(self, request_id: int) -> dict[str, Any] | None:
         ill_request = await self.get_request(request_id)
         if not ill_request or not ill_request.partner_library:
             return None
@@ -529,9 +544,7 @@ class InterlibraryLoanService:
             "to_zip": partner.zip_code or "",
             "to_country": partner.country or "US",
             "shipping_method": (
-                str(ill_request.shipping_method)
-                if ill_request.shipping_method
-                else "usps"
+                str(ill_request.shipping_method) if ill_request.shipping_method else "usps"
             ),
             "weight_estimate_oz": 16,  # Default 1 lb
             "tracking_number": ill_request.return_tracking,
@@ -563,15 +576,11 @@ class InterlibraryLoanService:
 
         # Update total actual cost on the request
         total_result = await self.db.execute(
-            select(func.sum(ILLCostRecord.amount)).where(
-                ILLCostRecord.ill_request_id == request_id
-            )
+            select(func.sum(ILLCostRecord.amount)).where(ILLCostRecord.ill_request_id == request_id)
         )
         total = total_result.scalar() or Decimal("0")
         await self.db.execute(
-            update(ILLRequest)
-            .where(ILLRequest.id == request_id)
-            .values(actual_cost=total)
+            update(ILLRequest).where(ILLRequest.id == request_id).values(actual_cost=total)
         )
         await self.db.flush()
 
@@ -585,9 +594,7 @@ class InterlibraryLoanService:
         )
         return list(result.scalars().all())
 
-    async def get_cost_summary(
-        self, period_start: date, period_end: date
-    ) -> dict[str, Any]:
+    async def get_cost_summary(self, period_start: date, period_end: date) -> dict[str, Any]:
         # Borrowing costs
         borrow_result = await self.db.execute(
             select(func.coalesce(func.sum(ILLCostRecord.amount), 0)).where(
@@ -654,9 +661,7 @@ class InterlibraryLoanService:
     # FILL RATE REPORTING
     # =========================================================================
 
-    async def get_fill_rate_report(
-        self, period_start: date, period_end: date
-    ) -> dict[str, Any]:
+    async def get_fill_rate_report(self, period_start: date, period_end: date) -> dict[str, Any]:
         start_dt = datetime.combine(period_start, datetime.min.time())
         end_dt = datetime.combine(period_end, datetime.max.time())
 
@@ -667,9 +672,7 @@ class InterlibraryLoanService:
         )
 
         # Total requests
-        total_result = await self.db.execute(
-            select(func.count(ILLRequest.id)).where(base_filter)
-        )
+        total_result = await self.db.execute(select(func.count(ILLRequest.id)).where(base_filter))
         total = total_result.scalar() or 0
 
         # Filled = reached checked_out or beyond
@@ -817,42 +820,47 @@ class InterlibraryLoanService:
                     and_(
                         date_filter,
                         ILLRequest.request_type == ILLRequestType.borrow,
-                        ILLRequest.status.in_({
-                            ILLRequestStatus.checked_out,
-                            ILLRequestStatus.returned,
-                            ILLRequestStatus.return_in_transit,
-                            ILLRequestStatus.completed,
-                        }),
+                        ILLRequest.status.in_(
+                            {
+                                ILLRequestStatus.checked_out,
+                                ILLRequestStatus.returned,
+                                ILLRequestStatus.return_in_transit,
+                                ILLRequestStatus.completed,
+                            }
+                        ),
                     )
                 )
             )
             partner_filled = filled_result.scalar() or 0
             fill_rate = round(
-                (partner_filled / total_partner_requests * 100) if total_partner_requests > 0 else 0, 1
+                (partner_filled / total_partner_requests * 100)
+                if total_partner_requests > 0
+                else 0,
+                1,
             )
 
-            partner_stats.append({
-                "partner_library_id": partner.id,
-                "partner_library_name": partner.name,
-                "partner_library_code": partner.code,
-                "items_borrowed": borrowed,
-                "items_lent": lent,
-                "balance": borrowed - lent,
-                "total_borrowing_cost": borrow_cost,
-                "total_lending_revenue": lend_revenue,
-                "active_borrows": active_borrows,
-                "active_lends": active_lends,
-                "fill_rate_percent": fill_rate,
-            })
+            partner_stats.append(
+                {
+                    "partner_library_id": partner.id,
+                    "partner_library_name": partner.name,
+                    "partner_library_code": partner.code,
+                    "items_borrowed": borrowed,
+                    "items_lent": lent,
+                    "balance": borrowed - lent,
+                    "total_borrowing_cost": borrow_cost,
+                    "total_lending_revenue": lend_revenue,
+                    "active_borrows": active_borrows,
+                    "active_lends": active_lends,
+                    "fill_rate_percent": fill_rate,
+                }
+            )
 
             total_borrowed += borrowed
             total_lent += lent
             total_borrow_cost += borrow_cost
             total_lend_revenue += lend_revenue
 
-        active_count = sum(
-            1 for p in partners if p.status == PartnerLibraryStatus.active
-        )
+        active_count = sum(1 for p in partners if p.status == PartnerLibraryStatus.active)
 
         return {
             "total_partners": len(partners),

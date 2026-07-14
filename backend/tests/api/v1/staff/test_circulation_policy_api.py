@@ -6,6 +6,7 @@ Covers list-with-filters, create (incl. duplicate-scope 409 + binding-on-DVD
 422), partial update with scope conflict, delete, and preview provenance for
 policy / system_settings / hardcoded-default sources.
 """
+
 from __future__ import annotations
 
 from decimal import Decimal
@@ -13,6 +14,7 @@ from decimal import Decimal
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.security import create_access_token
 from app.models.catalog import CatalogItem, ItemStatus, ItemType
@@ -28,9 +30,7 @@ from app.models.user import User, UserRole
 
 def _auth(user: User) -> dict[str, str]:
     # `sub` claim must be the user id (int-castable); email goes in `email`.
-    token = create_access_token(
-        subject=user.id, email=user.email, role=user.role.value
-    )
+    token = create_access_token(subject=user.id, email=user.email, role=user.role.value)
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -82,7 +82,7 @@ async def _ensure_uq_circulation_policy_scope(test_db):
             )
         )
         await test_db.commit()
-    except Exception:
+    except SQLAlchemyError:
         await test_db.rollback()
 
 
@@ -254,9 +254,7 @@ class TestListPolicies:
 
 @pytest.mark.asyncio
 class TestCreatePolicy:
-    async def test_create_success(
-        self, client: AsyncClient, test_admin, library_system, test_db
-    ):
+    async def test_create_success(self, client: AsyncClient, test_admin, library_system, test_db):
         resp = await client.post(
             "/api/v1/staff/circulation-policies",
             json={
@@ -347,9 +345,7 @@ class TestUpdatePolicy:
         seed_policies,
         test_db,
     ):
-        target = next(
-            p for p in seed_policies if p.item_type == ItemType.dvd and p.role is None
-        )
+        target = next(p for p in seed_policies if p.item_type == ItemType.dvd and p.role is None)
         resp = await client.put(
             f"/api/v1/staff/circulation-policies/{target.id}",
             json={"loan_period_days": 5},
@@ -359,7 +355,7 @@ class TestUpdatePolicy:
         body = resp.json()
         assert body["loan_period_days"] == 5
         assert body["item_type"] == "dvd"  # untouched
-        assert body["overdue_fine_per_day"] == "1.00"  # untouched
+        assert body["overdue_fine_per_day"] == 1.0  # untouched
 
     async def test_update_scope_conflict_returns_409(
         self,
@@ -371,9 +367,7 @@ class TestUpdatePolicy:
         # Take the (CHILD, book) row and try to widen it to (NULL role, book).
         # That conflicts with the existing system-level (book) row.
         target = next(
-            p
-            for p in seed_policies
-            if p.role == UserRole.CHILD and p.item_type == ItemType.book
+            p for p in seed_policies if p.role == UserRole.CHILD and p.item_type == ItemType.book
         )
         resp = await client.put(
             f"/api/v1/staff/circulation-policies/{target.id}",
@@ -389,9 +383,7 @@ class TestUpdatePolicy:
         library_system,
         seed_policies,
     ):
-        target = next(
-            p for p in seed_policies if p.item_type == ItemType.dvd and p.role is None
-        )
+        target = next(p for p in seed_policies if p.item_type == ItemType.dvd and p.role is None)
         resp = await client.put(
             f"/api/v1/staff/circulation-policies/{target.id}",
             json={"binding": "hardback"},
@@ -399,9 +391,7 @@ class TestUpdatePolicy:
         )
         assert resp.status_code == 422, resp.text
 
-    async def test_update_missing_404(
-        self, client: AsyncClient, test_admin, library_system
-    ):
+    async def test_update_missing_404(self, client: AsyncClient, test_admin, library_system):
         resp = await client.put(
             "/api/v1/staff/circulation-policies/999999",
             json={"loan_period_days": 10},
@@ -439,9 +429,7 @@ class TestDeletePolicy:
         ).scalar_one_or_none()
         assert row is None
 
-    async def test_delete_missing_404(
-        self, client: AsyncClient, test_admin, library_system
-    ):
+    async def test_delete_missing_404(self, client: AsyncClient, test_admin, library_system):
         resp = await client.delete(
             "/api/v1/staff/circulation-policies/999999",
             headers=_auth(test_admin),
@@ -501,11 +489,9 @@ class TestPreviewProvenance:
         assert resp.status_code == 200, resp.text
         body = resp.json()
         assert body["loan_period_days"] == 7  # from policy
-        assert body["max_fine"] == "25.00"  # from system_settings
+        assert body["max_fine"] == 25.0  # from system_settings
         assert body["provenance"]["loan_period_days"]["source"] == "policy"
-        assert (
-            body["provenance"]["max_fine"]["source"] == "system_settings"
-        )
+        assert body["provenance"]["max_fine"]["source"] == "system_settings"
         assert body["provenance"]["max_fine"]["policy_id"] is None
 
     async def test_preview_falls_back_to_hardcoded_default(

@@ -29,55 +29,57 @@ class TestConcurrentCheckout:
 
     @pytest.mark.asyncio
     async def test_double_checkout_prevention(
-        self, test_db: AsyncSession, test_patron, test_catalog_item
+        self, client, test_db: AsyncSession, test_patron, test_user_data, test_catalog_item
     ):
-        """Test that same user cannot checkout same item twice concurrently."""
-        from app.services.unified_circulation_service import checkout_item
-        from app.schemas.circulation import CheckoutCreate
+        """Test that same user cannot checkout same item twice.
 
-        # Simulate two concurrent checkout attempts
-        _ = CheckoutCreate(item_id=test_catalog_item.id)
-
-        # First checkout should succeed
-        checkout1 = Checkout(
-            user_id=test_patron.id,
-            item_id=test_catalog_item.id,
-            due_date=datetime.now() + timedelta(days=21),
-            status=CheckoutStatus.active,
+        Duplicate-checkout prevention is enforced by the service/API layer
+        (create_checkout), not a DB constraint on (user_id, item_id) --
+        that title-level unique index was intentionally dropped 2026-06-09
+        (see the comment above Checkout.__table_args__ in
+        app/models/circulation.py): a multi-copy title must allow one
+        active checkout per copy concurrently, so only item_copy-level
+        uniqueness remains at the DB layer. Raw duplicate ORM inserts (as
+        this test used to do) are no longer rejected by Postgres, so this
+        has to go through the real checkout endpoint to observe the
+        actual duplicate-prevention behavior.
+        """
+        login = await client.post(
+            "/api/v1/auth/login",
+            json={"username": test_user_data["email"], "password": test_user_data["password"]},
         )
-        test_db.add(checkout1)
-        await test_db.commit()
+        headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
 
-        # Second checkout attempt should fail (user already has this item)
-        checkout2 = Checkout(
-            user_id=test_patron.id,
-            item_id=test_catalog_item.id,
-            due_date=datetime.now() + timedelta(days=21),
-            status=CheckoutStatus.active,
+        response1 = await client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": test_catalog_item.id},
+            headers=headers,
         )
-        test_db.add(checkout2)
+        assert response1.status_code == 201
 
-        # This should raise an integrity error or be prevented by application logic
-        try:
-            await test_db.commit()
-            # If we get here, the constraint may not be properly enforced
-            pytest.fail("Double checkout was not prevented")
-        except Exception:
-            # Expected - constraint violation
-            pass
+        response2 = await client.post(
+            "/api/v1/circulation/checkout",
+            json={"item_id": test_catalog_item.id},
+            headers=headers,
+        )
+        assert response2.status_code == 409, "Double checkout was not prevented"
 
     @pytest.mark.asyncio
     async def test_checkout_limit_enforcement(self, test_db: AsyncSession, test_patron):
         """Test that checkout limits are enforced under concurrent requests."""
         from app.core.authorization import get_checkout_limit
 
-        # Mock setting checkout limit to 3
+        # test_patron has no RoleSettings/age-group override, so this falls
+        # through to the default max_checkouts=10 (see get_checkout_limit
+        # in app/core/authorization.py) -- create exactly `limit` items
+        # rather than a hardcoded count so this doesn't drift again if the
+        # default changes.
         limit = await get_checkout_limit(test_patron, test_db)
         assert limit > 0
 
-        # Create multiple items
+        # Create `limit` items
         items = []
-        for i in range(5):
+        for i in range(limit):
             item = CatalogItem(
                 title=f"Test Book {i}",
                 author="Test Author",
@@ -159,9 +161,7 @@ class TestConcurrentHolds:
     """Test concurrent hold operations."""
 
     @pytest.mark.asyncio
-    async def test_hold_position_accuracy(
-        self, test_db: AsyncSession, test_catalog_item
-    ):
+    async def test_hold_position_accuracy(self, test_db: AsyncSession, test_catalog_item):
         """Test that hold positions remain accurate under concurrent additions."""
         from sqlalchemy import func, select
 
@@ -200,16 +200,14 @@ class TestConcurrentHolds:
 
         # Verify positions are sequential
         result = await test_db.execute(
-            select(Hold)
-            .where(Hold.item_id == test_catalog_item.id)
-            .order_by(Hold.position)
+            select(Hold).where(Hold.item_id == test_catalog_item.id).order_by(Hold.position)
         )
         holds = result.scalars().all()
 
         for i, hold in enumerate(holds):
-            assert (
-                hold.position == i + 1
-            ), f"Hold position mismatch: expected {i+1}, got {hold.position}"
+            assert hold.position == i + 1, (
+                f"Hold position mismatch: expected {i + 1}, got {hold.position}"
+            )
 
 
 @pytest.mark.integration
@@ -252,9 +250,7 @@ class TestConcurrentFineCalculation:
         assert fine_count <= 1
 
     @pytest.mark.asyncio
-    async def test_concurrent_fine_payment(
-        self, test_db: AsyncSession, test_patron, test_fine
-    ):
+    async def test_concurrent_fine_payment(self, test_db: AsyncSession, test_patron, test_fine):
         """Test concurrent payments on same fine."""
         from sqlalchemy import select
 
@@ -284,9 +280,7 @@ class TestInventoryConsistency:
     """Test inventory count consistency under concurrent access."""
 
     @pytest.mark.asyncio
-    async def test_item_availability_tracking(
-        self, test_db: AsyncSession, test_catalog_item
-    ):
+    async def test_item_availability_tracking(self, test_db: AsyncSession, test_catalog_item):
         """Test that item availability is correctly tracked."""
         from sqlalchemy import func, select
 
@@ -361,9 +355,7 @@ class TestDeadlockPrevention:
 
         # Get first hold
         result = await test_db.execute(
-            select(Hold)
-            .where(Hold.item_id == test_catalog_item.id)
-            .order_by(Hold.position)
+            select(Hold).where(Hold.item_id == test_catalog_item.id).order_by(Hold.position)
         )
         first_hold = result.scalars().first()
 
@@ -398,9 +390,7 @@ class TestTransactionIsolation:
         await test_db.refresh(checkout)
 
         # Read checkout in another session
-        result = await test_db.execute(
-            select(Checkout).where(Checkout.id == checkout.id)
-        )
+        result = await test_db.execute(select(Checkout).where(Checkout.id == checkout.id))
         read_checkout = result.scalar_one()
 
         assert read_checkout.status == CheckoutStatus.active

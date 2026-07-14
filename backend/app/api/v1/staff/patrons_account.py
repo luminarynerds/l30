@@ -13,6 +13,7 @@ Related modules:
 - staff.py: Basic patron management
 - staff_fines.py: Fines management
 """
+
 from app.core.logging import get_logger
 import re
 import secrets
@@ -40,8 +41,16 @@ from ....models.favorite import Favorite
 from ....models.fine import Fine, FineStatus
 from ....models.notification import NotificationPreferences
 from ....models.patron_merge_audit import PatronMergeAudit
+from ....models.patron_communication import PatronNote
 from ....models.reading_list import ReadingList, ListItem
-from ....models.user import User, UserRole, PasswordHistory, PatronStatus, name_blind_hash, email_blind_hash
+from ....models.user import (
+    User,
+    UserRole,
+    PasswordHistory,
+    PatronStatus,
+    name_blind_hash,
+    email_blind_hash,
+)
 from ....schemas.user import UserResponse
 from ..dependencies import require_staff, require_admin
 
@@ -99,7 +108,10 @@ async def reset_patron_password(
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     if patron.role != UserRole.PATRON:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Can only reset passwords for patron accounts")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Can only reset passwords for patron accounts",
+        )
 
     if reset_request.send_email and reset_request.generate_temp_code:
         raise HTTPException(
@@ -117,30 +129,32 @@ async def reset_patron_password(
 
     if reset_request.send_email:
         # Send password reset email
-        reset_link = f"{routes.url(settings.frontend_url, routes.reset_password)}?token={reset_token}"
+        reset_link = (
+            f"{routes.url(settings.frontend_url, routes.reset_password)}?token={reset_token}"
+        )
 
         subject = "Password Reset Request"
         html_content = f"""
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h2 style="color: {COLORS['heading']};">Password Reset</h2>
+            <h2 style="color: {COLORS["heading"]};">Password Reset</h2>
             <p>Hi {patron.first_name},</p>
             <p>A password reset was requested for your library account by library staff.</p>
             <p>Click the button below to set a new password:</p>
 
             <p style="text-align: center; margin: 30px 0;">
                 <a href="{reset_link}"
-                   style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                   style="background-color: {COLORS["button"]}; color: white; padding: 12px 30px;
                           text-decoration: none; border-radius: 5px; display: inline-block;">
                     Reset Password
                 </a>
             </p>
 
-            <p style="color: {COLORS['body']};">
+            <p style="color: {COLORS["body"]};">
                 This link will expire in 24 hours. If you did not request this reset,
                 please contact the library.
             </p>
 
-            <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+            <hr style="border: none; border-top: 1px solid {COLORS["divider"]}; margin: 30px 0;">
             <p style="color: #888; font-size: 12px;">
                 {settings.app_name}<br>
                 This is an automated message. Please do not reply to this email.
@@ -159,7 +173,9 @@ async def reset_patron_password(
 
     if reset_request.generate_temp_code:
         # Generate a 6-character temporary access code
-        temp_code = ''.join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
+        temp_code = "".join(
+            secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6)
+        )
         # Store hashed version
         patron.reset_token = hash_reset_token(temp_code)
         patron.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=4)
@@ -180,7 +196,7 @@ async def reset_patron_password(
 
     logger.info(
         f"Password reset initiated for patron {patron_id} by staff {staff_user.id}",
-        extra={"patron_id": patron_id, "staff_id": staff_user.id, "email_sent": email_sent}
+        extra={"patron_id": patron_id, "staff_id": staff_user.id, "email_sent": email_sent},
     )
 
     return PasswordResetResponse(
@@ -214,10 +230,10 @@ async def get_patron_password_info(
         "patron_id": patron_id,
         "last_password_change": last_change,
         "password_change_count": len(history),
-        "has_pending_reset": patron.reset_token is not None and patron.reset_token_expires and patron.reset_token_expires > datetime.now(timezone.utc),
+        "has_pending_reset": patron.reset_token is not None
+        and patron.reset_token_expires
+        and patron.reset_token_expires > datetime.now(timezone.utc),
     }
-
-
 
 
 # =============================================================================
@@ -272,7 +288,7 @@ async def find_duplicate_patrons(
     # Same phone number (if exists)
     if patron.phone:
         # Match by phone last 4 digits (phone is encrypted)
-        normalized_phone = ''.join(c for c in patron.phone if c.isdigit())
+        normalized_phone = "".join(c for c in patron.phone if c.isdigit())
         if len(normalized_phone) >= 4:
             conditions.append(User.phone_last4 == normalized_phone[-4:])
 
@@ -309,8 +325,7 @@ async def find_duplicate_patrons(
         fines_result = await db.execute(
             select(Fine.user_id, func.sum(Fine.amount - Fine.amount_paid))
             .where(
-                Fine.user_id.in_(dup_ids),
-                Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+                Fine.user_id.in_(dup_ids), Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
             )
             .group_by(Fine.user_id)
         )
@@ -328,33 +343,38 @@ async def find_duplicate_patrons(
         if dup.email.lower() == patron.email.lower():
             match_type = "email"
             match_score = 1.0
-        elif dup.first_name.lower() == patron.first_name.lower() and dup.last_name.lower() == patron.last_name.lower():
+        elif (
+            dup.first_name.lower() == patron.first_name.lower()
+            and dup.last_name.lower() == patron.last_name.lower()
+        ):
             match_type = "name"
             match_score = 0.9
         elif dup.phone and patron.phone:
-            dup_phone = ''.join(c for c in dup.phone if c.isdigit())
-            src_phone = ''.join(c for c in patron.phone if c.isdigit())
+            dup_phone = "".join(c for c in dup.phone if c.isdigit())
+            src_phone = "".join(c for c in patron.phone if c.isdigit())
             if dup_phone == src_phone:
                 match_type = "phone"
                 match_score = 0.85
         else:
             match_score = 0.7
 
-        duplicates.append(DuplicatePatron(
-            id=dup.id,
-            email=dup.email,
-            first_name=dup.first_name,
-            last_name=dup.last_name,
-            phone=dup.phone,
-            library_card=dup.library_card,
-            created_at=dup.created_at,
-            is_active=dup.is_active,
-            match_type=match_type,
-            match_score=match_score,
-            total_checkouts=checkout_counts.get(dup.id, 0),
-            total_holds=hold_counts.get(dup.id, 0),
-            fines_balance=fines_by_user.get(dup.id, Decimal("0.00")),
-        ))
+        duplicates.append(
+            DuplicatePatron(
+                id=dup.id,
+                email=dup.email,
+                first_name=dup.first_name,
+                last_name=dup.last_name,
+                phone=dup.phone,
+                library_card=dup.library_card,
+                created_at=dup.created_at,
+                is_active=dup.is_active,
+                match_type=match_type,
+                match_score=match_score,
+                total_checkouts=checkout_counts.get(dup.id, 0),
+                total_holds=hold_counts.get(dup.id, 0),
+                fines_balance=fines_by_user.get(dup.id, Decimal("0.00")),
+            )
+        )
 
     # Sort by match score descending
     duplicates.sort(key=lambda x: x.match_score, reverse=True)
@@ -388,21 +408,21 @@ async def preview_patron_merge(
     secondary = secondary_result.scalar_one_or_none()
 
     if not primary or not secondary:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or both patrons not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="One or both patrons not found"
+        )
 
     if primary.id == secondary.id:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot merge a patron with itself")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot merge a patron with itself"
+        )
 
     # Count items to transfer
     checkout_count = await db.execute(
         select(func.count(Checkout.id)).where(Checkout.user_id == secondary.id)
     )
-    hold_count = await db.execute(
-        select(func.count(Hold.id)).where(Hold.user_id == secondary.id)
-    )
-    fine_count = await db.execute(
-        select(func.count(Fine.id)).where(Fine.user_id == secondary.id)
-    )
+    hold_count = await db.execute(select(func.count(Hold.id)).where(Hold.user_id == secondary.id))
+    fine_count = await db.execute(select(func.count(Fine.id)).where(Fine.user_id == secondary.id))
     reading_list_count = await db.execute(
         select(func.count(ReadingList.id)).where(ReadingList.user_id == secondary.id)
     )
@@ -465,13 +485,19 @@ async def merge_patron_records(
     secondary = secondary_result.scalar_one_or_none()
 
     if not primary or not secondary:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or both patrons not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="One or both patrons not found"
+        )
 
     if primary.id == secondary.id:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot merge a patron with itself")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot merge a patron with itself"
+        )
 
     if primary.role != UserRole.PATRON or secondary.role != UserRole.PATRON:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Can only merge patron accounts")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Can only merge patron accounts"
+        )
 
     # =========================================================================
     # Step 1: Archive secondary patron's data BEFORE any modifications
@@ -498,7 +524,9 @@ async def merge_patron_records(
         "notification_preferences": {
             "email_enabled": notification_prefs.email_enabled if notification_prefs else True,
             "sms_enabled": notification_prefs.sms_enabled if notification_prefs else False,
-        } if notification_prefs else None,
+        }
+        if notification_prefs
+        else None,
     }
 
     # Collect data to transfer and archive
@@ -508,6 +536,7 @@ async def merge_patron_records(
         "fines": [],
         "reading_lists": [],
         "favorites": [],
+        "notes": [],
     }
 
     data_archived = {
@@ -517,22 +546,23 @@ async def merge_patron_records(
         "fines": [],
         "reading_lists": [],
         "favorites": [],
+        "notes": [],
     }
 
     # =========================================================================
     # Step 2: Transfer checkouts (with archiving)
     # =========================================================================
     checkouts_transferred = 0
-    result = await db.execute(
-        select(Checkout).where(Checkout.user_id == secondary.id)
-    )
+    result = await db.execute(select(Checkout).where(Checkout.user_id == secondary.id))
     checkouts = result.scalars().all()
     for checkout in checkouts:
         checkout_data = {
             "id": checkout.id,
             "item_id": checkout.item_id,
             "status": str(checkout.status) if checkout.status else None,
-            "checked_out_at": checkout.checked_out_at.isoformat() if checkout.checked_out_at else None,
+            "checked_out_at": checkout.checked_out_at.isoformat()
+            if checkout.checked_out_at
+            else None,
             "due_date": checkout.due_date.isoformat() if checkout.due_date else None,
         }
         data_archived["checkouts"].append(checkout_data)
@@ -546,9 +576,7 @@ async def merge_patron_records(
     # Step 3: Transfer holds (with archiving)
     # =========================================================================
     holds_transferred = 0
-    result = await db.execute(
-        select(Hold).where(Hold.user_id == secondary.id)
-    )
+    result = await db.execute(select(Hold).where(Hold.user_id == secondary.id))
     holds = result.scalars().all()
     for hold in holds:
         hold_data = {
@@ -569,9 +597,7 @@ async def merge_patron_records(
     # Step 4: Transfer fines (with archiving)
     # =========================================================================
     fines_transferred = 0
-    result = await db.execute(
-        select(Fine).where(Fine.user_id == secondary.id)
-    )
+    result = await db.execute(select(Fine).where(Fine.user_id == secondary.id))
     fines = result.scalars().all()
     for fine in fines:
         fine_data = {
@@ -629,9 +655,7 @@ async def merge_patron_records(
     # Step 6: Transfer favorites (with archiving) - TRANSFER instead of delete
     # =========================================================================
     favorites_transferred = 0
-    result = await db.execute(
-        select(Favorite).where(Favorite.user_id == secondary.id)
-    )
+    result = await db.execute(select(Favorite).where(Favorite.user_id == secondary.id))
     favorites = result.scalars().all()
 
     # Get existing favorites for primary patron to avoid duplicates
@@ -658,6 +682,48 @@ async def merge_patron_records(
             else:
                 # Delete duplicate favorite (will be deleted with patron anyway)
                 await db.delete(favorite)
+
+    # =========================================================================
+    # Step 6a: Carry over the more restrictive patron status
+    #
+    # A merge must never RELAX a restriction. Without this, merging a BLOCKED
+    # duplicate into an ACTIVE primary left the survivor ACTIVE and deleted the
+    # blocked record -- i.e. "merge the duplicate" silently cleared the block.
+    # =========================================================================
+    _STATUS_SEVERITY = {
+        PatronStatus.ACTIVE: 0,
+        PatronStatus.SUSPENDED: 1,
+        PatronStatus.BLOCKED: 2,
+        PatronStatus.DECEASED: 3,
+    }
+    primary_severity = _STATUS_SEVERITY.get(primary.patron_status, 0)
+    secondary_severity = _STATUS_SEVERITY.get(secondary.patron_status, 0)
+    if secondary_severity > primary_severity:
+        primary.patron_status = secondary.patron_status
+        # A restriction with no reason attached is not auditable, so carry the
+        # secondary's justification across with the status it belongs to.
+        primary.suspension_reason = secondary.suspension_reason
+        primary.suspended_until = secondary.suspended_until
+
+    # =========================================================================
+    # Step 6b: Transfer staff notes (with archiving)
+    #
+    # PatronNote.patron_id is NOT NULL with a `patron` backref, so leaving these
+    # attached to the secondary and then deleting it makes SQLAlchemy try to
+    # nullify the FK -> NotNullViolationError. Merging duplicate patrons is
+    # precisely when notes exist, so this 500'd the common case.
+    # =========================================================================
+    notes_transferred = 0
+    result = await db.execute(select(PatronNote).where(PatronNote.patron_id == secondary.id))
+    for note in result.scalars().all():
+        note_data = {
+            "id": note.id,
+            "created_at": note.created_at.isoformat() if note.created_at else None,
+        }
+        data_archived["notes"].append(note_data)
+        note.patron_id = primary.id
+        data_transferred["notes"].append(note_data)
+        notes_transferred += 1
 
     # =========================================================================
     # Step 7: Create audit record BEFORE deleting secondary patron
@@ -700,6 +766,8 @@ async def merge_patron_records(
             "fines_transferred": fines_transferred,
             "reading_lists_transferred": reading_lists_transferred,
             "favorites_transferred": favorites_transferred,
+            "notes_transferred": notes_transferred,
+            "patron_status_after_merge": str(primary.patron_status),
         },
         ip_address=ip_address,
         user_agent=user_agent[:500] if user_agent and len(user_agent) > 500 else user_agent,
@@ -729,7 +797,7 @@ async def merge_patron_records(
             "fines": fines_transferred,
             "reading_lists": reading_lists_transferred,
             "favorites": favorites_transferred,
-        }
+        },
     )
 
     return MergeResponse(
@@ -739,7 +807,7 @@ async def merge_patron_records(
         checkouts_transferred=checkouts_transferred,
         holds_transferred=holds_transferred,
         fines_transferred=fines_transferred,
-        history_transferred=0,
+        history_transferred=notes_transferred,
         reading_lists_transferred=reading_lists_transferred,
         favorites_transferred=favorites_transferred,
         audit_log_id=audit_log_id,
@@ -786,7 +854,7 @@ async def get_patron_merge_history(
     if not patron and not merges_as_primary and not merges_as_secondary:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Patron not found and no merge history exists"
+            detail="Patron not found and no merge history exists",
         )
 
     # Batch fetch all staff users referenced in merge audits (avoids N+1 queries)
@@ -794,9 +862,7 @@ async def get_patron_merge_history(
     staff_ids = {m.merged_by_id for m in all_merges if m.merged_by_id}
     staff_by_id = {}
     if staff_ids:
-        staff_result = await db.execute(
-            select(User).where(User.id.in_(staff_ids))
-        )
+        staff_result = await db.execute(select(User).where(User.id.in_(staff_ids)))
         staff_by_id = {u.id: u for u in staff_result.scalars().all()}
 
     # Convert to response format
@@ -863,9 +929,7 @@ async def get_merge_audit_details(
     # Get merged_by user info
     merged_by_info = None
     if audit.merged_by_id:
-        staff_result = await db.execute(
-            select(User).where(User.id == audit.merged_by_id)
-        )
+        staff_result = await db.execute(select(User).where(User.id == audit.merged_by_id))
         merged_by = staff_result.scalar_one_or_none()
         if merged_by:
             merged_by_info = {
@@ -877,9 +941,7 @@ async def get_merge_audit_details(
     # Get primary patron info if they still exist
     primary_patron_info = None
     if audit.primary_patron_id:
-        primary_result = await db.execute(
-            select(User).where(User.id == audit.primary_patron_id)
-        )
+        primary_result = await db.execute(select(User).where(User.id == audit.primary_patron_id))
         primary = primary_result.scalar_one_or_none()
         if primary:
             primary_patron_info = {
@@ -919,7 +981,9 @@ async def get_merge_audit_details(
 async def get_library_card_data(
     patron_id: int,
     card_type: str = Query("standard", description="Card type: standard, youth, senior"),
-    renew_if_expired: bool = Query(False, description="Set new expiration if card is expired or not set"),
+    renew_if_expired: bool = Query(
+        False, description="Set new expiration if card is expired or not set"
+    ),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -945,7 +1009,9 @@ async def get_library_card_data(
     expiration_date = patron.card_expires_at
 
     # If no expiration set or renew_if_expired flag is set and card is expired
-    needs_new_expiration = expiration_date is None or (renew_if_expired and patron.is_card_expired())
+    needs_new_expiration = expiration_date is None or (
+        renew_if_expired and patron.is_card_expired()
+    )
     if needs_new_expiration:
         # Get card expiry years from library system settings
         expiry_years = await get_card_expiry_years(patron, db)
@@ -973,7 +1039,11 @@ async def get_library_card_data(
     )
 
 
-@router.post("/{patron_id}/card-printed", response_model=CardPrintedResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{patron_id}/card-printed",
+    response_model=CardPrintedResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("30/minute")
 async def log_card_printed(
     request: Request,
@@ -998,7 +1068,7 @@ async def log_card_printed(
             "card_type": print_request.card_type,
             "is_replacement": print_request.is_replacement,
             "reason": print_request.reason,
-        }
+        },
     )
 
     return CardPrintedResponse(
@@ -1095,7 +1165,7 @@ async def update_patron_account_settings(
 
     logger.info(
         f"Account settings updated for patron {patron_id} by staff {staff_user.id}",
-        extra={"patron_id": patron_id, "staff_id": staff_user.id}
+        extra={"patron_id": patron_id, "staff_id": staff_user.id},
     )
 
     return await get_patron_account_settings(patron_id, staff_user, db)
@@ -1104,8 +1174,6 @@ async def update_patron_account_settings(
 # =============================================================================
 # Deceased Patron Handling Endpoints
 # =============================================================================
-
-
 
 
 @router.post("/{patron_id}/mark-deceased", response_model=DeceasedPatronResponse)
@@ -1136,49 +1204,42 @@ async def mark_patron_deceased(
     if patron.role not in [UserRole.PATRON, UserRole.CHILD, UserRole.BOOKMOBILE, UserRole.HOMEBOND]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Can only mark patron accounts as deceased (not staff accounts)"
+            detail="Can only mark patron accounts as deceased (not staff accounts)",
         )
 
     if patron.patron_status == PatronStatus.DECEASED:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Patron is already marked as deceased"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Patron is already marked as deceased"
         )
 
     # Check for outstanding checkouts
     checkout_result = await db.execute(
-        select(Checkout)
-        .where(
+        select(Checkout).where(
             Checkout.user_id == patron_id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
     )
     outstanding_checkouts = checkout_result.scalars().all()
 
     # Check for outstanding holds
     hold_result = await db.execute(
-        select(Hold)
-        .where(
-            Hold.user_id == patron_id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+        select(Hold).where(
+            Hold.user_id == patron_id, Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
         )
     )
     outstanding_holds = hold_result.scalars().all()
 
     # Calculate outstanding fines
     fines_result = await db.execute(
-        select(func.sum(Fine.amount - Fine.amount_paid))
-        .where(
-            Fine.user_id == patron_id,
-            Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+        select(func.sum(Fine.amount - Fine.amount_paid)).where(
+            Fine.user_id == patron_id, Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
         )
     )
     outstanding_fines_amount = fines_result.scalar() or Decimal("0.00")
 
     # Determine if estate follow-up is required
-    estate_followup_required = (
-        len(outstanding_checkouts) > 0 or
-        outstanding_fines_amount > Decimal("0.00")
+    estate_followup_required = len(outstanding_checkouts) > 0 or outstanding_fines_amount > Decimal(
+        "0.00"
     )
 
     # Update patron record
@@ -1224,9 +1285,9 @@ async def mark_patron_deceased(
             subject = f"Library Account Notice - {patron.full_name}"
             html_content = f"""
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                <h2 style="color: {COLORS['heading']};">Library Account Notice</h2>
+                <h2 style="color: {COLORS["heading"]};">Library Account Notice</h2>
 
-                <p>Dear {deceased_request.estate_contact_name or 'Estate Representative'},</p>
+                <p>Dear {deceased_request.estate_contact_name or "Estate Representative"},</p>
 
                 <p>We are writing regarding the library account of <strong>{patron.full_name}</strong>.</p>
 
@@ -1239,7 +1300,7 @@ async def mark_patron_deceased(
                 <p>Please contact our circulation desk at your convenience to discuss how to
                 resolve these matters. We understand this is a difficult time and are here to help.</p>
 
-                <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+                <hr style="border: none; border-top: 1px solid {COLORS["divider"]}; margin: 30px 0;">
                 <p style="color: #888; font-size: 12px;">
                     {settings.app_name}<br>
                     This is an automated message. Please do not reply to this email.
@@ -1265,7 +1326,7 @@ async def mark_patron_deceased(
             "outstanding_checkouts": len(outstanding_checkouts),
             "outstanding_fines": float(outstanding_fines_amount),
             "estate_followup_required": estate_followup_required,
-        }
+        },
     )
 
     return DeceasedPatronResponse(
@@ -1305,7 +1366,7 @@ async def get_estate_outstanding_items(
     if patron.patron_status != PatronStatus.DECEASED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This endpoint is only for deceased patron accounts"
+            detail="This endpoint is only for deceased patron accounts",
         )
 
     # Get outstanding checkouts with item details
@@ -1314,28 +1375,30 @@ async def get_estate_outstanding_items(
         .join(CatalogItem, Checkout.item_id == CatalogItem.id)
         .where(
             Checkout.user_id == patron_id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
     )
     checkouts = []
     for checkout, item in checkout_result.all():
-        checkouts.append({
-            "checkout_id": checkout.id,
-            "item_id": item.id,
-            "title": item.title,
-            "author": item.author,
-            "barcode": item.barcode,
-            "checked_out_at": checkout.checked_out_at.isoformat() if checkout.checked_out_at else None,
-            "due_date": checkout.due_date.isoformat() if checkout.due_date else None,
-            "status": str(checkout.status),
-        })
+        checkouts.append(
+            {
+                "checkout_id": checkout.id,
+                "item_id": item.id,
+                "title": item.title,
+                "author": item.author,
+                "barcode": item.barcode,
+                "checked_out_at": checkout.checked_out_at.isoformat()
+                if checkout.checked_out_at
+                else None,
+                "due_date": checkout.due_date.isoformat() if checkout.due_date else None,
+                "status": str(checkout.status),
+            }
+        )
 
     # Get outstanding fines with details
     fines_result = await db.execute(
-        select(Fine)
-        .where(
-            Fine.user_id == patron_id,
-            Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+        select(Fine).where(
+            Fine.user_id == patron_id, Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
         )
     )
     fines = []
@@ -1343,15 +1406,17 @@ async def get_estate_outstanding_items(
     for fine in fines_result.scalars().all():
         amount_due = fine.amount - fine.amount_paid
         total_fines += amount_due
-        fines.append({
-            "fine_id": fine.id,
-            "type": str(fine.fine_type) if fine.fine_type else "other",
-            "amount": float(fine.amount),
-            "amount_paid": float(fine.amount_paid),
-            "amount_due": float(amount_due),
-            "description": fine.description,
-            "created_at": fine.created_at.isoformat() if fine.created_at else None,
-        })
+        fines.append(
+            {
+                "fine_id": fine.id,
+                "type": str(fine.fine_type) if fine.fine_type else "other",
+                "amount": float(fine.amount),
+                "amount_paid": float(fine.amount_paid),
+                "amount_due": float(amount_due),
+                "description": fine.description,
+                "created_at": fine.created_at.isoformat() if fine.created_at else None,
+            }
+        )
 
     return EstateOutstandingItemsResponse(
         patron_id=patron.id,
@@ -1391,7 +1456,7 @@ async def update_estate_contact(
     if patron.patron_status != PatronStatus.DECEASED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This endpoint is only for deceased patron accounts"
+            detail="This endpoint is only for deceased patron accounts",
         )
 
     # Update estate contact information
@@ -1408,7 +1473,7 @@ async def update_estate_contact(
 
     logger.info(
         f"Estate contact updated for deceased patron {patron_id} by staff {staff_user.id}",
-        extra={"patron_id": patron_id, "staff_id": staff_user.id}
+        extra={"patron_id": patron_id, "staff_id": staff_user.id},
     )
 
     return {
@@ -1441,24 +1506,21 @@ async def mark_estate_resolved(
     if patron.patron_status != PatronStatus.DECEASED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This endpoint is only for deceased patron accounts"
+            detail="This endpoint is only for deceased patron accounts",
         )
 
     # Check if there are still outstanding items/fines
     checkout_count = await db.execute(
-        select(func.count(Checkout.id))
-        .where(
+        select(func.count(Checkout.id)).where(
             Checkout.user_id == patron_id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
     )
     outstanding_checkouts = checkout_count.scalar() or 0
 
     fines_result = await db.execute(
-        select(func.sum(Fine.amount - Fine.amount_paid))
-        .where(
-            Fine.user_id == patron_id,
-            Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+        select(func.sum(Fine.amount - Fine.amount_paid)).where(
+            Fine.user_id == patron_id, Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
         )
     )
     outstanding_fines = fines_result.scalar() or Decimal("0.00")
@@ -1466,7 +1528,7 @@ async def mark_estate_resolved(
     if outstanding_checkouts > 0 or outstanding_fines > Decimal("0.00"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot mark as resolved. Outstanding items: {outstanding_checkouts}, Outstanding fines: ${outstanding_fines}"
+            detail=f"Cannot mark as resolved. Outstanding items: {outstanding_checkouts}, Outstanding fines: ${outstanding_fines}",
         )
 
     # Mark as resolved
@@ -1479,7 +1541,7 @@ async def mark_estate_resolved(
 
     logger.info(
         f"Estate followup resolved for deceased patron {patron_id} by staff {staff_user.id}",
-        extra={"patron_id": patron_id, "staff_id": staff_user.id}
+        extra={"patron_id": patron_id, "staff_id": staff_user.id},
     )
 
     return {

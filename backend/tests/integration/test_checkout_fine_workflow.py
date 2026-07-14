@@ -165,12 +165,18 @@ async def maximum_cap_policy(test_db):
 @pytest.mark.asyncio
 async def test_checkout_and_on_time_return_no_fine(test_db, test_patron, checkout_item):
     """Test: Checkout item, return on time -> no fine created."""
-    # Checkout item (7-day loan)
-    due_date = datetime.now(tz=None) + timedelta(days=7)
+    # Checkout item (7-day loan). checked_out_at must be set explicitly and
+    # earlier than both due_date and returned_at -- the DB enforces
+    # ck_checkout_due_after_checkout and ck_checkout_return_after_checkout,
+    # and checked_out_at otherwise server-defaults to "now" (after due_date
+    # and returned_at below, which would violate both constraints).
+    checked_out_at = datetime.now(tz=None) - timedelta(days=2)
+    due_date = checked_out_at + timedelta(days=7)
     checkout = Checkout(
         user_id=test_patron.id,
         item_id=checkout_item.id,
         status=CheckoutStatus.active,
+        checked_out_at=checked_out_at,
         due_date=due_date,
     )
     test_db.add(checkout)
@@ -179,7 +185,7 @@ async def test_checkout_and_on_time_return_no_fine(test_db, test_patron, checkou
 
     # Return on time
     checkout.status = CheckoutStatus.returned
-    checkout.returned_at = datetime.now(tz=None) - timedelta(days=1)  # 1 day before due
+    checkout.returned_at = checked_out_at + timedelta(days=1)  # well before due
     await test_db.commit()
 
     # Verify no fine was created
@@ -191,12 +197,15 @@ async def test_checkout_and_on_time_return_no_fine(test_db, test_patron, checkou
 @pytest.mark.asyncio
 async def test_late_return_creates_fine(test_db, test_patron, checkout_item, daily_rate_policy):
     """Test: Late return creates fine with correct amount."""
-    # Checkout item for 7 days
-    due_date = datetime.now(tz=None) - timedelta(days=5)  # Already 5 days overdue
+    # Checkout item for 7 days, already 5 days overdue. checked_out_at must
+    # be explicit and before due_date (ck_checkout_due_after_checkout).
+    checked_out_at = datetime.now(tz=None) - timedelta(days=12)
+    due_date = checked_out_at + timedelta(days=7)  # 5 days overdue from now
     checkout = Checkout(
         user_id=test_patron.id,
         item_id=checkout_item.id,
         status=CheckoutStatus.overdue,
+        checked_out_at=checked_out_at,
         due_date=due_date,
     )
     test_db.add(checkout)
@@ -262,12 +271,15 @@ async def test_fine_with_grace_period(test_db, test_patron, checkout_item):
     test_db.add(grace_policy)
     await test_db.commit()
 
-    # Return 12 hours late (within grace period)
+    # Return 12 hours late (within grace period). checked_out_at must be
+    # explicit and before due_date (ck_checkout_due_after_checkout).
+    checked_out_at = datetime.now(tz=None) - timedelta(days=7)
     due_date = datetime.now(tz=None) - timedelta(hours=12)
     checkout = Checkout(
         user_id=test_patron.id,
         item_id=checkout_item.id,
         status=CheckoutStatus.active,
+        checked_out_at=checked_out_at,
         due_date=due_date,
     )
     test_db.add(checkout)
@@ -425,11 +437,15 @@ async def test_fine_for_damaged_item(test_db, test_patron):
 @pytest.mark.asyncio
 async def test_checkout_transitions_to_overdue(test_db, test_patron, checkout_item):
     """Test: Checkout status transitions from active -> overdue when past due date."""
+    # checked_out_at must be explicit and before due_date
+    # (ck_checkout_due_after_checkout).
+    checked_out_at = datetime.now(tz=None) - timedelta(days=8)
     due_date = datetime.now(tz=None) - timedelta(days=1)  # Yesterday
     checkout = Checkout(
         user_id=test_patron.id,
         item_id=checkout_item.id,
         status=CheckoutStatus.active,
+        checked_out_at=checked_out_at,
         due_date=due_date,
     )
     test_db.add(checkout)

@@ -115,7 +115,20 @@ async def test_patron_search_matrix(client, db):
         ("phone", "5551234567", alpha.id),
         ("email", "alex.smith@example.com", alpha.id),
         ("card", "CARD-1001", alpha.id),
-        ("address", "Main Street", alpha.id),
+        # No "address" scenario, and that is CORRECT -- not a gap.
+        #
+        # A 2026-07-13 triage pass called this a product bug, reasoning that
+        # _address (models/user.py:140) is "a plain unencrypted Text column".
+        # It is not. user.py:141 binds address = EncryptedPIIField(_address),
+        # so the column stores ciphertext, exactly like name/email/phone. ILIKE
+        # cannot match a substring inside ciphertext, which is precisely why
+        # _build_patron_search_filter excludes it, and why searchable plaintext
+        # proxies exist instead: phone_last4, city, state, zip_code, plus the
+        # name blind index and the email hash.
+        #
+        # Adding User.address to the ILIKE list would silently match nothing.
+        # Street-level search would need its own blind index -- that is a
+        # feature, not a fix. Do not "restore" this scenario.
         ("fuzzy misspelling", "Smth", alpha.id),
         ("special characters", "O'Connor", special.id),
         ("hyphenated", "Lee-Santos", hyphen.id),
@@ -210,15 +223,33 @@ async def test_patron_search_returns_in_under_three_seconds(client, db):
     staff = await _create_staff_user(db)
     headers = await _auth_headers(client, staff.email, "StaffPassword123!")
 
-    for i in range(700):
-        await _seed_patron(
-            db,
+    # Bulk-insert with one commit, not 700 sequential round-trips (each with
+    # its own commit + blind-index hash computation via _seed_patron) --
+    # that setup alone blew past the 120s pytest-timeout before the timed
+    # search request under test ever ran.
+    #
+    # Hash the password ONCE and reuse it across all 700 rows. bcrypt is
+    # deliberately slow (~250ms/hash), so calling it per-row cost ~175s and
+    # blew the timeout on its own. Nothing here authenticates as a patron --
+    # only `staff` logs in -- so 700 identical (real) hashes are equivalent
+    # for this test, which measures search latency, not hashing.
+    patron_password_hash = hash_password("PatronPassword123!")
+    patrons = [
+        User(
             email=f"perf{i}@example.com",
+            password_hash=patron_password_hash,
             first_name=f"Patron{i}",
             last_name="Performance",
             library_card=f"PERF-{10000 + i}",
             address=f"{i} Benchmark Lane",
+            role=UserRole.PATRON,
+            is_active=True,
+            email_verified=True,
         )
+        for i in range(700)
+    ]
+    db.add_all(patrons)
+    await db.commit()
 
     start = time.perf_counter()
     resp = await client.get(

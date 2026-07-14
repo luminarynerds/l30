@@ -133,6 +133,13 @@ class TestCatalogItemModel:
         """Test catalog item ISBN."""
         assert test_catalog_item.isbn == "978-0-123456-78-9"
 
+    @pytest.mark.skip(
+        reason="Stale test, not a bug: CatalogItem never had a `language` column "
+        "(confirmed -- no such field in app/models/catalog.py). Language now lives on "
+        "the separate, optionally-linked BibframeWork.language (app/models/bibframe.py:193, "
+        "ISO 639-2/B 3-letter default 'eng', not the 2-letter 'en' this test asserted). "
+        "No default-language concept exists directly on CatalogItem to test."
+    )
     async def test_catalog_item_language_default(self, test_db, test_catalog_item):
         """Test catalog item language."""
         assert test_catalog_item.language == "en"

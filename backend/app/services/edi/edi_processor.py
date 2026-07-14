@@ -32,7 +32,6 @@ logger = get_logger(__name__)
 
 
 class EDIProcessor:
-
     def __init__(self, db: AsyncSession):
         self.db = db
         self.parser = EDIParser()
@@ -46,8 +45,7 @@ class EDIProcessor:
         return result.scalar_one_or_none()
 
     async def send_purchase_order(
-        self,
-        purchase_order_id: int
+        self, purchase_order_id: int
     ) -> tuple[bool, EDITransaction | None, str]:
         # Get purchase order with items
         result = await self.db.execute(
@@ -56,7 +54,7 @@ class EDIProcessor:
             .options(
                 selectinload(PurchaseOrder.items),
                 selectinload(PurchaseOrder.vendor),
-                selectinload(PurchaseOrder.fund)
+                selectinload(PurchaseOrder.fund),
             )
         )
         po = result.scalar_one_or_none()
@@ -65,7 +63,11 @@ class EDIProcessor:
             return False, None, "Purchase order not found"
 
         if po.status not in [PurchaseOrderStatus.APPROVED, PurchaseOrderStatus.SUBMITTED]:
-            return False, None, f"Purchase order must be approved before sending. Current status: {po.status}"
+            return (
+                False,
+                None,
+                f"Purchase order must be approved before sending. Current status: {po.status}",
+            )
 
         # Get vendor EDI profile
         profile = await self.get_vendor_profile(po.vendor_id)
@@ -86,11 +88,17 @@ class EDIProcessor:
                 select(EDITransaction).where(
                     EDITransaction.purchase_order_id == po.id,
                     EDITransaction.message_type == EDIMessageType.ORDERS,
-                    EDITransaction.status.in_([EDITransactionStatus.SENT, EDITransactionStatus.PENDING]),
+                    EDITransaction.status.in_(
+                        [EDITransactionStatus.SENT, EDITransactionStatus.PENDING]
+                    ),
                 )
             )
             if existing.scalar_one_or_none():
-                return False, None, "An EDI order has already been sent or is pending for this purchase order"
+                return (
+                    False,
+                    None,
+                    "An EDI order has already been sent or is pending for this purchase order",
+                )
 
             # Generate EDI message
             generator = EDIGenerator(profile)
@@ -106,7 +114,7 @@ class EDIProcessor:
                 interchange_control_number=control_number,
                 status=EDITransactionStatus.PENDING,
                 raw_message=message,
-                filename=filename
+                filename=filename,
             )
             self.db.add(transaction)
             # Flush to session (not DB yet) so transaction has an ID for references
@@ -153,10 +161,7 @@ class EDIProcessor:
             logger.exception(f"Error sending EDI order: {e}")
             return False, None, str(e)
 
-    async def retry_failed_transaction(
-        self,
-        transaction_id: int
-    ) -> tuple[bool, str]:
+    async def retry_failed_transaction(self, transaction_id: int) -> tuple[bool, str]:
         result = await self.db.execute(
             select(EDITransaction)
             .where(EDITransaction.id == transaction_id)
@@ -181,10 +186,7 @@ class EDIProcessor:
         try:
             # Resend the message
             transport = EDITransport(profile)
-            result = await transport.upload_file(
-                transaction.raw_message,
-                transaction.filename
-            )
+            result = await transport.upload_file(transaction.raw_message, transaction.filename)
 
             if result.success:
                 transaction.status = EDITransactionStatus.SENT
@@ -208,7 +210,7 @@ class EDIProcessor:
                     transaction.next_retry_at = None
                 else:
                     transaction.next_retry_at = datetime.now() + timedelta(
-                        minutes=profile.retry_interval_minutes * (2 ** transaction.retry_count)
+                        minutes=profile.retry_interval_minutes * (2**transaction.retry_count)
                     )
 
                 profile.last_transmission_at = datetime.now()
@@ -221,21 +223,20 @@ class EDIProcessor:
             await self.db.rollback()
             return False, str(e)
 
-    async def process_inbound_messages(
-        self,
-        vendor_id: int | None = None
-    ) -> dict[str, Any]:
+    async def process_inbound_messages(self, vendor_id: int | None = None) -> dict[str, Any]:
         results = {
             "vendors_processed": 0,
             "files_processed": 0,
             "transactions_created": 0,
-            "errors": []
+            "errors": [],
         }
 
         # Get enabled profiles
-        query = select(VendorEDIProfile).where(
-            VendorEDIProfile.is_enabled == True
-        ).options(selectinload(VendorEDIProfile.vendor))
+        query = (
+            select(VendorEDIProfile)
+            .where(VendorEDIProfile.is_enabled == True)
+            .options(selectinload(VendorEDIProfile.vendor))
+        )
 
         if vendor_id:
             query = query.where(VendorEDIProfile.vendor_id == vendor_id)
@@ -252,22 +253,12 @@ class EDIProcessor:
                 results["errors"].extend(vendor_results["errors"])
             except Exception as e:
                 logger.exception(f"Error processing vendor {profile.vendor_id}: {e}")
-                results["errors"].append({
-                    "vendor_id": profile.vendor_id,
-                    "error": str(e)
-                })
+                results["errors"].append({"vendor_id": profile.vendor_id, "error": str(e)})
 
         return results
 
-    async def _process_vendor_inbound(
-        self,
-        profile: VendorEDIProfile
-    ) -> dict[str, Any]:
-        results = {
-            "files_processed": 0,
-            "transactions_created": 0,
-            "errors": []
-        }
+    async def _process_vendor_inbound(self, profile: VendorEDIProfile) -> dict[str, Any]:
+        results = {"files_processed": 0, "transactions_created": 0, "errors": []}
 
         transport = EDITransport(profile)
 
@@ -275,10 +266,7 @@ class EDIProcessor:
         files, list_result = await transport.list_files(pattern="*.edi")
 
         if not list_result.success:
-            results["errors"].append({
-                "operation": "list_files",
-                "error": list_result.error
-            })
+            results["errors"].append({"operation": "list_files", "error": list_result.error})
             return results
 
         for file_info in files:
@@ -287,10 +275,9 @@ class EDIProcessor:
                 content, download_result = await transport.download_file(file_info.filename)
 
                 if not download_result.success:
-                    results["errors"].append({
-                        "filename": file_info.filename,
-                        "error": download_result.error
-                    })
+                    results["errors"].append(
+                        {"filename": file_info.filename, "error": download_result.error}
+                    )
                     continue
 
                 if not content:
@@ -300,10 +287,9 @@ class EDIProcessor:
                 parsed = self.parser.parse_message(content)
 
                 if not parsed:
-                    results["errors"].append({
-                        "filename": file_info.filename,
-                        "error": "Failed to parse message"
-                    })
+                    results["errors"].append(
+                        {"filename": file_info.filename, "error": "Failed to parse message"}
+                    )
                     continue
 
                 # Create transaction and process
@@ -317,19 +303,14 @@ class EDIProcessor:
                     # Move processed file to archive
                     archive_dir = f"{profile.transport_directory_inbound}/processed"
                     await transport.move_file(
-                        file_info.filename,
-                        profile.transport_directory_inbound,
-                        archive_dir
+                        file_info.filename, profile.transport_directory_inbound, archive_dir
                     )
 
                 results["files_processed"] += 1
 
             except Exception as e:
                 logger.exception(f"Error processing file {file_info.filename}: {e}")
-                results["errors"].append({
-                    "filename": file_info.filename,
-                    "error": str(e)
-                })
+                results["errors"].append({"filename": file_info.filename, "error": str(e)})
 
         return results
 
@@ -338,7 +319,7 @@ class EDIProcessor:
         profile: VendorEDIProfile,
         filename: str,
         content: str,
-        parsed: ParsedOrderResponse | ParsedShipmentNotice | ParsedInvoice
+        parsed: ParsedOrderResponse | ParsedShipmentNotice | ParsedInvoice,
     ) -> EDITransaction | None:
         # Determine message type
         if isinstance(parsed, ParsedOrderResponse):
@@ -354,8 +335,7 @@ class EDIProcessor:
         po = None
         if parsed.purchase_order_number:
             po_result = await self.db.execute(
-                select(PurchaseOrder)
-                .where(PurchaseOrder.po_number == parsed.purchase_order_number)
+                select(PurchaseOrder).where(PurchaseOrder.po_number == parsed.purchase_order_number)
             )
             po = po_result.scalar_one_or_none()
 
@@ -371,7 +351,7 @@ class EDIProcessor:
             raw_message=content,
             parsed_data=json.dumps(self._serialize_parsed(parsed)),
             filename=filename,
-            received_at=datetime.now()
+            received_at=datetime.now(),
         )
         self.db.add(transaction)
         await self.db.flush()
@@ -414,7 +394,7 @@ class EDIProcessor:
         transaction: EDITransaction,
         parsed: ParsedOrderResponse,
         profile: VendorEDIProfile,
-        po: PurchaseOrder | None
+        po: PurchaseOrder | None,
     ) -> None:
         # Count item statuses
         items_accepted = 0
@@ -445,7 +425,7 @@ class EDIProcessor:
             expected_delivery_date=parsed.expected_delivery_date,
             line_items=json.dumps([self._serialize_parsed(item) for item in parsed.line_items]),
             is_processed=True,
-            processed_at=datetime.now()
+            processed_at=datetime.now(),
         )
         self.db.add(order_response)
 
@@ -490,9 +470,7 @@ class EDIProcessor:
             if resp_item.quantity_backordered is not None:
                 po_item.backordered_quantity = resp_item.quantity_backordered
                 po_item.expected_ship_date = (
-                    resp_item.expected_ship_date.date()
-                    if resp_item.expected_ship_date
-                    else None
+                    resp_item.expected_ship_date.date() if resp_item.expected_ship_date else None
                 )
 
             old_line_total = po_item.line_total
@@ -544,12 +522,9 @@ class EDIProcessor:
         transaction: EDITransaction,
         parsed: ParsedShipmentNotice,
         profile: VendorEDIProfile,
-        po: PurchaseOrder | None
+        po: PurchaseOrder | None,
     ) -> None:
-        total_shipped = sum(
-            item.quantity_shipped or 0
-            for item in parsed.line_items
-        )
+        total_shipped = sum(item.quantity_shipped or 0 for item in parsed.line_items)
 
         # Create shipment notice record
         shipment = EDIShipmentNotice(
@@ -568,7 +543,7 @@ class EDIProcessor:
             shipped_items=json.dumps([self._serialize_parsed(item) for item in parsed.line_items]),
             total_items_shipped=total_shipped,
             is_processed=True,
-            processed_at=datetime.now()
+            processed_at=datetime.now(),
         )
         self.db.add(shipment)
 
@@ -585,6 +560,7 @@ class EDIProcessor:
 
         # Reload PO with items, fund, and vendor for receive logic
         from sqlalchemy.orm import selectinload as _sil
+
         po_result = await self.db.execute(
             select(PurchaseOrder)
             .where(PurchaseOrder.id == po.id)
@@ -626,10 +602,12 @@ class EDIProcessor:
             if qty <= 0:
                 continue
 
-            items_to_receive.append({
-                "item_id": matched_item.id,
-                "received_quantity": qty,
-            })
+            items_to_receive.append(
+                {
+                    "item_id": matched_item.id,
+                    "received_quantity": qty,
+                }
+            )
 
         if items_to_receive:
             # Lazy import to avoid circular dependency
@@ -653,13 +631,12 @@ class EDIProcessor:
                 ", ".join(unmatched_isbns),
             )
 
-
     async def _process_invoice(
         self,
         transaction: EDITransaction,
         parsed: ParsedInvoice,
         profile: VendorEDIProfile,
-        po: PurchaseOrder | None
+        po: PurchaseOrder | None,
     ) -> None:
         # Calculate variance if PO exists
         variance_amount = None
@@ -684,7 +661,7 @@ class EDIProcessor:
             po_total=po.total_amount if po else None,
             variance_amount=variance_amount,
             total_line_items=len(parsed.line_items),
-            line_items=json.dumps([self._serialize_parsed(item) for item in parsed.line_items])
+            line_items=json.dumps([self._serialize_parsed(item) for item in parsed.line_items]),
         )
         self.db.add(invoice)
 
@@ -694,7 +671,7 @@ class EDIProcessor:
             .where(
                 and_(
                     EDITransaction.status == EDITransactionStatus.RETRY,
-                    EDITransaction.next_retry_at <= datetime.now()
+                    EDITransaction.next_retry_at <= datetime.now(),
                 )
             )
             .options(selectinload(EDITransaction.vendor_edi_profile))
@@ -702,12 +679,7 @@ class EDIProcessor:
         return list(result.scalars().all())
 
     async def process_pending_retries(self) -> dict[str, Any]:
-        results = {
-            "processed": 0,
-            "succeeded": 0,
-            "failed": 0,
-            "errors": []
-        }
+        results = {"processed": 0, "succeeded": 0, "failed": 0, "errors": []}
 
         transactions = await self.get_pending_retries()
 
@@ -718,17 +690,11 @@ class EDIProcessor:
                 results["succeeded"] += 1
             else:
                 results["failed"] += 1
-                results["errors"].append({
-                    "transaction_id": transaction.id,
-                    "error": message
-                })
+                results["errors"].append({"transaction_id": transaction.id, "error": message})
 
         return results
 
-    async def get_statistics(
-        self,
-        vendor_id: int | None = None
-    ) -> dict[str, Any]:
+    async def get_statistics(self, vendor_id: int | None = None) -> dict[str, Any]:
         from sqlalchemy import func
 
         base_query = select(EDITransaction)
@@ -739,45 +705,42 @@ class EDIProcessor:
 
         # Total transactions
         total_result = await self.db.execute(
-            select(func.count(EDITransaction.id)).select_from(
-                base_query.subquery()
-            )
+            select(func.count()).select_from(base_query.subquery())
         )
         total = total_result.scalar() or 0
 
         # Pending transactions
         pending_result = await self.db.execute(
-            select(func.count(EDITransaction.id))
-            .where(EDITransaction.status == EDITransactionStatus.PENDING)
+            select(func.count(EDITransaction.id)).where(
+                EDITransaction.status == EDITransactionStatus.PENDING
+            )
         )
         pending = pending_result.scalar() or 0
 
         # Failed transactions
         failed_result = await self.db.execute(
-            select(func.count(EDITransaction.id))
-            .where(EDITransaction.status == EDITransactionStatus.FAILED)
+            select(func.count(EDITransaction.id)).where(
+                EDITransaction.status == EDITransactionStatus.FAILED
+            )
         )
         failed = failed_result.scalar() or 0
 
         # Last 24 hours
         last_24h = datetime.now() - timedelta(hours=24)
         recent_result = await self.db.execute(
-            select(func.count(EDITransaction.id))
-            .where(EDITransaction.sent_at >= last_24h)
+            select(func.count(EDITransaction.id)).where(EDITransaction.sent_at >= last_24h)
         )
         recent = recent_result.scalar() or 0
 
         # Pending invoices
         pending_invoices_result = await self.db.execute(
-            select(func.count(EDIInvoice.id))
-            .where(EDIInvoice.status == EDIInvoiceStatus.PENDING)
+            select(func.count(EDIInvoice.id)).where(EDIInvoice.status == EDIInvoiceStatus.PENDING)
         )
         pending_invoices = pending_invoices_result.scalar() or 0
 
         # Disputed invoices
         disputed_invoices_result = await self.db.execute(
-            select(func.count(EDIInvoice.id))
-            .where(EDIInvoice.status == EDIInvoiceStatus.DISPUTED)
+            select(func.count(EDIInvoice.id)).where(EDIInvoice.status == EDIInvoiceStatus.DISPUTED)
         )
         disputed_invoices = disputed_invoices_result.scalar() or 0
 
@@ -789,12 +752,14 @@ class EDIProcessor:
 
         # By message type
         type_result = await self.db.execute(
-            select(
-                EDITransaction.message_type,
-                func.count(EDITransaction.id)
-            ).group_by(EDITransaction.message_type)
+            select(EDITransaction.message_type, func.count(EDITransaction.id)).group_by(
+                EDITransaction.message_type
+            )
         )
-        by_type = {str(row[0].value if hasattr(row[0], "value") else row[0] or "unknown"): row[1] for row in type_result.all()}
+        by_type = {
+            str(row[0].value if hasattr(row[0], "value") else row[0] or "unknown"): row[1]
+            for row in type_result.all()
+        }
 
         return {
             "total_transactions": total,
@@ -805,5 +770,5 @@ class EDIProcessor:
             "disputed_invoices": disputed_invoices,
             "total_invoice_amount": str(invoice_amount),
             "last_24h_transactions": recent,
-            "by_message_type": by_type
+            "by_message_type": by_type,
         }

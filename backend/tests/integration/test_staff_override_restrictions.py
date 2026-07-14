@@ -342,12 +342,20 @@ class TestWaiveFines:
         client,
         test_db,
         staff_test_user,
+        admin_test_user,
         patron_test_user,
         unpaid_fine_record,
     ):
-        """Staff should be able to waive an unpaid fine."""
-        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
-        assert token is not None, "Failed to get staff token"
+        """Admin should be able to waive an unpaid fine over the $5 staff
+        auto-waive threshold (see _AUTO_WAIVE_LIMIT in
+        app/api/v1/staff_fines/fines.py). This fine is $10.00: a plain
+        STAFF actor would land it in pending_approval instead of waiving
+        it outright, so this scenario needs an admin+ actor to auto-waive.
+        The endpoint also now returns a FineWaiverResponse, not the fine
+        itself, and money fields serialize as JSON floats.
+        """
+        token = await get_staff_token(client, "override_admin@l30.org", "AdminTestPassword123!")
+        assert token is not None, "Failed to get admin token"
 
         response = await client.post(
             f"/api/v1/staff/fines/{unpaid_fine_record.id}/waive",
@@ -358,13 +366,13 @@ class TestWaiveFines:
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "waived"
-        assert data["id"] == unpaid_fine_record.id
-        assert data["waived_by_id"] == staff_test_user.id
+        assert data["fine_id"] == unpaid_fine_record.id
+        assert data["waived_by"] == admin_test_user.id
 
         # Verify in database
         await test_db.refresh(unpaid_fine_record)
         assert unpaid_fine_record.status == FineStatus.waived
-        assert unpaid_fine_record.waived_by_id == staff_test_user.id
+        assert unpaid_fine_record.waived_by_id == admin_test_user.id
         assert unpaid_fine_record.waived_at is not None
         assert "Customer hardship" in (unpaid_fine_record.notes or "")
 
@@ -373,11 +381,15 @@ class TestWaiveFines:
         client,
         test_db,
         staff_test_user,
+        admin_test_user,
         patron_test_user,
         partial_fine_record,
     ):
-        """Staff should be able to waive remaining balance of a partial fine."""
-        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        """Admin should be able to waive the remaining $15.00 balance of a
+        partial fine -- over the $5 staff auto-waive threshold, so this
+        needs an admin+ actor (see note on test_staff_can_waive_unpaid_fine).
+        """
+        token = await get_staff_token(client, "override_admin@l30.org", "AdminTestPassword123!")
         assert token is not None
 
         response = await client.post(
@@ -393,7 +405,7 @@ class TestWaiveFines:
         # Verify in database
         await test_db.refresh(partial_fine_record)
         assert partial_fine_record.status == FineStatus.waived
-        assert partial_fine_record.waived_by_id == staff_test_user.id
+        assert partial_fine_record.waived_by_id == admin_test_user.id
 
     async def test_cannot_waive_already_paid_fine(
         self,
@@ -502,7 +514,11 @@ class TestOverrideRenewal:
 
         # Verify due date was extended
         new_due_date = datetime.fromisoformat(data["due_date"].replace("Z", "+00:00"))
-        original_due_aware = original_due_date.replace(tzinfo=timezone.utc) if original_due_date.tzinfo is None else original_due_date
+        original_due_aware = (
+            original_due_date.replace(tzinfo=timezone.utc)
+            if original_due_date.tzinfo is None
+            else original_due_date
+        )
         assert new_due_date > original_due_aware
 
     async def test_staff_can_renew_overdue_checkout(
@@ -534,20 +550,22 @@ class TestOverrideRenewal:
         new_due_date = datetime.fromisoformat(data["due_date"].replace("Z", "+00:00"))
         assert new_due_date > datetime.now(timezone.utc)
 
-    async def test_staff_override_renew_bypasses_hold_restriction(
+    async def test_staff_override_renew_still_blocked_by_hold_restriction(
         self,
         client,
         test_db,
         staff_test_user,
         item_with_hold_record,
     ):
-        """Staff override renewal should bypass hold restrictions.
+        """Staff override renewal does NOT bypass hold restrictions.
 
-        Normally, a patron cannot renew an item if someone else has a hold on it.
-        Staff should be able to override this for exceptional circumstances.
+        app/api/v1/staff/circulation_checkin.py::staff_override_renew is
+        explicit about this: staff override waives the overdue-grace cutoff
+        and (with override=True) the renewal cap, but "the hold queue still
+        applies, so a waiting patron is never bumped." So a checkout with a
+        pending hold from another patron still gets a 409 on override-renew.
         """
         item, checkout, hold = item_with_hold_record
-        original_due_date = checkout.due_date
 
         token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
@@ -557,14 +575,11 @@ class TestOverrideRenewal:
             headers={"Authorization": f"Bearer {token}"},
         )
 
-        assert response.status_code == 200
-        data = response.json()
-        assert data["renewal_count"] == 1
+        assert response.status_code == 409
 
-        # Verify due date was extended despite the hold
-        new_due_date = datetime.fromisoformat(data["due_date"].replace("Z", "+00:00"))
-        original_due_aware = original_due_date.replace(tzinfo=timezone.utc) if original_due_date.tzinfo is None else original_due_date
-        assert new_due_date > original_due_aware
+        # Verify checkout was not renewed
+        await test_db.refresh(checkout)
+        assert checkout.renewal_count == 0
 
     async def test_renew_all_eligible_items(
         self,
@@ -779,16 +794,13 @@ class TestStaffCheckoutBypass:
         assert token is not None
 
         response = await client.post(
-            "/api/v1/staff/checkout",
-            json={
-                "patron_id": patron_test_user.id,
-                "barcode": test_available_item.barcode,
-            },
+            f"/api/v1/staff/patrons/{patron_test_user.id}/quick-checkout",
+            json={"barcode": test_available_item.barcode},
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 201
-        data = response.json()
+        data = response.json()["checkout"]
         assert data["user_id"] == patron_test_user.id
         assert data["item_id"] == test_available_item.id
         assert data["status"] == "active"
@@ -847,19 +859,25 @@ class TestStaffCheckoutBypass:
         patron_test_user,
         checked_out_item_with_checkout,
     ):
-        """Staff should be able to see all patron checkouts."""
+        """Staff should be able to see all patron checkouts.
+
+        GET /api/v1/staff/checkouts (a flat, patron-filterable listing) was
+        removed 2026-02-15 (b2013f01b) with no 1:1 successor. The scoped
+        per-patron endpoint below fully covers this test's intent.
+        """
         token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = await client.get(
-            f"/api/v1/staff/checkouts?patron_id={patron_test_user.id}",
+            f"/api/v1/staff/patrons/{patron_test_user.id}/checkouts",
             headers={"Authorization": f"Bearer {token}"},
         )
 
         assert response.status_code == 200
         data = response.json()
-        assert "checkouts" in data
-        assert data["total_count"] >= 1
+        assert isinstance(data, list)
+        assert len(data) >= 1
+        assert all(c["user_id"] == patron_test_user.id for c in data)
 
 
 # =============================================================================
@@ -893,15 +911,12 @@ class TestCombinedScenarios:
 
         # Then checkout an item for them
         checkout_response = await client.post(
-            "/api/v1/staff/checkout",
-            json={
-                "patron_id": blocked_patron_user.id,
-                "barcode": test_available_item.barcode,
-            },
+            f"/api/v1/staff/patrons/{blocked_patron_user.id}/quick-checkout",
+            json={"barcode": test_available_item.barcode},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert checkout_response.status_code == 201
-        data = checkout_response.json()
+        data = checkout_response.json()["checkout"]
         assert data["user_id"] == blocked_patron_user.id
 
     async def test_waive_fines_and_unblock_workflow(
@@ -980,7 +995,9 @@ class TestAuthorization:
         unpaid_fine_record,
     ):
         """Patrons should not be able to waive their own fines."""
-        token = await get_patron_token(client, "override_patron@example.test", "PatronTestPassword123!")
+        token = await get_patron_token(
+            client, "override_patron@example.test", "PatronTestPassword123!"
+        )
         assert token is not None
 
         response = await client.post(
@@ -1000,7 +1017,9 @@ class TestAuthorization:
         patron_test_user,
     ):
         """Patrons should not be able to unblock themselves."""
-        token = await get_patron_token(client, "override_patron@example.test", "PatronTestPassword123!")
+        token = await get_patron_token(
+            client, "override_patron@example.test", "PatronTestPassword123!"
+        )
         assert token is not None
 
         response = await client.post(
@@ -1022,7 +1041,9 @@ class TestAuthorization:
         """Patrons should not be able to use staff override renewal."""
         item, checkout = checked_out_item_with_checkout
 
-        token = await get_patron_token(client, "override_patron@example.test", "PatronTestPassword123!")
+        token = await get_patron_token(
+            client, "override_patron@example.test", "PatronTestPassword123!"
+        )
         assert token is not None
 
         response = await client.post(

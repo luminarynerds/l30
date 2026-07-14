@@ -184,7 +184,7 @@ class TestPatronRegistrationValid:
         assert data["email"] == payload["email"]
         assert data["first_name"] == payload["first_name"]
         assert data["last_name"] == payload["last_name"]
-        assert data["role"] == "PATRON"
+        assert data["role"] == "patron"
         assert data["email_verified"] is False
         # Library card should be generated
         assert data.get("library_card") is not None
@@ -268,7 +268,7 @@ class TestDuplicateEmailRegistration:
 
         detail = _error_message(resp)
         # Should not say "email already exists" — generic message expected
-        assert "registration failed" in detail or "check your information" in detail
+        assert "couldn't create your account" in detail or "check that all required fields" in detail
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -495,7 +495,7 @@ class TestForgotPasswordResetFlow:
             json={"token": "totally-fake-token", "new_password": "NewStr0ngP@ss!"},
         )
         assert resp.status_code == 400
-        assert "invalid" in _error_message(resp)
+        assert "no longer valid" in _error_message(resp)
 
     async def test_reset_clears_account_lockout(self, client, test_db):
         """Password reset should clear failed login attempts and lockout."""
