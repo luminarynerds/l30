@@ -12,6 +12,12 @@ from sqlalchemy import select, text
 from app.core.security import hash_password
 from app.models.user import User, UserRole, email_blind_hash
 
+# These assertions are only meaningful with encryption actually on; the deploy
+# gate runs the suite with PII_ENCRYPTION_ENABLED=false.
+from tests.pii_encryption_fixture import pii_encryption_on  # noqa: F401
+
+pytestmark = pytest.mark.usefixtures("pii_encryption_on")
+
 
 async def _make_patron(db, email, first="Test", last="Patron"):
     user = User(

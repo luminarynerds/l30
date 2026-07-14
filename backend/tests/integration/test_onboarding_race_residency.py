@@ -99,13 +99,27 @@ async def test_get_or_create_progress_concurrent_first_call_is_race_safe(test_db
     """
     patron_id = await _create_patron(test_db)
 
+    async def _first_call(session):
+        """One request's worth of work: get-or-create, then commit.
+
+        The commit has to happen inside the racing task, exactly as it does at the
+        end of a real request. If both sessions hold their transactions open until
+        after gather(), the loser's INSERT just blocks on the UNIQUE index waiting
+        for the winner to end its transaction -- which cannot happen until gather()
+        returns -- so it dies on a lock-wait timeout instead of the IntegrityError
+        this test is about.
+        """
+        progress = await get_or_create_progress(patron_id, session)
+        await session.commit()
+        return progress
+
     # Two fresh sessions. Each will SELECT (None), then attempt INSERT.
     sess_a = AsyncSessionLocal()
     sess_b = AsyncSessionLocal()
     try:
         results = await asyncio.gather(
-            get_or_create_progress(patron_id, sess_a),
-            get_or_create_progress(patron_id, sess_b),
+            _first_call(sess_a),
+            _first_call(sess_b),
             return_exceptions=True,
         )
 
@@ -113,10 +127,6 @@ async def test_get_or_create_progress_concurrent_first_call_is_race_safe(test_db
         # IntegrityError on the UNIQUE(patron_id) constraint.
         for r in results:
             assert not isinstance(r, Exception), f"race raised: {r!r}"
-
-        # Both sessions must commit so the surviving row is visible.
-        await sess_a.commit()
-        await sess_b.commit()
     finally:
         await sess_a.close()
         await sess_b.close()
