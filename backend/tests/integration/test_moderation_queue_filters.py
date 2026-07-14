@@ -402,23 +402,35 @@ class TestFlagSeverityFiltering:
 
 @pytest.mark.asyncio
 class TestDateRangeFiltering:
-    """Test filtering moderation queue by date range."""
+    """Test filtering moderation queue by date range.
+
+    Datetime params MUST be passed via `params=`, never interpolated into the
+    query string: isoformat() emits a "+00:00" offset, and a raw "+" in a query
+    string decodes to a space server-side, so the value arrives as an invalid
+    datetime and FastAPI 422s before the endpoint is ever reached.
+
+    Cutoffs are also kept strictly between two fixture ages. The fixture's
+    `now` is captured before the test's, so a flag created at exactly N days
+    falls a few microseconds *outside* an N-day cutoff.
+    """
 
     async def test_filter_by_date_from(
         self, async_client: AsyncClient, staff_user_token: str, sample_content_flags
     ):
         """Test filtering flags created after a specific date."""
         headers = {"Authorization": f"Bearer {staff_user_token}"}
-        date_from = (datetime.now(timezone.utc) - timedelta(days=5)).isoformat()
+        date_from = (datetime.now(timezone.utc) - timedelta(days=6)).isoformat()
 
         response = await async_client.get(
-            f"/api/v1/admin/content-flags/?date_from={date_from}&min_score=0", headers=headers
+            "/api/v1/admin/content-flags/",
+            params={"date_from": date_from, "min_score": 0},
+            headers=headers,
         )
 
         assert response.status_code == 200
         data = response.json()
-        # Should exclude flags older than 5 days (the 10-day, 15-day, and 30-day old ones)
-        assert data["total"] == 5
+        # Keeps the 5-day, 3-day, 1-day and 6-hour flags; drops 10/15/30-day
+        assert data["total"] == 4
 
     async def test_filter_by_date_to(
         self, async_client: AsyncClient, staff_user_token: str, sample_content_flags
@@ -428,7 +440,9 @@ class TestDateRangeFiltering:
         date_to = (datetime.now(timezone.utc) - timedelta(days=4)).isoformat()
 
         response = await async_client.get(
-            f"/api/v1/admin/content-flags/?date_to={date_to}&min_score=0", headers=headers
+            "/api/v1/admin/content-flags/",
+            params={"date_to": date_to, "min_score": 0},
+            headers=headers,
         )
 
         assert response.status_code == 200
@@ -445,25 +459,28 @@ class TestDateRangeFiltering:
         date_to = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
 
         response = await async_client.get(
-            f"/api/v1/admin/content-flags/?date_from={date_from}&date_to={date_to}&min_score=0",
+            "/api/v1/admin/content-flags/",
+            params={"date_from": date_from, "date_to": date_to, "min_score": 0},
             headers=headers,
         )
 
         assert response.status_code == 200
         data = response.json()
-        # Should include flags created between 2 and 7 days ago
-        # 5-day, 3-day, and 2-day old flags
-        assert data["total"] == 3
+        # Flags aged between 2 and 7 days: the 5-day and 3-day ones
+        assert data["total"] == 2
 
     async def test_filter_recent_flags_last_24_hours(
         self, async_client: AsyncClient, staff_user_token: str, sample_content_flags
     ):
-        """Test filtering flags from the last 24 hours."""
+        """Test filtering flags from the last day."""
         headers = {"Authorization": f"Bearer {staff_user_token}"}
-        date_from = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+        # 25h, not 24h: the 1-day-old flag sits exactly on a 24h cutoff
+        date_from = (datetime.now(timezone.utc) - timedelta(hours=25)).isoformat()
 
         response = await async_client.get(
-            f"/api/v1/admin/content-flags/?date_from={date_from}&min_score=0", headers=headers
+            "/api/v1/admin/content-flags/",
+            params={"date_from": date_from, "min_score": 0},
+            headers=headers,
         )
 
         assert response.status_code == 200
@@ -479,7 +496,9 @@ class TestDateRangeFiltering:
         date_to = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()
 
         response = await async_client.get(
-            f"/api/v1/admin/content-flags/?date_to={date_to}&min_score=0", headers=headers
+            "/api/v1/admin/content-flags/",
+            params={"date_to": date_to, "min_score": 0},
+            headers=headers,
         )
 
         assert response.status_code == 200
@@ -514,11 +533,8 @@ class TestAssignedModeratorFiltering:
 
         assert response.status_code == 200
         data = response.json()
-        # First moderator resolved 2 flags
-        assert data["total"] == 2
-        for item in data["items"]:
-            # Items returned don't have resolved_by in list response, but verify count
-            pass
+        # First moderator resolved exactly one flag in the fixture (the 5-day spam flag)
+        assert data["total"] == 1
 
     async def test_filter_by_second_moderator(
         self,
@@ -631,15 +647,19 @@ class TestCombinedFilters:
         date_from = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
 
         response = await async_client.get(
-            f"/api/v1/admin/content-flags/?date_from={date_from}&resolved_by={staff_user.email}&min_score=0",
+            "/api/v1/admin/content-flags/",
+            params={
+                "date_from": date_from,
+                "resolved_by": staff_user.email,
+                "min_score": 0,
+            },
             headers=headers,
         )
 
         assert response.status_code == 200
         data = response.json()
-        # First moderator resolved flags that are within last 7 days
-        # Flag 1 (5 days old) and Flag 5 (2 days old)
-        assert data["total"] == 2
+        # The first moderator's only resolved flag (5 days old) is inside the 7-day window
+        assert data["total"] == 1
 
     async def test_combine_all_filters(
         self,
@@ -653,12 +673,14 @@ class TestCombinedFilters:
         date_from = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat()
 
         response = await async_client.get(
-            f"/api/v1/admin/content-flags/"
-            f"?review_type=event_review"
-            f"&status=resolved"
-            f"&min_score=90"
-            f"&date_from={date_from}"
-            f"&resolved_by={staff_user.email}",
+            "/api/v1/admin/content-flags/",
+            params={
+                "review_type": "event_review",
+                "status": "resolved",
+                "min_score": 90,
+                "date_from": date_from,
+                "resolved_by": staff_user.email,
+            },
             headers=headers,
         )
 
@@ -751,7 +773,7 @@ class TestAuthorizationAndEdgeCases:
         assert data["page"] == 1
         assert data["per_page"] == 2
         assert len(data["items"]) == 2
-        assert data["total"] == 8
+        assert data["total"] == 7
         assert data["total_pages"] == 4
 
         # Get second page

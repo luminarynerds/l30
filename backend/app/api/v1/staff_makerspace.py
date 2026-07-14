@@ -25,37 +25,86 @@ from ...core.pagination_config import PaginationDefaults
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.makerspace import (
-    ResourceType, ResourceStatus, MakerspaceReservationStatus, JobStatus, JobPriority,
-    CertificationStatus, MakerspaceIncidentSeverity, MaintenanceType, MaintenanceStatus,
-    PaymentStatus
+    ResourceType,
+    ResourceStatus,
+    MakerspaceReservationStatus,
+    JobStatus,
+    JobPriority,
+    CertificationStatus,
+    MakerspaceIncidentSeverity,
+    MaintenanceType,
+    MaintenanceStatus,
+    PaymentStatus,
 )
 from ...models.user import User
 from ...schemas.makerspace import (
-    MakerspaceResourceCreate, MakerspaceResourceUpdate, MakerspaceResourceResponse,
-    CertificationTypeCreate, CertificationTypeUpdate, CertificationTypeResponse,
-    CertificationCreate, CertificationUpdate, CertificationResponse, CertificationWithDetails,
-    ReservationResponse, ReservationWithDetails, ReservationCheckIn, ReservationCheckOut,
-    JobResponse, JobWithDetails, JobReview, JobStatusUpdate, JobComplete, JobPickup,
-    ConsumableCreate, ConsumableUpdate, ConsumableResponse, ConsumableStockAdjustment,
-    ConsumableUsageResponse, ConsumableUsageWithDetails,
-    SafetyIncidentCreate, SafetyIncidentUpdate, SafetyIncidentResponse,
-    SafetyIncidentWithDetails, SafetyIncidentResolve,
-    MaintenanceCreate, MaintenanceUpdate, MaintenanceResponse,
-    MaintenanceWithDetails, MaintenanceComplete,
-    PaymentCreate, PaymentResponse, PaymentRefund,
-    ResourceUtilizationReport, RevenueReport, PopularEquipmentReport, IncidentSummaryReport,
+    MakerspaceResourceCreate,
+    MakerspaceResourceUpdate,
+    MakerspaceResourceResponse,
+    CertificationTypeCreate,
+    CertificationTypeUpdate,
+    CertificationTypeResponse,
+    CertificationCreate,
+    CertificationUpdate,
+    CertificationResponse,
+    CertificationWithDetails,
+    ReservationResponse,
+    ReservationWithDetails,
+    ReservationCheckIn,
+    ReservationCheckOut,
+    JobResponse,
+    JobWithDetails,
+    JobReview,
+    JobStatusUpdate,
+    JobComplete,
+    JobPickup,
+    ConsumableCreate,
+    ConsumableUpdate,
+    ConsumableResponse,
+    ConsumableStockAdjustment,
+    ConsumableUsageResponse,
+    ConsumableUsageWithDetails,
+    SafetyIncidentCreate,
+    SafetyIncidentUpdate,
+    SafetyIncidentResponse,
+    SafetyIncidentWithDetails,
+    SafetyIncidentResolve,
+    MaintenanceCreate,
+    MaintenanceUpdate,
+    MaintenanceResponse,
+    MaintenanceWithDetails,
+    MaintenanceComplete,
+    PaymentCreate,
+    PaymentResponse,
+    PaymentRefund,
+    ResourceUtilizationReport,
+    RevenueReport,
+    PopularEquipmentReport,
+    IncidentSummaryReport,
     # Staff list response schemas
-    StaffResourceListResponse, StaffCertificationListResponse, StaffCertificationListItem,
-    StaffReservationListResponse, StaffJobListResponse, StaffConsumableListResponse,
-    StaffIncidentListResponse, StaffIncidentListItem,
-    StaffMaintenanceListResponse, StaffMaintenanceListItem,
-    StaffRevenueReportResponse, StaffIncidentSummaryReportResponse,
+    StaffResourceListResponse,
+    StaffCertificationListResponse,
+    StaffCertificationListItem,
+    StaffReservationListResponse,
+    StaffJobListResponse,
+    StaffConsumableListResponse,
+    StaffIncidentListResponse,
+    StaffIncidentListItem,
+    StaffMaintenanceListResponse,
+    StaffMaintenanceListItem,
+    StaffRevenueReportResponse,
+    StaffIncidentSummaryReportResponse,
 )
 from ...services.makerspace_service import (
-    MakerspaceResourceService, CertificationService,
-    ReservationService, JobQueueService, ConsumableService,
-    SafetyIncidentService, MaintenanceService,
-    MakerspacePaymentService, MakerspaceReportsService
+    MakerspaceResourceService,
+    CertificationService,
+    ReservationService,
+    JobQueueService,
+    ConsumableService,
+    SafetyIncidentService,
+    MaintenanceService,
+    MakerspacePaymentService,
+    MakerspaceReportsService,
 )
 from .dependencies import require_staff
 
@@ -68,6 +117,7 @@ router = APIRouter(prefix="/staff/makerspace", tags=["staff-makerspace"])
 # Resource Management
 # =============================================================================
 
+
 @router.get("/resources", response_model=StaffResourceListResponse)
 @limiter.limit("60/minute")
 async def list_all_resources(
@@ -76,7 +126,9 @@ async def list_all_resources(
     status: ResourceStatus | None = Query(None),
     is_active: bool | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ) -> StaffResourceListResponse:
@@ -87,18 +139,20 @@ async def list_all_resources(
         status=status,
         is_active=is_active,
         page=page,
-        per_page=per_page
+        per_page=per_page,
     )
 
     return StaffResourceListResponse(
         items=[MakerspaceResourceResponse.model_validate(r) for r in resources],
         total=total,
         page=page,
-        per_page=per_page
+        per_page=per_page,
     )
 
 
-@router.post("/resources", response_model=MakerspaceResourceResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/resources", response_model=MakerspaceResourceResponse, status_code=status.HTTP_201_CREATED
+)
 @limiter.limit("10/minute")
 async def create_resource(
     request: Request,
@@ -108,9 +162,7 @@ async def create_resource(
 ):
     """Create a new resource."""
     resource = await MakerspaceResourceService.create(
-        db,
-        data=resource_data.model_dump(),
-        created_by_id=current_user.id
+        db, data=resource_data.model_dump(), created_by_id=current_user.id
     )
     logger.info(f"Resource created: {resource.name} by user {current_user.id}")
     return MakerspaceResourceResponse.model_validate(resource)
@@ -131,9 +183,7 @@ async def update_resource(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
 
     resource = await MakerspaceResourceService.update(
-        db,
-        resource,
-        data=resource_data.model_dump(exclude_unset=True)
+        db, resource, data=resource_data.model_dump(exclude_unset=True)
     )
     logger.info(f"Resource updated: {resource.name} by user {current_user.id}")
     return MakerspaceResourceResponse.model_validate(resource)
@@ -163,7 +213,12 @@ async def update_resource_status(
 # Certification Type Management
 # =============================================================================
 
-@router.post("/certification-types", response_model=CertificationTypeResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/certification-types",
+    response_model=CertificationTypeResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("10/minute")
 async def create_certification_type(
     request: Request,
@@ -191,7 +246,9 @@ async def update_certification_type(
     """Update a certification type."""
     cert_type = await CertificationService.get_certification_type_by_id(db, type_id)
     if not cert_type:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Certification type not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Certification type not found"
+        )
 
     for key, value in cert_data.model_dump(exclude_unset=True).items():
         if value is not None:
@@ -206,6 +263,7 @@ async def update_certification_type(
 # Patron Certification Management
 # =============================================================================
 
+
 @router.get("/certifications", response_model=StaffCertificationListResponse)
 @limiter.limit("60/minute")
 async def list_certifications(
@@ -214,7 +272,9 @@ async def list_certifications(
     certification_type_id: int | None = Query(None),
     status: CertificationStatus | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ) -> StaffCertificationListResponse:
@@ -245,10 +305,9 @@ async def list_certifications(
 
     offset = (page - 1) * per_page
     query = (
-        query
-        .options(
+        query.options(
             selectinload(MakerspaceCertification.user),
-            selectinload(MakerspaceCertification.certification_type)
+            selectinload(MakerspaceCertification.certification_type),
         )
         .offset(offset)
         .limit(per_page)
@@ -267,12 +326,7 @@ async def list_certifications(
         cert_data["user_name"] = cert.user.full_name if cert.user else None
         items.append(StaffCertificationListItem(**cert_data))
 
-    return StaffCertificationListResponse(
-        items=items,
-        total=total,
-        page=page,
-        per_page=per_page
-    )
+    return StaffCertificationListResponse(items=items, total=total, page=page, per_page=per_page)
 
 
 @router.post("/certifications/{user_id}/certify", response_model=CertificationResponse)
@@ -293,7 +347,9 @@ async def certify_user(
     for cert in existing_certs:
         if cert.certification_type_id == certification_type_id:
             if cert.status == CertificationStatus.active:
-                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User is already certified")
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST, detail="User is already certified"
+                )
             cert_to_update = cert
             break
 
@@ -327,9 +383,7 @@ async def suspend_certification(
     if not certification:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Certification not found")
 
-    await CertificationService.suspend_certification(
-        db, certification, current_user.id, reason
-    )
+    await CertificationService.suspend_certification(db, certification, current_user.id, reason)
 
     logger.info(f"Certification {certification_id} suspended by user {current_user.id}")
     return {"message": "Certification suspended"}
@@ -382,6 +436,7 @@ async def get_expiring_certifications(
 # Reservation Management
 # =============================================================================
 
+
 @router.get("/reservations", response_model=StaffReservationListResponse)
 @limiter.limit("60/minute")
 async def list_reservations(
@@ -392,7 +447,9 @@ async def list_reservations(
     start_date: date | None = Query(None),
     end_date: date | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ) -> StaffReservationListResponse:
@@ -405,7 +462,7 @@ async def list_reservations(
         start_date=start_date,
         end_date=end_date,
         page=page,
-        per_page=per_page
+        per_page=per_page,
     )
 
     items = []
@@ -417,12 +474,7 @@ async def list_reservations(
         r_data["resource_type"] = r.resource.resource_type if r.resource else None
         items.append(ReservationWithDetails(**r_data))
 
-    return StaffReservationListResponse(
-        items=items,
-        total=total,
-        page=page,
-        per_page=per_page
-    )
+    return StaffReservationListResponse(items=items, total=total, page=page, per_page=per_page)
 
 
 @router.post("/reservations/{reservation_id}/approve", response_model=ReservationResponse)
@@ -440,9 +492,7 @@ async def approve_reservation(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     try:
-        reservation = await ReservationService.approve(
-            db, reservation, current_user.id, notes
-        )
+        reservation = await ReservationService.approve(db, reservation, current_user.id, notes)
         logger.info(f"Reservation {reservation_id} approved by user {current_user.id}")
         return ReservationResponse.model_validate(reservation)
     except ValueError as e:
@@ -464,9 +514,7 @@ async def check_in_reservation(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     try:
-        reservation = await ReservationService.check_in(
-            db, reservation, check_in_data.notes
-        )
+        reservation = await ReservationService.check_in(db, reservation, check_in_data.notes)
         logger.info(f"Reservation {reservation_id} checked in by user {current_user.id}")
         return ReservationResponse.model_validate(reservation)
     except ValueError as e:
@@ -526,6 +574,7 @@ async def mark_no_show(
 # Job Queue Management
 # =============================================================================
 
+
 @router.get("/jobs", response_model=StaffJobListResponse)
 @limiter.limit("60/minute")
 async def list_jobs(
@@ -535,7 +584,9 @@ async def list_jobs(
     status: JobStatus | None = Query(None),
     priority: JobPriority | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ) -> StaffJobListResponse:
@@ -547,7 +598,7 @@ async def list_jobs(
         status=status,
         priority=priority,
         page=page,
-        per_page=per_page
+        per_page=per_page,
     )
 
     items = []
@@ -558,12 +609,7 @@ async def list_jobs(
         j_data["resource_name"] = job.resource.name if job.resource else None
         items.append(JobWithDetails(**j_data))
 
-    return StaffJobListResponse(
-        items=items,
-        total=total,
-        page=page,
-        per_page=per_page
-    )
+    return StaffJobListResponse(items=items, total=total, page=page, per_page=per_page)
 
 
 @router.get("/jobs/queue", response_model=list[JobWithDetails])
@@ -607,7 +653,7 @@ async def review_job(
         estimates = {
             "print_time_minutes": review.estimated_print_time_minutes,
             "material_grams": review.estimated_material_grams,
-            "cost": review.estimated_cost
+            "cost": review.estimated_cost,
         }
 
     try:
@@ -618,26 +664,32 @@ async def review_job(
             approved=review.approved,
             notes=review.notes,
             rejection_reason=review.rejection_reason,
-            estimates=estimates
+            estimates=estimates,
         )
-        logger.info(
-            f"Job {job.job_number} {'approved' if review.approved else 'rejected'} "
-            f"by user {current_user.id}"
-        )
-
-        # Send approval/rejection notification
-        try:
-            from ...services.makerspace_notification_service import MakerspaceNotificationService
-            if review.approved:
-                await MakerspaceNotificationService.notify_job_approved(db, job)
-            else:
-                await MakerspaceNotificationService.notify_job_rejected(db, job)
-        except Exception as e:  # noqa: BLE001  # best-effort job review notification
-            logger.warning(f"Failed to send job review notification: {e}")
-
-        return JobResponse.model_validate(job)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
+
+    logger.info(
+        f"Job {job.job_number} {'approved' if review.approved else 'rejected'} "
+        f"by user {current_user.id}"
+    )
+
+    # Serialize before notifying: the notification commits, which expires `job`, and
+    # serializing an expired instance lazy-loads outside the greenlet context.
+    response = JobResponse.model_validate(job)
+
+    # Send approval/rejection notification
+    try:
+        from ...services.makerspace_notification_service import MakerspaceNotificationService
+
+        if review.approved:
+            await MakerspaceNotificationService.notify_job_approved(db, job)
+        else:
+            await MakerspaceNotificationService.notify_job_rejected(db, job)
+    except Exception as e:  # noqa: BLE001  # best-effort job review notification
+        logger.warning(f"Failed to send job review notification: {e}")
+
+    return response
 
 
 @router.post("/jobs/{job_id}/start", response_model=JobResponse)
@@ -686,7 +738,7 @@ async def complete_job(
             actual_time_minutes=completion.actual_print_time_minutes,
             actual_material_grams=completion.actual_material_grams,
             consumables_used=consumables,
-            notes=completion.notes
+            notes=completion.notes,
         )
         logger.info(f"Job {job.job_number} completed by user {current_user.id}")
         return JobResponse.model_validate(job)
@@ -709,18 +761,24 @@ async def mark_ready_pickup(
 
     try:
         job = await JobQueueService.mark_ready_for_pickup(db, job)
-        logger.info(f"Job {job.job_number} marked ready for pickup by user {current_user.id}")
-
-        # Send ready-for-pickup notification
-        try:
-            from ...services.makerspace_notification_service import MakerspaceNotificationService
-            await MakerspaceNotificationService.notify_job_ready_pickup(db, job)
-        except Exception as e:  # noqa: BLE001  # best-effort pickup notification
-            logger.warning(f"Failed to send ready-for-pickup notification: {e}")
-
-        return JobResponse.model_validate(job)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
+
+    logger.info(f"Job {job.job_number} marked ready for pickup by user {current_user.id}")
+
+    # Serialize before notifying: the notification commits, which expires `job`, and
+    # serializing an expired instance lazy-loads outside the greenlet context.
+    response = JobResponse.model_validate(job)
+
+    # Send ready-for-pickup notification
+    try:
+        from ...services.makerspace_notification_service import MakerspaceNotificationService
+
+        await MakerspaceNotificationService.notify_job_ready_pickup(db, job)
+    except Exception as e:  # noqa: BLE001  # best-effort pickup notification
+        logger.warning(f"Failed to send ready-for-pickup notification: {e}")
+
+    return response
 
 
 @router.post("/jobs/{job_id}/pickup", response_model=JobResponse)
@@ -785,6 +843,7 @@ async def reorder_queue(
 # Consumables Inventory
 # =============================================================================
 
+
 @router.get("/consumables", response_model=StaffConsumableListResponse)
 @limiter.limit("60/minute")
 async def list_consumables(
@@ -794,7 +853,9 @@ async def list_consumables(
     low_stock_only: bool = Query(False),
     is_active: bool | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ) -> StaffConsumableListResponse:
@@ -806,14 +867,14 @@ async def list_consumables(
         is_active=is_active,
         low_stock_only=low_stock_only,
         page=page,
-        per_page=per_page
+        per_page=per_page,
     )
 
     return StaffConsumableListResponse(
         items=[ConsumableResponse.model_validate(c) for c in consumables],
         total=total,
         page=page,
-        per_page=per_page
+        per_page=per_page,
     )
 
 
@@ -883,8 +944,7 @@ async def adjust_consumable_stock(
             db, consumable, adjustment.quantity, adjustment.reason
         )
         logger.info(
-            f"Stock adjusted for {consumable.name}: {adjustment.quantity} "
-            f"by user {current_user.id}"
+            f"Stock adjusted for {consumable.name}: {adjustment.quantity} by user {current_user.id}"
         )
         return ConsumableResponse.model_validate(consumable)
     except ValueError as e:
@@ -894,6 +954,7 @@ async def adjust_consumable_stock(
 # =============================================================================
 # Safety Incidents
 # =============================================================================
+
 
 @router.get("/incidents", response_model=StaffIncidentListResponse)
 @limiter.limit("60/minute")
@@ -905,7 +966,9 @@ async def list_incidents(
     start_date: date | None = Query(None),
     end_date: date | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ) -> StaffIncidentListResponse:
@@ -918,7 +981,7 @@ async def list_incidents(
         start_date=start_date,
         end_date=end_date,
         page=page,
-        per_page=per_page
+        per_page=per_page,
     )
 
     items = []
@@ -927,15 +990,12 @@ async def list_incidents(
         i_data["resource_name"] = incident.resource.name if incident.resource else None
         items.append(StaffIncidentListItem(**i_data))
 
-    return StaffIncidentListResponse(
-        items=items,
-        total=total,
-        page=page,
-        per_page=per_page
-    )
+    return StaffIncidentListResponse(items=items, total=total, page=page, per_page=per_page)
 
 
-@router.post("/incidents", response_model=SafetyIncidentResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/incidents", response_model=SafetyIncidentResponse, status_code=status.HTTP_201_CREATED
+)
 @limiter.limit("30/minute")
 async def create_incident(
     request: Request,
@@ -945,9 +1005,7 @@ async def create_incident(
 ):
     """Report a safety incident."""
     incident = await SafetyIncidentService.create(
-        db,
-        reported_by_id=current_user.id,
-        data=incident_data.model_dump()
+        db, reported_by_id=current_user.id, data=incident_data.model_dump()
     )
     logger.warning(f"Safety incident {incident.incident_number} reported by user {current_user.id}")
     return SafetyIncidentResponse.model_validate(incident)
@@ -987,9 +1045,7 @@ async def resolve_incident(
     if not incident:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found")
 
-    await SafetyIncidentService.resolve(
-        db, incident, current_user.id, resolution.resolution_notes
-    )
+    await SafetyIncidentService.resolve(db, incident, current_user.id, resolution.resolution_notes)
     logger.info(f"Incident {incident.incident_number} resolved by user {current_user.id}")
     return {"message": "Incident resolved"}
 
@@ -997,6 +1053,7 @@ async def resolve_incident(
 # =============================================================================
 # Maintenance
 # =============================================================================
+
 
 @router.get("/maintenance", response_model=StaffMaintenanceListResponse)
 @limiter.limit("60/minute")
@@ -1008,7 +1065,9 @@ async def list_maintenance(
     start_date: date | None = Query(None),
     end_date: date | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ) -> StaffMaintenanceListResponse:
@@ -1021,7 +1080,7 @@ async def list_maintenance(
         start_date=start_date,
         end_date=end_date,
         page=page,
-        per_page=per_page
+        per_page=per_page,
     )
 
     items = []
@@ -1030,12 +1089,7 @@ async def list_maintenance(
         m_data["resource_name"] = m.resource.name if m.resource else None
         items.append(StaffMaintenanceListItem(**m_data))
 
-    return StaffMaintenanceListResponse(
-        items=items,
-        total=total,
-        page=page,
-        per_page=per_page
-    )
+    return StaffMaintenanceListResponse(items=items, total=total, page=page, per_page=per_page)
 
 
 @router.get("/maintenance/overdue", response_model=list[MaintenanceWithDetails])
@@ -1077,7 +1131,9 @@ async def get_upcoming_maintenance(
     return results
 
 
-@router.post("/maintenance", response_model=MaintenanceResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/maintenance", response_model=MaintenanceResponse, status_code=status.HTTP_201_CREATED
+)
 @limiter.limit("30/minute")
 async def schedule_maintenance(
     request: Request,
@@ -1087,11 +1143,11 @@ async def schedule_maintenance(
 ):
     """Schedule a maintenance task."""
     maintenance = await MaintenanceService.schedule(
-        db,
-        scheduled_by_id=current_user.id,
-        data=maintenance_data.model_dump()
+        db, scheduled_by_id=current_user.id, data=maintenance_data.model_dump()
     )
-    logger.info(f"Maintenance scheduled for resource {maintenance.resource_id} by user {current_user.id}")
+    logger.info(
+        f"Maintenance scheduled for resource {maintenance.resource_id} by user {current_user.id}"
+    )
     return MaintenanceResponse.model_validate(maintenance)
 
 
@@ -1106,7 +1162,9 @@ async def start_maintenance(
     """Start a maintenance task."""
     maintenance = await MaintenanceService.get_by_id(db, maintenance_id)
     if not maintenance:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Maintenance record not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Maintenance record not found"
+        )
 
     try:
         maintenance = await MaintenanceService.start(db, maintenance, current_user.id)
@@ -1128,7 +1186,9 @@ async def complete_maintenance(
     """Complete a maintenance task."""
     maintenance = await MaintenanceService.get_by_id(db, maintenance_id)
     if not maintenance:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Maintenance record not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Maintenance record not found"
+        )
 
     try:
         maintenance = await MaintenanceService.complete(
@@ -1139,7 +1199,7 @@ async def complete_maintenance(
             parts_cost=completion.parts_cost,
             labor_hours=completion.labor_hours,
             next_maintenance_date=completion.next_maintenance_date,
-            notes=completion.notes
+            notes=completion.notes,
         )
         logger.info(f"Maintenance {maintenance_id} completed by user {current_user.id}")
         return MaintenanceResponse.model_validate(maintenance)
@@ -1150,6 +1210,7 @@ async def complete_maintenance(
 # =============================================================================
 # Payments
 # =============================================================================
+
 
 @router.post("/payments", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
@@ -1168,7 +1229,7 @@ async def create_payment(
         processed_by_id=current_user.id,
         reservation_id=payment_data.reservation_id,
         job_id=payment_data.job_id,
-        notes=payment_data.notes
+        notes=payment_data.notes,
     )
     logger.info(f"Payment {payment.receipt_number} recorded by user {current_user.id}")
     return PaymentResponse.model_validate(payment)
@@ -1193,7 +1254,9 @@ async def refund_payment(
         payment = await MakerspacePaymentService.refund(
             db, payment, refund_data.amount, refund_data.reason, current_user.id
         )
-        logger.info(f"Refund of ${refund_data.amount} for payment {payment_id} by user {current_user.id}")
+        logger.info(
+            f"Refund of ${refund_data.amount} for payment {payment_id} by user {current_user.id}"
+        )
         return PaymentResponse.model_validate(payment)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -1202,6 +1265,7 @@ async def refund_payment(
 # =============================================================================
 # Reports
 # =============================================================================
+
 
 @router.get("/reports/utilization", response_model=list[dict])
 @limiter.limit("30/minute")
@@ -1244,9 +1308,7 @@ async def get_popular_equipment_report(
     current_user: User = Depends(require_staff),
 ):
     """Get popular equipment report."""
-    return await MakerspaceReportsService.get_popular_equipment(
-        db, start_date, end_date, limit
-    )
+    return await MakerspaceReportsService.get_popular_equipment(db, start_date, end_date, limit)
 
 
 @router.get("/reports/incidents", response_model=StaffIncidentSummaryReportResponse)
