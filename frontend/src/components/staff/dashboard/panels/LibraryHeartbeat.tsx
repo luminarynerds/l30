@@ -54,7 +54,7 @@ export default function LibraryHeartbeat() {
         {stats.map((s) => (
           <div key={s.label}>
             <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{s.value}</div>
-            <div className="text-xs text-earth-600">{s.label}</div>
+            <div className="text-xs text-earth-600 dark:text-earth-300">{s.label}</div>
           </div>
         ))}
       </div>
