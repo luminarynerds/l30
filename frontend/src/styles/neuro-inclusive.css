@@ -900,3 +900,33 @@
 .focus-mode [data-focus-hide] {
   display: none !important;
 }
+
+/* ===============================================
+   HIGH CONTRAST x muted palette companions
+   .muted-colors and .quiet-mode declare dark surface tokens as their
+   base (each with a .light companion) but shipped no .high-contrast
+   companion. They load after index.css's .high-contrast block at equal
+   (0,1,0) specificity, so they re-darkened --card-white / --bg-cream while
+   the high-contrast rules still forced text to #222/#000 -> ~1.05:1
+   contrast for anyone running high-contrast + a muted palette. These
+   (0,2,0) companions let high-contrast win the surface, as it must.
+   Scoped :not(.dark) so the existing .dark.high-contrast path is untouched.
+   =============================================== */
+.muted-colors.high-contrast:not(.dark),
+.quiet-mode.high-contrast:not(.dark) {
+  --bg-cream: #FFFFFF;
+  --text-dark: #000000;
+  --accent-rose: #B22222;
+  --accent-rose-light: #CC3333;
+  --card-white: #FFFFFF;
+  --border-light: #000000;
+  --text-muted: #222222;
+  --text-muted-light: #333333;
+  --ai-blue: #005500;
+  --foundation-green: #005500;
+  --text-heading: #000000;
+  --border-medium: #000000;
+  --border-subtle: #555555;
+  --focus-ring-color: #0000FF;
+  --shadow-soft: 0 1px 0 0 rgba(0, 0, 0, 0.5);
+}
