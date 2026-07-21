@@ -1620,3 +1620,15 @@ article p,
     text-align: center;
   }
 }
+
+/* ============================================================================
+   Dark-mode muted-text AA floor
+   text-lsc-dark/40 dark:text-lsc-cream/40 (tertiary) and /50 (secondary) are
+   the app's muted-text utilities. In dark mode, cream at 40%/50% opacity on
+   dark surfaces (earth-700/800/900) falls to ~3.3-4.2:1, under WCAG AA 4.5.
+   Raise the dark-mode alpha floor just enough to clear AA on elevated
+   (earth-700) surfaces; light mode and /60+ untouched. Uses --brand-surface-rgb
+   so it tracks the tenant/theme surface color.
+   ============================================================================ */
+.dark .dark\:text-lsc-cream\/40 { color: rgb(var(--brand-surface-rgb, 240 236 240) / 0.64) !important; }
+.dark .dark\:text-lsc-cream\/50 { color: rgb(var(--brand-surface-rgb, 240 236 240) / 0.68) !important; }
