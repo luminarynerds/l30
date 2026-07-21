@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useEffect, useRef } from "react"
-import { Bot, Save, Loader2, ToggleLeft, ToggleRight, Edit3 } from "lucide-react"
+import { Bot, Save, Loader2, ToggleLeft, ToggleRight, Edit3, Lock, MapPin } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { SectionCard, Label, InputField, TextArea, PrimaryButton } from "./ai-settings-primitives"
 import type { AITool } from "./types"
@@ -173,33 +173,32 @@ export function ToolsTab({
 
       {!editingTool && aiTools.map((tool) => (
         <SectionCard key={tool.tool_id} className={tool.enabled ? undefined : "opacity-70"}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Bot className="h-5 w-5 text-lsc-rose" />
-              <div>
-                <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{tool.name}</h4>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 font-mono">{tool.tool_id}</p>
-              </div>
-              <span className={`px-2 py-0.5 rounded-full text-xs ${tool.enabled ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300" : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300"}`}>
-                {tool.enabled ? "Active" : "Disabled"}
+          {/* Identity + status + actions */}
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <span aria-hidden="true" className="flex-none grid place-items-center w-10 h-10 rounded-xl bg-lsc-rose/10 text-lsc-rose">
+                <Bot className="h-5 w-5" />
               </span>
-              {tool.block_for_minors && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">
-                  Adults only
-                </span>
-              )}
-              {tool.requires_parental_consent && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">
-                  Parental consent
-                </span>
-              )}
-              {(tool.block_for_patron_types?.length ?? 0) > 0 && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">
-                  Blocks: {tool.block_for_patron_types.join(", ")}
-                </span>
-              )}
+              <div className="min-w-0">
+                <h4 className="font-serif font-semibold text-xl leading-tight text-lsc-dark dark:text-lsc-cream">{tool.name}</h4>
+                <p className="mt-0.5 text-xs font-mono text-lsc-dark/60 dark:text-lsc-cream/60">{tool.tool_id}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${tool.enabled ? "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300" : "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300"}`}>
+                    {tool.enabled ? "Active" : "Disabled"}
+                  </span>
+                  {tool.block_for_minors && (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">Adults only</span>
+                  )}
+                  {tool.requires_parental_consent && (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">Parental consent</span>
+                  )}
+                  {(tool.block_for_patron_types?.length ?? 0) > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-200">Blocks: {tool.block_for_patron_types.join(", ")}</span>
+                  )}
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-none">
               <button
                 onClick={() => onToggleTool(tool.tool_id, !tool.enabled)}
                 className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
@@ -218,14 +217,46 @@ export function ToolsTab({
               </button>
             </div>
           </div>
-          <div className="mt-2 grid md:grid-cols-4 gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            <div><span className="font-medium">Model:</span> <span className="font-mono">{tool.model}</span></div>
-            <div><span className="font-medium">Temp:</span> {tool.temperature}</div>
-            <div><span className="font-medium">Max Tokens:</span> {tool.max_tokens}</div>
-            <div><span className="font-medium">Usage:</span> {tool.usage_count} chats</div>
-          </div>
+
+          {/* Labeled metric cells; 1px gaps reveal the border color as dividers */}
+          <dl className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-px overflow-hidden rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-border dark:bg-earth-700">
+            <div className="bg-lsc-white dark:bg-earth-800 px-4 py-3">
+              <dt className="text-[10px] uppercase tracking-wider font-semibold text-lsc-dark/50 dark:text-lsc-cream/50">Model</dt>
+              <dd className="mt-0.5 text-sm font-mono text-lsc-dark dark:text-lsc-cream">{tool.model}</dd>
+            </div>
+            <div className="bg-lsc-white dark:bg-earth-800 px-4 py-3">
+              <dt className="text-[10px] uppercase tracking-wider font-semibold text-lsc-dark/50 dark:text-lsc-cream/50">Temperature</dt>
+              <dd className="mt-0.5 text-sm font-mono tabular-nums text-lsc-dark dark:text-lsc-cream">{tool.temperature}</dd>
+            </div>
+            <div className="bg-lsc-white dark:bg-earth-800 px-4 py-3">
+              <dt className="text-[10px] uppercase tracking-wider font-semibold text-lsc-dark/50 dark:text-lsc-cream/50">Max tokens</dt>
+              <dd className="mt-0.5 text-sm font-mono tabular-nums text-lsc-dark dark:text-lsc-cream">{tool.max_tokens}</dd>
+            </div>
+            <div className="bg-lsc-white dark:bg-earth-800 px-4 py-3">
+              <dt className="text-[10px] uppercase tracking-wider font-semibold text-lsc-dark/50 dark:text-lsc-cream/50">Usage</dt>
+              <dd className="mt-0.5 text-sm tabular-nums text-lsc-dark dark:text-lsc-cream">{tool.usage_count} {tool.usage_count === 1 ? "chat" : "chats"}</dd>
+            </div>
+          </dl>
+
+          {/* Access + description */}
+          {(tool.requires_auth || tool.in_library_only) && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {tool.requires_auth && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-lsc-cream dark:bg-earth-900 border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <Lock aria-hidden="true" className="h-3.5 w-3.5" />
+                  Requires sign-in
+                </span>
+              )}
+              {tool.in_library_only && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-lsc-cream dark:bg-earth-900 border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
+                  In-library only
+                </span>
+              )}
+            </div>
+          )}
           {tool.description && (
-            <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{tool.description}</p>
+            <p className="mt-3 max-w-prose text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{tool.description}</p>
           )}
         </SectionCard>
       ))}
