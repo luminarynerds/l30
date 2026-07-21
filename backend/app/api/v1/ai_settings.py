@@ -31,6 +31,12 @@ def _validate_ollama_url(url: str) -> None:
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https"):
         raise HTTPException(status_code=400, detail="Invalid Ollama URL scheme")
+    # The operator-configured default (from env OLLAMA_BASE_URL, not user input)
+    # is trusted even when it resolves to a Docker-gateway/internal address.
+    # User-supplied override URLs still fall through to the SSRF checks below.
+    _trusted = urlparse(get_settings().ollama_base_url)
+    if (parsed.hostname, parsed.port) == (_trusted.hostname, _trusted.port):
+        return
     # Block cloud metadata and internal networks
     blocked_hosts = ["169.254.169.254", "metadata.google.internal", "metadata.internal"]
     if parsed.hostname in blocked_hosts:
