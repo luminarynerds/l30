@@ -38,7 +38,7 @@ export function AdminShell({
   }
 
   return (
-    <StaffLayout title={title}>
+    <StaffLayout title={title} hideDefaultHeader={!!icon}>
       <div className={`${maxWidth} mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6`}>
         {(icon || subtitle || actions) && (
           <div className="mb-8">
