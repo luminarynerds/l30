@@ -1632,3 +1632,17 @@ article p,
    ============================================================================ */
 .dark .dark\:text-lsc-cream\/40 { color: rgb(var(--brand-surface-rgb, 240 236 240) / 0.64) !important; }
 .dark .dark\:text-lsc-cream\/50 { color: rgb(var(--brand-surface-rgb, 240 236 240) / 0.68) !important; }
+
+/* ============================================================================
+   Dark-mode same-hue semantic badge contrast
+   Status/category/teal badges pair a colored bg (dark:bg-{c}-900/NN) with
+   same-hue -400 text; in dark mode that lands ~4.0-4.1:1 (< WCAG AA). Bump the
+   text to the -300 shade ONLY on the same-hue badge combo (both classes on one
+   element) so the ~600 neutral-surface -400 text uses stay untouched.
+   ============================================================================ */
+.dark [class*="dark:bg-status-danger-900"][class*="dark:text-status-danger-400"]{color:#fca5a5!important}
+.dark [class*="dark:bg-status-success-900"][class*="dark:text-status-success-400"]{color:#86efac!important}
+.dark [class*="dark:bg-status-warning-900"][class*="dark:text-status-warning-400"]{color:#fcd34d!important}
+.dark [class*="dark:bg-status-info-900"][class*="dark:text-status-info-400"]{color:#93c5fd!important}
+.dark [class*="dark:bg-category-900"][class*="dark:text-category-400"]{color:#d8b4fe!important}
+.dark [class*="dark:bg-teal-900"][class*="dark:text-teal-400"]{color:#5eead4!important}
