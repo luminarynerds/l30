@@ -19,6 +19,10 @@ interface StaffLayoutProps {
   subtitle?: string
   actions?: React.ReactNode
   loading?: boolean
+  /** When the caller renders its own desktop title header (e.g. AdminShell with an
+   *  icon), skip StaffLayout's default one so the page has a single h1. The mobile
+   *  sticky bar and everything else are unaffected. */
+  hideDefaultHeader?: boolean
 }
 
 export const StaffLayout: React.FC<StaffLayoutProps> = ({
@@ -27,6 +31,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
   subtitle,
   actions,
   loading = false,
+  hideDefaultHeader = false,
 }) => {
   const { user, isLoading: authLoading } = useAuth()
   const { preferences, updatePreferences } = usePreferences()
@@ -129,7 +134,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
         {/* Page content */}
         <div className="p-4 lg:p-6 space-y-6">
           {/* Page header (desktop - mobile uses sticky bar above) */}
-          {(title || actions) && (
+          {!hideDefaultHeader && (title || actions) && (
             <div className="hidden lg:flex items-center justify-between">
               <div>
                 {title && (
