@@ -430,6 +430,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               {/* Library name — desktop only */}
               <Link
                 to="/"
+                aria-label={t("errors.goHome")}
                 className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors whitespace-normal"
               >
                 {branding.logo_url ? (
