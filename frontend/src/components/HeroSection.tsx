@@ -101,7 +101,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
       <div className={hasHero ? 'relative z-10 max-w-6xl mx-auto px-4 sm:px-6' : 'relative z-10'}>
       {/* Editorial hero */}
-      <div className="mb-16 motion-safe:animate-hero-fade-up-0">
+      <div className="mb-10 md:mb-12 motion-safe:animate-hero-fade-up-0">
         <p className="font-mono text-xs normal-case text-lsc-rose dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
           {branding.tagline || t('home.hero.tagline')}
         </p>
@@ -135,7 +135,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       {/* Search */}
-      <div className="max-w-2xl mb-12 motion-safe:animate-hero-fade-up-3">
+      <div className="max-w-2xl mb-8 md:mb-10 motion-safe:animate-hero-fade-up-3">
         <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
           {searchPrompt}
         </h2>
@@ -215,7 +215,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       {/* Quick actions (secondary) */}
-      <div className="flex flex-wrap gap-x-5 gap-y-2 mb-12 motion-safe:animate-hero-fade-up-2">
+      <div className="flex flex-wrap gap-x-5 gap-y-2 mb-6 md:mb-8 motion-safe:animate-hero-fade-up-2">
         {highlights.map((item) => (
           <Link
             key={item.label}
