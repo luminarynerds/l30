@@ -422,7 +422,7 @@ const DistributionStatus: React.FC<DistributionStatusProps> = ({
                 className={`ml-auto inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
                   dist.status === 'posted'
                     ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-400'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                 }`}
               >
                 {dist.status}

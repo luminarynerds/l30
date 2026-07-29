@@ -167,7 +167,7 @@ export default function StaffQA() {
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               !filterAnswered
                 ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light border border-lsc-border dark:border-earth-700'
-                : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 border border-lsc-border dark:border-earth-700'
+                : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 border border-lsc-border dark:border-earth-700'
             }`}
           >
             {t('components.knowledgeBase.staffQA.filterAll', 'All')}
@@ -178,7 +178,7 @@ export default function StaffQA() {
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               filterAnswered
                 ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 border border-status-success-200 dark:border-status-success-800'
-                : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 border border-lsc-border dark:border-earth-700'
+                : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 border border-lsc-border dark:border-earth-700'
             }`}
           >
             {t('components.knowledgeBase.staffQA.filterAnswered', 'Answered')}

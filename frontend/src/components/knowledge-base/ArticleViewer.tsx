@@ -291,7 +291,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
             className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${
               isBookmarked
                 ? 'bg-status-warning-100 dark:bg-status-warning-900/30 hover:bg-status-warning-200 border border-status-warning-300 dark:border-status-warning-700 text-status-warning-700 dark:text-status-warning-300'
-                : 'bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-700 text-earth-600 dark:text-earth-400'
+                : 'bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-700 text-earth-600 dark:text-earth-300'
             }`}
           >
             <Bookmark className="w-4 h-4" aria-hidden="true" />

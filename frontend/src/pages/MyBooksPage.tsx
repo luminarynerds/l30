@@ -466,7 +466,7 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
                 'px-3 py-1.5 text-sm rounded-lg transition-colors',
                 filter === key
                   ? 'bg-lsc-rose text-white'
-                  : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 hover:bg-earth-200 dark:hover:bg-earth-650'
+                  : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-650'
               )}
             >
               {label}
