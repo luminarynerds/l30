@@ -807,7 +807,7 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
         aria-modal={isDrawerOpen}
         aria-label={t('catalog.filters')}
         // @ts-expect-error inert is valid HTML but not in React 18 types
-        inert={!isDrawerOpen ? true : undefined}
+        inert={isDrawerOpen ? undefined : ''}
       >
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-serif text-base font-bold text-lsc-dark dark:text-lsc-cream">
