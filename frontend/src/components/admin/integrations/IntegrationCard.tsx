@@ -59,9 +59,9 @@ function getStatusDisplay(row: IntegrationRow): StatusDisplay {
   }
   if (row.status === 'error') {
     return {
-      dot: 'bg-status-error-500',
+      dot: 'bg-status-danger-500',
       label: 'Failing',
-      text: 'text-status-error-700 dark:text-status-error-300',
+      text: 'text-status-danger-700 dark:text-status-danger-300',
     }
   }
   // configured but never probed
@@ -124,7 +124,7 @@ export function IntegrationCard({
 
       {/* Error detail (only when failing) */}
       {row.configured && row.status === 'error' && row.last_probe_detail && (
-        <p className="text-xs text-status-error-700 dark:text-status-error-300 bg-status-error-50 dark:bg-status-error-900/20 rounded px-2 py-1 break-words">
+        <p className="text-xs text-status-danger-700 dark:text-status-danger-300 bg-status-danger-50 dark:bg-status-danger-900/20 rounded px-2 py-1 break-words">
           {row.last_probe_detail}
         </p>
       )}

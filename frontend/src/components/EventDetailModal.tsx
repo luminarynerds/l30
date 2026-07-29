@@ -589,7 +589,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 note for events inside 24h. */}
             {upcomingStart && (
               <div
-                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-medium bg-lsc-sage/15 text-lsc-sage-dark dark:bg-lsc-sage/20 dark:text-lsc-sage-light"
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-medium bg-sage-500/15 text-sage-800 dark:bg-sage-500/20 dark:text-sage-300"
                 aria-live="polite"
               >
                 <Clock aria-hidden="true" className="w-5 h-5" />

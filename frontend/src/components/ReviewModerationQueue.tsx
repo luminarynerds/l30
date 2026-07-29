@@ -103,7 +103,7 @@ export const ReviewModerationQueue: React.FC = () => {
       )}
 
       {isError && (
-        <p className="text-status-error-600">Failed to load reviews.</p>
+        <p className="text-status-danger-600">Failed to load reviews.</p>
       )}
 
       {!isLoading && !isError && reviews.length === 0 && (

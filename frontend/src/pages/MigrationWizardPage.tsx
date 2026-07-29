@@ -279,7 +279,7 @@ export default function MigrationWizardPage() {
           {planError && (
             <div role="alert" className="bg-status-danger-50 dark:bg-status-danger-900 border border-status-danger-200 dark:border-status-danger-700 p-4 rounded-lg flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-status-error-600 dark:text-status-danger-300">{planError}</p>
+              <p className="text-sm text-status-danger-600 dark:text-status-danger-300">{planError}</p>
             </div>
           )}
 

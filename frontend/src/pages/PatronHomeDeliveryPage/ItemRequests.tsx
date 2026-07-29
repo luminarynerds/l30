@@ -185,7 +185,7 @@ function ItemRequestForm({
 
   return (
     <form onSubmit={handleSubmit} className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6 space-y-4">
-      <h3 className="font-serif text-md font-semibold text-lsc-dark dark:text-lsc-cream">New Item Request</h3>
+      <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream">New Item Request</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label htmlFor="req-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Request Type</label>

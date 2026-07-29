@@ -137,7 +137,7 @@ export default function PlanDetailsTab({ planForm, setPlanForm, newValue, setNew
               className="px-3 py-1 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-rose-light/50 rounded-full flex items-center gap-2"
             >
               {value}
-              <button onClick={() => removeValue(i)} className="text-lsc-rose hover:text-lsc-rose-800">
+              <button onClick={() => removeValue(i)} className="text-lsc-rose hover:text-brand-700">
                 <X className="h-4 w-4" />
               </button>
             </span>

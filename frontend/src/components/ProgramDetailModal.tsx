@@ -205,7 +205,7 @@ export default function ProgramDetailModal({
                   : (t('programs.printLog.button') || "Print reading log")}
               </button>
               {printError && (
-                <div role="alert" className="text-sm text-status-error-600 dark:text-status-error-400">
+                <div role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400">
                   {printError}
                 </div>
               )}
