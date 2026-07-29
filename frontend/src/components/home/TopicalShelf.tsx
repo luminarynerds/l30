@@ -79,7 +79,7 @@ export default function TopicalShelf({ shelf }: TopicalShelfProps): React.ReactE
         )}
       </div>
 
-      <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6 list-none p-0 m-0">
+      <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5 md:gap-6 list-none p-0 m-0">
         {shelf.items.map((item) => (
           <li key={item.id}>
             <ShelfCard item={item} />
@@ -91,7 +91,7 @@ export default function TopicalShelf({ shelf }: TopicalShelfProps): React.ReactE
         <div>
           <Link
             to={shelf.view_all_href}
-            className="inline-flex items-center gap-2 text-sm font-bold text-sage-700 dark:text-lsc-rose hover:text-sage-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded-sm"
+            className="inline-flex min-h-[44px] items-center gap-2 text-base font-bold text-sage-700 dark:text-lsc-rose hover:text-sage-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded-sm"
           >
             {t('home.shelves.seeMore', 'See more')} <span aria-hidden="true">→</span>
           </Link>

@@ -39,6 +39,7 @@ const HeroPick = lazy(() => import('@/components/home/HeroPick'))
 const TopicalShelf = lazy(() => import('@/components/home/TopicalShelf'))
 const UpcomingProgramsStrip = lazy(() => import('@/components/UpcomingProgramsStrip'))
 const MostRequested = lazy(() => import('@/components/home/MostRequested'))
+const ContinueExploring = lazy(() => import('@/components/home/ContinueExploring'))
 
 
 export default function HomePage(): React.ReactElement {
@@ -169,6 +170,10 @@ export default function HomePage(): React.ReactElement {
         events={eventsData?.data ?? null}
         todayHoursLabel={todayHoursLabel}
       />
+
+      <Suspense fallback={null}>
+        <ContinueExploring />
+      </Suspense>
 
       <section className="max-w-6xl mx-auto px-6">
         <Suspense fallback={null}>

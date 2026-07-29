@@ -2747,6 +2747,8 @@
       "searchButton": "Search",
       "searchLabel": "Search catalog",
       "searchPlaceholder": "Search for a book, author, or movie...",
+      "recentSearch": "recent search",
+      "recentSearches": "Recent searches",
       "subtitle": {
         "closing": "Where librarians know your name and the catalog knows your vibe.",
         "opening": "Come in. Stay as long as you want."
@@ -3024,6 +3026,9 @@
     },
     "today": {
       "title": "Today at the library",
+      "viewEvents": "View events",
+      "bookSpace": "Book a space",
+      "reserveComputer": "Reserve a computer",
       "openUntil": "Open until {{time}}",
       "opensAt": "Opens at {{time}}",
       "closedToday": "Closed today",
@@ -3033,6 +3038,10 @@
       "walkInPlaceholder": "Walk-in tech help this afternoon",
       "comeOnIn": "Come on in",
       "backAt": "Back at {{time}}"
+    },
+    "continue": {
+      "kicker": "Make yourself at home",
+      "title": "Continue exploring"
     },
     "mostRequested": {
       "label": "Most requested",

@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useQuery } from '@tanstack/react-query'
-import { Clock, Monitor, Calendar, HandHelping } from 'lucide-react'
+import { Clock, Monitor, Calendar, HandHelping, ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { getLabMap, type LabMapStation } from '@/api/computer-lab-map-api'
 import type { Event } from '@/api/events-api'
 import type { IsOpenResponse } from '@/api/domains/content/homepage-content-api'
@@ -156,6 +157,17 @@ export default function TodayStrip({
             </li>
           ))}
         </ul>
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-earth-100 dark:border-earth-700/50 pt-4">
+          <Link to="/events" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-sage-700 hover:text-sage-800 dark:text-lsc-rose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 rounded">
+            {t('home.today.viewEvents', 'View events')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link to="/rooms" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-sage-700 hover:text-sage-800 dark:text-lsc-rose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 rounded">
+            {t('home.today.bookSpace', 'Book a space')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link to="/computers" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-sage-700 hover:text-sage-800 dark:text-lsc-rose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 rounded">
+            {t('home.today.reserveComputer', 'Reserve a computer')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   )
