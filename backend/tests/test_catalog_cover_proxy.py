@@ -168,11 +168,12 @@ class TestCoverProxy:
         cached_files = list(isolated_cache_dir.rglob("*"))
         assert any(p.is_file() and not p.name.endswith(".ct") for p in cached_files), cached_files
 
-    async def test_404_when_item_has_no_cover(
+    async def test_returns_no_content_when_item_has_no_cover(
         self, client, item_without_cover, isolated_cache_dir, fake_fetcher
     ):
         response = await client.get(f"/api/v1/catalog/covers/{item_without_cover.id}")
-        assert response.status_code == 404
+        assert response.status_code == 204
+        assert response.content == b""
         assert fake_fetcher.call_count == 0
 
     async def test_404_when_upstream_is_not_allowlisted(

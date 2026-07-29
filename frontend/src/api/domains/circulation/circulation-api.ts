@@ -185,7 +185,10 @@ export async function placeHold(token: string, itemId: number, pickupLocationId?
         throw new Error('Please sign in to place a hold. Please log in and try again.')
       }
       if (error.status === 403) {
-        throw new Error('You do not have permission to place holds. Please contact the library.')
+        // Eligibility checks (expired card, account restriction, or fine block)
+        // supply a patron-safe explanation. Preserve it so the hold dialog can
+        // explain the next step instead of presenting a misleading permission error.
+        throw new Error(error.detail || 'Your account cannot place holds right now. Please contact the library.')
       }
       if (error.status === 409) {
         throw new Error('You already have a hold on this item.')

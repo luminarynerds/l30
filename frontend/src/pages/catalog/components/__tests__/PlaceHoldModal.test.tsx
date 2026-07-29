@@ -125,6 +125,19 @@ describe('PlaceHoldModal — server-side NON_HOLDABLE_STATUSES (422) surfacing',
     expect(alert.textContent).not.toMatch(/unexpected error occurred/i)
   })
 
+  it('renders the eligibility explanation returned by the hold API', async () => {
+    const user = userEvent.setup()
+    const serverMsg = 'Your library card has expired. Please contact the library to renew it.'
+    // placeHold normalizes API errors into Error instances before the modal sees them.
+    mocks.placeHold.mockRejectedValueOnce(new Error(serverMsg))
+
+    renderModal()
+
+    await user.click(screen.getByRole('button', { name: /confirm hold/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(serverMsg)
+  })
+
   it('falls back to the generic friendly message for non-422 errors', async () => {
     const user = userEvent.setup()
     mocks.placeHold.mockRejectedValueOnce(new ApiError('Boom', 500, 'Boom'))
