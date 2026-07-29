@@ -67,7 +67,7 @@ export function getStatusConfig(status: string): { label: string; className: str
       }
     case 'on_hold':
       return {
-        label: 'On Hold',
+        label: 'Reserved',
         icon: 'Users',
         className: 'bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light/80',
         description: 'This item is reserved for another patron who is waiting to pick it up. You can still place a hold to be next in line.',
