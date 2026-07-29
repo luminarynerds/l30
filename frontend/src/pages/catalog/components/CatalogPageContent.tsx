@@ -393,17 +393,17 @@ export default function CatalogPage(): React.ReactElement {
           <MobileFilterButton onClick={() => setIsDrawerOpen(true)} activeCount={activeFilterChips.length} />
 
           {/* Results bar: count + sort + view toggle */}
-          <div className="flex justify-between items-center mb-4 gap-3 flex-wrap">
+          <div className="mb-4 flex flex-col items-start gap-3 lg:flex-row lg:items-center lg:justify-between">
             <span className="text-sm font-bold text-lsc-dark/80 dark:text-lsc-cream/80">
               {data ? formatResultsCount(data.total) : ''}
             </span>
-            <div className="flex flex-wrap items-center justify-end gap-[10px]">
+            <div className="flex w-full flex-wrap items-center justify-start gap-2 lg:w-auto lg:justify-end">
               <select
                 id="sort-select"
                 value={currentSortValue}
                 onChange={(e) => handleSortChange(e.target.value)}
                 aria-label={t('aria.catalogContent.sortResultsBy')}
-                className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose cursor-pointer"
+                className="max-w-full px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose cursor-pointer"
               >
                 {SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
