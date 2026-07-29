@@ -13,7 +13,7 @@ import { listBranches } from '@/api/branch-api'
 import { getLibrarySchemaOrg } from '@/api/domains/catalog/linked-data-api'
 import { getHomePage } from '@/api/home'
 import { useAuth } from '@/contexts/AuthContext'
-import { ArrowRight, Heart } from 'lucide-react'
+import { ArrowRight, CircleHelp, Heart, MapPin, Search } from 'lucide-react'
 
 import HeroSection from '../components/HeroSection'
 import LibraryPulse from '@/components/LibraryPulse'
@@ -169,6 +169,67 @@ export default function HomePage(): React.ReactElement {
       )}
     <div className="space-y-12 md:space-y-16">
       <HeroSection onSearch={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
+
+      <section
+        aria-labelledby="start-here-heading"
+        className="max-w-6xl mx-auto px-6"
+      >
+        <div className="grid gap-6 rounded-xl border border-earth-200 bg-lsc-white p-6 shadow-soft-sm dark:border-earth-700 dark:bg-earth-800/40 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] md:p-8">
+          <div className="max-w-sm space-y-3">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-earth-700 dark:text-earth-400">
+              {t('home.startHere.eyebrow', 'A calm place to begin')}
+            </p>
+            <h2 id="start-here-heading" className="font-serif text-3xl leading-tight text-lsc-dark dark:text-lsc-cream">
+              {t('home.startHere.title', 'Start here')}
+            </h2>
+            <p className="text-base leading-relaxed text-earth-600 dark:text-earth-300">
+              {t('home.startHere.description', 'Choose one thing. You can come back for the rest whenever you are ready.')}
+            </p>
+          </div>
+
+          <ul className="divide-y divide-earth-200 border-y border-earth-200 dark:divide-earth-700 dark:border-earth-700">
+            <li>
+              <a
+                href="#search"
+                className="group flex min-h-[72px] items-center gap-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-4 dark:focus-visible:ring-lsc-rose dark:focus-visible:ring-offset-earth-800"
+              >
+                <Search className="h-5 w-5 shrink-0 text-sage-700 dark:text-lsc-rose" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-lsc-dark dark:text-lsc-cream">{t('home.startHere.findTitle', 'Find a title')}</span>
+                  <span className="block text-sm text-earth-600 dark:text-earth-300">{t('home.startHere.findTitleDescription', 'Search books, movies, music, and more.')}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-earth-500 transition-transform motion-safe:group-hover:translate-x-1 dark:text-earth-400" aria-hidden="true" />
+              </a>
+            </li>
+            <li>
+              <Link
+                to="/branches"
+                className="group flex min-h-[72px] items-center gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-4 dark:focus-visible:ring-lsc-rose dark:focus-visible:ring-offset-earth-800"
+              >
+                <MapPin className="h-5 w-5 shrink-0 text-sage-700 dark:text-lsc-rose" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-lsc-dark dark:text-lsc-cream">{t('home.startHere.planVisit', 'Plan a visit')}</span>
+                  <span className="block text-sm text-earth-600 dark:text-earth-300">{t('home.startHere.planVisitDescription', 'Check hours, locations, and what is available today.')}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-earth-500 transition-transform motion-safe:group-hover:translate-x-1 dark:text-earth-400" aria-hidden="true" />
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/ask-librarian"
+                className="group flex min-h-[72px] items-center gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-4 dark:focus-visible:ring-lsc-rose dark:focus-visible:ring-offset-earth-800"
+              >
+                <CircleHelp className="h-5 w-5 shrink-0 text-sage-700 dark:text-lsc-rose" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-lsc-dark dark:text-lsc-cream">{t('home.startHere.getHelp', 'Get help')}</span>
+                  <span className="block text-sm text-earth-600 dark:text-earth-300">{t('home.startHere.getHelpDescription', 'Ask a librarian when you are not sure where to begin.')}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-earth-500 transition-transform motion-safe:group-hover:translate-x-1 dark:text-earth-400" aria-hidden="true" />
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </section>
 
       <TodayStrip
         openStatus={openStatus ?? null}

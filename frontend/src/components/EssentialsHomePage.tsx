@@ -8,6 +8,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
+import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
 import { useBranding } from '@/contexts/BrandingContext'
 import api from '@/lib/api-client'
@@ -32,6 +33,7 @@ export default function EssentialsHomePage() {
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
+  const { toggleMode, isLoading: isEssentialsLoading } = useEssentialsMode()
   const [searchQuery, setSearchQuery] = useState('')
 
   const [now] = useState(() => new Date())
@@ -78,7 +80,22 @@ export default function EssentialsHomePage() {
       {/* Search-first header area */}
       <div className="border-b border-earth-200 dark:border-earth-800 bg-lsc-white dark:bg-earth-900 shadow-soft-sm transition-colors duration-500">
         <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16">
-          <h1 className="sr-only">{branding.library_name}</h1>
+          <div className="mb-10 flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-xl space-y-2">
+              <h1 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream sm:text-4xl">{branding.library_name}</h1>
+              <p className="text-base leading-relaxed text-earth-600 dark:text-earth-300">
+                A simpler view with fewer choices. Start with one thing, then return whenever you are ready.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void toggleMode()}
+              disabled={isEssentialsLoading}
+              className="min-h-[44px] rounded-lg border border-earth-300 px-4 py-2 text-sm font-semibold text-earth-700 transition-colors hover:bg-earth-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 disabled:opacity-50 dark:border-earth-600 dark:text-earth-200 dark:hover:bg-earth-800"
+            >
+              Use full view
+            </button>
+          </div>
           
           {/* Status line - The "Comforting Hum" */}
           <div className="flex flex-wrap items-center gap-4 mb-10 font-mono text-xs tracking-widest uppercase">
