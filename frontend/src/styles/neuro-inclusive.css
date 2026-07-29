@@ -149,42 +149,11 @@
   --reading-guide-color: rgba(198, 124, 72, 0.2);
 }
 
-/* ===============================================
-   READING MASK
-   Dims everything except a movable window
-   =============================================== */
-
-.reading-mask-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9997;
-}
-
-.reading-mask-overlay::before,
-.reading-mask-overlay::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  background: rgba(0, 0, 0, 0.7);
-  pointer-events: auto;
-}
-
-.reading-mask-overlay::before {
-  top: 0;
-  height: var(--mask-top, 40%);
-}
-
-.reading-mask-overlay::after {
-  bottom: 0;
-  height: var(--mask-bottom, 40%);
-}
-
-.dark .reading-mask-overlay::before,
-.dark .reading-mask-overlay::after {
-  background: rgba(255, 255, 255, 0.8);
-}
+/* Reading mask lives in ReadingMask.tsx (class `reading-mask-container`),
+   which positions the panes with inline styles from readingMaskHeight /
+   readingMaskOpacity. The old `.reading-mask-overlay` CSS implementation was
+   removed: the class was never applied to any element, so its --mask-top /
+   --mask-bottom variables were also referenced but never defined. */
 
 /* ===============================================
    MUTED COLORS
@@ -208,7 +177,6 @@
   --text-heading: #E0DCE4;
   --border-medium: #403B4A;
   --border-subtle: #353040;
-  --focus-ring-color: #B89898;
 }
 
 .muted-colors.light {
@@ -453,7 +421,6 @@
   --text-heading: #D8D4DC;
   --border-medium: #3A3642;
   --border-subtle: #322E3A;
-  --focus-ring-color: #A88888;
   --shadow-soft: 0 1px 0 0 rgba(0, 0, 0, 0.1);
 }
 
