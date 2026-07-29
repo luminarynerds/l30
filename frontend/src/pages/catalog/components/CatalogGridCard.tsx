@@ -255,7 +255,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
           onClick={() => {
             // Sign-in-and-return: LoginPage honors location.state.from, and
             // /catalog/{id}?action=hold re-opens the hold modal after auth.
-            const { pathname, state } = catalogSignInPath(item.id, { action: 'hold' })
+            const { pathname, state } = catalogSignInPath(item.id, { action: 'hold', title: item.title })
             navigate(pathname, { state })
           }}
           aria-label={t('catalog.card.signInToPlaceHold', 'Sign in to place hold')}

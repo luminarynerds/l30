@@ -176,7 +176,7 @@ export default function SetupWizardPage(): React.ReactElement {
                 else setImportError(res.reason)
               }} />
           </label>
-          {importError && <p className="text-sm text-status-error-600">{importError}</p>}
+          {importError && <p className="text-sm text-status-danger-600">{importError}</p>}
         </PageContainer>
       )}
       {step === 1 && (

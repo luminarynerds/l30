@@ -311,7 +311,7 @@ export default function ReportAuditLogPage() {
         {data ? `Showing ${data.items.length} of ${data.total} report ${data.total === 1 ? 'entry' : 'entries'}` : ''}
       </p>
       {exportError && (
-        <p role="alert" className="mb-3 text-sm text-status-error-600 dark:text-status-error-400">
+        <p role="alert" className="mb-3 text-sm text-status-danger-600 dark:text-status-danger-400">
           {exportError}
         </p>
       )}

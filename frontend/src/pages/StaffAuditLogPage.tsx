@@ -339,7 +339,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
             </p>
           </div>
           {exportError && (
-            <p role="alert" className="text-sm text-status-error-600 dark:text-status-error-400">
+            <p role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400">
               {exportError}
             </p>
           )}

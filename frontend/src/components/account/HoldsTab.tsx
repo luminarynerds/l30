@@ -80,7 +80,7 @@ export function HoldsTab({
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
                     <span className={`px-3 py-1 text-xs rounded-full font-medium ${
                       hold.status === 'ready' ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300' :
-                      hold.status === 'pending' ? 'bg-amber/20 dark:bg-status-warning-900/30 text-amber dark:text-status-warning-300' :
+                      hold.status === 'pending' ? 'bg-status-warning-500/20 dark:bg-status-warning-900/30 text-status-warning-600 dark:text-status-warning-300' :
                       'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70'
                     }`}>
                       {holdStatusLabel(hold.status)}
@@ -106,7 +106,7 @@ export function HoldsTab({
                       </div>
                     )}
                     {hold.status === 'ready' && hold.expires_at && (
-                      <div className="flex items-center gap-1 text-amber font-medium">
+                      <div className="flex items-center gap-1 text-status-warning-600 font-medium">
                         <AlertCircle className="w-4 h-4" />
                         <span>{t('account.expires', { date: formatDate(hold.expires_at) })}</span>
                       </div>

@@ -576,13 +576,13 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                     placeholder={t('placeholder.streamlinedCheckout.scanPatronCard')}
                     aria-label={t('placeholder.streamlinedCheckout.scanPatronCard')}
                     disabled={isProcessing}
-                    className="w-full px-6 py-4 text-xl border-2 border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg focus:border-accent-rose focus:outline-none focus:ring-2 focus:ring-status-warning-200 dark:focus:ring-status-warning-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
+                    className="w-full px-6 py-4 text-xl border-2 border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg focus:border-lsc-rose focus:outline-none focus:ring-2 focus:ring-status-warning-200 dark:focus:ring-status-warning-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
                     autoFocus
                   />
                 </div>
                 <button
                   onClick={() => setPatronLookupMode('search')}
-                  className="mb-6 w-full flex items-center justify-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-accent-rose transition-colors"
+                  className="mb-6 w-full flex items-center justify-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
                 >
                   <Search size={16} />
                   No card? Search by name
@@ -601,13 +601,13 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                       onChange={(e) => setNameQuery(e.target.value)}
                       placeholder={t('streamlinedCheckout.enterPatronNameOrEmail')}
                       disabled={isSearchingByName}
-                      className="flex-1 px-6 py-4 text-xl border-2 border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg focus:border-accent-rose focus:outline-none focus:ring-2 focus:ring-status-warning-200 dark:focus:ring-status-warning-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
+                      className="flex-1 px-6 py-4 text-xl border-2 border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg focus:border-lsc-rose focus:outline-none focus:ring-2 focus:ring-status-warning-200 dark:focus:ring-status-warning-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
                       autoFocus
                     />
                     <button
                       type="submit"
                       disabled={isSearchingByName || !nameQuery.trim()}
-                      className="px-6 py-4 bg-accent-rose hover:bg-status-warning-600 text-white rounded-lg font-semibold disabled:bg-earth-400 dark:disabled:bg-earth-600 disabled:cursor-not-allowed transition-colors"
+                      className="px-6 py-4 bg-lsc-rose hover:bg-status-warning-600 text-white rounded-lg font-semibold disabled:bg-earth-400 dark:disabled:bg-earth-600 disabled:cursor-not-allowed transition-colors"
                     >
                       {isSearchingByName ? <Loader2 size={24} className="motion-safe:animate-spin" /> : <Search size={24} />}
                     </button>
@@ -625,7 +625,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                         key={patron.id}
                         onClick={() => handleSelectPatron(patron)}
                         disabled={isProcessing}
-                        className="w-full text-left p-4 bg-earth-50 dark:bg-earth-700 border-2 border-lsc-border dark:border-earth-700 rounded-lg hover:border-accent-rose transition-colors disabled:opacity-50"
+                        className="w-full text-left p-4 bg-earth-50 dark:bg-earth-700 border-2 border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-rose transition-colors disabled:opacity-50"
                       >
                         <p className="font-bold text-earth-800 dark:text-earth-100">{[patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron'}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{patron.email ?? patron.email_masked ?? ""}</p>
@@ -642,7 +642,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
                 <button
                   onClick={() => { setPatronLookupMode('scan'); setNameQuery(''); setNameResults([]); }}
-                  className="mb-6 w-full flex items-center justify-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-accent-rose transition-colors"
+                  className="mb-6 w-full flex items-center justify-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
                 >
                   Back to card scan
                 </button>
@@ -707,7 +707,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
               <button
                 onClick={handleUndoLastScan}
                 disabled={checkedOutItems.length === 0}
-                className="flex items-center gap-2 px-4 py-2 bg-accent-rose hover:bg-status-warning-600 text-white rounded-lg disabled:bg-earth-400 dark:disabled:bg-earth-600 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-status-warning-600 text-white rounded-lg disabled:bg-earth-400 dark:disabled:bg-earth-600 disabled:cursor-not-allowed transition-colors"
               >
                 <RotateCcw size={20} />
                 Undo Last
@@ -739,7 +739,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                   placeholder={t('placeholder.streamlinedCheckout.scanItemBarcode')}
                   aria-label={t('placeholder.streamlinedCheckout.scanItemBarcode')}
                   disabled={isProcessing}
-                  className="w-full px-6 py-6 text-2xl font-bold text-center border-2 border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg focus:border-accent-rose focus:outline-none focus:ring-2 focus:ring-status-warning-200 dark:focus:ring-status-warning-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
+                  className="w-full px-6 py-6 text-2xl font-bold text-center border-2 border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg focus:border-lsc-rose focus:outline-none focus:ring-2 focus:ring-status-warning-200 dark:focus:ring-status-warning-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
                   autoFocus
                 />
 
@@ -762,7 +762,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                           </div>
                           <div className="text-right">
                             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Due:</p>
-                            <p className="font-bold text-accent-rose">
+                            <p className="font-bold text-lsc-rose">
                               {format(new Date(item.dueDate), 'MMM dd')}
                             </p>
                           </div>
@@ -804,7 +804,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
             <div className="space-y-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-6">
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-2">ITEMS CHECKED OUT</p>
-                <p className="text-5xl font-bold text-accent-rose">
+                <p className="text-5xl font-bold text-lsc-rose">
                   {checkedOutItems.length}
                 </p>
               </div>
@@ -812,7 +812,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
               {earliestDueDate && (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-6">
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-2">EARLIEST DUE DATE</p>
-                  <p className="text-2xl font-bold text-accent-rose">
+                  <p className="text-2xl font-bold text-lsc-rose">
                     {format(earliestDueDate, 'MMM dd')}
                   </p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -849,8 +849,8 @@ export const StreamlinedCheckoutPage: React.FC = () => {
         <div className="max-w-2xl mx-auto w-full">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
             <div className="mb-6">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-accent-rose/10 dark:bg-accent-rose/20 rounded-full mb-4">
-                <span className="text-4xl text-accent-rose">✓</span>
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-lsc-rose/10 dark:bg-lsc-rose/20 rounded-full mb-4">
+                <span className="text-4xl text-lsc-rose">✓</span>
               </div>
             </div>
 
@@ -868,7 +868,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                   <div key={item.id} className="border-b border-lsc-border dark:border-earth-700 pb-3 last:border-b-0">
                     <p className="font-semibold text-earth-800 dark:text-earth-100">{idx + 1}. {item.title}</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.author}</p>
-                    <p className="text-sm font-bold text-accent-rose">
+                    <p className="text-sm font-bold text-lsc-rose">
                       Due: {format(new Date(item.dueDate), 'EEEE, MMMM d, yyyy')}
                     </p>
                   </div>
@@ -888,7 +888,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
               <button
                 onClick={() => printReceipt()}
                 disabled={printInProgress}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-accent-rose hover:bg-status-warning-600 text-white font-bold rounded-lg disabled:bg-earth-400 dark:disabled:bg-earth-600 transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-status-warning-600 text-white font-bold rounded-lg disabled:bg-earth-400 dark:disabled:bg-earth-600 transition-colors"
               >
                 <Printer size={20} />
                 Print Receipt

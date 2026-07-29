@@ -36,8 +36,8 @@ export default {
         'lsc-rose': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',         // Dusty rose brand accent (WCAG AA)
         'lsc-rose-light': 'rgb(var(--accent-rose-light-rgb) / <alpha-value>)', // Lighter dusty rose (WCAG AA)
         'lsc-rose-dark': '#5C2E2E',                                        // Darkened rose hover/fill state (WCAG AA, ~11:1 with white text)
-        'lsc-white': 'var(--card-white)',     // Card surface (theme-aware)
-        'lsc-border': 'var(--border-light)', // Subtle border (theme-aware)
+        'lsc-white': 'rgb(var(--card-white-rgb, 255 255 255) / <alpha-value>)',     // Card surface (theme-aware)
+        'lsc-border': 'rgb(var(--border-light-rgb, 224 220 228) / <alpha-value>)', // Subtle border (theme-aware)
         'lsc-header': 'rgb(var(--brand-secondary-rgb, 30 26 36) / <alpha-value>)',       // Deep plum heading text (#1E1A24)
         'lsc-blue': '#4A6E66',                             // Sage-teal (links, icons)
         'lsc-blue-light': '#7BA098',                       // Lighter sage for dark mode
@@ -54,8 +54,8 @@ export default {
         'brand-surface': 'rgb(42 37 48 / <alpha-value>)',
         'brand-accent': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',
         'brand-accent-light': 'rgb(var(--accent-rose-light-rgb) / <alpha-value>)',
-        'brand-white': 'var(--card-white)',
-        'brand-border': 'var(--border-light)',
+        'brand-white': 'rgb(var(--card-white-rgb, 255 255 255) / <alpha-value>)',
+        'brand-border': 'rgb(var(--border-light-rgb, 224 220 228) / <alpha-value>)',
         'brand-green': '#7BA098',
         // Semantic status colors (use instead of raw red/green/amber/blue/purple/orange/yellow)
         "status-success": {
@@ -129,12 +129,15 @@ export default {
           400: '#9E9AA6',
           500: '#6E6A76',
           600: '#54505C',
+          650: '#47424E',
           700: '#3A3540',
+          750: '#322D38',
           800: '#2A2530',
           900: '#1E1A24',
           950: '#14111A',
         },
         cream: {
+          DEFAULT: '#F0ECF0',
           50: '#FAF8FA',
           100: '#F0ECF0',
           200: '#E0DCE4',

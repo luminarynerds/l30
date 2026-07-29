@@ -604,7 +604,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
 
               {showTemplateForm && (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
-                  <h3 className="font-serif text-md font-semibold mb-4">Create Template</h3>
+                  <h3 className="font-serif text-base font-semibold mb-4">Create Template</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="template-form-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Template Name</label>

@@ -8,6 +8,7 @@ import { Search, IdCard, Printer, DoorOpen, Wifi, ArrowRight, BookOpen } from 'l
 import { useTranslation } from '@/i18n/I18nContext'
 import { useBranding } from '@/contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
+import { useRecentSearches } from '@/hooks/useRecentSearches'
 
 interface HeroSectionProps {
   title?: string
@@ -25,8 +26,10 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState('')
+  const [searchFocused, setSearchFocused] = useState(false)
   const branding = useBranding()
   const { isFeatureEnabled } = useOrganizationFeatures()
+  const { addRecentSearch, getFilteredSearches } = useRecentSearches()
 
   const displayTitle = branding.hero_title || title || t('home.hero.title')
   const hasHero = Boolean(branding.hero_image_url)
@@ -34,12 +37,15 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const subtitleClosing = t('home.hero.subtitle.closing') as string
 
   const handleSearch = () => {
+    const query = searchQuery.trim()
+    if (query) addRecentSearch(query)
     if (onSearch) {
-      onSearch(searchQuery)
-    } else if (searchQuery.trim()) {
-      navigate(`/catalog?q=${encodeURIComponent(searchQuery.trim())}`)
+      onSearch(query)
+    } else if (query) {
+      navigate(`/catalog?q=${encodeURIComponent(query)}`)
     }
   }
+  const searchSuggestions = getFilteredSearches(searchQuery).slice(0, 4)
 
   const highlights = [
     ...(isFeatureEnabled('front_desk_enabled') ? [{ icon: IdCard, label: t('home.hero.highlights.getCard'), link: '/get-started' }] : []),
@@ -148,6 +154,8 @@ const HeroSection: React.FC<HeroSectionProps> = ({
               placeholder={t('home.hero.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => window.setTimeout(() => setSearchFocused(false), 150)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
             <button
@@ -158,6 +166,30 @@ const HeroSection: React.FC<HeroSectionProps> = ({
               {t('home.hero.searchButton')}
             </button>
           </div>
+          {searchFocused && searchSuggestions.length > 0 && (
+            <ul
+              className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 shadow-soft-sm"
+              aria-label={t('home.hero.recentSearches', 'Recent searches')}
+            >
+              {searchSuggestions.map((search) => (
+                <li key={search.query}>
+                  <button
+                    type="button"
+                    className="w-full px-4 py-3 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sage-500"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      setSearchQuery(search.query)
+                      addRecentSearch(search.query)
+                      navigate(`/catalog?q=${encodeURIComponent(search.query)}`)
+                    }}
+                  >
+                    <span className="font-medium">{search.query}</span>
+                    <span className="ml-2 text-earth-600 dark:text-earth-400">{t('home.hero.recentSearch', 'recent search')}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {showSearchChips && (
@@ -169,7 +201,10 @@ const HeroSection: React.FC<HeroSectionProps> = ({
               <button
                 key={chip.key}
                 type="button"
-                onClick={() => navigate(`/catalog?q=${encodeURIComponent(chip.label)}`)}
+                onClick={() => {
+                  addRecentSearch(chip.label)
+                  navigate(`/catalog?q=${encodeURIComponent(chip.label)}`)
+                }}
                 className="text-xs font-medium px-3 py-2.5 min-h-[44px] rounded-lg bg-lsc-white dark:bg-earth-800 hover:bg-rose-50 dark:hover:bg-earth-700 text-lsc-dark dark:text-earth-200 border border-rose-200 dark:border-earth-600 hover:border-rose-300 dark:hover:border-earth-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 motion-safe:transition-colors duration-300"
               >
                 {chip.label}

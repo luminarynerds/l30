@@ -189,7 +189,7 @@ export const VolunteerDashboard: React.FC = () => {
     return (
       <div className="max-w-2xl mx-auto p-6 text-center space-y-4">
         <h2 className="text-2xl font-serif font-bold">Volunteer with us</h2>
-        <p className="text-muted-foreground">
+        <p className="text-earth-600 dark:text-earth-400">
           You don't have a volunteer profile yet. Apply to become a volunteer
           and you'll be able to sign up for shifts, log hours, and track
           milestones here.
@@ -315,8 +315,8 @@ const OverviewTab: React.FC<{ profile: VolunteerProfile }> = ({ profile }) => {
       <CardContent>
         <dl className="grid grid-cols-1 gap-x-10 gap-y-3 sm:grid-cols-2">
           {rows.map(([label, value]) => (
-            <div key={label} className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-2">
-              <dt className="text-sm text-muted-foreground">{label}</dt>
+            <div key={label} className="flex items-baseline justify-between gap-4 border-b border-lsc-border/60 pb-2">
+              <dt className="text-sm text-earth-600 dark:text-earth-400">{label}</dt>
               <dd className="text-sm text-right">{value}</dd>
             </div>
           ))}
@@ -385,7 +385,7 @@ const ShiftsTab: React.FC<ShiftsTabProps> = ({ availableRoles = [] }) => {
                 <div key={signup.id} className="flex justify-between items-center p-2 border rounded">
                   <div>
                     <p className="font-medium">{signup.shift?.title ?? '—'}</p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-earth-600 dark:text-earth-400">
                       {parseDate(signup.shift?.shift_date ?? '')?.toLocaleDateString() ?? '-'} {signup.shift?.start_time}
                     </p>
                   </div>
@@ -416,7 +416,7 @@ const ShiftList: React.FC<{
   signupPending?: boolean;
 }> = ({ shifts, onSignup, signupPending = false }) => {
   if (shifts.length === 0) {
-    return <p className="text-sm text-muted-foreground">No open shifts right now. Check back soon.</p>;
+    return <p className="text-sm text-earth-600 dark:text-earth-400">No open shifts right now. Check back soon.</p>;
   }
   return (
     <div className="grid grid-cols-1 gap-3">
@@ -426,8 +426,8 @@ const ShiftList: React.FC<{
             <div className="flex justify-between items-start">
               <div>
                 <h4 className="font-serif font-semibold">{shift.title}</h4>
-                <p className="text-sm text-muted-foreground">{shift.description}</p>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-muted-foreground">
+                <p className="text-sm text-earth-600 dark:text-earth-400">{shift.description}</p>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-earth-600 dark:text-earth-400">
                   <span className="inline-flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                     {parseDate(shift.shift_date)?.toLocaleDateString() ?? '-'}
@@ -538,15 +538,15 @@ const HoursTab: React.FC = () => {
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             <div>
-              <p className="text-sm text-muted-foreground">Verified Hours</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Verified Hours</p>
               <p className="text-3xl font-bold">{hourLogs?.total_verified_hours || 0}</p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Pending Hours</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Pending Hours</p>
               <p className="text-3xl font-bold text-status-warning-600">{hourLogs?.pending_hours || 0}</p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Status</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Status</p>
               <p className="text-sm mt-2">
                 <TrendingUp className="h-4 w-4 inline mr-1" />
                 On Track
@@ -563,7 +563,7 @@ const HoursTab: React.FC = () => {
           </CardHeader>
           <CardContent>
             {hourLogs.logs.length === 0 && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-earth-600 dark:text-earth-400">
                 No hours logged yet. Use "Log Hours" above to record your first shift.
               </p>
             )}
@@ -572,7 +572,7 @@ const HoursTab: React.FC = () => {
                 <div key={log.id} className="flex justify-between items-center p-2 border rounded">
                   <div>
                     <p className="font-medium capitalize">{log.activity_type.replace(/_/g, ' ')}</p>
-                    <p className="text-sm text-muted-foreground">{log.date}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-400">{log.date}</p>
                   </div>
                   <div className="text-right">
                     <p className="font-semibold">{log.hours}h</p>
@@ -718,7 +718,7 @@ const TrainingTab: React.FC = () => {
       </CardHeader>
       <CardContent>
         {(!trainings || trainings.length === 0) && (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-earth-600 dark:text-earth-400">
             No training assigned yet. Staff will add any required training here.
           </p>
         )}
@@ -727,7 +727,7 @@ const TrainingTab: React.FC = () => {
             <div key={training.id} className="flex items-center justify-between p-3 border rounded">
               <div className="flex-1">
                 <p className="font-medium">{training.training_type ?? 'Training'}</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-earth-600 dark:text-earth-400">
                   {training.status === 'completed' ? (
                     <>Completed {training.completed_at ? new Date(training.completed_at).toLocaleDateString() : '—'}</>
                   ) : (
@@ -786,7 +786,7 @@ const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
           </CardContent>
         </Card>
       ) : (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-earth-600 dark:text-earth-400">
           No skills yet. Add one so staff can match you to volunteer opportunities.
         </p>
       )}
@@ -803,7 +803,7 @@ const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
                 <div className="flex justify-between items-start">
                   <div>
                     <p className="font-medium">Match Score: {match.match_score}%</p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-earth-600 dark:text-earth-400">
                       Matched: {match.matched_skills.join(', ')}
                     </p>
                   </div>
@@ -938,7 +938,7 @@ const RecognitionTab: React.FC = () => {
                   <div className="flex justify-between items-start">
                     <div>
                       <p className="font-medium capitalize">{record.appreciation_type.replace('_', ' ')}</p>
-                      <p className="text-sm text-muted-foreground">{record.description}</p>
+                      <p className="text-sm text-earth-600 dark:text-earth-400">{record.description}</p>
                       <p className="text-xs mt-1">
                         {new Date(record.given_at).toLocaleDateString()}
                       </p>
@@ -952,8 +952,8 @@ const RecognitionTab: React.FC = () => {
             </div>
           ) : (
             <div className="py-6 text-center">
-              <p className="font-medium text-foreground">{t('components.volunteerManagement.noRecognitionYet', 'No recognition yet.')}</p>
-              <p className="mt-2 text-sm text-muted-foreground">{t('components.volunteerManagement.keepUpGreatWork', 'Keep up the great work!')}</p>
+              <p className="font-medium text-lsc-dark dark:text-lsc-cream">{t('components.volunteerManagement.noRecognitionYet', 'No recognition yet.')}</p>
+              <p className="mt-2 text-sm text-earth-600 dark:text-earth-400">{t('components.volunteerManagement.keepUpGreatWork', 'Keep up the great work!')}</p>
             </div>
           )}
         </CardContent>

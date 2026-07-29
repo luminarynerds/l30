@@ -29,7 +29,7 @@ function statusBadgeClass(status: ProbeLogEntry['status']): string {
     case 'ok':
       return 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-900 dark:text-status-success-200'
     case 'error':
-      return 'bg-status-error-100 dark:bg-status-error-900/30 text-status-error-900 dark:text-status-error-200'
+      return 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200'
     case 'unconfigured':
     default:
       return 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'

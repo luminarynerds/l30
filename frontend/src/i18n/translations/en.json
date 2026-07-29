@@ -833,6 +833,12 @@
     "learnMore": "Learn more"
   },
   "auth": {
+    "holdContinuation": {
+      "label": "Continue your hold",
+      "title": "Continue your hold",
+      "description": "Sign in and we’ll take you back to choose pickup details.",
+      "descriptionWithTitle": "Sign in and we’ll take you back to place a hold on {{title}}."
+    },
     "accountAlreadyExists": "An account with this email already exists.",
     "accountCreated": "Your account has been created",
     "accountCreatedSuccessfully": "Account created successfully",
@@ -2747,6 +2753,8 @@
       "searchButton": "Search",
       "searchLabel": "Search catalog",
       "searchPlaceholder": "Search for a book, author, or movie...",
+      "recentSearch": "recent search",
+      "recentSearches": "Recent searches",
       "subtitle": {
         "closing": "Where librarians know your name and the catalog knows your vibe.",
         "opening": "Come in. Stay as long as you want."
@@ -3024,6 +3032,9 @@
     },
     "today": {
       "title": "Today at the library",
+      "viewEvents": "View events",
+      "bookSpace": "Book a space",
+      "reserveComputer": "Reserve a computer",
       "openUntil": "Open until {{time}}",
       "opensAt": "Opens at {{time}}",
       "closedToday": "Closed today",
@@ -3033,6 +3044,10 @@
       "walkInPlaceholder": "Walk-in tech help this afternoon",
       "comeOnIn": "Come on in",
       "backAt": "Back at {{time}}"
+    },
+    "continue": {
+      "kicker": "Make yourself at home",
+      "title": "Continue exploring"
     },
     "mostRequested": {
       "label": "Most requested",

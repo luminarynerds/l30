@@ -386,7 +386,7 @@ export const SkillAssessment: React.FC<Props> = ({
               </div>
 
               <details className="mt-4">
-                <summary className="cursor-pointer font-medium text-lsc-rose hover:text-lsc-rose dark:text-lsc-rose-light dark:hover:text-lsc-rose-300">
+                <summary className="cursor-pointer font-medium text-lsc-rose hover:text-lsc-rose dark:text-lsc-rose-light dark:hover:text-brand-300">
                   Show Answer & Explanation
                 </summary>
                 <div className="mt-3 space-y-3 rounded-xl bg-lsc-white dark:bg-earth-800 p-4">

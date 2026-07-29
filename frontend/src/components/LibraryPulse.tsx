@@ -310,8 +310,8 @@ export default function LibraryPulse({
                 <div className="space-y-3">
                   {normalAnnouncements.map(announcement => (
                     <div key={announcement.id} className="flex items-start gap-3 group">
-                      <Info className="w-4 h-4 mt-0.5 text-sage-600 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
-                      <Link to="/announcements" className="flex-1 text-sm text-earth-700 dark:text-earth-300 hover:text-lsc-orange transition-colors line-clamp-1">
+                      <Info className="w-4 h-4 mt-0.5 text-sage-600 dark:text-lsc-rose flex-shrink-0" aria-hidden="true" />
+                      <Link to="/announcements" className="flex-1 text-sm text-earth-700 dark:text-earth-300 hover:text-lsc-rose transition-colors line-clamp-1">
                         {announcement.title}
                       </Link>
                       <button

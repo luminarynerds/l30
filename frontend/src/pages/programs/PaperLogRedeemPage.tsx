@@ -221,7 +221,7 @@ export default function PaperLogRedeemPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => setEntries((prev) => prev.filter((_, i) => i !== idx))}
-                  className="inline-flex items-center gap-1 text-sm text-status-error-600 hover:text-status-error-700"
+                  className="inline-flex items-center gap-1 text-sm text-status-danger-600 hover:text-status-danger-700"
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
                   Remove
@@ -241,7 +241,7 @@ export default function PaperLogRedeemPage(): React.ReactElement {
         </button>
 
         {error && (
-          <div role="alert" className="px-3 py-2 bg-status-error-50 dark:bg-status-error-900/20 text-status-error-700 dark:text-status-error-400 rounded-xl text-sm">
+          <div role="alert" className="px-3 py-2 bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-400 rounded-xl text-sm">
             {error}
           </div>
         )}

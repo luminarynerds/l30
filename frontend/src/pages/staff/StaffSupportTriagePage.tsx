@@ -264,7 +264,7 @@ export default function StaffSupportTriagePage(): React.ReactElement {
           <p className="mt-2">Loading tickets...</p>
         </div>
       ) : listQuery.isError ? (
-        <div className="bg-status-error-100 dark:bg-status-error-900/30 text-status-error-900 dark:text-status-error-200 rounded-xl p-4">
+        <div className="bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200 rounded-xl p-4">
           Could not load tickets. Check your connection and try again.
         </div>
       ) : tickets.length === 0 ? (
@@ -386,7 +386,7 @@ function AgeBadge({ ticket }: { ticket: TriageTicket }): React.ReactElement {
   const sla = ticket.sla_business_days ?? 2
   const breached = ticket.sla_breached
   const tone = breached
-    ? "bg-status-error-100 dark:bg-status-error-900/30 text-status-error-900 dark:text-status-error-200"
+    ? "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-900 dark:text-status-danger-200"
     : "bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
   return (
     <span

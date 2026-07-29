@@ -198,7 +198,9 @@
   --accent-rose: #B89898;
   --accent-rose-light: #C8AAAA;
   --card-white: #282434;
+  --card-white-rgb: 40 36 52;
   --border-light: #353040;
+  --border-light-rgb: 53 48 64;
   --text-muted: #908C98;
   --text-muted-light: #7A7684;
   --ai-blue: #8AADA5;
@@ -215,7 +217,9 @@
   --accent-rose: #A07070;
   --accent-rose-light: #B08888;
   --card-white: #FFFFFF;
+  --card-white-rgb: 255 255 255;
   --border-light: #E8E4EC;
+  --border-light-rgb: 232 228 236;
   --text-muted: #807880;
   --text-muted-light: #988E98;
   --text-heading: #3A3540;
@@ -439,7 +443,9 @@
   --accent-rose: #A88888;
   --accent-rose-light: #B89898;
   --card-white: #262230;
+  --card-white-rgb: 38 34 48;
   --border-light: #322E3A;
+  --border-light-rgb: 50 46 58;
   --text-muted: #888490;
   --text-muted-light: #787480;
   --ai-blue: #80A8A0;
@@ -457,7 +463,9 @@
   --accent-rose: #987070;
   --accent-rose-light: #A88080;
   --card-white: #FEFEFE;
+  --card-white-rgb: 254 254 254;
   --border-light: #ECE8F0;
+  --border-light-rgb: 236 232 240;
   --text-muted: #888088;
   --text-muted-light: #A09098;
   --text-heading: #484050;
@@ -919,7 +927,9 @@
   --accent-rose: #B22222;
   --accent-rose-light: #CC3333;
   --card-white: #FFFFFF;
+  --card-white-rgb: 255 255 255;
   --border-light: #000000;
+  --border-light-rgb: 0 0 0;
   --text-muted: #222222;
   --text-muted-light: #333333;
   --ai-blue: #005500;

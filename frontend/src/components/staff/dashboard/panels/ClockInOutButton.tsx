@@ -79,10 +79,10 @@ export default function ClockInOutButton({ onPunch }: { onPunch?: () => void }) 
       {openShifts.length > 0 && (
         <div
           role="alert"
-          className="flex items-start gap-3 bg-status-warn-50 dark:bg-status-warn-900/30 border border-status-warn-200 dark:border-status-warn-700 rounded-xl p-3"
+          className="flex items-start gap-3 bg-status-warning-50 dark:bg-status-warning-900/30 border border-status-warning-200 dark:border-status-warning-700 rounded-xl p-3"
         >
           <AlertTriangle
-            className="w-5 h-5 text-status-warn-700 dark:text-status-warn-300 shrink-0 mt-0.5"
+            className="w-5 h-5 text-status-warning-700 dark:text-status-warning-300 shrink-0 mt-0.5"
             aria-hidden="true"
           />
           <div className="min-w-0 text-sm text-lsc-dark dark:text-lsc-cream">

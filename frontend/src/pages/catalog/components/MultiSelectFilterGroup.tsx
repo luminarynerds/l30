@@ -105,7 +105,7 @@ export function MultiSelectFilterGroup({
               className={clsx(
                 'flex items-center gap-[10px] py-[7px] px-2 -mx-2 rounded-lg text-sm cursor-pointer transition-colors',
                 isOn
-                  ? 'text-lsc-rose font-semibold bg-lsc-rose/8 dark:bg-lsc-rose/10'
+                  ? 'text-lsc-rose font-semibold bg-lsc-rose/10 dark:bg-lsc-rose/10'
                   : 'text-lsc-dark dark:text-lsc-cream hover:text-lsc-dark dark:hover:text-lsc-cream',
               )}
             >

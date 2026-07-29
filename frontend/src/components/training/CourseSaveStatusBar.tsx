@@ -65,7 +65,7 @@ export default function CourseSaveStatusBar({
     icon = <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" aria-hidden="true" />
   } else if (status === 'failed-retry') {
     message = 'Last save failed – retrying'
-    colorClass = 'text-status-warn-700 dark:text-status-warn-300'
+    colorClass = 'text-status-warning-700 dark:text-status-warning-300'
     icon = <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
   } else if (status === 'validation-error') {
     message = `${errorMessage ?? 'Validation error'} – fix to continue`
@@ -98,7 +98,7 @@ export default function CourseSaveStatusBar({
           onClick={onManualSave}
           className="
             inline-flex items-center gap-1 text-sm font-medium
-            text-status-warn-700 dark:text-status-warn-300
+            text-status-warning-700 dark:text-status-warning-300
             underline underline-offset-2
             hover:no-underline
             focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded

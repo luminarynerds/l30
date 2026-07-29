@@ -354,7 +354,7 @@ export default function ContactPage(): React.ReactElement {
           {branding.phone && (
             <a
               href={`tel:${branding.phone.replace(/\D/g, '')}`}
-              className="text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:hover:text-lsc-rose-300 font-medium"
+              className="text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:hover:text-brand-300 font-medium"
             >
               {branding.phone}
             </a>
@@ -384,7 +384,7 @@ export default function ContactPage(): React.ReactElement {
           {branding.contact_email && (
             <a
               href={`mailto:${branding.contact_email}`}
-              className="text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:hover:text-lsc-rose-300 font-medium"
+              className="text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:hover:text-brand-300 font-medium"
             >
               {branding.contact_email}
             </a>
