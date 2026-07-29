@@ -3005,6 +3005,9 @@
       "title": "Make the most of your visit",
       "description": "Services, availability, and practical details for today."
     },
+    "heroPick": {
+      "holdHint": "Choose pickup details on the next page."
+    },
     "whatsHappening": {
       "title": "What's Happening This Week",
       "viewAll": "View all events",
