@@ -138,7 +138,7 @@ export function ShelfList() {
                 className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
                   s.is_active
                     ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400'
-                    : 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400'
+                    : 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300'
                 }`}
               >
                 {s.is_active ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}

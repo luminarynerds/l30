@@ -261,7 +261,7 @@ export default function AdminZ3950SettingsPage() {
                         Enabled
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 text-xs font-medium bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400 rounded-full">
+                      <span className="px-2 py-0.5 text-xs font-medium bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300 rounded-full">
                         Disabled
                       </span>
                     )}
