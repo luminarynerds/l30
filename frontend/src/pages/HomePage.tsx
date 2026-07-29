@@ -259,29 +259,32 @@ export default function HomePage(): React.ReactElement {
         <UpcomingProgramsStrip events={eventsData?.data ?? null} />
       </Suspense>
 
-      <section aria-label={t('home.aria.servicesSection', 'Library services')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-2">
+      <section aria-labelledby="at-library-heading" className="max-w-6xl mx-auto px-6 space-y-8 md:space-y-10 motion-safe:animate-hero-fade-up-3">
+        <div className="max-w-2xl space-y-2">
+          <p className="font-mono text-xs uppercase tracking-[0.25em] text-earth-700 dark:text-earth-400">
+            {t('home.atLibrary.eyebrow', 'At the library')}
+          </p>
+          <h2 id="at-library-heading" className="font-serif text-3xl md:text-4xl text-lsc-dark dark:text-lsc-cream leading-tight">
+            {t('home.atLibrary.title', 'Make the most of your visit')}
+          </h2>
+          <p className="text-base md:text-lg text-earth-600 dark:text-earth-400">
+            {t('home.atLibrary.description', 'Services, availability, and practical details for today.')}
+          </p>
+        </div>
+
         <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
           <ActionGrid />
         </Suspense>
-      </section>
 
-      <div className="max-w-4xl mx-auto px-6">
-        <SectionDivider />
-      </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Suspense fallback={null}>
+            <ComputerLabStatus />
+          </Suspense>
+          <Suspense fallback={null}>
+            <PlanYourVisit openStatus={openStatus ?? null} />
+          </Suspense>
+        </div>
 
-      <section aria-label={t('home.aria.computerLabSection', 'Computer lab availability')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
-        <Suspense fallback={null}>
-          <ComputerLabStatus />
-        </Suspense>
-      </section>
-
-      <section aria-label={t('home.aria.planVisitSection', 'Plan your visit')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
-        <Suspense fallback={null}>
-          <PlanYourVisit openStatus={openStatus ?? null} />
-        </Suspense>
-      </section>
-
-      <section aria-label={t('home.aria.statusSection', 'Library status and announcements')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <LibraryPulse 
           openStatus={openStatus ?? null}
           mainBranch={mainBranch ?? null}

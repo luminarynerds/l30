@@ -79,11 +79,8 @@ export default function PlanYourVisit({ openStatus }: Props): React.ReactElement
   })()
 
   return (
-    <section
-      aria-labelledby="plan-visit-heading"
-      className="max-w-6xl mx-auto px-6"
-    >
-      <div className="rounded-xl border border-earth-200 dark:border-earth-700 bg-lsc-cream dark:bg-earth-900 px-8 py-10 md:px-12 md:py-14 space-y-8">
+    <div className="h-full">
+      <div className="h-full rounded-xl border border-earth-200 dark:border-earth-700 bg-lsc-cream dark:bg-earth-900 p-6 md:p-8 space-y-6">
 
         <h2
           id="plan-visit-heading"
@@ -164,6 +161,6 @@ export default function PlanYourVisit({ openStatus }: Props): React.ReactElement
         )}
 
       </div>
-    </section>
+    </div>
   )
 }

@@ -3000,6 +3000,11 @@
       "callDesk": "Call the desk",
       "allHours": "All hours & branch locations"
     },
+    "atLibrary": {
+      "eyebrow": "At the library",
+      "title": "Make the most of your visit",
+      "description": "Services, availability, and practical details for today."
+    },
     "whatsHappening": {
       "title": "What's Happening This Week",
       "viewAll": "View all events",
