@@ -108,9 +108,15 @@ export default function CatalogDisplayMenu({ hideCovers, onToggleHideCovers, onR
         {t('catalog.display.button', 'Display')}
         <ChevronDown className={clsx('w-3.5 h-3.5 motion-safe:transition-transform', open && 'rotate-180')} aria-hidden="true" />
       </button>
+      {/* w-64 is 256px flat, anchored right-0, so on a narrow viewport the panel
+          extends LEFT past the edge rather than growing scrollWidth -- the content
+          simply becomes unreachable, with no horizontal scrollbar to hint at it.
+          At 200% zoom on a 360px device (180 CSS px) it overflowed by 108px.
+          max-w caps it to the viewport so every control stays reachable
+          (WCAG 1.4.10 Reflow); it is a no-op at normal widths, where 256px fits. */}
       {open && (
         <div
-          className="absolute right-0 mt-2 w-64 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 shadow-lg p-2 z-20"
+          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 shadow-lg p-2 z-20"
         >
           <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-lsc-dark/60 dark:text-lsc-cream/60">
             {t('catalog.display.comfortHeading', 'Reading comfort')}
