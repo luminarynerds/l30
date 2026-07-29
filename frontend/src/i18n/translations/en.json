@@ -833,6 +833,11 @@
     "learnMore": "Learn more"
   },
   "auth": {
+    "holdContinuation": {
+      "label": "Continue your hold",
+      "title": "Continue your hold",
+      "description": "Sign in and we’ll take you back to choose pickup details."
+    },
     "accountAlreadyExists": "An account with this email already exists.",
     "accountCreated": "Your account has been created",
     "accountCreatedSuccessfully": "Account created successfully",

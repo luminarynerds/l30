@@ -32,6 +32,7 @@ export default function LoginPage(): React.ReactElement {
   // Get the intended destination from location state, default to /account
   const locationState = location.state as LocationState | null
   const from = locationState?.from || '/account'
+  const isHoldReturn = from.startsWith('/catalog/') && from.includes('action=hold')
 
   // Clear session expired flag when component unmounts or user logs in
   useEffect(() => {
@@ -170,6 +171,23 @@ export default function LoginPage(): React.ReactElement {
               )}
             </div>
           </div>
+        )}
+
+        {isHoldReturn && (
+          <aside
+            className="mb-5 flex items-start gap-3 rounded-xl border border-sage-200 bg-sage-50/70 p-4 text-left dark:border-sage-800 dark:bg-sage-900/20"
+            aria-label={t('auth.holdContinuation.label', 'Continue your hold')}
+          >
+            <BookOpen className="mt-0.5 h-5 w-5 flex-shrink-0 text-sage-700 dark:text-lsc-rose" aria-hidden="true" />
+            <div>
+              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                {t('auth.holdContinuation.title', 'Continue your hold')}
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-earth-700 dark:text-earth-300">
+                {t('auth.holdContinuation.description', 'Sign in and we’ll take you back to choose pickup details.')}
+              </p>
+            </div>
+          </aside>
         )}
 
         {/* Card */}
