@@ -363,17 +363,22 @@ const NON_COLOR_VALUES = new Set([
 
 let paletteCache = null;
 
-/** Parse tailwind.config.js text for scale names, their shades, and flat tokens. */
+/** Parse tailwind.config.js text for scale names, their shades, and flat tokens.
+ *  `values` additionally records literal hex values where a scale has them, so
+ *  the contrast rule below can actually resolve a colour. Scales defined as
+ *  rgb(var(--x) / <alpha-value>) are theme-dependent and deliberately absent
+ *  from `values` -- they cannot be resolved without a running browser. */
 function loadPalette() {
   if (paletteCache) return paletteCache;
   const scales = new Map();
+  const values = new Map();
   const flat = new Set();
   let src = '';
   try {
     src = readFileSync(TAILWIND_CONFIG, 'utf8');
   } catch {
     // Config unreadable -> disable the rule rather than flag everything.
-    paletteCache = { scales, flat, usable: false };
+    paletteCache = { scales, values, flat, usable: false };
     return paletteCache;
   }
 
@@ -389,6 +394,12 @@ function loadPalette() {
       const prev = scales.get(name) || new Set();
       for (const s of shades) prev.add(s);
       scales.set(name, prev);
+      // literal hex values only -- var()-based scales stay unresolved
+      const hexes = values.get(name) || new Map();
+      for (const h of m[4].matchAll(/(?:'|")?(\d{2,3})(?:'|")?\s*:\s*(?:'|")(#[0-9a-fA-F]{6})(?:'|")/g)) {
+        hexes.set(h[1], h[2].toLowerCase());
+      }
+      if (hexes.size) values.set(name, hexes);
     }
   }
   // `'lsc-rose': 'rgb(...)'` -- single-value tokens
@@ -400,7 +411,7 @@ function loadPalette() {
     for (const s of STOCK_SHADES) prev.add(s);
     scales.set(name, prev);
   }
-  paletteCache = { scales, flat, usable: scales.size > 0 };
+  paletteCache = { scales, values, flat, usable: scales.size > 0 };
   return paletteCache;
 }
 
@@ -504,12 +515,154 @@ const noUnresolvableColorTokenRule = {
       },
       Literal(node) {
         if (typeof node.value !== 'string') return;
+        // the JSXAttribute visitor already covered className="..."
+        if (node.parent && node.parent.type === 'JSXAttribute') return;
         checkClassString(context, node, node.value);
       },
       TemplateLiteral(node) {
         for (const quasi of node.quasis) {
           if (quasi.value && quasi.value.raw) {
             checkClassString(context, quasi, quasi.value.raw);
+          }
+        }
+      },
+    };
+  },
+};
+
+// ── Rule: no-low-contrast-pair ────────────────────────────────
+//
+// no-low-contrast-text only knows two hardcoded classes and explicitly skips
+// anything `dark:`-prefixed, so a dark-mode pair that fails AA sails through.
+// That is how `dark:bg-earth-700` beside `dark:text-earth-400` shipped at
+// 4.33:1 in eleven places -- both tokens exist, so no-unresolvable-color-token
+// cannot see it either; they are simply too close together.
+//
+// This rule pairs the background and text classes ON THE SAME ELEMENT and
+// computes the real ratio. It cannot see a background inherited from an
+// ancestor, so it is deliberately silent when an element sets only one half
+// of the pair -- it reports what it can prove, and nothing else.
+//
+// Only literal-hex scales are resolvable. Theme tokens defined as
+// rgb(var(--x) / <alpha-value>) shift with the active theme and are skipped.
+
+const AA_NORMAL = 4.5;
+
+function hexToRgb(hex) {
+  const h = hex.replace('#', '');
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+}
+
+function relativeLuminance([r, g, b]) {
+  const f = (c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function contrastRatio(hexA, hexB) {
+  const la = relativeLuminance(hexToRgb(hexA));
+  const lb = relativeLuminance(hexToRgb(hexB));
+  const [hi, lo] = la > lb ? [la, lb] : [lb, la];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Resolve a class to a literal hex, or null when it is theme-dependent,
+ *  carries an opacity modifier, or is not a colour we can pin down. */
+function resolveHex(token, prefix, palette) {
+  let t = token.split(':').pop().replace(/^!/, '');
+  if (!t.startsWith(`${prefix}-`)) return null;
+  if (t.includes('[') || t.includes('/')) return null; // arbitrary or alpha
+  const rest = t.slice(prefix.length + 1);
+  const dash = rest.lastIndexOf('-');
+  if (dash === -1) return null;
+  const scale = rest.slice(0, dash);
+  const shade = rest.slice(dash + 1);
+  const byScale = palette.values.get(scale);
+  if (!byScale) return null;
+  return byScale.get(shade) || null;
+}
+
+/** Pick the class that wins for a given mode: the dark: one if present,
+ *  otherwise the bare one (which stays applied in dark mode). */
+function pickForMode(tokens, prefix, dark) {
+  let bare = null;
+  let darkTok = null;
+  for (const tok of tokens) {
+    const variants = tok.split(':');
+    const base = variants.pop();
+    if (!base.startsWith(`${prefix}-`)) continue;
+    // ignore state variants -- hover/focus pairs are a separate question
+    const others = variants.filter((v) => v !== 'dark');
+    if (others.length) continue;
+    if (variants.includes('dark')) darkTok = tok;
+    else bare = tok;
+  }
+  return dark ? darkTok || bare : bare;
+}
+
+function checkContrastPair(context, node, value) {
+  const palette = loadPalette();
+  if (!palette.usable || !palette.values.size) return;
+  const tokens = value.split(/\s+/).filter(Boolean);
+  if (tokens.length < 2) return;
+
+  for (const dark of [false, true]) {
+    const bgTok = pickForMode(tokens, 'bg', dark);
+    const fgTok = pickForMode(tokens, 'text', dark);
+    if (!bgTok || !fgTok) continue;
+    const bg = resolveHex(bgTok, 'bg', palette);
+    const fg = resolveHex(fgTok, 'text', palette);
+    if (!bg || !fg) continue;
+    const ratio = contrastRatio(bg, fg);
+    if (ratio < AA_NORMAL) {
+      context.report({
+        node,
+        messageId: 'lowPair',
+        data: {
+          mode: dark ? 'dark mode' : 'light mode',
+          fg: fgTok,
+          bg: bgTok,
+          ratio: ratio.toFixed(2),
+        },
+      });
+    }
+  }
+}
+
+const noLowContrastPairRule = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'Disallow background/text class pairs on the same element whose computed contrast falls below WCAG AA',
+      category: 'Accessibility',
+      recommended: true,
+    },
+    schema: [],
+    messages: {
+      lowPair:
+        '{{ fg }} on {{ bg }} is {{ ratio }}:1 in {{ mode }}, below the 4.5:1 WCAG AA floor for normal text. Pick a lighter text shade or a darker surface.',
+    },
+  },
+  create(context) {
+    return {
+      JSXAttribute(node) {
+        if (!node.name || (node.name.name !== 'className' && node.name.name !== 'class')) return;
+        if (node.value && node.value.type === 'Literal' && typeof node.value.value === 'string') {
+          checkContrastPair(context, node.value, node.value.value);
+        }
+      },
+      Literal(node) {
+        if (typeof node.value !== 'string') return;
+        if (node.parent && node.parent.type === 'JSXAttribute') return;
+        checkContrastPair(context, node, node.value);
+      },
+      TemplateLiteral(node) {
+        for (const quasi of node.quasis) {
+          if (quasi.value && quasi.value.raw) {
+            checkContrastPair(context, quasi, quasi.value.raw);
           }
         }
       },
@@ -529,6 +682,7 @@ const plugin = {
     'no-low-contrast-text': noLowContrastTextRule,
     'no-hardcoded-page-width': noHardcodedPageWidthRule,
     'no-unresolvable-color-token': noUnresolvableColorTokenRule,
+    'no-low-contrast-pair': noLowContrastPairRule,
   },
 };
 
