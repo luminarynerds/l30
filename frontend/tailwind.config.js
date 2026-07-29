@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import typography from "@tailwindcss/typography";
+import scrollbar from "tailwind-scrollbar";
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
@@ -351,5 +352,6 @@ export default {
       }
       addUtilities(focusUtilities)
     },
+    scrollbar,
   ],
 }

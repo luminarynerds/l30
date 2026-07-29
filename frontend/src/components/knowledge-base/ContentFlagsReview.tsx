@@ -115,7 +115,7 @@ export default function ContentFlagsReview() {
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               statusFilter === s.value
                 ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 border border-status-warning-200 dark:border-status-warning-800'
-                : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 border border-lsc-border dark:border-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600'
+                : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 border border-lsc-border dark:border-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600'
             }`}
           >
             {s.label}

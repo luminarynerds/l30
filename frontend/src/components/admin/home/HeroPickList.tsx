@@ -38,7 +38,7 @@ function StatusPill({ status }: { status: 'active' | 'scheduled' | 'expired' }) 
     scheduled:
       'bg-status-info-100 text-status-info-700 dark:bg-status-info-900/30 dark:text-status-info-400',
     expired:
-      'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400',
+      'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
   }
   const label: Record<typeof status, string> = {
     active: t('admin.adminHomePage.status.active', 'Active'),
