@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Book, Clock, DollarSign, AlertCircle, Loader2, RefreshCw, BookMarked, BookOpen, ClipboardList, ChevronRight, MapPin, CheckCircle } from 'lucide-react'
+import { Book, Clock, DollarSign, AlertCircle, Loader2, RefreshCw, BookMarked, BookOpen, ClipboardList, ChevronRight, MapPin, CheckCircle, CircleAlert } from 'lucide-react'
 import { ContextualHelp } from '../ContextualHelp'
 import { Link } from 'react-router-dom'
 import { useTranslation, getCurrentLocale } from '@/i18n'
@@ -67,7 +67,7 @@ function getDaysUntilDue(dueDate: string | null | undefined): number {
 }
 
 interface OverviewTabProps {
-  user: { first_name: string; onboarding_completed_at?: string | null }
+  user: { first_name: string; onboarding_completed_at?: string | null; is_active?: boolean; patron_status?: string; card_expires_at?: string | null }
   checkouts: Checkout[]
   indieBorrows: EbookBorrow[]
   holds: Hold[]
@@ -112,6 +112,9 @@ export function OverviewTab({
   const outstandingFines = Number(finesSummary.total_outstanding ?? 0)
   const totalPaid = Number(finesSummary.total_paid ?? 0)
   const paidCount = Number(finesSummary.paid_count ?? 0)
+  const cardExpired = user.card_expires_at ? new Date(user.card_expires_at) < new Date() : false
+  const accountRestricted = !user.is_active || ['suspended', 'blocked'].includes(user.patron_status?.toLowerCase() ?? '')
+  const needsEligibilityHelp = accountRestricted || cardExpired || outstandingFines > 0
 
   // Items due in the next 7 days (and overdue), sorted by urgency
   const dueSoonItems = unifiedCheckouts
@@ -181,6 +184,38 @@ export function OverviewTab({
       <PendingSurveysWidget />
 
       <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountOverview')}</h2>
+
+      <section
+        aria-labelledby="hold-eligibility-heading"
+        className={`mb-6 rounded-xl border p-4 ${
+          needsEligibilityHelp
+            ? 'border-status-warning-300 bg-status-warning-50/60 dark:border-status-warning-700 dark:bg-status-warning-900/10'
+            : 'border-status-success-300 bg-status-success-50/60 dark:border-status-success-700 dark:bg-status-success-900/10'
+        }`}
+      >
+        <div className="flex items-start gap-3">
+          {needsEligibilityHelp ? (
+            <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-status-warning-700 dark:text-status-warning-300" aria-hidden="true" />
+          ) : (
+            <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-status-success-700 dark:text-status-success-300" aria-hidden="true" />
+          )}
+          <div className="min-w-0">
+            <h3 id="hold-eligibility-heading" className="font-semibold text-lsc-dark dark:text-lsc-cream">Hold eligibility</h3>
+            {accountRestricted ? (
+              <p className="mt-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">Your account needs staff assistance before you can place holds. Please contact the library.</p>
+            ) : cardExpired ? (
+              <p className="mt-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">Your library card has expired. Please contact the library to renew it before placing holds.</p>
+            ) : outstandingFines > 0 ? (
+              <p className="mt-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">You have an outstanding balance that may affect borrowing or holds. Review it before placing a hold.</p>
+            ) : (
+              <p className="mt-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">Your account is ready to place holds.</p>
+            )}
+            {outstandingFines > 0 && !accountRestricted && !cardExpired && (
+              <button onClick={() => onSetTab('my-data')} className="mt-3 text-sm font-semibold text-lsc-rose hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded">Review fines</button>
+            )}
+          </div>
+        </div>
+      </section>
 
       {/* === ACTION DASHBOARD: 3 glanceable cards === */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">

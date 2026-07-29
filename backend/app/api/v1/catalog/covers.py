@@ -223,8 +223,10 @@ async def get_catalog_cover(
     """Serve the cover image for a catalog item via the backend.
 
     First request: fetch from the allowed upstream, write to the cover cache,
-    return bytes. Subsequent requests: stream from cache. Returns 404 cleanly
-    if the item has no cover or the upstream host is not allowlisted.
+    return bytes. Subsequent requests: stream from cache. A cataloged item
+    without a usable cover returns 204, allowing the frontend's generated
+    thumbnail to take over without recording a noisy failed-resource request.
+    Unknown, inaccessible, and disallowed records still return 404.
     """
     item = await _get_catalog_item_with_images(db, item_id)
     if not _visibility_ok(item, current_user):
@@ -232,7 +234,7 @@ async def get_catalog_cover(
 
     source_url = _resolve_cover_source(item)
     if not source_url:
-        raise HTTPException(status_code=404, detail="Cover not found")
+        return Response(status_code=204)
 
     if _is_internal_url(source_url):
         return RedirectResponse(url=source_url, status_code=307)

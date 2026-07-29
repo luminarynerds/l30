@@ -66,11 +66,8 @@ export default function ComputerLabStatus(): React.ReactElement | null {
       : null
 
   return (
-    <section
-      aria-labelledby="computer-lab-status-heading"
-      className="max-w-6xl mx-auto px-6"
-    >
-      <div className="rounded-xl border border-earth-200 dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-8 py-10 md:px-12 md:py-14 space-y-6">
+    <div className="h-full">
+      <div className="h-full rounded-xl border border-earth-200 dark:border-earth-700 bg-lsc-white dark:bg-earth-900 p-6 md:p-8 space-y-6">
         <h2
           id="computer-lab-status-heading"
           className="font-mono text-xs uppercase tracking-[0.25em] text-earth-700 dark:text-earth-400"
@@ -111,6 +108,6 @@ export default function ComputerLabStatus(): React.ReactElement | null {
           </p>
         </div>
       </div>
-    </section>
+    </div>
   )
 }

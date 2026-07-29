@@ -64,7 +64,7 @@ export default function TopicalShelf({ shelf }: TopicalShelfProps): React.ReactE
   const headingId = `home-shelf-${shelf.slug || shelf.id}`
 
   return (
-    <section aria-labelledby={headingId} className="space-y-6">
+    <section aria-labelledby={headingId} className="space-y-5 md:space-y-6">
       <div className="space-y-2">
         <h2
           id={headingId}
@@ -79,9 +79,9 @@ export default function TopicalShelf({ shelf }: TopicalShelfProps): React.ReactE
         )}
       </div>
 
-      <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5 md:gap-6 list-none p-0 m-0">
+      <ul className="flex gap-4 overflow-x-auto snap-x snap-mandatory -mx-6 px-6 pb-3 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-6 list-none m-0">
         {shelf.items.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} className="w-[42vw] min-w-[140px] max-w-[172px] shrink-0 snap-start md:w-auto md:min-w-0 md:max-w-none">
             <ShelfCard item={item} />
           </li>
         ))}

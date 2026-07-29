@@ -75,12 +75,15 @@ export function PlaceHoldModal({
     },
     onError: (error: Error) => {
       trackStage('hold_initiated', undefined, 'HOLD_FAILED')
-      // 422 from /holds is a business-rule rejection (e.g. ITEM_NOT_HOLDABLE for
-      // lost/withdrawn items). Surface the server's user-facing detail directly
-      // instead of collapsing to a generic friendly fallback.
+      // The circulation API turns patron-safe business-rule details into Errors
+      // (for example, a card-expiry or fine restriction returned as 403). Keep
+      // those explanations visible instead of collapsing them into a generic
+      // fallback. Raw ApiErrors remain supported for direct callers/tests.
       const msg =
         error instanceof ApiError && error.status === 422 && error.detail
           ? error.detail
+          : error instanceof Error && !(error instanceof ApiError) && error.message
+            ? error.message
           : friendlyErrorMessage(error)
       setMutationError(msg)
       toast.error(msg)

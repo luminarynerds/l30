@@ -38,6 +38,7 @@ export interface User {
   profile_image?: string | null
   preferred_language?: string
   patron_status?: string
+  card_expires_at?: string | null
   last_login_at?: string
   indie_author?: IndieAuthorInfo | null
   card_type?: 'temporary' | 'full' | null

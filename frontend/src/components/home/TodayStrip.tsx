@@ -137,15 +137,23 @@ export default function TodayStrip({
   return (
     <section
       aria-labelledby="today-strip-heading"
-      className="max-w-6xl mx-auto px-6"
+      className="max-w-5xl mx-auto px-6"
     >
-      <div className="rounded-xl border border-earth-200 dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-6 py-5 md:px-8 md:py-6">
-        <h2
-          id="today-strip-heading"
-          className="font-mono text-xs uppercase tracking-[0.25em] text-earth-700 dark:text-earth-400 mb-3"
-        >
-          {t('home.today.title', 'Today at the library')}
-        </h2>
+      <div className="rounded-xl border border-earth-200 dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-5 py-5 shadow-soft-sm md:px-8 md:py-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-3">
+          <h2
+            id="today-strip-heading"
+            className="font-mono text-xs uppercase tracking-[0.25em] text-earth-700 dark:text-earth-400"
+          >
+            {t('home.today.title', 'Today at the library')}
+          </h2>
+          <Link
+            to="/hours"
+            className="inline-flex min-h-[44px] items-center text-sm font-bold text-sage-700 hover:text-sage-800 dark:text-lsc-rose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 rounded"
+          >
+            {t('home.visitUs.title')}
+          </Link>
+        </div>
         <ul className="flex flex-wrap gap-2 md:gap-3" role="list">
           {pills.map((pill) => (
             <li

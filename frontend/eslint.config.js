@@ -71,10 +71,22 @@ export default tseslint.config(
         selector: "CallExpression[callee.type='Identifier'][callee.name='fetch']",
         message: 'Do not call fetch() directly outside src/api/. Use fetchApi() from @/api/fetchApi - it attaches the Authorization header. For binary downloads or custom Content-Type, add // eslint-disable-next-line no-restricted-syntax with a one-line reason.',
       }],
-      // Design token enforcement — see src/theme/design-tokens.ts
+      // Design token enforcement — see tailwind.config.js
       'lsc-design-tokens/no-banned-tokens': 'error',
       'lsc-design-tokens/no-low-contrast-text': 'warn',
       'lsc-design-tokens/no-hardcoded-page-width': 'error',
+      // A class whose token/shade doesn't exist emits NO CSS; when it's a
+      // dark: override the light class beside it stays applied in dark mode.
+      'lsc-design-tokens/no-unresolvable-color-token': 'error',
+      // bg/text pair on one element whose computed contrast fails AA. Catches
+      // the dark-mode pairs no-low-contrast-text skips by design.
+      // WARN, not error: this surfaced ~120 PRE-EXISTING failures on first
+      // run (verified real, e.g. monitoring-api.ts:364 puts dark:text-earth-100
+      // on an undarkened bg-earth-100 -- identical colours, invisible in dark
+      // mode). Erroring would block every commit until all 120 are triaged,
+      // and many are design calls rather than typos. Raise to 'error' once
+      // the backlog is cleared.
+      'lsc-design-tokens/no-low-contrast-pair': 'warn',
       // Accessibility rules - enforce best practices
       'jsx-a11y/alt-text': 'warn',
       'jsx-a11y/anchor-has-content': 'warn',

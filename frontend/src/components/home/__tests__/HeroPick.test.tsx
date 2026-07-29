@@ -7,6 +7,8 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import HeroPick from '@/components/home/HeroPick'
 import type { HeroPickRead } from '@/api/home'
+import { I18nProvider } from '@/i18n/I18nContext'
+import { BrandingProvider } from '@/contexts/BrandingContext'
 
 const baseHero: HeroPickRead = {
   id: 1,
@@ -19,7 +21,13 @@ const baseHero: HeroPickRead = {
 }
 
 function renderWithRouter(ui: React.ReactElement) {
-  return render(<MemoryRouter>{ui}</MemoryRouter>)
+  return render(
+    <BrandingProvider>
+      <I18nProvider>
+        <MemoryRouter>{ui}</MemoryRouter>
+      </I18nProvider>
+    </BrandingProvider>,
+  )
 }
 
 describe('HeroPick', () => {

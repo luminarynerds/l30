@@ -107,7 +107,12 @@ export default function HomePage(): React.ReactElement {
     enabled: !isEssentialsMode,
   })
 
-  const { data: homePageData, isLoading: homePageLoading, isError: homePageError } = useQuery({
+  const {
+    data: homePageData,
+    isLoading: homePageLoading,
+    isError: homePageError,
+    refetch: retryHomePage,
+  } = useQuery({
     queryKey: ['home-page'],
     queryFn: getHomePage,
     staleTime: 120_000,
@@ -162,7 +167,7 @@ export default function HomePage(): React.ReactElement {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(libraryJsonLd) }}
         />
       )}
-    <div className="space-y-16 md:space-y-20">
+    <div className="space-y-12 md:space-y-16">
       <HeroSection onSearch={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
 
       <TodayStrip
@@ -171,19 +176,19 @@ export default function HomePage(): React.ReactElement {
         todayHoursLabel={todayHoursLabel}
       />
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<Skeleton variant="card" className="mx-auto h-24 max-w-6xl" />}>
         <ContinueExploring />
       </Suspense>
 
       <section className="max-w-6xl mx-auto px-6">
-        <Suspense fallback={null}>
+        <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
           <MostRequested />
         </Suspense>
       </section>
 
       <section
         aria-label={t('home.aria.shelvesSection', 'Curated reading and recommendations')}
-        className="max-w-6xl mx-auto px-6 space-y-12"
+        className="max-w-6xl mx-auto px-6 space-y-8 md:space-y-10"
       >
         {homePageLoading && (
           <div className="space-y-12" aria-busy="true" aria-live="polite">
@@ -194,10 +199,17 @@ export default function HomePage(): React.ReactElement {
           </div>
         )}
         {homePageError && !homePageLoading && (
-          <div role="alert" className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800/40 p-8 text-center">
+          <div role="alert" className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800/40 p-8 text-center space-y-4">
             <p className="text-base text-earth-700 dark:text-earth-300">
-              {t('home.shelves.error', 'We could not load the home page right now. Please try again.')}
+              {t('home.shelves.error', 'We could not load staff picks right now. Search and library services are still available.')}
             </p>
+            <button
+              type="button"
+              onClick={() => void retryHomePage()}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-sage-700 px-4 py-2 text-sm font-semibold text-lsc-white transition-colors hover:bg-sage-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 dark:bg-sage-600 dark:hover:bg-sage-500"
+            >
+              {t('home.shelves.retry', 'Try loading staff picks again')}
+            </button>
           </div>
         )}
         {!homePageLoading && !homePageError && homePageData && (() => {
@@ -225,6 +237,17 @@ export default function HomePage(): React.ReactElement {
           }
           return (
             <>
+              <div className="max-w-2xl space-y-2">
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-earth-700 dark:text-earth-400">
+                  {t('home.shelves.eyebrow', 'For your next read')}
+                </p>
+                <h2 className="font-serif text-3xl leading-tight text-lsc-dark dark:text-lsc-cream md:text-4xl">
+                  {t('home.shelves.title', 'A few staff-picked places to start')}
+                </h2>
+                <p className="max-w-xl text-base leading-relaxed text-earth-600 dark:text-earth-400 md:text-lg">
+                  {t('home.shelves.description', 'Start with one, then browse at your own pace.')}
+                </p>
+              </div>
               {hero && (
                 <Suspense fallback={<Skeleton variant="card" className="h-72 w-full" />}>
                   <HeroPick hero={hero} />
@@ -259,29 +282,32 @@ export default function HomePage(): React.ReactElement {
         <UpcomingProgramsStrip events={eventsData?.data ?? null} />
       </Suspense>
 
-      <section aria-label={t('home.aria.servicesSection', 'Library services')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-2">
+      <section aria-labelledby="at-library-heading" className="max-w-6xl mx-auto px-6 space-y-8 md:space-y-10 motion-safe:animate-hero-fade-up-3">
+        <div className="max-w-2xl space-y-2">
+          <p className="font-mono text-xs uppercase tracking-[0.25em] text-earth-700 dark:text-earth-400">
+            {t('home.atLibrary.eyebrow', 'At the library')}
+          </p>
+          <h2 id="at-library-heading" className="font-serif text-3xl md:text-4xl text-lsc-dark dark:text-lsc-cream leading-tight">
+            {t('home.atLibrary.title', 'Make the most of your visit')}
+          </h2>
+          <p className="text-base md:text-lg text-earth-600 dark:text-earth-400">
+            {t('home.atLibrary.description', 'Services, availability, and practical details for today.')}
+          </p>
+        </div>
+
         <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
           <ActionGrid />
         </Suspense>
-      </section>
 
-      <div className="max-w-4xl mx-auto px-6">
-        <SectionDivider />
-      </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Suspense fallback={null}>
+            <ComputerLabStatus />
+          </Suspense>
+          <Suspense fallback={null}>
+            <PlanYourVisit openStatus={openStatus ?? null} />
+          </Suspense>
+        </div>
 
-      <section aria-label={t('home.aria.computerLabSection', 'Computer lab availability')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
-        <Suspense fallback={null}>
-          <ComputerLabStatus />
-        </Suspense>
-      </section>
-
-      <section aria-label={t('home.aria.planVisitSection', 'Plan your visit')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
-        <Suspense fallback={null}>
-          <PlanYourVisit openStatus={openStatus ?? null} />
-        </Suspense>
-      </section>
-
-      <section aria-label={t('home.aria.statusSection', 'Library status and announcements')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <LibraryPulse 
           openStatus={openStatus ?? null}
           mainBranch={mainBranch ?? null}
@@ -335,12 +361,12 @@ export default function HomePage(): React.ReactElement {
 
       <section className="py-12 sm:py-20 md:py-32 text-center max-w-3xl mx-auto px-6 space-y-10 sm:space-y-16 motion-safe:animate-hero-fade-up-3">
         {todaysQuote && (
-          <blockquote className="space-y-10" aria-live="off">
-            <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gradient-warm leading-snug italic tracking-tight pb-3">
+          <blockquote className="space-y-8 sm:space-y-10" aria-live="off">
+            <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-lsc-rose dark:text-lsc-cream leading-snug italic tracking-tight pb-3">
               "{todaysQuote.quote_text}"
             </p>
             {todaysQuote.attribution && (
-              <cite className="block text-sm text-earth-700 dark:text-earth-300 font-mono uppercase tracking-[0.2em] not-italic">
+              <cite className="block text-base sm:text-sm text-earth-700 dark:text-earth-300 font-mono uppercase tracking-[0.16em] not-italic">
                 - {todaysQuote.attribution}
               </cite>
             )}

@@ -262,6 +262,14 @@ describe('Circulation API', () => {
       await expect(placeHold('token', 101)).rejects.toThrow('Hold limit reached')
     })
 
+    it('preserves the patron-safe eligibility detail for a 403 hold block', async () => {
+      const apiError = { status: 403, detail: 'Your library card has expired. Please contact the library to renew it.' }
+      vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
+      vi.mocked(apiClient.isApiError).mockReturnValue(true)
+
+      await expect(placeHold('token', 101)).rejects.toThrow('Your library card has expired')
+    })
+
     it('should throw "Failed to place hold" when no detail', async () => {
       const apiError = { status: 500 }
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
