@@ -836,7 +836,8 @@
     "holdContinuation": {
       "label": "Continue your hold",
       "title": "Continue your hold",
-      "description": "Sign in and we’ll take you back to choose pickup details."
+      "description": "Sign in and we’ll take you back to choose pickup details.",
+      "descriptionWithTitle": "Sign in and we’ll take you back to place a hold on {{title}}."
     },
     "accountAlreadyExists": "An account with this email already exists.",
     "accountCreated": "Your account has been created",

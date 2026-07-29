@@ -99,7 +99,7 @@ export function FormatTabs({
     if (!isLoggedIn) {
       // Sign-in-and-return: LoginPage honors location.state.from, and the
       // ?action=hold deeplink re-opens the hold modal after auth.
-      const { pathname, state } = catalogSignInPath(currentItem.id, { action: 'hold' })
+      const { pathname, state } = catalogSignInPath(currentItem.id, { action: 'hold', title: currentItem.title })
       navigate(pathname, { state })
       return
     }

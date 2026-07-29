@@ -18,6 +18,7 @@ import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 interface LocationState {
   from?: string
+  holdTitle?: string
   sessionExpired?: boolean
 }
 
@@ -32,6 +33,7 @@ export default function LoginPage(): React.ReactElement {
   // Get the intended destination from location state, default to /account
   const locationState = location.state as LocationState | null
   const from = locationState?.from || '/account'
+  const holdTitle = locationState?.holdTitle
   const isHoldReturn = from.startsWith('/catalog/') && from.includes('action=hold')
 
   // Clear session expired flag when component unmounts or user logs in
@@ -184,7 +186,9 @@ export default function LoginPage(): React.ReactElement {
                 {t('auth.holdContinuation.title', 'Continue your hold')}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-earth-700 dark:text-earth-300">
-                {t('auth.holdContinuation.description', 'Sign in and we’ll take you back to choose pickup details.')}
+                {holdTitle
+                  ? t('auth.holdContinuation.descriptionWithTitle', { title: holdTitle })
+                  : t('auth.holdContinuation.description', 'Sign in and we’ll take you back to choose pickup details.')}
               </p>
             </div>
           </aside>

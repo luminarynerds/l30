@@ -923,7 +923,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 <button
                   onClick={() => {
                     if (!user || !token) {
-                      const { pathname, state } = catalogSignInPath(item.id, { action: 'hold' })
+                      const { pathname, state } = catalogSignInPath(item.id, { action: 'hold', title: item.title })
                       navigate(pathname, { state })
                       return
                     }
