@@ -8,12 +8,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
+import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
+import { getEvents } from '@/api/api'
 import { useBranding } from '@/contexts/BrandingContext'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
+import TodayStrip from '@/components/home/TodayStrip'
 
-import { Search, Clock, Calendar, CheckCircle2, ArrowRight } from 'lucide-react'
+import { Search, Clock, Calendar, CheckCircle2, ArrowRight, MapPin, CircleHelp } from 'lucide-react'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -32,6 +35,7 @@ export default function EssentialsHomePage() {
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
+  const { toggleMode, isLoading: isEssentialsLoading } = useEssentialsMode()
   const [searchQuery, setSearchQuery] = useState('')
 
   const [now] = useState(() => new Date())
@@ -56,6 +60,17 @@ export default function EssentialsHomePage() {
     staleTime: 300_000,
   })
 
+  const { data: eventsData } = useQuery({
+    queryKey: ['events', { upcoming: true, per_page: 6 }],
+    queryFn: () => getEvents({ upcoming: true, per_page: 6 }),
+    staleTime: 120_000,
+  })
+
+  const todayHoursLabel = (() => {
+    const todaysHours = hoursData?.weekly?.find((dayHours) => dayHours.day_of_week === today)
+    return !todaysHours || todaysHours.is_closed ? t('home.visitUs.closedToday') : null
+  })()
+
   const { isOpen, statusText } = (() => {
     if (!openStatus) return { isOpen: false, statusText: '' }
     if (openStatus.is_open) {
@@ -78,7 +93,22 @@ export default function EssentialsHomePage() {
       {/* Search-first header area */}
       <div className="border-b border-earth-200 dark:border-earth-800 bg-lsc-white dark:bg-earth-900 shadow-soft-sm transition-colors duration-500">
         <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16">
-          <h1 className="sr-only">{branding.library_name}</h1>
+          <div className="mb-10 flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-xl space-y-2">
+              <h1 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream sm:text-4xl">{branding.library_name}</h1>
+              <p className="text-base leading-relaxed text-earth-600 dark:text-earth-300">
+                A simpler view with fewer choices. Start with one thing, then return whenever you are ready.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void toggleMode()}
+              disabled={isEssentialsLoading}
+              className="min-h-[44px] rounded-lg border border-earth-300 px-4 py-2 text-sm font-semibold text-earth-700 transition-colors hover:bg-earth-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 disabled:opacity-50 dark:border-earth-600 dark:text-earth-200 dark:hover:bg-earth-800"
+            >
+              Use full view
+            </button>
+          </div>
           
           {/* Status line - The "Comforting Hum" */}
           <div className="flex flex-wrap items-center gap-4 mb-10 font-mono text-xs tracking-widest uppercase">
@@ -136,6 +166,17 @@ export default function EssentialsHomePage() {
 
       {/* Main content: dense, useful links */}
       <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16">
+        <TodayStrip
+          openStatus={openStatus ?? null}
+          events={eventsData?.data ?? null}
+          todayHoursLabel={todayHoursLabel}
+        />
+
+        <section aria-labelledby="start-here-heading" className="mt-12">
+          <div className="mb-5 space-y-2">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-earth-600 dark:text-earth-400">Start here</p>
+            <h2 id="start-here-heading" className="font-serif text-2xl text-lsc-dark dark:text-lsc-cream">Choose one next step</h2>
+          </div>
         <nav aria-label={t('aria.essentialsHomePage.quickActions')}>
           <div className="bg-lsc-white dark:bg-earth-900 border border-earth-200 dark:border-earth-800 divide-y divide-earth-100 dark:divide-earth-800 rounded-xl overflow-hidden shadow-soft-sm">
             <Link
@@ -143,8 +184,19 @@ export default function EssentialsHomePage() {
               className="flex items-center justify-between px-6 py-5 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors group"
             >
               <div>
-                <span className="text-base font-bold text-lsc-dark dark:text-lsc-cream">Browse Full Catalog</span>
-                <span className="block text-sm text-earth-600 dark:text-earth-400 mt-0.5">{t('components.essentialsHome.booksAudiobooksDvdsGamesDigital')}</span>
+                <span className="text-base font-bold text-lsc-dark dark:text-lsc-cream">Find a title</span>
+                <span className="block text-sm text-earth-600 dark:text-earth-400 mt-0.5">Search books, media, and resources</span>
+              </div>
+              <ArrowRight className="w-5 h-5 text-earth-300 dark:text-earth-700 group-hover:text-lsc-rose group-hover:translate-x-1 transition-all" aria-hidden="true" />
+            </Link>
+
+            <Link
+              to="/branches"
+              className="flex items-center justify-between px-6 py-5 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors group"
+            >
+              <div>
+                <span className="inline-flex items-center gap-2 text-base font-bold text-lsc-dark dark:text-lsc-cream"><MapPin className="h-4 w-4" aria-hidden="true" />Plan a visit</span>
+                <span className="block text-sm text-earth-600 dark:text-earth-400 mt-0.5">Hours, locations, and getting here</span>
               </div>
               <ArrowRight className="w-5 h-5 text-earth-300 dark:text-earth-700 group-hover:text-lsc-rose group-hover:translate-x-1 transition-all" aria-hidden="true" />
             </Link>
@@ -193,13 +245,14 @@ export default function EssentialsHomePage() {
               className="flex items-center justify-between px-6 py-5 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors group"
             >
               <div>
-                <span className="text-base font-bold text-lsc-dark dark:text-lsc-cream">Ask a Librarian</span>
+                <span className="inline-flex items-center gap-2 text-base font-bold text-lsc-dark dark:text-lsc-cream"><CircleHelp className="h-4 w-4" aria-hidden="true" />Get help</span>
                 <span className="block text-sm text-earth-600 dark:text-earth-400 mt-0.5">{t('components.essentialsHome.chatEmailOrCallFor')}</span>
               </div>
               <ArrowRight className="w-5 h-5 text-earth-300 dark:text-earth-700 group-hover:text-lsc-rose group-hover:translate-x-1 transition-all" aria-hidden="true" />
             </Link>
           </div>
         </nav>
+        </section>
 
         {/* Hours table */}
         <div className="mt-16">

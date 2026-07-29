@@ -79,7 +79,7 @@ test.describe('Patron Journey: Search → Hold', () => {
             await page.waitForLoadState('networkidle')
 
             // Verify results exist
-            const results = page.locator('[role="region"][aria-live="polite"], .search-results, [data-testid*="result"]')
+            const results = page.locator('#results-top li')
             await expect(results.first()).toBeVisible({ timeout: 5000 })
           }
         })

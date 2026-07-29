@@ -29,7 +29,7 @@ const PURPLE = "bg-category-100 text-category-800 dark:bg-category-900/30 dark:t
 const TEAL   = "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
 const EARTH  = "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300"
 
-const EARTH_FALLBACK = "bg-earth-100 text-earth-800 dark:text-earth-100"
+const EARTH_FALLBACK = "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300"
 
 // ---------------------------------------------------------------------------
 // Lost item status

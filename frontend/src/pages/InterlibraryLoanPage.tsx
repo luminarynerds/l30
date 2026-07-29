@@ -116,7 +116,7 @@ function StatusBadge({ status }: { status: ILLRequestStatus }) {
   const { t } = useTranslation()
   const label = t(STATUS_LABEL_KEYS[status], STATUS_FALLBACKS[status])
   return (
-    <span role="status" className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[status] || 'bg-earth-100 text-earth-800 dark:text-earth-100'}`}>
+    <span role="status" className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[status] || 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'}`}>
       {label}
     </span>
   )

@@ -361,7 +361,7 @@ export function getSeverityColor(severity: string): string {
     medium: 'bg-status-warning-100 text-status-warning-800 border-status-warning-200',
     low: 'bg-earth-100 text-earth-800 border-earth-200',
   }
-  return colors[severity.toLowerCase()] || 'bg-earth-100 text-earth-800 dark:text-earth-100 border-earth-200'
+  return colors[severity.toLowerCase()] || 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300 border-earth-200'
 }
 
 export function getHealthStatusColor(status: string): string {
@@ -370,7 +370,7 @@ export function getHealthStatusColor(status: string): string {
     degraded: 'bg-status-warning-100 text-status-warning-800 border-status-warning-200',
     unhealthy: 'bg-status-danger-100 text-status-danger-800 border-status-danger-200',
   }
-  return colors[status.toLowerCase()] || 'bg-earth-100 text-earth-800 dark:text-earth-100 border-earth-200'
+  return colors[status.toLowerCase()] || 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300 border-earth-200'
 }
 
 export function formatAlertType(alertType: string): string {

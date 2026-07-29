@@ -2780,6 +2780,23 @@
         "cozymysteries": "Cozy mysteries"
       }
     },
+    "startHere": {
+      "eyebrow": "A calm place to begin",
+      "title": "Start here",
+      "description": "Choose one thing. You can come back for the rest whenever you are ready.",
+      "findTitle": "Find a title",
+      "findTitleDescription": "Search books, movies, music, and more.",
+      "planVisit": "Plan a visit",
+      "planVisitDescription": "Check hours, locations, and what is available today.",
+      "getHelp": "Get help",
+      "getHelpDescription": "Ask a librarian when you are not sure where to begin."
+    },
+    "shelves": {
+      "eyebrow": "For your next read",
+      "title": "A few staff-picked places to start",
+      "description": "Start with one, then browse at your own pace.",
+      "retry": "Try loading staff picks again"
+    },
     "hours": {
       "closed": "Closed",
       "friSat": "Friday - Saturday",
