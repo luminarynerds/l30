@@ -71,10 +71,13 @@ export default tseslint.config(
         selector: "CallExpression[callee.type='Identifier'][callee.name='fetch']",
         message: 'Do not call fetch() directly outside src/api/. Use fetchApi() from @/api/fetchApi - it attaches the Authorization header. For binary downloads or custom Content-Type, add // eslint-disable-next-line no-restricted-syntax with a one-line reason.',
       }],
-      // Design token enforcement — see src/theme/design-tokens.ts
+      // Design token enforcement — see tailwind.config.js
       'lsc-design-tokens/no-banned-tokens': 'error',
       'lsc-design-tokens/no-low-contrast-text': 'warn',
       'lsc-design-tokens/no-hardcoded-page-width': 'error',
+      // A class whose token/shade doesn't exist emits NO CSS; when it's a
+      // dark: override the light class beside it stays applied in dark mode.
+      'lsc-design-tokens/no-unresolvable-color-token': 'error',
       // Accessibility rules - enforce best practices
       'jsx-a11y/alt-text': 'warn',
       'jsx-a11y/anchor-has-content': 'warn',

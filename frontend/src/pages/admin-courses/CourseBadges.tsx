@@ -88,12 +88,12 @@ export function DifficultyBadge({ difficulty, t }: { difficulty?: string; t: (k:
         />
         <span
           className={`w-0.5 h-2 ${
-            config.level >= 2 ? 'bg-current' : 'bg-current/20'
+            config.level >= 2 ? 'bg-current' : 'bg-current opacity-20'
           }`}
         />
         <span
           className={`w-0.5 h-3 ${
-            config.level >= 3 ? 'bg-current' : 'bg-current/20'
+            config.level >= 3 ? 'bg-current' : 'bg-current opacity-20'
           }`}
         />
       </span>

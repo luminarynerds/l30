@@ -225,7 +225,7 @@ export default function StaffChildcareCheckoutModal({
               mutation.mutate()
             }}
             disabled={!canSubmit || mutation.isPending}
-            className="px-3 py-1 rounded bg-accent-600 text-white disabled:opacity-50"
+            className="px-3 py-1 rounded bg-lsc-rose text-white disabled:opacity-50"
           >
             {mutation.isPending ? 'Checking out...' : 'Check out'}
           </button>
