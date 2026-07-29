@@ -242,7 +242,7 @@ export function EndOfShiftChecklist() {
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="font-medium">Progress</span>
-                <span className="text-muted-foreground">
+                <span className="text-earth-600 dark:text-earth-400">
                   {session.items_completed} of {session.total_items} items
                 </span>
               </div>
@@ -295,7 +295,7 @@ export function EndOfShiftChecklist() {
                   </div>
                   <div>
                     <h3 className="font-serif font-semibold">{config.label}</h3>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-earth-600 dark:text-earth-400">
                       {items?.filter((i: ChecklistItem) => i.status === 'completed').length}/{items?.length} done
                     </p>
                   </div>
@@ -345,7 +345,7 @@ export function EndOfShiftChecklist() {
                             <p
                               className={`font-medium ${
                                 item.status === 'completed'
-                                  ? 'line-through text-muted-foreground'
+                                  ? 'line-through text-earth-600 dark:text-earth-400'
                                   : ''
                               }`}
                             >
@@ -357,7 +357,7 @@ export function EndOfShiftChecklist() {
                               )}
                             </p>
                             {item.description && (
-                              <p className="text-sm text-muted-foreground mt-1">
+                              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                                 {item.description}
                               </p>
                             )}

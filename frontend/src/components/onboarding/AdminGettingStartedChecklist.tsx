@@ -32,7 +32,7 @@ export default function AdminGettingStartedChecklist(): React.ReactElement | nul
     return (
       <button
         type="button"
-        className="text-sm underline text-muted-foreground"
+        className="text-sm underline text-earth-600 dark:text-earth-400"
         onClick={() => {
           localStorage.removeItem(key);
           setHidden(false);
@@ -57,11 +57,11 @@ export default function AdminGettingStartedChecklist(): React.ReactElement | nul
 function Checklist({ data, onHide }: { data: SetupProgress; onHide: () => void }) {
   const navigate = useNavigate();
   return (
-    <section className="border border-border p-4" aria-label="Library setup checklist">
+    <section className="border border-lsc-border p-4" aria-label="Library setup checklist">
       <header className="flex items-center justify-between mb-3">
         <div>
           <h2 className="text-sm font-semibold">Library setup</h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-earth-600 dark:text-earth-400">
             {data.completed_count} of {data.total} complete
           </p>
         </div>
@@ -69,9 +69,9 @@ function Checklist({ data, onHide }: { data: SetupProgress; onHide: () => void }
           <X className="w-4 h-4" />
         </button>
       </header>
-      <div className="h-1 bg-muted mb-3">
+      <div className="h-1 bg-earth-100 dark:bg-earth-800 mb-3">
         <div
-          className="h-1 bg-primary"
+          className="h-1 bg-lsc-rose"
           style={{ width: `${(data.completed_count / data.total) * 100}%` }}
         />
       </div>
@@ -83,10 +83,10 @@ function Checklist({ data, onHide }: { data: SetupProgress; onHide: () => void }
               className="flex items-center gap-3 w-full text-left py-2"
               onClick={() => navigate(step.action)}
             >
-              <span className={step.completed ? 'text-green-600' : 'text-muted-foreground'}>
+              <span className={step.completed ? 'text-green-600' : 'text-earth-600 dark:text-earth-400'}>
                 {step.completed ? <CheckCircle className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
               </span>
-              <span className="text-muted-foreground">{ICON_MAP[step.icon]}</span>
+              <span className="text-earth-600 dark:text-earth-400">{ICON_MAP[step.icon]}</span>
               <span className="text-sm">{step.title}</span>
             </button>
           </li>

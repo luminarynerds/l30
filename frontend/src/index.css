@@ -49,7 +49,9 @@ input, textarea, select { font-family: inherit; }
   --accent-rose-rgb: 139 94 94;
   --accent-rose-light-rgb: 212 152 152;
   --card-white: #252030;
+  --card-white-rgb: 37 32 48;
   --border-light: #3A3540;
+  --border-light-rgb: 58 53 64;
   --ai-blue: #7BA098;
   --foundation-green: #7BA098;
 
@@ -168,10 +170,12 @@ h1, h2, h3, h4, h5, h6 {
   --accent-rose-rgb: 122 64 64;
   --accent-rose-light-rgb: 139 80 80;
   --card-white: #FFFFFF;
+  --card-white-rgb: 255 255 255;
   /* Tenant themes derive --brand-border-rgb from surface+ink (BrandingContext);
      the fallback is the stock cool-gray border. Scoped to .light so dark and
      high-contrast keep their own values. */
   --border-light: rgb(var(--brand-border-rgb, 224 220 228));
+  --border-light-rgb: var(--brand-border-rgb, 224 220 228);
   --text-muted: #6E6A76;
   --text-muted-light: #706C78;
   --bg-subtle: #F0ECF0;
@@ -224,7 +228,9 @@ h1, h2, h3, h4, h5, h6 {
   --accent-rose-rgb: 178 34 34;
   --accent-rose-light-rgb: 204 51 51;
   --card-white: #FFFFFF;
+  --card-white-rgb: 255 255 255;
   --border-light: #000000;
+  --border-light-rgb: 0 0 0;
   --text-muted: #222222;
   --text-muted-light: #333333;
   --bg-subtle: #F0F0F0;
@@ -509,7 +515,9 @@ h1, h2, h3, h4, h5, h6 {
   --text-dark: #FFFFFF;
   --brown-header: #FFFFFF;
   --card-white: #000000;
+  --card-white-rgb: 0 0 0;
   --border-light: #FFFFFF;
+  --border-light-rgb: 255 255 255;
   --text-muted: #E0E0E0;
   --text-muted-light: #CCCCCC;
   --bg-subtle: #111111;
@@ -937,6 +945,7 @@ textarea:focus-visible,
     --bg-cream: #000000;
     --text-dark: #FFFFFF;
     --border-light: #FFFFFF;
+    --border-light-rgb: 255 255 255;
     --accent-rose: #FFB4B4;
     --accent-rose-rgb: 255 180 180;
     --accent-rose-light-rgb: 255 200 200;

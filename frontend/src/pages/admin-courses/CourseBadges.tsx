@@ -83,7 +83,7 @@ export function DifficultyBadge({ difficulty, t }: { difficulty?: string; t: (k:
       <span aria-hidden="true" className="inline-flex items-end gap-px h-3">
         <span
           className={`w-0.5 h-1 ${
-            config.level >= 1 ? 'bg-current' : 'bg-current/20'
+            config.level >= 1 ? 'bg-current' : 'bg-current opacity-20'
           }`}
         />
         <span

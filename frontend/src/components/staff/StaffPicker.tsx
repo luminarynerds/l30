@@ -176,7 +176,7 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
       {value !== null && selectedLabel ? (
         <div className="flex items-center gap-2">
           <div
-            className="flex-1 rounded border px-3 py-2 text-sm bg-muted/30"
+            className="flex-1 rounded border px-3 py-2 text-sm bg-earth-100/30 dark:bg-earth-800/30"
             data-testid={`${id}-selected`}
           >
             {selectedLabel}
@@ -223,15 +223,15 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
             <ul
               id={`${id}-listbox`}
               role="listbox"
-              className="absolute z-10 mt-1 w-full max-h-60 overflow-auto rounded border bg-popover shadow"
+              className="absolute z-10 mt-1 w-full max-h-60 overflow-auto rounded border bg-lsc-white dark:bg-earth-800 shadow"
             >
               {loading && (
-                <li className="px-3 py-2 text-sm text-muted-foreground">
+                <li className="px-3 py-2 text-sm text-earth-600 dark:text-earth-400">
                   Searching...
                 </li>
               )}
               {!loading && results.length === 0 && (
-                <li className="px-3 py-2 text-sm text-muted-foreground">
+                <li className="px-3 py-2 text-sm text-earth-600 dark:text-earth-400">
                   No staff found
                 </li>
               )}
@@ -242,7 +242,7 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
                     id={`${id}-opt-${i}`}
                     role="option"
                     aria-selected={i === activeIndex}
-                    className="px-3 py-2 text-sm hover:bg-muted cursor-pointer"
+                    className="px-3 py-2 text-sm hover:bg-earth-100 dark:hover:bg-earth-800 cursor-pointer"
                     onMouseDown={(e) => {
                       e.preventDefault()
                       handleSelect(user)
@@ -251,7 +251,7 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
                     <div className="font-medium">
                       {user.first_name} {user.last_name}
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-xs text-earth-600 dark:text-earth-400">
                       {user.email} - {user.role}
                     </div>
                   </li>
