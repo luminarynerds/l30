@@ -97,21 +97,12 @@ export function RequestsTab() {
                     }`}>
                       {formatStatus(req.request_type)}
                     </span>
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                      req.priority === "high"
-                        ? "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300"
-                        : req.priority === "medium"
-                          ? "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300"
-                          : "bg-lsc-cream text-lsc-dark dark:bg-earth-700 dark:text-lsc-cream/70"
-                    }`}>
-                      {req.priority}
-                    </span>
                   </div>
-                  {req.request_details && (
-                    <p className="text-sm text-lsc-dark dark:text-lsc-cream">{req.request_details}</p>
+                  {req.description && (
+                    <p className="text-sm text-lsc-dark dark:text-lsc-cream">{req.description}</p>
                   )}
-                  {req.notes && (
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">{req.notes}</p>
+                  {req.staff_notes && (
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">{req.staff_notes}</p>
                   )}
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
                     Requested {formatDate(req.created_at)}
@@ -147,8 +138,6 @@ function ItemRequestForm({
   const { t } = useTranslation()
   const [requestType, setRequestType] = useState<HomeDeliveryItemRequest["request_type"]>("specific_title")
   const [details, setDetails] = useState("")
-  const [priority, setPriority] = useState<"low" | "medium" | "high">("medium")
-  const [reqNotes, setReqNotes] = useState("")
   const [submitting, setSubmitting] = useState(false)
 
   const inputCls = "w-full px-3 py-2 border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]"
@@ -171,9 +160,7 @@ function ItemRequestForm({
     try {
       const req = await createItemRequest(clean({
         request_type: requestType,
-        request_details: details.trim() || undefined,
-        priority,
-        notes: reqNotes.trim() || undefined,
+        description: details.trim() || undefined,
       }))
       onSubmitted(req)
     } catch (err) {
@@ -186,21 +173,11 @@ function ItemRequestForm({
   return (
     <form onSubmit={handleSubmit} className="rounded-xl border-2 border-sage/20 dark:border-earth-700 bg-cream dark:bg-earth-800 p-6 space-y-4">
       <h3 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream">New Item Request</h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="req-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Request Type</label>
-          <select id="req-type" value={requestType} onChange={e => setRequestType(e.target.value as HomeDeliveryItemRequest["request_type"])} className={inputCls}>
-            {REQUEST_TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="req-priority" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Priority</label>
-          <select id="req-priority" value={priority} onChange={e => setPriority(e.target.value as "low" | "medium" | "high")} className={inputCls}>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
-        </div>
+      <div>
+        <label htmlFor="req-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Request Type</label>
+        <select id="req-type" value={requestType} onChange={e => setRequestType(e.target.value as HomeDeliveryItemRequest["request_type"])} className={inputCls}>
+          {REQUEST_TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
       </div>
       <div>
         <label htmlFor="req-details" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -214,10 +191,6 @@ function ItemRequestForm({
           placeholder={detailsPlaceholder[requestType]}
           required={requestType !== "surprise_me"}
         />
-      </div>
-      <div>
-        <label htmlFor="req-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
-        <input id="req-notes" type="text" value={reqNotes} onChange={e => setReqNotes(e.target.value)} className={inputCls} placeholder={t('placeholder.itemRequests.anyAdditionalNotes')} />
       </div>
       <div className="flex gap-2">
         <button

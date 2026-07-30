@@ -3,14 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useCallback, useRef } from "react"
-import { sendJourneyEvent, type JourneyEventPayload } from "@/api/journey-tracker-api"
+import { sendJourneyEvent, type JourneyEventPayload, type JourneyType } from "@/api/journey-tracker-api"
 
-export type JourneyType =
-  | "search_to_hold"
-  | "register"
-  | "renewal"
-  | "account_self_service"
-  | "staff_checkin"
+export type { JourneyType }
 
 interface JourneyTrackerOptions {
   journeyType: JourneyType

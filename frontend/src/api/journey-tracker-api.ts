@@ -5,8 +5,17 @@
 import { apiClient } from "@/lib/api-client"
 import { getAccessToken } from "@/utils/tokenStore"
 
+// The backend rejects unknown journey types with HTTP 400 (JOURNEY_TYPES in
+// app/models/journey_instrumentation.py) — keep this union in sync with it.
+export type JourneyType =
+  | 'search_to_hold'
+  | 'register'
+  | 'renewal'
+  | 'account_self_service'
+  | 'staff_checkin'
+
 export interface JourneyEventPayload {
-  journey_type: string
+  journey_type: JourneyType
   session_id: string
   stage_name: string
   event_sequence: number

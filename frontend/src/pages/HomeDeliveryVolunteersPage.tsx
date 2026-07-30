@@ -80,7 +80,6 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
   const [scheduleIsAvailable, setScheduleIsAvailable] = useState(true);
   const [scheduleStartTime, setScheduleStartTime] = useState('');
   const [scheduleEndTime, setScheduleEndTime] = useState('');
-  const [scheduleMaxDeliveries, setScheduleMaxDeliveries] = useState('');
 
   // Queries
   const { data: volunteersData, isLoading: volunteersLoading, refetch } = useQuery({
@@ -164,9 +163,8 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
     mutationFn: () => createScheduleEntry(scheduleVolunteerId!, {
       date: scheduleDate,
       is_available: scheduleIsAvailable,
-      ...(scheduleStartTime ? { start_time: scheduleStartTime } : {}),
-      ...(scheduleEndTime ? { end_time: scheduleEndTime } : {}),
-      ...(scheduleMaxDeliveries ? { max_deliveries: parseInt(scheduleMaxDeliveries) } : {}),
+      ...(scheduleStartTime ? { time_start: scheduleStartTime } : {}),
+      ...(scheduleEndTime ? { time_end: scheduleEndTime } : {}),
     }),
     onSuccess: () => {
       toast.success(t('toast.homeDeliveryVolunteers.scheduleEntryCreated'));
@@ -385,7 +383,6 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
           scheduleIsAvailable={scheduleIsAvailable}
           scheduleStartTime={scheduleStartTime}
           scheduleEndTime={scheduleEndTime}
-          scheduleMaxDeliveries={scheduleMaxDeliveries}
           scheduleData={scheduleData}
           createScheduleMutation={createScheduleMutation}
           deleteScheduleMutation={deleteScheduleMutation}
@@ -394,7 +391,6 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
           onScheduleIsAvailableChange={setScheduleIsAvailable}
           onScheduleStartTimeChange={setScheduleStartTime}
           onScheduleEndTimeChange={setScheduleEndTime}
-          onScheduleMaxDeliveriesChange={setScheduleMaxDeliveries}
         />
       )}
 
