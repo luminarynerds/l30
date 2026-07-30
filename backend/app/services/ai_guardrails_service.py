@@ -15,7 +15,6 @@ logger = get_logger(__name__)
 
 
 class GuardrailResult:
-
     def __init__(self):
         self.blocked = False
         self.block_reason: Optional[str] = None
@@ -127,16 +126,16 @@ def apply_response_guardrails(
 
     # Trim length
     if guardrail_result.max_response_length and len(text) > guardrail_result.max_response_length:
-        text = text[:guardrail_result.max_response_length] + "..."
+        text = text[: guardrail_result.max_response_length] + "..."
 
     # Strip URLs
     if guardrail_result.block_urls:
-        text = re.sub(r'https?://\S+', '[link removed]', text)
+        text = re.sub(r"https?://\S+", "[link removed]", text)
 
     # Strip code blocks
     if guardrail_result.block_code:
-        text = re.sub(r'```[\s\S]*?```', '[code removed]', text)
-        text = re.sub(r'`[^`]+`', '[code removed]', text)
+        text = re.sub(r"```[\s\S]*?```", "[code removed]", text)
+        text = re.sub(r"`[^`]+`", "[code removed]", text)
 
     # Add disclaimers
     for disclaimer_text, position in guardrail_result.response_disclaimers:
@@ -192,7 +191,10 @@ async def check_usage_limits(
     hourly_count = hourly_count_result.scalar() or 0
 
     if hourly_count >= limit.hourly_limit:
-        return False, f"Hourly AI usage limit reached ({limit.hourly_limit} requests/hour). Please try again later."
+        return (
+            False,
+            f"Hourly AI usage limit reached ({limit.hourly_limit} requests/hour). Please try again later.",
+        )
 
     # Check daily limit
     day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -208,7 +210,10 @@ async def check_usage_limits(
     daily_count = daily_count_result.scalar() or 0
 
     if daily_count >= limit.daily_limit:
-        return False, f"Daily AI usage limit reached ({limit.daily_limit} requests/day). Please try again tomorrow."
+        return (
+            False,
+            f"Daily AI usage limit reached ({limit.daily_limit} requests/day). Please try again tomorrow.",
+        )
 
     return True, None
 
@@ -284,22 +289,29 @@ async def log_ai_usage(
     system_prompt: Optional[str] = None,
     was_minor: bool = False,
     patron_type_at_request: Optional[str] = None,
+    log_content: bool = True,
 ) -> AIUsageLog:
+    # log_content=False is the patron-chat privacy gate: patron questions are a
+    # reading-history record, so nothing that names or quotes the patron may be
+    # written. Enforced here (not just at the call site) so a caller can't
+    # accidentally leak these by passing real values with log_content=False --
+    # the function is the actual privacy boundary. Only ai_tools.py's staff
+    # path relies on the log_content=True default; do not change that default.
     log = AIUsageLog(
-        user_id=user_id,
+        user_id=user_id if log_content else None,
         tool_id=tool_id,
         model_used=model_used,
-        prompt_preview=prompt[:500] if prompt else None,
-        system_prompt_used=system_prompt,
-        response_preview=response[:500] if response else None,
+        prompt_preview=(prompt[:500] if prompt else None) if log_content else None,
+        system_prompt_used=system_prompt if log_content else None,
+        response_preview=(response[:500] if response else None) if log_content else None,
         generation_time_ms=generation_time_ms,
         prompt_tokens=prompt_tokens,
         completion_tokens=completion_tokens,
         guardrails_triggered=guardrail_result.triggered_ids if guardrail_result else [],
         was_blocked=guardrail_result.blocked if guardrail_result else False,
         block_reason=guardrail_result.block_reason if guardrail_result else None,
-        was_minor=was_minor,
-        patron_type_at_request=patron_type_at_request,
+        was_minor=was_minor if log_content else False,
+        patron_type_at_request=patron_type_at_request if log_content else None,
         success=success,
         error_message=error_message,
     )

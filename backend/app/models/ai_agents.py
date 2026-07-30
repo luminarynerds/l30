@@ -35,7 +35,6 @@ class AgentPersonality(StrEnum):
 
 
 class LibraryAgent(Base):
-
     __tablename__ = "library_agents"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -68,24 +67,35 @@ class LibraryAgent(Base):
 
     # Availability and status
     is_active = Column(Boolean, default=True)
-    available_hours = Column(JSONB)  # {"start": "09:00", "end": "17:00", "timezone": "America/Toronto"}
+    available_hours = Column(
+        JSONB
+    )  # {"start": "09:00", "end": "17:00", "timezone": "America/Toronto"}
+
+    # Minor / age gating (see CLAUDE.md). When block_for_minors is true the tool
+    # implicitly requires auth so the user's age can be evaluated.
+    block_for_minors = Column(Boolean, default=False, nullable=False)
+    requires_parental_consent = Column(Boolean, default=False, nullable=False)
+    block_for_patron_types = Column(JSONB, default=list, nullable=False)
 
     # Metadata
     email = Column(String(255))
 
     # Relationships
-    conversations = relationship("AgentConversation", back_populates="agent", cascade="all, delete-orphan")
+    conversations = relationship(
+        "AgentConversation", back_populates="agent", cascade="all, delete-orphan"
+    )
 
 
 class AgentConversation(Base):
-
     __tablename__ = "agent_conversations"
 
     id = Column(Integer, primary_key=True, index=True)
 
     # Participants
     agent_id = Column(Integer, ForeignKey("library_agents.id", ondelete="CASCADE"), nullable=False)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)  # Null for anonymous
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )  # Null for anonymous
     session_id = Column(String(100), nullable=False, index=True)
 
     # Conversation content
@@ -120,7 +130,6 @@ class AgentConversation(Base):
 
 
 class AgentKnowledgeBase(Base):
-
     __tablename__ = "agent_knowledge_base"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -150,7 +159,6 @@ class AgentKnowledgeBase(Base):
 
 
 class AgentAnalytics(Base):
-
     __tablename__ = "agent_analytics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -168,6 +176,8 @@ class AgentAnalytics(Base):
     avg_response_time_ms = Column(Integer)
 
     # Popular intents
-    top_intents = Column(JSONB, default=dict)  # {"book_rec": 15, "hours": 10, etc.}, server_default=func.now())
+    top_intents = Column(
+        JSONB, default=dict
+    )  # {"book_rec": 15, "hours": 10, etc.}, server_default=func.now())
 
     agent = relationship("LibraryAgent", foreign_keys=[agent_id])

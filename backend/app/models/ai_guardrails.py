@@ -10,7 +10,6 @@ from ..core.database import Base
 
 
 class AIGuardrail(Base):
-
     __tablename__ = "ai_guardrails"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -43,7 +42,9 @@ class AIGuardrail(Base):
 
     # Audit
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -53,7 +54,6 @@ class AIGuardrail(Base):
 
 
 class AIModelAllowlist(Base):
-
     __tablename__ = "ai_model_allowlist"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -66,14 +66,15 @@ class AIModelAllowlist(Base):
     enabled = Column(Boolean, default=True, nullable=False)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
 
     def __repr__(self):
         return f"<AIModelAllowlist {self.model_name}>"
 
 
 class AIUsageLog(Base):
-
     __tablename__ = "ai_usage_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -113,7 +114,6 @@ class AIUsageLog(Base):
 
 
 class AIUsageLimit(Base):
-
     __tablename__ = "ai_usage_limits"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -124,7 +124,9 @@ class AIUsageLimit(Base):
     enabled = Column(Boolean, default=True, nullable=False)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
 
     def __repr__(self):
         return f"<AIUsageLimit {self.role}>"

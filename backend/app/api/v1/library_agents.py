@@ -8,14 +8,17 @@ import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
 
+import sentry_sdk
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from limits import parse as parse_rate_limit
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func, update
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.config import get_settings
-from ...core.rate_limit import limiter
+from ...core.rate_limit import limiter, client_ip
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from .auth import get_current_user, get_current_user_optional
@@ -29,6 +32,7 @@ from ...models.ai_agents import (
     AgentAnalytics,
 )
 from ...models.ai_config import AIConfiguration
+from ...models.ai_guardrails import AIUsageLimit
 from ...models.user import User, UserRole
 from ...services.ollama_service import get_ollama_service
 from ...services.faq_chatbot_service import FAQChatbotService
@@ -227,6 +231,17 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """Send a message to an agent and get a response."""
+    from ...services.ai_guardrails_service import (
+        GuardrailResult,
+        apply_response_guardrails,
+        apply_youth_guardrails,
+        check_minor_access,
+        check_model_allowed,
+        check_prompt_guardrails,
+        check_usage_limits,
+        log_ai_usage,
+    )
+
     # Get agent
     result = await db.execute(
         select(LibraryAgent).where(LibraryAgent.id == agent_id, LibraryAgent.is_active == True)
@@ -259,11 +274,153 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
             for conv in reversed(recent_conversations)
         ]
 
+    # Snapshot audience attributes once, used for guardrail scoping and the audit log.
+    # Unknown age (anonymous, current_user is None) is treated as a minor: age
+    # can't be verified, so the cautious default applies rather than exempting
+    # anonymous callers from youth guardrails and usage limits.
+    is_minor = True if current_user is None else bool(getattr(current_user, "is_minor", False))
+    patron_type = getattr(current_user, "patron_type", None) if current_user else None
+
+    guardrail_result = GuardrailResult()
+    # Failures here mean "could not check", not "checked and clean" -- tracked
+    # separately from guardrail_result.block_reason so the audit row (below)
+    # never records an unguarded pass as though it were a clean one.
+    guardrail_check_failures: List[str] = []
+
+    # --- Guardrails: agent-level minor / consent / patron-type gating.
+    # check_minor_access(tool, user) already treats user=None as an
+    # unverifiable minor (blocks when the agent blocks minors or requires
+    # parental consent, since neither can be confirmed anonymously) rather
+    # than crashing or silently allowing, so no anonymous special-casing is
+    # needed here.
+    minor_ok, minor_reason = check_minor_access(agent, current_user)
+    if not minor_ok:
+        guardrail_result.blocked = True
+        guardrail_result.block_reason = minor_reason
+
+    # --- Guardrails: usage limits. Authenticated callers are counted
+    # per-account by check_usage_limits (DB-backed, keyed by user_id).
+    # Anonymous callers have no account, and privacy rules forbid recording
+    # one on this path (see log_ai_usage's log_content=False below), so
+    # they're rate-limited instead through the route's existing slowapi
+    # per-IP limiter (_check_anonymous_usage_limit) -- the same transient
+    # store the blanket @limiter.limit("10/minute") above already uses, not a
+    # new durable record. check_minor_access already treats unknown age as a
+    # minor; this applies the matching "child" rate rather than exempting
+    # anonymous callers entirely.
+    if not guardrail_result.blocked:
+        if current_user:
+            try:
+                usage_ok, usage_reason = await check_usage_limits(
+                    db,
+                    current_user.id,
+                    current_user.role.value
+                    if hasattr(current_user.role, "value")
+                    else str(current_user.role),
+                )
+            except SQLAlchemyError as e:  # transient DB issue -- fail open, but loudly
+                logger.error(
+                    f"Usage-limit check failed, allowing message through: {e}", exc_info=True
+                )
+                sentry_sdk.capture_exception(e)
+                guardrail_check_failures.append(f"usage-limit check did not run: {e}")
+                usage_ok, usage_reason = True, None
+        else:
+            try:
+                usage_ok, usage_reason = await _check_anonymous_usage_limit(db, request)
+            except Exception as e:  # noqa: BLE001  # rate-limit storage issue -- fail open, but loudly
+                logger.error(
+                    f"Anonymous rate-limit check failed, allowing message through: {e}",
+                    exc_info=True,
+                )
+                sentry_sdk.capture_exception(e)
+                guardrail_check_failures.append(f"anonymous rate-limit check did not run: {e}")
+                usage_ok, usage_reason = True, None
+        if not usage_ok:
+            guardrail_result.blocked = True
+            guardrail_result.block_reason = usage_reason
+
+    # --- Guardrails: model allowlist. The model actually used for generation
+    # is resolved from the admin-editable "agent_chat" AIConfiguration row
+    # inside generate_agent_response (config_value["model"]); peek at that
+    # same override here so it gets the same allowlist check the staff
+    # AI-tool path already applies to AITool.model. The Ollama service's own
+    # built-in default (used when no override is configured) is deploy-time
+    # settings, not runtime-admin-editable, so it isn't in scope here.
+    if not guardrail_result.blocked:
+        try:
+            agent_chat_config_result = await db.execute(
+                select(AIConfiguration).where(AIConfiguration.config_key == "agent_chat")
+            )
+            agent_chat_config = agent_chat_config_result.scalar_one_or_none()
+            configured_model = (
+                agent_chat_config.config_value.get("model")
+                if agent_chat_config and agent_chat_config.config_value
+                else None
+            )
+            if configured_model:
+                model_ok, model_reason = await check_model_allowed(db, configured_model)
+                if not model_ok:
+                    guardrail_result.blocked = True
+                    guardrail_result.block_reason = model_reason
+        except SQLAlchemyError as e:  # transient DB issue -- fail open, but loudly
+            logger.error(
+                f"Model-allowlist check failed, allowing message through: {e}", exc_info=True
+            )
+            sentry_sdk.capture_exception(e)
+            guardrail_check_failures.append(f"model-allowlist check did not run: {e}")
+
+    # --- Guardrails: prompt content (blocked topics, filters, disclaimers).
+    # tool_id=None so every enabled guardrail applies regardless of scoping --
+    # LibraryAgent personas (Marlene, Stevie, ...) don't correspond to any
+    # AITool.tool_id or existing applies_to_tools entry, so a made-up tool_id
+    # here would silently exclude scoped guardrails instead of including them.
+    if not guardrail_result.blocked:
+        try:
+            guardrail_result = await check_prompt_guardrails(
+                db,
+                message_req.message,
+                tool_id=None,
+                is_minor=is_minor,
+                patron_type=patron_type,
+            )
+        except SQLAlchemyError as e:  # transient DB issue -- fail open, but loudly
+            logger.error(
+                f"Prompt guardrail check failed, allowing message through unguarded: {e}",
+                exc_info=True,
+            )
+            sentry_sdk.capture_exception(e)
+            guardrail_check_failures.append(f"prompt guardrail check did not run: {e}")
+            guardrail_result = GuardrailResult()
+
+    # --- Guardrails: youth patron protections. apply_youth_guardrails()
+    # returns early on user=None, so an anonymous caller (treated as a minor,
+    # see is_minor above) needs the same system-prompt addition applied here
+    # instead -- duplicated rather than changing that shared function's
+    # signature, which the staff AI-tool path also calls.
+    if current_user:
+        guardrail_result = apply_youth_guardrails(guardrail_result, current_user)
+    elif is_minor:
+        guardrail_result.system_prompt_additions.append(
+            "The current user is a minor. Keep all responses age-appropriate. "
+            "Do not generate reading recommendations that reference or reveal "
+            "this user's borrowing history, reading patterns, or hold list."
+        )
+
     # Generate agent response
     start_time = datetime.now()
-    agent_response, detected_intent, response_mode = await generate_agent_response(
-        agent, message_req.message, conversation_context, db
-    )
+    if guardrail_result.blocked:
+        agent_response = (
+            guardrail_result.block_reason
+            or "I'm not able to help with that. Please contact library staff directly."
+        )
+        detected_intent = detect_intent(message_req.message)
+        response_mode = "rule_based"
+    else:
+        agent_response, detected_intent, response_mode = await generate_agent_response(
+            agent, message_req.message, conversation_context, db, guardrail_result
+        )
+        agent_response = apply_response_guardrails(agent_response, guardrail_result)
     response_time_ms = int((datetime.now() - start_time).total_seconds() * 1000)
 
     # Save conversation
@@ -282,8 +439,55 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
     await db.commit()
     await db.refresh(conversation)
 
-    # Capture interaction for knowledge pipeline (opt-in; default off pending patron consent)
-    if os.getenv("KNOWLEDGE_PIPELINE_CAPTURE_ENABLED", "false").lower() == "true":
+    # Audit error_message distinguishes "checked and clean" (None) from
+    # "blocked" (the block reason) from "could not check" (recorded even
+    # though success stays True -- the chat itself still went through).
+    audit_error_message = guardrail_result.block_reason if guardrail_result.blocked else None
+    if guardrail_check_failures:
+        failures_note = "; ".join(guardrail_check_failures)
+        audit_error_message = (
+            f"{audit_error_message} | guardrail check(s) did not run: {failures_note}"
+            if audit_error_message
+            else f"guardrail check(s) did not run: {failures_note}"
+        )
+
+    # Guardrail audit trail -- best-effort and isolated in its own commit so a
+    # logging failure can never undo the conversation record above or block
+    # the patron's reply.
+    try:
+        # log_content=False: patron chat questions are a reading-history
+        # record. This audit row carries guardrail/outcome metadata only --
+        # no patron identity (user_id), no demographic snapshot (was_minor,
+        # patron_type_at_request), and no message/response/system-prompt
+        # content. Contrast the staff AI-tool path (ai_tools.py), which
+        # deliberately keeps the log_ai_usage default (log_content=True) and
+        # writes full previews.
+        await log_ai_usage(
+            db,
+            None,
+            "library_agent",
+            None,
+            message_req.message,
+            agent_response,
+            response_time_ms,
+            guardrail_result=guardrail_result,
+            success=not guardrail_result.blocked,
+            error_message=audit_error_message,
+            log_content=False,
+        )
+        await db.commit()
+    except SQLAlchemyError as e:
+        await db.rollback()
+        logger.error(f"Failed to record AI usage/guardrail audit log: {e}", exc_info=True)
+        sentry_sdk.capture_exception(e)
+
+    # Capture interaction for knowledge pipeline (opt-in; default off pending patron consent).
+    # Skipped for guardrail-blocked exchanges -- a refusal isn't library knowledge worth
+    # feeding back into the pipeline.
+    if (
+        not guardrail_result.blocked
+        and os.getenv("KNOWLEDGE_PIPELINE_CAPTURE_ENABLED", "false").lower() == "true"
+    ):
         try:
             pipeline = KnowledgePipelineService()
             await pipeline.ingest_patron_interaction(
@@ -868,15 +1072,67 @@ async def add_knowledge(
 # ============ Helper Functions ============
 
 
+async def _check_anonymous_usage_limit(
+    db: AsyncSession, request: Request
+) -> tuple[bool, Optional[str]]:
+    """Rate-limits anonymous library-agent chat callers at the "child" role's
+    configured rate (AIUsageLimit.role == "child"), without writing any
+    per-client identifier to a database row.
+
+    Uses the same slowapi limiter/store already backing this route's blanket
+    @limiter.limit("10/minute") decorator -- a transient, already-existing
+    per-IP bucket, not a new durable record. slowapi's declarative decorator
+    syntax can't express "a stricter limit only when unauthenticated" cleanly:
+    its dynamic-limit-value and exempt_when hooks are called with the
+    resolved rate-limit key (or nothing) but never with auth state, which
+    requires resolving get_current_user_optional -- a FastAPI dependency, not
+    something slowapi's callables have access to. So this calls the
+    limiter's underlying hit() directly, gated on current_user being None at
+    the call site in chat_with_agent instead of via the decorator.
+    """
+    result = await db.execute(
+        select(AIUsageLimit).where(AIUsageLimit.role == "child", AIUsageLimit.enabled == True)
+    )
+    child_limit = result.scalar_one_or_none()
+    if not child_limit:
+        return True, None  # No limit configured = unlimited, same convention as check_usage_limits
+
+    # Transient rate-limit key only -- resolved per request, never persisted.
+    key = client_ip(request)
+
+    hourly_ok = limiter.limiter.hit(
+        parse_rate_limit(f"{child_limit.hourly_limit}/hour"), key, "agent-chat-anon-hourly"
+    )
+    if not hourly_ok:
+        return (
+            False,
+            f"Hourly AI usage limit reached ({child_limit.hourly_limit} requests/hour). Please try again later.",
+        )
+
+    daily_ok = limiter.limiter.hit(
+        parse_rate_limit(f"{child_limit.daily_limit}/day"), key, "agent-chat-anon-daily"
+    )
+    if not daily_ok:
+        return (
+            False,
+            f"Daily AI usage limit reached ({child_limit.daily_limit} requests/day). Please try again tomorrow.",
+        )
+
+    return True, None
+
+
 async def generate_agent_response(
-    agent: LibraryAgent, user_message: str, context: dict, db: AsyncSession
+    agent: LibraryAgent, user_message: str, context: dict, db: AsyncSession, guardrail_result
 ) -> tuple[str, Optional[str], str]:
     detected_intent = detect_intent(user_message)
 
     # Bypass LLM and use grounded rule-based replies when set. Intended for hosts
     # where the available local model is too small to follow the system prompt
     # reliably (it agrees with user-suggested premises and invents facts). Flip
-    # this off once a larger model is viable.
+    # this off once a larger model is viable. The rule-based path has no system
+    # prompt at all (see _rule_based_response below), so guardrail_result's
+    # system_prompt_additions have nothing to attach to here -- they only
+    # matter on the LLM branch below.
     if os.getenv("DISABLE_AGENT_LLM", "").lower() in ("1", "true", "yes"):
         return _rule_based_response(agent, user_message, context), detected_intent, "rule_based"
 
@@ -910,8 +1166,22 @@ async def generate_agent_response(
             if config_model and config_model != ollama.model:
                 ollama = get_ollama_service(model=config_model)
 
-            # Build system prompt from agent personality
+            # Build system prompt from agent personality, then apply the same
+            # guardrail wrapping (youth age-appropriateness instruction,
+            # response-prefix rules, etc.) the staff AI-tool path already
+            # applies to its own system prompt at ai_tools.py:390. Without
+            # this, guardrail_result.system_prompt_additions was computed in
+            # chat_with_agent but silently dropped -- correct in code review,
+            # inert at runtime. Wrapped before the RAG context is appended so
+            # the guardrail instruction stays at the very front of the
+            # prompt (matching the staff path's intent of wrapping the
+            # tool's own system prompt) rather than being buried after the
+            # retrieved knowledge-base block, which is reference data, not
+            # an instruction, and shouldn't dilute the guardrail's position.
+            from ...services.ai_guardrails_service import build_guarded_system_prompt
+
             system_prompt = generate_system_prompt(agent)
+            system_prompt = build_guarded_system_prompt(system_prompt, guardrail_result)
 
             # Inject RAG context from knowledge base (non-blocking)
             try:
