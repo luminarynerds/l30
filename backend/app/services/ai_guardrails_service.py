@@ -15,7 +15,6 @@ logger = get_logger(__name__)
 
 
 class GuardrailResult:
-
     def __init__(self):
         self.blocked = False
         self.block_reason: Optional[str] = None
@@ -127,16 +126,16 @@ def apply_response_guardrails(
 
     # Trim length
     if guardrail_result.max_response_length and len(text) > guardrail_result.max_response_length:
-        text = text[:guardrail_result.max_response_length] + "..."
+        text = text[: guardrail_result.max_response_length] + "..."
 
     # Strip URLs
     if guardrail_result.block_urls:
-        text = re.sub(r'https?://\S+', '[link removed]', text)
+        text = re.sub(r"https?://\S+", "[link removed]", text)
 
     # Strip code blocks
     if guardrail_result.block_code:
-        text = re.sub(r'```[\s\S]*?```', '[code removed]', text)
-        text = re.sub(r'`[^`]+`', '[code removed]', text)
+        text = re.sub(r"```[\s\S]*?```", "[code removed]", text)
+        text = re.sub(r"`[^`]+`", "[code removed]", text)
 
     # Add disclaimers
     for disclaimer_text, position in guardrail_result.response_disclaimers:
@@ -162,8 +161,9 @@ def build_guarded_system_prompt(
 
 async def check_usage_limits(
     db: AsyncSession,
-    user_id: int,
+    user_id: Optional[int],
     user_role: str,
+    client_ip: Optional[str] = None,
 ) -> Tuple[bool, Optional[str]]:
     # Get the limit for this role
     result = await db.execute(
@@ -176,6 +176,12 @@ async def check_usage_limits(
     if not limit:
         return True, None  # No limit configured = unlimited
 
+    # Anonymous callers (user_id is None) have no account to key a limit on;
+    # count by client_ip instead so they aren't exempt from limits entirely.
+    identity_filter = (
+        AIUsageLog.user_id == user_id if user_id is not None else AIUsageLog.client_ip == client_ip
+    )
+
     now = datetime.now(timezone.utc)
 
     # Check hourly limit
@@ -183,7 +189,7 @@ async def check_usage_limits(
     hourly_count_result = await db.execute(
         select(func.count(AIUsageLog.id)).where(
             and_(
-                AIUsageLog.user_id == user_id,
+                identity_filter,
                 AIUsageLog.created_at >= hour_ago,
                 AIUsageLog.was_blocked == False,
             )
@@ -192,14 +198,17 @@ async def check_usage_limits(
     hourly_count = hourly_count_result.scalar() or 0
 
     if hourly_count >= limit.hourly_limit:
-        return False, f"Hourly AI usage limit reached ({limit.hourly_limit} requests/hour). Please try again later."
+        return (
+            False,
+            f"Hourly AI usage limit reached ({limit.hourly_limit} requests/hour). Please try again later.",
+        )
 
     # Check daily limit
     day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     daily_count_result = await db.execute(
         select(func.count(AIUsageLog.id)).where(
             and_(
-                AIUsageLog.user_id == user_id,
+                identity_filter,
                 AIUsageLog.created_at >= day_start,
                 AIUsageLog.was_blocked == False,
             )
@@ -208,7 +217,10 @@ async def check_usage_limits(
     daily_count = daily_count_result.scalar() or 0
 
     if daily_count >= limit.daily_limit:
-        return False, f"Daily AI usage limit reached ({limit.daily_limit} requests/day). Please try again tomorrow."
+        return (
+            False,
+            f"Daily AI usage limit reached ({limit.daily_limit} requests/day). Please try again tomorrow.",
+        )
 
     return True, None
 
@@ -284,6 +296,7 @@ async def log_ai_usage(
     system_prompt: Optional[str] = None,
     was_minor: bool = False,
     patron_type_at_request: Optional[str] = None,
+    client_ip: Optional[str] = None,
 ) -> AIUsageLog:
     log = AIUsageLog(
         user_id=user_id,
@@ -300,6 +313,7 @@ async def log_ai_usage(
         block_reason=guardrail_result.block_reason if guardrail_result else None,
         was_minor=was_minor,
         patron_type_at_request=patron_type_at_request,
+        client_ip=client_ip,
         success=success,
         error_message=error_message,
     )

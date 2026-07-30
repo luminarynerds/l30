@@ -8,11 +8,16 @@ inside chat_with_agent from app.services.ai_guardrails_service, so they must be
 patched at that source module, not on app.api.v1.library_agents.
 """
 
+from datetime import date
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.requests import Request
 
-from app.models.ai_guardrails import AIUsageLog
+from app.models.ai_agents import LibraryAgent
+from app.models.ai_guardrails import AIUsageLimit, AIUsageLog
 from app.models.user import UserRole
 from app.services.ai_guardrails_service import GuardrailResult
 
@@ -30,7 +35,22 @@ def make_agent():
     agent.can_help_with = []
     agent.greeting_message = None
     agent.is_active = True
+    # check_minor_access() is now unconditionally wired into chat_with_agent, so
+    # every test's agent needs these explicitly False/empty -- otherwise a
+    # MagicMock auto-attribute (truthy by default) would make block_for_minors
+    # look "on" and block every one of these unrelated tests.
+    agent.block_for_minors = False
+    agent.requires_parental_consent = False
+    agent.block_for_patron_types = []
     return agent
+
+
+def _request(headers=None) -> Request:
+    """A real Starlette Request (not a MagicMock) so client_ip() -- now called
+    unconditionally by chat_with_agent -- resolves a real string instead of an
+    auto-generated MagicMock attribute."""
+    raw = [(k.lower().encode(), v.encode()) for k, v in (headers or {}).items()]
+    return Request({"type": "http", "headers": raw, "client": ("203.0.113.1", 12345)})
 
 
 def make_db_mock(agent, configured_model=None):
@@ -81,6 +101,10 @@ class TestGuardrailEnforcement:
 
         with (
             patch(
+                "app.services.ai_guardrails_service.check_usage_limits",
+                new=AsyncMock(return_value=(True, None)),
+            ),
+            patch(
                 "app.services.ai_guardrails_service.check_prompt_guardrails",
                 new=AsyncMock(return_value=blocked_result),
             ),
@@ -92,7 +116,7 @@ class TestGuardrailEnforcement:
 
             msg_req = MessageRequest(message="tell me something dangerous")
             response = await chat_with_agent(
-                agent_id=1, message_req=msg_req, request=MagicMock(), db=db, current_user=None
+                agent_id=1, message_req=msg_req, request=_request(), db=db, current_user=None
             )
 
         mock_generate.assert_not_called()
@@ -127,7 +151,7 @@ class TestGuardrailEnforcement:
 
             msg_req = MessageRequest(message="what are your hours")
             response = await chat_with_agent(
-                agent_id=1, message_req=msg_req, request=MagicMock(), db=db, current_user=user
+                agent_id=1, message_req=msg_req, request=_request(), db=db, current_user=user
             )
 
         mock_generate.assert_not_called()
@@ -138,13 +162,17 @@ class TestGuardrailEnforcement:
         assert logged[0].was_blocked is True
         assert logged[0].user_id == 7
 
-    async def test_anonymous_patron_chat_succeeds_without_usage_limit_check(self):
+    async def test_anonymous_patron_chat_applies_child_rate_usage_limit(self):
+        """Unknown age is treated as a minor: anonymous callers must go through
+        the same usage-limit check signed-in patrons do, keyed by IP (no
+        user_id) at the "child" role rate -- not exempted as before."""
         agent = make_agent()
         db = make_db_mock(agent)
 
         with (
             patch(
-                "app.services.ai_guardrails_service.check_usage_limits", new=AsyncMock()
+                "app.services.ai_guardrails_service.check_usage_limits",
+                new=AsyncMock(return_value=(True, None)),
             ) as mock_usage,
             patch(
                 "app.services.ai_guardrails_service.check_prompt_guardrails",
@@ -159,10 +187,14 @@ class TestGuardrailEnforcement:
 
             msg_req = MessageRequest(message="what time do you open")
             response = await chat_with_agent(
-                agent_id=1, message_req=msg_req, request=MagicMock(), db=db, current_user=None
+                agent_id=1, message_req=msg_req, request=_request(), db=db, current_user=None
             )
 
-        mock_usage.assert_not_called()
+        mock_usage.assert_called_once()
+        call_args = mock_usage.call_args.args
+        assert call_args[1] is None  # no user_id for anonymous
+        assert call_args[2] == "child"
+        assert mock_usage.call_args.kwargs["client_ip"] == "203.0.113.1"
         assert response.response == "We open at nine."
         assert response.conversation_id == 42
 
@@ -174,6 +206,10 @@ class TestGuardrailEnforcement:
         db = make_db_mock(agent)
 
         with (
+            patch(
+                "app.services.ai_guardrails_service.check_usage_limits",
+                new=AsyncMock(return_value=(True, None)),
+            ),
             patch(
                 "app.services.ai_guardrails_service.check_prompt_guardrails",
                 new=AsyncMock(side_effect=SQLAlchemyError("ai_guardrails table unavailable")),
@@ -187,7 +223,7 @@ class TestGuardrailEnforcement:
 
             msg_req = MessageRequest(message="hello")
             response = await chat_with_agent(
-                agent_id=1, message_req=msg_req, request=MagicMock(), db=db, current_user=None
+                agent_id=1, message_req=msg_req, request=_request(), db=db, current_user=None
             )
 
         mock_generate.assert_called_once()
@@ -210,6 +246,10 @@ class TestGuardrailEnforcement:
 
         with (
             patch(
+                "app.services.ai_guardrails_service.check_usage_limits",
+                new=AsyncMock(return_value=(True, None)),
+            ),
+            patch(
                 "app.services.ai_guardrails_service.check_prompt_guardrails",
                 new=AsyncMock(return_value=trimmed),
             ),
@@ -228,17 +268,21 @@ class TestGuardrailEnforcement:
 
             msg_req = MessageRequest(message="tell me a long story")
             response = await chat_with_agent(
-                agent_id=1, message_req=msg_req, request=MagicMock(), db=db, current_user=None
+                agent_id=1, message_req=msg_req, request=_request(), db=db, current_user=None
             )
 
         assert response.response == "This is a ..."
         assert response.mode == "llm"
 
-    async def test_minor_access_check_not_wired(self):
-        """check_minor_access reads LibraryAgent.block_for_minors, a column that
-        doesn't exist on this model -- wiring it would silently allow every
-        minor through while looking like protection. Guard against regression."""
+    async def test_minor_access_check_now_wired_blocks_minor(self):
+        """check_minor_access is now wired into chat_with_agent (LibraryAgent
+        got real block_for_minors / requires_parental_consent /
+        block_for_patron_types columns -- see the library_agent_minor_gating_001
+        migration), so a minor hitting a block_for_minors agent must be
+        refused before generate_agent_response ever runs. Real-row coverage of
+        the block/allow behavior itself lives in TestMinorGatingRealRows."""
         agent = make_agent()
+        agent.block_for_minors = True
         db = make_db_mock(agent)
         minor = MagicMock()
         minor.id = 9
@@ -247,28 +291,19 @@ class TestGuardrailEnforcement:
         minor.patron_type = "child"
 
         with (
-            patch("app.services.ai_guardrails_service.check_minor_access") as mock_minor,
             patch(
-                "app.services.ai_guardrails_service.check_usage_limits",
-                new=AsyncMock(return_value=(True, None)),
-            ),
-            patch(
-                "app.services.ai_guardrails_service.check_prompt_guardrails",
-                new=AsyncMock(return_value=GuardrailResult()),
-            ),
-            patch(
-                "app.api.v1.library_agents.generate_agent_response",
-                new=AsyncMock(return_value=("Sure!", "general_inquiry", "rule_based")),
-            ),
+                "app.api.v1.library_agents.generate_agent_response", new=AsyncMock()
+            ) as mock_generate,
         ):
             from app.api.v1.library_agents import MessageRequest, chat_with_agent
 
             msg_req = MessageRequest(message="hi")
-            await chat_with_agent(
-                agent_id=1, message_req=msg_req, request=MagicMock(), db=db, current_user=minor
+            response = await chat_with_agent(
+                agent_id=1, message_req=msg_req, request=_request(), db=db, current_user=minor
             )
 
-        mock_minor.assert_not_called()
+        mock_generate.assert_not_called()
+        assert response.response == "This AI tool isn't available for younger users."
 
     async def test_disallowed_configured_model_blocks_message(self):
         """agent_chat_config.config_value["model"] is admin-editable and picks
@@ -279,6 +314,10 @@ class TestGuardrailEnforcement:
         reason = "Model 'uncensored-model:latest' is not on the approved model list."
 
         with (
+            patch(
+                "app.services.ai_guardrails_service.check_usage_limits",
+                new=AsyncMock(return_value=(True, None)),
+            ),
             patch(
                 "app.services.ai_guardrails_service.check_model_allowed",
                 new=AsyncMock(return_value=(False, reason)),
@@ -291,10 +330,217 @@ class TestGuardrailEnforcement:
 
             msg_req = MessageRequest(message="hi")
             response = await chat_with_agent(
-                agent_id=1, message_req=msg_req, request=MagicMock(), db=db, current_user=None
+                agent_id=1, message_req=msg_req, request=_request(), db=db, current_user=None
             )
 
         mock_model_allowed.assert_called_once_with(db, "uncensored-model:latest")
         mock_generate.assert_not_called()
         assert response.response == reason
         assert response.mode == "rule_based"
+
+
+def _adult_dob() -> date:
+    today = date.today()
+    return date(today.year - 30, 1, 1)
+
+
+def _minor_dob() -> date:
+    today = date.today()
+    return date(today.year - 10, 1, 1)
+
+
+class TestMinorGatingRealRows:
+    """Exercises real LibraryAgent / User / AIUsageLimit / AIUsageLog rows
+    (not mocks) against the real ai_guardrails_service functions, per the
+    review note that mock-only assertions on this service prove nothing."""
+
+    @staticmethod
+    async def _make_user(test_db, *, minor: bool, patron_type: str):
+        from app.core.security import hash_password
+        from app.models.user import User
+
+        user = User(
+            email=f"{patron_type}-minor-gating@example.test",
+            password_hash=hash_password("TestPwd123!"),
+            first_name="Test",
+            last_name="Patron",
+            role=UserRole.CHILD if minor else UserRole.PATRON,
+            patron_type=patron_type,
+            date_of_birth=_minor_dob() if minor else _adult_dob(),
+            is_active=True,
+            email_verified=True,
+        )
+        test_db.add(user)
+        await test_db.commit()
+        await test_db.refresh(user)
+        return user
+
+    async def test_block_for_minors_agent_blocks_real_minor_allows_real_adult(self, test_db):
+        agent = LibraryAgent(
+            name="Gate-Kept Agent",
+            role="Reference",
+            department="reference",
+            bio="Only for grown-ups.",
+            system_prompt="Be helpful.",
+            block_for_minors=True,
+        )
+        test_db.add(agent)
+        await test_db.commit()
+        await test_db.refresh(agent)
+
+        minor = await self._make_user(test_db, minor=True, patron_type="child")
+        adult = await self._make_user(test_db, minor=False, patron_type="adult")
+
+        from app.api.v1.library_agents import MessageRequest, chat_with_agent
+
+        with patch(
+            "app.api.v1.library_agents.generate_agent_response", new=AsyncMock()
+        ) as mock_generate:
+            blocked_response = await chat_with_agent(
+                agent_id=agent.id,
+                message_req=MessageRequest(message="hi"),
+                request=_request(),
+                db=test_db,
+                current_user=minor,
+            )
+        mock_generate.assert_not_called()
+        assert blocked_response.response == "This AI tool isn't available for younger users."
+
+        with patch(
+            "app.api.v1.library_agents.generate_agent_response",
+            new=AsyncMock(return_value=("Welcome back!", "greeting", "rule_based")),
+        ) as mock_generate:
+            allowed_response = await chat_with_agent(
+                agent_id=agent.id,
+                message_req=MessageRequest(message="hi"),
+                request=_request(),
+                db=test_db,
+                current_user=adult,
+            )
+        mock_generate.assert_called_once()
+        assert allowed_response.response == "Welcome back!"
+
+    async def test_anonymous_caller_treated_as_minor_on_block_for_minors_agent(self, test_db):
+        agent = LibraryAgent(
+            name="Gate-Kept Agent Anon",
+            role="Reference",
+            department="reference",
+            bio="Only for grown-ups.",
+            system_prompt="Be helpful.",
+            block_for_minors=True,
+        )
+        test_db.add(agent)
+        await test_db.commit()
+        await test_db.refresh(agent)
+
+        from app.api.v1.library_agents import MessageRequest, chat_with_agent
+
+        with patch(
+            "app.api.v1.library_agents.generate_agent_response", new=AsyncMock()
+        ) as mock_generate:
+            response = await chat_with_agent(
+                agent_id=agent.id,
+                message_req=MessageRequest(message="hi"),
+                request=_request(),
+                db=test_db,
+                current_user=None,
+            )
+
+        mock_generate.assert_not_called()
+        assert response.response == "Sign in is required to use this AI tool."
+
+    async def test_anonymous_caller_subject_to_child_rate_usage_limit_keyed_by_ip(self, test_db):
+        agent = LibraryAgent(
+            name="Open Agent",
+            role="Reference",
+            department="reference",
+            bio="Open to everyone.",
+            system_prompt="Be helpful.",
+        )
+        test_db.add(agent)
+        limit = AIUsageLimit(role="child", hourly_limit=1, daily_limit=5, enabled=True)
+        test_db.add(limit)
+        await test_db.commit()
+        await test_db.refresh(agent)
+
+        from app.api.v1.library_agents import MessageRequest, chat_with_agent
+
+        reply = AsyncMock(return_value=("Sure, here you go.", "general_inquiry", "rule_based"))
+        with patch("app.api.v1.library_agents.generate_agent_response", new=reply):
+            # First call from IP #1 -- under the hourly limit of 1, allowed.
+            first = await chat_with_agent(
+                agent_id=agent.id,
+                message_req=MessageRequest(message="hi"),
+                request=_request({"cf-connecting-ip": "198.51.100.9"}),
+                db=test_db,
+                current_user=None,
+            )
+            # Second call, same IP #1 within the same hour -- limit exceeded.
+            second = await chat_with_agent(
+                agent_id=agent.id,
+                message_req=MessageRequest(message="hi again"),
+                request=_request({"cf-connecting-ip": "198.51.100.9"}),
+                db=test_db,
+                current_user=None,
+            )
+            # A different IP is a separate bucket -- not exempted globally,
+            # but not caught by IP #1's limit either.
+            third = await chat_with_agent(
+                agent_id=agent.id,
+                message_req=MessageRequest(message="hi"),
+                request=_request({"cf-connecting-ip": "198.51.100.55"}),
+                db=test_db,
+                current_user=None,
+            )
+
+        assert first.response == "Sure, here you go."
+        assert (
+            second.response
+            == "Hourly AI usage limit reached (1 requests/hour). Please try again later."
+        )
+        assert third.response == "Sure, here you go."
+
+    async def test_existing_library_agent_row_gets_migration_column_defaults(self, test_db):
+        """Simulates a row that existed before library_agent_minor_gating_001
+        ran: insert without the new columns, exactly like a pre-migration row,
+        and confirm the migration's server_default (not just the ORM-level
+        default=) populated them -- a plain add_column with only a Python-side
+        default would have left these NULL on existing rows.
+
+        Requires Postgres: this suite's SQLite fallback builds its schema via
+        Base.metadata.create_all() (see tests/database_setup.py), bypassing
+        Alembic -- and with it the migration's server_default -- entirely, so
+        under SQLite this insert would fail a NOT NULL constraint regardless
+        of whether the migration is correct. Separately verified against a
+        real Postgres instance by running library_agent_minor_gating_001's
+        upgrade()/downgrade() directly (see task report)."""
+        if test_db.bind.dialect.name != "postgresql":
+            pytest.skip(
+                "server_default backfill requires Postgres + Alembic, not the SQLite create_all() fallback"
+            )
+
+        from sqlalchemy import text
+
+        await test_db.execute(
+            text(
+                "INSERT INTO library_agents (name, role, department, bio, system_prompt) "
+                "VALUES (:name, :role, :department, :bio, :system_prompt)"
+            ),
+            {
+                "name": "Pre-Migration Agent",
+                "role": "Reference",
+                "department": "reference",
+                "bio": "Existed before the minor-gating columns were added.",
+                "system_prompt": "Be helpful.",
+            },
+        )
+        await test_db.commit()
+
+        result = await test_db.execute(
+            select(LibraryAgent).where(LibraryAgent.name == "Pre-Migration Agent")
+        )
+        agent = result.scalar_one()
+
+        assert agent.block_for_minors is False
+        assert agent.requires_parental_consent is False
+        assert agent.block_for_patron_types == []

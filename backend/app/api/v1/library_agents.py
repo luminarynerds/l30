@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.config import get_settings
-from ...core.rate_limit import limiter
+from ...core.rate_limit import limiter, client_ip
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from .auth import get_current_user, get_current_user_optional
@@ -233,6 +233,7 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
         GuardrailResult,
         apply_response_guardrails,
         apply_youth_guardrails,
+        check_minor_access,
         check_model_allowed,
         check_prompt_guardrails,
         check_usage_limits,
@@ -272,8 +273,12 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
         ]
 
     # Snapshot audience attributes once, used for guardrail scoping and the audit log.
-    is_minor = bool(current_user and getattr(current_user, "is_minor", False))
+    # Unknown age (anonymous, current_user is None) is treated as a minor: age
+    # can't be verified, so the cautious default applies rather than exempting
+    # anonymous callers from youth guardrails and usage limits.
+    is_minor = True if current_user is None else bool(getattr(current_user, "is_minor", False))
     patron_type = getattr(current_user, "patron_type", None) if current_user else None
+    request_client_ip = client_ip(request)
 
     guardrail_result = GuardrailResult()
     # Failures here mean "could not check", not "checked and clean" -- tracked
@@ -281,18 +286,37 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
     # never records an unguarded pass as though it were a clean one.
     guardrail_check_failures: List[str] = []
 
+    # --- Guardrails: agent-level minor / consent / patron-type gating.
+    # check_minor_access(tool, user) already treats user=None as an
+    # unverifiable minor (blocks when the agent blocks minors or requires
+    # parental consent, since neither can be confirmed anonymously) rather
+    # than crashing or silently allowing, so no anonymous special-casing is
+    # needed here.
+    minor_ok, minor_reason = check_minor_access(agent, current_user)
+    if not minor_ok:
+        guardrail_result.blocked = True
+        guardrail_result.block_reason = minor_reason
+
     # --- Guardrails: usage limits. Anonymous callers have no user_id to key a
-    # per-account limit on; they're already throttled by the per-IP
-    # @limiter.limit("10/minute") above, so this only runs for signed-in patrons.
-    if current_user:
+    # per-account limit on, so they're counted by IP instead, at the "child"
+    # rate -- unknown age is treated as a minor, not exempted.
+    if not guardrail_result.blocked:
         try:
-            usage_ok, usage_reason = await check_usage_limits(
-                db,
-                current_user.id,
-                current_user.role.value
-                if hasattr(current_user.role, "value")
-                else str(current_user.role),
-            )
+            if current_user:
+                usage_ok, usage_reason = await check_usage_limits(
+                    db,
+                    current_user.id,
+                    current_user.role.value
+                    if hasattr(current_user.role, "value")
+                    else str(current_user.role),
+                )
+            else:
+                usage_ok, usage_reason = await check_usage_limits(
+                    db,
+                    None,
+                    "child",
+                    client_ip=request_client_ip,
+                )
         except SQLAlchemyError as e:  # transient DB issue -- fail open, but loudly
             logger.error(f"Usage-limit check failed, allowing message through: {e}", exc_info=True)
             sentry_sdk.capture_exception(e)
@@ -355,8 +379,19 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
             guardrail_check_failures.append(f"prompt guardrail check did not run: {e}")
             guardrail_result = GuardrailResult()
 
-    # --- Guardrails: youth patron protections ---
-    guardrail_result = apply_youth_guardrails(guardrail_result, current_user)
+    # --- Guardrails: youth patron protections. apply_youth_guardrails()
+    # returns early on user=None, so an anonymous caller (treated as a minor,
+    # see is_minor above) needs the same system-prompt addition applied here
+    # instead -- duplicated rather than changing that shared function's
+    # signature, which the staff AI-tool path also calls.
+    if current_user:
+        guardrail_result = apply_youth_guardrails(guardrail_result, current_user)
+    elif is_minor:
+        guardrail_result.system_prompt_additions.append(
+            "The current user is a minor. Keep all responses age-appropriate. "
+            "Do not generate reading recommendations that reference or reveal "
+            "this user's borrowing history, reading patterns, or hold list."
+        )
 
     # Generate agent response
     start_time = datetime.now()
@@ -419,6 +454,7 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
             error_message=audit_error_message,
             was_minor=is_minor,
             patron_type_at_request=patron_type,
+            client_ip=None if current_user else request_client_ip,
         )
         await db.commit()
     except SQLAlchemyError as e:
