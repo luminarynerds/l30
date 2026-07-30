@@ -52,6 +52,29 @@ interface ChatSession {
   sessionId?: string;
 }
 
+// The banner renders before any reply exists, so mode is unknown at first
+// paint. Split into an always-true sentence (never claims AI) plus a
+// mode-specific sentence appended once known, so no state of this UI --
+// including first paint and a mid-conversation model outage -- asserts
+// something false.
+export function AiDisclosure({ mode }: { mode: 'rule_based' | 'llm' | null }) {
+  return (
+    <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border-b border-status-warning-200 dark:border-status-warning-800 px-4 py-3">
+      <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
+        {t('askLibrarian.disclosureAlways', "You're chatting with an automated assistant, not a real person. It can be wrong.")}
+        {' '}
+        {mode === 'llm'
+          ? t('askLibrarian.disclosureLlm', 'Its answers are AI-generated.')
+          : mode === 'rule_based'
+            ? t('askLibrarian.disclosureRuleBased', 'Right now it answers from a written list of library answers rather than an AI model, so it only handles common questions.')
+            : null}
+        {' '}
+        {t('askLibrarian.disclosureStaff', 'For anything important, call, email, or visit the desk.')}
+      </p>
+    </div>
+  )
+}
+
 export default function AskLibrarianPage() {
   usePageTitle(t('navigation.askALibrarian', 'Ask a Librarian'))
   const branding = useBranding();
@@ -61,6 +84,7 @@ export default function AskLibrarianPage() {
   const [isTyping, setIsTyping] = useState(false);
   const [isLoadingAgents, setIsLoadingAgents] = useState(true);
   const [agentsError, setAgentsError] = useState<string | null>(null);
+  const [replyMode, setReplyMode] = useState<'rule_based' | 'llm' | null>(null);
 
   const fetchAgentsData = useCallback(async () => {
     setIsLoadingAgents(true);
@@ -125,6 +149,8 @@ export default function AskLibrarianPage() {
         inputMessage,
         chatSession.sessionId
       );
+
+      setReplyMode(response.mode);
 
       const agentMessage: Message = {
         id: `agent-${Date.now()}`,
@@ -202,18 +228,14 @@ export default function AskLibrarianPage() {
                     <ArrowLeft className="h-6 w-6" />
                   </button>
                   <div>
-                    <h2 className="font-serif text-xl font-bold">{t('askLibrarian.aiAssistantLabel', 'AI Assistant')}</h2>
+                    <h2 className="font-serif text-xl font-bold">{t('askLibrarian.aiAssistantLabel', 'Library Assistant')}</h2>
                     <p className="text-white/90 text-sm">{chatSession.agent.role}</p>
                   </div>
                 </div>
               </div>
 
               {/* AI Disclosure Banner */}
-              <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border-b border-status-warning-200 dark:border-status-warning-800 px-4 py-3">
-                <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
-                  {t('askLibrarian.aiDisclosurePre', "You're chatting with an ")}<strong>{t('askLibrarian.aiDisclosureStrong', 'AI library assistant')}</strong>{t('askLibrarian.aiDisclosurePost', ', not a real person. Responses are AI-generated and may not always be accurate. For a real answer, call, email, or visit the desk.')}
-                </p>
-              </div>
+              <AiDisclosure mode={replyMode} />
 
               {/* Messages */}
               <div className="h-64 sm:h-80 md:h-96 overflow-y-auto p-4 sm:p-6 space-y-4">
@@ -451,7 +473,7 @@ export default function AskLibrarianPage() {
                       <div className="flex-1 flex flex-col">
                         <span className="inline-flex w-fit items-center gap-1 text-xs font-medium text-status-warning-700 dark:text-status-warning-300 bg-status-warning-100 dark:bg-status-warning-900/30 px-2 py-0.5 rounded-full mb-3">
                           <Sparkles className="w-3 h-3" aria-hidden="true" />
-                          {t('askLibrarian.aiAssistantLabel', 'AI Assistant')}
+                          {t('askLibrarian.aiAssistantLabel', 'Library Assistant')}
                         </span>
                         <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                           {needLabel}
