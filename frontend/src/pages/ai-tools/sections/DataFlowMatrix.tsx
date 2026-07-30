@@ -129,7 +129,6 @@ export default function DataFlowMatrix(): React.ReactElement {
     'aITools.matrixRunsLocalEmbeddings',
     'In our building (OpenAI-compatible API, pointed at our local Ollama in prod)',
   )
-  const vendorAnthropic = t('aITools.matrixRunsAnthropic', 'Anthropic API (US)')
   const vendorOpenAIOrLocal = t(
     'aITools.matrixRunsOpenAIOrLocal',
     'OpenAI API if a key is set, otherwise local Ollama',
@@ -138,10 +137,6 @@ export default function DataFlowMatrix(): React.ReactElement {
   const retentionSession = t(
     'aITools.matrixRetentionSession',
     'Session only; cleared when you close the tab',
-  )
-  const retentionTicket = t(
-    'aITools.matrixRetentionTicket',
-    'Transcript is stored on the ticket the staff member confirms',
   )
   const retentionEmbeddings = t(
     'aITools.matrixRetentionEmbeddings',
@@ -251,33 +246,6 @@ export default function DataFlowMatrix(): React.ReactElement {
         'Suggested questions saved with the meeting',
       ),
       optOut: optOutStaffOff,
-    },
-    {
-      tool: t('aITools.matrixToolSupportAgent', 'Internal staff support chat (L30 help)'),
-      audience: 'staff',
-      model: t('aITools.matrixModelClaude', 'Claude (Sonnet)'),
-      runsWhere: vendorAnthropic,
-      leavesNetwork: 'yes',
-      retention: t(
-        'aITools.matrixRetentionSupportAgent',
-        'Session held in memory; if you confirm a ticket, the transcript is filed with the ticket',
-      ),
-      optOut: t(
-        'aITools.matrixOptOutSupportAgent',
-        'Email or call support instead of using the chat; or unset the API key to disable it library-wide',
-      ),
-    },
-    {
-      tool: t('aITools.matrixToolTicketGen', 'Support ticket auto-drafter'),
-      audience: 'staff',
-      model: t('aITools.matrixModelClaude', 'Claude (Sonnet)'),
-      runsWhere: vendorAnthropic,
-      leavesNetwork: 'yes',
-      retention: retentionTicket,
-      optOut: t(
-        'aITools.matrixOptOutTicketGen',
-        'Write the ticket yourself; the auto-draft is optional',
-      ),
     },
     {
       tool: t('aITools.matrixToolPolicyExtract', 'Policy extraction at setup time (admin)'),

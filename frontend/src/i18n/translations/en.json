@@ -6087,7 +6087,7 @@
     "contentFilterEnabledRedirectsInappropriate": "Content filter enabled; redirects inappropriate queries",
     "trainedToSayIDon": "Trained to say \"I don't know\" rather than guess",
     "complexQuestionsGetRoutedTo": "Complex questions get routed to staff",
-    "allToolsComplyWithVendor": "Age restrictions enforced (COPPA-aligned); staff review tools and prompts before they go live for public programming. The patron-facing tools on this page run locally on library hardware — no patron data flows to a third-party AI vendor. Staff and admin tools that use Anthropic or OpenAI are listed in the data-flow matrix above; their use complies with each vendor’s Terms of Service and COPPA where applicable.",
+    "allToolsComplyWithVendor": "Age restrictions enforced (COPPA-aligned); staff review tools and prompts before they go live for public programming. The patron-facing tools on this page run locally on library hardware — no patron data flows to a third-party AI vendor. The admin policy-extraction tool that can use OpenAI is listed in the data-flow matrix above; its use complies with OpenAI’s Terms of Service and COPPA where applicable.",
     "weApplyHumanOversightAnd": "We apply human oversight and fact-checking to AI outputs to the best of our ability, but acknowledge that errors (hallucinations) can occur",
     "askToSeeTheSystem": "Ask to see the system prompt",
     "requestTheirInteractionLogs": "Request their interaction logs",
