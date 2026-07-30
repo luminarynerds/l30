@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { render, screen, waitFor } from '@testing-library/react'
+import '@testing-library/jest-dom/vitest'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, beforeEach, vi } from 'vitest'
 
@@ -51,6 +52,22 @@ const agent = {
   is_active: true,
 }
 
+// A second agent, used to prove replyMode doesn't leak across chat sessions
+// (see "does not carry an AI claim across sessions when switching agents").
+const agentB = {
+  id: 8,
+  name: 'Priya Reference',
+  role: 'Teen Services Librarian',
+  department: 'Youth Services',
+  greeting_message: 'Hi, I can help with teen stuff.',
+  avatar_color: '#3b82f6',
+  initials: 'PR',
+  emoji: '',
+  specialties: ['Homework Help'],
+  bio: 'Priya specializes in teen services.',
+  is_active: true,
+}
+
 // session_id is a UUID — parseInt() of it is NaN. Feedback must target the
 // integer conversation_id instead; the assertions below pin that.
 const chatResponse = {
@@ -73,7 +90,7 @@ beforeEach(() => {
 // The agent-selection card leads with the patron's need (specialties), not a
 // fictional staff identity — see "Lead with the need" in AskLibrarianPage.tsx.
 // For this fixture's specialties, that's the button's accessible name.
-const START_CHAT_NAME = /start ai chat: research, genealogy/i
+const START_CHAT_NAME = /start chat: research, genealogy/i
 
 /** Render the page, open a chat, send one message, and wait for the reply. */
 async function openChatAndSendMessage(user: ReturnType<typeof userEvent.setup>) {
@@ -86,7 +103,7 @@ async function openChatAndSendMessage(user: ReturnType<typeof userEvent.setup>) 
   )
 
   await user.type(
-    screen.getByLabelText('Message the AI assistant'),
+    screen.getByLabelText('Message the library assistant'),
     'What books do you have?',
   )
   await user.click(screen.getByRole('button', { name: 'Send message' }))
@@ -143,5 +160,42 @@ describe('AskLibrarianPage', () => {
     expect(
       await screen.findByText("Thanks, we'll use this to improve"),
     ).toBeInTheDocument()
+  })
+
+  // Regression guard for the cross-session mode leak: replyMode must reset to
+  // null both when a new chat starts and when the patron backs out to the
+  // librarian list, so a previous agent's 'llm' reply never renders an AI
+  // claim on the very first paint of a different agent's chat.
+  it('does not carry an AI claim across sessions when switching agents', async () => {
+    const user = userEvent.setup()
+    getAgentsMock.mockResolvedValue([agent, agentB])
+    chatWithAgentMock.mockResolvedValueOnce({ ...chatResponse, mode: 'llm' })
+
+    render(<AskLibrarianPage />)
+    await waitFor(() => expect(screen.getByText('Research, Genealogy')).toBeInTheDocument())
+
+    // Chat with agent A and receive a reply the model actually generated.
+    await user.click(screen.getByRole('button', { name: START_CHAT_NAME }))
+    await waitFor(() =>
+      expect(screen.getByText('Hi, I can help with research.')).toBeInTheDocument(),
+    )
+    await user.type(
+      screen.getByLabelText('Message the library assistant'),
+      'What books do you have?',
+    )
+    await user.click(screen.getByRole('button', { name: 'Send message' }))
+    await waitFor(() => expect(screen.getByText(/AI-generated/i)).toBeInTheDocument())
+
+    // Back out to the librarian list.
+    await user.click(screen.getByRole('button', { name: 'Back to librarian list' }))
+    await waitFor(() => expect(screen.getByText('Homework Help')).toBeInTheDocument())
+
+    // Start a fresh chat with a different agent. First paint must not assert
+    // AI generation — no reply has arrived yet for this session.
+    await user.click(screen.getByRole('button', { name: /start chat: homework help/i }))
+    await waitFor(() =>
+      expect(screen.getByText('Hi, I can help with teen stuff.')).toBeInTheDocument(),
+    )
+    expect(screen.queryByText(/AI-generated/i)).not.toBeInTheDocument()
   })
 })

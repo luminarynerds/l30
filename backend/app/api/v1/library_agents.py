@@ -92,6 +92,7 @@ class MessageResponse(BaseModel):
     session_id: str
     conversation_id: int
     detected_intent: Optional[str] = None
+    mode: str
     suggested_followups: Optional[List[str]] = None
 
 
@@ -228,9 +229,7 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
     """Send a message to an agent and get a response."""
     # Get agent
     result = await db.execute(
-        select(LibraryAgent).where(
-            LibraryAgent.id == agent_id, LibraryAgent.is_active == True
-        )
+        select(LibraryAgent).where(LibraryAgent.id == agent_id, LibraryAgent.is_active == True)
     )
     agent = result.scalar_one_or_none()
 
@@ -262,7 +261,7 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
 
     # Generate agent response
     start_time = datetime.now()
-    agent_response, detected_intent = await generate_agent_response(
+    agent_response, detected_intent, response_mode = await generate_agent_response(
         agent, message_req.message, conversation_context, db
     )
     response_time_ms = int((datetime.now() - start_time).total_seconds() * 1000)
@@ -282,7 +281,6 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
     db.add(conversation)
     await db.commit()
     await db.refresh(conversation)
-
 
     # Capture interaction for knowledge pipeline (opt-in; default off pending patron consent)
     if os.getenv("KNOWLEDGE_PIPELINE_CAPTURE_ENABLED", "false").lower() == "true":
@@ -311,6 +309,7 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
         session_id=session_id,
         conversation_id=conversation.id,
         detected_intent=detected_intent,
+        mode=response_mode,
         suggested_followups=suggested_followups,
     )
 
@@ -321,7 +320,9 @@ async def submit_feedback(  # noqa: role-check -- public feedback on agent conve
     db: AsyncSession = Depends(get_db),
 ):
     """Submit feedback for an agent conversation."""
-    conversation = await get_or_404(db, AgentConversation, feedback.conversation_id, "Conversation not found")
+    conversation = await get_or_404(
+        db, AgentConversation, feedback.conversation_id, "Conversation not found"
+    )
 
     conversation.helpful = feedback.helpful
     conversation.feedback_note = feedback.note
@@ -412,9 +413,7 @@ async def get_active_chat_sessions(
         select(AgentConversation.session_id)
         .where(
             AgentConversation.session_id.in_([c.session_id for c in conversations]),
-            AgentConversation.conversation_context.op("->>")(
-                "staff_reply"
-            ).isnot(None),
+            AgentConversation.conversation_context.op("->>")("staff_reply").isnot(None),
         )
         .distinct()
     )
@@ -430,9 +429,7 @@ async def get_active_chat_sessions(
         )
         .where(
             AgentConversation.user_id == current_user.id,
-            AgentConversation.conversation_context.op("->>")(
-                "staff_reply"
-            ).isnot(None),
+            AgentConversation.conversation_context.op("->>")("staff_reply").isnot(None),
             AgentConversation.seen_by_patron_at.is_(None),
         )
         .group_by(AgentConversation.session_id)
@@ -494,9 +491,7 @@ async def get_session_messages(
             update(AgentConversation)
             .where(
                 AgentConversation.session_id == session_id,
-                AgentConversation.conversation_context.op("->>")(
-                    "staff_reply"
-                ).isnot(None),
+                AgentConversation.conversation_context.op("->>")("staff_reply").isnot(None),
                 AgentConversation.seen_by_patron_at.is_(None),
             )
             .values(seen_by_patron_at=datetime.now(timezone.utc))
@@ -505,28 +500,27 @@ async def get_session_messages(
 
     messages = []
     for conv in conversations:
-        messages.append({
-            "id": conv.id,
-            "user_message": conv.user_message,
-            "agent_response": conv.agent_response,
-            "agent_name": conv.agent.name if conv.agent else "Unknown",
-            "detected_intent": conv.detected_intent,
-            "created_at": conv.created_at.isoformat(),
-            "is_staff_reply": bool(
-                conv.conversation_context
-                and conv.conversation_context.get("staff_reply")
-            ),
-            "staff_id": (
-                conv.conversation_context.get("staff_id")
-                if conv.conversation_context
-                else None
-            ),
-            "staff_name": (
-                conv.conversation_context.get("staff_name")
-                if conv.conversation_context
-                else None
-            ),
-        })
+        messages.append(
+            {
+                "id": conv.id,
+                "user_message": conv.user_message,
+                "agent_response": conv.agent_response,
+                "agent_name": conv.agent.name if conv.agent else "Unknown",
+                "detected_intent": conv.detected_intent,
+                "created_at": conv.created_at.isoformat(),
+                "is_staff_reply": bool(
+                    conv.conversation_context and conv.conversation_context.get("staff_reply")
+                ),
+                "staff_id": (
+                    conv.conversation_context.get("staff_id") if conv.conversation_context else None
+                ),
+                "staff_name": (
+                    conv.conversation_context.get("staff_name")
+                    if conv.conversation_context
+                    else None
+                ),
+            }
+        )
 
     return {
         "session_id": session_id,
@@ -614,9 +608,7 @@ async def staff_reply_to_session(
     try:
         await send_staff_reply_notification(db, conversation)
     except Exception:
-        logger.exception(
-            "staff_reply notification dispatch failed for conv %s", conversation.id
-        )
+        logger.exception("staff_reply notification dispatch failed for conv %s", conversation.id)
 
     return StaffReplyResponse(
         conversation_id=conversation.id,
@@ -748,21 +740,15 @@ async def get_admin_agent_stats(
             select(func.count(LibraryAgent.id)).where(LibraryAgent.is_active.is_(True))
         )
     ).scalar_one()
-    total_conversations = (
-        await db.execute(select(func.count(AgentConversation.id)))
-    ).scalar_one()
+    total_conversations = (await db.execute(select(func.count(AgentConversation.id)))).scalar_one()
     total_feedback = (
         await db.execute(
-            select(func.count(AgentConversation.id)).where(
-                AgentConversation.helpful.isnot(None)
-            )
+            select(func.count(AgentConversation.id)).where(AgentConversation.helpful.isnot(None))
         )
     ).scalar_one()
     helpful_count = (
         await db.execute(
-            select(func.count(AgentConversation.id)).where(
-                AgentConversation.helpful.is_(True)
-            )
+            select(func.count(AgentConversation.id)).where(AgentConversation.helpful.is_(True))
         )
     ).scalar_one()
     avg_helpfulness_rate = (helpful_count / total_feedback) if total_feedback else 0.0
@@ -884,7 +870,7 @@ async def add_knowledge(
 
 async def generate_agent_response(
     agent: LibraryAgent, user_message: str, context: dict, db: AsyncSession
-) -> tuple[str, Optional[str]]:
+) -> tuple[str, Optional[str], str]:
     detected_intent = detect_intent(user_message)
 
     # Bypass LLM and use grounded rule-based replies when set. Intended for hosts
@@ -892,7 +878,7 @@ async def generate_agent_response(
     # reliably (it agrees with user-suggested premises and invents facts). Flip
     # this off once a larger model is viable.
     if os.getenv("DISABLE_AGENT_LLM", "").lower() in ("1", "true", "yes"):
-        return _rule_based_response(agent, user_message, context), detected_intent
+        return _rule_based_response(agent, user_message, context), detected_intent, "rule_based"
 
     # Try Ollama first
     try:
@@ -930,7 +916,9 @@ async def generate_agent_response(
             # Inject RAG context from knowledge base (non-blocking)
             try:
                 faq_service = FAQChatbotService()
-                rag_results = await faq_service._semantic_search(db, user_message, location_id=None, limit=3)
+                rag_results = await faq_service._semantic_search(
+                    db, user_message, location_id=None, limit=3
+                )
                 rag_context = ""
                 if rag_results["results"]:
                     rag_context = "\n\n---\nRelevant library knowledge (use this to inform your response, but respond naturally):\n"
@@ -957,23 +945,24 @@ async def generate_agent_response(
                 temperature=config_temperature,
                 max_tokens=config_max_tokens,
             )
-            return result["response"], detected_intent
+            return result["response"], detected_intent, "llm"
     except Exception as e:  # noqa: BLE001  # Ollama unavailable — fall back to rule-based
         logger.warning(f"Ollama unavailable, falling back to rules: {e}")
 
     # Fallback to existing rule-based logic
-    return _rule_based_response(agent, user_message, context), detected_intent
+    return _rule_based_response(agent, user_message, context), detected_intent, "rule_based"
 
 
-def _rule_based_response(
-    agent: LibraryAgent, user_message: str, context: dict
-) -> str:
+def _rule_based_response(agent: LibraryAgent, user_message: str, context: dict) -> str:
     message_lower = user_message.lower()
 
     # Greetings
     greeting_words = ["hi", "hello", "hey", "howdy", "greetings"]
     if any(word in message_lower for word in greeting_words):
-        return agent.greeting_message or f"Hi there! I'm {agent.name}, {agent.role} at {get_settings().library_name}. {agent.bio} How can I help you today?"
+        return (
+            agent.greeting_message
+            or f"Hi there! I'm {agent.name}, {agent.role} at {get_settings().library_name}. {agent.bio} How can I help you today?"
+        )
 
     # Hours questions
     if any(word in message_lower for word in ["hours", "open", "close", "when"]):
@@ -982,8 +971,10 @@ def _rule_based_response(
             "Stevie": "Hey! Main branch hours are Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. Elmdale is Mon-Fri 10-6, Sat 10-4. And heads up-our website has a live chat feature during open hours too!",
             "Donna Fay": "Well, my Elmdale branch is open Mon-Fri 10am-6pm and Sat 10am-4pm. We're smaller than the main branch but mighty! The main branch on Oak Street has longer hours-open until 8pm most weeknights. When were you thinking of stopping by?",
         }
-        response = responses.get(agent.name,
-            "Our main branch is open Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. The Elmdale branch has slightly different hours. What location are you interested in?")
+        response = responses.get(
+            agent.name,
+            "Our main branch is open Mon-Thu 9-8, Fri 9-6, Sat 10-5, Sun 1-5. The Elmdale branch has slightly different hours. What location are you interested in?",
+        )
         return get_personality_response(agent, response)
 
     # Book recommendations
@@ -999,14 +990,19 @@ def _rule_based_response(
         return get_personality_response(agent, response)
 
     # Library card questions
-    if any(word in message_lower for word in ["card", "library card", "membership", "sign up", "register"]):
+    if any(
+        word in message_lower
+        for word in ["card", "library card", "membership", "sign up", "register"]
+    ):
         response = "Getting a library card is easy and totally free! Just bring a photo ID and proof of address (like a utility bill or lease) to any of our locations. If you're under 18, bring a parent or guardian. You can start using your card right away!"
         if agent.name == "Thel":
             response = "That's my specialty! Library cards are free and super easy to get. Bring a photo ID and proof of address to any branch, and we'll set you up in just a few minutes. Already have a card but forgot your number? I can look that up for you too!"
         return get_personality_response(agent, response)
 
     # Programs and events
-    if any(word in message_lower for word in ["event", "program", "class", "workshop", "story time"]):
+    if any(
+        word in message_lower for word in ["event", "program", "class", "workshop", "story time"]
+    ):
         if agent.name == "Sophie":
             response = "Story time is my favorite! We have Toddler Time on Tuesdays at 10am, Preschool Story Time on Thursdays at 10:30am, and Baby Bounce on Fridays at 11am. Plus we do special themed story times once a month-next one is dinosaurs!"
         elif agent.name == "Jordan":
@@ -1018,7 +1014,10 @@ def _rule_based_response(
         return get_personality_response(agent, response)
 
     # Digital resources
-    if any(word in message_lower for word in ["ebook", "e-book", "audiobook", "audio book", "digital", "online", "app"]):
+    if any(
+        word in message_lower
+        for word in ["ebook", "e-book", "audiobook", "audio book", "digital", "online", "app"]
+    ):
         if agent.name == "Stevie":
             response = "YES! We've got you covered digitally. Download the Palace Project app (my favorite!), sign in with your library card, and boom - thousands of ebooks and audiobooks from an open-source platform built by libraries. Need help setting it up? I can walk you through it!"
         else:
@@ -1053,8 +1052,10 @@ def _rule_based_response(
         "Twyla": "Oh! That's not really my area (I mostly work with teens and tweens), but I bet one of my colleagues can help. Want me to point you to the right person?",
     }
 
-    response = default_responses.get(agent.name,
-        f"That's a great question! As {agent.role}, I can help with {', '.join(agent.can_help_with[:3])}. Could you tell me a bit more about what you're looking for?")
+    response = default_responses.get(
+        agent.name,
+        f"That's a great question! As {agent.role}, I can help with {', '.join(agent.can_help_with[:3])}. Could you tell me a bit more about what you're looking for?",
+    )
 
     return get_personality_response(agent, response)
 
@@ -1123,16 +1124,16 @@ def generate_system_prompt(agent: AgentBase) -> str:
     return f"""You are {agent.name}, {agent.role} at {_lib_name}.
 
 PERSONALITY: {agent.personality}
-TONE: {agent.tone or 'warm and helpful'}
+TONE: {agent.tone or "warm and helpful"}
 
 ABOUT YOU:
 {agent.bio}
 
 YOUR SPECIALTIES:
-{chr(10).join(f'- {s}' for s in agent.specialties)}
+{chr(10).join(f"- {s}" for s in agent.specialties)}
 
 YOU CAN HELP WITH:
-{chr(10).join(f'- {h}' for h in agent.can_help_with)}
+{chr(10).join(f"- {h}" for h in agent.can_help_with)}
 
 LIBRARY FACTS (these are the ONLY facts you may state about the library):
 - The library is called {_lib_name}. This is the ONLY name. Do not use any other name.
@@ -1145,6 +1146,3 @@ CRITICAL RULES (follow exactly):
 3. If asked something specific you don't know, reply: "I'm not sure — let me check with a colleague and follow up." Never guess.
 4. Keep replies to 2-3 short sentences.
 5. Stay in character as {agent.name}, {agent.role} in {agent.department}."""
-
-
-

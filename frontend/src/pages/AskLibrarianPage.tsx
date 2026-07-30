@@ -52,6 +52,29 @@ interface ChatSession {
   sessionId?: string;
 }
 
+// The banner renders before any reply exists, so mode is unknown at first
+// paint. Split into an always-true sentence (never claims AI) plus a
+// mode-specific sentence appended once known, so no state of this UI --
+// including first paint and a mid-conversation model outage -- asserts
+// something false.
+export function AiDisclosure({ mode }: { mode: 'rule_based' | 'llm' | null }) {
+  return (
+    <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border-b border-status-warning-200 dark:border-status-warning-800 px-4 py-3">
+      <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
+        {t('askLibrarian.disclosureAlways', "You're chatting with an automated assistant, not a real person. It can be wrong.")}
+        {' '}
+        {mode === 'llm'
+          ? t('askLibrarian.disclosureLlm', 'Its answers are AI-generated.')
+          : mode === 'rule_based'
+            ? t('askLibrarian.disclosureRuleBased', 'Right now it answers from a written list of common library questions, not an AI model.')
+            : null}
+        {' '}
+        {t('askLibrarian.disclosureStaff', 'For anything important, call, email, or visit the desk.')}
+      </p>
+    </div>
+  )
+}
+
 export default function AskLibrarianPage() {
   usePageTitle(t('navigation.askALibrarian', 'Ask a Librarian'))
   const branding = useBranding();
@@ -61,6 +84,7 @@ export default function AskLibrarianPage() {
   const [isTyping, setIsTyping] = useState(false);
   const [isLoadingAgents, setIsLoadingAgents] = useState(true);
   const [agentsError, setAgentsError] = useState<string | null>(null);
+  const [replyMode, setReplyMode] = useState<'rule_based' | 'llm' | null>(null);
 
   const fetchAgentsData = useCallback(async () => {
     setIsLoadingAgents(true);
@@ -87,6 +111,11 @@ export default function AskLibrarianPage() {
   }, [fetchAgentsData]);
 
   const startChat = (agent: LibraryAgent) => {
+    // Each new session starts with mode unknown again — a leftover 'llm' from
+    // a previous agent's reply must never carry over onto this agent's first
+    // paint. See AiDisclosure above.
+    setReplyMode(null);
+
     const greeting: Message = {
       id: `greeting-${Date.now()}`,
       sender: "agent",
@@ -125,6 +154,8 @@ export default function AskLibrarianPage() {
         inputMessage,
         chatSession.sessionId
       );
+
+      setReplyMode(response.mode);
 
       const agentMessage: Message = {
         id: `agent-${Date.now()}`,
@@ -180,7 +211,7 @@ export default function AskLibrarianPage() {
           {t('navigation.askALibrarian', 'Ask a Librarian')}
         </h1>
         <p className="mt-3 text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
-          {t('askLibrarian.headerIntro', "Reach a real person at the desk, or chat with our AI assistant for recommendations, research help, and everyday library questions.")}
+          {t('askLibrarian.headerIntro', "Reach a real person at the desk, or chat with our library assistant for recommendations, research help, and everyday library questions.")}
         </p>
       </header>
 
@@ -195,6 +226,7 @@ export default function AskLibrarianPage() {
                   <button
                     onClick={() => {
                       setChatSession(null);
+                      setReplyMode(null);
                     }}
                     aria-label={t('aria.askLibrarian.backToLibrarianList', 'Back to librarian list')}
                     className="hover:bg-lsc-white/20 dark:hover:bg-earth-800/40 p-2 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-lsc-white"
@@ -202,18 +234,14 @@ export default function AskLibrarianPage() {
                     <ArrowLeft className="h-6 w-6" />
                   </button>
                   <div>
-                    <h2 className="font-serif text-xl font-bold">{t('askLibrarian.aiAssistantLabel', 'AI Assistant')}</h2>
+                    <h2 className="font-serif text-xl font-bold">{t('askLibrarian.aiAssistantLabel', 'Library Assistant')}</h2>
                     <p className="text-white/90 text-sm">{chatSession.agent.role}</p>
                   </div>
                 </div>
               </div>
 
               {/* AI Disclosure Banner */}
-              <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border-b border-status-warning-200 dark:border-status-warning-800 px-4 py-3">
-                <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
-                  {t('askLibrarian.aiDisclosurePre', "You're chatting with an ")}<strong>{t('askLibrarian.aiDisclosureStrong', 'AI library assistant')}</strong>{t('askLibrarian.aiDisclosurePost', ', not a real person. Responses are AI-generated and may not always be accurate. For a real answer, call, email, or visit the desk.')}
-                </p>
-              </div>
+              <AiDisclosure mode={replyMode} />
 
               {/* Messages */}
               <div className="h-64 sm:h-80 md:h-96 overflow-y-auto p-4 sm:p-6 space-y-4">
@@ -290,7 +318,7 @@ export default function AskLibrarianPage() {
               {/* Input */}
               <div className="border-t border-lsc-border dark:border-earth-700 p-4 flex gap-2">
                 <label htmlFor="ask-librarian-input" className="sr-only">
-                  {t('askLibrarian.messageInputLabel', 'Message the AI assistant')}
+                  {t('askLibrarian.messageInputLabel', 'Message the library assistant')}
                 </label>
                 <input
                   id="ask-librarian-input"
@@ -299,7 +327,7 @@ export default function AskLibrarianPage() {
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && sendMessage()}
                   placeholder={t('placeholder.askLibrarian.typeYourMessage')}
-                  aria-label={t('askLibrarian.messageInputLabel', 'Message the AI assistant')}
+                  aria-label={t('askLibrarian.messageInputLabel', 'Message the library assistant')}
                   className="flex-1 px-4 py-2 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   disabled={isTyping}
                 />
@@ -368,11 +396,11 @@ export default function AskLibrarianPage() {
             <div className="flex items-center gap-2 mb-3">
               <Users className="h-6 w-6 text-lsc-rose dark:text-lsc-rose-light" />
               <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-                {t('askLibrarian.chatWithAiNow', 'Or chat with our AI assistant now')}
+                {t('askLibrarian.chatWithAiNow', 'Or chat with our library assistant now')}
               </h2>
             </div>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 max-w-2xl">
-              {t('askLibrarian.chatWithAiNowBody', 'Our AI assistant can help right away. Pick the kind of help you need. It is not a real person, and it can be wrong, so check anything important with library staff.')}
+              {t('askLibrarian.chatWithAiNowBody', 'Our library assistant can help right away. Pick the kind of help you need. It is not a real person, and it can be wrong, so check anything important with library staff.')}
             </p>
 
             {isLoadingAgents ? (
@@ -451,14 +479,14 @@ export default function AskLibrarianPage() {
                       <div className="flex-1 flex flex-col">
                         <span className="inline-flex w-fit items-center gap-1 text-xs font-medium text-status-warning-700 dark:text-status-warning-300 bg-status-warning-100 dark:bg-status-warning-900/30 px-2 py-0.5 rounded-full mb-3">
                           <Sparkles className="w-3 h-3" aria-hidden="true" />
-                          {t('askLibrarian.aiAssistantLabel', 'AI Assistant')}
+                          {t('askLibrarian.aiAssistantLabel', 'Library Assistant')}
                         </span>
                         <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                           {needLabel}
                         </h3>
                         <button
                           onClick={() => startChat(agent)}
-                          aria-label={`${t('askLibrarian.startAiChatPrefix', 'Start AI chat: ')}${needLabel}`}
+                          aria-label={`${t('askLibrarian.startAiChatPrefix', 'Start chat: ')}${needLabel}`}
                           className="mt-auto self-start text-lsc-rose-dark dark:text-status-warning-300 hover:underline underline-offset-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
                         >
                           {t('askLibrarian.startChat', 'Start Chat →')}

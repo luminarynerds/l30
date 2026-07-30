@@ -57,6 +57,7 @@ export interface AgentMessageResponse {
   conversation_id: number
   detected_intent: string | null
   suggested_followups: string[] | null
+  mode: 'rule_based' | 'llm'
 }
 
 export interface AgentFeedbackRequest {
