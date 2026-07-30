@@ -92,6 +92,7 @@ class MessageResponse(BaseModel):
     session_id: str
     conversation_id: int
     detected_intent: Optional[str] = None
+    mode: str
     suggested_followups: Optional[List[str]] = None
 
 
@@ -260,7 +261,7 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
 
     # Generate agent response
     start_time = datetime.now()
-    agent_response, detected_intent = await generate_agent_response(
+    agent_response, detected_intent, response_mode = await generate_agent_response(
         agent, message_req.message, conversation_context, db
     )
     response_time_ms = int((datetime.now() - start_time).total_seconds() * 1000)
@@ -308,6 +309,7 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
         session_id=session_id,
         conversation_id=conversation.id,
         detected_intent=detected_intent,
+        mode=response_mode,
         suggested_followups=suggested_followups,
     )
 
@@ -868,7 +870,7 @@ async def add_knowledge(
 
 async def generate_agent_response(
     agent: LibraryAgent, user_message: str, context: dict, db: AsyncSession
-) -> tuple[str, Optional[str]]:
+) -> tuple[str, Optional[str], str]:
     detected_intent = detect_intent(user_message)
 
     # Bypass LLM and use grounded rule-based replies when set. Intended for hosts
@@ -876,7 +878,7 @@ async def generate_agent_response(
     # reliably (it agrees with user-suggested premises and invents facts). Flip
     # this off once a larger model is viable.
     if os.getenv("DISABLE_AGENT_LLM", "").lower() in ("1", "true", "yes"):
-        return _rule_based_response(agent, user_message, context), detected_intent
+        return _rule_based_response(agent, user_message, context), detected_intent, "rule_based"
 
     # Try Ollama first
     try:
@@ -943,12 +945,12 @@ async def generate_agent_response(
                 temperature=config_temperature,
                 max_tokens=config_max_tokens,
             )
-            return result["response"], detected_intent
+            return result["response"], detected_intent, "llm"
     except Exception as e:  # noqa: BLE001  # Ollama unavailable — fall back to rule-based
         logger.warning(f"Ollama unavailable, falling back to rules: {e}")
 
     # Fallback to existing rule-based logic
-    return _rule_based_response(agent, user_message, context), detected_intent
+    return _rule_based_response(agent, user_message, context), detected_intent, "rule_based"
 
 
 def _rule_based_response(agent: LibraryAgent, user_message: str, context: dict) -> str:

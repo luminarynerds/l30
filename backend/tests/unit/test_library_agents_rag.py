@@ -66,7 +66,9 @@ class TestLibraryAgentRAGInjection:
 
             from app.api.v1.library_agents import generate_agent_response
 
-            response, intent = await generate_agent_response(agent, "What are your hours?", {}, db)
+            response, intent, mode = await generate_agent_response(
+                agent, "What are your hours?", {}, db
+            )
 
         assert response == "We are open Monday through Thursday 9am to 8pm."
         call_kwargs = mock_ollama.chat.call_args
@@ -108,7 +110,9 @@ class TestLibraryAgentRAGInjection:
 
             from app.api.v1.library_agents import generate_agent_response
 
-            response, intent = await generate_agent_response(agent, "Can you help me?", {}, db)
+            response, intent, mode = await generate_agent_response(
+                agent, "Can you help me?", {}, db
+            )
 
         assert response == "I can help you with that!"
         call_kwargs = mock_ollama.chat.call_args
@@ -146,7 +150,7 @@ class TestLibraryAgentRAGInjection:
 
             from app.api.v1.library_agents import generate_agent_response
 
-            response, intent = await generate_agent_response(
+            response, intent, mode = await generate_agent_response(
                 agent, "Tell me about digital resources.", {}, db
             )
 
