@@ -11,7 +11,9 @@ def make_agent(name="Mrs. Delacroix", role="Head Librarian", department="Referen
     agent.name = name
     agent.role = role
     agent.department = department
-    agent.bio = "Experienced librarian with a passion for connecting patrons with the right resources."
+    agent.bio = (
+        "Experienced librarian with a passion for connecting patrons with the right resources."
+    )
     agent.personality = "friendly"
     agent.tone = "warm"
     agent.specialties = ["reference", "research"]
@@ -31,16 +33,18 @@ class TestLibraryAgentRAGInjection:
 
         rag_result = {
             "results": [
-                {"text_content": "The library is open Monday-Thursday 9am-8pm.", "similarity": 0.92},
+                {
+                    "text_content": "The library is open Monday-Thursday 9am-8pm.",
+                    "similarity": 0.92,
+                },
                 {"text_content": "Elmdale branch closes at 6pm on weekdays.", "similarity": 0.87},
             ]
         }
 
-        with patch(
-            "app.api.v1.library_agents.FAQChatbotService"
-        ) as MockFAQ, patch(
-            "app.api.v1.library_agents.get_ollama_service"
-        ) as mock_ollama_factory:
+        with (
+            patch("app.api.v1.library_agents.FAQChatbotService") as MockFAQ,
+            patch("app.api.v1.library_agents.get_ollama_service") as mock_ollama_factory,
+        ):
             mock_faq_instance = AsyncMock()
             mock_faq_instance._semantic_search.return_value = rag_result
             MockFAQ.return_value = mock_faq_instance
@@ -61,9 +65,8 @@ class TestLibraryAgentRAGInjection:
             db.execute.return_value = mock_result
 
             from app.api.v1.library_agents import generate_agent_response
-            response, intent = await generate_agent_response(
-                agent, "What are your hours?", {}, db
-            )
+
+            response, intent = await generate_agent_response(agent, "What are your hours?", {}, db)
 
         assert response == "We are open Monday through Thursday 9am to 8pm."
         call_kwargs = mock_ollama.chat.call_args
@@ -80,11 +83,10 @@ class TestLibraryAgentRAGInjection:
 
         rag_result = {"results": []}
 
-        with patch(
-            "app.api.v1.library_agents.FAQChatbotService"
-        ) as MockFAQ, patch(
-            "app.api.v1.library_agents.get_ollama_service"
-        ) as mock_ollama_factory:
+        with (
+            patch("app.api.v1.library_agents.FAQChatbotService") as MockFAQ,
+            patch("app.api.v1.library_agents.get_ollama_service") as mock_ollama_factory,
+        ):
             mock_faq_instance = AsyncMock()
             mock_faq_instance._semantic_search.return_value = rag_result
             MockFAQ.return_value = mock_faq_instance
@@ -105,9 +107,8 @@ class TestLibraryAgentRAGInjection:
             db.execute.return_value = mock_result
 
             from app.api.v1.library_agents import generate_agent_response
-            response, intent = await generate_agent_response(
-                agent, "Can you help me?", {}, db
-            )
+
+            response, intent = await generate_agent_response(agent, "Can you help me?", {}, db)
 
         assert response == "I can help you with that!"
         call_kwargs = mock_ollama.chat.call_args
@@ -120,11 +121,10 @@ class TestLibraryAgentRAGInjection:
         agent = make_agent()
         db = AsyncMock()
 
-        with patch(
-            "app.api.v1.library_agents.FAQChatbotService"
-        ) as MockFAQ, patch(
-            "app.api.v1.library_agents.get_ollama_service"
-        ) as mock_ollama_factory:
+        with (
+            patch("app.api.v1.library_agents.FAQChatbotService") as MockFAQ,
+            patch("app.api.v1.library_agents.get_ollama_service") as mock_ollama_factory,
+        ):
             mock_faq_instance = AsyncMock()
             mock_faq_instance._semantic_search.side_effect = Exception("pgvector unavailable")
             MockFAQ.return_value = mock_faq_instance
@@ -145,6 +145,7 @@ class TestLibraryAgentRAGInjection:
             db.execute.return_value = mock_result
 
             from app.api.v1.library_agents import generate_agent_response
+
             response, intent = await generate_agent_response(
                 agent, "Tell me about digital resources.", {}, db
             )
