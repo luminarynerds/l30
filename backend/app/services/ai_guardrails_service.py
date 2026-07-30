@@ -161,9 +161,8 @@ def build_guarded_system_prompt(
 
 async def check_usage_limits(
     db: AsyncSession,
-    user_id: Optional[int],
+    user_id: int,
     user_role: str,
-    client_ip: Optional[str] = None,
 ) -> Tuple[bool, Optional[str]]:
     # Get the limit for this role
     result = await db.execute(
@@ -176,12 +175,6 @@ async def check_usage_limits(
     if not limit:
         return True, None  # No limit configured = unlimited
 
-    # Anonymous callers (user_id is None) have no account to key a limit on;
-    # count by client_ip instead so they aren't exempt from limits entirely.
-    identity_filter = (
-        AIUsageLog.user_id == user_id if user_id is not None else AIUsageLog.client_ip == client_ip
-    )
-
     now = datetime.now(timezone.utc)
 
     # Check hourly limit
@@ -189,7 +182,7 @@ async def check_usage_limits(
     hourly_count_result = await db.execute(
         select(func.count(AIUsageLog.id)).where(
             and_(
-                identity_filter,
+                AIUsageLog.user_id == user_id,
                 AIUsageLog.created_at >= hour_ago,
                 AIUsageLog.was_blocked == False,
             )
@@ -208,7 +201,7 @@ async def check_usage_limits(
     daily_count_result = await db.execute(
         select(func.count(AIUsageLog.id)).where(
             and_(
-                identity_filter,
+                AIUsageLog.user_id == user_id,
                 AIUsageLog.created_at >= day_start,
                 AIUsageLog.was_blocked == False,
             )
@@ -296,24 +289,29 @@ async def log_ai_usage(
     system_prompt: Optional[str] = None,
     was_minor: bool = False,
     patron_type_at_request: Optional[str] = None,
-    client_ip: Optional[str] = None,
+    log_content: bool = True,
 ) -> AIUsageLog:
+    # log_content=False is the patron-chat privacy gate: patron questions are a
+    # reading-history record, so nothing that names or quotes the patron may be
+    # written. Enforced here (not just at the call site) so a caller can't
+    # accidentally leak these by passing real values with log_content=False --
+    # the function is the actual privacy boundary. Only ai_tools.py's staff
+    # path relies on the log_content=True default; do not change that default.
     log = AIUsageLog(
-        user_id=user_id,
+        user_id=user_id if log_content else None,
         tool_id=tool_id,
         model_used=model_used,
-        prompt_preview=prompt[:500] if prompt else None,
-        system_prompt_used=system_prompt,
-        response_preview=response[:500] if response else None,
+        prompt_preview=(prompt[:500] if prompt else None) if log_content else None,
+        system_prompt_used=system_prompt if log_content else None,
+        response_preview=(response[:500] if response else None) if log_content else None,
         generation_time_ms=generation_time_ms,
         prompt_tokens=prompt_tokens,
         completion_tokens=completion_tokens,
         guardrails_triggered=guardrail_result.triggered_ids if guardrail_result else [],
         was_blocked=guardrail_result.blocked if guardrail_result else False,
         block_reason=guardrail_result.block_reason if guardrail_result else None,
-        was_minor=was_minor,
-        patron_type_at_request=patron_type_at_request,
-        client_ip=client_ip,
+        was_minor=was_minor if log_content else False,
+        patron_type_at_request=patron_type_at_request if log_content else None,
         success=success,
         error_message=error_message,
     )

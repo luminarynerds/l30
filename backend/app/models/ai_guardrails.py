@@ -101,10 +101,6 @@ class AIUsageLog(Base):
     was_minor = Column(Boolean, default=False, nullable=False)
     patron_type_at_request = Column(String(20), nullable=True)
 
-    # Anonymous callers have no user_id to key a usage limit on; this lets
-    # check_usage_limits count their requests by IP instead.
-    client_ip = Column(String(64), nullable=True)
-
     # Status
     success = Column(Boolean, default=True, nullable=False)
     error_message = Column(Text, nullable=True)

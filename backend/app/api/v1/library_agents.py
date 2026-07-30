@@ -10,6 +10,7 @@ from typing import List, Optional
 
 import sentry_sdk
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from limits import parse as parse_rate_limit
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func, update
 from sqlalchemy.exc import SQLAlchemyError
@@ -31,6 +32,7 @@ from ...models.ai_agents import (
     AgentAnalytics,
 )
 from ...models.ai_config import AIConfiguration
+from ...models.ai_guardrails import AIUsageLimit
 from ...models.user import User, UserRole
 from ...services.ollama_service import get_ollama_service
 from ...services.faq_chatbot_service import FAQChatbotService
@@ -278,7 +280,6 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
     # anonymous callers from youth guardrails and usage limits.
     is_minor = True if current_user is None else bool(getattr(current_user, "is_minor", False))
     patron_type = getattr(current_user, "patron_type", None) if current_user else None
-    request_client_ip = client_ip(request)
 
     guardrail_result = GuardrailResult()
     # Failures here mean "could not check", not "checked and clean" -- tracked
@@ -297,12 +298,19 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
         guardrail_result.blocked = True
         guardrail_result.block_reason = minor_reason
 
-    # --- Guardrails: usage limits. Anonymous callers have no user_id to key a
-    # per-account limit on, so they're counted by IP instead, at the "child"
-    # rate -- unknown age is treated as a minor, not exempted.
+    # --- Guardrails: usage limits. Authenticated callers are counted
+    # per-account by check_usage_limits (DB-backed, keyed by user_id).
+    # Anonymous callers have no account, and privacy rules forbid recording
+    # one on this path (see log_ai_usage's log_content=False below), so
+    # they're rate-limited instead through the route's existing slowapi
+    # per-IP limiter (_check_anonymous_usage_limit) -- the same transient
+    # store the blanket @limiter.limit("10/minute") above already uses, not a
+    # new durable record. check_minor_access already treats unknown age as a
+    # minor; this applies the matching "child" rate rather than exempting
+    # anonymous callers entirely.
     if not guardrail_result.blocked:
-        try:
-            if current_user:
+        if current_user:
+            try:
                 usage_ok, usage_reason = await check_usage_limits(
                     db,
                     current_user.id,
@@ -310,18 +318,24 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
                     if hasattr(current_user.role, "value")
                     else str(current_user.role),
                 )
-            else:
-                usage_ok, usage_reason = await check_usage_limits(
-                    db,
-                    None,
-                    "child",
-                    client_ip=request_client_ip,
+            except SQLAlchemyError as e:  # transient DB issue -- fail open, but loudly
+                logger.error(
+                    f"Usage-limit check failed, allowing message through: {e}", exc_info=True
                 )
-        except SQLAlchemyError as e:  # transient DB issue -- fail open, but loudly
-            logger.error(f"Usage-limit check failed, allowing message through: {e}", exc_info=True)
-            sentry_sdk.capture_exception(e)
-            guardrail_check_failures.append(f"usage-limit check did not run: {e}")
-            usage_ok, usage_reason = True, None
+                sentry_sdk.capture_exception(e)
+                guardrail_check_failures.append(f"usage-limit check did not run: {e}")
+                usage_ok, usage_reason = True, None
+        else:
+            try:
+                usage_ok, usage_reason = await _check_anonymous_usage_limit(db, request)
+            except Exception as e:  # noqa: BLE001  # rate-limit storage issue -- fail open, but loudly
+                logger.error(
+                    f"Anonymous rate-limit check failed, allowing message through: {e}",
+                    exc_info=True,
+                )
+                sentry_sdk.capture_exception(e)
+                guardrail_check_failures.append(f"anonymous rate-limit check did not run: {e}")
+                usage_ok, usage_reason = True, None
         if not usage_ok:
             guardrail_result.blocked = True
             guardrail_result.block_reason = usage_reason
@@ -441,9 +455,16 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
     # logging failure can never undo the conversation record above or block
     # the patron's reply.
     try:
+        # log_content=False: patron chat questions are a reading-history
+        # record. This audit row carries guardrail/outcome metadata only --
+        # no patron identity (user_id), no demographic snapshot (was_minor,
+        # patron_type_at_request), and no message/response/system-prompt
+        # content. Contrast the staff AI-tool path (ai_tools.py), which
+        # deliberately keeps the log_ai_usage default (log_content=True) and
+        # writes full previews.
         await log_ai_usage(
             db,
-            current_user.id if current_user else None,
+            None,
             "library_agent",
             None,
             message_req.message,
@@ -452,9 +473,7 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
             guardrail_result=guardrail_result,
             success=not guardrail_result.blocked,
             error_message=audit_error_message,
-            was_minor=is_minor,
-            patron_type_at_request=patron_type,
-            client_ip=None if current_user else request_client_ip,
+            log_content=False,
         )
         await db.commit()
     except SQLAlchemyError as e:
@@ -1051,6 +1070,55 @@ async def add_knowledge(
 
 
 # ============ Helper Functions ============
+
+
+async def _check_anonymous_usage_limit(
+    db: AsyncSession, request: Request
+) -> tuple[bool, Optional[str]]:
+    """Rate-limits anonymous library-agent chat callers at the "child" role's
+    configured rate (AIUsageLimit.role == "child"), without writing any
+    per-client identifier to a database row.
+
+    Uses the same slowapi limiter/store already backing this route's blanket
+    @limiter.limit("10/minute") decorator -- a transient, already-existing
+    per-IP bucket, not a new durable record. slowapi's declarative decorator
+    syntax can't express "a stricter limit only when unauthenticated" cleanly:
+    its dynamic-limit-value and exempt_when hooks are called with the
+    resolved rate-limit key (or nothing) but never with auth state, which
+    requires resolving get_current_user_optional -- a FastAPI dependency, not
+    something slowapi's callables have access to. So this calls the
+    limiter's underlying hit() directly, gated on current_user being None at
+    the call site in chat_with_agent instead of via the decorator.
+    """
+    result = await db.execute(
+        select(AIUsageLimit).where(AIUsageLimit.role == "child", AIUsageLimit.enabled == True)
+    )
+    child_limit = result.scalar_one_or_none()
+    if not child_limit:
+        return True, None  # No limit configured = unlimited, same convention as check_usage_limits
+
+    # Transient rate-limit key only -- resolved per request, never persisted.
+    key = client_ip(request)
+
+    hourly_ok = limiter.limiter.hit(
+        parse_rate_limit(f"{child_limit.hourly_limit}/hour"), key, "agent-chat-anon-hourly"
+    )
+    if not hourly_ok:
+        return (
+            False,
+            f"Hourly AI usage limit reached ({child_limit.hourly_limit} requests/hour). Please try again later.",
+        )
+
+    daily_ok = limiter.limiter.hit(
+        parse_rate_limit(f"{child_limit.daily_limit}/day"), key, "agent-chat-anon-daily"
+    )
+    if not daily_ok:
+        return (
+            False,
+            f"Daily AI usage limit reached ({child_limit.daily_limit} requests/day). Please try again tomorrow.",
+        )
+
+    return True, None
 
 
 async def generate_agent_response(

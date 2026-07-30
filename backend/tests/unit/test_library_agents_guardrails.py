@@ -102,7 +102,7 @@ class TestGuardrailEnforcement:
 
         with (
             patch(
-                "app.services.ai_guardrails_service.check_usage_limits",
+                "app.api.v1.library_agents._check_anonymous_usage_limit",
                 new=AsyncMock(return_value=(True, None)),
             ),
             patch(
@@ -161,20 +161,31 @@ class TestGuardrailEnforcement:
         logged = [c.args[0] for c in db.add.call_args_list if isinstance(c.args[0], AIUsageLog)]
         assert len(logged) == 1
         assert logged[0].was_blocked is True
-        assert logged[0].user_id == 7
+        # Patron chat rows never carry user_id, even for a signed-in patron --
+        # see TestMinorGatingRealRows.test_patron_chat_log_row_has_no_prompt_preview_or_user_id.
+        assert logged[0].user_id is None
 
     async def test_anonymous_patron_chat_applies_child_rate_usage_limit(self):
-        """Unknown age is treated as a minor: anonymous callers must go through
-        the same usage-limit check signed-in patrons do, keyed by IP (no
-        user_id) at the "child" role rate -- not exempted as before."""
+        """Unknown age is treated as a minor: anonymous callers must still be
+        rate-limited at the "child" rate -- not exempted -- but never through
+        the DB-backed, user_id-keyed check_usage_limits (there is no user_id
+        to key on, and privacy rules forbid inventing one). Real end-to-end
+        coverage of _check_anonymous_usage_limit's slowapi-based mechanism is
+        in TestMinorGatingRealRows."""
         agent = make_agent()
         db = make_db_mock(agent)
 
         with (
             patch(
                 "app.services.ai_guardrails_service.check_usage_limits",
+                new=AsyncMock(
+                    side_effect=AssertionError("anonymous must not hit the DB-backed check")
+                ),
+            ),
+            patch(
+                "app.api.v1.library_agents._check_anonymous_usage_limit",
                 new=AsyncMock(return_value=(True, None)),
-            ) as mock_usage,
+            ) as mock_anon_usage,
             patch(
                 "app.services.ai_guardrails_service.check_prompt_guardrails",
                 new=AsyncMock(return_value=GuardrailResult()),
@@ -191,11 +202,8 @@ class TestGuardrailEnforcement:
                 agent_id=1, message_req=msg_req, request=_request(), db=db, current_user=None
             )
 
-        mock_usage.assert_called_once()
-        call_args = mock_usage.call_args.args
-        assert call_args[1] is None  # no user_id for anonymous
-        assert call_args[2] == "child"
-        assert mock_usage.call_args.kwargs["client_ip"] == "203.0.113.1"
+        mock_anon_usage.assert_called_once()
+        assert mock_anon_usage.call_args.args[0] is db
         assert response.response == "We open at nine."
         assert response.conversation_id == 42
 
@@ -208,7 +216,7 @@ class TestGuardrailEnforcement:
 
         with (
             patch(
-                "app.services.ai_guardrails_service.check_usage_limits",
+                "app.api.v1.library_agents._check_anonymous_usage_limit",
                 new=AsyncMock(return_value=(True, None)),
             ),
             patch(
@@ -247,7 +255,7 @@ class TestGuardrailEnforcement:
 
         with (
             patch(
-                "app.services.ai_guardrails_service.check_usage_limits",
+                "app.api.v1.library_agents._check_anonymous_usage_limit",
                 new=AsyncMock(return_value=(True, None)),
             ),
             patch(
@@ -316,7 +324,7 @@ class TestGuardrailEnforcement:
 
         with (
             patch(
-                "app.services.ai_guardrails_service.check_usage_limits",
+                "app.api.v1.library_agents._check_anonymous_usage_limit",
                 new=AsyncMock(return_value=(True, None)),
             ),
             patch(
@@ -338,6 +346,81 @@ class TestGuardrailEnforcement:
         mock_generate.assert_not_called()
         assert response.response == reason
         assert response.mode == "rule_based"
+
+
+class TestLogAiUsageContentGate:
+    """Pins log_ai_usage's log_content behavior directly -- the shared function
+    both the patron chat path (log_content=False) and the staff AI-tool path
+    (log_content left at its default) call. This is what stops someone
+    "simplifying" this later by changing the shared function's default."""
+
+    async def test_log_content_false_omits_identity_and_content(self):
+        from app.models.ai_guardrails import AIUsageLog
+        from app.services.ai_guardrails_service import GuardrailResult, log_ai_usage
+
+        db = AsyncMock()
+        result = GuardrailResult()
+        result.triggered_ids = [3]
+
+        await log_ai_usage(
+            db,
+            42,
+            "library_agent",
+            None,
+            "what time do you close",
+            "we close at nine",
+            120,
+            guardrail_result=result,
+            success=True,
+            system_prompt="Be helpful.",
+            was_minor=True,
+            patron_type_at_request="child",
+            log_content=False,
+        )
+
+        logged = [c.args[0] for c in db.add.call_args_list if isinstance(c.args[0], AIUsageLog)]
+        assert len(logged) == 1
+        row = logged[0]
+        assert row.user_id is None
+        assert row.prompt_preview is None
+        assert row.response_preview is None
+        assert row.system_prompt_used is None
+        assert row.was_minor is False
+        assert row.patron_type_at_request is None
+        # Metadata-only fields still come through.
+        assert row.guardrails_triggered == [3]
+        assert row.success is True
+
+    async def test_log_content_default_true_preserves_staff_previews(self):
+        """The staff AI-tool path (ai_tools.py) never passes log_content --
+        it relies on this default staying True. Regression guard: if this
+        default ever flips, staff audit logging silently goes blind."""
+        from app.models.ai_guardrails import AIUsageLog
+        from app.services.ai_guardrails_service import log_ai_usage
+
+        db = AsyncMock()
+
+        await log_ai_usage(
+            db,
+            42,
+            "ernie",
+            "llama3.2:3b",
+            "what are your hours",
+            "we open at nine",
+            120,
+            success=True,
+            was_minor=False,
+            patron_type_at_request="adult",
+        )
+
+        logged = [c.args[0] for c in db.add.call_args_list if isinstance(c.args[0], AIUsageLog)]
+        assert len(logged) == 1
+        row = logged[0]
+        assert row.user_id == 42
+        assert row.prompt_preview == "what are your hours"
+        assert row.response_preview == "we open at nine"
+        assert row.was_minor is False
+        assert row.patron_type_at_request == "adult"
 
 
 def _adult_dob() -> date:
@@ -421,6 +504,61 @@ class TestMinorGatingRealRows:
         mock_generate.assert_called_once()
         assert allowed_response.response == "Welcome back!"
 
+    async def test_patron_chat_log_row_has_no_prompt_preview_or_user_id(self, test_db):
+        """Sam's privacy ruling: patron chat questions are a reading-history
+        record, so the ai_usage_logs audit row must carry no content and no
+        patron link -- even for a signed-in patron whose user_id is otherwise
+        known. Contrast test_log_content_default_true_preserves_staff_previews,
+        which pins that the staff path keeps writing full previews."""
+        from app.models.ai_guardrails import AIUsageLog
+
+        agent = LibraryAgent(
+            name="Open Agent Privacy Check",
+            role="Reference",
+            department="reference",
+            bio="Open to everyone.",
+            system_prompt="Be helpful.",
+        )
+        test_db.add(agent)
+        await test_db.commit()
+        await test_db.refresh(agent)
+
+        adult = await self._make_user(test_db, minor=False, patron_type="adult")
+
+        from app.api.v1.library_agents import MessageRequest, chat_with_agent
+
+        with patch(
+            "app.api.v1.library_agents.generate_agent_response",
+            new=AsyncMock(return_value=("Sure, here you go.", "general_inquiry", "rule_based")),
+        ):
+            response = await chat_with_agent(
+                agent_id=agent.id,
+                message_req=MessageRequest(
+                    message="what medications does the library carry info on"
+                ),
+                request=_request(),
+                db=test_db,
+                current_user=adult,
+            )
+
+        assert response.response == "Sure, here you go."
+
+        result = await test_db.execute(
+            select(AIUsageLog).where(AIUsageLog.tool_id == "library_agent")
+        )
+        row = result.scalar_one()
+
+        assert row.user_id is None
+        assert row.prompt_preview is None
+        assert row.response_preview is None
+        assert row.system_prompt_used is None
+        assert row.was_minor is False
+        assert row.patron_type_at_request is None
+        # Metadata is still recorded -- this isn't a no-op audit row.
+        assert row.was_blocked is False
+        assert row.success is True
+        assert row.created_at is not None
+
     async def test_anonymous_caller_treated_as_minor_on_block_for_minors_agent(self, test_db):
         agent = LibraryAgent(
             name="Gate-Kept Agent Anon",
@@ -451,6 +589,16 @@ class TestMinorGatingRealRows:
         assert response.response == "Sign in is required to use this AI tool."
 
     async def test_anonymous_caller_subject_to_child_rate_usage_limit_keyed_by_ip(self, test_db):
+        """_check_anonymous_usage_limit calls limiter.limiter.hit() directly,
+        bypassing slowapi's own enabled=False / swallow_errors handling (those
+        only wrap the decorator path). This test swaps in a fresh, real,
+        in-memory-backed limiter for its duration so the assertion is a real
+        enforcement check regardless of whatever REDIS_URL the ambient test
+        environment has (unreachable "redis" hostname from a host venv would
+        otherwise make every hit() fail open, and the assertions below fail
+        loudly rather than silently)."""
+        from app.core.rate_limit import ResilientLimiter, _client_identity
+
         agent = LibraryAgent(
             name="Open Agent",
             role="Reference",
@@ -466,8 +614,19 @@ class TestMinorGatingRealRows:
 
         from app.api.v1.library_agents import MessageRequest, chat_with_agent
 
+        test_limiter = ResilientLimiter(
+            key_func=_client_identity,
+            storage_uri="memory://",
+            strategy="fixed-window",
+            enabled=True,
+            swallow_errors=False,
+        )
+
         reply = AsyncMock(return_value=("Sure, here you go.", "general_inquiry", "rule_based"))
-        with patch("app.api.v1.library_agents.generate_agent_response", new=reply):
+        with (
+            patch("app.api.v1.library_agents.generate_agent_response", new=reply),
+            patch("app.api.v1.library_agents.limiter", new=test_limiter),
+        ):
             # First call from IP #1 -- under the hourly limit of 1, allowed.
             first = await chat_with_agent(
                 agent_id=agent.id,
