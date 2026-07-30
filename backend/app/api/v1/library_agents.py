@@ -227,6 +227,15 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """Send a message to an agent and get a response."""
+    from ...services.ai_guardrails_service import (
+        GuardrailResult,
+        apply_response_guardrails,
+        apply_youth_guardrails,
+        check_prompt_guardrails,
+        check_usage_limits,
+        log_ai_usage,
+    )
+
     # Get agent
     result = await db.execute(
         select(LibraryAgent).where(LibraryAgent.id == agent_id, LibraryAgent.is_active == True)
@@ -259,11 +268,68 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
             for conv in reversed(recent_conversations)
         ]
 
+    # Snapshot audience attributes once, used for guardrail scoping and the audit log.
+    is_minor = bool(current_user and getattr(current_user, "is_minor", False))
+    patron_type = getattr(current_user, "patron_type", None) if current_user else None
+
+    guardrail_result = GuardrailResult()
+
+    # --- Guardrails: usage limits. Anonymous callers have no user_id to key a
+    # per-account limit on; they're already throttled by the per-IP
+    # @limiter.limit("10/minute") above, so this only runs for signed-in patrons.
+    if current_user:
+        try:
+            usage_ok, usage_reason = await check_usage_limits(
+                db,
+                current_user.id,
+                current_user.role.value
+                if hasattr(current_user.role, "value")
+                else str(current_user.role),
+            )
+        except Exception as e:  # noqa: BLE001  # guardrail infra best-effort — see RAG/pipeline posture below
+            logger.warning(f"Usage-limit check failed, allowing message through: {e}")
+            usage_ok, usage_reason = True, None
+        if not usage_ok:
+            guardrail_result.blocked = True
+            guardrail_result.block_reason = usage_reason
+
+    # --- Guardrails: prompt content (blocked topics, filters, disclaimers).
+    # tool_id=None so every enabled guardrail applies regardless of scoping --
+    # LibraryAgent personas (Marlene, Stevie, ...) don't correspond to any
+    # AITool.tool_id or existing applies_to_tools entry, so a made-up tool_id
+    # here would silently exclude scoped guardrails instead of including them.
+    if not guardrail_result.blocked:
+        try:
+            guardrail_result = await check_prompt_guardrails(
+                db,
+                message_req.message,
+                tool_id=None,
+                is_minor=is_minor,
+                patron_type=patron_type,
+            )
+        except Exception as e:  # noqa: BLE001  # guardrail infra best-effort — don't take the whole chat down
+            logger.warning(
+                f"Prompt guardrail check failed, allowing message through unguarded: {e}"
+            )
+            guardrail_result = GuardrailResult()
+
+    # --- Guardrails: youth patron protections ---
+    guardrail_result = apply_youth_guardrails(guardrail_result, current_user)
+
     # Generate agent response
     start_time = datetime.now()
-    agent_response, detected_intent, response_mode = await generate_agent_response(
-        agent, message_req.message, conversation_context, db
-    )
+    if guardrail_result.blocked:
+        agent_response = (
+            guardrail_result.block_reason
+            or "I'm not able to help with that. Please contact library staff directly."
+        )
+        detected_intent = detect_intent(message_req.message)
+        response_mode = "rule_based"
+    else:
+        agent_response, detected_intent, response_mode = await generate_agent_response(
+            agent, message_req.message, conversation_context, db
+        )
+        agent_response = apply_response_guardrails(agent_response, guardrail_result)
     response_time_ms = int((datetime.now() - start_time).total_seconds() * 1000)
 
     # Save conversation
@@ -282,8 +348,36 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
     await db.commit()
     await db.refresh(conversation)
 
-    # Capture interaction for knowledge pipeline (opt-in; default off pending patron consent)
-    if os.getenv("KNOWLEDGE_PIPELINE_CAPTURE_ENABLED", "false").lower() == "true":
+    # Guardrail audit trail -- best-effort and isolated in its own commit so a
+    # logging failure can never undo the conversation record above or block
+    # the patron's reply.
+    try:
+        await log_ai_usage(
+            db,
+            current_user.id if current_user else None,
+            "library_agent",
+            None,
+            message_req.message,
+            agent_response,
+            response_time_ms,
+            guardrail_result=guardrail_result,
+            success=not guardrail_result.blocked,
+            error_message=guardrail_result.block_reason if guardrail_result.blocked else None,
+            was_minor=is_minor,
+            patron_type_at_request=patron_type,
+        )
+        await db.commit()
+    except Exception as e:  # noqa: BLE001  # guardrail audit logging is best-effort
+        await db.rollback()
+        logger.warning(f"Failed to record AI usage/guardrail audit log: {e}")
+
+    # Capture interaction for knowledge pipeline (opt-in; default off pending patron consent).
+    # Skipped for guardrail-blocked exchanges -- a refusal isn't library knowledge worth
+    # feeding back into the pipeline.
+    if (
+        not guardrail_result.blocked
+        and os.getenv("KNOWLEDGE_PIPELINE_CAPTURE_ENABLED", "false").lower() == "true"
+    ):
         try:
             pipeline = KnowledgePipelineService()
             await pipeline.ingest_patron_interaction(
