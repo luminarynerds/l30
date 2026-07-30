@@ -404,7 +404,7 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
         response_mode = "rule_based"
     else:
         agent_response, detected_intent, response_mode = await generate_agent_response(
-            agent, message_req.message, conversation_context, db
+            agent, message_req.message, conversation_context, db, guardrail_result
         )
         agent_response = apply_response_guardrails(agent_response, guardrail_result)
     response_time_ms = int((datetime.now() - start_time).total_seconds() * 1000)
@@ -1054,14 +1054,17 @@ async def add_knowledge(
 
 
 async def generate_agent_response(
-    agent: LibraryAgent, user_message: str, context: dict, db: AsyncSession
+    agent: LibraryAgent, user_message: str, context: dict, db: AsyncSession, guardrail_result
 ) -> tuple[str, Optional[str], str]:
     detected_intent = detect_intent(user_message)
 
     # Bypass LLM and use grounded rule-based replies when set. Intended for hosts
     # where the available local model is too small to follow the system prompt
     # reliably (it agrees with user-suggested premises and invents facts). Flip
-    # this off once a larger model is viable.
+    # this off once a larger model is viable. The rule-based path has no system
+    # prompt at all (see _rule_based_response below), so guardrail_result's
+    # system_prompt_additions have nothing to attach to here -- they only
+    # matter on the LLM branch below.
     if os.getenv("DISABLE_AGENT_LLM", "").lower() in ("1", "true", "yes"):
         return _rule_based_response(agent, user_message, context), detected_intent, "rule_based"
 
@@ -1095,8 +1098,22 @@ async def generate_agent_response(
             if config_model and config_model != ollama.model:
                 ollama = get_ollama_service(model=config_model)
 
-            # Build system prompt from agent personality
+            # Build system prompt from agent personality, then apply the same
+            # guardrail wrapping (youth age-appropriateness instruction,
+            # response-prefix rules, etc.) the staff AI-tool path already
+            # applies to its own system prompt at ai_tools.py:390. Without
+            # this, guardrail_result.system_prompt_additions was computed in
+            # chat_with_agent but silently dropped -- correct in code review,
+            # inert at runtime. Wrapped before the RAG context is appended so
+            # the guardrail instruction stays at the very front of the
+            # prompt (matching the staff path's intent of wrapping the
+            # tool's own system prompt) rather than being buried after the
+            # retrieved knowledge-base block, which is reference data, not
+            # an instruction, and shouldn't dilute the guardrail's position.
+            from ...services.ai_guardrails_service import build_guarded_system_prompt
+
             system_prompt = generate_system_prompt(agent)
+            system_prompt = build_guarded_system_prompt(system_prompt, guardrail_result)
 
             # Inject RAG context from knowledge base (non-blocking)
             try:

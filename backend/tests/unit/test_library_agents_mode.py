@@ -7,6 +7,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from app.services.ai_guardrails_service import GuardrailResult
+
 
 def _agent():
     agent = MagicMock()
@@ -22,7 +24,7 @@ class TestResponseMode:
 
         with patch.dict(os.environ, {"DISABLE_AGENT_LLM": "1"}):
             response, intent, mode = await generate_agent_response(
-                _agent(), "what are your hours", {}, AsyncMock()
+                _agent(), "what are your hours", {}, AsyncMock(), GuardrailResult()
             )
 
         assert mode == "rule_based"
@@ -49,7 +51,7 @@ class TestResponseMode:
         ):
             faq.return_value._semantic_search = AsyncMock(return_value={"results": []})
             response, intent, mode = await generate_agent_response(
-                _agent(), "what time do you open", {"history": []}, db
+                _agent(), "what time do you open", {"history": []}, db, GuardrailResult()
             )
 
         assert mode == "llm"
@@ -66,7 +68,7 @@ class TestResponseMode:
             patch("app.api.v1.library_agents.get_ollama_service", return_value=ollama),
         ):
             response, intent, mode = await generate_agent_response(
-                _agent(), "what are your hours", {"history": []}, AsyncMock()
+                _agent(), "what are your hours", {"history": []}, AsyncMock(), GuardrailResult()
             )
 
         assert mode == "rule_based"

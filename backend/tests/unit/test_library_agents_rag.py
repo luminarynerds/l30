@@ -5,6 +5,8 @@
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from app.services.ai_guardrails_service import GuardrailResult
+
 
 def make_agent(name="Mrs. Delacroix", role="Head Librarian", department="Reference"):
     agent = MagicMock()
@@ -67,7 +69,7 @@ class TestLibraryAgentRAGInjection:
             from app.api.v1.library_agents import generate_agent_response
 
             response, intent, mode = await generate_agent_response(
-                agent, "What are your hours?", {}, db
+                agent, "What are your hours?", {}, db, GuardrailResult()
             )
 
         assert response == "We are open Monday through Thursday 9am to 8pm."
@@ -111,7 +113,7 @@ class TestLibraryAgentRAGInjection:
             from app.api.v1.library_agents import generate_agent_response
 
             response, intent, mode = await generate_agent_response(
-                agent, "Can you help me?", {}, db
+                agent, "Can you help me?", {}, db, GuardrailResult()
             )
 
         assert response == "I can help you with that!"
@@ -151,7 +153,7 @@ class TestLibraryAgentRAGInjection:
             from app.api.v1.library_agents import generate_agent_response
 
             response, intent, mode = await generate_agent_response(
-                agent, "Tell me about digital resources.", {}, db
+                agent, "Tell me about digital resources.", {}, db, GuardrailResult()
             )
 
         assert response == "Here is what I know about that topic."

@@ -8,6 +8,7 @@ inside chat_with_agent from app.services.ai_guardrails_service, so they must be
 patched at that source module, not on app.api.v1.library_agents.
 """
 
+import os
 from datetime import date
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -544,3 +545,91 @@ class TestMinorGatingRealRows:
         assert agent.block_for_minors is False
         assert agent.requires_parental_consent is False
         assert agent.block_for_patron_types == []
+
+    async def test_real_minor_gets_age_appropriate_instruction_in_llm_system_prompt(self, test_db):
+        """generate_agent_response must actually thread guardrail_result into the
+        prompt handed to ollama.chat -- not just have it computed and dropped in
+        chat_with_agent. Mocks only the Ollama service (not generate_agent_response
+        itself), so this exercises the real build_guarded_system_prompt call."""
+        agent = LibraryAgent(
+            name="Open Agent Minor Prompt",
+            role="Reference",
+            department="reference",
+            bio="Open to everyone.",
+            system_prompt="Be helpful.",
+        )
+        test_db.add(agent)
+        await test_db.commit()
+        await test_db.refresh(agent)
+
+        minor = await self._make_user(test_db, minor=True, patron_type="child")
+
+        ollama = MagicMock()
+        ollama.is_available = AsyncMock(return_value=True)
+        ollama.chat = AsyncMock(return_value={"response": "Sure!"})
+        ollama.base_url = "http://x:11434"
+        ollama.model = "qwen2.5:3b"
+
+        from app.api.v1.library_agents import MessageRequest, chat_with_agent
+
+        with (
+            patch.dict(os.environ, {"DISABLE_AGENT_LLM": ""}),
+            patch("app.api.v1.library_agents.get_ollama_service", return_value=ollama),
+            patch("app.api.v1.library_agents.FAQChatbotService") as faq,
+        ):
+            faq.return_value._semantic_search = AsyncMock(return_value={"results": []})
+            response = await chat_with_agent(
+                agent_id=agent.id,
+                message_req=MessageRequest(message="hi"),
+                request=_request(),
+                db=test_db,
+                current_user=minor,
+            )
+
+        assert response.response == "Sure!"
+        system_prompt_used = ollama.chat.call_args.kwargs.get("system_prompt", "")
+        assert "current user is a minor" in system_prompt_used
+
+    async def test_anonymous_caller_gets_age_appropriate_instruction_in_llm_system_prompt(
+        self, test_db
+    ):
+        """Same as above but for an anonymous caller (unknown age treated as a
+        minor) -- the apply_youth_guardrails call-site substitute in
+        chat_with_agent must also reach ollama.chat, not just chat_with_agent's
+        own guardrail_result object."""
+        agent = LibraryAgent(
+            name="Open Agent Anon Prompt",
+            role="Reference",
+            department="reference",
+            bio="Open to everyone.",
+            system_prompt="Be helpful.",
+        )
+        test_db.add(agent)
+        await test_db.commit()
+        await test_db.refresh(agent)
+
+        ollama = MagicMock()
+        ollama.is_available = AsyncMock(return_value=True)
+        ollama.chat = AsyncMock(return_value={"response": "Sure!"})
+        ollama.base_url = "http://x:11434"
+        ollama.model = "qwen2.5:3b"
+
+        from app.api.v1.library_agents import MessageRequest, chat_with_agent
+
+        with (
+            patch.dict(os.environ, {"DISABLE_AGENT_LLM": ""}),
+            patch("app.api.v1.library_agents.get_ollama_service", return_value=ollama),
+            patch("app.api.v1.library_agents.FAQChatbotService") as faq,
+        ):
+            faq.return_value._semantic_search = AsyncMock(return_value={"results": []})
+            response = await chat_with_agent(
+                agent_id=agent.id,
+                message_req=MessageRequest(message="hi"),
+                request=_request(),
+                db=test_db,
+                current_user=None,
+            )
+
+        assert response.response == "Sure!"
+        system_prompt_used = ollama.chat.call_args.kwargs.get("system_prompt", "")
+        assert "current user is a minor" in system_prompt_used
