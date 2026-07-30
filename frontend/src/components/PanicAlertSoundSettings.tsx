@@ -4,7 +4,7 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useEffect, useRef, useState } from 'react'
-import { Volume2, VolumeX, Play, Square, Loader2 } from 'lucide-react'
+import { Bell, BellOff, Volume2, VolumeX, Play, Square, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { usePanicAlert } from '../contexts/PanicAlertContext'
 import {
@@ -22,6 +22,9 @@ export function PanicAlertSoundSettings() {
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [previewing, setPreviewing] = useState<AlertSoundPreset | null>(null)
   const [saving, setSaving] = useState(false)
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>(
+    () => ('Notification' in window ? Notification.permission : 'denied'),
+  )
   const previewTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const { start: startPreview, stop: stopPreview } = useAlertAudio({
@@ -84,6 +87,17 @@ export function PanicAlertSoundSettings() {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     } finally {
       setSaving(false)
+    }
+  }
+
+  const handleEnableDesktopAlerts = async () => {
+    if (!('Notification' in window)) return
+    const permission = await Notification.requestPermission()
+    setNotificationPermission(permission)
+    if (permission === 'granted') {
+      toast.success('Desktop panic alerts enabled')
+    } else if (permission === 'denied') {
+      toast.error('Desktop alerts are blocked in your browser settings')
     }
   }
 
@@ -197,6 +211,34 @@ export function PanicAlertSoundSettings() {
           })}
         </div>
       </fieldset>
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
+        <div className="flex items-start gap-3">
+          {notificationPermission === 'granted' ? (
+            <Bell className="mt-0.5 h-5 w-5 text-status-success-600" aria-hidden="true" />
+          ) : (
+            <BellOff className="mt-0.5 h-5 w-5 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" />
+          )}
+          <div>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Desktop alerts</h3>
+            <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              {notificationPermission === 'granted'
+                ? 'Enabled. Notifications show a generic message; alert details stay in the staff dashboard.'
+                : 'Optional. Your browser will ask before enabling lock-screen or desktop notifications.'}
+            </p>
+          </div>
+        </div>
+        {notificationPermission !== 'granted' && (
+          <button
+            type="button"
+            onClick={() => void handleEnableDesktopAlerts()}
+            disabled={notificationPermission === 'denied'}
+            className="rounded-lg border border-lsc-border px-3 py-2 text-sm font-medium text-lsc-dark hover:bg-lsc-cream disabled:cursor-not-allowed disabled:opacity-50 dark:border-earth-700 dark:text-lsc-cream dark:hover:bg-earth-700"
+          >
+            {notificationPermission === 'denied' ? 'Blocked by browser' : 'Enable desktop alerts'}
+          </button>
+        )}
+      </div>
 
       <div className="flex justify-end gap-2 mt-6">
         <button

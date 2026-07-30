@@ -48,46 +48,6 @@ describe('PanicAlertContext', () => {
     })
   })
 
-  describe('Mobile gesture detection', () => {
-    it('should handle device motion events', () => {
-      const mockHandler = vi.fn()
-      const event = new DeviceMotionEvent('devicemotion', {
-        acceleration: {
-          x: 20,
-          y: 20,
-          z: 20,
-        },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } as any)
-
-      mockHandler(event)
-      expect(mockHandler).toHaveBeenCalledWith(event)
-    })
-
-    it('should detect shake acceleration above threshold', () => {
-      const threshold = 15
-      const acceleration = { x: 20, y: 0, z: 0 }
-
-      const isShake =
-        Math.abs(acceleration.x) > threshold ||
-        Math.abs(acceleration.y) > threshold ||
-        Math.abs(acceleration.z) > threshold
-
-      expect(isShake).toBe(true)
-    })
-
-    it('should not trigger shake below threshold', () => {
-      const threshold = 15
-      const acceleration = { x: 10, y: 5, z: 8 }
-
-      const isShake =
-        Math.abs(acceleration.x) > threshold ||
-        Math.abs(acceleration.y) > threshold ||
-        Math.abs(acceleration.z) > threshold
-
-      expect(isShake).toBe(false)
-    })
-  })
 })
 
 /**

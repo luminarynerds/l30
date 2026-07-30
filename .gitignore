@@ -107,6 +107,7 @@ frontend/dist/
 # Generated reports and validation outputs
 page-validation-report.json
 backend/docs/missing_fk_indexes.md
+backend/benchmarks/results.json
 
 # OpenAPI generated spec (regenerate via: npm run api:generate-spec in frontend/)
 backend/openapi.json

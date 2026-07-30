@@ -5,7 +5,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@/lib/sentry-lazy"
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import {
   triggerPanicAlert,
   getMyNotificationPreferences,
@@ -74,14 +74,12 @@ export const PanicAlertProvider: React.FC<{
 
   const [isMobileDevice, setIsMobileDevice] = useState(false)
 
-  // Track shake gesture on mobile
-  const shakeThresholdRef = useRef(15)
-  const lastShakeTimeRef = useRef(0)
-
   // Register service worker for system freeze resilience
   usePanicAlertServiceWorker()
 
-  // Detect mobile device
+  // Device detection is used only for optional vibration feedback. Panic alerts
+  // must always require an explicit user action; ambient motion is too prone to
+  // false positives for an emergency workflow.
   useEffect(() => {
     const isMobile =
       /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
@@ -89,39 +87,6 @@ export const PanicAlertProvider: React.FC<{
       ) || navigator.maxTouchPoints > 2
 
     setIsMobileDevice(isMobile)
-
-    // Setup shake detection if mobile
-    if (isMobile && 'DeviceMotionEvent' in window) {
-      const handleDeviceMotion = (event: DeviceMotionEvent) => {
-        const acceleration = event.accelerationIncludingGravity
-        if (!acceleration) return
-
-        const x = acceleration.x || 0
-        const y = acceleration.y || 0
-        const z = acceleration.z || 0
-
-        const shakeDetected =
-          Math.abs(x) > shakeThresholdRef.current ||
-          Math.abs(y) > shakeThresholdRef.current ||
-          Math.abs(z) > shakeThresholdRef.current
-
-        if (shakeDetected) {
-          const now = Date.now()
-          // Only trigger once per 2 seconds to avoid spam
-          if (now - lastShakeTimeRef.current > 2000) {
-            lastShakeTimeRef.current = now
-            // Auto-trigger panic alert on shake (with user's permission)
-            void triggerAlert('mobile_gesture')
-          }
-        }
-      }
-
-      window.addEventListener('devicemotion', handleDeviceMotion)
-      return () => window.removeEventListener('devicemotion', handleDeviceMotion)
-     
-     
-    }
-   
   }, [])
 
   const triggerAlert = useCallback(

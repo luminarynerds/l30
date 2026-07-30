@@ -120,20 +120,6 @@ vi.mock("../../api/catalog-api", () => ({
   getCatalogItem: vi.fn().mockResolvedValue({ id: 1, title: "Test Item" }),
 }))
 
-// Mock makerspace API
-vi.mock("../../api/makerspace-api", () => ({
-  getResources: vi.fn().mockResolvedValue({ items: [], total: 0 }),
-  getCertificationTypes: vi.fn().mockResolvedValue([]),
-  getMyCertifications: vi.fn().mockResolvedValue([]),
-  enrollInCertification: vi.fn().mockResolvedValue({ id: 1 }),
-  getMyReservations: vi.fn().mockResolvedValue([]),
-  createReservation: vi.fn().mockResolvedValue({ id: 1 }),
-  getMyJobs: vi.fn().mockResolvedValue([]),
-  submitJob: vi.fn().mockResolvedValue({ id: 1 }),
-  uploadJobFile: vi.fn().mockResolvedValue(null),
-  getQueueStatus: vi.fn().mockResolvedValue({}),
-}))
-
 let originalFetch: typeof global.fetch | undefined
 
 // Mock fetch for any API calls

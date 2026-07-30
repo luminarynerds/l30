@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useEffect, useCallback, useRef, useId } from 'react'
+import * as Sentry from '@/lib/sentry-lazy'
 import { ShieldAlert, MapPin, Volume2, VolumeX } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -29,6 +30,8 @@ export default function PanicAlertOverlay() {
   const [dismissed, setDismissed] = useState(false)
   const [muted, setMuted] = useState(false)
   const [acknowledging, setAcknowledging] = useState(false)
+  const [pollFailed, setPollFailed] = useState(false)
+  const [acknowledgeError, setAcknowledgeError] = useState<string | null>(null)
   const previousCountRef = useRef(0)
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
@@ -45,8 +48,10 @@ export default function PanicAlertOverlay() {
       try {
         const alerts = await getActivePanicAlerts()
         setActiveAlerts(alerts)
-      } catch {
-        // Silent fail on poll
+        setPollFailed(false)
+      } catch (error: unknown) {
+        setPollFailed(true)
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       }
     }
 
@@ -73,11 +78,13 @@ export default function PanicAlertOverlay() {
       const firstAlert = activeAlerts[0]
       if (!firstAlert) return
       const latestId = firstAlert.id
-      const showNotification = (body: string) => {
+      const showNotification = () => {
         if ('Notification' in window && Notification.permission === 'granted') {
           navigator.serviceWorker?.ready.then((reg) => {
             reg.showNotification('PANIC ALERT', {
-              body,
+              // Keep details out of OS notifications, which may be visible on a
+              // lock screen or shared device. Authenticated staff can open the app.
+              body: 'Open the staff dashboard for details.',
               icon: '/icon-192x192.png',
               tag: 'panic-alert',
               requireInteraction: true,
@@ -89,10 +96,10 @@ export default function PanicAlertOverlay() {
       getPanicAlert(latestId)
         .then((detail) => {
           setLatestAlertDetail(detail)
-          showNotification(detail.situation_notes || 'Emergency alert triggered by staff')
+          showNotification()
         })
         .catch(() => {
-          showNotification('Emergency alert triggered by staff')
+          showNotification()
         })
     }
 
@@ -104,13 +111,6 @@ export default function PanicAlertOverlay() {
 
     previousCountRef.current = currentCount
   }, [activeAlerts, muted, startAlarm, stopAlarm])
-
-  // Request notification permission on mount for managers
-  useEffect(() => {
-    if (isManager && 'Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission()
-    }
-  }, [isManager])
 
   // Restore focus on dismiss
   const restoreFocus = useCallback(() => {
@@ -124,16 +124,16 @@ export default function PanicAlertOverlay() {
     const firstAlert = activeAlerts[0]
     if (!firstAlert) return
     setAcknowledging(true)
+    setAcknowledgeError(null)
     try {
       await acknowledgePanicAlert(firstAlert.id)
       stopAlarm()
       setShowBanner(false)
       setDismissed(true)
       restoreFocus()
-    } catch {
-      stopAlarm()
-      setShowBanner(false)
-      restoreFocus()
+    } catch (error: unknown) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      setAcknowledgeError('Could not acknowledge this alert. It remains active; check your connection and try again.')
     } finally {
       setAcknowledging(false)
     }
@@ -196,6 +196,16 @@ export default function PanicAlertOverlay() {
           <p className="text-lg opacity-90 mb-8">
             {activeAlerts.length} active alert{activeAlerts.length > 1 ? 's' : ''}
           </p>
+          {pollFailed && (
+            <p className="mb-4 rounded-lg bg-status-warning-100 px-4 py-3 text-sm font-semibold text-status-warning-900" role="status">
+              Live alert updates are temporarily unavailable. Showing the last known status.
+            </p>
+          )}
+          {acknowledgeError && (
+            <p className="mb-4 rounded-lg bg-lsc-cream px-4 py-3 text-sm font-semibold text-status-danger-800" role="alert">
+              {acknowledgeError}
+            </p>
+          )}
           <div className="flex gap-4 justify-center flex-wrap">
             <button
               onClick={handleAcknowledge}
