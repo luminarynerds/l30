@@ -28,10 +28,6 @@ function replyRevealDelayMs(replyText: string): number {
   return Math.min(REPLY_REVEAL_MAX_MS, REPLY_REVEAL_MIN_MS + replyText.length * REPLY_REVEAL_MS_PER_CHAR);
 }
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 // DB-stored avatar_color values are often Tailwind class strings (e.g. "bg-sky-500")
 // which won't resolve as CSS colors when used as inline style. Resolve them to
@@ -162,10 +158,15 @@ export default function AskLibrarianPage() {
   //
   // A stable useCallback ref fires on mount/unmount only. An effect keyed on
   // the session would re-fire on every message and yank the view mid-reply.
+  // The scroll is deliberately instant, not smooth. A smooth scroll is
+  // rAF-driven, so it silently does nothing whenever it can't animate (a
+  // backgrounded tab reproduces this every time) -- and doing nothing is
+  // exactly the bug. Instant also matches ScrollToTop, and there is no content
+  // worth animating past: the grid it would scroll through just unmounted.
   const chatPanelRef = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
     node.focus({ preventScroll: true });
-    node.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    node.scrollIntoView({ block: "start" });
   }, []);
 
   const sendMessage = async () => {

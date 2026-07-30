@@ -83,13 +83,16 @@ const chatResponse = {
 // jsdom has no layout, so it doesn't implement scrollIntoView at all. Record
 // the elements it's called on so the scroll-into-view test can assert the
 // target, and so every other test that opens a chat doesn't throw.
-let scrolledInto: Element[] = []
+let scrolledInto: { target: Element; options?: ScrollIntoViewOptions | boolean }[] = []
 
 beforeEach(() => {
   vi.clearAllMocks()
   scrolledInto = []
-  Element.prototype.scrollIntoView = function (this: Element) {
-    scrolledInto.push(this)
+  Element.prototype.scrollIntoView = function (
+    this: Element,
+    options?: ScrollIntoViewOptions | boolean,
+  ) {
+    scrolledInto.push({ target: this, options })
   }
   getAgentsMock.mockResolvedValue([agent])
   chatWithAgentMock.mockResolvedValue(chatResponse)
@@ -157,8 +160,14 @@ describe('AskLibrarianPage', () => {
     )
 
     const panel = screen.getByRole('region', { name: 'Chat with the library assistant' })
-    expect(scrolledInto).toContain(panel)
+    const call = scrolledInto.find((c) => c.target === panel)
+    expect(call).toBeDefined()
     expect(panel).toHaveFocus()
+
+    // Instant, never smooth. A smooth scroll is rAF-driven and silently does
+    // nothing when it can't animate — a backgrounded tab reproduced exactly
+    // the original bug on prod, with the panel top left at -264px.
+    expect(call?.options).toEqual({ block: 'start' })
   })
 
   it('submits thumbs-up feedback against the conversation_id, not the session_id', async () => {
