@@ -10,6 +10,8 @@ patched at that source module, not on app.api.v1.library_agents.
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from sqlalchemy.exc import SQLAlchemyError
+
 from app.models.ai_guardrails import AIUsageLog
 from app.models.user import UserRole
 from app.services.ai_guardrails_service import GuardrailResult
@@ -31,18 +33,26 @@ def make_agent():
     return agent
 
 
-def make_db_mock(agent):
-    """AsyncMock db: first execute() returns the agent lookup; a second is
-    reserved for the (unused, when no session_id is sent) history lookup."""
+def make_db_mock(agent, configured_model=None):
+    """AsyncMock db: first execute() returns the agent lookup; a second
+    returns the "agent_chat" AIConfiguration lookup chat_with_agent now runs
+    for the model-allowlist guardrail (None = no admin override configured,
+    the common case in these tests). None of these tests send a session_id,
+    so the conversation-history lookup branch is never entered."""
     db = AsyncMock()
 
     agent_result = MagicMock()
     agent_result.scalar_one_or_none.return_value = agent
 
-    history_result = MagicMock()
-    history_result.scalars.return_value.all.return_value = []
+    agent_chat_config_result = MagicMock()
+    if configured_model is None:
+        agent_chat_config_result.scalar_one_or_none.return_value = None
+    else:
+        config_row = MagicMock()
+        config_row.config_value = {"model": configured_model}
+        agent_chat_config_result.scalar_one_or_none.return_value = config_row
 
-    db.execute.side_effect = [agent_result, history_result]
+    db.execute.side_effect = [agent_result, agent_chat_config_result]
 
     async def fake_refresh(obj):
         obj.id = 42
@@ -156,15 +166,17 @@ class TestGuardrailEnforcement:
         assert response.response == "We open at nine."
         assert response.conversation_id == 42
 
-    async def test_prompt_guardrail_check_exception_fails_open(self):
-        """A DB hiccup in the guardrail check must not take the whole chat down."""
+    async def test_prompt_guardrail_check_exception_fails_open_and_is_audited(self):
+        """A DB hiccup in the guardrail check must not take the whole chat down --
+        but the audit row must record that the check did NOT run, distinct from
+        a genuinely clean pass (which would have error_message=None)."""
         agent = make_agent()
         db = make_db_mock(agent)
 
         with (
             patch(
                 "app.services.ai_guardrails_service.check_prompt_guardrails",
-                new=AsyncMock(side_effect=RuntimeError("ai_guardrails table unavailable")),
+                new=AsyncMock(side_effect=SQLAlchemyError("ai_guardrails table unavailable")),
             ),
             patch(
                 "app.api.v1.library_agents.generate_agent_response",
@@ -180,6 +192,15 @@ class TestGuardrailEnforcement:
 
         mock_generate.assert_called_once()
         assert response.response == "Here to help!"
+
+        logged = [c.args[0] for c in db.add.call_args_list if isinstance(c.args[0], AIUsageLog)]
+        assert len(logged) == 1
+        # The chat itself succeeded (patron got a reply) -- but the row must not
+        # look like a clean, checked pass.
+        assert logged[0].success is True
+        assert logged[0].was_blocked is False
+        assert logged[0].error_message is not None
+        assert "prompt guardrail check did not run" in logged[0].error_message
 
     async def test_response_guardrails_applied_to_generated_reply(self):
         trimmed = GuardrailResult()
@@ -248,3 +269,32 @@ class TestGuardrailEnforcement:
             )
 
         mock_minor.assert_not_called()
+
+    async def test_disallowed_configured_model_blocks_message(self):
+        """agent_chat_config.config_value["model"] is admin-editable and picks
+        the model generate_agent_response will call Ollama with; it must get
+        the same allowlist check AITool.model already gets on the staff path."""
+        agent = make_agent()
+        db = make_db_mock(agent, configured_model="uncensored-model:latest")
+        reason = "Model 'uncensored-model:latest' is not on the approved model list."
+
+        with (
+            patch(
+                "app.services.ai_guardrails_service.check_model_allowed",
+                new=AsyncMock(return_value=(False, reason)),
+            ) as mock_model_allowed,
+            patch(
+                "app.api.v1.library_agents.generate_agent_response", new=AsyncMock()
+            ) as mock_generate,
+        ):
+            from app.api.v1.library_agents import MessageRequest, chat_with_agent
+
+            msg_req = MessageRequest(message="hi")
+            response = await chat_with_agent(
+                agent_id=1, message_req=msg_req, request=MagicMock(), db=db, current_user=None
+            )
+
+        mock_model_allowed.assert_called_once_with(db, "uncensored-model:latest")
+        mock_generate.assert_not_called()
+        assert response.response == reason
+        assert response.mode == "rule_based"

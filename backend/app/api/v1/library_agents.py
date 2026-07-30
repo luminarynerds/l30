@@ -8,9 +8,11 @@ import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
 
+import sentry_sdk
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func, update
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -231,6 +233,7 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
         GuardrailResult,
         apply_response_guardrails,
         apply_youth_guardrails,
+        check_model_allowed,
         check_prompt_guardrails,
         check_usage_limits,
         log_ai_usage,
@@ -273,6 +276,10 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
     patron_type = getattr(current_user, "patron_type", None) if current_user else None
 
     guardrail_result = GuardrailResult()
+    # Failures here mean "could not check", not "checked and clean" -- tracked
+    # separately from guardrail_result.block_reason so the audit row (below)
+    # never records an unguarded pass as though it were a clean one.
+    guardrail_check_failures: List[str] = []
 
     # --- Guardrails: usage limits. Anonymous callers have no user_id to key a
     # per-account limit on; they're already throttled by the per-IP
@@ -286,12 +293,44 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
                 if hasattr(current_user.role, "value")
                 else str(current_user.role),
             )
-        except Exception as e:  # noqa: BLE001  # guardrail infra best-effort — see RAG/pipeline posture below
-            logger.warning(f"Usage-limit check failed, allowing message through: {e}")
+        except SQLAlchemyError as e:  # transient DB issue -- fail open, but loudly
+            logger.error(f"Usage-limit check failed, allowing message through: {e}", exc_info=True)
+            sentry_sdk.capture_exception(e)
+            guardrail_check_failures.append(f"usage-limit check did not run: {e}")
             usage_ok, usage_reason = True, None
         if not usage_ok:
             guardrail_result.blocked = True
             guardrail_result.block_reason = usage_reason
+
+    # --- Guardrails: model allowlist. The model actually used for generation
+    # is resolved from the admin-editable "agent_chat" AIConfiguration row
+    # inside generate_agent_response (config_value["model"]); peek at that
+    # same override here so it gets the same allowlist check the staff
+    # AI-tool path already applies to AITool.model. The Ollama service's own
+    # built-in default (used when no override is configured) is deploy-time
+    # settings, not runtime-admin-editable, so it isn't in scope here.
+    if not guardrail_result.blocked:
+        try:
+            agent_chat_config_result = await db.execute(
+                select(AIConfiguration).where(AIConfiguration.config_key == "agent_chat")
+            )
+            agent_chat_config = agent_chat_config_result.scalar_one_or_none()
+            configured_model = (
+                agent_chat_config.config_value.get("model")
+                if agent_chat_config and agent_chat_config.config_value
+                else None
+            )
+            if configured_model:
+                model_ok, model_reason = await check_model_allowed(db, configured_model)
+                if not model_ok:
+                    guardrail_result.blocked = True
+                    guardrail_result.block_reason = model_reason
+        except SQLAlchemyError as e:  # transient DB issue -- fail open, but loudly
+            logger.error(
+                f"Model-allowlist check failed, allowing message through: {e}", exc_info=True
+            )
+            sentry_sdk.capture_exception(e)
+            guardrail_check_failures.append(f"model-allowlist check did not run: {e}")
 
     # --- Guardrails: prompt content (blocked topics, filters, disclaimers).
     # tool_id=None so every enabled guardrail applies regardless of scoping --
@@ -307,10 +346,13 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
                 is_minor=is_minor,
                 patron_type=patron_type,
             )
-        except Exception as e:  # noqa: BLE001  # guardrail infra best-effort — don't take the whole chat down
-            logger.warning(
-                f"Prompt guardrail check failed, allowing message through unguarded: {e}"
+        except SQLAlchemyError as e:  # transient DB issue -- fail open, but loudly
+            logger.error(
+                f"Prompt guardrail check failed, allowing message through unguarded: {e}",
+                exc_info=True,
             )
+            sentry_sdk.capture_exception(e)
+            guardrail_check_failures.append(f"prompt guardrail check did not run: {e}")
             guardrail_result = GuardrailResult()
 
     # --- Guardrails: youth patron protections ---
@@ -348,6 +390,18 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
     await db.commit()
     await db.refresh(conversation)
 
+    # Audit error_message distinguishes "checked and clean" (None) from
+    # "blocked" (the block reason) from "could not check" (recorded even
+    # though success stays True -- the chat itself still went through).
+    audit_error_message = guardrail_result.block_reason if guardrail_result.blocked else None
+    if guardrail_check_failures:
+        failures_note = "; ".join(guardrail_check_failures)
+        audit_error_message = (
+            f"{audit_error_message} | guardrail check(s) did not run: {failures_note}"
+            if audit_error_message
+            else f"guardrail check(s) did not run: {failures_note}"
+        )
+
     # Guardrail audit trail -- best-effort and isolated in its own commit so a
     # logging failure can never undo the conversation record above or block
     # the patron's reply.
@@ -362,14 +416,15 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
             response_time_ms,
             guardrail_result=guardrail_result,
             success=not guardrail_result.blocked,
-            error_message=guardrail_result.block_reason if guardrail_result.blocked else None,
+            error_message=audit_error_message,
             was_minor=is_minor,
             patron_type_at_request=patron_type,
         )
         await db.commit()
-    except Exception as e:  # noqa: BLE001  # guardrail audit logging is best-effort
+    except SQLAlchemyError as e:
         await db.rollback()
-        logger.warning(f"Failed to record AI usage/guardrail audit log: {e}")
+        logger.error(f"Failed to record AI usage/guardrail audit log: {e}", exc_info=True)
+        sentry_sdk.capture_exception(e)
 
     # Capture interaction for knowledge pipeline (opt-in; default off pending patron consent).
     # Skipped for guardrail-blocked exchanges -- a refusal isn't library knowledge worth
