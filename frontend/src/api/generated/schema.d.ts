@@ -10340,7 +10340,7 @@ export interface paths {
         };
         /**
          * Get Book Club
-         * @description Get book club details.
+         * @description Get book club details. Public endpoint; is_member reflects auth state.
          */
         get: operations["get_book_club_api_v1_book_clubs__club_id__get"];
         put?: never;
@@ -13248,8 +13248,10 @@ export interface paths {
          * @description Serve the cover image for a catalog item via the backend.
          *
          *     First request: fetch from the allowed upstream, write to the cover cache,
-         *     return bytes. Subsequent requests: stream from cache. Returns 404 cleanly
-         *     if the item has no cover or the upstream host is not allowlisted.
+         *     return bytes. Subsequent requests: stream from cache. A cataloged item
+         *     without a usable cover returns 204, allowing the frontend's generated
+         *     thumbnail to take over without recording a noisy failed-resource request.
+         *     Unknown, inaccessible, and disallowed records still return 404.
          */
         get: operations["get_catalog_cover_api_v1_catalog_covers__item_id__get"];
         put?: never;
@@ -32378,7 +32380,25 @@ export interface paths {
         post?: never;
         /**
          * Delete Course
-         * @description Soft-delete a course (staff/admin only).
+         * @description Delete a course (staff/admin only).
+         *
+         *     Implemented as a cascade-archive through the existing 3-state lifecycle
+         *     (draft/published/archived) rather than a destructive delete: nothing is
+         *     dropped from the database, and the course is recoverable via the same
+         *     archived -> draft "Restore" transition the Course Admin UI already
+         *     exposes (POST /admin/courses/{id}/transition).
+         *
+         *     Modules and lessons have no lifecycle/visibility state of their own —
+         *     every endpoint that serves them (the nested CourseWithModules payload,
+         *     GET .../modules, enrollment) already gates purely on the parent
+         *     course's ``lifecycle_stage``. Archiving the course therefore cascades
+         *     their invisibility to patrons for free, with no schema change and no
+         *     risk of orphaning them: they stay attached to the (now archived)
+         *     course and come back automatically if the course is restored.
+         *
+         *     404 if the course doesn't exist, is legacy soft-deleted
+         *     (``deleted_at`` set), or is already archived (idempotent — matches the
+         *     old soft-delete contract where deleting twice 404s the second time).
          */
         delete: operations["delete_course_api_v1_learning_courses__course_id__delete"];
         options?: never;
@@ -35799,13 +35819,13 @@ export interface paths {
             cookie?: never;
         };
         /** Check Is Open */
-        get: operations["check_is_open_api_v1_library_hours_is_open_get"];
+        get: operations["check_is_open_api_v1_library_hours_is_open_head"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         /** Check Is Open */
-        head: operations["check_is_open_api_v1_library_hours_is_open_get"];
+        head: operations["check_is_open_api_v1_library_hours_is_open_head"];
         patch?: never;
         trace?: never;
     };
@@ -70748,10 +70768,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Goal
-         * @description Get a specific strategic goal.
+         * Get Goals  Goal Id
+         * @description Get /goals/{goal_id} information.
          */
-        get: operations["get_goal_api_v1_strategic_goals__goal_id__get"];
+        get: operations["get_goals__goal_id__api_v1_strategic_goals__goal_id__get"];
         /**
          * Update Goal
          * @description Update a strategic goal (staff/admin).
@@ -70824,10 +70844,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Goal Progress
-         * @description Get progress information for a goal.
+         * Get Goals  Goal Id  Progress
+         * @description Get /goals/{goal_id}/progress information.
          */
-        get: operations["get_goal_progress_api_v1_strategic_goals__goal_id__progress_get"];
+        get: operations["get_goals__goal_id__progress_api_v1_strategic_goals__goal_id__progress_get"];
         put?: never;
         /**
          * Update Goal Progress Endpoint
@@ -70849,7 +70869,7 @@ export interface paths {
         };
         /**
          * Get Import
-         * @description Get information about available data for import.
+         * @description Get /import information.
          */
         get: operations["get_import_api_v1_strategic_import_get"];
         put?: never;
@@ -75478,26 +75498,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/volunteers/me/communications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Communications
-         * @description Get current user's volunteer communications.
-         */
-        get: operations["get_my_communications_api_v1_volunteers_me_communications_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/volunteers/me/hours": {
         parameters: {
             query?: never;
@@ -75828,26 +75828,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/volunteers/{volunteer_id}/availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Set Availability
-         * @description Set volunteer availability preferences.
-         */
-        post: operations["set_availability_api_v1_volunteers__volunteer_id__availability_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/volunteers/{volunteer_id}/background-check": {
         parameters: {
             query?: never;
@@ -75862,26 +75842,6 @@ export interface paths {
         get: operations["get_background_check_api_v1_volunteers__volunteer_id__background_check_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/volunteers/{volunteer_id}/communicate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Send Volunteer Communication
-         * @description Send communication to volunteer.
-         */
-        post: operations["send_volunteer_communication_api_v1_volunteers__volunteer_id__communicate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -75940,66 +75900,6 @@ export interface paths {
          * @description Get volunteer milestone achievements.
          */
         get: operations["get_volunteer_milestones_api_v1_volunteers__volunteer_id__milestones_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/volunteers/{volunteer_id}/recognition": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record Recognition
-         * @description Record recognition/award for volunteer.
-         */
-        post: operations["record_recognition_api_v1_volunteers__volunteer_id__recognition_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/volunteers/{volunteer_id}/reference-letter": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Generate Reference Letter
-         * @description Generate reference letter for volunteer.
-         */
-        post: operations["generate_reference_letter_api_v1_volunteers__volunteer_id__reference_letter_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/volunteers/{volunteer_id}/reference-letters": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Volunteer Reference Letters
-         * @description Get volunteer's reference letters.
-         */
-        get: operations["get_volunteer_reference_letters_api_v1_volunteers__volunteer_id__reference_letters_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -81601,38 +81501,63 @@ export interface components {
         };
         /** BoardReportResponse */
         BoardReportResponse: {
-            /** Areas Of Concern */
-            areas_of_concern: string[];
+            /** Comparison Period End */
+            comparison_period_end?: string | null;
+            /** Comparison Period Start */
+            comparison_period_start?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Description */
+            description?: string | null;
             /**
-             * Generated At
+             * Email Sent
+             * @default false
+             */
+            email_sent: boolean | null;
+            /** Email Sent At */
+            email_sent_at?: string | null;
+            /** Executive Summary */
+            executive_summary?: string | null;
+            /** File Pdf */
+            file_pdf?: boolean | null;
+            /** File Powerpoint */
+            file_powerpoint?: boolean | null;
+            /** Format Generated */
+            format_generated: string;
+            /** Frequency */
+            frequency: string;
+            /** Generated At */
+            generated_at?: string | null;
+            /** Id */
+            id: number;
+            /** Key Metrics */
+            key_metrics?: {
+                [key: string]: unknown;
+            } | null;
+            /** Narrative Prompts */
+            narrative_prompts?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Report Period End
              * Format: date-time
              */
-            generated_at: string;
-            /** Goals */
-            goals: components["schemas"]["BoardReportGoal"][];
-            /** Goals By Category */
-            goals_by_category: {
+            report_period_end: string;
+            /**
+             * Report Period Start
+             * Format: date-time
+             */
+            report_period_start: string;
+            /** Stats Snapshot */
+            stats_snapshot?: {
                 [key: string]: unknown;
-            };
-            /** Key Achievements */
-            key_achievements: string[];
-            /** Milestones */
-            milestones: {
-                [key: string]: unknown;
-            }[];
-            /** Mission */
-            mission?: string | null;
-            /** Overall Progress */
-            overall_progress: number;
-            /** Plan Id */
-            plan_id: number;
-            /** Plan Period */
-            plan_period: string;
-            /** Plan Title */
-            plan_title: string;
-            status_summary: components["schemas"]["GoalStatusBreakdown"];
-            /** Vision */
-            vision?: string | null;
+            } | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /** BoardReportScheduleCreate */
         BoardReportScheduleCreate: {
@@ -93842,6 +93767,11 @@ export interface components {
             title: string;
             /** Visual Aid Url */
             visual_aid_url?: string | null;
+            /**
+             * Xp Reward
+             * @default 10
+             */
+            xp_reward: number;
         };
         /** CourseImportLessonResponse */
         CourseImportLessonResponse: {
@@ -98938,6 +98868,15 @@ export interface components {
             disposal_method: components["schemas"]["app__models__found_items__DisposalMethod"];
             /** Disposal Notes */
             disposal_notes?: string | null;
+        };
+        /** DistributeBundleRequest */
+        DistributeBundleRequest: {
+            /** Class Name */
+            class_name?: string | null;
+            /** Student Name */
+            student_name: string;
+            /** User Id */
+            user_id?: number | null;
         };
         /** DistributeRequest */
         DistributeRequest: {
@@ -106295,53 +106234,10 @@ export interface components {
         };
         /** GoalResponse */
         GoalResponse: {
-            /** Category */
-            category?: string | null;
-            /** Completed Date */
-            completed_date?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Description */
-            description?: string | null;
             /** Id */
             id: number;
-            /**
-             * Metrics
-             * @default []
-             */
-            metrics: {
-                [key: string]: unknown;
-            }[] | null;
-            /** Owner */
-            owner?: string | null;
-            /** Plan Id */
-            plan_id: number;
-            /**
-             * Priority
-             * @default 3
-             */
-            priority: number;
-            /**
-             * Progress
-             * @default 0
-             */
-            progress: number;
-            /**
-             * Status
-             * @default not_started
-             */
-            status: string;
-            /** Target Date */
-            target_date?: string | null;
             /** Title */
             title: string;
-            /**
-             * Updates
-             * @default []
-             */
-            updates: {
-                [key: string]: unknown;
-            }[] | null;
         };
         /** GoalStatusBreakdown */
         GoalStatusBreakdown: {
@@ -115692,7 +115588,7 @@ export interface components {
             is_preview: boolean;
             lesson_type: components["schemas"]["LessonType"];
             /** Module Id */
-            module_id: number;
+            module_id?: number | null;
             /** Sensory Notes */
             sensory_notes?: string | null;
             /**
@@ -115704,6 +115600,11 @@ export interface components {
             title: string;
             /** Visual Aid Url */
             visual_aid_url?: string | null;
+            /**
+             * Xp Reward
+             * @default 10
+             */
+            xp_reward: number;
         };
         /** LessonMediaUploadResponse */
         LessonMediaUploadResponse: {
@@ -119431,7 +119332,7 @@ export interface components {
         /** ModuleCreate */
         ModuleCreate: {
             /** Course Id */
-            course_id: number;
+            course_id?: number | null;
             /** Description */
             description?: string | null;
             /**
@@ -122059,7 +121960,7 @@ export interface components {
              * Values
              * @default []
              */
-            values: string[] | null;
+            values: string[];
             /** Vision */
             vision?: string | null;
         };
@@ -123895,7 +123796,7 @@ export interface components {
         /** PaginatedGoalResponse */
         PaginatedGoalResponse: {
             /** Items */
-            items: components["schemas"]["GoalResponse"][];
+            items: components["schemas"]["app__api__v1__strategic_goals__GoalResponse"][];
             /** Page */
             page: number;
             /** Per Page */
@@ -129144,7 +129045,7 @@ export interface components {
              * Values
              * @default []
              */
-            values: string[] | null;
+            values: string[];
             /** Vision */
             vision?: string | null;
         };
@@ -129188,7 +129089,7 @@ export interface components {
              * Values
              * @default []
              */
-            values: string[] | null;
+            values: string[];
             /** Vision */
             vision?: string | null;
         };
@@ -153806,6 +153707,124 @@ export interface components {
             /** State Library Id */
             state_library_id?: string | null;
         };
+        /** UserAdminResponse */
+        UserAdminResponse: {
+            /** Accessibility Needs */
+            accessibility_needs?: string | null;
+            /** Address */
+            address: string | null;
+            /**
+             * Aggregate Recommendations Opt Out
+             * @default false
+             */
+            aggregate_recommendations_opt_out: boolean;
+            /** Card Expires At */
+            card_expires_at?: string | null;
+            /** Card Trial Expires At */
+            card_trial_expires_at?: string | null;
+            /** Card Type */
+            card_type?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Current Checkouts
+             * @default 0
+             */
+            current_checkouts: number;
+            /**
+             * Current Holds
+             * @default 0
+             */
+            current_holds: number;
+            /** Custom Fields */
+            custom_fields?: string | null;
+            /** Date Of Birth */
+            date_of_birth?: string | null;
+            /** Deletion Scheduled For */
+            deletion_scheduled_for?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Email Masked */
+            email_masked?: string | null;
+            /** Email Verified */
+            email_verified: boolean;
+            /** Emergency Contact Name */
+            emergency_contact_name?: string | null;
+            /** Emergency Contact Phone */
+            emergency_contact_phone?: string | null;
+            /**
+             * Failed Login Attempts
+             * @default 0
+             */
+            failed_login_attempts: number;
+            /**
+             * Fines Balance
+             * @default 0
+             */
+            fines_balance: number;
+            /** First Name */
+            first_name: string;
+            /** Home Branch Id */
+            home_branch_id?: number | null;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Is Board Member
+             * @default false
+             */
+            is_board_member: boolean;
+            /** Language Preference */
+            language_preference?: string | null;
+            /** Last Login */
+            last_login?: string | null;
+            /** Last Name */
+            last_name: string;
+            /** Library Card */
+            library_card: string | null;
+            /** Locked Until */
+            locked_until?: string | null;
+            /** Onboarding Completed At */
+            onboarding_completed_at?: string | null;
+            /**
+             * Onboarding Skipped
+             * @default false
+             */
+            onboarding_skipped: boolean;
+            /**
+             * Parental Consent Given
+             * @default false
+             */
+            parental_consent_given: boolean;
+            /** Patron Status */
+            patron_status?: string | null;
+            /** Patron Type */
+            patron_type?: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Photo Url */
+            photo_url?: string | null;
+            /** Preferred Contact Method */
+            preferred_contact_method?: string | null;
+            /** Pronouns */
+            pronouns?: string | null;
+            role: components["schemas"]["UserRole"];
+            /** Suspended Until */
+            suspended_until?: string | null;
+            /** Suspension Reason */
+            suspension_reason?: string | null;
+            /** Track Reading History */
+            track_reading_history: boolean;
+            /**
+             * Ui Mode
+             * @description UI preference: essentials or full
+             * @default full
+             */
+            ui_mode: string;
+            /** Updated At */
+            updated_at?: string | null;
+        };
         /** UserBadgeView */
         UserBadgeView: {
             badge: components["schemas"]["BadgeView"];
@@ -157155,6 +157174,8 @@ export interface components {
             conversation_id: number;
             /** Detected Intent */
             detected_intent?: string | null;
+            /** Mode */
+            mode: string;
             /** Response */
             response: string;
             /** Session Id */
@@ -157742,106 +157763,6 @@ export interface components {
             /** State Name */
             state_name: string;
         };
-        /** OurStoryResponse */
-        app__api__v1__strategic_admin__OurStoryResponse: {
-            /**
-             * Goals
-             * @default []
-             */
-            goals: components["schemas"]["PublicGoalProgress"][];
-            /** Has Plan */
-            has_plan: boolean;
-            /** Hero Image Url */
-            hero_image_url?: string | null;
-            /**
-             * History Timeline
-             * @default []
-             */
-            history_timeline: components["schemas"]["TimelineEvent"][];
-            /**
-             * Library Name
-             * @default My Library
-             */
-            library_name: string;
-            /**
-             * Milestones
-             * @default []
-             */
-            milestones: components["schemas"]["PublicMilestone"][];
-            /** Mission */
-            mission?: string | null;
-            /** Plan Period */
-            plan_period?: string | null;
-            /** Story Intro */
-            story_intro?: string | null;
-            /**
-             * Values
-             * @default []
-             */
-            values: string[];
-            /** Vision */
-            vision?: string | null;
-        };
-        /** TemplateCreate */
-        app__api__v1__strategic_admin__TemplateCreate: {
-            /** Category */
-            category?: string | null;
-            /**
-             * Default Metrics
-             * @default []
-             */
-            default_metrics: {
-                [key: string]: unknown;
-            }[];
-            /** Description */
-            description?: string | null;
-            /**
-             * Is System Template
-             * @default false
-             */
-            is_system_template: boolean;
-            /** Name */
-            name: string;
-            /** Suggested Timeline Months */
-            suggested_timeline_months?: number | null;
-        };
-        /** TemplateUpdate */
-        app__api__v1__strategic_admin__TemplateUpdate: {
-            /** Category */
-            category?: string | null;
-            /** Default Metrics */
-            default_metrics?: {
-                [key: string]: unknown;
-            }[] | null;
-            /** Description */
-            description?: string | null;
-            /** Is System Template */
-            is_system_template?: boolean | null;
-            /** Name */
-            name?: string | null;
-            /** Suggested Timeline Months */
-            suggested_timeline_months?: number | null;
-        };
-        /** AnalyticsResponse */
-        app__api__v1__strategic_board__AnalyticsResponse: {
-            /** At Risk Goals */
-            at_risk_goals: components["schemas"]["AtRiskGoal"][];
-            /** Goals By Category */
-            goals_by_category: components["schemas"]["CategoryBreakdown"][];
-            /** Goals By Department */
-            goals_by_department: components["schemas"]["DepartmentBreakdown"][];
-            goals_by_status: components["schemas"]["GoalStatusBreakdown"];
-            /** Overall Progress */
-            overall_progress: number;
-            /** Plan Period */
-            plan_period?: string | null;
-            /** Recent Progress Updates */
-            recent_progress_updates: components["schemas"]["app__api__v1__strategic_board__RecentProgressUpdate"][];
-            /** Total Goals */
-            total_goals: number;
-            /** Upcoming Deadlines */
-            upcoming_deadlines: components["schemas"]["app__api__v1__strategic_board__UpcomingDeadline"][];
-        };
         /** BoardReportResponse */
         app__api__v1__strategic_board__BoardReportResponse: {
             /** Areas Of Concern */
@@ -157876,74 +157797,6 @@ export interface components {
             status_summary: components["schemas"]["GoalStatusBreakdown"];
             /** Vision */
             vision?: string | null;
-        };
-        /** RecentProgressUpdate */
-        app__api__v1__strategic_board__RecentProgressUpdate: {
-            /** Goal Id */
-            goal_id: number;
-            /** Goal Title */
-            goal_title: string;
-            /** Note */
-            note?: string | null;
-            /** Progress */
-            progress: number;
-            /** Updated At */
-            updated_at: string;
-            /** Updated By */
-            updated_by?: string | null;
-        };
-        /** UpcomingDeadline */
-        app__api__v1__strategic_board__UpcomingDeadline: {
-            /** Days Remaining */
-            days_remaining: number;
-            /** Goal Id */
-            goal_id: number;
-            /** Progress */
-            progress: number;
-            /** Status */
-            status: string;
-            /**
-             * Target Date
-             * Format: date-time
-             */
-            target_date: string;
-            /** Title */
-            title: string;
-        };
-        /** GoalCreate */
-        app__api__v1__strategic_goals__GoalCreate: {
-            /** Category */
-            category?: string | null;
-            /** Description */
-            description?: string | null;
-            /**
-             * Metrics
-             * @default []
-             */
-            metrics: {
-                [key: string]: unknown;
-            }[] | null;
-            /** Owner */
-            owner?: string | null;
-            /**
-             * Priority
-             * @default 3
-             */
-            priority: number;
-            /**
-             * Progress
-             * @default 0
-             */
-            progress: number;
-            /**
-             * Status
-             * @default not_started
-             */
-            status: string;
-            /** Target Date */
-            target_date?: string | null;
-            /** Title */
-            title: string;
         };
         /** GoalResponse */
         app__api__v1__strategic_goals__GoalResponse: {
@@ -157994,221 +157847,6 @@ export interface components {
             updates: {
                 [key: string]: unknown;
             }[] | null;
-        };
-        /** GoalUpdate */
-        app__api__v1__strategic_goals__GoalUpdate: {
-            /** Category */
-            category?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Metrics */
-            metrics?: {
-                [key: string]: unknown;
-            }[] | null;
-            /** Owner */
-            owner?: string | null;
-            /** Priority */
-            priority?: number | null;
-            /** Progress */
-            progress?: number | null;
-            /** Status */
-            status?: string | null;
-            /** Target Date */
-            target_date?: string | null;
-            /** Title */
-            title?: string | null;
-        };
-        /** PaginatedGoalResponse */
-        app__api__v1__strategic_goals__PaginatedGoalResponse: {
-            /** Items */
-            items: components["schemas"]["app__api__v1__strategic_goals__GoalResponse"][];
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-            /** Total */
-            total: number;
-            /** Total Pages */
-            total_pages: number;
-        };
-        /** ProgressUpdateRequest */
-        app__api__v1__strategic_goals__ProgressUpdateRequest: {
-            /** Note */
-            note?: string | null;
-            /** Progress */
-            progress: number;
-            /** Status */
-            status?: string | null;
-        };
-        /** ReorderGoalsRequest */
-        app__api__v1__strategic_goals__ReorderGoalsRequest: {
-            /** Goal Ids */
-            goal_ids: number[];
-        };
-        /** MilestoneCreate */
-        app__api__v1__strategic_milestones__MilestoneCreate: {
-            /** Achieved Date */
-            achieved_date?: string | null;
-            /** Celebration Text */
-            celebration_text?: string | null;
-            /** Description */
-            description?: string | null;
-            /**
-             * Display Order
-             * @default 0
-             */
-            display_order: number | null;
-            /** Goal Id */
-            goal_id?: number | null;
-            /** Impact Story */
-            impact_story?: string | null;
-            /**
-             * Is Featured
-             * @default false
-             */
-            is_featured: boolean;
-            /**
-             * Is Public
-             * @default true
-             */
-            is_public: boolean;
-            /**
-             * Milestone Type
-             * @default achievement
-             */
-            milestone_type: string;
-            /** Photo Url */
-            photo_url?: string | null;
-            /** Title */
-            title: string;
-        };
-        /** MilestoneUpdate */
-        app__api__v1__strategic_milestones__MilestoneUpdate: {
-            /** Achieved Date */
-            achieved_date?: string | null;
-            /** Celebration Text */
-            celebration_text?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Display Order */
-            display_order?: number | null;
-            /** Goal Id */
-            goal_id?: number | null;
-            /** Impact Story */
-            impact_story?: string | null;
-            /** Is Featured */
-            is_featured?: boolean | null;
-            /** Is Public */
-            is_public?: boolean | null;
-            /** Milestone Type */
-            milestone_type?: string | null;
-            /** Photo Url */
-            photo_url?: string | null;
-            /** Title */
-            title?: string | null;
-        };
-        /** GoalResponse */
-        app__api__v1__strategic_plans__GoalResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-        };
-        /** PlanCreate */
-        app__api__v1__strategic_plans__PlanCreate: {
-            /** Description */
-            description?: string | null;
-            /** Mission */
-            mission?: string | null;
-            /**
-             * Period End
-             * Format: date-time
-             */
-            period_end: string;
-            /**
-             * Period Start
-             * Format: date-time
-             */
-            period_start: string;
-            /**
-             * Status
-             * @default draft
-             */
-            status: string;
-            /** Title */
-            title: string;
-            /**
-             * Values
-             * @default []
-             */
-            values: string[];
-            /** Vision */
-            vision?: string | null;
-        };
-        /** PlanResponse */
-        app__api__v1__strategic_plans__PlanResponse: {
-            /** Created At */
-            created_at?: string | null;
-            /** Description */
-            description?: string | null;
-            /**
-             * Goals
-             * @default []
-             */
-            goals: components["schemas"]["app__api__v1__strategic_plans__GoalResponse"][];
-            /** Id */
-            id: number;
-            /** Last Reviewed */
-            last_reviewed?: string | null;
-            /** Mission */
-            mission?: string | null;
-            /** Next Review */
-            next_review?: string | null;
-            /**
-             * Period End
-             * Format: date-time
-             */
-            period_end: string;
-            /**
-             * Period Start
-             * Format: date-time
-             */
-            period_start: string;
-            /**
-             * Status
-             * @default draft
-             */
-            status: string;
-            /** Title */
-            title: string;
-            /**
-             * Values
-             * @default []
-             */
-            values: string[];
-            /** Vision */
-            vision?: string | null;
-        };
-        /** PlanUpdate */
-        app__api__v1__strategic_plans__PlanUpdate: {
-            /** Description */
-            description?: string | null;
-            /** Mission */
-            mission?: string | null;
-            /** Next Review */
-            next_review?: string | null;
-            /** Period End */
-            period_end?: string | null;
-            /** Period Start */
-            period_start?: string | null;
-            /** Status */
-            status?: string | null;
-            /** Title */
-            title?: string | null;
-            /** Values */
-            values?: string[] | null;
-            /** Vision */
-            vision?: string | null;
         };
         /** AuditLogResponse */
         app__api__v1__unified_reports__AuditLogResponse: {
@@ -158290,66 +157928,6 @@ export interface components {
             period_days: number;
             /** Total Unique Items */
             total_unique_items: number;
-        };
-        /** BoardReportResponse */
-        app__schemas__board___all__BoardReportResponse: {
-            /** Comparison Period End */
-            comparison_period_end?: string | null;
-            /** Comparison Period Start */
-            comparison_period_start?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Description */
-            description?: string | null;
-            /**
-             * Email Sent
-             * @default false
-             */
-            email_sent: boolean | null;
-            /** Email Sent At */
-            email_sent_at?: string | null;
-            /** Executive Summary */
-            executive_summary?: string | null;
-            /** File Pdf */
-            file_pdf?: boolean | null;
-            /** File Powerpoint */
-            file_powerpoint?: boolean | null;
-            /** Format Generated */
-            format_generated: string;
-            /** Frequency */
-            frequency: string;
-            /** Generated At */
-            generated_at?: string | null;
-            /** Id */
-            id: number;
-            /** Key Metrics */
-            key_metrics?: {
-                [key: string]: unknown;
-            } | null;
-            /** Narrative Prompts */
-            narrative_prompts?: {
-                [key: string]: unknown;
-            } | null;
-            /**
-             * Report Period End
-             * Format: date-time
-             */
-            report_period_end: string;
-            /**
-             * Report Period Start
-             * Format: date-time
-             */
-            report_period_start: string;
-            /** Stats Snapshot */
-            stats_snapshot?: {
-                [key: string]: unknown;
-            } | null;
-            /** Status */
-            status: string;
-            /** Title */
-            title: string;
-            /** Updated At */
-            updated_at?: string | null;
         };
         /** CommitteeCreate */
         app__schemas__board___all__CommitteeCreate: {
@@ -176301,7 +175879,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__board___all__BoardReportResponse"][];
+                    "application/json": components["schemas"]["BoardReportResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -176334,7 +175912,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__board___all__BoardReportResponse"];
+                    "application/json": components["schemas"]["BoardReportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -176610,7 +176188,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__board___all__BoardReportResponse"];
+                    "application/json": components["schemas"]["BoardReportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -178273,7 +177851,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookClubResponse"];
+                    "application/json": components["schemas"]["BookClubDetail"] | null;
                 };
             };
             /** @description Validation Error */
@@ -223875,7 +223453,7 @@ export interface operations {
             };
         };
     };
-    check_is_open_api_v1_library_hours_is_open_get: {
+    check_is_open_api_v1_library_hours_is_open_head: {
         parameters: {
             query?: never;
             header?: never;
@@ -223895,7 +223473,7 @@ export interface operations {
             };
         };
     };
-    check_is_open_api_v1_library_hours_is_open_get: {
+    check_is_open_api_v1_library_hours_is_open_head: {
         parameters: {
             query?: never;
             header?: never;
@@ -257033,17 +256611,18 @@ export interface operations {
     };
     distribute_take_home_bundle_api_v1_school_partnerships_take_home_bundles__bundle_id__distribute_post: {
         parameters: {
-            query: {
-                /** @description User ID to distribute bundle to */
-                user_id: number;
-            };
+            query?: never;
             header?: never;
             path: {
                 bundle_id: number;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DistributeBundleRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             201: {
@@ -284925,12 +284504,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["DashboardResponse"];
                 };
             };
         };
     };
-    get_goal_api_v1_strategic_goals__goal_id__get: {
+    get_goals__goal_id__api_v1_strategic_goals__goal_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -284947,7 +284526,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GoalResponse"];
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -284982,7 +284561,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GoalResponse"];
+                    "application/json": components["schemas"]["app__api__v1__strategic_goals__GoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -285159,7 +284738,7 @@ export interface operations {
             };
         };
     };
-    get_goal_progress_api_v1_strategic_goals__goal_id__progress_get: {
+    get_goals__goal_id__progress_api_v1_strategic_goals__goal_id__progress_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -285211,7 +284790,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GoalResponse"];
+                    "application/json": components["schemas"]["app__api__v1__strategic_goals__GoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -286033,7 +285612,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BoardReportResponse"];
+                    "application/json": components["schemas"]["app__api__v1__strategic_board__BoardReportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -286135,7 +285714,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GoalResponse"];
+                    "application/json": components["schemas"]["app__api__v1__strategic_goals__GoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -293021,7 +292600,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    "application/json": components["schemas"]["UserAdminResponse"];
                 };
             };
             /** @description Validation Error */
@@ -293083,7 +292662,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    "application/json": components["schemas"]["UserAdminResponse"];
                 };
             };
             /** @description Validation Error */
@@ -293427,26 +293006,6 @@ export interface operations {
         };
     };
     get_my_appreciation_api_v1_volunteers_me_appreciation_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    get_my_communications_api_v1_volunteers_me_communications_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -293944,82 +293503,9 @@ export interface operations {
             };
         };
     };
-    set_availability_api_v1_volunteers__volunteer_id__availability_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                volunteer_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_background_check_api_v1_volunteers__volunteer_id__background_check_get: {
         parameters: {
             query?: never;
-            header?: never;
-            path: {
-                volunteer_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    send_volunteer_communication_api_v1_volunteers__volunteer_id__communicate_post: {
-        parameters: {
-            query: {
-                subject: string;
-                message_body: string;
-                communication_type: string;
-                category?: string | null;
-            };
             header?: never;
             path: {
                 volunteer_id: number;
@@ -294115,109 +293601,6 @@ export interface operations {
         };
     };
     get_volunteer_milestones_api_v1_volunteers__volunteer_id__milestones_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                volunteer_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    record_recognition_api_v1_volunteers__volunteer_id__recognition_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                volunteer_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    generate_reference_letter_api_v1_volunteers__volunteer_id__reference_letter_post: {
-        parameters: {
-            query: {
-                purpose: string;
-                recipient_name?: string | null;
-                recipient_organization?: string | null;
-            };
-            header?: never;
-            path: {
-                volunteer_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_volunteer_reference_letters_api_v1_volunteers__volunteer_id__reference_letters_get: {
         parameters: {
             query?: never;
             header?: never;

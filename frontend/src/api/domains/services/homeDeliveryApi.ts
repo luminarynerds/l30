@@ -365,7 +365,23 @@ export async function getEnrollment(id: number): Promise<HomeDeliveryEnrollment>
   return fetchApi(`/home-delivery/staff/enrollments/${id}`);
 }
 
-export async function updateEnrollment(id: number, data: Partial<HomeDeliveryEnrollment>): Promise<HomeDeliveryEnrollment> {
+// Mirrors backend HomeDeliveryEnrollmentUpdate (StrictInputSchema, extra="forbid"):
+// sending response-only fields gets the whole request 422'd.
+export interface HomeDeliveryEnrollmentUpdate {
+  delivery_address?: string;
+  delivery_instructions?: string;
+  contact_phone?: string;
+  alternate_contact_name?: string;
+  alternate_contact_phone?: string;
+  delivery_frequency?: DeliveryFrequency;
+  preferred_day?: string;
+  preferred_time_start?: string;
+  preferred_time_end?: string;
+  assigned_volunteer_id?: number;
+  next_scheduled_delivery?: string;
+}
+
+export async function updateEnrollment(id: number, data: HomeDeliveryEnrollmentUpdate): Promise<HomeDeliveryEnrollment> {
   return fetchApi<HomeDeliveryEnrollment>(`/home-delivery/staff/enrollments/${id}`, { method: 'PATCH', body: data });
 }
 
@@ -378,9 +394,13 @@ export async function updateEnrollmentStatus(id: number, data: {
   return fetchApi<HomeDeliveryEnrollment>(`/home-delivery/staff/enrollments/${id}/status`, { method: 'POST', body: data });
 }
 
+// Mirrors backend ReadingPreferenceProfileUpdate: the profile's editable fields
+// only — id/enrollment_id are rejected by strict validation.
+export type ReadingPreferencesUpdate = Partial<Omit<ReadingPreferenceProfile, 'id' | 'enrollment_id'>>;
+
 export async function updateReadingPreferences(
   enrollmentId: number,
-  data: Partial<ReadingPreferenceProfile>
+  data: ReadingPreferencesUpdate
 ): Promise<ReadingPreferenceProfile> {
   return fetchApi<ReadingPreferenceProfile>(`/home-delivery/staff/enrollments/${enrollmentId}/preferences`, { method: 'PATCH', body: data });
 }
@@ -623,17 +643,20 @@ export async function getReadingPreferences(enrollmentId: number): Promise<Readi
   return fetchApi(`/home-delivery/staff/enrollments/${enrollmentId}/preferences`);
 }
 
+export type ItemRequestType = 'specific_title' | 'author' | 'subject' | 'genre' | 'surprise_me';
+
 export interface HomeDeliveryItemRequest {
   id: number;
   enrollment_id: number;
+  request_type: ItemRequestType;
+  title?: string;
+  author?: string;
+  description?: string;
   item_id?: number;
   item_title?: string;
-  request_type: 'specific_title' | 'author' | 'subject' | 'genre' | 'surprise_me';
-  request_details?: string;
-  priority: 'low' | 'medium' | 'high';
   fulfilled: boolean;
-  fulfilled_by_delivery_id?: number;
-  notes?: string;
+  fulfilled_in_delivery_id?: number;
+  staff_notes?: string;
   created_at: string;
 }
 
@@ -690,11 +713,11 @@ export async function completeFeedbackFollowup(feedbackId: number, notes: string
 // ============================================================================
 
 export async function createItemRequest(data: {
+  request_type: ItemRequestType;
+  title?: string;
+  author?: string;
+  description?: string;
   item_id?: number;
-  request_type: 'specific_title' | 'author' | 'subject' | 'genre' | 'surprise_me';
-  request_details?: string;
-  priority?: 'low' | 'medium' | 'high';
-  notes?: string;
 }): Promise<HomeDeliveryItemRequest> {
   return fetchApi<HomeDeliveryItemRequest>(`/home-delivery/item-requests`, { method: 'POST', body: data });
 }
@@ -712,7 +735,7 @@ export async function getMyItemRequests(params?: {
 // ============================================================================
 
 export async function updateMyReadingPreferences(
-  data: Partial<ReadingPreferenceProfile>
+  data: ReadingPreferencesUpdate
 ): Promise<ReadingPreferenceProfile> {
   return fetchApi<ReadingPreferenceProfile>(`/home-delivery/enrollment/my/preferences`, { method: 'PATCH', body: data });
 }
@@ -808,8 +831,27 @@ export async function getMyUpcomingDeliveries(): Promise<UpcomingDeliveriesInfo>
 // Volunteer Self-Service
 // ============================================================================
 
+// Mirrors backend DeliveryVolunteerUpdate: contact/availability fields only.
+// Status, background-check, training, and computed fields go through
+// updateVolunteerStatus or are read-only.
+export interface DeliveryVolunteerUpdate {
+  phone?: string;
+  emergency_contact_name?: string;
+  emergency_contact_phone?: string;
+  has_vehicle?: boolean;
+  vehicle_type?: string;
+  can_transport_large_items?: boolean;
+  available_days?: string[];
+  available_time_start?: string;
+  available_time_end?: string;
+  max_deliveries_per_day?: number;
+  max_deliveries_per_week?: number;
+  preferred_areas?: string[];
+  max_driving_distance?: number;
+}
+
 export async function updateMyVolunteerProfile(
-  data: Partial<DeliveryVolunteer>
+  data: DeliveryVolunteerUpdate
 ): Promise<DeliveryVolunteer> {
   return fetchApi<DeliveryVolunteer>(`/home-delivery/volunteers/my-profile`, { method: 'PATCH', body: data });
 }
@@ -829,19 +871,19 @@ export async function getMyVolunteerHours(params?: {
 
 export async function updateVolunteer(
   id: number,
-  data: Partial<DeliveryVolunteer>
+  data: DeliveryVolunteerUpdate
 ): Promise<DeliveryVolunteer> {
   return fetchApi<DeliveryVolunteer>(`/home-delivery/volunteers/${id}`, { method: 'PATCH', body: data });
 }
 
+// Field names match the backend/database: time_start/time_end, not start_time/end_time.
 export interface VolunteerSchedule {
   id: number;
   volunteer_id: number;
   date: string;
   is_available: boolean;
-  start_time?: string;
-  end_time?: string;
-  max_deliveries?: number;
+  time_start?: string;
+  time_end?: string;
   notes?: string;
 }
 
@@ -857,9 +899,8 @@ export async function createScheduleEntry(
   data: {
     date: string;
     is_available?: boolean;
-    start_time?: string;
-    end_time?: string;
-    max_deliveries?: number;
+    time_start?: string;
+    time_end?: string;
     notes?: string;
   }
 ): Promise<VolunteerSchedule> {

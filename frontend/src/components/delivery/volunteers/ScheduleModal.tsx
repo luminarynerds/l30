@@ -13,8 +13,8 @@ interface ScheduleEntry {
   id: number;
   date: string;
   is_available: boolean;
-  start_time?: string | null;
-  end_time?: string | null;
+  time_start?: string | null;
+  time_end?: string | null;
 }
 
 interface ScheduleModalProps {
@@ -23,7 +23,6 @@ interface ScheduleModalProps {
   scheduleIsAvailable: boolean;
   scheduleStartTime: string;
   scheduleEndTime: string;
-  scheduleMaxDeliveries: string;
   scheduleData: ScheduleEntry[] | undefined;
   createScheduleMutation: UseMutationResult<unknown, Error, void>;
   deleteScheduleMutation: UseMutationResult<unknown, Error, { volunteerId: number; date: string }>;
@@ -32,7 +31,6 @@ interface ScheduleModalProps {
   onScheduleIsAvailableChange: (v: boolean) => void;
   onScheduleStartTimeChange: (v: string) => void;
   onScheduleEndTimeChange: (v: string) => void;
-  onScheduleMaxDeliveriesChange: (v: string) => void;
 }
 
 export function ScheduleModal({
@@ -41,7 +39,6 @@ export function ScheduleModal({
   scheduleIsAvailable,
   scheduleStartTime,
   scheduleEndTime,
-  scheduleMaxDeliveries,
   scheduleData,
   createScheduleMutation,
   deleteScheduleMutation,
@@ -50,7 +47,6 @@ export function ScheduleModal({
   onScheduleIsAvailableChange,
   onScheduleStartTimeChange,
   onScheduleEndTimeChange,
-  onScheduleMaxDeliveriesChange,
 }: ScheduleModalProps) {
   const { t } = useTranslation();
 
@@ -90,7 +86,7 @@ export function ScheduleModal({
               </div>
             </div>
             {scheduleIsAvailable && (
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Start Time</label>
                   <input
@@ -106,17 +102,6 @@ export function ScheduleModal({
                     type="time"
                     value={scheduleEndTime}
                     onChange={(e) => onScheduleEndTimeChange(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Max Deliveries</label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="20"
-                    value={scheduleMaxDeliveries}
-                    onChange={(e) => onScheduleMaxDeliveriesChange(e.target.value)}
                     className="w-full px-2 py-1.5 bg-lsc-white dark:bg-earth-600 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -148,7 +133,7 @@ export function ScheduleModal({
                     {entry.is_available ? (
                       <span className="ml-2 text-xs text-status-success-600 dark:text-status-success-400">
                         Available
-                        {entry.start_time && ` (${entry.start_time}${entry.end_time ? ` – ${entry.end_time}` : ''})`}
+                        {entry.time_start && ` (${entry.time_start}${entry.time_end ? ` – ${entry.time_end}` : ''})`}
                       </span>
                     ) : (
                       <span className="ml-2 text-xs text-status-danger-600 dark:text-status-danger-400">Unavailable</span>

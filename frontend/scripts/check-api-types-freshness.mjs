@@ -60,11 +60,18 @@ if (!existsSync(committedTypes)) {
 
 const tmpOutput = resolve(frontendRoot, 'src', 'api', 'generated', '.schema.d.ts.check')
 
-// Strip the SPDX license header block added by spdx_header.py so that the
-// committed file (which has it) and the freshly-generated file (which doesn't)
-// compare equal when the schema itself hasn't changed.
-function stripSpdxHeader(text) {
-  return text.replace(/^\/\*\*[\s\S]*?\*\/\n/, '')
+// Strip ALL leading block comments before comparing. The committed file has
+// two (the SPDX header added by spdx_header.py, then the openapi-typescript
+// banner); the freshly-generated file has only the banner. Stripping just the
+// first block made the comparison banner-vs-content, so the check could never
+// pass even with fresh types.
+function stripLeadingBlockComments(text) {
+  let prev
+  do {
+    prev = text
+    text = text.replace(/^\/\*\*[\s\S]*?\*\/\n/, '')
+  } while (text !== prev)
+  return text
 }
 
 let exitCode = 1
@@ -74,8 +81,8 @@ try {
     { cwd: frontendRoot, stdio: 'pipe' }
   )
 
-  const committed = stripSpdxHeader(readFileSync(committedTypes, 'utf8'))
-  const fresh = stripSpdxHeader(readFileSync(tmpOutput, 'utf8'))
+  const committed = stripLeadingBlockComments(readFileSync(committedTypes, 'utf8'))
+  const fresh = stripLeadingBlockComments(readFileSync(tmpOutput, 'utf8'))
 
   if (committed === fresh) {
     console.log('✅ API types are up to date with the backend spec.')
