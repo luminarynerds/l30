@@ -6,7 +6,8 @@
 # PostgreSQL instance and that critical tables contain data.
 #
 # Usage:
-#   ./verify-backup-restore.sh [/path/to/backup.sql.gz]
+#   BACKUP_AGE_IDENTITY_FILE=/secure/path/key.txt \
+#     ./verify-backup-restore.sh [/path/to/backup.sql.gz.age]
 #
 # If no backup path is given, the latest file in /opt/l30/backups/daily/ is used.
 #
@@ -16,10 +17,10 @@
 set -euo pipefail
 
 BACKUP_DIR="/opt/l30/backups/daily"
-CONTAINER_NAME="lsc_backup_verify_$$"
+CONTAINER_NAME="l30_backup_verify_$$"
 PG_IMAGE="pgvector/pgvector:pg16"
-PG_USER="lsc"
-PG_DB="lsc_library"
+PG_USER="l30"
+PG_DB="l30_library"
 PG_PASSWORD="verify_temp_$(date +%s)"
 PG_PORT=54321  # Non-standard port to avoid conflicts
 SLACK_WEBHOOK="${SLACK_WEBHOOK:-}"
@@ -77,12 +78,14 @@ trap cleanup EXIT
 if [ $# -ge 1 ]; then
     BACKUP_FILE="$1"
 else
-    BACKUP_FILE=$(ls -t "$BACKUP_DIR"/lsc_backup_*.sql.gz 2>/dev/null | head -1)
+    BACKUP_FILE=$(find "$BACKUP_DIR" -maxdepth 1 -type f \
+        \( -name 'l30_backup_*.sql.gz.age' -o -name 'l30_backup_*.sql.gz' \) \
+        -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-)
 fi
 
 if [ -z "${BACKUP_FILE:-}" ] || [ ! -f "$BACKUP_FILE" ]; then
     echo "[$(date)] ERROR: No backup file found."
-    echo "  Usage: $0 [/path/to/backup.sql.gz]"
+    echo "  Usage: BACKUP_AGE_IDENTITY_FILE=/secure/path/key.txt $0 [/path/to/backup.sql.gz.age]"
     exit 1
 fi
 
@@ -92,11 +95,26 @@ echo "[$(date)] File size: $(du -h "$BACKUP_FILE" | cut -f1)"
 # ---------------------------------------------------------------------------
 # Step 1: Verify gzip integrity
 # ---------------------------------------------------------------------------
-echo "[$(date)] Checking gzip integrity..."
-if ! gzip -t "$BACKUP_FILE" 2>/dev/null; then
-    fail_restore_verify "Backup file failed gzip integrity check"
+echo "[$(date)] Checking archive integrity..."
+if [[ "$BACKUP_FILE" == *.age ]]; then
+    if ! head -c 21 "$BACKUP_FILE" | grep -q '^age-encryption.org/v1$'; then
+        fail_restore_verify "Backup file has an invalid age header"
+    fi
+    if [ -z "${BACKUP_AGE_IDENTITY_FILE:-}" ] || [ ! -s "$BACKUP_AGE_IDENTITY_FILE" ]; then
+        fail_restore_verify "Encrypted backup requires BACKUP_AGE_IDENTITY_FILE for a real restore test"
+    fi
+    if ! command -v age >/dev/null 2>&1; then
+        fail_restore_verify "age is required to decrypt the selected backup"
+    fi
+    if ! age --decrypt -i "$BACKUP_AGE_IDENTITY_FILE" "$BACKUP_FILE" | gzip -t; then
+        fail_restore_verify "Backup decryption or gzip integrity check failed"
+    fi
+else
+    if ! gzip -t "$BACKUP_FILE" 2>/dev/null; then
+        fail_restore_verify "Backup file failed gzip integrity check"
+    fi
 fi
-echo "[$(date)] Gzip integrity OK."
+echo "[$(date)] Archive integrity OK."
 
 # ---------------------------------------------------------------------------
 # Step 2: Start temporary PostgreSQL container
@@ -127,7 +145,15 @@ echo "[$(date)] PostgreSQL is ready."
 # ---------------------------------------------------------------------------
 echo "[$(date)] Restoring backup into temporary database..."
 RESTORE_LOG=$(mktemp)
-if ! gunzip -c "$BACKUP_FILE" | docker exec -i "$CONTAINER_NAME" psql -U "$PG_USER" -d "$PG_DB" --quiet --no-psqlrc >"$RESTORE_LOG" 2>&1; then
+restore_stream() {
+    if [[ "$BACKUP_FILE" == *.age ]]; then
+        age --decrypt -i "$BACKUP_AGE_IDENTITY_FILE" "$BACKUP_FILE" | gunzip -c
+    else
+        gunzip -c "$BACKUP_FILE"
+    fi
+}
+
+if ! restore_stream | docker exec -i "$CONTAINER_NAME" psql -U "$PG_USER" -d "$PG_DB" --quiet --no-psqlrc >"$RESTORE_LOG" 2>&1; then
     echo "[$(date)] Last restore output lines:"
     tail -20 "$RESTORE_LOG" || true
     rm -f "$RESTORE_LOG"
