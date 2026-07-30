@@ -80,8 +80,20 @@ const chatResponse = {
   suggested_followups: null,
 }
 
+// jsdom has no layout, so it doesn't implement scrollIntoView at all. Record
+// the elements it's called on so the scroll-into-view test can assert the
+// target, and so every other test that opens a chat doesn't throw.
+let scrolledInto: { target: Element; options?: ScrollIntoViewOptions | boolean }[] = []
+
 beforeEach(() => {
   vi.clearAllMocks()
+  scrolledInto = []
+  Element.prototype.scrollIntoView = function (
+    this: Element,
+    options?: ScrollIntoViewOptions | boolean,
+  ) {
+    scrolledInto.push({ target: this, options })
+  }
   getAgentsMock.mockResolvedValue([agent])
   chatWithAgentMock.mockResolvedValue(chatResponse)
   submitAgentFeedbackMock.mockResolvedValue(undefined)
@@ -129,6 +141,33 @@ describe('AskLibrarianPage', () => {
     expect(await screen.findByText('Hi, I can help with research.')).toBeInTheDocument()
     // The greeting is local-only (no conversation_id), so it carries no thumbs.
     expect(screen.queryByRole('button', { name: /mark this response/i })).toBeNull()
+  })
+
+  // Regression guard for the "page jumps to the bottom" report: opening a chat
+  // swaps the tall librarian grid for a much shorter chat card. Window scroll
+  // isn't part of React state, so it stayed where the grid was and the patron
+  // landed past the card, on the footer. The panel has to pull itself into
+  // view, and take focus with it — the button that was focused just unmounted,
+  // which otherwise drops keyboard and screen reader users onto <body>.
+  it('pulls the chat panel into view and takes focus when a chat opens', async () => {
+    const user = userEvent.setup()
+    render(<AskLibrarianPage />)
+    await waitFor(() => expect(screen.getByText('Research, Genealogy')).toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: START_CHAT_NAME }))
+    await waitFor(() =>
+      expect(screen.getByText('Hi, I can help with research.')).toBeInTheDocument(),
+    )
+
+    const panel = screen.getByRole('region', { name: 'Chat with the library assistant' })
+    const call = scrolledInto.find((c) => c.target === panel)
+    expect(call).toBeDefined()
+    expect(panel).toHaveFocus()
+
+    // Instant, never smooth. A smooth scroll is rAF-driven and silently does
+    // nothing when it can't animate — a backgrounded tab reproduced exactly
+    // the original bug on prod, with the panel top left at -264px.
+    expect(call?.options).toEqual({ block: 'start' })
   })
 
   it('submits thumbs-up feedback against the conversation_id, not the session_id', async () => {

@@ -14869,10 +14869,13 @@
       "viewYourEnrollment": "View your enrollment"
     },
     "askLibrarian": {
+      "assistantTyping": "Library assistant is typing a reply.",
       "availableLibrarians": "Available librarians",
       "backToLibrarianList": "Back to librarian list",
+      "chatPanel": "Chat with the library assistant",
       "markHelpful": "Mark this response as helpful",
       "markNotHelpful": "Mark this response as not helpful",
+      "replyPrefix": "Reply: ",
       "sendMessage": "Send message"
     },
     "authModals": {

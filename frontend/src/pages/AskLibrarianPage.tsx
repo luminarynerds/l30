@@ -28,6 +28,7 @@ function replyRevealDelayMs(replyText: string): number {
   return Math.min(REPLY_REVEAL_MAX_MS, REPLY_REVEAL_MIN_MS + replyText.length * REPLY_REVEAL_MS_PER_CHAR);
 }
 
+
 // DB-stored avatar_color values are often Tailwind class strings (e.g. "bg-sky-500")
 // which won't resolve as CSS colors when used as inline style. Resolve them to
 // hex values, and rewrite banned palette entries (purple) to a Nordic token color.
@@ -148,6 +149,26 @@ export default function AskLibrarianPage() {
     });
   };
 
+  // Opening a chat swaps the tall librarian grid for a much shorter chat card.
+  // Window scroll isn't React state, so it stays where the grid was and the
+  // patron lands past the card, looking at the footer. Pull the panel back
+  // under the sticky header when it mounts, and take focus with it -- the
+  // button that was focused just unmounted, which otherwise drops keyboard and
+  // screen reader users onto <body>.
+  //
+  // A stable useCallback ref fires on mount/unmount only. An effect keyed on
+  // the session would re-fire on every message and yank the view mid-reply.
+  // The scroll is deliberately instant, not smooth. A smooth scroll is
+  // rAF-driven, so it silently does nothing whenever it can't animate (a
+  // backgrounded tab reproduces this every time) -- and doing nothing is
+  // exactly the bug. Instant also matches ScrollToTop, and there is no content
+  // worth animating past: the grid it would scroll through just unmounted.
+  const chatPanelRef = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    node.focus({ preventScroll: true });
+    node.scrollIntoView({ block: "start" });
+  }, []);
+
   const sendMessage = async () => {
     if (!inputMessage.trim() || !chatSession) return;
 
@@ -244,7 +265,13 @@ export default function AskLibrarianPage() {
       <div>
         {chatSession ? (
           // Chat View
-          <div className="max-w-2xl mx-auto">
+          <div
+            ref={chatPanelRef}
+            tabIndex={-1}
+            role="region"
+            aria-label={t('aria.askLibrarian.chatPanel', 'Chat with the library assistant')}
+            className="max-w-2xl mx-auto scroll-mt-24"
+          >
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
               {/* Chat Header */}
               <div className="bg-lsc-rose dark:bg-lsc-rose-dark text-white p-6 flex items-center justify-between">
