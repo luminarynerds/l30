@@ -16,6 +16,18 @@ import { t } from '@/i18n'
 
 const AGENTS_LOAD_TIMEOUT_MS = 15000;
 
+// The backend usually answers from a rule table in ~50ms, which makes the
+// typing indicator flash and the reply feel fake. Hold it for a beat so the
+// indicator is actually visible, scaling slightly with reply length but
+// capped so a long reply never feels stuck.
+const REPLY_REVEAL_MIN_MS = 600;
+const REPLY_REVEAL_MAX_MS = 900;
+const REPLY_REVEAL_MS_PER_CHAR = 2;
+
+function replyRevealDelayMs(replyText: string): number {
+  return Math.min(REPLY_REVEAL_MAX_MS, REPLY_REVEAL_MIN_MS + replyText.length * REPLY_REVEAL_MS_PER_CHAR);
+}
+
 // DB-stored avatar_color values are often Tailwind class strings (e.g. "bg-sky-500")
 // which won't resolve as CSS colors when used as inline style. Resolve them to
 // hex values, and rewrite banned palette entries (purple) to a Nordic token color.
@@ -85,6 +97,10 @@ export default function AskLibrarianPage() {
   const [isLoadingAgents, setIsLoadingAgents] = useState(true);
   const [agentsError, setAgentsError] = useState<string | null>(null);
   const [replyMode, setReplyMode] = useState<'rule_based' | 'llm' | null>(null);
+  // sr-only live region: announces the typing state and the revealed reply
+  // once each, decoupled from the visible typing indicator so it doesn't
+  // re-announce on unrelated re-renders (e.g. feedback button clicks).
+  const [replyStatus, setReplyStatus] = useState("");
 
   const fetchAgentsData = useCallback(async () => {
     setIsLoadingAgents(true);
@@ -115,6 +131,7 @@ export default function AskLibrarianPage() {
     // a previous agent's reply must never carry over onto this agent's first
     // paint. See AiDisclosure above.
     setReplyMode(null);
+    setReplyStatus("");
 
     const greeting: Message = {
       id: `greeting-${Date.now()}`,
@@ -147,6 +164,7 @@ export default function AskLibrarianPage() {
     });
     setInputMessage("");
     setIsTyping(true);
+    setReplyStatus(t('aria.askLibrarian.assistantTyping', 'Library assistant is typing a reply.'));
 
     try {
       const response = await chatWithAgent(
@@ -154,6 +172,12 @@ export default function AskLibrarianPage() {
         inputMessage,
         chatSession.sessionId
       );
+
+      // The backend often answers in ~50ms (rule-table lookup), which makes
+      // the typing indicator flash. Hold the reveal for a beat so it's
+      // actually visible; the delay is client-side only and never applies to
+      // the error path below, so a real failure still surfaces immediately.
+      await new Promise((resolve) => setTimeout(resolve, replyRevealDelayMs(response.response)));
 
       setReplyMode(response.mode);
 
@@ -173,7 +197,9 @@ export default function AskLibrarianPage() {
           sessionId: response.session_id,
         };
       });
+      setReplyStatus(`${t('aria.askLibrarian.replyPrefix', 'Reply: ')}${response.response}`);
     } catch (err) {
+      setReplyStatus("");
       toast.error(getUserMessage(err, t('askLibrarian.failedToSendMessage', 'Failed to send message')));
     } finally {
       setIsTyping(false);
@@ -227,6 +253,7 @@ export default function AskLibrarianPage() {
                     onClick={() => {
                       setChatSession(null);
                       setReplyMode(null);
+                      setReplyStatus("");
                     }}
                     aria-label={t('aria.askLibrarian.backToLibrarianList', 'Back to librarian list')}
                     className="hover:bg-lsc-white/20 dark:hover:bg-earth-800/40 p-2 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-lsc-white"
@@ -242,6 +269,11 @@ export default function AskLibrarianPage() {
 
               {/* AI Disclosure Banner */}
               <AiDisclosure mode={replyMode} />
+
+              {/* Announces the typing state once, then the revealed reply once —
+                  separate from the visible typing indicator below so unrelated
+                  re-renders (e.g. thumbs-up clicks) don't re-trigger it. */}
+              <div role="status" className="sr-only">{replyStatus}</div>
 
               {/* Messages */}
               <div className="h-64 sm:h-80 md:h-96 overflow-y-auto p-4 sm:p-6 space-y-4">
