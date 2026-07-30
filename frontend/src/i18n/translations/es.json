@@ -14830,10 +14830,13 @@
       "viewYourEnrollment": "Ver your enrollment"
     },
     "askLibrarian": {
+      "assistantTyping": "El asistente de la biblioteca está escribiendo una respuesta.",
       "availableLibrarians": "Bibliotecarios disponibles",
       "backToLibrarianList": "Volver a la lista de bibliotecarios",
+      "chatPanel": "Chatear con el asistente de la biblioteca",
       "markHelpful": "Marcar esta respuesta como útil",
       "markNotHelpful": "Marcar esta respuesta como no útil",
+      "replyPrefix": "Respuesta: ",
       "sendMessage": "Enviar mensaje"
     },
     "authModals": {
