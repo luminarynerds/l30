@@ -66,7 +66,7 @@ export function AiDisclosure({ mode }: { mode: 'rule_based' | 'llm' | null }) {
         {mode === 'llm'
           ? t('askLibrarian.disclosureLlm', 'Its answers are AI-generated.')
           : mode === 'rule_based'
-            ? t('askLibrarian.disclosureRuleBased', 'Right now it answers from a written list of library answers rather than an AI model, so it only handles common questions.')
+            ? t('askLibrarian.disclosureRuleBased', 'Right now it answers from a written list of common library questions, not an AI model.')
             : null}
         {' '}
         {t('askLibrarian.disclosureStaff', 'For anything important, call, email, or visit the desk.')}

@@ -18367,7 +18367,7 @@
     "aiDisclosurePost": ", no una persona real. Las respuestas son generadas por IA y es posible que no siempre sean precisas. Para una respuesta real, llame, envíe un correo electrónico o visite el mostrador.",
     "disclosureAlways": "Está conversando con un asistente automatizado, no con una persona real. Puede equivocarse.",
     "disclosureLlm": "Sus respuestas son generadas por IA.",
-    "disclosureRuleBased": "En este momento responde a partir de una lista escrita de respuestas de la biblioteca en lugar de un modelo de IA, por lo que solo puede resolver preguntas frecuentes.",
+    "disclosureRuleBased": "En este momento responde a partir de una lista escrita de preguntas frecuentes de la biblioteca, no de un modelo de IA.",
     "disclosureStaff": "Para cualquier asunto importante, llame, envíe un correo electrónico o visite el mostrador.",
     "thanksHelpful": "Gracias por sus comentarios",
     "thanksNotHelpful": "Gracias, usaremos esto para mejorar",

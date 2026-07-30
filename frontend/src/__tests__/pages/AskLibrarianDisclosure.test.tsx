@@ -17,7 +17,7 @@ describe('AiDisclosure', () => {
 
   it('says answers come from a written list when the model is off', () => {
     render(<AiDisclosure mode="rule_based" />)
-    expect(screen.getByText(/written list of library answers/i)).toBeInTheDocument()
+    expect(screen.getByText(/written list of common library questions/i)).toBeInTheDocument()
     expect(screen.queryByText(/AI-generated/i)).not.toBeInTheDocument()
   })
 
