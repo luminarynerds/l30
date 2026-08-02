@@ -998,7 +998,13 @@
     "phoneOptionalHint": "(opcional: solo lo usamos para enviarle un mensaje de texto cuando sus reservas estén listas)",
     "strengthVeryWeak": "Muy débil",
     "switchToSignIn": "Iniciar sesión",
-    "welcomingInBatches": "Estamos dando la bienvenida a nuevos usuarios por grupos."
+    "welcomingInBatches": "Estamos dando la bienvenida a nuevos usuarios por grupos.",
+    "holdContinuation": {
+      "label": "Continúe con su reserva",
+      "title": "Continúe con su reserva",
+      "description": "Inicie sesión y le llevaremos de vuelta para elegir los detalles de recogida.",
+      "descriptionWithTitle": "Inicie sesión y le llevaremos de vuelta para reservar {{title}}."
+    }
   },
   "business": {
     "title": "Recursos para empresas",
@@ -2770,7 +2776,9 @@
         "largeprint": "Misterios en letra grande",
         "picturebooks": "Libros ilustrados",
         "cozymysteries": "Misterios ligeros"
-      }
+      },
+      "recentSearch": "búsqueda reciente",
+      "recentSearches": "Búsquedas recientes"
     },
     "hours": {
       "closed": "Cerrado",
@@ -3020,7 +3028,11 @@
       "empty": "Nuestros estantes se están preparando. Vuelva pronto.",
       "error": "No pudimos cargar la página de inicio en este momento. Intente de nuevo.",
       "adminSetupCta": "Configure su página de inicio",
-      "seeMore": "Ver más"
+      "seeMore": "Ver más",
+      "eyebrow": "Para su próxima lectura",
+      "title": "Algunas recomendaciones del personal para empezar",
+      "description": "Empiece por una y explore a su propio ritmo.",
+      "retry": "Intente cargar de nuevo las recomendaciones del personal"
     },
     "today": {
       "title": "Hoy en la biblioteca",
@@ -3032,7 +3044,10 @@
       "eventAt": "{{title}} a las {{time}}",
       "walkInPlaceholder": "Ayuda tecnológica sin cita esta tarde",
       "comeOnIn": "Adelante, pasa",
-      "backAt": "Volvemos a las {{time}}"
+      "backAt": "Volvemos a las {{time}}",
+      "viewEvents": "Ver eventos",
+      "bookSpace": "Reservar una sala",
+      "reserveComputer": "Reservar una computadora"
     },
     "mostRequested": {
       "label": "Lo más solicitado",
@@ -3051,6 +3066,29 @@
       "lowStimSeating": "Asientos de baja estimulación",
       "quietHours": "Horario silencioso",
       "sensoryTimes": "Horarios sensorialmente amigables"
+    },
+    "startHere": {
+      "eyebrow": "Un lugar tranquilo para empezar",
+      "title": "Empiece aquí",
+      "description": "Elija una cosa. Puede volver por lo demás cuando quiera.",
+      "findTitle": "Buscar un título",
+      "findTitleDescription": "Busque libros, películas, música y mucho más.",
+      "planVisit": "Planear una visita",
+      "planVisitDescription": "Consulte horarios, ubicaciones y lo que está disponible hoy.",
+      "getHelp": "Obtener ayuda",
+      "getHelpDescription": "Pregunte a un bibliotecario cuando no sepa por dónde empezar."
+    },
+    "atLibrary": {
+      "eyebrow": "En la biblioteca",
+      "title": "Aproveche al máximo su visita",
+      "description": "Servicios, disponibilidad y detalles prácticos para hoy."
+    },
+    "heroPick": {
+      "holdHint": "Elija los detalles de recogida en la página siguiente."
+    },
+    "continue": {
+      "kicker": "Siéntase como en casa",
+      "title": "Continúe explorando"
     }
   },
   "getStarted": {
