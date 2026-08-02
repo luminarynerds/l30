@@ -119,9 +119,9 @@ CURRENT_TIME=$(date +%s)
 info "Verifying backups in: $BACKUP_DIR"
 echo "" >> "$LOG_FILE"
 
-for backup_file in "$BACKUP_DIR"/*; do
+while IFS= read -r -d '' backup_file; do
   if [ -f "$backup_file" ]; then
-    ((TOTAL_BACKUPS++))
+    TOTAL_BACKUPS=$((TOTAL_BACKUPS + 1))
     backup_name=$(basename "$backup_file")
     file_size=$(stat -f%z "$backup_file" 2>/dev/null || stat -c%s "$backup_file" 2>/dev/null)
     file_mtime=$(stat -f%m "$backup_file" 2>/dev/null || stat -c%Y "$backup_file" 2>/dev/null)
@@ -134,16 +134,8 @@ for backup_file in "$BACKUP_DIR"/*; do
     # Check size
     if [ "$file_size" -lt "$MIN_BACKUP_SIZE" ]; then
       warning "Backup too small: $backup_name ($file_size bytes, expected >= $MIN_BACKUP_SIZE)"
-      ((FAILED_BACKUPS++))
+      FAILED_BACKUPS=$((FAILED_BACKUPS + 1))
       echo "  Status: FAILED (size too small)" >> "$LOG_FILE"
-      continue
-    fi
-
-    # Check age
-    if [ "$file_age_hours" -gt "$MAX_BACKUP_AGE_HOURS" ]; then
-      warning "Backup is stale: $backup_name ($file_age_hours hours old, max: $MAX_BACKUP_AGE_HOURS)"
-      ((WARNING_BACKUPS++))
-      echo "  Status: WARNING (stale)" >> "$LOG_FILE"
       continue
     fi
 
@@ -154,53 +146,72 @@ for backup_file in "$BACKUP_DIR"/*; do
       # not the live cron.
       if head -c 21 "$backup_file" 2>/dev/null | grep -q '^age-encryption.org/v1$'; then
         success "Backup verified: $backup_name (size: $file_size bytes, age: $file_age_hours hours)"
-        ((VALID_BACKUPS++))
+        VALID_BACKUPS=$((VALID_BACKUPS + 1))
         echo "  Status: VALID (age header verified)" >> "$LOG_FILE"
       else
         error "Backup corrupted (invalid age header): $backup_name"
-        ((FAILED_BACKUPS++))
+        FAILED_BACKUPS=$((FAILED_BACKUPS + 1))
         echo "  Status: FAILED (age header missing)" >> "$LOG_FILE"
-      fi
-    elif [[ "$backup_file" == *.gz ]]; then
-      if gzip -t "$backup_file" 2>/dev/null; then
-        success "Backup verified: $backup_name (size: $file_size bytes, age: $file_age_hours hours)"
-        ((VALID_BACKUPS++))
-        echo "  Status: VALID (gzip integrity verified)" >> "$LOG_FILE"
-      else
-        error "Backup corrupted (invalid gzip): $backup_name"
-        ((FAILED_BACKUPS++))
-        echo "  Status: FAILED (gzip corruption detected)" >> "$LOG_FILE"
       fi
     elif [[ "$backup_file" == *.tar.gz ]]; then
       if tar -tzf "$backup_file" >/dev/null 2>&1; then
         success "Backup verified: $backup_name (size: $file_size bytes, age: $file_age_hours hours)"
-        ((VALID_BACKUPS++))
+        VALID_BACKUPS=$((VALID_BACKUPS + 1))
         echo "  Status: VALID (tar integrity verified)" >> "$LOG_FILE"
       else
         error "Backup corrupted (invalid tar): $backup_name"
-        ((FAILED_BACKUPS++))
+        FAILED_BACKUPS=$((FAILED_BACKUPS + 1))
         echo "  Status: FAILED (tar corruption detected)" >> "$LOG_FILE"
+      fi
+    elif [[ "$backup_file" == *.gz ]]; then
+      if gzip -t "$backup_file" 2>/dev/null; then
+        success "Backup verified: $backup_name (size: $file_size bytes, age: $file_age_hours hours)"
+        VALID_BACKUPS=$((VALID_BACKUPS + 1))
+        echo "  Status: VALID (gzip integrity verified)" >> "$LOG_FILE"
+      else
+        error "Backup corrupted (invalid gzip): $backup_name"
+        FAILED_BACKUPS=$((FAILED_BACKUPS + 1))
+        echo "  Status: FAILED (gzip corruption detected)" >> "$LOG_FILE"
       fi
     elif [[ "$backup_file" == *.rdb ]]; then
       # RDB files don't have a simple integrity check, just verify readable
       if [ -r "$backup_file" ]; then
         success "Backup verified: $backup_name (size: $file_size bytes, age: $file_age_hours hours)"
-        ((VALID_BACKUPS++))
+        VALID_BACKUPS=$((VALID_BACKUPS + 1))
         echo "  Status: VALID (readable)" >> "$LOG_FILE"
       else
         error "Backup not readable: $backup_file"
-        ((FAILED_BACKUPS++))
+        FAILED_BACKUPS=$((FAILED_BACKUPS + 1))
         echo "  Status: FAILED (not readable)" >> "$LOG_FILE"
       fi
     else
       info "Backup file type not recognized, skipping integrity check: $backup_name"
-      ((VALID_BACKUPS++))
-      echo "  Status: VALID (unknown format, not verified)" >> "$LOG_FILE"
+      echo "  Status: SKIPPED (unknown format)" >> "$LOG_FILE"
     fi
 
     echo "" >> "$LOG_FILE"
   fi
-done
+done < <(find "$BACKUP_DIR" -type f \
+  \( -name 'l30_backup_*.sql.gz.age' -o -name 'l30_backup_*.sql.gz' \
+     -o -name '*.tar.gz' -o -name '*.rdb' \) -print0)
+
+# Freshness applies to the backup set, not every retained historical archive.
+# Verify integrity for all retained files above, then require only the newest
+# database backup to be no older than MAX_BACKUP_AGE_HOURS.
+latest_backup=$(find "$BACKUP_DIR" -type f \
+  \( -name 'l30_backup_*.sql.gz.age' -o -name 'l30_backup_*.sql.gz' \) \
+  -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-)
+if [ -z "$latest_backup" ]; then
+  error "No L30 database backup archives found"
+  FAILED_BACKUPS=$((FAILED_BACKUPS + 1))
+else
+  latest_mtime=$(stat -c%Y "$latest_backup")
+  latest_age_hours=$(( (CURRENT_TIME - latest_mtime) / 3600 ))
+  if [ "$latest_age_hours" -gt "$MAX_BACKUP_AGE_HOURS" ]; then
+    warning "Latest backup is stale: $(basename "$latest_backup") (${latest_age_hours} hours old, max: $MAX_BACKUP_AGE_HOURS)"
+    WARNING_BACKUPS=$((WARNING_BACKUPS + 1))
+  fi
+fi
 
 # ----------------------------------------------------------------------------
 # Off-site replication check (optional, gated by BACKUP_RCLONE_REMOTE)
@@ -225,10 +236,10 @@ if [ -n "${BACKUP_RCLONE_REMOTE:-}" ]; then
     remote_size=$(rclone size --json "${BACKUP_RCLONE_REMOTE}:${DEST_PATH}/${latest_name}" 2>/dev/null | sed -n 's/.*"bytes":\([0-9]*\).*/\1/p')
     if [ -z "$remote_size" ] || [ "$remote_size" = "0" ]; then
       error "Off-site replication: latest backup not found on ${BACKUP_RCLONE_REMOTE}:${DEST_PATH}/${latest_name}"
-      ((FAILED_BACKUPS++))
+      FAILED_BACKUPS=$((FAILED_BACKUPS + 1))
     elif [ "$local_size" != "$remote_size" ]; then
       error "Off-site replication: size mismatch for $latest_name (local: $local_size, remote: $remote_size)"
-      ((FAILED_BACKUPS++))
+      FAILED_BACKUPS=$((FAILED_BACKUPS + 1))
     else
       success "Off-site replication verified: $latest_name on ${BACKUP_RCLONE_REMOTE}:${DEST_PATH}/ ($local_size bytes)"
     fi
