@@ -5,15 +5,22 @@
  *
  * Static i18n key-existence check.
  *
- * Scans frontend/src for literal-key calls to t() and getTranslation()
- * and asserts each dotted key exists in src/i18n/translations/en.json.
+ * Three assertions:
+ *   1. Every literal-key t() / getTranslation() call in frontend/src resolves
+ *      to a string in src/i18n/translations/en.json.
+ *   2. No translation file declares the same key twice inside one object.
+ *      JSON.parse keeps the last one, so a duplicate silently deletes a whole
+ *      block of copy and no other check can see it.
+ *   3. Every key in en.json exists in each other locale file. Missing keys fall
+ *      back to English at runtime without warning, so only a static check finds
+ *      them.
  *
  * Dynamic calls (variable arg) are skipped. Lines with `// i18n-dynamic-ok`
  * are skipped entirely.
  *
  * Exit codes:
- *   0  no missing keys (or warn-only mode)
- *   1  missing keys found (strict mode)
+ *   0  clean (or warn-only mode)
+ *   1  missing keys, duplicate keys, or untranslated keys (strict mode)
  *
  * Flags:
  *   --warn   report but exit 0
@@ -28,7 +35,8 @@ import { execSync } from 'node:child_process'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const FRONTEND_ROOT = resolve(__dirname, '..')
 const SRC_ROOT = join(FRONTEND_ROOT, 'src')
-const EN_JSON_PATH = join(FRONTEND_ROOT, 'src/i18n/translations/en.json')
+const TRANSLATIONS_DIR = join(FRONTEND_ROOT, 'src/i18n/translations')
+const EN_JSON_PATH = join(TRANSLATIONS_DIR, 'en.json')
 
 const args = new Set(process.argv.slice(2))
 const WARN_ONLY = args.has('--warn')
@@ -71,6 +79,71 @@ function hasKey(obj, dotted) {
   return typeof cur === 'string'
 }
 
+function localeFiles() {
+  return readdirSync(TRANSLATIONS_DIR)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((f) => ({ name: f, path: join(TRANSLATIONS_DIR, f) }))
+}
+
+// JSON.parse silently drops all but the last of a repeated key, so duplicates
+// have to be found in the raw text. Walks the source tracking one key set per
+// open object; arrays push a null scope because they hold no keys.
+function findDuplicateKeys(raw) {
+  const dupes = []
+  const stack = []
+  let i = 0
+  while (i < raw.length) {
+    const ch = raw[i]
+    if (ch === '{') {
+      stack.push(new Set())
+    } else if (ch === '[') {
+      stack.push(null)
+    } else if (ch === '}' || ch === ']') {
+      stack.pop()
+    } else if (ch === '"') {
+      const start = i
+      let text = ''
+      i++
+      while (i < raw.length && raw[i] !== '"') {
+        if (raw[i] === '\\') {
+          text += raw.slice(i, i + 2)
+          i += 2
+          continue
+        }
+        text += raw[i]
+        i++
+      }
+      i++
+      let j = i
+      while (j < raw.length && /\s/.test(raw[j])) j++
+      const scope = stack[stack.length - 1]
+      if (raw[j] === ':' && scope) {
+        if (scope.has(text)) {
+          dupes.push({ key: text, line: raw.slice(0, start).split('\n').length })
+        } else {
+          scope.add(text)
+        }
+      }
+      continue
+    }
+    i++
+  }
+  return dupes
+}
+
+function flatten(obj, prefix = '', out = new Map()) {
+  for (const [k, v] of Object.entries(obj)) {
+    const path = prefix ? `${prefix}.${k}` : k
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      flatten(v, path, out)
+    } else {
+      out.set(path, v)
+    }
+  }
+  return out
+}
+
 function fileList() {
   if (STAGED) {
     const out = execSync('git diff --cached --name-only --diff-filter=ACM', { cwd: FRONTEND_ROOT, encoding: 'utf8' })
@@ -108,11 +181,38 @@ function main() {
     }
   }
 
+  const locales = localeFiles()
+  const duplicates = []
+  for (const locale of locales) {
+    for (const d of findDuplicateKeys(readFileSync(locale.path, 'utf8'))) {
+      duplicates.push({ file: locale.name, ...d })
+    }
+  }
+
+  const enKeys = flatten(en)
+  const untranslated = []
+  for (const locale of locales) {
+    if (locale.name === 'en.json') continue
+    const theirs = flatten(JSON.parse(readFileSync(locale.path, 'utf8')))
+    const gaps = [...enKeys.keys()].filter((k) => !theirs.has(k))
+    if (gaps.length > 0) untranslated.push({ file: locale.name, keys: gaps.sort() })
+  }
+
   if (JSON_OUT) {
-    process.stdout.write(JSON.stringify({ totalCalls, missing }, null, 2) + '\n')
+    process.stdout.write(JSON.stringify({ totalCalls, missing, duplicates, untranslated }, null, 2) + '\n')
   } else {
+    if (duplicates.length > 0) {
+      console.log(`[lint:i18n] ${duplicates.length} duplicate key${duplicates.length === 1 ? '' : 's'} (JSON.parse keeps only the last, so the earlier block is dead):`)
+      for (const d of duplicates) console.log(`  ${d.file}:${d.line}  ${d.key}`)
+    }
+    for (const u of untranslated) {
+      console.log(`[lint:i18n] ${u.file} is missing ${u.keys.length} key${u.keys.length === 1 ? '' : 's'} present in en.json:`)
+      for (const k of u.keys) console.log(`  ${k}`)
+    }
     if (missing.length === 0) {
-      console.log(`[lint:i18n] OK -- ${totalCalls} literal t()/getTranslation() calls, 0 missing keys`)
+      if (duplicates.length === 0 && untranslated.length === 0) {
+        console.log(`[lint:i18n] OK -- ${totalCalls} literal t()/getTranslation() calls, 0 missing keys, ${locales.length} locales in sync`)
+      }
     } else {
       console.log(`[lint:i18n] ${missing.length} missing key${missing.length === 1 ? '' : 's'} across ${totalCalls} literal calls:`)
       const byKey = new Map()
@@ -127,7 +227,8 @@ function main() {
     }
   }
 
-  if (missing.length > 0 && !WARN_ONLY) process.exit(1)
+  const failed = missing.length > 0 || duplicates.length > 0 || untranslated.length > 0
+  if (failed && !WARN_ONLY) process.exit(1)
 }
 
 main()

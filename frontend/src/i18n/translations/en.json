@@ -2795,7 +2795,11 @@
       "eyebrow": "For your next read",
       "title": "A few staff-picked places to start",
       "description": "Start with one, then browse at your own pace.",
-      "retry": "Try loading staff picks again"
+      "retry": "Try loading staff picks again",
+      "empty": "Our shelves are being prepared. Check back soon.",
+      "error": "We could not load the home page right now. Please try again.",
+      "adminSetupCta": "Set up your home page",
+      "seeMore": "See more"
     },
     "hours": {
       "closed": "Closed",
@@ -3048,12 +3052,6 @@
       "addressLabel": "Address",
       "phoneLabel": "Phone",
       "hoursToday": "Hours today: {range}"
-    },
-    "shelves": {
-      "empty": "Our shelves are being prepared. Check back soon.",
-      "error": "We could not load the home page right now. Please try again.",
-      "adminSetupCta": "Set up your home page",
-      "seeMore": "See more"
     },
     "today": {
       "title": "Today at the library",
