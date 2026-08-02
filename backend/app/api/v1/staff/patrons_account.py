@@ -696,8 +696,12 @@ async def merge_patron_records(
         PatronStatus.BLOCKED: 2,
         PatronStatus.DECEASED: 3,
     }
-    primary_severity = _STATUS_SEVERITY.get(primary.patron_status, 0)
-    secondary_severity = _STATUS_SEVERITY.get(secondary.patron_status, 0)
+    # User.patron_status is a legacy `Column(SQLEnum(PatronStatus))`, so mypy reads
+    # it as Column[Any] rather than PatronStatus and rejects the dict lookup. The
+    # value is a real PatronStatus at runtime; the ignores go when the model moves
+    # to Mapped[].
+    primary_severity = _STATUS_SEVERITY.get(primary.patron_status, 0)  # type: ignore[call-overload]
+    secondary_severity = _STATUS_SEVERITY.get(secondary.patron_status, 0)  # type: ignore[call-overload]
     if secondary_severity > primary_severity:
         primary.patron_status = secondary.patron_status
         # A restriction with no reason attached is not auditable, so carry the
