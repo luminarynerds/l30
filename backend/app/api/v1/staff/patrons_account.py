@@ -696,12 +696,17 @@ async def merge_patron_records(
         PatronStatus.BLOCKED: 2,
         PatronStatus.DECEASED: 3,
     }
+    # A status missing from that table must not default to 0, which ranks it as
+    # permissive as ACTIVE and lets the merge drop it -- the same silent relaxing
+    # this block exists to prevent. Rank an unmapped status above everything known,
+    # so a PatronStatus added later is carried over until someone ranks it.
+    _UNMAPPED_SEVERITY = max(_STATUS_SEVERITY.values()) + 1
     # User.patron_status is a legacy `Column(SQLEnum(PatronStatus))`, so mypy reads
     # it as Column[Any] rather than PatronStatus and rejects the dict lookup. The
     # value is a real PatronStatus at runtime; the ignores go when the model moves
     # to Mapped[].
-    primary_severity = _STATUS_SEVERITY.get(primary.patron_status, 0)  # type: ignore[call-overload]
-    secondary_severity = _STATUS_SEVERITY.get(secondary.patron_status, 0)  # type: ignore[call-overload]
+    primary_severity = _STATUS_SEVERITY.get(primary.patron_status, _UNMAPPED_SEVERITY)  # type: ignore[call-overload]
+    secondary_severity = _STATUS_SEVERITY.get(secondary.patron_status, _UNMAPPED_SEVERITY)  # type: ignore[call-overload]
     if secondary_severity > primary_severity:
         primary.patron_status = secondary.patron_status
         # A restriction with no reason attached is not auditable, so carry the
