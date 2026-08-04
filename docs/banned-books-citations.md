@@ -25,8 +25,8 @@ without re-checking it.
 |---|---|---|---|---|
 | Adventures of Huckleberry Finn | `[P]` | Removed from required reading in Duluth, MN public schools, Feb. 2018, over racial slurs in the text (kept in school libraries for independent reading) | https://newscut.mprnews.org/2018/02/huck-finn-boo-tossed-off-duluth-schools-required-reading-list | 2026-08-04 |
 | The Wonderful Wizard of Oz | `[C]` | Detroit Public Library director publicly called the Oz series valueless in 1957 and continued a decades-old non-purchase policy for children's collections; he himself called it "selection," not banning | https://en.wikipedia.org/wiki/Ralph_Ulveling | 2026-08-04 |
-| Ulysses | `[P]` | US Customs seized the imported Paris edition in 1932; federal judge ruled it not obscene Dec. 6, 1933, lifting the US import ban (customs/obscenity case, not a library challenge) | https://en.wikipedia.org/wiki/United_States_v._One_Book_Called_Ulysses | 2026-08-04 |
-| Leaves of Grass | `[P]` | Boston's DA threatened the publisher with obscenity prosecution in March 1882 over specific poems; publisher dropped the book rather than fight it, Whitman refused to cut the poems and found a new publisher | https://spatial-humanities.library.utoronto.ca/exhibits/show/whitman/whitman-banning | 2026-08-04 |
+| Ulysses | `[P]` | US Customs seized the imported Paris edition in 1932; federal judge ruled it not obscene Dec. 6, 1933, lifting the US import ban (customs/obscenity case, not a library challenge) | https://www.courtlistener.com/opinion/2250768/united-states-v-one-book-called-ulysses/ | 2026-08-04 |
+| Leaves of Grass | `[P]` | Boston's DA threatened the publisher with obscenity prosecution in March 1882 over specific poems; publisher dropped the book rather than fight it, Whitman refused to cut the poems and found a new publisher | https://whitmanarchive.org/item/encyclopedia_entry211 | 2026-08-04 |
 | The Call of the Wild | `[X]` | not sustained — see below | — | 2026-08-04 |
 | Alice's Adventures in Wonderland | `[X]` | not sustained — see below | — | 2026-08-04 |
 | Frankenstein | `[X]` | not sustained — see below | — | 2026-08-04 |
@@ -36,38 +36,66 @@ without re-checking it.
 
 ## Notes to seed `program_booklist.note` (surviving titles only)
 
-**Adventures of Huckleberry Finn** (429 chars)
+**Adventures of Huckleberry Finn** (432 chars, counted with `len()`)
 ```
 Removed from required reading in Duluth, MN public schools, Feb. 2018, after long-standing complaints about racial slurs in the text. Curriculum director Michael Cary said other novels could meet the same standards without students feeling humiliated or marginalized; copies stayed in school libraries for independent reading. Source: https://newscut.mprnews.org/2018/02/huck-finn-boo-tossed-off-duluth-schools-required-reading-list
 ```
 
-**The Wonderful Wizard of Oz** (386 chars)
+**The Wonderful Wizard of Oz** (360 chars, counted with `len()`)
 ```
-Detroit Public Library director Ralph Ulveling told a 1957 state library conference the Oz series had "no value" and promoted "negativism," continuing a decades-old policy of not buying new copies for children's collections. He called it "selection," not banning; the policy held until 1972 and drew national controversy. Source: https://en.wikipedia.org/wiki/Ralph_Ulveling
+Detroit Public Library director Ralph Ulveling told a 1957 state library conference the Oz series had "no value" and promoted "negativism," continuing a decades-old policy of not buying new copies for children's collections. He called it "selection," not banning, but the decision drew national controversy. Source: https://en.wikipedia.org/wiki/Ralph_Ulveling
 ```
+*Correction from adversarial review:* an earlier draft of this note said the policy "held
+until 1972." That date is real in the sense that it is repeated everywhere (wkfr.com,
+openculture.com, and others all state it), but neither of those pages cites anything for it,
+and it traces to no source I could open and verify — wkfr.com cites openculture.com, and
+openculture.com cites nothing. Removed the date rather than publish an unsourced specific
+claim. If a future editor finds a citable primary source for the end date (a 1972 press
+account or a Detroit Public Library board record would do it), it can go back in.
 
-**Ulysses** (392 chars)
-```
-US Customs seized the Paris edition of Ulysses when Random House imported it in 1932 to force a test case against the US import ban. Federal judge John M. Woolsey ruled Dec. 6, 1933 that the novel was not obscene, lifting the ban. A customs seizure and federal obscenity ruling, not a library challenge. Source: https://en.wikipedia.org/wiki/United_States_v._One_Book_Called_Ulysses
-```
-*Sourcing gap:* the grade rests on Wikipedia's detailed, citation-backed account of the
-case, not the court opinion itself. The actual opinion (5 F. Supp. 182, S.D.N.Y. 1933) is
-on Justia at https://law.justia.com/cases/federal/district-courts/FSupp/5/182/2250768/ but
-returned a 403 on fetch. To close the gap: open that page in a browser (or via CourtListener,
-which also carries this opinion) and confirm the ruling date and holding directly against the
-text above before treating this as fully primary-sourced.
+*Checked and ruled out as a stronger source:* Mozert v. Hawkins County Board of Education,
+827 F.2d 1058 (6th Cir. 1987) is a real, published circuit opinion about parents challenging
+a public-school reading series on religious grounds, and would have been a much stronger
+[P] source than the Detroit story if it named Oz. It doesn't. Opened the full opinion text
+directly (via a Leagle.com-hosted PDF) and searched it: no mention of "Oz," "Wizard of Oz,"
+or "Baum" anywhere in the document. The objected-to material the Mozert plaintiffs actually
+named is Macbeth, The Lottery, and several fairy tales (Cinderella, Snow White, Rumpelstiltskin,
+Goldilocks, Thumbelina) plus stories involving magic and witchcraft — not Oz. Kept the Detroit
+story; this search does not need to be re-run.
 
-**Leaves of Grass** (391 chars)
+**Ulysses** (398 chars, counted with `len()`)
 ```
-Boston District Attorney Oliver Stevens threatened publisher James Osgood with obscenity prosecution in March 1882 over specific poems in Leaves of Grass. Whitman refused to cut them; Osgood dropped the book under the threat, and Whitman had it reprinted by a Philadelphia publisher instead. Source: https://spatial-humanities.library.utoronto.ca/exhibits/show/whitman/whitman-banning
+US Customs seized the Paris edition of Ulysses when Random House imported it in 1932 to force a test case against the US import ban. Federal judge John M. Woolsey ruled Dec. 6, 1933 that the novel was not obscene, lifting the ban. A customs seizure and federal obscenity ruling, not a library challenge. Source: https://www.courtlistener.com/opinion/2250768/united-states-v-one-book-called-ulysses/
 ```
-*Sourcing gap:* the grade rests on a University of Toronto digital-humanities exhibit, not
-the Whitman Archive's own encyclopedia entry, which independently names the same DA, date,
-and pressure campaign in a search snippet but returned a 403 on fetch
-(https://whitmanarchive.org/item/encyclopedia_entry211). To close the gap: open that page
-directly and confirm it matches before treating this as fully primary-sourced.
+*Sourcing gap, closed:* a first pass cited Wikipedia's account of the case because the
+opinion itself, on Justia, 403'd on a plain HTTP fetch. Justia never did open. Instead opened
+the opinion via CourtListener (courtlistener.com/opinion/2250768), which required a real
+browser render, not a plain fetch — the same CourtListener URL blank-403'd on a first plain
+fetch attempt and only returned content through a browser tool. Read the full "Combined
+Opinion by Woolsey" text directly: District Court, S.D. New York, decided Dec. 6, 1933,
+5 F. Supp. 182. Confirmed verbatim: "The motion for a decree dismissing the libel herein is
+granted, and, consequently, of course, the government's motion for a decree of forfeiture and
+destruction is denied," and "'Ulysses' may, therefore, be admitted into the United States."
+Grade and source URL above now point at the primary record itself, opened and read in full.
 
-**Uncle Tom's Cabin** (401 chars)
+**Leaves of Grass** (353 chars, counted with `len()`)
+```
+Boston District Attorney Oliver Stevens threatened publisher James Osgood with obscenity prosecution in March 1882 over specific poems in Leaves of Grass. Whitman refused to cut them; Osgood dropped the book under the threat, and Whitman had it reprinted by a Philadelphia publisher instead. Source: https://whitmanarchive.org/item/encyclopedia_entry211
+```
+*Sourcing gap, closed:* a first pass cited a University of Toronto exhibit because the
+Whitman Archive's own encyclopedia entry 403'd (Cloudflare challenge page) on a plain HTTP
+fetch. A browser-rendered fetch got through and returned the actual entry: "Stevens, Oliver
+(b. 1825)" from *Walt Whitman: An Encyclopedia* (ed. Cummings & LeMaster, Garland Publishing,
+1998), by Joseph P. Hammond — a citable scholarly reference work, not a student exhibit.
+It confirms the March 1, 1882 letter, DA Oliver Stevens, pressure from State AG George Marston
+and Anthony Comstock, and Osgood declining to fight the threat. One detail differs between the
+two sources: the Toronto exhibit lists "I Sing the Body Electric" and "Spontaneous Me" among
+the targeted poems; the Whitman Archive entry instead names "A Woman Waits for Me," "To a
+Common Prostitute," and "The Dalliance of the Eagles." The note above doesn't name specific
+poems, so this discrepancy doesn't affect it, but it's flagged here rather than silently
+dropped. Source URL above now points at the primary encyclopedia entry, opened and read in full.
+
+**Uncle Tom's Cabin** (393 chars, counted with `len()`)
 ```
 Rev. Samuel Green, a free Black preacher in Dorchester County, MD, was convicted at the April 1857 term for possessing a copy of Uncle Tom's Cabin and sentenced to 10 years in the Maryland Penitentiary. A criminal prosecution under antebellum MD law, not a library challenge. Source: https://stampedes.dickinson.edu/document/annapolis-md-gazette-sam-green-and-uncle-toms-cabin-september-2-1858
 ```
