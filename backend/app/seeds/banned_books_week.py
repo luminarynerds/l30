@@ -173,7 +173,7 @@ async def seed_banned_books_week(db: AsyncSession) -> dict[str, int]:
                 note=entry["note"],
             )
         )
-        existing_item_ids.add(item.id)
+        existing_item_ids.add(int(item.id))
         added += 1
 
     await db.commit()
