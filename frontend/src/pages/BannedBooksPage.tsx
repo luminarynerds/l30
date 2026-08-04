@@ -162,7 +162,7 @@ export default function BannedBooksPage() {
               {t('bannedBooks.browseBannedBooksInOur', 'Browse Banned Books in Our Catalog')}
             </Link>
             <a
-              href="https://www.ala.org/advocacy/bbooks/frequentlychallengedbooks"
+              href="https://www.ala.org/bbooks/frequentlychallengedbooks/top10"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 rounded-lg hover:shadow-md transition-shadow font-medium"
@@ -305,7 +305,7 @@ export default function BannedBooksPage() {
           <div className="bg-lsc-cream dark:bg-earth-800 rounded-lg p-6 border border-lsc-border dark:border-earth-700">
             <div className="grid md:grid-cols-2 gap-4">
               <a
-                href="https://www.ala.org/advocacy/bbooks"
+                href="https://www.ala.org/bbooks"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-700 rounded-lg hover:shadow-md transition-shadow"
@@ -576,11 +576,25 @@ export default function BannedBooksPage() {
               {t('bannedBooks.bannedBooksWeek', 'Banned Books Week')}
             </h2>
           </div>
-          <p className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light mb-2">
-            {t('bannedBooks.nextX', { date: bannedBooksWeek.formatted })}
-          </p>
+          {bannedBooksWeek && (
+            <>
+              <p className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light mb-2">
+                {t('bannedBooks.nextX', { date: bannedBooksWeek.formatted })}
+              </p>
+              <blockquote className="text-lsc-dark/80 dark:text-lsc-cream/90 italic border-l-2 border-lsc-rose/40 pl-3 mb-2">
+                {bannedBooksWeek.theme}
+              </blockquote>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+                {t('bannedBooks.freedomReadDayX', {
+                  date: bannedBooksWeek.freedomReadDay.toLocaleDateString(undefined, {
+                    weekday: 'long', month: 'long', day: 'numeric',
+                  }),
+                })}
+              </p>
+            </>
+          )}
           <p className="text-lsc-dark/80 dark:text-lsc-cream/90 mb-4">
-            {t('bannedBooks.everyYearDuringTheLast', 'Every year during the last week of September, libraries across the country celebrate Banned Books Week - an annual event celebrating the freedom to read. Join us for special displays, discussions, and events highlighting challenged and banned books.')}
+            {t('bannedBooks.everyYearDuringTheLast', 'Libraries across the country mark Banned Books Week together. We join in with displays, discussions, and events built around the books people have tried to pull off the shelf.')}
           </p>
           <div className="flex flex-wrap gap-3 items-center">
             <Link

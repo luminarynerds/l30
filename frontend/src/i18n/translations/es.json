@@ -7432,10 +7432,11 @@
     "emailForFollowup": "Correo electrónico para seguimiento",
     "iConfirmThatIHave": "Confirmo que he leído o visto el material en su totalidad.",
     "bannedBooksWeek": "Semana de los Libros Prohibidos",
-    "everyYearDuringTheLast": "Cada año, durante la última semana de septiembre, las bibliotecas de todo el país celebran la Semana de los Libros Prohibidos, un evento anual que celebra la libertad de leer. Únase a nosotros para exhibiciones especiales, charlas y eventos que destacan libros objetados y prohibidos.",
+    "everyYearDuringTheLast": "Las bibliotecas de todo el país celebran juntas la Semana de los Libros Prohibidos. Nosotros participamos con exhibiciones, conversaciones y actividades centradas en los libros que alguien intentó retirar de los estantes.",
     "joinBannedBooksWeek": "Participe en la Semana de los Libros Prohibidos",
     "learnMoreAboutBannedBooksWeek": "Más información sobre la Semana de los Libros Prohibidos",
-    "nextX": "Próxima: {{date}}"
+    "nextX": "Próxima: {{date}}",
+    "freedomReadDayX": "Día de la Libertad de Leer, {{date}}"
   },
   "betaFeedback": {
     "somethingIsBrokenOrNot": "Algo está roto o no funciona bien",
