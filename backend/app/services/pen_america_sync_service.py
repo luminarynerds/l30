@@ -61,11 +61,33 @@ def _parse_ban_type(raw: str) -> BanType:
     return BanType.CHALLENGED
 
 
+# Day-precision formats are tried first so an exact date always wins. The
+# month-precision formats at the end are what PEN actually publishes: every
+# dated row in their sheet reads "August 2023", never "August 15, 2023".
+# strptime resolves those to the first of the month.
+_DATE_FORMATS = (
+    "%Y-%m-%d",
+    "%m/%d/%Y",
+    "%m/%d/%y",
+    "%m-%d-%Y",
+    "%B %d, %Y",
+    "%b %d, %Y",
+    "%B %Y",
+    "%b %Y",
+)
+
+
 def _parse_date(raw: str) -> Optional[date]:
+    """Parse a challenge date, resolving month-precision values to day 1.
+
+    Returns None for anything that names no month -- a bare year, or a season
+    word like "Fall 2023" (13 rows in the 2023-24 sheet). Mapping a season onto
+    a month would invent precision the source never gave, so those stay unset.
+    """
     raw = raw.strip()
     if not raw:
         return None
-    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%m/%d/%y", "%m-%d-%Y", "%B %d, %Y", "%b %d, %Y"):
+    for fmt in _DATE_FORMATS:
         try:
             return datetime.strptime(raw, fmt).date()
         except ValueError:
