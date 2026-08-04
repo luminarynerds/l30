@@ -10,10 +10,17 @@
  * Prevents regression of the silent-422/500 path observed live, where the
  * submit button stayed clickable and patrons duplicate-submitted.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+// This file is the first here to use jest-dom matchers (toBeInTheDocument,
+// toHaveAttribute). The global setup (src/__tests__/setup.ts) covers the
+// real test run, but the pre-commit hook type-checks staged files in
+// isolation (tsc-files) and doesn't see that setup file, so the matcher
+// augmentation needs to be visible from this file directly too.
+import '@testing-library/jest-dom'
+import { testAccessibility } from '../../__tests__/utils/accessibility'
 import BannedBooksPage from '../BannedBooksPage'
 
 vi.mock('react-hot-toast', () => ({
@@ -22,7 +29,16 @@ vi.mock('react-hot-toast', () => ({
 
 vi.mock('@/i18n', () => ({
   useTranslation: () => ({
-    t: (_key: string, fallback?: string | Record<string, unknown>) => typeof fallback === 'string' ? fallback : _key,
+    // String second arg: caller is passing a plain-English fallback -- use it.
+    // Object second arg: caller is passing interpolation params -- render just
+    // the interpolated values so tests can assert on the resulting text
+    // (e.g. a formatted date) without needing the real translation strings.
+    t: (_key: string, fallback?: string | Record<string, unknown>) =>
+      typeof fallback === 'string'
+        ? fallback
+        : fallback
+          ? Object.values(fallback).join(' ')
+          : _key,
   }),
 }))
 
@@ -155,6 +171,74 @@ describe('BannedBooksPage — reconsideration form', () => {
     // Form collapses on success — the open button reappears without showing the form.
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: /Submit Request/i })).toBeNull()
+    )
+  })
+})
+
+describe('Banned Books Week section', () => {
+  beforeEach(() => {
+    // shouldAdvanceTime keeps the fake clock ticking in real time so RTL's
+    // findBy*/waitFor polling (which schedules via setTimeout) still resolves.
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('renders the October 2026 date, not a September one', async () => {
+    vi.setSystemTime(new Date(2026, 7, 4))
+    renderPage()
+    expect(await screen.findByText(/October 4-10, 2026/)).toBeInTheDocument()
+    expect(screen.queryByText(/September/)).not.toBeInTheDocument()
+  })
+
+  it('renders the 2026 theme as an attributed quotation', async () => {
+    vi.setSystemTime(new Date(2026, 7, 4))
+    renderPage()
+    const quote = await screen.findByText(/Let Books Be\. Protect the Freedom to Read\./)
+    expect(quote).toBeInTheDocument()
+
+    const attribution = await screen.findByText(/2026 campaign theme, Banned Books Week Coalition/)
+    expect(attribution).toBeInTheDocument()
+    // <cite>, not <footer>: index.css:438 forces every footer to a black
+    // background under .high-contrast, which rendered this dark-on-black.
+    expect(attribution.tagName.toLowerCase()).toBe('cite')
+    // The attribution has to live inside the quote, not just somewhere on the page.
+    expect(quote.closest('blockquote')).toContainElement(attribution)
+  })
+
+  it('omits the date block entirely once the table has run out', async () => {
+    vi.setSystemTime(new Date(2027, 0, 1))
+    renderPage()
+    // The section still exists...
+    expect(await screen.findByText('Banned Books Week')).toBeInTheDocument()
+    // ...but asserts nothing about dates.
+    expect(screen.queryByText(/Next:/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/2027/)).not.toBeInTheDocument()
+  })
+
+  // color-contrast is disabled here: jsdom does not load the compiled
+  // Tailwind stylesheet or run real layout, so axe cannot compute actual
+  // rendered colors in this environment -- a pass here would not be real
+  // contrast evidence. This checks structure/ARIA/landmarks only. The real
+  // four-state (light/dark/HC light/HC dark) contrast check is a browser
+  // run against the built page, which is Task 7's job once this deploys.
+  it('has no structural axe violations with the BBW date block rendered', async () => {
+    vi.setSystemTime(new Date(2026, 7, 4))
+    const { container } = renderPage()
+    await screen.findByText(/Let Books Be\. Protect the Freedom to Read\./)
+    await testAccessibility(container, { rules: { 'color-contrast': { enabled: false } } })
+  })
+
+  it('links to a live ALA frequently-challenged page', async () => {
+    renderPage()
+    const link = await screen.findByRole('link', {
+      name: /Frequently Challenged Books/i,
+    })
+    expect(link).toHaveAttribute(
+      'href',
+      'https://www.ala.org/bbooks/frequentlychallengedbooks/top10'
     )
   })
 })

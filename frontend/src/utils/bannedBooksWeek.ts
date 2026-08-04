@@ -4,9 +4,17 @@
  */
 
 /**
- * Banned Books Week is the last full week of September each year,
- * running Sunday through Saturday. ("Last full" = the latest such
- * Sun-Sat window that fits entirely within September.)
+ * Banned Books Week dates are set by the Banned Books Week Coalition. They
+ * are NOT derivable from a calendar rule: the observance moved out of
+ * September for 2026. A previous version of this module computed "the last
+ * full Sun-Sat window inside September" and published a wrong date on the
+ * public page.
+ *
+ * To add a year: take the dates and theme from bannedbooksweek.org and add
+ * the entry to BOTH this table and
+ * backend/app/seeds/fixtures/banned_books_week.json. A test asserts the two
+ * agree. Never add a computed fallback; an absent date is correct, a
+ * guessed one is not.
  */
 
 const MONTH_NAMES = [
@@ -14,37 +22,56 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
-export function bannedBooksWeekFor(year: number): { start: Date; end: Date } {
-  // Sep 30 (last day of September). Local-midnight Date so we don't
-  // drift across timezones when formatting.
-  const sep30 = new Date(year, 8, 30)
-  const dow = sep30.getDay() // 0=Sun..6=Sat
+export type BannedBooksWeekYear = {
+  start: Date
+  end: Date
+  theme: string
+  freedomReadDay: Date
+}
 
-  // Saturday on/before Sep 30 is the end of the last full Sun-Sat
-  // window in September. If Sep 30 is Saturday, that's the end.
-  // Otherwise back up (dow + 1) days to reach the prior Saturday.
-  const endDay = dow === 6 ? 30 : 30 - (dow + 1)
-  const end = new Date(year, 8, endDay)
-  const start = new Date(year, 8, endDay - 6) // Sun, 6 days before Sat
-  return { start, end }
+// Local-midnight Dates so formatting does not drift across timezones.
+const BANNED_BOOKS_WEEK: Record<number, BannedBooksWeekYear> = {
+  2026: {
+    start: new Date(2026, 9, 4),
+    end: new Date(2026, 9, 10),
+    theme: 'Let Books Be. Protect the Freedom to Read.',
+    freedomReadDay: new Date(2026, 9, 10),
+  },
+}
+
+export const KNOWN_YEARS: number[] = Object.keys(BANNED_BOOKS_WEEK)
+  .map(Number)
+  .sort((a, b) => a - b)
+
+export function bannedBooksWeekFor(year: number): BannedBooksWeekYear | null {
+  return BANNED_BOOKS_WEEK[year] ?? null
 }
 
 export function formatBannedBooksWeek(window: { start: Date; end: Date }): string {
-  const month = MONTH_NAMES[window.start.getMonth()]
-  return `${month} ${window.start.getDate()}-${window.end.getDate()}, ${window.start.getFullYear()}`
+  const startMonth = MONTH_NAMES[window.start.getMonth()]
+  const endMonth = MONTH_NAMES[window.end.getMonth()]
+  const year = window.start.getFullYear()
+  if (startMonth === endMonth) {
+    return `${startMonth} ${window.start.getDate()}-${window.end.getDate()}, ${year}`
+  }
+  return `${startMonth} ${window.start.getDate()} - ${endMonth} ${window.end.getDate()}, ${year}`
 }
 
-export function nextBannedBooksWeek(now: Date = new Date()): {
-  start: Date
-  end: Date
-  formatted: string
-} {
-  const year = now.getFullYear()
-  const current = bannedBooksWeekFor(year)
-  const sixMonthsMs = 1000 * 60 * 60 * 24 * 30 * 6
-  const target =
-    now.getTime() - current.end.getTime() > sixMonthsMs
-      ? bannedBooksWeekFor(year + 1)
-      : current
-  return { ...target, formatted: formatBannedBooksWeek(target) }
+/**
+ * The soonest known window that has not finished yet, or null when the
+ * table has run out. Null is a valid, expected state: the caller renders
+ * the section without a date rather than inventing one.
+ */
+export function nextBannedBooksWeek(
+  now: Date = new Date()
+): (BannedBooksWeekYear & { formatted: string }) | null {
+  const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const upcoming = KNOWN_YEARS
+    .map(year => BANNED_BOOKS_WEEK[year])
+    .filter((window): window is BannedBooksWeekYear => window !== undefined)
+    .filter(window => window.end.getTime() >= cutoff)
+    .sort((a, b) => a.start.getTime() - b.start.getTime())
+
+  const target = upcoming[0]
+  return target ? { ...target, formatted: formatBannedBooksWeek(target) } : null
 }

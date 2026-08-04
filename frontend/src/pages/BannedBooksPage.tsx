@@ -15,6 +15,7 @@ import {
   getPublicStats,
   getIntellectualFreedomResources,
   submitReconsiderationRequest,
+  getReadingPrograms,
   CHALLENGE_REASON_LABELS,
   type ChallengeReason,
   type ReconsiderationRequest,
@@ -60,6 +61,25 @@ export default function BannedBooksPage() {
     queryKey: ['intellectualFreedomResources'],
     queryFn: () => getIntellectualFreedomResources(),
   })
+
+  // Both CTAs below want to land on the seeded Banned Books Week program,
+  // not an empty catalog subject query or program search. A fork that
+  // hasn't run the Task 5 seeder has no such program, so probe for it and
+  // fall back to the plain programs list rather than a search with zero
+  // results. active_only: true matches ReadingProgramsPage's own default
+  // filter (ReadingProgramsPage.tsx:26) -- a librarian can deactivate the
+  // program once the week ends, and the destination page would filter it
+  // out even though this probe found it. Filtering the probe the same way
+  // keeps "found" meaning "findable at the destination."
+  const { data: bbwProgram } = useQuery({
+    queryKey: ['bannedBooksWeekProgram'],
+    queryFn: async () => {
+      const programs = await getReadingPrograms({ active_only: true })
+      return programs.find(p => /banned books week/i.test(p.name)) ?? null
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+  const bbwProgramHref = bbwProgram ? '/programs?q=Banned+Books+Week' : '/programs'
 
   const submitMutation = useMutation({
     mutationFn: (data: ReconsiderationRequest) => submitReconsiderationRequest(data),
@@ -155,14 +175,14 @@ export default function BannedBooksPage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              to="/catalog?subject=banned+books"
+              to={bbwProgramHref}
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
             >
               <BookOpen className="w-4 h-4" />
               {t('bannedBooks.browseBannedBooksInOur', 'Browse Banned Books in Our Catalog')}
             </Link>
             <a
-              href="https://www.ala.org/advocacy/bbooks/frequentlychallengedbooks"
+              href="https://www.ala.org/bbooks/frequentlychallengedbooks/top10"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 rounded-lg hover:shadow-md transition-shadow font-medium"
@@ -305,7 +325,7 @@ export default function BannedBooksPage() {
           <div className="bg-lsc-cream dark:bg-earth-800 rounded-lg p-6 border border-lsc-border dark:border-earth-700">
             <div className="grid md:grid-cols-2 gap-4">
               <a
-                href="https://www.ala.org/advocacy/bbooks"
+                href="https://www.ala.org/bbooks"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-700 rounded-lg hover:shadow-md transition-shadow"
@@ -569,22 +589,43 @@ export default function BannedBooksPage() {
 
       {/* Banned Books Week */}
       <section id="banned-books-week" className="mb-12 scroll-mt-24">
-        <div className="bg-gradient-to-r from-lsc-rose/20 to-lsc-brown/20 dark:from-lsc-rose/30 dark:to-lsc-brown/30 rounded-xl p-6 border border-lsc-rose/20">
-          <div className="flex items-center gap-3 mb-4">
-            <BookOpen className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
-            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              {t('bannedBooks.bannedBooksWeek', 'Banned Books Week')}
-            </h2>
-          </div>
-          <p className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light mb-2">
-            {t('bannedBooks.nextX', { date: bannedBooksWeek.formatted })}
-          </p>
+        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-6">
+          <h2 className="text-xs font-medium uppercase tracking-[0.18em] text-lsc-dark/60 dark:text-lsc-cream/60">
+            {t('bannedBooks.bannedBooksWeek', 'Banned Books Week')}
+          </h2>
+
+          {bannedBooksWeek && (
+            <>
+              <p className="mt-3 font-serif text-4xl sm:text-5xl font-bold leading-none text-lsc-dark dark:text-lsc-cream">
+                {bannedBooksWeek.formatted}
+              </p>
+              <hr className="my-5 border-0 border-t border-lsc-border dark:border-earth-700" />
+              <blockquote className="font-serif text-lg italic text-lsc-dark/90 dark:text-lsc-cream/90">
+                &ldquo;{bannedBooksWeek.theme}&rdquo;
+                {/* <cite>, not <footer>: index.css:438 styles every `footer`
+                    as the site footer under .high-contrast (black background,
+                    !important), which rendered this attribution dark-on-black
+                    at 1.15:1. <cite> is the element for a quotation's source
+                    anyway, and it does not collide with that global rule. */}
+                <cite className="mt-1 block text-sm not-italic text-lsc-dark/60 dark:text-lsc-cream/60">
+                  {t('bannedBooks.themeAttribution', '2026 campaign theme, Banned Books Week Coalition')}
+                </cite>
+              </blockquote>
+              <p className="mt-4 text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80">
+                {t('bannedBooks.freedomReadDayX', {
+                  date: bannedBooksWeek.freedomReadDay.toLocaleDateString(undefined, {
+                    weekday: 'long', month: 'long', day: 'numeric',
+                  }),
+                })}
+              </p>
+            </>
+          )}
           <p className="text-lsc-dark/80 dark:text-lsc-cream/90 mb-4">
-            {t('bannedBooks.everyYearDuringTheLast', 'Every year during the last week of September, libraries across the country celebrate Banned Books Week - an annual event celebrating the freedom to read. Join us for special displays, discussions, and events highlighting challenged and banned books.')}
+            {t('bannedBooks.everyYearDuringTheLast', 'Libraries across the country mark Banned Books Week together. We join in with displays, discussions, and events built around the books people have tried to pull off the shelf.')}
           </p>
           <div className="flex flex-wrap gap-3 items-center">
             <Link
-              to="/programs?q=banned+books+week"
+              to={bbwProgramHref}
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
             >
               <BookOpen className="w-4 h-4" />

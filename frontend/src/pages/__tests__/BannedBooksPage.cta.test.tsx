@@ -9,10 +9,14 @@
  * are the conversion path the audit (E2) flagged as missing.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, act } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import type { ReactNode } from 'react'
+// tsc-files (pre-commit) type-checks this file in isolation and doesn't see
+// vitest's global setupFiles, so toHaveAttribute needs this import directly
+// (see BannedBooksPage.test.tsx, the first file here to hit this).
+import '@testing-library/jest-dom'
 
 // ---- Mocks --------------------------------------------------------------
 
@@ -29,11 +33,12 @@ vi.mock('../../i18n/I18nContext', () => ({
   }),
 }))
 
-const { getPublicChallengesMock, getPublicStatsMock, getResourcesMock, submitMock } = vi.hoisted(() => ({
+const { getPublicChallengesMock, getPublicStatsMock, getResourcesMock, submitMock, getReadingProgramsMock } = vi.hoisted(() => ({
   getPublicChallengesMock: vi.fn(),
   getPublicStatsMock: vi.fn(),
   getResourcesMock: vi.fn(),
   submitMock: vi.fn(),
+  getReadingProgramsMock: vi.fn(),
 }))
 
 const { CHALLENGE_OUTCOME_LABELS, CHALLENGE_REASON_LABELS } = vi.hoisted(() => ({
@@ -56,6 +61,7 @@ vi.mock('../../api/api', () => ({
   getPublicStats: getPublicStatsMock,
   getIntellectualFreedomResources: getResourcesMock,
   submitReconsiderationRequest: submitMock,
+  getReadingPrograms: getReadingProgramsMock,
   CHALLENGE_OUTCOME_LABELS,
   CHALLENGE_REASON_LABELS,
 }))
@@ -108,41 +114,101 @@ describe('BannedBooksPage E2 CTA wiring', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     // Default: no challenges, no stats, no resources -- isolates the
-    // catalog-CTA + BBW assertions from the data-driven sections.
+    // catalog-CTA + BBW assertions from the data-driven sections. The
+    // seeded Banned Books Week program IS present by default so the two
+    // CTAs below resolve to the filtered programs URL; the fallback test
+    // overrides this to an empty list.
     getPublicChallengesMock.mockResolvedValue([])
     getPublicStatsMock.mockResolvedValue(null)
     getResourcesMock.mockResolvedValue([])
+    getReadingProgramsMock.mockResolvedValue([{ id: 1, name: 'Banned Books Week 2026' }])
   })
 
-  it('renders the hero "Browse Banned Books in Our Catalog" deep-link', () => {
+  it('points the hero "Browse Banned Books in Our Catalog" CTA at the seeded program, not an empty subject query', async () => {
+    // Was /catalog?subject=banned+books -- no "banned books" subject facet
+    // exists in the catalog (0 results live), so it pointed nowhere. The
+    // program's booklist tab is the real browse destination; see task-6
+    // brief. Href resolves once the BBW-program probe query settles.
     render(wrap(<BannedBooksPage />))
-    const link = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
-    expect(link).toBeTruthy()
-    // Single-select sidebar; URL deep-link via ?subject= (see
-    // [[feedback_l30_sidebar_filters_single_select]]).
-    expect(link.getAttribute('href')).toBe('/catalog?subject=banned+books')
+    await waitFor(() => {
+      const link = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
+      expect(link).toHaveAttribute('href', '/programs?q=Banned+Books+Week')
+    })
   })
 
   it('renders the ALA frequently-challenged outbound link with safe target attrs', () => {
     render(wrap(<BannedBooksPage />))
     const link = screen.getByRole('link', { name: /View Frequently Challenged Books \(ALA\)/i })
     expect(link).toBeTruthy()
+    // Task 2 repointed the page at the live ALA URL (the old
+    // /advocacy/bbooks/frequentlychallengedbooks path 404s) but only
+    // updated BannedBooksPage.test.tsx's assertion, not this file's.
     expect(link.getAttribute('href')).toBe(
-      'https://www.ala.org/advocacy/bbooks/frequentlychallengedbooks',
+      'https://www.ala.org/bbooks/frequentlychallengedbooks/top10',
     )
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
   })
 
-  it('renders the Banned Books Week signup CTA (link variant)', () => {
+  it('points the "Join Banned Books Week" CTA at the programs list filtered to the seeded program', async () => {
+    // Was /programs?q=banned+books+week -- no program matched that query
+    // string against the seeded name "Banned Books Week 2026" (ReadingProgramsPage's
+    // filter is a client-side case-insensitive substring match on name/description,
+    // see src/pages/ReadingProgramsPage.tsx:97-100, so casing alone wasn't the
+    // bug, but the link is corrected to match the real program name anyway).
     render(wrap(<BannedBooksPage />))
-    // The hero "Sign Up for Banned Books Week" jumps to the section anchor;
-    // the section itself renders the "Join Banned Books Week" link to
-    // /programs (closest existing program-signup route, no auth required to
-    // browse). Asserting the section CTA is sufficient.
+    await waitFor(() => {
+      const joinLink = screen.getByRole('link', { name: /Join Banned Books Week/i })
+      expect(joinLink).toHaveAttribute('href', '/programs?q=Banned+Books+Week')
+    })
+  })
+
+  it('falls back to the plain programs list when no BBW program exists (unseeded fork)', async () => {
+    getReadingProgramsMock.mockResolvedValue([])
+    render(wrap(<BannedBooksPage />))
+    await waitFor(() => {
+      const joinLink = screen.getByRole('link', { name: /Join Banned Books Week/i })
+      expect(joinLink).toHaveAttribute('href', '/programs')
+    })
+    const browseLink = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
+    expect(browseLink).toHaveAttribute('href', '/programs')
+  })
+
+  it('falls back to the plain programs list when the BBW program exists but has been deactivated', async () => {
+    // ReadingProgramsPage.tsx:26 defaults to { active_only: true }, so a
+    // deactivated program (is_active is real and staff-toggleable, see
+    // reading-programs-api.ts:20) is invisible at the destination even
+    // though it still exists. The probe now asks the same question
+    // (BannedBooksPage.tsx:73: getReadingPrograms({ active_only: true })),
+    // so this mock -- like a real API -- only returns the program on an
+    // unfiltered call. Without the fix, the probe called
+    // getReadingPrograms() with no filters, matched the deactivated
+    // program anyway, and pointed both CTAs at
+    // /programs?q=Banned+Books+Week -- a query the destination then
+    // filters to zero results.
+    getReadingProgramsMock.mockImplementation(async (filters?: { active_only?: boolean }) =>
+      filters?.active_only ? [] : [{ id: 1, name: 'Banned Books Week 2026', is_active: false }]
+    )
+    render(wrap(<BannedBooksPage />))
+    await waitFor(() => expect(getReadingProgramsMock).toHaveBeenCalledWith({ active_only: true }))
+    // The fallback href ('/programs') is identical during the initial
+    // pre-fetch render and after a correctly-filtered empty resolution, so
+    // polling the DOM alone can't tell "never checked" from "checked and
+    // filtered out." Explicitly await the exact call's resolved promise
+    // inside act() so React Query's state update is flushed before the
+    // assertion runs, instead of relying on waitFor happening to poll after
+    // that has already occurred.
+    const activeOnlyCallIndex = getReadingProgramsMock.mock.calls.findIndex(
+      (args) => (args[0] as { active_only?: boolean } | undefined)?.active_only === true
+    )
+    expect(activeOnlyCallIndex).toBeGreaterThan(-1)
+    await act(async () => {
+      await getReadingProgramsMock.mock.results[activeOnlyCallIndex]?.value
+    })
     const joinLink = screen.getByRole('link', { name: /Join Banned Books Week/i })
-    expect(joinLink).toBeTruthy()
-    expect(joinLink.getAttribute('href')).toBe('/programs?q=banned+books+week')
+    expect(joinLink).toHaveAttribute('href', '/programs')
+    const browseLink = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
+    expect(browseLink).toHaveAttribute('href', '/programs')
   })
 
   it('renders "View in Catalog" link on challenge stories when catalog_item_id is set', async () => {
@@ -151,16 +217,8 @@ describe('BannedBooksPage E2 CTA wiring', () => {
     // resolves the paginated BookChallengePublicListResponse, not a bare
     // array. See [[project_l30_walkthrough_fixes... TransparencyLog extraction]].
     //
-    // REGRESSION (not stale-test): commit fe98b65a3 added this "View in
-    // Catalog" Link (BannedBooksPage.tsx:~440, inline story rendering at the
-    // time). Commit 494fb1b6c extracted that story-list rendering into the
-    // new shared src/components/banned-books/TransparencyLog.tsx (now used by
-    // BannedBooksPage) but dropped the catalog_item_id Link entirely — verify
-    // with `git show 494fb1b6c^:frontend/src/pages/BannedBooksPage.tsx | grep
-    // "View in Catalog"` (present before) vs `git show 494fb1b6c:...` (gone).
-    // TransparencyLog.tsx's current story <article> (around line 226-273)
-    // has no catalog_item_id branch at all. Left failing per policy; needs a
-    // real fix re-adding the Link to TransparencyLog.tsx, not a test workaround.
+    // TransparencyLog.tsx:256-259 renders this Link when catalog_item_id is
+    // non-null (`to={`/catalog/${challenge.catalog_item_id}`}`).
     getPublicChallengesMock.mockResolvedValue({
       items: [makeChallenge({ id: 7, catalog_item_id: 42 })],
       total: 1,
