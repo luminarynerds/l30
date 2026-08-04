@@ -2,87 +2,123 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { describe, expect, it } from 'vitest'
 
 import {
+  KNOWN_YEARS,
   bannedBooksWeekFor,
   formatBannedBooksWeek,
   nextBannedBooksWeek,
 } from '../bannedBooksWeek'
 
-describe('bannedBooksWeek', () => {
-  describe('bannedBooksWeekFor', () => {
-    it('returns Sep 20-26 for 2026 (Sep 30 is Wed; prior Sat is Sep 26)', () => {
-      const w = bannedBooksWeekFor(2026)
-      expect(w.start.getMonth()).toBe(8) // September (0-indexed)
-      expect(w.start.getDate()).toBe(20)
-      expect(w.start.getDay()).toBe(0) // Sunday
-      expect(w.end.getMonth()).toBe(8)
-      expect(w.end.getDate()).toBe(26)
-      expect(w.end.getDay()).toBe(6) // Saturday
-    })
+const HERE = dirname(fileURLToPath(import.meta.url))
+const FIXTURE = resolve(
+  HERE,
+  '../../../../backend/app/seeds/fixtures/banned_books_week.json'
+)
 
-    it('returns Sep 22-28 for 2024 (known ALA date)', () => {
-      const w = bannedBooksWeekFor(2024)
-      expect(w.start.getDate()).toBe(22)
-      expect(w.end.getDate()).toBe(28)
-      expect(w.start.getDay()).toBe(0)
-      expect(w.end.getDay()).toBe(6)
-    })
-
-    it('returns Sep 21-27 for 2025', () => {
-      const w = bannedBooksWeekFor(2025)
-      expect(w.start.getDate()).toBe(21)
-      expect(w.end.getDate()).toBe(27)
-    })
-
-    it('returns a Sun-Sat window that ends on or before Sep 30 every year', () => {
-      for (let y = 2020; y <= 2035; y++) {
-        const w = bannedBooksWeekFor(y)
-        expect(w.start.getMonth()).toBe(8)
-        expect(w.end.getMonth()).toBe(8)
-        expect(w.start.getDay()).toBe(0)
-        expect(w.end.getDay()).toBe(6)
-        expect(w.end.getDate()).toBeLessThanOrEqual(30)
-        // The next Saturday would be in October -- confirms "last full"
-        expect(w.end.getDate() + 7).toBeGreaterThan(30)
-      }
-    })
+describe('bannedBooksWeekFor', () => {
+  it('returns the Coalition dates for 2026, which are in October', () => {
+    const w = bannedBooksWeekFor(2026)
+    expect(w).not.toBeNull()
+    expect(w!.start.getFullYear()).toBe(2026)
+    expect(w!.start.getMonth()).toBe(9) // October, 0-indexed
+    expect(w!.start.getDate()).toBe(4)
+    expect(w!.end.getMonth()).toBe(9)
+    expect(w!.end.getDate()).toBe(10)
+    expect(w!.theme).toBe('Let Books Be. Protect the Freedom to Read.')
+    expect(w!.freedomReadDay.getDate()).toBe(10)
   })
 
-  describe('formatBannedBooksWeek', () => {
-    it('formats as "September DD-DD, YYYY"', () => {
-      const w = bannedBooksWeekFor(2026)
-      expect(formatBannedBooksWeek(w)).toBe('September 20-26, 2026')
-    })
+  it('returns null for a year that is not in the table', () => {
+    expect(bannedBooksWeekFor(2031)).toBeNull()
   })
 
-  describe('nextBannedBooksWeek', () => {
-    it('returns the current year window when "now" is before September', () => {
-      const r = nextBannedBooksWeek(new Date(2026, 0, 15))
-      expect(r.formatted).toBe('September 20-26, 2026')
-    })
+  it('never derives a date from a calendar rule', () => {
+    // 2025 is deliberately absent. A derivation would have produced a
+    // September window here; the whole defect this module fixes.
+    expect(bannedBooksWeekFor(2025)).toBeNull()
+  })
+})
 
-    it('returns the current year window in early October (within 6 months)', () => {
-      const r = nextBannedBooksWeek(new Date(2026, 9, 5))
-      expect(r.formatted).toBe('September 20-26, 2026')
-    })
+describe('formatBannedBooksWeek', () => {
+  it('formats a same-month window', () => {
+    expect(
+      formatBannedBooksWeek({
+        start: new Date(2026, 9, 4),
+        end: new Date(2026, 9, 10),
+      })
+    ).toBe('October 4-10, 2026')
+  })
 
-    it('advances to next year once the current window is >6 months past', () => {
-      // May 2027 is ~8 months after Sep 26 2026 -- should roll forward
-      const r = nextBannedBooksWeek(new Date(2027, 4, 1))
-      expect(r.formatted).toBe('September 19-25, 2027')
-    })
+  it('formats a window that straddles two months', () => {
+    expect(
+      formatBannedBooksWeek({
+        start: new Date(2027, 8, 26),
+        end: new Date(2027, 9, 2),
+      })
+    ).toBe('September 26 - October 2, 2027')
+  })
+})
 
-    it('still returns current year during BBW itself', () => {
-      const r = nextBannedBooksWeek(new Date(2026, 8, 22)) // Tue of BBW
-      expect(r.formatted).toBe('September 20-26, 2026')
-    })
+describe('nextBannedBooksWeek', () => {
+  it('returns the 2026 window well before it starts', () => {
+    const r = nextBannedBooksWeek(new Date(2026, 0, 15))
+    expect(r!.formatted).toBe('October 4-10, 2026')
+  })
 
-    it('handles late December (advances if >6 months past)', () => {
-      // Dec 2025 is ~3 months after Sep 2025 -- still current year window
-      const r = nextBannedBooksWeek(new Date(2025, 11, 31))
-      expect(r.formatted).toBe('September 21-27, 2025')
-    })
+  it('still returns the current window during the week itself', () => {
+    const r = nextBannedBooksWeek(new Date(2026, 9, 7))
+    expect(r!.formatted).toBe('October 4-10, 2026')
+  })
+
+  it('still returns the window on its final day', () => {
+    const r = nextBannedBooksWeek(new Date(2026, 9, 10))
+    expect(r!.formatted).toBe('October 4-10, 2026')
+  })
+
+  it('returns null once every known window has passed', () => {
+    expect(nextBannedBooksWeek(new Date(2026, 9, 11))).toBeNull()
+  })
+})
+
+describe('rollover alarm', () => {
+  // Deliberate: this test goes red when the table runs out. That is the
+  // alarm. If you are reading this because CI is red, the fix is to add
+  // next year's entry from bannedbooksweek.org to BOTH
+  // frontend/src/utils/bannedBooksWeek.ts and
+  // backend/app/seeds/fixtures/banned_books_week.json. Do not delete or
+  // relax this test, and do not add a computed fallback.
+  it('has an entry that has not yet ended', () => {
+    const newest = Math.max(...KNOWN_YEARS)
+    const w = bannedBooksWeekFor(newest)!
+    expect(w.end.getTime()).toBeGreaterThanOrEqual(Date.now())
+  })
+})
+
+describe('fixture drift', () => {
+  it('matches the backend seed fixture exactly', () => {
+    const fixture = JSON.parse(readFileSync(FIXTURE, 'utf8')) as Record<
+      string,
+      { start: string; end: string; theme: string; freedom_read_day: string }
+    >
+    const iso = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+        d.getDate()
+      ).padStart(2, '0')}`
+
+    expect(Object.keys(fixture).map(Number).sort()).toEqual([...KNOWN_YEARS].sort())
+    for (const year of KNOWN_YEARS) {
+      const ts = bannedBooksWeekFor(year)!
+      const fx = fixture[String(year)]!
+      expect(iso(ts.start)).toBe(fx.start)
+      expect(iso(ts.end)).toBe(fx.end)
+      expect(ts.theme).toBe(fx.theme)
+      expect(iso(ts.freedomReadDay)).toBe(fx.freedom_read_day)
+    }
   })
 })
