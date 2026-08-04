@@ -214,7 +214,12 @@ else
     # import.meta.env and the Web Speech API globals). Without it, any staged
     # file that reads import.meta.env false-positives as TS2339. Always pass the
     # ambient d.ts so the scoped check matches the real `tsc` build.
-    ( cd frontend && npx --no-install tsc-files --noEmit src/vite-env.d.ts $REL_TS )
+    # src/__tests__/setup.ts for the same reason: it carries the
+    # "@testing-library/jest-dom" import whose module augmentation adds
+    # toBeInTheDocument et al to vitest's Assertion type. Narrowing drops it,
+    # so any staged test file using a jest-dom matcher without its own
+    # explicit import false-failed here while the real build was clean.
+    ( cd frontend && npx --no-install tsc-files --noEmit src/vite-env.d.ts src/__tests__/setup.ts $REL_TS )
     TSC_FILES_EXIT=$?
     if [ $TSC_FILES_EXIT -ne 0 ]; then
       echo "❌ tsc-files reported type errors in staged files"
