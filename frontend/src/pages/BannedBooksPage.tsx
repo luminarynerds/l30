@@ -15,6 +15,7 @@ import {
   getPublicStats,
   getIntellectualFreedomResources,
   submitReconsiderationRequest,
+  getReadingPrograms,
   CHALLENGE_REASON_LABELS,
   type ChallengeReason,
   type ReconsiderationRequest,
@@ -60,6 +61,21 @@ export default function BannedBooksPage() {
     queryKey: ['intellectualFreedomResources'],
     queryFn: () => getIntellectualFreedomResources(),
   })
+
+  // Both CTAs below want to land on the seeded Banned Books Week program,
+  // not an empty catalog subject query or program search. A fork that
+  // hasn't run the Task 5 seeder has no such program, so probe for it and
+  // fall back to the plain programs list rather than a search with zero
+  // results.
+  const { data: bbwProgram } = useQuery({
+    queryKey: ['bannedBooksWeekProgram'],
+    queryFn: async () => {
+      const programs = await getReadingPrograms()
+      return programs.find(p => /banned books week/i.test(p.name)) ?? null
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+  const bbwProgramHref = bbwProgram ? '/programs?q=Banned+Books+Week' : '/programs'
 
   const submitMutation = useMutation({
     mutationFn: (data: ReconsiderationRequest) => submitReconsiderationRequest(data),
@@ -155,7 +171,7 @@ export default function BannedBooksPage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              to="/catalog?subject=banned+books"
+              to={bbwProgramHref}
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
             >
               <BookOpen className="w-4 h-4" />
@@ -600,7 +616,7 @@ export default function BannedBooksPage() {
           </p>
           <div className="flex flex-wrap gap-3 items-center">
             <Link
-              to="/programs?q=banned+books+week"
+              to={bbwProgramHref}
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
             >
               <BookOpen className="w-4 h-4" />

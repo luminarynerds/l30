@@ -9,10 +9,14 @@
  * are the conversion path the audit (E2) flagged as missing.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import type { ReactNode } from 'react'
+// tsc-files (pre-commit) type-checks this file in isolation and doesn't see
+// vitest's global setupFiles, so toHaveAttribute needs this import directly
+// (see BannedBooksPage.test.tsx, the first file here to hit this).
+import '@testing-library/jest-dom'
 
 // ---- Mocks --------------------------------------------------------------
 
@@ -29,11 +33,12 @@ vi.mock('../../i18n/I18nContext', () => ({
   }),
 }))
 
-const { getPublicChallengesMock, getPublicStatsMock, getResourcesMock, submitMock } = vi.hoisted(() => ({
+const { getPublicChallengesMock, getPublicStatsMock, getResourcesMock, submitMock, getReadingProgramsMock } = vi.hoisted(() => ({
   getPublicChallengesMock: vi.fn(),
   getPublicStatsMock: vi.fn(),
   getResourcesMock: vi.fn(),
   submitMock: vi.fn(),
+  getReadingProgramsMock: vi.fn(),
 }))
 
 const { CHALLENGE_OUTCOME_LABELS, CHALLENGE_REASON_LABELS } = vi.hoisted(() => ({
@@ -56,6 +61,7 @@ vi.mock('../../api/api', () => ({
   getPublicStats: getPublicStatsMock,
   getIntellectualFreedomResources: getResourcesMock,
   submitReconsiderationRequest: submitMock,
+  getReadingPrograms: getReadingProgramsMock,
   CHALLENGE_OUTCOME_LABELS,
   CHALLENGE_REASON_LABELS,
 }))
@@ -108,19 +114,26 @@ describe('BannedBooksPage E2 CTA wiring', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     // Default: no challenges, no stats, no resources -- isolates the
-    // catalog-CTA + BBW assertions from the data-driven sections.
+    // catalog-CTA + BBW assertions from the data-driven sections. The
+    // seeded Banned Books Week program IS present by default so the two
+    // CTAs below resolve to the filtered programs URL; the fallback test
+    // overrides this to an empty list.
     getPublicChallengesMock.mockResolvedValue([])
     getPublicStatsMock.mockResolvedValue(null)
     getResourcesMock.mockResolvedValue([])
+    getReadingProgramsMock.mockResolvedValue([{ id: 1, name: 'Banned Books Week 2026' }])
   })
 
-  it('renders the hero "Browse Banned Books in Our Catalog" deep-link', () => {
+  it('points the hero "Browse Banned Books in Our Catalog" CTA at the seeded program, not an empty subject query', async () => {
+    // Was /catalog?subject=banned+books -- no "banned books" subject facet
+    // exists in the catalog (0 results live), so it pointed nowhere. The
+    // program's booklist tab is the real browse destination; see task-6
+    // brief. Href resolves once the BBW-program probe query settles.
     render(wrap(<BannedBooksPage />))
-    const link = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
-    expect(link).toBeTruthy()
-    // Single-select sidebar; URL deep-link via ?subject= (see
-    // [[feedback_l30_sidebar_filters_single_select]]).
-    expect(link.getAttribute('href')).toBe('/catalog?subject=banned+books')
+    await waitFor(() => {
+      const link = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
+      expect(link).toHaveAttribute('href', '/programs?q=Banned+Books+Week')
+    })
   })
 
   it('renders the ALA frequently-challenged outbound link with safe target attrs', () => {
@@ -134,15 +147,28 @@ describe('BannedBooksPage E2 CTA wiring', () => {
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
   })
 
-  it('renders the Banned Books Week signup CTA (link variant)', () => {
+  it('points the "Join Banned Books Week" CTA at the programs list filtered to the seeded program', async () => {
+    // Was /programs?q=banned+books+week -- no program matched that query
+    // string against the seeded name "Banned Books Week 2026" (ReadingProgramsPage's
+    // filter is a client-side case-insensitive substring match on name/description,
+    // see src/pages/ReadingProgramsPage.tsx:97-100, so casing alone wasn't the
+    // bug, but the link is corrected to match the real program name anyway).
     render(wrap(<BannedBooksPage />))
-    // The hero "Sign Up for Banned Books Week" jumps to the section anchor;
-    // the section itself renders the "Join Banned Books Week" link to
-    // /programs (closest existing program-signup route, no auth required to
-    // browse). Asserting the section CTA is sufficient.
-    const joinLink = screen.getByRole('link', { name: /Join Banned Books Week/i })
-    expect(joinLink).toBeTruthy()
-    expect(joinLink.getAttribute('href')).toBe('/programs?q=banned+books+week')
+    await waitFor(() => {
+      const joinLink = screen.getByRole('link', { name: /Join Banned Books Week/i })
+      expect(joinLink).toHaveAttribute('href', '/programs?q=Banned+Books+Week')
+    })
+  })
+
+  it('falls back to the plain programs list when no BBW program exists (unseeded fork)', async () => {
+    getReadingProgramsMock.mockResolvedValue([])
+    render(wrap(<BannedBooksPage />))
+    await waitFor(() => {
+      const joinLink = screen.getByRole('link', { name: /Join Banned Books Week/i })
+      expect(joinLink).toHaveAttribute('href', '/programs')
+    })
+    const browseLink = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
+    expect(browseLink).toHaveAttribute('href', '/programs')
   })
 
   it('renders "View in Catalog" link on challenge stories when catalog_item_id is set', async () => {
