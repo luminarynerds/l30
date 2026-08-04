@@ -26,6 +26,7 @@ Run via:
 import argparse
 import asyncio
 import sys
+from datetime import datetime
 from pathlib import Path
 
 backend_path = Path(__file__).parent.parent
@@ -35,12 +36,48 @@ from sqlalchemy import select, update  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 
+import app.services.pen_america_sync_service as pen_svc  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.models.ban_tracker import BanReport, BanSource  # noqa: E402
 from app.services.pen_america_sync_service import (  # noqa: E402
     PenAmericaSyncService,
     parse_csv_records,
 )
+
+
+def _install_month_precision_compat() -> bool:
+    """Teach an unpatched running image to read PEN's month-precision dates.
+
+    This backfill has to be runnable against a backend image built before the
+    parser fix, because scripts/ is bind-mounted into the container while the
+    application code is baked in. Against an old image the imported _parse_date
+    returns None for every PEN date and the backfill would silently update
+    nothing.
+
+    parse_csv_records resolves _parse_date as a module global, so replacing the
+    module attribute is enough. Once the fixed parser is deployed the wrapped
+    call already succeeds and this shim never fires.
+
+    Returns True if the shim is doing real work (i.e. the image is unpatched).
+    """
+    original = pen_svc._parse_date
+    if original("August 2023") is not None:
+        return False
+
+    def _with_month_precision(raw: str):
+        parsed = original(raw)
+        if parsed is not None:
+            return parsed
+        raw = raw.strip()
+        for fmt in ("%B %Y", "%b %Y"):
+            try:
+                return datetime.strptime(raw, fmt).date()
+            except ValueError:
+                continue
+        return None
+
+    pen_svc._parse_date = _with_month_precision
+    return True
 
 
 async def load_records(csv_path: str | None) -> list[dict]:
@@ -50,7 +87,17 @@ async def load_records(csv_path: str | None) -> list[dict]:
     return await PenAmericaSyncService._fetch_data()
 
 
-async def backfill(session: AsyncSession, records: list[dict], apply: bool) -> dict:
+async def backfill(
+    session: AsyncSession,
+    records: list[dict],
+    apply: bool,
+    touched: list[tuple[int, str]] | None = None,
+) -> dict:
+    """Set date_reported on PEN rows that have none.
+
+    touched, if given, collects (row id, ISO date) for every row this would
+    write, so an --apply run leaves a record precise enough to reverse.
+    """
     stats = {
         "records_with_date": 0,
         "records_without_date": 0,
@@ -87,6 +134,8 @@ async def backfill(session: AsyncSession, records: list[dict], apply: bool) -> d
             continue
 
         stats["matched_null_rows"] += len(null_ids)
+        if touched is not None:
+            touched.extend((row_id, parsed.isoformat()) for row_id in null_ids)
         if apply:
             await session.execute(
                 update(BanReport).where(BanReport.id.in_(null_ids)).values(date_reported=parsed)
@@ -104,7 +153,14 @@ async def main() -> int:
     group.add_argument("--dry-run", action="store_true", help="report only, change nothing")
     group.add_argument("--apply", action="store_true", help="write the dates")
     parser.add_argument("--csv", help="read a local CSV instead of fetching the sheet")
+    parser.add_argument(
+        "--id-log",
+        help="write every (id,date) this run would set, so an --apply is reversible",
+    )
     args = parser.parse_args()
+
+    if _install_month_precision_compat():
+        print("running against an unpatched image: month-precision compat shim active")
 
     records = await load_records(args.csv)
     print(f"parsed {len(records)} records from source")
@@ -125,7 +181,8 @@ async def main() -> int:
         null_before = len(before.all())
         print(f"pen_america rows with NULL date_reported before: {null_before}")
 
-        stats = await backfill(session, records, apply=args.apply)
+        touched: list[tuple[int, str]] = []
+        stats = await backfill(session, records, apply=args.apply, touched=touched)
 
         after = await session.execute(
             select(BanReport.id).where(
@@ -136,6 +193,12 @@ async def main() -> int:
         null_after = len(after.all())
 
     await engine.dispose()
+
+    if args.id_log:
+        Path(args.id_log).write_text(
+            "".join(f"{row_id},{iso}\n" for row_id, iso in touched), encoding="utf-8"
+        )
+        print(f"wrote {len(touched)} affected row ids to {args.id_log}")
 
     for key, value in stats.items():
         print(f"  {key}: {value}")

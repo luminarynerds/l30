@@ -8,7 +8,7 @@ Fixing the date parser therefore does nothing for the 10,046 rows already
 imported with a NULL date; only this backfill repairs them.
 """
 
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 from sqlalchemy import select
@@ -137,3 +137,42 @@ async def test_unmatched_sheet_rows_are_counted_not_inserted(db_session):
 
     assert before == after
     assert stats["no_match"] == 2  # the two month-dated rows with no DB match
+
+
+@pytest.mark.asyncio
+async def test_touched_records_every_row_it_would_write(db_session):
+    """The id log must be complete on a dry run, or it cannot reverse an apply."""
+    report = await _make_report(db_session, "Gender Queer", "Maia Kobabe", "FL", "Escambia County")
+    touched: list[tuple[int, str]] = []
+    await backfill(db_session, _records(), apply=False, touched=touched)
+
+    assert touched == [(report.id, "2023-08-01")]
+
+
+def test_compat_shim_fires_only_on_an_unpatched_parser(monkeypatch):
+    """The shim must be a no-op once the real fix is deployed."""
+    import app.services.pen_america_sync_service as pen_svc
+
+    from scripts.backfill_pen_dates import _install_month_precision_compat
+
+    # Current tree carries the fix, so the shim must decline to install.
+    assert _install_month_precision_compat() is False
+
+    # Simulate the pre-fix parser: day-precision only.
+    def _old_parse(raw: str):
+        for fmt in ("%Y-%m-%d", "%B %d, %Y"):
+            try:
+                return datetime.strptime(raw.strip(), fmt).date()
+            except ValueError:
+                continue
+        return None
+
+    monkeypatch.setattr(pen_svc, "_parse_date", _old_parse)
+    assert pen_svc._parse_date("August 2023") is None
+
+    assert _install_month_precision_compat() is True
+    assert pen_svc._parse_date("August 2023") == date(2023, 8, 1)
+    # Day-precision must survive the wrapping.
+    assert pen_svc._parse_date("2023-08-15") == date(2023, 8, 15)
+    # And a season still names no month.
+    assert pen_svc._parse_date("Fall 2023") is None
