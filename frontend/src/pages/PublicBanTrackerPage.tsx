@@ -38,9 +38,7 @@ import { ReportCard } from '@/components/ban-tracker/ReportCard'
 import { CatalogMatchesSection } from '@/components/ban-tracker/CatalogMatchesSection'
 import { MostChallengedSection } from '@/components/ban-tracker/MostChallengedSection'
 import { SubscribeCTA } from '@/components/ban-tracker/SubscribeCTA'
-import { TimelineChart } from '@/components/ban-tracker/TimelineChart'
 import { useBanTracker } from '@/hooks/useBanTracker'
-import { useBanTrackerTimeline } from '@/hooks/useBanTrackerTimeline'
 import { useBranding } from '@/contexts/BrandingContext'
 import { TurnstileWidget } from '@/components/TurnstileWidget'
 import { api } from '@/lib/api-client'
@@ -452,13 +450,6 @@ export default function PublicBanTrackerPage(): React.ReactElement {
     handlePageChange,
   } = useBanTracker()
 
-  const { buckets: timelineBuckets } = useBanTrackerTimeline({
-    state: selectedState,
-    banType: selectedBanType,
-    reasonCategory: selectedReason,
-    source: selectedSource,
-  })
-
   const isEmpty = !!stats && stats.total_reports === 0 && stats.by_state.length === 0
 
   return (
@@ -535,13 +526,14 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         </section>
       )}
 
-      {/* Monthly trend timeline */}
-      {!isEmpty && (
-        <section aria-labelledby="timeline-heading">
-          <h2 id="timeline-heading" className="sr-only">{t('publicBanTracker.monthlyTrend', 'Monthly Trend')}</h2>
-          <TimelineChart buckets={timelineBuckets} />
-        </section>
-      )}
+      {/* Monthly trend timeline: removed 2026-08-04. PEN America publishes
+          challenge dates at month granularity ("August 2023"), which
+          pen_america_sync_service._parse_date cannot read, so 10,046 of
+          10,091 reports carry a NULL date_reported. The chart therefore
+          plotted 45 events across 78 months beside a headline of 10,091 —
+          it read as "bans essentially never happen." Restore this section
+          once the parser accepts month-precision dates and the timeline
+          reflects the full dataset. */}
 
       {/* Subscribe CTA — sign-in pointer or per-user subscription affordance */}
       <SubscribeCTA />
