@@ -57,7 +57,13 @@ elif [ -n "$SKIP_TESTS" ]; then
     echo "deploy-backend: WARNING -- pytest gate SKIPPED (--skip-tests)" >&2
 else
     echo "deploy-backend: running backend pytest suite (gate; expect ~1-2h serial on this host)"
-    _PGPW=$(docker exec l30-database sh -c 'echo $POSTGRES_PASSWORD')
+    # Read the DB password from the env file, NOT from the database
+    # container's env. POSTGRES_PASSWORD is only consumed at initdb, so
+    # after a password rotation the container keeps reporting the OLD
+    # value indefinitely (the container is deliberately not recreated for
+    # a rotation) and this gate fails every chunk on auth. .env is the
+    # source of truth that the running backend itself is configured from.
+    _PGPW=$(grep '^DB_PASSWORD=' "$ENV_FILE" | cut -d= -f2-)
     _RPW=$(docker exec l30-backend sh -c 'echo $REDIS_URL' | sed -E 's#redis://[^:]*:([^@]*)@.*#\1#')
     _ENC=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=""))' "$_RPW")
     # Redis host port moves with compose changes (was 6381, now 6379) --
