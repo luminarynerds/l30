@@ -602,9 +602,14 @@ export default function BannedBooksPage() {
               <hr className="my-5 border-0 border-t border-lsc-border dark:border-earth-700" />
               <blockquote className="font-serif text-lg italic text-lsc-dark/90 dark:text-lsc-cream/90">
                 &ldquo;{bannedBooksWeek.theme}&rdquo;
-                <footer className="mt-1 text-sm not-italic text-lsc-dark/60 dark:text-lsc-cream/60">
+                {/* <cite>, not <footer>: index.css:438 styles every `footer`
+                    as the site footer under .high-contrast (black background,
+                    !important), which rendered this attribution dark-on-black
+                    at 1.15:1. <cite> is the element for a quotation's source
+                    anyway, and it does not collide with that global rule. */}
+                <cite className="mt-1 block text-sm not-italic text-lsc-dark/60 dark:text-lsc-cream/60">
                   {t('bannedBooks.themeAttribution', '2026 campaign theme, Banned Books Week Coalition')}
-                </footer>
+                </cite>
               </blockquote>
               <p className="mt-4 text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80">
                 {t('bannedBooks.freedomReadDayX', {

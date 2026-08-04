@@ -201,7 +201,9 @@ describe('Banned Books Week section', () => {
 
     const attribution = await screen.findByText(/2026 campaign theme, Banned Books Week Coalition/)
     expect(attribution).toBeInTheDocument()
-    expect(attribution.tagName.toLowerCase()).toBe('footer')
+    // <cite>, not <footer>: index.css:438 forces every footer to a black
+    // background under .high-contrast, which rendered this dark-on-black.
+    expect(attribution.tagName.toLowerCase()).toBe('cite')
     // The attribution has to live inside the quote, not just somewhere on the page.
     expect(quote.closest('blockquote')).toContainElement(attribution)
   })
