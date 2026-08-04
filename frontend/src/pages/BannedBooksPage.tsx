@@ -66,11 +66,15 @@ export default function BannedBooksPage() {
   // not an empty catalog subject query or program search. A fork that
   // hasn't run the Task 5 seeder has no such program, so probe for it and
   // fall back to the plain programs list rather than a search with zero
-  // results.
+  // results. active_only: true matches ReadingProgramsPage's own default
+  // filter (ReadingProgramsPage.tsx:26) -- a librarian can deactivate the
+  // program once the week ends, and the destination page would filter it
+  // out even though this probe found it. Filtering the probe the same way
+  // keeps "found" meaning "findable at the destination."
   const { data: bbwProgram } = useQuery({
     queryKey: ['bannedBooksWeekProgram'],
     queryFn: async () => {
-      const programs = await getReadingPrograms()
+      const programs = await getReadingPrograms({ active_only: true })
       return programs.find(p => /banned books week/i.test(p.name)) ?? null
     },
     staleTime: 5 * 60 * 1000,

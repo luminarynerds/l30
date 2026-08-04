@@ -9,7 +9,7 @@
  * are the conversion path the audit (E2) flagged as missing.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, act } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import type { ReactNode } from 'react'
@@ -174,22 +174,51 @@ describe('BannedBooksPage E2 CTA wiring', () => {
     expect(browseLink).toHaveAttribute('href', '/programs')
   })
 
+  it('falls back to the plain programs list when the BBW program exists but has been deactivated', async () => {
+    // ReadingProgramsPage.tsx:26 defaults to { active_only: true }, so a
+    // deactivated program (is_active is real and staff-toggleable, see
+    // reading-programs-api.ts:20) is invisible at the destination even
+    // though it still exists. The probe now asks the same question
+    // (BannedBooksPage.tsx:73: getReadingPrograms({ active_only: true })),
+    // so this mock -- like a real API -- only returns the program on an
+    // unfiltered call. Without the fix, the probe called
+    // getReadingPrograms() with no filters, matched the deactivated
+    // program anyway, and pointed both CTAs at
+    // /programs?q=Banned+Books+Week -- a query the destination then
+    // filters to zero results.
+    getReadingProgramsMock.mockImplementation(async (filters?: { active_only?: boolean }) =>
+      filters?.active_only ? [] : [{ id: 1, name: 'Banned Books Week 2026', is_active: false }]
+    )
+    render(wrap(<BannedBooksPage />))
+    await waitFor(() => expect(getReadingProgramsMock).toHaveBeenCalledWith({ active_only: true }))
+    // The fallback href ('/programs') is identical during the initial
+    // pre-fetch render and after a correctly-filtered empty resolution, so
+    // polling the DOM alone can't tell "never checked" from "checked and
+    // filtered out." Explicitly await the exact call's resolved promise
+    // inside act() so React Query's state update is flushed before the
+    // assertion runs, instead of relying on waitFor happening to poll after
+    // that has already occurred.
+    const activeOnlyCallIndex = getReadingProgramsMock.mock.calls.findIndex(
+      (args) => (args[0] as { active_only?: boolean } | undefined)?.active_only === true
+    )
+    expect(activeOnlyCallIndex).toBeGreaterThan(-1)
+    await act(async () => {
+      await getReadingProgramsMock.mock.results[activeOnlyCallIndex]?.value
+    })
+    const joinLink = screen.getByRole('link', { name: /Join Banned Books Week/i })
+    expect(joinLink).toHaveAttribute('href', '/programs')
+    const browseLink = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
+    expect(browseLink).toHaveAttribute('href', '/programs')
+  })
+
   it('renders "View in Catalog" link on challenge stories when catalog_item_id is set', async () => {
     // getPublicChallenges({query}) -- the shape TransparencyLog (which now
     // renders the story list, see BannedBooksPage.tsx) calls it with --
     // resolves the paginated BookChallengePublicListResponse, not a bare
     // array. See [[project_l30_walkthrough_fixes... TransparencyLog extraction]].
     //
-    // REGRESSION (not stale-test): commit fe98b65a3 added this "View in
-    // Catalog" Link (BannedBooksPage.tsx:~440, inline story rendering at the
-    // time). Commit 494fb1b6c extracted that story-list rendering into the
-    // new shared src/components/banned-books/TransparencyLog.tsx (now used by
-    // BannedBooksPage) but dropped the catalog_item_id Link entirely — verify
-    // with `git show 494fb1b6c^:frontend/src/pages/BannedBooksPage.tsx | grep
-    // "View in Catalog"` (present before) vs `git show 494fb1b6c:...` (gone).
-    // TransparencyLog.tsx's current story <article> (around line 226-273)
-    // has no catalog_item_id branch at all. Left failing per policy; needs a
-    // real fix re-adding the Link to TransparencyLog.tsx, not a test workaround.
+    // TransparencyLog.tsx:256-259 renders this Link when catalog_item_id is
+    // non-null (`to={`/catalog/${challenge.catalog_item_id}`}`).
     getPublicChallengesMock.mockResolvedValue({
       items: [makeChallenge({ id: 7, catalog_item_id: 42 })],
       total: 1,
