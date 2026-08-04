@@ -77,7 +77,10 @@ def _categorize_reason(raw: str) -> str:
     raw_lower = raw.lower()
     if any(kw in raw_lower for kw in ("sexual", "sex", "explicit", "pornograph")):
         return "sexual_content"
-    if any(kw in raw_lower for kw in ("lgbtq", "gay", "lesbian", "trans", "queer", "gender identity", "homosexual")):
+    if any(
+        kw in raw_lower
+        for kw in ("lgbtq", "gay", "lesbian", "trans", "queer", "gender identity", "homosexual")
+    ):
         return "lgbtq"
     if any(kw in raw_lower for kw in ("race", "racial", "racism", "crt", "critical race")):
         return "race"
@@ -92,19 +95,56 @@ def _categorize_reason(raw: str) -> str:
 
 # US state name -> code lookup
 _STATE_NAME_TO_CODE = {
-    "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR",
-    "california": "CA", "colorado": "CO", "connecticut": "CT", "delaware": "DE",
-    "florida": "FL", "georgia": "GA", "hawaii": "HI", "idaho": "ID",
-    "illinois": "IL", "indiana": "IN", "iowa": "IA", "kansas": "KS",
-    "kentucky": "KY", "louisiana": "LA", "maine": "ME", "maryland": "MD",
-    "massachusetts": "MA", "michigan": "MI", "minnesota": "MN", "mississippi": "MS",
-    "missouri": "MO", "montana": "MT", "nebraska": "NE", "nevada": "NV",
-    "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY",
-    "north carolina": "NC", "north dakota": "ND", "ohio": "OH", "oklahoma": "OK",
-    "oregon": "OR", "pennsylvania": "PA", "rhode island": "RI", "south carolina": "SC",
-    "south dakota": "SD", "tennessee": "TN", "texas": "TX", "utah": "UT",
-    "vermont": "VT", "virginia": "VA", "washington": "WA", "west virginia": "WV",
-    "wisconsin": "WI", "wyoming": "WY",
+    "alabama": "AL",
+    "alaska": "AK",
+    "arizona": "AZ",
+    "arkansas": "AR",
+    "california": "CA",
+    "colorado": "CO",
+    "connecticut": "CT",
+    "delaware": "DE",
+    "florida": "FL",
+    "georgia": "GA",
+    "hawaii": "HI",
+    "idaho": "ID",
+    "illinois": "IL",
+    "indiana": "IN",
+    "iowa": "IA",
+    "kansas": "KS",
+    "kentucky": "KY",
+    "louisiana": "LA",
+    "maine": "ME",
+    "maryland": "MD",
+    "massachusetts": "MA",
+    "michigan": "MI",
+    "minnesota": "MN",
+    "mississippi": "MS",
+    "missouri": "MO",
+    "montana": "MT",
+    "nebraska": "NE",
+    "nevada": "NV",
+    "new hampshire": "NH",
+    "new jersey": "NJ",
+    "new mexico": "NM",
+    "new york": "NY",
+    "north carolina": "NC",
+    "north dakota": "ND",
+    "ohio": "OH",
+    "oklahoma": "OK",
+    "oregon": "OR",
+    "pennsylvania": "PA",
+    "rhode island": "RI",
+    "south carolina": "SC",
+    "south dakota": "SD",
+    "tennessee": "TN",
+    "texas": "TX",
+    "utah": "UT",
+    "vermont": "VT",
+    "virginia": "VA",
+    "washington": "WA",
+    "west virginia": "WV",
+    "wisconsin": "WI",
+    "wyoming": "WY",
 }
 _VALID_STATE_CODES = set(_STATE_NAME_TO_CODE.values())
 
@@ -140,8 +180,7 @@ def parse_csv_records(csv_text: str) -> list[dict]:
 
     if header_idx is None:
         logger.error(
-            "CSV missing recognizable header row (need 'title' + 'author'/'state'). "
-            "First row: %s",
+            "CSV missing recognizable header row (need 'title' + 'author'/'state'). First row: %s",
             all_rows[0] if all_rows else "<empty>",
         )
         return []
@@ -154,15 +193,23 @@ def parse_csv_records(csv_text: str) -> list[dict]:
         return []
 
     records: list[dict] = []
-    for row_num, row in enumerate(all_rows[header_idx + 1:], start=header_idx + 2):
+    for row_num, row in enumerate(all_rows[header_idx + 1 :], start=header_idx + 2):
         if not any(cell.strip() for cell in row):
             continue  # skip blank rows
 
-        title = row[col_map["title"]].strip() if "title" in col_map and col_map["title"] < len(row) else ""
+        title = (
+            row[col_map["title"]].strip()
+            if "title" in col_map and col_map["title"] < len(row)
+            else ""
+        )
         if not title:
             continue
 
-        author = row[col_map["author"]].strip() if "author" in col_map and col_map["author"] < len(row) else "Unknown"
+        author = (
+            row[col_map["author"]].strip()
+            if "author" in col_map and col_map["author"] < len(row)
+            else "Unknown"
+        )
 
         record: dict = {
             "title": title,
@@ -213,7 +260,6 @@ def parse_csv_records(csv_text: str) -> list[dict]:
 
 
 class PenAmericaSyncService:
-
     @staticmethod
     async def sync(db: AsyncSession) -> dict:
         stats = {
@@ -322,9 +368,7 @@ class PenAmericaSyncService:
             ) from exc
         except httpx.RequestError as exc:
             logger.error("PEN America fetch request error for %s: %s", url, exc)
-            raise RuntimeError(
-                f"PEN America fetch failed: request error for {url}: {exc}"
-            ) from exc
+            raise RuntimeError(f"PEN America fetch failed: request error for {url}: {exc}") from exc
 
         records = parse_csv_records(csv_text)
         if csv_text.strip() and not records:
