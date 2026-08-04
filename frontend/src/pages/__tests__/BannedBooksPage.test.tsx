@@ -20,6 +20,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 // isolation (tsc-files) and doesn't see that setup file, so the matcher
 // augmentation needs to be visible from this file directly too.
 import '@testing-library/jest-dom'
+import { testAccessibility } from '../../__tests__/utils/accessibility'
 import BannedBooksPage from '../BannedBooksPage'
 
 vi.mock('react-hot-toast', () => ({
@@ -195,9 +196,14 @@ describe('Banned Books Week section', () => {
   it('renders the 2026 theme as an attributed quotation', async () => {
     vi.setSystemTime(new Date(2026, 7, 4))
     renderPage()
-    expect(
-      await screen.findByText(/Let Books Be\. Protect the Freedom to Read\./)
-    ).toBeInTheDocument()
+    const quote = await screen.findByText(/Let Books Be\. Protect the Freedom to Read\./)
+    expect(quote).toBeInTheDocument()
+
+    const attribution = await screen.findByText(/2026 campaign theme, Banned Books Week Coalition/)
+    expect(attribution).toBeInTheDocument()
+    expect(attribution.tagName.toLowerCase()).toBe('footer')
+    // The attribution has to live inside the quote, not just somewhere on the page.
+    expect(quote.closest('blockquote')).toContainElement(attribution)
   })
 
   it('omits the date block entirely once the table has run out', async () => {
@@ -208,6 +214,19 @@ describe('Banned Books Week section', () => {
     // ...but asserts nothing about dates.
     expect(screen.queryByText(/Next:/)).not.toBeInTheDocument()
     expect(screen.queryByText(/2027/)).not.toBeInTheDocument()
+  })
+
+  // color-contrast is disabled here: jsdom does not load the compiled
+  // Tailwind stylesheet or run real layout, so axe cannot compute actual
+  // rendered colors in this environment -- a pass here would not be real
+  // contrast evidence. This checks structure/ARIA/landmarks only. The real
+  // four-state (light/dark/HC light/HC dark) contrast check is a browser
+  // run against the built page, which is Task 7's job once this deploys.
+  it('has no structural axe violations with the BBW date block rendered', async () => {
+    vi.setSystemTime(new Date(2026, 7, 4))
+    const { container } = renderPage()
+    await screen.findByText(/Let Books Be\. Protect the Freedom to Read\./)
+    await testAccessibility(container, { rules: { 'color-contrast': { enabled: false } } })
   })
 
   it('links to a live ALA frequently-challenged page', async () => {

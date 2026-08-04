@@ -7436,7 +7436,8 @@
     "joinBannedBooksWeek": "Join Banned Books Week",
     "learnMoreAboutBannedBooksWeek": "Learn more about Banned Books Week",
     "nextX": "Next: {{date}}",
-    "freedomReadDayX": "Let Freedom Read Day, {{date}}"
+    "freedomReadDayX": "Let Freedom Read Day, {{date}}",
+    "themeAttribution": "2026 campaign theme, Banned Books Week Coalition"
   },
   "betaFeedback": {
     "somethingIsBrokenOrNot": "Something is broken or not working right",

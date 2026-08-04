@@ -7436,7 +7436,8 @@
     "joinBannedBooksWeek": "Participe en la Semana de los Libros Prohibidos",
     "learnMoreAboutBannedBooksWeek": "Más información sobre la Semana de los Libros Prohibidos",
     "nextX": "Próxima: {{date}}",
-    "freedomReadDayX": "Día de la Libertad de Leer, {{date}}"
+    "freedomReadDayX": "Día de la Libertad de Leer, {{date}}",
+    "themeAttribution": "Tema de la campaña 2026, Banned Books Week Coalition"
   },
   "betaFeedback": {
     "somethingIsBrokenOrNot": "Algo está roto o no funciona bien",

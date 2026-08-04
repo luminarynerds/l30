@@ -569,22 +569,24 @@ export default function BannedBooksPage() {
 
       {/* Banned Books Week */}
       <section id="banned-books-week" className="mb-12 scroll-mt-24">
-        <div className="bg-gradient-to-r from-lsc-rose/20 to-lsc-brown/20 dark:from-lsc-rose/30 dark:to-lsc-brown/30 rounded-xl p-6 border border-lsc-rose/20">
-          <div className="flex items-center gap-3 mb-4">
-            <BookOpen className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
-            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              {t('bannedBooks.bannedBooksWeek', 'Banned Books Week')}
-            </h2>
-          </div>
+        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-6">
+          <h2 className="text-xs font-medium uppercase tracking-[0.18em] text-lsc-dark/60 dark:text-lsc-cream/60">
+            {t('bannedBooks.bannedBooksWeek', 'Banned Books Week')}
+          </h2>
+
           {bannedBooksWeek && (
             <>
-              <p className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light mb-2">
-                {t('bannedBooks.nextX', { date: bannedBooksWeek.formatted })}
+              <p className="mt-3 font-serif text-4xl sm:text-5xl font-bold leading-none text-lsc-dark dark:text-lsc-cream">
+                {bannedBooksWeek.formatted}
               </p>
-              <blockquote className="text-lsc-dark/80 dark:text-lsc-cream/90 italic border-l-2 border-lsc-rose/40 pl-3 mb-2">
-                {bannedBooksWeek.theme}
+              <hr className="my-5 border-0 border-t border-lsc-border dark:border-earth-700" />
+              <blockquote className="font-serif text-lg italic text-lsc-dark/90 dark:text-lsc-cream/90">
+                &ldquo;{bannedBooksWeek.theme}&rdquo;
+                <footer className="mt-1 text-sm not-italic text-lsc-dark/60 dark:text-lsc-cream/60">
+                  {t('bannedBooks.themeAttribution', '2026 campaign theme, Banned Books Week Coalition')}
+                </footer>
               </blockquote>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+              <p className="mt-4 text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80">
                 {t('bannedBooks.freedomReadDayX', {
                   date: bannedBooksWeek.freedomReadDay.toLocaleDateString(undefined, {
                     weekday: 'long', month: 'long', day: 'numeric',
