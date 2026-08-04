@@ -144,9 +144,18 @@ async def seed_banned_books_week(db: AsyncSession) -> dict[str, int]:
     added = 0
     missing = 0
     for order, entry in enumerate(BOOKLIST):
+        # order_by(CatalogItem.id) makes the pick deterministic when a title
+        # matches more than one edition (e.g. a hardcover and a large-print
+        # CatalogItem row sharing the same title -- title carries no unique
+        # constraint). Without it, an unordered LIMIT 1 could resolve to a
+        # different row on a later run, inserting a second booklist entry
+        # for the same book and breaking idempotency.
         item = (
             await db.execute(
-                select(CatalogItem).where(CatalogItem.title == entry["title"]).limit(1)
+                select(CatalogItem)
+                .where(CatalogItem.title == entry["title"])
+                .order_by(CatalogItem.id)
+                .limit(1)
             )
         ).scalar_one_or_none()
 
