@@ -140,8 +140,11 @@ describe('BannedBooksPage E2 CTA wiring', () => {
     render(wrap(<BannedBooksPage />))
     const link = screen.getByRole('link', { name: /View Frequently Challenged Books \(ALA\)/i })
     expect(link).toBeTruthy()
+    // Task 2 repointed the page at the live ALA URL (the old
+    // /advocacy/bbooks/frequentlychallengedbooks path 404s) but only
+    // updated BannedBooksPage.test.tsx's assertion, not this file's.
     expect(link.getAttribute('href')).toBe(
-      'https://www.ala.org/advocacy/bbooks/frequentlychallengedbooks',
+      'https://www.ala.org/bbooks/frequentlychallengedbooks/top10',
     )
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
