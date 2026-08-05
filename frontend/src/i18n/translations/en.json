@@ -7432,10 +7432,12 @@
     "emailForFollowup": "Email for Follow-up",
     "iConfirmThatIHave": "I confirm that I have read or viewed the material in its entirety.",
     "bannedBooksWeek": "Banned Books Week",
-    "everyYearDuringTheLast": "Every year during the last week of September, libraries across the country celebrate Banned Books Week - an annual event celebrating the freedom to read. Join us for special displays, discussions, and events highlighting challenged and banned books.",
+    "everyYearDuringTheLast": "Libraries across the country mark Banned Books Week together. We join in with displays, discussions, and events built around the books people have tried to pull off the shelf.",
     "joinBannedBooksWeek": "Join Banned Books Week",
     "learnMoreAboutBannedBooksWeek": "Learn more about Banned Books Week",
-    "nextX": "Next: {{date}}"
+    "nextX": "Next: {{date}}",
+    "freedomReadDayX": "Let Freedom Read Day, {{date}}",
+    "themeAttribution": "2026 campaign theme, Banned Books Week Coalition"
   },
   "betaFeedback": {
     "somethingIsBrokenOrNot": "Something is broken or not working right",
@@ -9656,7 +9658,8 @@
     "anticensorshipAdvocacyLegalSupport": "Anti-censorship advocacy, legal support, and educational materials",
     "makeYourVoiceHeard": "Make Your Voice Heard",
     "theFreedomToReadDepends": "The freedom to read depends on people willing to stand up. Find your elected officials, write a letter, and join the fight against censorship. Our Advocacy Hub gives you the tools to take action.",
-    "visitAdvocacyHub": "Visit Advocacy Hub"
+    "visitAdvocacyHub": "Visit Advocacy Hub",
+    "timelineCoverage": "Most reports here come from PEN America's Index of School Book Bans for the 2023-24 school year, July 2023 through June 2024. Earlier months hold only scattered individual reports, so a low bar means we lack data for that month, not that no books were banned."
   },
   "publicReadingListDetail": {
     "readingListNotFound": "Reading list not found",

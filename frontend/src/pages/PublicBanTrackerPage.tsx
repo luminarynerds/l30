@@ -535,11 +535,17 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         </section>
       )}
 
-      {/* Monthly trend timeline */}
+      {/* Monthly trend timeline. The caption is load-bearing: the bulk of the
+          data is one school year of PEN America reporting, so the months
+          before it are near-empty for want of coverage, not for want of bans.
+          Without saying so the chart reads as "bans started in 2023". */}
       {!isEmpty && (
         <section aria-labelledby="timeline-heading">
           <h2 id="timeline-heading" className="sr-only">{t('publicBanTracker.monthlyTrend', 'Monthly Trend')}</h2>
           <TimelineChart buckets={timelineBuckets} />
+          <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            {t('publicBanTracker.timelineCoverage', 'Most reports here come from PEN America\'s Index of School Book Bans for the 2023-24 school year, July 2023 through June 2024. Earlier months hold only scattered individual reports, so a low bar means we lack data for that month, not that no books were banned.')}
+          </p>
         </section>
       )}
 
