@@ -3,15 +3,14 @@
 
 from enum import StrEnum
 
-from sqlalchemy import (
-    Boolean, Column, DateTime, ForeignKey, Integer, String, Text
-)
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
+from ..core.encryption import EncryptedString, EncryptedText
 
 
 class ChallengeStatus(StrEnum):
@@ -56,10 +55,7 @@ class BookChallenge(TimestampMixin, Base):
 
     # Book information (may or may not link to catalog)
     catalog_item_id = Column(
-        Integer,
-        ForeignKey("catalog_items.id", ondelete="SET NULL"),
-        nullable=True,
-        index=True
+        Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True
     )
     title = Column(String(500), nullable=False)
     author = Column(String(255), nullable=True)
@@ -70,19 +66,24 @@ class BookChallenge(TimestampMixin, Base):
         SQLEnum(ChallengeStatus, values_callable=lambda x: [e.value for e in x]),
         default=ChallengeStatus.RECEIVED,
         nullable=False,
-        index=True
+        index=True,
     )
     primary_reason = Column(
-        SQLEnum(ChallengeReason, values_callable=lambda x: [e.value for e in x]),
-        nullable=False
+        SQLEnum(ChallengeReason, values_callable=lambda x: [e.value for e in x]), nullable=False
     )
     additional_reasons = Column(Text, nullable=True)  # JSON array of additional reasons
-    challenger_complaint = Column(Text, nullable=True)  # Original complaint text
+    # Encrypted at rest: this is a named person's stated objection to a book,
+    # which for a library sits close to circulation data in sensitivity.
+    # Ciphertext is longer than plaintext, hence the widened columns.
+    # SQL equality, LIKE and ORDER BY do not work on these; see
+    # core/encryption.py. The staff search deliberately no longer filters on
+    # challenger_name for that reason.
+    challenger_complaint = Column(EncryptedText, nullable=True)
 
     # Challenger information (optional, for internal tracking only)
-    challenger_name = Column(String(255), nullable=True)
+    challenger_name = Column(EncryptedString(500), nullable=True)
     challenger_is_patron = Column(Boolean, default=True)
-    challenger_contact = Column(String(255), nullable=True)
+    challenger_contact = Column(EncryptedString(500), nullable=True)
 
     # Review process
     date_received = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -90,7 +91,7 @@ class BookChallenge(TimestampMixin, Base):
     outcome = Column(
         SQLEnum(ChallengeOutcome, values_callable=lambda x: [e.value for e in x]),
         default=ChallengeOutcome.PENDING,
-        nullable=False
+        nullable=False,
     )
 
     # Resolution details
@@ -104,16 +105,8 @@ class BookChallenge(TimestampMixin, Base):
     lessons_learned = Column(Text, nullable=True)  # What we learned from this
 
     # Staff who handled the challenge
-    assigned_staff_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
-    resolved_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    assigned_staff_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Metadata
 
@@ -128,20 +121,13 @@ class BookChallengeNote(TimestampMixin, Base):
 
     id = Column(Integer, primary_key=True, index=True)
     challenge_id = Column(
-        Integer,
-        ForeignKey("book_challenges.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        Integer, ForeignKey("book_challenges.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     note = Column(Text, nullable=False)
     is_internal = Column(Boolean, default=True)  # True = staff only, False = can be public
 
-    created_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     challenge = relationship("BookChallenge", backref="notes")
@@ -158,6 +144,8 @@ class IntellectualFreedomResource(TimestampMixin, Base):
     content = Column(Text, nullable=True)  # Markdown content
     url = Column(String(500), nullable=True)  # External link
 
-    resource_type = Column(String(50), nullable=False)  # 'article', 'video', 'external_link', 'policy'
+    resource_type = Column(
+        String(50), nullable=False
+    )  # 'article', 'video', 'external_link', 'policy'
     display_order = Column(Integer, default=0)
     is_active = Column(Boolean, default=True, index=True)

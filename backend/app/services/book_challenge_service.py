@@ -12,8 +12,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..models.book_challenge import (
-    BookChallenge, BookChallengeNote, IntellectualFreedomResource,
-    ChallengeStatus, ChallengeOutcome, ChallengeReason
+    BookChallenge,
+    BookChallengeNote,
+    IntellectualFreedomResource,
+    ChallengeStatus,
+    ChallengeOutcome,
+    ChallengeReason,
 )
 from ..models.user import User
 from ..models.catalog import ItemStatus
@@ -33,6 +37,7 @@ async def _invalidate_stats_cache() -> None:
     except Exception as exc:  # noqa: BLE001
         logger.warning("book_challenges stats cache invalidation failed: %s", exc)
 
+
 # Map challenge outcomes that change catalog item status
 _OUTCOME_TO_STATUS = {
     ChallengeOutcome.RESTRICTED: ItemStatus.restricted,
@@ -43,7 +48,6 @@ logger = get_logger(__name__)
 
 
 class BookChallengeService:
-
     @staticmethod
     async def create_challenge(
         db: AsyncSession,
@@ -96,16 +100,15 @@ class BookChallengeService:
 
         logger.info(
             "Created book challenge %s for '%s' from public reconsideration request",
-            challenge.id, challenge.title
+            challenge.id,
+            challenge.title,
         )
         await _invalidate_stats_cache()
         return challenge
 
     @staticmethod
     async def get_challenge(
-        db: AsyncSession,
-        challenge_id: int,
-        include_notes: bool = False
+        db: AsyncSession, challenge_id: int, include_notes: bool = False
     ) -> BookChallenge | None:
         query = select(BookChallenge).where(BookChallenge.id == challenge_id)
         if include_notes:
@@ -140,10 +143,14 @@ class BookChallengeService:
 
         if search:
             safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            # challenger_name is deliberately absent. It is encrypted at rest,
+            # so an ilike runs against Fernet ciphertext and can never match:
+            # the filter would look like a working name search while silently
+            # returning nothing. Removed rather than left in place. A blind
+            # index can restore the capability if staff ever ask for it.
             search_filter = or_(
                 BookChallenge.title.ilike(f"%{safe_search}%"),
                 BookChallenge.author.ilike(f"%{safe_search}%"),
-                BookChallenge.challenger_name.ilike(f"%{safe_search}%"),
                 BookChallenge.isbn.ilike(f"%{safe_search}%"),
             )
             query = query.where(search_filter)
@@ -181,9 +188,7 @@ class BookChallengeService:
 
         if year is not None:
             base = base.where(extract("year", BookChallenge.date_received) == year)
-            count_base = count_base.where(
-                extract("year", BookChallenge.date_received) == year
-            )
+            count_base = count_base.where(extract("year", BookChallenge.date_received) == year)
         if outcome:
             base = base.where(BookChallenge.outcome == outcome)
             count_base = count_base.where(BookChallenge.outcome == outcome)
@@ -220,7 +225,7 @@ class BookChallengeService:
         db: AsyncSession,
         challenge_id: int,
         update_data: dict[str, Any],
-        resolved_by: User | None = None
+        resolved_by: User | None = None,
     ) -> BookChallenge | None:
         challenge = await BookChallengeService.get_challenge(db, challenge_id)
         if not challenge:
@@ -266,19 +271,23 @@ class BookChallengeService:
         new_outcome = challenge.outcome
 
         if old_status != new_status:
-            old_label = old_status.value if hasattr(old_status, 'value') else str(old_status)
-            new_label = new_status.value if hasattr(new_status, 'value') else str(new_status)
+            old_label = old_status.value if hasattr(old_status, "value") else str(old_status)
+            new_label = new_status.value if hasattr(new_status, "value") else str(new_status)
             timeline_parts.append(f"Status changed from {old_label} to {new_label}")
 
         if old_outcome != new_outcome:
-            old_label = old_outcome.value if hasattr(old_outcome, 'value') else str(old_outcome)
-            new_label = new_outcome.value if hasattr(new_outcome, 'value') else str(new_outcome)
+            old_label = old_outcome.value if hasattr(old_outcome, "value") else str(old_outcome)
+            new_label = new_outcome.value if hasattr(new_outcome, "value") else str(new_outcome)
             timeline_parts.append(f"Outcome changed from {old_label} to {new_label}")
 
         if timeline_parts:
             staff_name = ""
             if resolved_by:
-                staff_name = f" by {resolved_by.first_name} {resolved_by.last_name}" if hasattr(resolved_by, 'first_name') else ""
+                staff_name = (
+                    f" by {resolved_by.first_name} {resolved_by.last_name}"
+                    if hasattr(resolved_by, "first_name")
+                    else ""
+                )
             timeline_note = BookChallengeNote(
                 challenge_id=challenge_id,
                 note=f"{'. '.join(timeline_parts)}{staff_name}.",
@@ -313,13 +322,13 @@ class BookChallengeService:
         challenge_id: int,
         note: str,
         is_internal: bool = True,
-        created_by: User | None = None
+        created_by: User | None = None,
     ) -> BookChallengeNote:
         note_obj = BookChallengeNote(
             challenge_id=challenge_id,
             note=note,
             is_internal=is_internal,
-            created_by_id=created_by.id if created_by else None
+            created_by_id=created_by.id if created_by else None,
         )
         db.add(note_obj)
         await db.commit()
@@ -345,8 +354,9 @@ class BookChallengeService:
 
         # Pending challenges
         pending_result = await db.execute(
-            select(func.count(BookChallenge.id))
-            .where(BookChallenge.outcome == ChallengeOutcome.PENDING)
+            select(func.count(BookChallenge.id)).where(
+                BookChallenge.outcome == ChallengeOutcome.PENDING
+            )
         )
         pending = pending_result.scalar() or 0
 
@@ -354,24 +364,29 @@ class BookChallengeService:
         current_year = datetime.now(timezone.utc).year
         year_start = datetime(current_year, 1, 1, tzinfo=timezone.utc)
         resolved_result = await db.execute(
-            select(func.count(BookChallenge.id))
-            .where(BookChallenge.date_resolved >= year_start)
+            select(func.count(BookChallenge.id)).where(BookChallenge.date_resolved >= year_start)
         )
         resolved_this_year = resolved_result.scalar() or 0
 
         # Outcomes breakdown
         outcomes_result = await db.execute(
-            select(BookChallenge.outcome, func.count(BookChallenge.id))
-            .group_by(BookChallenge.outcome)
+            select(BookChallenge.outcome, func.count(BookChallenge.id)).group_by(
+                BookChallenge.outcome
+            )
         )
-        outcomes = {str(row[0].value if row[0] else "UNKNOWN"): row[1] for row in outcomes_result.all()}
+        outcomes = {
+            str(row[0].value if row[0] else "UNKNOWN"): row[1] for row in outcomes_result.all()
+        }
 
         # Reasons breakdown
         reasons_result = await db.execute(
-            select(BookChallenge.primary_reason, func.count(BookChallenge.id))
-            .group_by(BookChallenge.primary_reason)
+            select(BookChallenge.primary_reason, func.count(BookChallenge.id)).group_by(
+                BookChallenge.primary_reason
+            )
         )
-        reasons = {str(row[0].value if row[0] else "UNKNOWN"): row[1] for row in reasons_result.all()}
+        reasons = {
+            str(row[0].value if row[0] else "UNKNOWN"): row[1] for row in reasons_result.all()
+        }
 
         # Years with at least one is_public challenge -- drives the
         # Transparency Log Year dropdown. Restricted to public rows so the
@@ -415,41 +430,52 @@ class BookChallengeService:
         writer = csv.writer(output)
 
         # Header
-        writer.writerow([
-            "ID", "Title", "Author", "ISBN",
-            "Status", "Primary Reason", "Outcome",
-            "Date Received", "Date Resolved",
-            "Challenger Name", "Challenger Is Patron",
-            "Resolution Summary",
-            "Is Public",
-        ])
+        writer.writerow(
+            [
+                "ID",
+                "Title",
+                "Author",
+                "ISBN",
+                "Status",
+                "Primary Reason",
+                "Outcome",
+                "Date Received",
+                "Date Resolved",
+                "Challenger Name",
+                "Challenger Is Patron",
+                "Resolution Summary",
+                "Is Public",
+            ]
+        )
 
         for c in challenges:
-            writer.writerow([
-                c.id,
-                c.title,
-                c.author or "",
-                c.isbn or "",
-                c.status.value if hasattr(c.status, 'value') else str(c.status),
-                c.primary_reason.value if hasattr(c.primary_reason, 'value') else str(c.primary_reason),
-                c.outcome.value if hasattr(c.outcome, 'value') else str(c.outcome),
-                c.date_received.isoformat() if c.date_received else "",
-                c.date_resolved.isoformat() if c.date_resolved else "",
-                c.challenger_name or "",
-                "Yes" if c.challenger_is_patron else "No",
-                c.resolution_summary or "",
-                "Yes" if c.is_public else "No",
-            ])
+            writer.writerow(
+                [
+                    c.id,
+                    c.title,
+                    c.author or "",
+                    c.isbn or "",
+                    c.status.value if hasattr(c.status, "value") else str(c.status),
+                    c.primary_reason.value
+                    if hasattr(c.primary_reason, "value")
+                    else str(c.primary_reason),
+                    c.outcome.value if hasattr(c.outcome, "value") else str(c.outcome),
+                    c.date_received.isoformat() if c.date_received else "",
+                    c.date_resolved.isoformat() if c.date_resolved else "",
+                    c.challenger_name or "",
+                    "Yes" if c.challenger_is_patron else "No",
+                    c.resolution_summary or "",
+                    "Yes" if c.is_public else "No",
+                ]
+            )
 
         return output.getvalue()
 
 
 class IntellectualFreedomService:
-
     @staticmethod
     async def create_resource(
-        db: AsyncSession,
-        resource_data: dict[str, Any]
+        db: AsyncSession, resource_data: dict[str, Any]
     ) -> IntellectualFreedomResource:
         resource = IntellectualFreedomResource(**resource_data)
         db.add(resource)
@@ -459,20 +485,16 @@ class IntellectualFreedomService:
 
     @staticmethod
     async def get_resource(
-        db: AsyncSession,
-        resource_id: int
+        db: AsyncSession, resource_id: int
     ) -> IntellectualFreedomResource | None:
         result = await db.execute(
-            select(IntellectualFreedomResource)
-            .where(IntellectualFreedomResource.id == resource_id)
+            select(IntellectualFreedomResource).where(IntellectualFreedomResource.id == resource_id)
         )
         return result.scalar_one_or_none()
 
     @staticmethod
     async def list_resources(
-        db: AsyncSession,
-        active_only: bool = True,
-        resource_type: str | None = None
+        db: AsyncSession, active_only: bool = True, resource_type: str | None = None
     ) -> list[IntellectualFreedomResource]:
         query = select(IntellectualFreedomResource)
 
@@ -489,9 +511,7 @@ class IntellectualFreedomService:
 
     @staticmethod
     async def update_resource(
-        db: AsyncSession,
-        resource_id: int,
-        update_data: dict[str, Any]
+        db: AsyncSession, resource_id: int, update_data: dict[str, Any]
     ) -> IntellectualFreedomResource | None:
         resource = await IntellectualFreedomService.get_resource(db, resource_id)
         if not resource:
