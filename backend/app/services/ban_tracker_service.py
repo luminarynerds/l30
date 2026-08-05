@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..models.ban_tracker import BanAlertNotification, BanReport, BanSource
-from ..models.catalog import CatalogItem
+from ..models.catalog import CatalogingStatus, CatalogItem, SensitivityLevel
 from ..models.user import User, UserRole
 from ..core.cache import get_cached, set_cached, invalidate_cache
 
@@ -31,7 +31,6 @@ async def _invalidate_stats_cache() -> None:
 
 
 class BanTrackerService:
-
     @staticmethod
     async def list_reports(
         db: AsyncSession,
@@ -59,9 +58,7 @@ class BanTrackerService:
                 BanReport.title.ilike(pattern) | BanReport.author.ilike(pattern)
             )
 
-        count_result = await db.execute(
-            select(func.count()).select_from(base_query.subquery())
-        )
+        count_result = await db.execute(select(func.count()).select_from(base_query.subquery()))
         total = count_result.scalar_one()
 
         offset = (page - 1) * per_page
@@ -99,9 +96,7 @@ class BanTrackerService:
     async def update_report(
         db: AsyncSession, report_id: int, data_dict: dict
     ) -> Optional[BanReport]:
-        result = await db.execute(
-            select(BanReport).where(BanReport.id == report_id)
-        )
+        result = await db.execute(select(BanReport).where(BanReport.id == report_id))
         report = result.scalar_one_or_none()
         if report is None:
             return None
@@ -116,9 +111,7 @@ class BanTrackerService:
 
     @staticmethod
     async def delete_report(db: AsyncSession, report_id: int) -> bool:
-        result = await db.execute(
-            select(BanReport).where(BanReport.id == report_id)
-        )
+        result = await db.execute(select(BanReport).where(BanReport.id == report_id))
         report = result.scalar_one_or_none()
         if report is None:
             return False
@@ -143,15 +136,11 @@ class BanTrackerService:
         total_result = await db.execute(select(func.count(BanReport.id)))
         total_reports = total_result.scalar_one()
 
-        states_result = await db.execute(
-            select(func.count(BanReport.state.distinct()))
-        )
+        states_result = await db.execute(select(func.count(BanReport.state.distinct())))
         total_states = states_result.scalar_one()
 
         matches_result = await db.execute(
-            select(func.count(BanReport.id)).where(
-                BanReport.catalog_match_id.is_not(None)
-            )
+            select(func.count(BanReport.id)).where(BanReport.catalog_match_id.is_not(None))
         )
         total_catalog_matches = matches_result.scalar_one()
 
@@ -164,10 +153,12 @@ class BanTrackerService:
         by_state = {row[0]: row[1] for row in by_state_result.all()}
 
         by_type_result = await db.execute(
-            select(BanReport.ban_type, func.count(BanReport.id))
-            .group_by(BanReport.ban_type)
+            select(BanReport.ban_type, func.count(BanReport.id)).group_by(BanReport.ban_type)
         )
-        by_type = {row[0].value if hasattr(row[0], 'value') else str(row[0]): row[1] for row in by_type_result.all()}
+        by_type = {
+            row[0].value if hasattr(row[0], "value") else str(row[0]): row[1]
+            for row in by_type_result.all()
+        }
 
         by_reason_result = await db.execute(
             select(BanReport.reason_category, func.count(BanReport.id))
@@ -188,10 +179,24 @@ class BanTrackerService:
 
     @staticmethod
     async def get_all_catalog_matches(db: AsyncSession) -> list[BanReport]:
+        """Ban reports whose matched catalog item an anonymous visitor can open.
+
+        This feeds a public list of jacket covers that link to /catalog/{id}.
+        That route 404s anything not CATALOGED, and anything not PUBLIC, for
+        anonymous users (api/v1/catalog/browse.py). Matching those conditions
+        here is what keeps the two definitions of "in our catalog" from
+        drifting apart: without it the page advertises covers that lead
+        nowhere, which is how 38 of 40 links came to be dead in production.
+        """
         result = await db.execute(
             select(BanReport)
+            .join(CatalogItem, CatalogItem.id == BanReport.catalog_match_id)
             .options(selectinload(BanReport.catalog_match))
-            .where(BanReport.catalog_match_id.is_not(None))
+            .where(
+                BanReport.catalog_match_id.is_not(None),
+                CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
+                CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC,
+            )
             .order_by(BanReport.title)
         )
         return list(result.scalars().all())
@@ -200,20 +205,14 @@ class BanTrackerService:
     async def get_catalog_matches(
         db: AsyncSession, page: int = 1, per_page: int = 20
     ) -> tuple[list[BanReport], int]:
-        base_query = select(BanReport).where(
-            BanReport.catalog_match_id.is_not(None)
-        )
+        base_query = select(BanReport).where(BanReport.catalog_match_id.is_not(None))
 
-        count_result = await db.execute(
-            select(func.count()).select_from(base_query.subquery())
-        )
+        count_result = await db.execute(select(func.count()).select_from(base_query.subquery()))
         total = count_result.scalar_one()
 
         offset = (page - 1) * per_page
         rows_result = await db.execute(
-            base_query.order_by(BanReport.matched_at.desc())
-            .offset(offset)
-            .limit(per_page)
+            base_query.order_by(BanReport.matched_at.desc()).offset(offset).limit(per_page)
         )
         reports = list(rows_result.scalars().all())
 
@@ -299,11 +298,10 @@ class BanTrackerService:
             report.id,
         )
 
-
-
     @staticmethod
     async def trigger_pen_america_sync(db: AsyncSession) -> dict:
         from .pen_america_sync_service import PenAmericaSyncService
+
         result = await PenAmericaSyncService.sync(db)
         await _invalidate_stats_cache()
         return result
@@ -311,14 +309,13 @@ class BanTrackerService:
     @staticmethod
     async def get_sync_status(db: AsyncSession) -> dict:
         from .pen_america_sync_service import PenAmericaSyncService
+
         return await PenAmericaSyncService.get_sync_status(db)
 
-class BanAlertService:
 
+class BanAlertService:
     @staticmethod
-    async def get_unseen_alerts(
-        db: AsyncSession, user_id: int
-    ) -> list[BanAlertNotification]:
+    async def get_unseen_alerts(db: AsyncSession, user_id: int) -> list[BanAlertNotification]:
         result = await db.execute(
             select(BanAlertNotification)
             .options(selectinload(BanAlertNotification.ban_report))
