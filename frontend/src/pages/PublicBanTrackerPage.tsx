@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ShieldAlert,
@@ -39,6 +39,7 @@ import { CatalogMatchesSection } from '@/components/ban-tracker/CatalogMatchesSe
 import { MostChallengedSection } from '@/components/ban-tracker/MostChallengedSection'
 import { SubscribeCTA } from '@/components/ban-tracker/SubscribeCTA'
 import { TimelineChart } from '@/components/ban-tracker/TimelineChart'
+import { windowTimelineBuckets } from '@/components/ban-tracker/timelineWindow'
 import { useBanTracker } from '@/hooks/useBanTracker'
 import { useBanTrackerTimeline } from '@/hooks/useBanTrackerTimeline'
 import { useBranding } from '@/contexts/BrandingContext'
@@ -459,6 +460,11 @@ export default function PublicBanTrackerPage(): React.ReactElement {
     source: selectedSource,
   })
 
+  const windowedBuckets = useMemo(
+    () => windowTimelineBuckets(timelineBuckets),
+    [timelineBuckets],
+  )
+
   const isEmpty = !!stats && stats.total_reports === 0 && stats.by_state.length === 0
 
   return (
@@ -542,9 +548,9 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       {!isEmpty && (
         <section aria-labelledby="timeline-heading">
           <h2 id="timeline-heading" className="sr-only">{t('publicBanTracker.monthlyTrend', 'Monthly Trend')}</h2>
-          <TimelineChart buckets={timelineBuckets} />
+          <TimelineChart buckets={windowedBuckets} />
           <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            {t('publicBanTracker.timelineCoverage', 'Most reports here come from PEN America\'s Index of School Book Bans for the 2023-24 school year, July 2023 through June 2024. Earlier months hold only scattered individual reports, so a low bar means we lack data for that month, not that no books were banned.')}
+            {t('publicBanTracker.timelineCoverage', 'The last 24 months of reporting. Almost all of it comes from PEN America\'s Index of School Book Bans for the 2023-24 school year, July 2023 through June 2024, so a low bar means we lack data for that month rather than that no books were banned. A handful of older reports going back to 2017 are counted in the totals above but fall outside this window.')}
           </p>
         </section>
       )}
