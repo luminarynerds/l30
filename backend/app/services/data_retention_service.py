@@ -52,19 +52,19 @@ JOURNEY_EVENT_RETENTION_DAYS = 90
 AI_CONVERSATION_RETENTION_DAYS = 90  # Delete patron chatbot transcripts after 90 days
 AI_USAGE_LOG_RETENTION_DAYS = 90  # Delete AI tool usage logs after 90 days
 AI_USAGE_LOG_TEXT_SCRUB_DAYS = 30  # Null prompt/response text after 30 days; keep metadata
-DEFAULT_MINOR_RETENTION_MONTHS = 12  # under-18 minor-retention default if no COPPACompliance record exists
+DEFAULT_MINOR_RETENTION_MONTHS = (
+    12  # under-18 minor-retention default if no COPPACompliance record exists
+)
 
 
 def hash_email_for_block(email: str) -> str:
-    salt = settings.secret_key[:16] if hasattr(settings, 'secret_key') else "lsc-email-salt"
+    salt = settings.secret_key[:16] if hasattr(settings, "secret_key") else "lsc-email-salt"
     salted = f"{salt}:{email.lower().strip()}"
     return hashlib.sha256(salted.encode()).hexdigest()
 
 
 async def _get_minor_retention_months(db: AsyncSession) -> int:
-    result = await db.execute(
-        select(COPPACompliance.minor_data_retention_months).limit(1)
-    )
+    result = await db.execute(select(COPPACompliance.minor_data_retention_months).limit(1))
     value = result.scalar_one_or_none()
     return value if value is not None else DEFAULT_MINOR_RETENTION_MONTHS
 
@@ -90,9 +90,7 @@ async def _get_minor_patron_emails(db: AsyncSession, minor_ids: set[int]) -> set
     if not minor_ids:
         return set()
     # Email is encrypted: select the column (auto-decrypted) and lower app-side.
-    result = await db.execute(
-        select(User.email).where(User.id.in_(minor_ids))
-    )
+    result = await db.execute(select(User.email).where(User.id.in_(minor_ids)))
     return {row[0].lower() for row in result.all() if row[0]}
 
 
@@ -143,9 +141,7 @@ async def cleanup_excess_password_history(db: AsyncSession) -> int:
     # Find IDs to delete (rank > keep count)
     ids_to_delete = select(ranked.c.id).where(ranked.c.rn > PASSWORD_HISTORY_KEEP_COUNT)
 
-    result = await db.execute(
-        delete(PasswordHistory).where(PasswordHistory.id.in_(ids_to_delete))
-    )
+    result = await db.execute(delete(PasswordHistory).where(PasswordHistory.id.in_(ids_to_delete)))
     total_deleted = result.rowcount
 
     if total_deleted > 0:
@@ -182,9 +178,7 @@ async def cleanup_expired_consent_tokens(db: AsyncSession) -> int:
 async def cleanup_expired_email_blocks(db: AsyncSession) -> int:
     now = datetime.now(timezone.utc)
 
-    result = await db.execute(
-        delete(DeletedEmail).where(DeletedEmail.block_expires_at < now)
-    )
+    result = await db.execute(delete(DeletedEmail).where(DeletedEmail.block_expires_at < now))
 
     deleted_count = result.rowcount
     if deleted_count > 0:
@@ -196,13 +190,13 @@ async def cleanup_expired_email_blocks(db: AsyncSession) -> int:
 async def cleanup_old_journey_events(db: AsyncSession) -> int:
     cutoff = datetime.now(timezone.utc) - timedelta(days=JOURNEY_EVENT_RETENTION_DAYS)
 
-    result = await db.execute(
-        delete(JourneyEvent).where(JourneyEvent.event_timestamp < cutoff)
-    )
+    result = await db.execute(delete(JourneyEvent).where(JourneyEvent.event_timestamp < cutoff))
 
     deleted_count = result.rowcount
     if deleted_count > 0:
-        logger.info(f"Deleted {deleted_count} journey events older than {JOURNEY_EVENT_RETENTION_DAYS} days")
+        logger.info(
+            f"Deleted {deleted_count} journey events older than {JOURNEY_EVENT_RETENTION_DAYS} days"
+        )
 
     return deleted_count
 
@@ -214,7 +208,9 @@ async def cleanup_old_agent_conversations(db: AsyncSession) -> int:
     )
     deleted_count = result.rowcount
     if deleted_count > 0:
-        logger.info(f"Deleted {deleted_count} agent conversations older than {AI_CONVERSATION_RETENTION_DAYS} days")
+        logger.info(
+            f"Deleted {deleted_count} agent conversations older than {AI_CONVERSATION_RETENTION_DAYS} days"
+        )
     return deleted_count
 
 
@@ -229,15 +225,17 @@ async def cleanup_ai_usage_logs(db: AsyncSession) -> int:
         .values(prompt_preview=None, response_preview=None, system_prompt_used=None)
     )
     if scrub_result.rowcount > 0:
-        logger.info(f"Scrubbed text from {scrub_result.rowcount} AI usage logs older than {AI_USAGE_LOG_TEXT_SCRUB_DAYS} days")
+        logger.info(
+            f"Scrubbed text from {scrub_result.rowcount} AI usage logs older than {AI_USAGE_LOG_TEXT_SCRUB_DAYS} days"
+        )
 
     delete_cutoff = now - timedelta(days=AI_USAGE_LOG_RETENTION_DAYS)
-    result = await db.execute(
-        delete(AIUsageLog).where(AIUsageLog.created_at < delete_cutoff)
-    )
+    result = await db.execute(delete(AIUsageLog).where(AIUsageLog.created_at < delete_cutoff))
     deleted_count = result.rowcount
     if deleted_count > 0:
-        logger.info(f"Deleted {deleted_count} AI usage logs older than {AI_USAGE_LOG_RETENTION_DAYS} days")
+        logger.info(
+            f"Deleted {deleted_count} AI usage logs older than {AI_USAGE_LOG_RETENTION_DAYS} days"
+        )
     return deleted_count
 
 
@@ -278,7 +276,9 @@ async def process_scheduled_deletions(
                 )
             )
             if fines_result.scalars().first():
-                logger.warning(f"Skipping deletion of user {user.id} - unpaid fines acquired during grace period")
+                logger.warning(
+                    f"Skipping deletion of user {user.id} - unpaid fines acquired during grace period"
+                )
                 # Clear the deletion request so staff can review
                 user.deletion_requested_at = None
                 user.deletion_scheduled_for = None
@@ -355,9 +355,7 @@ async def _record_deleted_email(
     now = datetime.now(timezone.utc)
 
     # Check if already exists
-    result = await db.execute(
-        select(DeletedEmail).where(DeletedEmail.email_hash == email_hash)
-    )
+    result = await db.execute(select(DeletedEmail).where(DeletedEmail.email_hash == email_hash))
     existing = result.scalar_one_or_none()
 
     if existing:
@@ -424,11 +422,7 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
     await db.execute(delete(PasswordHistory).where(PasswordHistory.user_id == user_id))
 
     # Cancel and delete holds
-    await db.execute(
-        update(Hold)
-        .where(Hold.user_id == user_id)
-        .values(status="cancelled")
-    )
+    await db.execute(update(Hold).where(Hold.user_id == user_id).values(status="cancelled"))
     await db.execute(delete(Hold).where(Hold.user_id == user_id))
 
     # Delete user content
@@ -447,9 +441,7 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
             )
         )
         await db.execute(
-            delete(EventReview).where(
-                func.lower(EventReview.patron_email) == normalized_email
-            )
+            delete(EventReview).where(func.lower(EventReview.patron_email) == normalized_email)
         )
 
     # Delete room-related records — these lose meaning without the patron.
@@ -470,9 +462,7 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
 
     # Equipment checkouts — delete patron-linked records (FK is SET NULL but the
     # row contains personal lending history, so remove it entirely).
-    await db.execute(
-        delete(EquipmentCheckout).where(EquipmentCheckout.user_id == user_id)
-    )
+    await db.execute(delete(EquipmentCheckout).where(EquipmentCheckout.user_id == user_id))
 
     # Anonymize attendance check-ins so program/event attendance counts remain
     # accurate without retaining patron identifiers or guest contact details.
@@ -495,9 +485,7 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
         )
     )
     await db.execute(
-        update(ComputerSession)
-        .where(ComputerSession.patron_id == user_id)
-        .values(patron_id=None)
+        update(ComputerSession).where(ComputerSession.patron_id == user_id).values(patron_id=None)
     )
 
     # Checkout history: KEEP user_id pointing at the soft-deleted row below.
@@ -506,39 +494,23 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
     # identity link. Setting user_id=None here raised NotNullViolation and
     # rolled back retention deletion for any patron with checkout history
     # (same bug class as the GDPR deletion path, fixed the same way).
-    await db.execute(
-        update(Fine)
-        .where(Fine.user_id == user_id)
-        .values(user_id=None)
-    )
+    await db.execute(update(Fine).where(Fine.user_id == user_id).values(user_id=None))
 
     # Anonymize audit logs (keep the log but remove user reference)
     await db.execute(
-        update(AuditLog)
-        .where(AuditLog.target_user_id == user_id)
-        .values(target_user_id=None)
+        update(AuditLog).where(AuditLog.target_user_id == user_id).values(target_user_id=None)
     )
-    await db.execute(
-        update(AuditLog)
-        .where(AuditLog.admin_id == user_id)
-        .values(admin_id=None)
-    )
+    await db.execute(update(AuditLog).where(AuditLog.admin_id == user_id).values(admin_id=None))
 
     # Anonymize privacy ledger records (keep for compliance, remove user link)
     await db.execute(
-        update(ConsentRecord)
-        .where(ConsentRecord.user_id == user_id)
-        .values(user_id=None)
+        update(ConsentRecord).where(ConsentRecord.user_id == user_id).values(user_id=None)
     )
     await db.execute(
-        update(DataSharingLog)
-        .where(DataSharingLog.user_id == user_id)
-        .values(user_id=None)
+        update(DataSharingLog).where(DataSharingLog.user_id == user_id).values(user_id=None)
     )
     await db.execute(
-        update(DataCorrectionLog)
-        .where(DataCorrectionLog.user_id == user_id)
-        .values(user_id=None)
+        update(DataCorrectionLog).where(DataCorrectionLog.user_id == user_id).values(user_id=None)
     )
 
     # Soft-delete the user record: scrub PII but keep the row so NOT NULL /
@@ -560,9 +532,7 @@ ANONYMIZED_PATRON_EMAIL = "anonymized-patron@system.local"
 
 
 async def get_or_create_anonymized_patron(db: AsyncSession) -> int:
-    result = await db.execute(
-        select(User.id).where(User.email == ANONYMIZED_PATRON_EMAIL)
-    )
+    result = await db.execute(select(User.id).where(User.email == ANONYMIZED_PATRON_EMAIL))
     anon_id = result.scalar_one_or_none()
     if anon_id is not None:
         return anon_id
@@ -594,11 +564,7 @@ async def anonymize_old_checkouts(
     if held_patron_ids:
         conditions.append(Checkout.user_id.notin_(held_patron_ids))
 
-    result = await db.execute(
-        update(Checkout)
-        .where(and_(*conditions))
-        .values(user_id=anon_id)
-    )
+    result = await db.execute(update(Checkout).where(and_(*conditions)).values(user_id=anon_id))
 
     anonymized_count = result.rowcount
     if anonymized_count > 0:
@@ -630,11 +596,7 @@ async def _anonymize_minor_checkouts(
         Checkout.returned_at < cutoff,
     ]
 
-    result = await db.execute(
-        update(Checkout)
-        .where(and_(*conditions))
-        .values(user_id=anon_id)
-    )
+    result = await db.execute(update(Checkout).where(and_(*conditions)).values(user_id=anon_id))
 
     count = result.rowcount
     if count > 0:
@@ -659,9 +621,7 @@ async def anonymize_old_access_logs(
         conditions.append(DatabaseAccessLog.user_id.notin_(held_patron_ids))
 
     result = await db.execute(
-        update(DatabaseAccessLog)
-        .where(and_(*conditions))
-        .values(user_id=None)
+        update(DatabaseAccessLog).where(and_(*conditions)).values(user_id=None)
     )
 
     anonymized_count = result.rowcount
@@ -693,9 +653,7 @@ async def _anonymize_minor_access_logs(
     ]
 
     result = await db.execute(
-        update(DatabaseAccessLog)
-        .where(and_(*conditions))
-        .values(user_id=None)
+        update(DatabaseAccessLog).where(and_(*conditions)).values(user_id=None)
     )
 
     count = result.rowcount
@@ -741,9 +699,12 @@ async def anonymize_old_reading_log_entries(
     if anonymized_count > 0 or held_count > 0:
         logger.info(
             "Reading log retention: anonymized=%d held=%d (cutoff=%s)",
-            anonymized_count, held_count, cutoff.isoformat(),
+            anonymized_count,
+            held_count,
+            cutoff.isoformat(),
         )
     return anonymized_count
+
 
 async def flag_inactive_accounts(db: AsyncSession) -> int:
     cutoff = datetime.now(timezone.utc) - timedelta(days=INACTIVE_ACCOUNT_YEARS * 365)
@@ -801,17 +762,13 @@ async def anonymize_old_event_registrations(
     db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
 ) -> dict:
     cfg = get_settings()
-    cutoff = datetime.now(timezone.utc) - timedelta(
-        days=cfg.event_registration_retention_days
-    )
+    cutoff = datetime.now(timezone.utc) - timedelta(days=cfg.event_registration_retention_days)
 
     # Look up emails for patrons under litigation hold so we can exclude
     # their event registrations (which are keyed on patron_email, not user_id).
     held_emails: set[str] = set()
     if held_patron_ids:
-        email_result = await db.execute(
-            select(User.email).where(User.id.in_(held_patron_ids))
-        )
+        email_result = await db.execute(select(User.email).where(User.id.in_(held_patron_ids)))
         held_emails = {row[0].lower() for row in email_result.all() if row[0]}
 
     # Use end_time when available, otherwise fall back to start_time.
@@ -860,15 +817,10 @@ async def anonymize_old_event_registrations(
                 anonymized += 1
             await db.flush()
     else:
-        ids = [
-            reg_id for reg_id, email in rows
-            if not (email and email.lower() in held_emails)
-        ]
+        ids = [reg_id for reg_id, email in rows if not (email and email.lower() in held_emails)]
         for i in range(0, len(ids), _RETENTION_BATCH_SIZE):
             chunk = ids[i : i + _RETENTION_BATCH_SIZE]
-            res = await db.execute(
-                delete(EventRegistration).where(EventRegistration.id.in_(chunk))
-            )
+            res = await db.execute(delete(EventRegistration).where(EventRegistration.id.in_(chunk)))
             deleted += res.rowcount or 0
             await db.flush()
         held = len(rows) - len(ids)
@@ -961,9 +913,7 @@ async def anonymize_old_attendance_records(
             ids.append(ci_id)
         for i in range(0, len(ids), _RETENTION_BATCH_SIZE):
             chunk = ids[i : i + _RETENTION_BATCH_SIZE]
-            res = await db.execute(
-                delete(AttendanceCheckIn).where(AttendanceCheckIn.id.in_(chunk))
-            )
+            res = await db.execute(delete(AttendanceCheckIn).where(AttendanceCheckIn.id.in_(chunk)))
             deleted += res.rowcount or 0
             await db.flush()
 
@@ -1005,9 +955,7 @@ async def _anonymize_minor_event_registrations(
     # Look up emails under litigation hold to exclude
     held_emails: set[str] = set()
     if held_patron_ids:
-        email_result = await db.execute(
-            select(User.email).where(User.id.in_(held_patron_ids))
-        )
+        email_result = await db.execute(select(User.email).where(User.id.in_(held_patron_ids)))
         held_emails = {row[0].lower() for row in email_result.all() if row[0]}
 
     target_emails = minor_emails - held_emails
@@ -1062,9 +1010,7 @@ async def _anonymize_minor_attendance_records(
     if not minor_ids:
         return 0
 
-    cutoff_date = (
-        datetime.now(timezone.utc) - timedelta(days=retention_months * 30)
-    ).date()
+    cutoff_date = (datetime.now(timezone.utc) - timedelta(days=retention_months * 30)).date()
     target_ids = minor_ids - held_patron_ids
 
     if not target_ids:
@@ -1134,8 +1080,9 @@ _PATRON_SENSITIVE_JOBS = {
 
 async def _get_legal_holds(db: AsyncSession) -> dict[str, bool]:
     result = await db.execute(
-        select(DataRetentionPolicy.data_type, DataRetentionPolicy.has_legal_hold_exception)
-        .where(DataRetentionPolicy.is_active == True)
+        select(DataRetentionPolicy.data_type, DataRetentionPolicy.has_legal_hold_exception).where(
+            DataRetentionPolicy.is_active == True
+        )
     )
     return {row.data_type: row.has_legal_hold_exception for row in result.all()}
 
@@ -1164,14 +1111,16 @@ async def get_litigation_hold_patron_ids(db: AsyncSession) -> set[int]:
 
 async def has_active_litigation_hold(db: AsyncSession, patron_id: int) -> bool:
     result = await db.execute(
-        select(LawEnforcementRequest.id).where(
+        select(LawEnforcementRequest.id)
+        .where(
             and_(
                 LawEnforcementRequest.patron_id == patron_id,
                 LawEnforcementRequest.workflow_status.notin_(
                     [s.value for s in _LE_TERMINAL_STATUSES]
                 ),
             )
-        ).limit(1)
+        )
+        .limit(1)
     )
     return result.scalar_one_or_none() is not None
 
@@ -1259,7 +1208,11 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         minor_jobs = [
             ("minor_checkouts", _anonymize_minor_checkouts, {"minor_ids": minor_ids}),
             ("minor_access_logs", _anonymize_minor_access_logs, {"minor_ids": minor_ids}),
-            ("minor_event_registrations", _anonymize_minor_event_registrations, {"minor_emails": minor_emails}),
+            (
+                "minor_event_registrations",
+                _anonymize_minor_event_registrations,
+                {"minor_emails": minor_emails},
+            ),
             ("minor_attendance", _anonymize_minor_attendance_records, {"minor_ids": minor_ids}),
         ]
 
@@ -1284,6 +1237,7 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
     # #12: Emit per-type deletion counters for monitoring
     try:
         from ..core.metrics import increment
+
         for key, count in results.items():
             if isinstance(count, dict):
                 # New retention summaries report multiple sub-counts.

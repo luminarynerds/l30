@@ -22,6 +22,7 @@ def _get_fernet():
     global _fernet
     if _fernet is None:
         from .config import get_settings
+
         settings = get_settings()
 
         if not settings.pii_encryption_enabled:
@@ -36,6 +37,7 @@ def _get_fernet():
 
         try:
             from cryptography.fernet import Fernet
+
             _fernet = Fernet(settings.pii_encryption_key.encode())
         except (ValueError, TypeError, ImportError) as e:
             logger.error("Failed to initialize Fernet encryption: %s", e)
@@ -48,6 +50,7 @@ def _get_fernet_previous():
     global _fernet_previous
     if _fernet_previous is None:
         from .config import get_settings
+
         settings = get_settings()
 
         if not settings.pii_encryption_key_previous:
@@ -55,6 +58,7 @@ def _get_fernet_previous():
 
         try:
             from cryptography.fernet import Fernet
+
             _fernet_previous = Fernet(settings.pii_encryption_key_previous.encode())
         except (ValueError, TypeError, ImportError) as e:
             logger.error("Failed to initialize previous Fernet encryption key: %s", e)
@@ -68,6 +72,7 @@ def _track_decryption_fallback():
     _decryption_fallback_count += 1
     try:
         from .metrics import increment
+
         increment("pii_decryption_fallback_total")
     except Exception:  # noqa: BLE001  # metrics emission must never affect decryption path
         logger.debug("Failed to emit decryption fallback metric", exc_info=True)
@@ -78,6 +83,7 @@ def _track_decryption_failure():
     _decryption_failure_count += 1
     try:
         from .metrics import increment
+
         increment("pii_decryption_failure_total")
     except Exception:  # noqa: BLE001  # metrics emission must never affect decryption path
         logger.debug("Failed to emit decryption failure metric", exc_info=True)
@@ -151,11 +157,11 @@ def is_encryption_enabled() -> bool:
 
 def generate_encryption_key() -> str:
     from cryptography.fernet import Fernet
+
     return Fernet.generate_key().decode()
 
 
 class EncryptedPIIField:
-
     def __init__(self, storage_attr: str):
         self.storage_attr = storage_attr
 
@@ -172,6 +178,7 @@ class EncryptedPIIField:
 
 def _sqlalchemy_types():
     from sqlalchemy.types import String, TypeDecorator
+
     return String, TypeDecorator
 
 
@@ -221,15 +228,16 @@ class EncryptedDate(_TypeDecorator):
         if not plain:
             return None
         from datetime import date
+
         try:
             return date.fromisoformat(plain)
         except ValueError:
             return None
 
 
-
 def hash_pii(value: str, *, field: str = "") -> str:
     from .config import get_settings
+
     settings = get_settings()
     # PII_HASH_KEY is required whenever PII encryption is enabled (enforced in
     # Settings.validate_pii_encryption_config), so in production the blind index
@@ -243,6 +251,7 @@ def hash_pii(value: str, *, field: str = "") -> str:
 def _get_token_fernet():
     from cryptography.fernet import Fernet
     from .config import get_settings
+
     settings = get_settings()
     # Dedicated token-encryption key so stored vendor API credentials are not
     # encrypted under the same secret that signs sessions. Falls back to
@@ -261,6 +270,7 @@ def encrypt_token(plaintext: str) -> str:
 
 def decrypt_token(ciphertext: str) -> str:
     from cryptography.fernet import InvalidToken
+
     try:
         f = _get_token_fernet()
         return f.decrypt(ciphertext.encode()).decode()
