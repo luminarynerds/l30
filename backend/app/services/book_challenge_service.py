@@ -143,10 +143,14 @@ class BookChallengeService:
 
         if search:
             safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            # challenger_name is deliberately absent. It is encrypted at rest,
+            # so an ilike runs against Fernet ciphertext and can never match:
+            # the filter would look like a working name search while silently
+            # returning nothing. Removed rather than left in place. A blind
+            # index can restore the capability if staff ever ask for it.
             search_filter = or_(
                 BookChallenge.title.ilike(f"%{safe_search}%"),
                 BookChallenge.author.ilike(f"%{safe_search}%"),
-                BookChallenge.challenger_name.ilike(f"%{safe_search}%"),
                 BookChallenge.isbn.ilike(f"%{safe_search}%"),
             )
             query = query.where(search_filter)

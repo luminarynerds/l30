@@ -18,6 +18,7 @@ from ..models.audit_log import AuditAction, AuditLog
 from ..models.cipa_compliance import ComputerSession
 from ..models.circulation import Checkout, Hold
 from ..models.journey_instrumentation import JourneyEvent
+from ..models.book_challenge import BookChallenge
 from ..models.ai_agents import AgentConversation
 from ..models.ai_guardrails import AIUsageLog
 from ..models.computer import ComputerReservation
@@ -52,6 +53,9 @@ JOURNEY_EVENT_RETENTION_DAYS = 90
 AI_CONVERSATION_RETENTION_DAYS = 90  # Delete patron chatbot transcripts after 90 days
 AI_USAGE_LOG_RETENTION_DAYS = 90  # Delete AI tool usage logs after 90 days
 AI_USAGE_LOG_TEXT_SCRUB_DAYS = 30  # Null prompt/response text after 30 days; keep metadata
+CHALLENGER_PII_RETENTION_MONTHS = (
+    12  # null challenger name/contact 12 months after a challenge resolves
+)
 DEFAULT_MINOR_RETENTION_MONTHS = (
     12  # under-18 minor-retention default if no COPPACompliance record exists
 )
@@ -1125,6 +1129,47 @@ async def has_active_litigation_hold(db: AsyncSession, patron_id: int) -> bool:
     return result.scalar_one_or_none() is not None
 
 
+async def purge_resolved_challenger_pii(db: AsyncSession) -> int:
+    """Null challenger identity 12 months after a challenge is resolved.
+
+    The reconsideration form on the public /banned-books page collects a name
+    and contact alongside the objection. Keeping the challenge record forever
+    serves transparency; keeping the identity of the person who filed it does
+    not, so the identity ages out while the record stays.
+
+    challenger_complaint is deliberately NOT purged. It is the substance of the
+    objection and part of the institutional record, and the public transparency
+    output is built from public_title/public_summary rather than from any of
+    these fields, so nothing visible changes.
+
+    Rows with a NULL date_resolved are untouched: the clock starts at
+    resolution, and an open challenge still needs its contact details.
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(days=30 * CHALLENGER_PII_RETENTION_MONTHS)
+
+    result = await db.execute(
+        update(BookChallenge)
+        .where(
+            BookChallenge.date_resolved.is_not(None),
+            BookChallenge.date_resolved < cutoff,
+            or_(
+                BookChallenge.challenger_name.is_not(None),
+                BookChallenge.challenger_contact.is_not(None),
+            ),
+        )
+        .values(challenger_name=None, challenger_contact=None)
+    )
+
+    purged = result.rowcount or 0
+    if purged > 0:
+        logger.info(
+            "Purged challenger identity from %d challenge(s) resolved before %s",
+            purged,
+            cutoff.date(),
+        )
+    return purged
+
+
 async def run_all_retention_jobs(db: AsyncSession) -> dict:
     results: dict = {
         "refresh_tokens_deleted": 0,
@@ -1141,6 +1186,7 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         "attendance_records_retention": {},
         "access_logs_anonymized": 0,
         "reading_logs_anonymized": 0,
+        "challenger_pii_purged": 0,
         "minor_records_anonymized": 0,
     }
 
@@ -1169,6 +1215,7 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         ("attendance_records_retention", anonymize_old_attendance_records),
         ("access_logs_anonymized", anonymize_old_access_logs),
         ("reading_logs_anonymized", anonymize_old_reading_log_entries),
+        ("challenger_pii_purged", purge_resolved_challenger_pii),
     ]
 
     # Query legal holds once for all jobs

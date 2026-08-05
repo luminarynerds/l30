@@ -177,12 +177,12 @@ class EncryptedPIIField:
 
 
 def _sqlalchemy_types():
-    from sqlalchemy.types import String, TypeDecorator
+    from sqlalchemy.types import String, Text, TypeDecorator
 
-    return String, TypeDecorator
+    return String, Text, TypeDecorator
 
 
-_String, _TypeDecorator = _sqlalchemy_types()
+_String, _Text, _TypeDecorator = _sqlalchemy_types()
 
 
 class EncryptedString(_TypeDecorator):
@@ -197,6 +197,26 @@ class EncryptedString(_TypeDecorator):
     """
 
     impl = _String
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        return encrypt_pii(value)
+
+    def process_result_value(self, value, dialect):
+        return decrypt_pii(value)
+
+
+class EncryptedText(_TypeDecorator):
+    """EncryptedString for a TEXT column.
+
+    Same behaviour; the only difference is the underlying type, so a free-text
+    column stays TEXT in the database instead of becoming an unbounded VARCHAR
+    when it gains encryption. Keeping the declared type and the real column in
+    step is what stops a later schema-drift check reporting a change nobody
+    made. Ciphertext is longer than plaintext, and TEXT has no length to widen.
+    """
+
+    impl = _Text
     cache_ok = True
 
     def process_bind_param(self, value, dialect):

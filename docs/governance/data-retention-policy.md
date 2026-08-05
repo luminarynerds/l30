@@ -33,6 +33,22 @@ These are what L30 does today. Verify before publishing — citations point to s
 | Consent ledger | Immutable. Each consent grant or withdrawal recorded; never modified | `app/models/privacy_ledger.py` `ConsentRecord` |
 | Compliance audit log | Hash-chained, tamper-evident; previous-hash linkage validates each entry | `app/models/unified_compliance_audit.py` `previous_hash` |
 | Account deletion requests | Patron-initiated deletion is logged, then user data is removed or anonymized | `app/services/data_retention_service.py` `process_scheduled_deletions`, `_delete_user_data` |
+| Book challenge: challenger identity | Name and contact nulled twelve months after the challenge is resolved. The challenge record, the objection text, and the public summary are retained permanently for transparency | `app/services/data_retention_service.py` `purge_resolved_challenger_pii`, `CHALLENGER_PII_RETENTION_MONTHS = 12` |
+| Book challenge: objection text | Retained permanently. Encrypted at rest, never shown publicly; the public page is built from the sanitized summary instead | `app/models/book_challenge.py` `challenger_complaint` |
+
+## Book challenges
+
+`[LIBRARY POLICY DECISION]` A patron who objects to a book fills in the reconsideration form on the public banned-books page. That record is what a named person thinks about a book, which for a library sits close to circulation data in sensitivity.
+
+L30 encrypts the challenger's name, contact and objection at rest, and nulls the name and contact twelve months after the challenge is resolved. The challenge itself is kept permanently: a library's record of what was challenged and how it was handled is the point of the transparency page.
+
+The clock starts at resolution, not at submission, so an open challenge keeps the contact details staff need to correspond about it.
+
+- [ ] Default: purge challenger name and contact twelve months after resolution (L30 default behavior).
+- [ ] Stricter: purge at the moment of resolution.
+- [ ] Longer: retain for the library's general correspondence-retention period, if counsel advises the challenge file is a public record in `{{state}}`.
+
+`[ATTORNEY REVIEW REQUIRED]` In some states a completed reconsideration file is itself a public record with a statutory retention period that overrides this default. Counsel must confirm before the shorter cycle is adopted.
 
 ## Reading history
 

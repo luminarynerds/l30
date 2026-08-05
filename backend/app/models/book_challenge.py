@@ -10,6 +10,7 @@ from sqlalchemy.sql import func
 from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
+from ..core.encryption import EncryptedString, EncryptedText
 
 
 class ChallengeStatus(StrEnum):
@@ -71,12 +72,18 @@ class BookChallenge(TimestampMixin, Base):
         SQLEnum(ChallengeReason, values_callable=lambda x: [e.value for e in x]), nullable=False
     )
     additional_reasons = Column(Text, nullable=True)  # JSON array of additional reasons
-    challenger_complaint = Column(Text, nullable=True)  # Original complaint text
+    # Encrypted at rest: this is a named person's stated objection to a book,
+    # which for a library sits close to circulation data in sensitivity.
+    # Ciphertext is longer than plaintext, hence the widened columns.
+    # SQL equality, LIKE and ORDER BY do not work on these; see
+    # core/encryption.py. The staff search deliberately no longer filters on
+    # challenger_name for that reason.
+    challenger_complaint = Column(EncryptedText, nullable=True)
 
     # Challenger information (optional, for internal tracking only)
-    challenger_name = Column(String(255), nullable=True)
+    challenger_name = Column(EncryptedString(500), nullable=True)
     challenger_is_patron = Column(Boolean, default=True)
-    challenger_contact = Column(String(255), nullable=True)
+    challenger_contact = Column(EncryptedString(500), nullable=True)
 
     # Review process
     date_received = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
