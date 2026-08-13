@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """record_transition: clock-in must not be silent; clock-out closes dangling breaks."""
+
 import pytest
 from datetime import date, datetime, time, timedelta, timezone
 from fastapi import HTTPException
@@ -66,9 +67,13 @@ async def test_record_transition_raises_on_db_error(test_db, test_staff, monkeyp
 @pytest.mark.asyncio
 async def test_clock_out_closes_dangling_break(test_db, test_staff):
     t0 = datetime.now(timezone.utc)
-    await record_transition(test_db, test_staff.id, "off_duty", "available", t0)            # clock in
-    await record_transition(test_db, test_staff.id, "available", "on_break", t0 + timedelta(minutes=60))  # break start, no end
-    out = await record_transition(test_db, test_staff.id, "on_break", "off_duty", t0 + timedelta(minutes=90))  # clock out while on break
+    await record_transition(test_db, test_staff.id, "off_duty", "available", t0)  # clock in
+    await record_transition(
+        test_db, test_staff.id, "available", "on_break", t0 + timedelta(minutes=60)
+    )  # break start, no end
+    out = await record_transition(
+        test_db, test_staff.id, "on_break", "off_duty", t0 + timedelta(minutes=90)
+    )  # clock out while on break
     # 90 min elapsed, 30 min of open break => 60 min worked, not 90.
     assert out.entry_type == TimeEntryType.CLOCK_OUT
     assert out.duration_minutes == pytest.approx(60.0, abs=0.5)
@@ -90,7 +95,9 @@ async def test_clock_in_idempotent_when_already_clocked_in(test_db, test_staff):
     now = datetime.now(timezone.utc)
     first = await record_transition(test_db, test_staff.id, "off_duty", "available", now)
     assert first is not None and first.entry_type == TimeEntryType.CLOCK_IN
-    second = await record_transition(test_db, test_staff.id, "available", "available", now + timedelta(minutes=5))
+    second = await record_transition(
+        test_db, test_staff.id, "available", "available", now + timedelta(minutes=5)
+    )
     assert second is None
 
 
@@ -98,9 +105,13 @@ async def test_clock_in_idempotent_when_already_clocked_in(test_db, test_staff):
 async def test_break_end_closes_open_break(test_db, test_staff):
     """available after on_break, with an open break today, records a BREAK_END."""
     t0 = datetime.now(timezone.utc)
-    await record_transition(test_db, test_staff.id, "off_duty", "available", t0)                          # clock in
-    await record_transition(test_db, test_staff.id, "available", "on_break", t0 + timedelta(minutes=30))  # break start
-    be = await record_transition(test_db, test_staff.id, "on_break", "available", t0 + timedelta(minutes=45))  # break end
+    await record_transition(test_db, test_staff.id, "off_duty", "available", t0)  # clock in
+    await record_transition(
+        test_db, test_staff.id, "available", "on_break", t0 + timedelta(minutes=30)
+    )  # break start
+    be = await record_transition(
+        test_db, test_staff.id, "on_break", "available", t0 + timedelta(minutes=45)
+    )  # break end
     assert be is not None
     assert be.entry_type == TimeEntryType.BREAK_END
     assert be.duration_minutes == pytest.approx(15.0, abs=0.5)
@@ -121,8 +132,12 @@ async def test_reclock_in_after_clock_out_starts_second_segment(test_db, test_st
     """An accidental clock-out or a split shift must not lock out the rest of the
     day: 'available' after a clock-out opens a second segment."""
     await record_transition(test_db, test_staff.id, "off_duty", "available", T0)
-    await record_transition(test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=3))
-    again = await record_transition(test_db, test_staff.id, "off_duty", "available", T0 + timedelta(hours=5))
+    await record_transition(
+        test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=3)
+    )
+    again = await record_transition(
+        test_db, test_staff.id, "off_duty", "available", T0 + timedelta(hours=5)
+    )
     assert again is not None
     assert again.entry_type == TimeEntryType.CLOCK_IN
 
@@ -131,9 +146,13 @@ async def test_reclock_in_after_clock_out_starts_second_segment(test_db, test_st
 async def test_duplicate_clock_out_conflicts_and_writes_no_row(test_db, test_staff):
     """A stale tab's second clock-out must not extend paid hours: no row, 409."""
     await record_transition(test_db, test_staff.id, "off_duty", "available", T0)
-    await record_transition(test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=4))
+    await record_transition(
+        test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=4)
+    )
     with pytest.raises(HTTPException) as exc:
-        await record_transition(test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=6))
+        await record_transition(
+            test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=6)
+        )
     assert exc.value.status_code == 409
     assert len(await _entries(test_db, test_staff.id, TimeEntryType.CLOCK_OUT)) == 1
 
@@ -160,8 +179,12 @@ async def test_break_start_without_clock_in_conflicts_and_writes_no_row(test_db,
 async def test_duplicate_break_start_is_noop(test_db, test_staff):
     """A second on_break while a break is already open writes no extra row."""
     await record_transition(test_db, test_staff.id, "off_duty", "available", T0)
-    await record_transition(test_db, test_staff.id, "available", "on_break", T0 + timedelta(hours=2))
-    second = await record_transition(test_db, test_staff.id, "on_break", "on_break", T0 + timedelta(hours=2, minutes=1))
+    await record_transition(
+        test_db, test_staff.id, "available", "on_break", T0 + timedelta(hours=2)
+    )
+    second = await record_transition(
+        test_db, test_staff.id, "on_break", "on_break", T0 + timedelta(hours=2, minutes=1)
+    )
     assert second is None
     assert len(await _entries(test_db, test_staff.id, TimeEntryType.BREAK_START)) == 1
 
@@ -170,14 +193,18 @@ async def test_duplicate_break_start_is_noop(test_db, test_staff):
 async def test_orphan_break_start_does_not_hijack_clock_in(test_db, test_staff):
     """A stray BREAK_START with no clock-in (legacy/manual row) must not turn the
     next 'available' into a BREAK_END -- it should clock in directly."""
-    test_db.add(StaffTimeEntry(
-        staff_id=test_staff.id,
-        entry_type=TimeEntryType.BREAK_START,
-        recorded_at=T0,
-        shift_date=date(2026, 6, 9),
-    ))
+    test_db.add(
+        StaffTimeEntry(
+            staff_id=test_staff.id,
+            entry_type=TimeEntryType.BREAK_START,
+            recorded_at=T0,
+            shift_date=date(2026, 6, 9),
+        )
+    )
     await test_db.flush()
-    entry = await record_transition(test_db, test_staff.id, "off_duty", "available", T0 + timedelta(hours=1))
+    entry = await record_transition(
+        test_db, test_staff.id, "off_duty", "available", T0 + timedelta(hours=1)
+    )
     assert entry is not None
     assert entry.entry_type == TimeEntryType.CLOCK_IN
 
@@ -186,8 +213,8 @@ async def test_orphan_break_start_does_not_hijack_clock_in(test_db, test_staff):
 async def test_cross_midnight_clock_out_closes_prior_day_segment(test_db, test_staff):
     """A clock-out after local midnight pairs with the prior local day's open
     segment instead of writing an orphan on the new date."""
-    t_in = _utc(2026, 6, 10, 1, 0)    # 2026-06-09 21:00 EDT
-    t_out = _utc(2026, 6, 10, 6, 0)   # 2026-06-10 02:00 EDT
+    t_in = _utc(2026, 6, 10, 1, 0)  # 2026-06-09 21:00 EDT
+    t_out = _utc(2026, 6, 10, 6, 0)  # 2026-06-10 02:00 EDT
     await record_transition(test_db, test_staff.id, "off_duty", "available", t_in)
     out = await record_transition(test_db, test_staff.id, "available", "off_duty", t_out)
     assert out.entry_type == TimeEntryType.CLOCK_OUT
@@ -199,9 +226,9 @@ async def test_cross_midnight_clock_out_closes_prior_day_segment(test_db, test_s
 async def test_cross_midnight_break_end_buckets_to_prior_day(test_db, test_staff):
     """A break ended after local midnight closes the prior day's open break, not
     a phantom next-day clock-in."""
-    t_in = _utc(2026, 6, 10, 1, 0)            # 2026-06-09 21:00 EDT
-    t_bs = _utc(2026, 6, 10, 3, 50)           # 2026-06-09 23:50 EDT
-    t_be = _utc(2026, 6, 10, 4, 10)           # 2026-06-10 00:10 EDT
+    t_in = _utc(2026, 6, 10, 1, 0)  # 2026-06-09 21:00 EDT
+    t_bs = _utc(2026, 6, 10, 3, 50)  # 2026-06-09 23:50 EDT
+    t_be = _utc(2026, 6, 10, 4, 10)  # 2026-06-10 00:10 EDT
     await record_transition(test_db, test_staff.id, "off_duty", "available", t_in)
     await record_transition(test_db, test_staff.id, "available", "on_break", t_bs)
     be = await record_transition(test_db, test_staff.id, "on_break", "available", t_be)
@@ -215,7 +242,9 @@ async def test_cross_midnight_break_end_buckets_to_prior_day(test_db, test_staff
 async def test_next_morning_clock_in_is_fresh_despite_dangling_punch(test_db, test_staff):
     """Yesterday's forgotten clock-out must not block or absorb a next-morning
     clock-in once the new local day has begun."""
-    await record_transition(test_db, test_staff.id, "off_duty", "available", T0)  # 06-09, never clocked out
+    await record_transition(
+        test_db, test_staff.id, "off_duty", "available", T0
+    )  # 06-09, never clocked out
     morning = _utc(2026, 6, 10, 13, 0)  # 2026-06-10 09:00 EDT
     entry = await record_transition(test_db, test_staff.id, "available", "available", morning)
     assert entry is not None
@@ -227,11 +256,19 @@ async def test_next_morning_clock_in_is_fresh_despite_dangling_punch(test_db, te
 async def test_sync_sums_split_shift_segments(test_db, test_staff):
     """actual_hours covers each segment's own span, never the off-clock gap."""
     shift = await _make_shift(test_db, test_staff.id, date(2026, 6, 9))
-    await record_transition(test_db, test_staff.id, "off_duty", "available", T0)                          # 09:00
-    await record_transition(test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=3))     # 12:00
-    await record_transition(test_db, test_staff.id, "off_duty", "available", T0 + timedelta(hours=8))     # 17:00
-    out2 = await record_transition(test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=10))  # 19:00
-    assert out2.duration_minutes == pytest.approx(120.0, abs=0.5)  # second segment only, not the 10h span
+    await record_transition(test_db, test_staff.id, "off_duty", "available", T0)  # 09:00
+    await record_transition(
+        test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=3)
+    )  # 12:00
+    await record_transition(
+        test_db, test_staff.id, "off_duty", "available", T0 + timedelta(hours=8)
+    )  # 17:00
+    out2 = await record_transition(
+        test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=10)
+    )  # 19:00
+    assert out2.duration_minutes == pytest.approx(
+        120.0, abs=0.5
+    )  # second segment only, not the 10h span
     await test_db.refresh(shift)
     assert shift.actual_hours == pytest.approx(5.0, abs=0.01)
     assert shift.status == ShiftStatus.COMPLETED
@@ -245,7 +282,9 @@ async def test_sync_clears_actuals_when_only_clock_out_deleted(test_db, test_sta
     COMPLETED so payroll cannot pay the stale hours."""
     shift = await _make_shift(test_db, test_staff.id, date(2026, 6, 9))
     await record_transition(test_db, test_staff.id, "off_duty", "available", T0)
-    out = await record_transition(test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=4))
+    out = await record_transition(
+        test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=4)
+    )
     await test_db.refresh(shift)
     assert shift.status == ShiftStatus.COMPLETED
     assert shift.actual_hours == pytest.approx(4.0, abs=0.01)
@@ -276,21 +315,29 @@ async def test_null_duration_break_end_deducted_by_pairing(test_db, test_staff):
     span from worked time and actual_hours."""
     shift = await _make_shift(test_db, test_staff.id, date(2026, 6, 9))
     await record_transition(test_db, test_staff.id, "off_duty", "available", T0)
-    test_db.add(StaffTimeEntry(
-        staff_id=test_staff.id,
-        entry_type=TimeEntryType.BREAK_START,
-        recorded_at=T0 + timedelta(hours=2),
-        shift_date=date(2026, 6, 9),
-    ))
-    test_db.add(StaffTimeEntry(
-        staff_id=test_staff.id,
-        entry_type=TimeEntryType.BREAK_END,
-        recorded_at=T0 + timedelta(hours=2, minutes=30),
-        shift_date=date(2026, 6, 9),
-        duration_minutes=None,
-    ))
+    test_db.add(
+        StaffTimeEntry(
+            staff_id=test_staff.id,
+            entry_type=TimeEntryType.BREAK_START,
+            recorded_at=T0 + timedelta(hours=2),
+            shift_date=date(2026, 6, 9),
+        )
+    )
+    test_db.add(
+        StaffTimeEntry(
+            staff_id=test_staff.id,
+            entry_type=TimeEntryType.BREAK_END,
+            recorded_at=T0 + timedelta(hours=2, minutes=30),
+            shift_date=date(2026, 6, 9),
+            duration_minutes=None,
+        )
+    )
     await test_db.flush()
-    out = await record_transition(test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=8))
-    assert out.duration_minutes == pytest.approx(450.0, abs=0.5)  # 8h minus the 30-min backfilled break
+    out = await record_transition(
+        test_db, test_staff.id, "available", "off_duty", T0 + timedelta(hours=8)
+    )
+    assert out.duration_minutes == pytest.approx(
+        450.0, abs=0.5
+    )  # 8h minus the 30-min backfilled break
     await test_db.refresh(shift)
     assert shift.actual_hours == pytest.approx(7.5, abs=0.01)
