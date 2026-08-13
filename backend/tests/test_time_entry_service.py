@@ -66,7 +66,7 @@ async def test_record_transition_raises_on_db_error(test_db, test_staff, monkeyp
 
 @pytest.mark.asyncio
 async def test_clock_out_closes_dangling_break(test_db, test_staff):
-    t0 = datetime.now(timezone.utc)
+    t0 = T0
     await record_transition(test_db, test_staff.id, "off_duty", "available", t0)  # clock in
     await record_transition(
         test_db, test_staff.id, "available", "on_break", t0 + timedelta(minutes=60)
@@ -92,7 +92,7 @@ async def test_clock_in_when_presence_stale_available(test_db, test_staff):
 @pytest.mark.asyncio
 async def test_clock_in_idempotent_when_already_clocked_in(test_db, test_staff):
     """Going 'available' again after a clock-in today must not create a duplicate."""
-    now = datetime.now(timezone.utc)
+    now = T0
     first = await record_transition(test_db, test_staff.id, "off_duty", "available", now)
     assert first is not None and first.entry_type == TimeEntryType.CLOCK_IN
     second = await record_transition(
@@ -104,7 +104,7 @@ async def test_clock_in_idempotent_when_already_clocked_in(test_db, test_staff):
 @pytest.mark.asyncio
 async def test_break_end_closes_open_break(test_db, test_staff):
     """available after on_break, with an open break today, records a BREAK_END."""
-    t0 = datetime.now(timezone.utc)
+    t0 = T0
     await record_transition(test_db, test_staff.id, "off_duty", "available", t0)  # clock in
     await record_transition(
         test_db, test_staff.id, "available", "on_break", t0 + timedelta(minutes=30)
