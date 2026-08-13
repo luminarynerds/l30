@@ -219,7 +219,10 @@ async def bulk_checkout(test_db, sample_partner, staff_user):
         status="active",
         requestor_name="Mrs. Johnson",
         requestor_email="mjohnson@lincoln.edu",
-        checkout_date=date.today() - timedelta(days=5),
+        # Clamp to month start: the statistics endpoint windows on the calendar
+        # month, so "5 days ago" lands in the prior month on the 1st-5th and
+        # zeroes bulk_items_checked_out.
+        checkout_date=max(date.today() - timedelta(days=5), date.today().replace(day=1)),
         due_date=date.today() + timedelta(days=23),
         total_items=30,
         processed_by_id=staff_user.id,
@@ -262,7 +265,10 @@ async def institutional_card(test_db, sample_partner, staff_user):
         card_name="Lincoln Elementary Card",
         status="active",
         checkout_limit=100,
-        issued_date=date.today() - timedelta(days=7),
+        # Clamp to month start: statistics windows on the calendar month, so
+        # "7 days ago" is the prior month on the 1st-7th and zeroes
+        # institutional_cards_issued.
+        issued_date=max(date.today() - timedelta(days=7), date.today().replace(day=1)),
         issued_by_id=staff_user.id,
     )
     test_db.add(card)
@@ -505,7 +511,7 @@ class TestOutreachStatistics:
         data = response.json()
 
         assert data["institutional_cards_active"] >= 1
-        # Card was issued 7 days ago, should be in this month
+        # Fixture clamps issued_date into the current calendar month
         assert data["institutional_cards_issued"] >= 1
 
     @pytest.mark.asyncio

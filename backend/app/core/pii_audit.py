@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from app.core.logging import get_logger
 from datetime import datetime, timezone
-from typing import Any, Sequence
+from typing import TYPE_CHECKING, Any, Sequence
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import ARRAY, JSON
@@ -14,7 +14,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import func
 
 from ..core.database import Base
-from ..models.user import UserRole
+
+# Deferred: app.models.__init__ imports app.models.pii_access_log, which
+# re-exports PIIAccessLog from this module. Importing app.models at module
+# scope here closes that loop and breaks collection whenever this module is
+# imported first (a test chunk starting with test_pii_access_log_service.py).
+if TYPE_CHECKING:
+    from ..models.user import UserRole
 
 logger = get_logger(__name__)
 
@@ -23,8 +29,8 @@ logger = get_logger(__name__)
 # Database model
 # ---------------------------------------------------------------------------
 
-class PIIAccessLog(Base):
 
+class PIIAccessLog(Base):
     __tablename__ = "pii_access_log"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -60,6 +66,7 @@ class PIIAccessLog(Base):
 # Logging helper
 # ---------------------------------------------------------------------------
 
+
 async def log_pii_access(
     *,
     db: AsyncSession | None = None,
@@ -72,6 +79,8 @@ async def log_pii_access(
     ip_address: str | None = None,
     additional_context: dict[str, Any] | None = None,
 ) -> None:
+    from ..models.user import UserRole  # runtime import, deferred per the guard above
+
     role_str = user_role.value if isinstance(user_role, UserRole) else str(user_role)
 
     log_entry = {
