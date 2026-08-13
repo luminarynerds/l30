@@ -11,7 +11,7 @@
 set -eu
 
 CHUNK_SIZE=5
-CHUNK_TIMEOUT=900
+CHUNK_TIMEOUT=${CHUNK_TIMEOUT:-1800}
 # Files heavy enough (many parametrized DB+Redis+bcrypt cases) to blow the
 # per-chunk timeout even alone if bundled with CHUNK_SIZE-1 other files --
 # confirmed 2026-07-09 (test_off_button_matrix.py alone took ~617s). Each
