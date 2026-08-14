@@ -12,6 +12,11 @@ Licensed under AGPL-3.0. Live demo at [l30.org](https://l30.org).
 - **Frontend app** (`frontend/`): React + Vite + Tailwind.
 - **Ops config** (`docker-compose.yml`, `nginx/`): containerized production-style runtime.
 
+## Documentation
+
+Start with the [documentation guide](docs/README.md) to find material for
+developers, library staff, administrators, and operators.
+
 ## Quick Start for Other Libraries
 
 Want to run your own instance? You do not need the source code. Download
@@ -102,4 +107,4 @@ Vite default URL is `http://localhost:5173`.
 
 - Version: `0.1.0`
 - License: AGPL-3.0
-- Last updated: April 2026
+- Last updated: August 2026

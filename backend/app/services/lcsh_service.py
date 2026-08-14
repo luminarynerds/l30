@@ -6,7 +6,6 @@ from typing import List
 logger = get_logger(__name__)
 
 # Common Library of Congress Subject Headings
-# This is a subset - in production, you would load from a database or file
 COMMON_LCSH = [
     # Fiction genres
     "Fiction",

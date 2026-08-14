@@ -7,37 +7,36 @@ ROOT_DIR="$(git rev-parse --show-toplevel)"
 cd "$ROOT_DIR"
 
 WHITELIST_FILE=".root-artifact-whitelist"
-PATTERN='(SUMMARY|VERIFICATION|ANALYSIS|REPORT|DELIVERABLE|CHECKLIST)'
+ROOT_PATTERN='(SUMMARY|VERIFICATION|ANALYSIS|REPORT|DELIVERABLE|CHECKLIST)'
+HANDOFF_PATTERN='(^|/)(\.claude/|CLAUDE\.md$|.*(IMPLEMENTATION_SUMMARY|ARCHITECTURE_DIAGRAM|CONSOLIDATION_CHANGES|START_HERE)\.(md|txt)$|setup-claude-skills\.sh$)'
 
 mapfile -t matches < <(find . -maxdepth 1 -type f \
   | sed 's|^\./||' \
-  | rg -i "$PATTERN" || true)
+  | rg -i "$ROOT_PATTERN" || true)
 
-if [[ ! -f "$WHITELIST_FILE" ]]; then
-  touch "$WHITELIST_FILE"
-fi
+unexpected=()
+for file in "${matches[@]}"; do
+  [[ -z "$file" ]] && continue
+  if [[ ! -f "$WHITELIST_FILE" ]] || ! rg -qx --fixed-strings "$file" "$WHITELIST_FILE"; then
+    unexpected+=("$file")
+  fi
+done
 
-if ((${#matches[@]} == 0)); then
-  echo "No root-level artifact-style files found."
-  exit 0
-fi
-
-mapfile -t unexpected < <(
-  printf '%s\n' "${matches[@]}" \
+mapfile -t handoffs < <(
+  git ls-files \
     | while IFS= read -r file; do
-        [[ -z "$file" ]] && continue
-        if ! rg -qx --fixed-strings "$file" "$WHITELIST_FILE"; then
-          printf '%s\n' "$file"
-        fi
-      done
+        [[ -e "$file" ]] && printf '%s\n' "$file"
+      done \
+    | rg -i "$HANDOFF_PATTERN" || true
 )
+unexpected+=("${handoffs[@]}")
 
 if ((${#unexpected[@]} > 0)); then
-  echo "WARNING: Root-level artifact-style files detected (not whitelisted):"
+  echo "Repository handoff or artifact files detected:"
   printf ' - %s\n' "${unexpected[@]}"
   echo
-  echo "Move long-lived docs under docs/, scripts under scripts/, or whitelist intentional files in $WHITELIST_FILE."
+  echo "Keep durable docs under docs/. Do not commit agent configuration, task handoffs, or generated status reports."
   exit 1
 fi
 
-echo "Root-level artifact files are all whitelisted."
+echo "Repository artifact hygiene: clean."

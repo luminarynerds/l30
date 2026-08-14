@@ -4,15 +4,15 @@
 -->
 # L30 Architecture
 
-## What L30 Is
+## Overview
 
-L30 is a free, open-source integrated library system (ILS) built for public libraries. The reference deployment serves "L30 Library." The codebase was co-authored with Claude (Anthropic) as an AI pair programmer.
+L30 is a free, open-source integrated library system (ILS) for public
+libraries. It supports patron accounts, circulation, cataloging, events,
+reading programs, and staff operations.
 
-## Philosophy
-
-AI built the foundation. Human review and refinement is the next phase. That is why you are here.
-
-The goal was to build a complete, realistic ILS quickly, then bring in experienced developers to audit, refine, and harden it. This is not a demo or proof-of-concept. It is intended for real library adoption. Your job is to tell us what is production-ready, what needs work, and what to prioritize.
+This document is a map of the system. For installation and local development,
+start with [README.md](README.md); for contribution conventions, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Tech Stack
 

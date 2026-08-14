@@ -4,9 +4,8 @@
 -->
 # Known Issues
 
-This is an honest self-assessment of what we know needs work. We are sharing this so your audit hours go toward finding things we missed, not rediscovering things we already know about.
-
-This codebase was co-authored with Claude (Anthropic). AI built the foundation. You are here to tell us what to refine, what to rebuild, and what to prioritize.
+This is an honest self-assessment of known technical debt and operational
+risks. It helps contributors focus audits on gaps that still need attention.
 
 ## God Files
 
@@ -61,16 +60,11 @@ The following items are assigned to another team. Not yet started.
 - API directory reorganization: 173 route files in api/v1/. Some could be better grouped into subdirectories by domain.
 - Broad exception handling: 1,023 except Exception clauses throughout the backend. Catch-all exception handlers that swallow errors silently. Needs targeted replacement with specific exception types.
 
-## AI Patterns
+## Redundant Abstractions
 
-This codebase was co-authored with Claude. You will see patterns typical of AI-generated code:
-
-- Comprehensive but sometimes repetitive endpoint structures
-- Thorough but sometimes over-engineered error handling
-- Consistent naming but occasionally redundant abstractions
-- Extensive model coverage (147 models) that may include features beyond current needs
-
-We are not shy about this. The goal was to build a complete ILS foundation quickly, then bring in experienced developers to refine it. That is this engagement.
+Some domains still have repetitive endpoint structures, overlapping helpers,
+and more model coverage than the active product surface needs. Refactors should
+reduce duplication while preserving tested behavior.
 
 ## Test Coverage
 

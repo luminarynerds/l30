@@ -374,5 +374,4 @@ find /opt/l30/logs/migrations -mtime +30 -delete
 
 **Version:** 1.0.0
 **Last Updated:** 2026-02-13
-**Author:** Claude Code
 **Maintained By:** Database Team

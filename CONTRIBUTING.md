@@ -73,6 +73,7 @@ CI is currently disabled (cost). PRs are validated locally before merge.
 
 - **No defensive overcoding**: trust internal calls. Validate only at system boundaries (user input, external APIs).
 - **No comments for the obvious**: well-named identifiers > restatement comments. Comment WHY when non-obvious.
+- **Keep repository docs current and durable**: document how the system works or how to use it. Do not commit task handoffs, implementation summaries, AI transcripts, or one-off status reports.
 - **Match surrounding patterns**: search the codebase for prior art before introducing new abstractions.
 - **No emojis in source** unless explicitly requested.
 - **Prefer editing existing files** over creating new ones.

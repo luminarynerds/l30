@@ -4,10 +4,8 @@
 -->
 # L30 Codebase Map
 
-Structural reference map of the L30 codebase, generated read-only from a clean
-`origin/main` worktree (2026-06-01, refreshed 2026-06-02 after the AI
-support-agent removal). These docs are intentionally **uncommitted** (untracked
-in `docs/codebase-map/`).
+Structural reference map of the L30 codebase, prepared from a clean
+`origin/main` worktree on 2026-06-01 and refreshed on 2026-06-02.
 
 Grouped-with-counts-and-drill-down, not exhaustive enumeration — they describe
 shape and where to look, and link out to the existing narrative docs rather than
