@@ -35,7 +35,9 @@ class Settings(BaseSettings):
     # Rate limiting
     rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
     rate_limit_fallback_enabled: bool = Field(default=True, alias="RATE_LIMIT_FALLBACK_ENABLED")
-    rate_limit_fallback_multiplier: float = Field(default=0.5, alias="RATE_LIMIT_FALLBACK_MULTIPLIER")
+    rate_limit_fallback_multiplier: float = Field(
+        default=0.5, alias="RATE_LIMIT_FALLBACK_MULTIPLIER"
+    )
     rate_limit_observe_only: bool = Field(default=True, alias="RATE_LIMIT_OBSERVE_ONLY")
 
     # Redis
@@ -51,8 +53,12 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = Field(default=7, alias="REFRESH_TOKEN_EXPIRE_DAYS")
 
     # JWT Key Rotation (OPTIONAL - for zero-downtime key rotation)
-    jwt_secret_key: str = Field(default="", alias="JWT_SECRET_KEY")  # Primary signing key (overrides secret_key if set)
-    jwt_secret_key_previous: str = Field(default="", alias="JWT_SECRET_KEY_PREVIOUS")  # Previous key for grace-period verification
+    jwt_secret_key: str = Field(
+        default="", alias="JWT_SECRET_KEY"
+    )  # Primary signing key (overrides secret_key if set)
+    jwt_secret_key_previous: str = Field(
+        default="", alias="JWT_SECRET_KEY_PREVIOUS"
+    )  # Previous key for grace-period verification
 
     # Account security
     max_login_attempts: int = Field(default=5, alias="MAX_LOGIN_ATTEMPTS")
@@ -86,9 +92,15 @@ class Settings(BaseSettings):
     # Resend's docs publish 5 req/s; 0.25s keeps us at 4 req/s with headroom.
     # Set to 0 to disable in-process pacing.
     resend_min_interval_s: float = Field(default=0.25, alias="RESEND_MIN_INTERVAL_S")
-    email_alert_threshold: int = Field(default=100, alias="EMAIL_ALERT_THRESHOLD")  # warn at this many sends/hour
-    email_dedup_window_hours: int = Field(default=24, alias="EMAIL_DEDUP_WINDOW_HOURS")  # suppress duplicate notifications within this window
-    sms_enabled: bool = Field(default=False, alias="SMS_ENABLED")  # gate SMS delivery in NotificationConfig (no provider wired; keep False until one is)
+    email_alert_threshold: int = Field(
+        default=100, alias="EMAIL_ALERT_THRESHOLD"
+    )  # warn at this many sends/hour
+    email_dedup_window_hours: int = Field(
+        default=24, alias="EMAIL_DEDUP_WINDOW_HOURS"
+    )  # suppress duplicate notifications within this window
+    sms_enabled: bool = Field(
+        default=False, alias="SMS_ENABLED"
+    )  # gate SMS delivery in NotificationConfig (no provider wired; keep False until one is)
 
     # Temporary card trial
     temporary_card_trial_days: int = Field(default=7, alias="TEMPORARY_CARD_TRIAL_DAYS")
@@ -102,17 +114,14 @@ class Settings(BaseSettings):
 
     # CORS
     cors_origins: str = Field(
-        default="http://localhost:5173,http://localhost:3000",
-        alias="CORS_ORIGINS"
+        default="http://localhost:5173,http://localhost:3000", alias="CORS_ORIGINS"
     )
 
     # Scheduler settings (From time_config and financial_config)
     scheduler_enabled: bool = Field(default=True, alias="SCHEDULER_ENABLED")
     scheduler_timezone: str = Field(default="UTC", alias="SCHEDULER_TIMEZONE")
     library_timezone: str = Field(default="America/New_York", alias="LIBRARY_TIMEZONE")
-    overdue_notice_interval_days: int = Field(
-        default=7, alias="OVERDUE_NOTICE_INTERVAL_DAYS"
-    )
+    overdue_notice_interval_days: int = Field(default=7, alias="OVERDUE_NOTICE_INTERVAL_DAYS")
     hold_expiry_days: int = Field(default=7, alias="HOLD_EXPIRY_DAYS")
     overdue_fine_per_day: str = Field(default="0.25", alias="OVERDUE_FINE_PER_DAY")
 
@@ -133,16 +142,24 @@ class Settings(BaseSettings):
 
     # Public Computers — automation
     # Both jobs default OFF; turn on per-branch after verifying behavior.
-    computers_auto_no_show_enabled: bool = Field(default=False, alias="COMPUTERS_AUTO_NO_SHOW_ENABLED")
-    computers_auto_no_show_grace_minutes: int = Field(default=10, alias="COMPUTERS_AUTO_NO_SHOW_GRACE_MINUTES")
-    computers_auto_logout_enabled: bool = Field(default=False, alias="COMPUTERS_AUTO_LOGOUT_ENABLED")
+    computers_auto_no_show_enabled: bool = Field(
+        default=False, alias="COMPUTERS_AUTO_NO_SHOW_ENABLED"
+    )
+    computers_auto_no_show_grace_minutes: int = Field(
+        default=10, alias="COMPUTERS_AUTO_NO_SHOW_GRACE_MINUTES"
+    )
+    computers_auto_logout_enabled: bool = Field(
+        default=False, alias="COMPUTERS_AUTO_LOGOUT_ENABLED"
+    )
 
     # Endpoint Tracking & Monitoring
     enable_endpoint_tracking: bool = Field(default=True, alias="ENABLE_ENDPOINT_TRACKING")
 
     # Lost Item Detection
     lost_item_threshold_days: int = Field(default=30, alias="LOST_ITEM_THRESHOLD_DAYS")
-    lost_item_default_replacement_cost: float = Field(default=25.00, alias="LOST_ITEM_DEFAULT_REPLACEMENT_COST")
+    lost_item_default_replacement_cost: float = Field(
+        default=25.00, alias="LOST_ITEM_DEFAULT_REPLACEMENT_COST"
+    )
     lost_item_processing_fee: float = Field(default=5.00, alias="LOST_ITEM_PROCESSING_FEE")
     auto_convert_overdue_to_lost: bool = Field(default=True, alias="AUTO_CONVERT_OVERDUE_TO_LOST")
     found_item_credit_percentage: float = Field(default=100.0, alias="FOUND_ITEM_CREDIT_PERCENTAGE")
@@ -197,7 +214,9 @@ class Settings(BaseSettings):
     # How many FTS hits to feed the cross-encoder. ~50 is the sweet spot on
     # CPU: enough to catch a mis-ranked title 3 pages deep, few enough to
     # finish under the 1.5s latency budget per query.
-    catalog_rerank_top_n_candidates: int = Field(default=50, alias="CATALOG_RERANK_TOP_N_CANDIDATES")
+    catalog_rerank_top_n_candidates: int = Field(
+        default=50, alias="CATALOG_RERANK_TOP_N_CANDIDATES"
+    )
     # Baked-image path. Overridable for dev so a host-side checkout can be
     # mounted in without rebuilding the image.
     catalog_rerank_model_path: str = Field(
@@ -212,12 +231,13 @@ class Settings(BaseSettings):
     # MetisLib recruitment digest recipient; unset -> weekly digest job no-ops
     recruitment_digest_email: str | None = Field(default=None, alias="RECRUITMENT_DIGEST_EMAIL")
 
-
     # OCLC Submission Queue
     oclc_enabled: bool = Field(default=False, alias="OCLC_ENABLED")
 
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
-    embedding_api_url: str = Field(default="https://api.openai.com/v1/embeddings", alias="EMBEDDING_API_URL")
+    embedding_api_url: str = Field(
+        default="https://api.openai.com/v1/embeddings", alias="EMBEDDING_API_URL"
+    )
     embedding_model: str = Field(default="text-embedding-3-small", alias="EMBEDDING_MODEL")
     embedding_dimension: int = Field(default=1536, alias="EMBEDDING_DIMENSION")
 
@@ -235,12 +255,16 @@ class Settings(BaseSettings):
 
     # HomeDelivery Settings
     home_delivery_reminder_days: int = Field(default=1, alias="HOME_DELIVERY_REMINDER_DAYS")
-    home_delivery_feedback_delay_hours: int = Field(default=24, alias="HOME_DELIVERY_FEEDBACK_DELAY_HOURS")
+    home_delivery_feedback_delay_hours: int = Field(
+        default=24, alias="HOME_DELIVERY_FEEDBACK_DELAY_HOURS"
+    )
 
     # OpenTelemetry Distributed Tracing
     otel_enabled: bool = Field(default=False, alias="OTEL_ENABLED")
     otel_service_name: str = Field(default="l30-library", alias="OTEL_SERVICE_NAME")
-    otel_exporter_otlp_endpoint: str = Field(default="http://localhost:4317", alias="OTEL_EXPORTER_OTLP_ENDPOINT")
+    otel_exporter_otlp_endpoint: str = Field(
+        default="http://localhost:4317", alias="OTEL_EXPORTER_OTLP_ENDPOINT"
+    )
     otel_exporter_otlp_protocol: str = Field(default="grpc", alias="OTEL_EXPORTER_OTLP_PROTOCOL")
     otel_traces_sample_rate: float = Field(default=1.0, alias="OTEL_TRACES_SAMPLE_RATE")
     otel_log_spans: bool = Field(default=False, alias="OTEL_LOG_SPANS")
@@ -259,6 +283,7 @@ class Settings(BaseSettings):
     @property
     def indie_ebook_storage_path(self) -> str:
         from pathlib import Path
+
         return str(Path(self.storage_local_path) / self.indie_ebook_storage_subdir)
 
     # Database Pool
@@ -270,9 +295,7 @@ class Settings(BaseSettings):
 
     # Indie OPDS import freeze — default frozen so MetisLib demo/seed titles
     # cannot flow into the owned catalog on an accidental re-import.
-    indie_opds_import_enabled: bool = Field(
-        default=False, alias="INDIE_OPDS_IMPORT_ENABLED"
-    )
+    indie_opds_import_enabled: bool = Field(default=False, alias="INDIE_OPDS_IMPORT_ENABLED")
 
     # MetisLib Platform Integration
     metislib_enabled: bool = Field(default=False, alias="METISLIB_ENABLED")
@@ -285,7 +308,9 @@ class Settings(BaseSettings):
 
     # Watermark / Social DRM
     watermark_enabled: bool = Field(default=False, alias="WATERMARK_ENABLED")
-    watermark_secret_salt: str = Field(default="change-me-watermark-salt", alias="WATERMARK_SECRET_SALT")
+    watermark_secret_salt: str = Field(
+        default="change-me-watermark-salt", alias="WATERMARK_SECRET_SALT"
+    )
     library_id: str = Field(default="", alias="LIBRARY_ID")
     library_name: str = Field(default="My Library", alias="LIBRARY_NAME")
 
@@ -296,7 +321,9 @@ class Settings(BaseSettings):
     genealogy_email: str = Field(default="genealogy@example.com", alias="GENEALOGY_EMAIL")
     bibframe_base_uri: str = Field(default="https://example.com", alias="BIBFRAME_BASE_URI")
     schema_org_base_url: str = Field(default="https://example.com", alias="SCHEMA_ORG_BASE_URL")
-    library_user_agent: str = Field(default="L30Library/1.0 (library@example.com)", alias="LIBRARY_USER_AGENT")
+    library_user_agent: str = Field(
+        default="L30Library/1.0 (library@example.com)", alias="LIBRARY_USER_AGENT"
+    )
     twitter_handle: str = Field(default="", alias="TWITTER_HANDLE")
     facebook_handle: str = Field(default="", alias="FACEBOOK_HANDLE")
     library_address: str = Field(default="", alias="LIBRARY_ADDRESS")
@@ -347,7 +374,9 @@ class Settings(BaseSettings):
     audit_log_signing_key: str = Field(default="", alias="AUDIT_LOG_SIGNING_KEY")
 
     # Download Tracking
-    download_ip_hash_salt: str = Field(default="change-me-download-salt", alias="DOWNLOAD_IP_HASH_SALT")
+    download_ip_hash_salt: str = Field(
+        default="change-me-download-salt", alias="DOWNLOAD_IP_HASH_SALT"
+    )
     download_retention_days: int = Field(default=90, alias="DOWNLOAD_RETENTION_DAYS")
 
     # Event Registration / Attendance Retention
@@ -359,9 +388,7 @@ class Settings(BaseSettings):
     attendance_record_retention_days: int = Field(
         default=730, alias="ATTENDANCE_RECORD_RETENTION_DAYS"
     )
-    retention_anonymize_instead_of_delete: bool = Field(
-        default=True, alias="RETENTION_ANONYMIZE"
-    )
+    retention_anonymize_instead_of_delete: bool = Field(default=True, alias="RETENTION_ANONYMIZE")
 
     # Accessibility (Ace by DAISY)
     ace_binary_path: str = Field(default="npx", alias="ACE_BINARY_PATH")
@@ -375,7 +402,6 @@ class Settings(BaseSettings):
     umami_username: str = Field(default="", alias="UMAMI_USERNAME")
     umami_password: str = Field(default="", alias="UMAMI_PASS")
     umami_website_id: str = Field(default="", alias="UMAMI_WEBSITE_ID")
-
 
     # Distributable packaging
     l30_version: str = Field(default="0.0.0-dev", alias="L30_VERSION")
@@ -409,8 +435,8 @@ class Settings(BaseSettings):
                 "PII_ENCRYPTION_KEY must be set when PII_ENCRYPTION_ENABLED=true. "
                 "This prevents silent data loss and ensures patron data protection. "
                 "\n\nTo fix this:\n"
-                "1. Generate a key: python -c \"from cryptography.fernet import Fernet; "
-                "print(Fernet.generate_key().decode())\"\n"
+                '1. Generate a key: python -c "from cryptography.fernet import Fernet; '
+                'print(Fernet.generate_key().decode())"\n'
                 "2. Set PII_ENCRYPTION_KEY in your environment or .env file\n"
                 "3. Or disable encryption explicitly by setting PII_ENCRYPTION_ENABLED=false "
                 "(not recommended for production)"
@@ -420,6 +446,7 @@ class Settings(BaseSettings):
         if self.pii_encryption_key_previous:
             try:
                 from cryptography.fernet import Fernet
+
                 Fernet(self.pii_encryption_key_previous.encode())
             except Exception as e:
                 raise ValueError(
@@ -430,15 +457,27 @@ class Settings(BaseSettings):
         if self.pii_encryption_enabled and self.pii_encryption_key:
             try:
                 from cryptography.fernet import Fernet
+
                 Fernet(self.pii_encryption_key.encode())
             except Exception as e:
-                raise ValueError(
-                    f"PII_ENCRYPTION_KEY is not a valid Fernet key: {e}"
-                ) from e
-
+                raise ValueError(f"PII_ENCRYPTION_KEY is not a valid Fernet key: {e}") from e
 
         # Validate security salts are not defaults in production
         if self.environment == "production":
+            if not self.pii_encryption_enabled:
+                # Hard fail, not a warning: encrypt_pii returns its input
+                # unchanged when the feature is off, so a production boot with
+                # this flag false silently stores plaintext in every
+                # EncryptedString/EncryptedText column while model source,
+                # column widths, and health checks all still look correct.
+                raise ValueError(
+                    "PII_ENCRYPTION_ENABLED must be true in production. "
+                    "Patron PII columns store plaintext when it is off. "
+                    "Set PII_ENCRYPTION_ENABLED=true and provide "
+                    "PII_ENCRYPTION_KEY (generate with: python -c "
+                    '"from cryptography.fernet import Fernet; '
+                    'print(Fernet.generate_key().decode())")'
+                )
             if self.pii_encryption_enabled and not self.pii_hash_key:
                 raise ValueError(
                     "PII_HASH_KEY must be set in production when PII encryption "
@@ -531,11 +570,11 @@ class Settings(BaseSettings):
             )
 
         url_pattern = re.compile(
-            r"^https?://"        # protocol
-            r"[a-zA-Z0-9]"       # start with alphanumeric
+            r"^https?://"  # protocol
+            r"[a-zA-Z0-9]"  # start with alphanumeric
             r"[a-zA-Z0-9\-\.]*"  # domain chars
-            r"[a-zA-Z0-9]"       # end with alphanumeric
-            r"(:\d{1,5})?$"      # optional port
+            r"[a-zA-Z0-9]"  # end with alphanumeric
+            r"(:\d{1,5})?$"  # optional port
         )
         for origin in origins:
             if not url_pattern.match(origin):

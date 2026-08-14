@@ -40,10 +40,14 @@ def run_setup_sh(tmp_path: pathlib.Path) -> dict:
 
     result = subprocess.run(
         [
-            "bash", "setup.sh",
-            "--domain", "library.example.org",
-            "--email", "hello@library.example.org",
-            "--name", "Test Library",
+            "bash",
+            "setup.sh",
+            "--domain",
+            "library.example.org",
+            "--email",
+            "hello@library.example.org",
+            "--name",
+            "Test Library",
         ],
         cwd=tmp_path,
         stdin=subprocess.DEVNULL,
@@ -65,6 +69,7 @@ def run_setup_sh(tmp_path: pathlib.Path) -> dict:
 
 # ---- #8 TOTP XOR fallback removed ----
 
+
 def test_totp_source_has_no_xor_fallback():
     # The actual fallback code (repeating-key XOR over base64-decoded bytes) is
     # gone; only the Fernet path and a hard raise remain.
@@ -77,7 +82,7 @@ def test_totp_source_has_no_xor_fallback():
 def test_totp_roundtrip_and_hard_failure():
     try:
         from app.core.totp import decrypt_totp_secret, encrypt_totp_secret
-    except Exception as e:  # degraded host venv can't construct BrandingSettings
+    except Exception as e:  # noqa: BLE001  # degraded host venv can't construct BrandingSettings
         pytest.skip(f"totp import unavailable in this env: {e}")
     secret = "JBSWY3DPEHPK3PXP"
     assert decrypt_totp_secret(encrypt_totp_secret(secret)) == secret
@@ -87,8 +92,10 @@ def test_totp_roundtrip_and_hard_failure():
 
 # ---- #10a hash_pii keys on the dedicated PII_HASH_KEY ----
 
+
 def test_hash_pii_uses_dedicated_key_when_set():
     from app.core import encryption
+
     dedicated = SimpleNamespace(pii_hash_key="dedicated", secret_key="sessionsecret")
     fallback = SimpleNamespace(pii_hash_key="", secret_key="sessionsecret")
     with patch("app.core.config.get_settings", return_value=dedicated):
@@ -101,8 +108,10 @@ def test_hash_pii_uses_dedicated_key_when_set():
 
 # ---- #10b token encryption keys on the dedicated TOKEN_ENCRYPTION_KEY ----
 
+
 def test_token_fernet_uses_dedicated_key_when_set():
     from app.core import encryption
+
     dedicated = SimpleNamespace(token_encryption_key="tokenkey", secret_key="sessionsecret")
     fallback = SimpleNamespace(token_encryption_key="", secret_key="sessionsecret")
     with patch("app.core.config.get_settings", return_value=dedicated):
@@ -116,6 +125,7 @@ def test_token_fernet_uses_dedicated_key_when_set():
 
 # ---- #10c production boot guard ----
 
+
 def test_production_requires_pii_hash_key():
     base = {
         "ENVIRONMENT": "production",
@@ -127,6 +137,7 @@ def test_production_requires_pii_hash_key():
         "DOWNLOAD_IP_HASH_SALT": "realsalt2",
     }
     from app.core.config import Settings
+
     with patch.dict(os.environ, {**base, "PII_HASH_KEY": ""}, clear=True):
         with pytest.raises(ValueError, match="PII_HASH_KEY must be set"):
             Settings()
@@ -134,12 +145,43 @@ def test_production_requires_pii_hash_key():
         assert Settings().pii_hash_key == "dedicated-hash-key"
 
 
+def test_production_requires_pii_encryption_enabled():
+    """Production must not boot with PII encryption switched off: every
+    EncryptedString/EncryptedText column would silently store plaintext
+    (encrypt_pii returns its input when the feature is disabled), and every
+    check that reads model source or column widths would still look green."""
+    base = {
+        "ENVIRONMENT": "production",
+        "SECRET_KEY": "x" * 40,
+        "DATABASE_URL": "postgresql+asyncpg://u:p@h/db",
+        "PII_ENCRYPTION_KEY": Fernet.generate_key().decode(),
+        "PII_HASH_KEY": "dedicated-hash-key",
+        "WATERMARK_SECRET_SALT": "realsalt",
+        "DOWNLOAD_IP_HASH_SALT": "realsalt2",
+    }
+    from app.core.config import Settings
+
+    with patch.dict(os.environ, {**base, "PII_ENCRYPTION_ENABLED": "false"}, clear=True):
+        with pytest.raises(ValueError, match="PII_ENCRYPTION_ENABLED must be true"):
+            Settings()
+    # Same env outside production still boots: local dev without a key setup.
+    with patch.dict(
+        os.environ,
+        {**base, "ENVIRONMENT": "development", "PII_ENCRYPTION_ENABLED": "false"},
+        clear=True,
+    ):
+        assert Settings().pii_encryption_enabled is False
+
+
 # ---- production must refuse the published CHANGE_ME placeholder as a signing key ----
 
+# PII encryption on (production refuses to boot without it); these tests are
+# about the placeholder signing keys, not the encryption gate.
 _PROD_BASE = {
     "ENVIRONMENT": "production",
     "DATABASE_URL": "postgresql+asyncpg://u:p@h/db",
-    "PII_ENCRYPTION_ENABLED": "false",
+    "PII_ENCRYPTION_ENABLED": "true",
+    "PII_ENCRYPTION_KEY": Fernet.generate_key().decode(),
     "PII_HASH_KEY": "dedicated-hash-key",
     "WATERMARK_SECRET_SALT": "realsalt",
     "DOWNLOAD_IP_HASH_SALT": "realsalt2",
@@ -150,6 +192,7 @@ def test_production_rejects_placeholder_secret_key():
     """The .env.dist placeholder is public; booting production with it would let
     anyone forge admin JWTs (signing_key falls back to SECRET_KEY)."""
     from app.core.config import Settings
+
     with patch.dict(os.environ, {**_PROD_BASE, "SECRET_KEY": "CHANGE_ME"}, clear=True):
         with pytest.raises(ValueError, match="SECRET_KEY"):
             Settings()
@@ -162,13 +205,17 @@ def test_production_rejects_placeholder_jwt_secret_key():
     """If a dedicated JWT signing key is set, it also must not be the placeholder;
     empty is fine (signing falls back to the now-guarded SECRET_KEY)."""
     from app.core.config import Settings
+
     base = {**_PROD_BASE, "SECRET_KEY": "s" * 48}
     with patch.dict(os.environ, {**base, "JWT_SECRET_KEY": "CHANGE_ME"}, clear=True):
         with pytest.raises(ValueError, match="JWT_SECRET_KEY"):
             Settings()
     with patch.dict(os.environ, {**base, "JWT_SECRET_KEY": ""}, clear=True):
         assert Settings().jwt_secret_key == ""
+
+
 # ---- C3: TOKEN_ENCRYPTION_KEY unset in production warns, does not hard-fail ----
+
 
 def test_production_warns_but_does_not_fail_when_token_encryption_key_unset(caplog):
     """Existing fork-and-gift installs never set TOKEN_ENCRYPTION_KEY. Unlike
@@ -192,11 +239,14 @@ def test_production_warns_but_does_not_fail_when_token_encryption_key_unset(capl
     assert settings.token_encryption_key == ""
     assert any("TOKEN_ENCRYPTION_KEY" in rec.message for rec in caplog.records)
 
-    with patch.dict(os.environ, {**base, "TOKEN_ENCRYPTION_KEY": "dedicated-token-key"}, clear=True):
+    with patch.dict(
+        os.environ, {**base, "TOKEN_ENCRYPTION_KEY": "dedicated-token-key"}, clear=True
+    ):
         assert Settings().token_encryption_key == "dedicated-token-key"
 
 
 # ---- setup.sh must actually generate the PII_HASH_KEY it requires (fresh-install defect) ----
+
 
 def test_setup_sh_generates_pii_hash_key(tmp_path):
     env = run_setup_sh(tmp_path)
@@ -205,6 +255,7 @@ def test_setup_sh_generates_pii_hash_key(tmp_path):
 
 
 # ---- non-interactive flag parsing (fork-and-deploy pipeline defect) ----
+
 
 def _stage_setup_sh(tmp_path: pathlib.Path) -> None:
     for name in ("setup.sh", ".env.dist", "branding.json.example"):
@@ -219,10 +270,14 @@ def test_setup_sh_accepts_noninteractive_flags(tmp_path):
     _stage_setup_sh(tmp_path)
     result = subprocess.run(
         [
-            "bash", "setup.sh",
-            "--domain", "yourlibrary.example",
-            "--email", "admin@yourlibrary.example",
-            "--name", "Test Library",
+            "bash",
+            "setup.sh",
+            "--domain",
+            "yourlibrary.example",
+            "--email",
+            "admin@yourlibrary.example",
+            "--name",
+            "Test Library",
         ],
         cwd=tmp_path,
         stdin=subprocess.DEVNULL,
@@ -246,6 +301,7 @@ def test_setup_sh_accepts_noninteractive_flags(tmp_path):
     assert "PII_HASH_KEY" in env
     assert len(env["PII_HASH_KEY"]) == 64
     import re
+
     assert re.fullmatch(r"[0-9a-f]{64}", env["PII_HASH_KEY"])
 
 

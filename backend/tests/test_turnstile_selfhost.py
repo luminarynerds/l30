@@ -60,7 +60,11 @@ async def test_turnstile_flag_via_real_settings_env(monkeypatch):
 
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("TURNSTILE_DISABLED", "true")
-    monkeypatch.setenv("PII_ENCRYPTION_ENABLED", "false")
+    from cryptography.fernet import Fernet
+
+    monkeypatch.setenv("PII_ENCRYPTION_ENABLED", "true")
+    monkeypatch.setenv("PII_ENCRYPTION_KEY", Fernet.generate_key().decode())
+    monkeypatch.setenv("PII_HASH_KEY", "test-hash-key")
     monkeypatch.setenv("WATERMARK_SECRET_SALT", "test-watermark-salt-not-default")
     monkeypatch.setenv("DOWNLOAD_IP_HASH_SALT", "test-download-salt-not-default")
     monkeypatch.delenv("CF_TURNSTILE_SECRET", raising=False)

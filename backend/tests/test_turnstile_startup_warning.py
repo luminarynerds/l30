@@ -43,8 +43,12 @@ def _clear_settings_cache():
 @pytest.fixture
 def production_env(monkeypatch):
     """Minimum env to pass Settings validation with environment=production."""
+    from cryptography.fernet import Fernet
+
     monkeypatch.setenv("ENVIRONMENT", "production")
-    monkeypatch.setenv("PII_ENCRYPTION_ENABLED", "false")
+    monkeypatch.setenv("PII_ENCRYPTION_ENABLED", "true")
+    monkeypatch.setenv("PII_ENCRYPTION_KEY", Fernet.generate_key().decode())
+    monkeypatch.setenv("PII_HASH_KEY", "test-hash-key")
     monkeypatch.setenv("WATERMARK_SECRET_SALT", "test-watermark-salt-not-default")
     monkeypatch.setenv("DOWNLOAD_IP_HASH_SALT", "test-download-salt-not-default")
     _clear_settings_cache()
