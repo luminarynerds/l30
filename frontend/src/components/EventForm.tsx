@@ -10,97 +10,20 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useQuery } from '@tanstack/react-query'
 import { listBranches, type Branch } from '@/api/branch-api'
 import { formatLanguageName } from '@/pages/events/utils/formatters'
+import { AdditionalSections } from './event-form/AdditionalSections'
+import {
+  ACCESSIBILITY_FLAG_KEYS,
+  makeDefaultFormData,
+  type EventFormData,
+  type EventFormProps,
+  type FormErrors,
+} from './event-form/model'
+
+export type { EventFormData, Presenter, ProgramPartnerOption } from './event-form/model'
 
 // Program-language options offered to staff: the UI's supported i18n locales.
 // Stored as ISO 639-1 codes; '' = unspecified (the common case).
 const PROGRAM_LANGUAGE_CODES = ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar'] as const
-
-export interface Presenter {
-  name: string
-  bio: string
-  program_partner_id: number | null
-}
-
-export interface ProgramPartnerOption {
-  id: number
-  name: string
-}
-
-export interface EventFormData {
-  title: string
-  description: string
-  category: string
-  audience: string
-  event_language: string
-  location: string
-  start_time: string
-  end_time: string
-  registration_required: boolean
-  max_attendees: string
-  tags: string[]
-  image_url: string
-  is_featured: boolean
-  is_virtual: boolean
-  virtual_link: string
-  series_id: string
-  series_name: string
-  branch_id: string
-  accessibility_notes: string
-  wheelchair_accessible: boolean
-  asl_provided: boolean
-  captioning_provided: boolean
-  assistive_listening: boolean
-  sensory_friendly: boolean
-  large_print_available: boolean
-  // Structured sensory descriptors. The three
-  // string fields are '' when unset; otherwise a fixed lowercase vocabulary.
-  lighting: string
-  noise_level: string
-  crowd_size: string
-  quiet_space_available: boolean
-  // Recurrence
-  recurrence_rule: string
-  // Presenters (dynamic rows)
-  presenters: Presenter[]
-  // Audience age range + caregiver flag
-  min_age: string
-  max_age: string
-  caregiver_required: boolean
-  // Photo release
-  photos_will_be_taken: boolean
-}
-
-interface EventFormProps {
-  onSubmit: (data: EventFormData) => Promise<void>
-  onCancel: () => void
-  initialData?: Partial<EventFormData> | undefined
-  isSubmitting?: boolean
-  availableCategories?: string[]
-  availableAudiences?: string[]
-  // List of program partners to populate the per-presenter select.
-  // Pass [] to render only "None"; caller is responsible for fetching from
-  // /program-partners.
-  availableProgramPartners?: ProgramPartnerOption[]
-}
-
-interface FormErrors {
-  title?: string
-  start_time?: string
-  end_time?: string
-  max_attendees?: string
-  series?: string
-  virtual?: string
-  image_url?: string
-}
-
-const ACCESSIBILITY_FLAG_KEYS = [
-  'wheelchair_accessible',
-  'asl_provided',
-  'captioning_provided',
-  'assistive_listening',
-  'sensory_friendly',
-  'large_print_available',
-] as const
 
 // Structured sensory descriptors. `i18n` is the
 // shared key segment used by both this form and the patron-facing EventCard;
@@ -121,46 +44,6 @@ function isValidUrl(value: string): boolean {
     return u.protocol === 'http:' || u.protocol === 'https:'
   } catch {
     return false
-  }
-}
-
-function makeDefaultFormData(initial?: Partial<EventFormData>): EventFormData {
-  return {
-    title: initial?.title || '',
-    description: initial?.description || '',
-    category: initial?.category || '',
-    audience: initial?.audience || '',
-    event_language: initial?.event_language || '',
-    location: initial?.location || '',
-    start_time: initial?.start_time || '',
-    end_time: initial?.end_time || '',
-    registration_required: initial?.registration_required || false,
-    max_attendees: initial?.max_attendees || '',
-    tags: initial?.tags || [],
-    image_url: initial?.image_url || '',
-    is_featured: initial?.is_featured || false,
-    is_virtual: initial?.is_virtual || false,
-    virtual_link: initial?.virtual_link || '',
-    series_id: initial?.series_id || '',
-    series_name: initial?.series_name || '',
-    branch_id: initial?.branch_id || '',
-    accessibility_notes: initial?.accessibility_notes || '',
-    wheelchair_accessible: initial?.wheelchair_accessible || false,
-    asl_provided: initial?.asl_provided || false,
-    captioning_provided: initial?.captioning_provided || false,
-    assistive_listening: initial?.assistive_listening || false,
-    sensory_friendly: initial?.sensory_friendly || false,
-    large_print_available: initial?.large_print_available || false,
-    lighting: initial?.lighting || '',
-    noise_level: initial?.noise_level || '',
-    crowd_size: initial?.crowd_size || '',
-    quiet_space_available: initial?.quiet_space_available || false,
-    recurrence_rule: initial?.recurrence_rule || '',
-    presenters: initial?.presenters || [],
-    min_age: initial?.min_age || '',
-    max_age: initial?.max_age || '',
-    caregiver_required: initial?.caregiver_required || false,
-    photos_will_be_taken: initial?.photos_will_be_taken || false,
   }
 }
 
@@ -1078,201 +961,13 @@ export default function EventForm({
         </div>
       </details>
 
-      {/* ------------------------------------------------------------ */}
-      {/* Collapsible sections for recurrence, presenters, audience age  */}
-      {/* range, and photo release. Kept at the bottom to reduce merge   */}
-      {/* conflicts when adding mid-form sections.                       */}
-      {/* ------------------------------------------------------------ */}
-
-      <details className="border border-lsc-border dark:border-earth-700 rounded-xl p-3">
-        <summary className="cursor-pointer text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
-          {t('section.recurrence', 'Recurrence')}
-        </summary>
-        <div className="mt-3">
-          <label htmlFor="recurrence_rule" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
-            {t('eventForm.recurrenceLabel', 'Recurrence rule (RFC 5545)')}
-          </label>
-          <textarea
-            id="recurrence_rule"
-            name="recurrence_rule"
-            rows={2}
-            value={formData.recurrence_rule}
-            onChange={handleChange}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono text-sm"
-            placeholder="FREQ=WEEKLY;BYDAY=TU;UNTIL=20260815T120000Z"
-          />
-          <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-            {t('eventForm.recurrenceHelp', 'Leave empty for a one-time event. Example: FREQ=WEEKLY;BYDAY=TU;UNTIL=20260815T120000Z.')}
-          </p>
-        </div>
-      </details>
-
-      <details className="border border-lsc-border dark:border-earth-700 rounded-xl p-3">
-        <summary className="cursor-pointer text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
-          {t('section.presenters', 'Presenters')}
-        </summary>
-        <div className="mt-3 space-y-3">
-          {formData.presenters.map((p, idx) => (
-            <div key={idx} className="border border-lsc-border dark:border-earth-700 rounded-xl p-3 space-y-2">
-              <div>
-                <label htmlFor={`presenter_name_${idx}`} className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
-                  {t('eventForm.presenterName', 'Name')} <span className="text-status-danger-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  id={`presenter_name_${idx}`}
-                  value={p.name}
-                  onChange={(e) => {
-                    const next = [...formData.presenters]
-                    next[idx] = { ...next[idx]!, name: e.target.value }
-                    setFormData({ ...formData, presenters: next })
-                  }}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor={`presenter_bio_${idx}`} className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
-                  {t('eventForm.presenterBio', 'Bio')}
-                </label>
-                <textarea
-                  id={`presenter_bio_${idx}`}
-                  rows={2}
-                  value={p.bio}
-                  onChange={(e) => {
-                    const next = [...formData.presenters]
-                    next[idx] = { ...next[idx]!, bio: e.target.value }
-                    setFormData({ ...formData, presenters: next })
-                  }}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor={`presenter_partner_${idx}`} className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
-                  {t('eventForm.presenterPartnerOrg', 'Partner organization')}
-                </label>
-                <select
-                  id={`presenter_partner_${idx}`}
-                  value={p.program_partner_id == null ? '' : String(p.program_partner_id)}
-                  onChange={(e) => {
-                    const next = [...formData.presenters]
-                    const v = e.target.value
-                    next[idx] = { ...next[idx]!, program_partner_id: v === '' ? null : Number(v) }
-                    setFormData({ ...formData, presenters: next })
-                  }}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                >
-                  <option value="">{t('eventForm.presenterPartnerNone', 'None')}</option>
-                  {availableProgramPartners.map((partner) => (
-                    <option key={partner.id} value={partner.id}>{partner.name}</option>
-                  ))}
-                </select>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const next = formData.presenters.filter((_, i) => i !== idx)
-                  setFormData({ ...formData, presenters: next })
-                }}
-                className="text-sm text-status-danger-600 hover:underline"
-              >
-                {t('eventForm.presenterRemove', 'Remove presenter')}
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() => {
-              setFormData({
-                ...formData,
-                presenters: [...formData.presenters, { name: '', bio: '', program_partner_id: null }],
-              })
-            }}
-            className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-xl text-sm hover:bg-lsc-cream dark:hover:bg-lsc-brown"
-          >
-            {t('eventForm.presenterAdd', 'Add presenter')}
-          </button>
-        </div>
-      </details>
-
-      <details className="border border-lsc-border dark:border-earth-700 rounded-xl p-3">
-        <summary className="cursor-pointer text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
-          {t('section.audience', 'Audience')}
-        </summary>
-        <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="min_age" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
-              {t('eventForm.minAge', 'Min age')}
-            </label>
-            <input
-              type="number"
-              id="min_age"
-              name="min_age"
-              min={0}
-              max={120}
-              value={formData.min_age}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
-            />
-          </div>
-          <div>
-            <label htmlFor="max_age" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
-              {t('eventForm.maxAge', 'Max age')}
-            </label>
-            <input
-              type="number"
-              id="max_age"
-              name="max_age"
-              min={0}
-              max={120}
-              value={formData.max_age}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
-            />
-          </div>
-          <div className="md:col-span-2 flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="caregiver_required"
-              name="caregiver_required"
-              checked={formData.caregiver_required}
-              onChange={handleChange}
-              className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
-            />
-            <label htmlFor="caregiver_required" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
-              {t('eventForm.caregiverRequired', 'Caregiver required')}
-            </label>
-          </div>
-          {ageRangeError && (
-            <p id="age-range-error" className="md:col-span-2 text-sm text-status-danger-600 dark:text-status-danger-400" role="alert">
-              {ageRangeError}
-            </p>
-          )}
-        </div>
-      </details>
-
-      <details className="border border-lsc-border dark:border-earth-700 rounded-xl p-3">
-        <summary className="cursor-pointer text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
-          {t('section.photoRelease', 'Photo Release')}
-        </summary>
-        <div className="mt-3 space-y-2">
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="photos_will_be_taken"
-              name="photos_will_be_taken"
-              checked={formData.photos_will_be_taken}
-              onChange={handleChange}
-              className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
-            />
-            <label htmlFor="photos_will_be_taken" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
-              {t('eventForm.photosWillBeTaken', 'Photos may be taken at this event')}
-            </label>
-          </div>
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-            {t('eventForm.photoReleaseHelp', 'If checked, patrons will be asked to consent to being photographed when they register.')}
-          </p>
-        </div>
-      </details>
+      <AdditionalSections
+        formData={formData}
+        setFormData={setFormData}
+        handleChange={handleChange}
+        availableProgramPartners={availableProgramPartners}
+        ageRangeError={ageRangeError}
+      />
 
       <div className="flex gap-3 pt-4">
         <button

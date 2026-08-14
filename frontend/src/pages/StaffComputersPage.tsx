@@ -14,9 +14,36 @@ import toast from 'react-hot-toast'
 import api from '../lib/api-client'
 import { API_BASE } from '../api/types'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
-import { useFloorViewSocket, FloorSocketStatus } from '../hooks/useFloorViewSocket'
+import { useFloorViewSocket } from '../hooks/useFloorViewSocket'
+import { SocketIndicator, UndoEndSessionToast } from './staff-computers/StaffComputerIndicators'
+import { GuestPassesTab } from './staff-computers/GuestPassesTab'
+import { StatsTab } from './staff-computers/StatsTab'
+import { MaintenanceDialog, RescheduleDialog } from './staff-computers/StaffComputerDialogs'
+import {
+  BULK_ACTION_LABELS,
+  RESERVATION_STATUS_COLORS,
+  STATUS_COLORS,
+  STATUS_FILTERS,
+  TIER_BORDER,
+  TYPE_FILTERS,
+  TYPE_LABELS,
+  UNDO_WINDOW_MS,
+  formatMinutes,
+  formatTime,
+  sortByAttention,
+  urgencyTier,
+  type BulkAction,
+  type FloorComputer,
+  type FloorSummary,
+  type MaintenanceTarget,
+  type StaffReservation,
+  type StatusFilter,
+  type SystemStats,
+  type Tab,
+  type TypeFilter,
+} from './staff-computers/model'
 import { t } from '@/i18n'
-import { GuestPassForm, type GuestPassFormData } from '../features/computers/GuestPassForm'
+import type { GuestPassFormData } from '../features/computers/GuestPassForm'
 import { useGuestPasses } from '../features/computers/useGuestPasses'
 import {
   EndSessionModal,
@@ -24,236 +51,6 @@ import {
   type EndReasonCategory,
   type EndSessionTarget,
 } from '../components/EndSessionModal'
-
-type Tab = 'floor' | 'reservations' | 'guests' | 'stats'
-
-interface MaintenanceTarget {
-  computerId: number
-  computerName: string
-}
-
-type StatusFilter = 'all' | 'available' | 'in_use' | 'attention' | 'maintenance' | 'offline'
-type TypeFilter = 'all' | 'adult' | 'teen' | 'kids' | 'accessible'
-type BulkAction = 'end_sessions' | 'mark_available' | 'mark_maintenance' | 'mark_offline'
-
-const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'attention', label: 'Needs Attention' },
-  { value: 'available', label: 'Available' },
-  { value: 'in_use', label: 'In Use' },
-  { value: 'maintenance', label: 'Maintenance' },
-  { value: 'offline', label: 'Offline' },
-]
-
-const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
-  { value: 'all', label: 'All Types' },
-  { value: 'adult', label: 'Adult' },
-  { value: 'teen', label: 'Teen' },
-  { value: 'kids', label: "Children's" },
-  { value: 'accessible', label: 'Accessible' },
-]
-
-const BULK_ACTION_LABELS: Record<BulkAction, string> = {
-  end_sessions: 'End Sessions',
-  mark_available: 'Mark Available',
-  mark_maintenance: 'Mark Maintenance',
-  mark_offline: 'Mark Offline',
-}
-
-const UNDO_WINDOW_MS = 10000
-
-function SocketIndicator({ status }: { status: FloorSocketStatus }) {
-  if (status === 'live') {
-    return (
-      <span className="flex items-center gap-1.5 text-xs text-status-success-700 dark:text-status-success-400">
-        <span className="w-2 h-2 rounded-full bg-status-success-500 motion-safe:animate-pulse" />
-        Live
-      </span>
-    )
-  }
-  if (status === 'connecting') {
-    return (
-      <span className="flex items-center gap-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
-        <span className="w-2 h-2 rounded-full bg-lsc-dark/30 dark:bg-lsc-cream/30" />
-        Connecting…
-      </span>
-    )
-  }
-  if (status === 'fallback') {
-    return (
-      <span className="flex items-center gap-1.5 text-xs text-status-warning-700 dark:text-status-warning-400" title="Live updates unavailable; polling every 30s">
-        <span className="w-2 h-2 rounded-full bg-status-warning-500" />
-        Polling
-      </span>
-    )
-  }
-  return null
-}
-
-function UndoEndSessionToast({ toastId, sessionId, patronName, onUndo }: {
-  toastId: string
-  sessionId: number
-  patronName: string | null
-  onUndo: (sessionId: number, toastId: string) => void
-}) {
-  const [secondsLeft, setSecondsLeft] = useState(Math.ceil(UNDO_WINDOW_MS / 1000))
-  useEffect(() => {
-    if (secondsLeft <= 0) return
-    const t = setTimeout(() => setSecondsLeft(s => s - 1), 1000)
-    return () => clearTimeout(t)
-  }, [secondsLeft])
-  return (
-    <div className="flex items-center gap-3">
-      <div className="text-sm">
-        <div className="font-medium text-lsc-dark dark:text-lsc-cream">Session ended</div>
-        {patronName && (
-          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{patronName}</div>
-        )}
-      </div>
-      <button
-        onClick={() => onUndo(sessionId, toastId)}
-        disabled={secondsLeft <= 0}
-        className="px-3 py-1 text-xs rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 whitespace-nowrap"
-      >
-        Undo ({secondsLeft}s)
-      </button>
-    </div>
-  )
-}
-
-interface ActiveSession {
-  reservation_id: number
-  patron_name: string | null
-  started_at: string | null
-  ends_at: string | null
-  minutes_remaining: number
-  is_overtime?: boolean
-  minutes_overtime?: number
-  extensions_used: number
-  is_guest: boolean
-  print_jobs_count: number
-}
-
-type UrgencyTier = 'pending-ext' | 'overtime' | 'warning' | 'normal'
-
-interface PendingExtension {
-  id: number
-  extension_minutes: number
-  requested_at: string | null
-}
-
-interface FloorComputer {
-  id: number
-  name: string
-  computer_number: string
-  location: string | null
-  computer_type: string
-  status: string
-  has_internet: boolean
-  has_print_release: boolean
-  max_session_minutes: number
-  active_session: ActiveSession | null
-  pending_extension: PendingExtension | null
-}
-
-interface FloorSummary {
-  total: number
-  available: number
-  in_use: number
-  maintenance: number
-  pending_extensions: number
-}
-
-interface StaffReservation {
-  id: number
-  computer_id: number
-  computer_name: string
-  patron_id: number | null
-  patron_name: string | null
-  reserved_start_time: string
-  reserved_end_time: string
-  status: string
-  session_duration_minutes: number
-  is_guest_pass: boolean
-  guest_name: string | null
-  checked_in_at: string | null
-  extensions_used: number
-  print_jobs_count: number
-}
-
-interface SystemStats {
-  period_days: number
-  total_reservations: number
-  total_completed_sessions: number
-  total_minutes_used: number
-  guest_sessions: number
-  cardholders_sessions: number
-  cancelled_reservations: number
-  no_show_count: number
-  auto_no_shows?: number
-  auto_logouts?: number
-  average_session_minutes: number
-}
-
-const TYPE_LABELS: Record<string, string> = {
-  adult: 'Adult', teen: 'Teen', kids: "Children's", accessible: 'Accessible',
-}
-
-const STATUS_COLORS: Record<string, string> = {
-  available: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
-  in_use: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
-  maintenance: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-  offline: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-  reserved: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400',
-}
-
-const RESERVATION_STATUS_COLORS: Record<string, string> = {
-  pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-  confirmed: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
-  in_session: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
-  completed: 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300',
-  cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-  no_show: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-}
-
-function formatTime(iso: string | null): string {
-  if (!iso) return '--'
-  return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-}
-
-function formatMinutes(mins: number): string {
-  if (mins < 60) return `${mins}m`
-  const h = Math.floor(mins / 60)
-  const m = mins % 60
-  return m > 0 ? `${h}h ${m}m` : `${h}h`
-}
-
-function urgencyTier(comp: FloorComputer): UrgencyTier {
-  if (comp.pending_extension) return 'pending-ext'
-  if (comp.active_session?.is_overtime) return 'overtime'
-  if (comp.active_session && comp.active_session.minutes_remaining <= 5) return 'warning'
-  return 'normal'
-}
-
-const TIER_RANK: Record<UrgencyTier, number> = {
-  'pending-ext': 0,
-  'overtime': 1,
-  'warning': 2,
-  'normal': 3,
-}
-
-function sortByAttention(a: FloorComputer, b: FloorComputer): number {
-  const tierDiff = TIER_RANK[urgencyTier(a)] - TIER_RANK[urgencyTier(b)]
-  if (tierDiff !== 0) return tierDiff
-  return a.name.localeCompare(b.name)
-}
-
-const TIER_BORDER: Record<UrgencyTier, string> = {
-  'pending-ext': 'border-status-warning-400 dark:border-status-warning-600 ring-2 ring-status-warning-300/50 dark:ring-status-warning-700/40 motion-safe:animate-pulse',
-  'overtime': 'border-status-danger-500 dark:border-status-danger-500 ring-2 ring-status-danger-300/50 dark:ring-status-danger-700/40 motion-safe:animate-pulse',
-  'warning': 'border-status-danger-300 dark:border-status-danger-700',
-  'normal': 'border-lsc-border dark:border-earth-700',
-}
 
 export default function StaffComputersPage() {
   const [tab, setTab] = useState<Tab>('floor')
@@ -1022,106 +819,17 @@ export default function StaffComputersPage() {
               </div>
             )}
 
-            {/* Guest Passes */}
             {tab === 'guests' && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Left: issue-pass form */}
-                <div>
-                  <GuestPassForm onSubmit={handleCreateGuestPassSubmit} isLoading={createLoading} />
-                </div>
-
-                {/* Right: recently-issued passes */}
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
-                  <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                    <Ticket aria-hidden="true" className="w-5 h-5" />
-                    Recent guest passes
-                  </h2>
-                  {passesLoading && passes.length === 0 ? (
-                    <div className="flex justify-center py-8">
-                      <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
-                    </div>
-                  ) : passes.length === 0 ? (
-                    <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
-                      <Ticket className="w-10 h-10 mx-auto mb-3 opacity-50" />
-                      <p>No active guest passes</p>
-                    </div>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="min-w-full text-sm">
-                        <thead className="text-xs uppercase text-lsc-dark/60 dark:text-lsc-cream/60 border-b border-lsc-border dark:border-earth-700">
-                          <tr>
-                            <th className="text-left py-2 pr-3 font-medium">{t('computers.recentPasses.passCode')}</th>
-                            <th className="text-left py-2 pr-3 font-medium">{t('computers.recentPasses.guestName')}</th>
-                            <th className="text-left py-2 pr-3 font-medium">{t('computers.recentPasses.sessions')}</th>
-                            <th className="text-left py-2 font-medium">{t('computers.recentPasses.issued')}</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-lsc-border/60 dark:divide-earth-700/60">
-                          {passes.map(p => {
-                            const remaining = Math.max(p.max_sessions - p.sessions_used, 0)
-                            return (
-                              <tr key={p.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
-                                <td className="py-2 pr-3 font-mono text-lsc-dark dark:text-lsc-cream">{p.pass_code}</td>
-                                <td className="py-2 pr-3 text-lsc-dark dark:text-lsc-cream">{p.guest_name}</td>
-                                <td className="py-2 pr-3 text-lsc-dark/70 dark:text-lsc-cream/70">{remaining} / {p.max_sessions}</td>
-                                <td className="py-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs">
-                                  {new Date(p.issued_at).toLocaleDateString()}
-                                </td>
-                              </tr>
-                            )
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <GuestPassesTab
+                passes={passes}
+                loading={passesLoading}
+                creating={createLoading}
+                onCreate={handleCreateGuestPassSubmit}
+              />
             )}
 
-            {/* Stats */}
             {tab === 'stats' && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <select
-                    value={statsDays}
-                    onChange={e => setStatsDays(Number(e.target.value))}
-                    aria-label={t('aria.staffComputers.statsDateRange', 'Stats date range')}
-                    className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
-                  >
-                    <option value={7}>Last 7 days</option>
-                    <option value={14}>Last 14 days</option>
-                    <option value={30}>Last 30 days</option>
-                    <option value={90}>Last 90 days</option>
-                  </select>
-                </div>
-
-                {stats ? (
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {[
-                      { label: 'Total Reservations', value: stats.total_reservations, color: 'text-lsc-dark dark:text-lsc-cream' },
-                      { label: 'Completed Sessions', value: stats.total_completed_sessions, color: 'text-status-success-700 dark:text-status-success-400' },
-                      { label: 'No-Shows', value: stats.no_show_count, color: 'text-status-danger-700 dark:text-status-danger-400' },
-                      { label: 'Cancelled', value: stats.cancelled_reservations, color: 'text-status-warning-700 dark:text-status-warning-400' },
-                      { label: 'Avg Session', value: `${stats.average_session_minutes}m`, color: 'text-status-info-700 dark:text-status-info-400' },
-                      { label: 'Total Time Used', value: formatMinutes(stats.total_minutes_used), color: 'text-lsc-dark dark:text-lsc-cream' },
-                      { label: 'Cardholder Sessions', value: stats.cardholders_sessions, color: 'text-lsc-dark dark:text-lsc-cream' },
-                      { label: 'Guest Sessions', value: stats.guest_sessions, color: 'text-category-700 dark:text-category-400' },
-                      { label: 'Auto No-Shows', value: stats.auto_no_shows ?? 0, color: 'text-status-warning-700 dark:text-status-warning-400' },
-                      { label: 'Auto Logouts', value: stats.auto_logouts ?? 0, color: 'text-status-warning-700 dark:text-status-warning-400' },
-                    ].map(stat => (
-                      <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{stat.label}</p>
-                        <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/60">
-                    <BarChart3 className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                    <p>No usage data available</p>
-                  </div>
-                )}
-              </div>
+              <StatsTab stats={stats} days={statsDays} onDaysChange={setStatsDays} />
             )}
           </>
         )}
@@ -1235,44 +943,13 @@ export default function StaffComputersPage() {
           </ModalBackdrop>
         )}
 
-        {/* Maintenance Confirm Modal */}
         {maintTarget && (
-          <ModalBackdrop onClose={closeMaintenanceConfirm} title="Mark Maintenance">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-sm w-full">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-                  Mark Maintenance
-                </h3>
-                <button onClick={closeMaintenanceConfirm} disabled={markingMaint} aria-label={t('aria.addRoleModal.closeModal')}>
-                  <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
-                </button>
-              </div>
-              <div className="p-4 space-y-4">
-                <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-                  Take <span className="font-medium">{maintTarget.computerName}</span> offline for maintenance? Patrons won't be able to reserve it until you mark it Available again.
-                </p>
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={closeMaintenanceConfirm}
-                    disabled={markingMaint}
-                    className="px-4 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={confirmMaintenance}
-                    disabled={markingMaint}
-                    className="px-4 py-2 rounded-lg bg-status-warning-600 text-white hover:bg-status-warning-700 disabled:opacity-50 flex items-center gap-2"
-                  >
-                    {markingMaint && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
-                    Mark Maintenance
-                  </button>
-                </div>
-              </div>
-            </div>
-          </ModalBackdrop>
+          <MaintenanceDialog
+            target={maintTarget}
+            pending={markingMaint}
+            onClose={closeMaintenanceConfirm}
+            onConfirm={confirmMaintenance}
+          />
         )}
 
         {/* End Session Confirmation Modal */}
@@ -1289,67 +966,17 @@ export default function StaffComputersPage() {
           />
         )}
 
-        {/* Reschedule Modal */}
         {rescheduleTarget && (
-          <ModalBackdrop onClose={closeReschedule} title="Reschedule reservation">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-                  Reschedule reservation
-                </h3>
-                <button onClick={closeReschedule} disabled={rescheduling} aria-label={t('aria.addRoleModal.closeModal')}>
-                  <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
-                </button>
-              </div>
-              <div className="p-4 space-y-4">
-                {rescheduleTarget.status === 'in_session' ? (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    This session is in progress, so only its end time can change.
-                  </p>
-                ) : (
-                  <div>
-                    <label className={labelCls} htmlFor="reschedule-start">Start</label>
-                    <input
-                      id="reschedule-start"
-                      type="datetime-local"
-                      value={rescheduleStart}
-                      onChange={e => setRescheduleStart(e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
-                )}
-                <div>
-                  <label className={labelCls} htmlFor="reschedule-end">End</label>
-                  <input
-                    id="reschedule-end"
-                    type="datetime-local"
-                    value={rescheduleEnd}
-                    onChange={e => setRescheduleEnd(e.target.value)}
-                    className={inputCls}
-                  />
-                </div>
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={closeReschedule}
-                    disabled={rescheduling}
-                    className="px-4 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleRescheduleSubmit}
-                    disabled={rescheduling}
-                    className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2"
-                  >
-                    {rescheduling && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
-                    Save
-                  </button>
-                </div>
-              </div>
-            </div>
-          </ModalBackdrop>
+          <RescheduleDialog
+            status={rescheduleTarget.status}
+            start={rescheduleStart}
+            end={rescheduleEnd}
+            pending={rescheduling}
+            onStartChange={setRescheduleStart}
+            onEndChange={setRescheduleEnd}
+            onClose={closeReschedule}
+            onConfirm={handleRescheduleSubmit}
+          />
         )}
 
       </div>
