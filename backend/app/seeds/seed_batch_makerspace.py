@@ -9,6 +9,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import SQLAlchemyError
 
+from ..core.encryption import encrypt_pii
+
 utc = timezone.utc
 
 
@@ -1402,8 +1404,12 @@ async def seed_batch_makerspace(session: AsyncSession) -> bool:
                     "isbn": isbn,
                     "status": status,
                     "reason": reason,
-                    "complaint": complaint,
-                    "name": f"Community Member {random.randint(1, 50)}",
+                    # Raw SQL bypasses the EncryptedString/EncryptedText type
+                    # decorators, so encrypt here to match what an ORM write
+                    # would store. encrypt_pii is a passthrough when
+                    # encryption is disabled (dev/test), same as the ORM path.
+                    "complaint": encrypt_pii(complaint),
+                    "name": encrypt_pii(f"Community Member {random.randint(1, 50)}"),
                     "received": _past(random.randint(30, 365)),
                     "outcome": outcome,
                     "resolution": resolution,
