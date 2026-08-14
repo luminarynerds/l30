@@ -101,7 +101,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
       <div className={hasHero ? 'relative z-10 max-w-6xl mx-auto px-4 sm:px-6' : 'relative z-10'}>
       {/* Editorial hero */}
-      <div className="mb-10 md:mb-12 motion-safe:animate-hero-fade-up-0">
+      <div className="mb-10 md:mb-12">
         <p className="font-mono text-xs normal-case text-lsc-rose dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
           {branding.tagline || t('home.hero.tagline')}
         </p>
@@ -135,7 +135,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       {/* Search */}
-      <div className="max-w-2xl mb-8 md:mb-10 motion-safe:animate-hero-fade-up-3">
+      <div className="max-w-2xl mb-8 md:mb-10 motion-safe:animate-hero-fade-up-2">
         <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
           {searchPrompt}
         </h2>
@@ -161,14 +161,14 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             <button
               onClick={handleSearch}
               type="button"
-              className="absolute right-2 sm:right-3 top-2 sm:top-3 bottom-2 sm:bottom-3 px-4 sm:px-6 bg-lsc-dark dark:bg-lsc-cream hover:bg-lsc-dark/90 dark:hover:bg-lsc-cream/90 text-white dark:text-lsc-dark rounded-xl font-medium focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-safe:transition-colors duration-300 motion-safe:active:scale-95"
+              className="absolute right-2 sm:right-3 top-2 sm:top-3 bottom-2 sm:bottom-3 px-4 sm:px-6 bg-lsc-dark dark:bg-lsc-cream hover:bg-lsc-dark/90 dark:hover:bg-lsc-cream/90 text-white dark:text-lsc-dark rounded-xl font-medium focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[0.97]"
             >
               {t('home.hero.searchButton')}
             </button>
           </div>
           {searchFocused && searchSuggestions.length > 0 && (
             <ul
-              className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 shadow-soft-sm"
+              className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 shadow-soft-sm origin-top motion-safe:animate-scale-in"
               aria-label={t('home.hero.recentSearches', 'Recent searches')}
             >
               {searchSuggestions.map((search) => (
@@ -205,7 +205,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
                   addRecentSearch(chip.label)
                   navigate(`/catalog?q=${encodeURIComponent(chip.label)}`)
                 }}
-                className="text-xs font-medium px-3 py-2.5 min-h-[44px] rounded-lg bg-lsc-white dark:bg-earth-800 hover:bg-rose-50 dark:hover:bg-earth-700 text-lsc-dark dark:text-earth-200 border border-rose-200 dark:border-earth-600 hover:border-rose-300 dark:hover:border-earth-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 motion-safe:transition-colors duration-300"
+                className="text-xs font-medium px-3 py-2.5 min-h-[44px] rounded-lg bg-lsc-white dark:bg-earth-800 hover:bg-rose-50 dark:hover:bg-earth-700 text-lsc-dark dark:text-earth-200 border border-rose-200 dark:border-earth-600 hover:border-rose-300 dark:hover:border-earth-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 motion-safe:transition-[background-color,border-color,transform] motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[0.97]"
               >
                 {chip.label}
               </button>
@@ -215,16 +215,16 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       {/* Quick actions (secondary) */}
-      <div className="flex flex-wrap gap-x-5 gap-y-2 mb-6 md:mb-8 motion-safe:animate-hero-fade-up-2">
+      <div className="flex flex-wrap gap-x-5 gap-y-2 mb-6 md:mb-8 motion-safe:animate-hero-fade-up-3">
         {highlights.map((item) => (
           <Link
             key={item.label}
             to={item.link}
-            className="inline-flex items-center gap-2 text-sm text-earth-700 hover:text-sage-700 dark:text-earth-300 dark:hover:text-lsc-rose no-underline motion-safe:transition-colors duration-300"
+            className="group inline-flex items-center gap-2 text-sm text-earth-700 hover:text-sage-700 dark:text-earth-300 dark:hover:text-lsc-rose no-underline motion-safe:transition-colors duration-300"
           >
             <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-rose" aria-hidden="true" />
             <span>{item.label}</span>
-            <ArrowRight className="w-3 h-3 motion-safe:transition-all duration-300" aria-hidden="true" />
+            <ArrowRight className="w-3 h-3 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
         ))}
       </div>
