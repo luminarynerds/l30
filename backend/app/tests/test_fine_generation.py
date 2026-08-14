@@ -251,7 +251,11 @@ async def test_calculate_fine_amount_progressive(db: AsyncSession):
     # Day 3: $0.25 * 1.1^2 = $0.3025
     # Total: $0.8275
     amount = calculate_fine_amount(policy, 3)
-    expected = Decimal("0.25") + (Decimal("0.25") * Decimal("1.1")) + (Decimal("0.25") * Decimal("1.1") ** 2)
+    expected = (
+        Decimal("0.25")
+        + (Decimal("0.25") * Decimal("1.1"))
+        + (Decimal("0.25") * Decimal("1.1") ** 2)
+    )
     # pytest.approx(float) compared against a Decimal raises TypeError
     # ("unsupported operand type(s) for -: 'float' and 'decimal.Decimal'")
     # -- approx's __eq__ subtracts its expected value from actual, and
@@ -273,13 +277,17 @@ async def test_calculate_fine_amount_tiered(db: AsyncSession):
     )
     await db.commit()
 
-    # 5 days: $0.25/day = $1.25
+    # Tiers are cumulative (tax-bracket style), per the documented
+    # calculate_fine_amount semantics: each tier's rate applies only to the
+    # days that fall inside that tier, not the whole period.
+
+    # 5 days, all in tier 1: 5 x $0.25 = $1.25
     amount = calculate_fine_amount(policy, 5)
     assert amount == Decimal("1.25")
 
-    # 10 days: $0.50/day = $5.00
+    # 10 days: 7 x $0.25 (tier 1) + 2 x $0.50 (days 9-10, tier 2) = $2.75
     amount = calculate_fine_amount(policy, 10)
-    assert amount == Decimal("5.00")
+    assert amount == Decimal("2.75")
 
 
 # Test Overdue Day Calculation
@@ -320,7 +328,9 @@ async def test_calculate_overdue_days_one_day(sample_user: User, sample_item: Ca
 
 
 @pytest.mark.asyncio
-async def test_calculate_overdue_days_partial_day_rounds_up(sample_user: User, sample_item: CatalogItem):
+async def test_calculate_overdue_days_partial_day_rounds_up(
+    sample_user: User, sample_item: CatalogItem
+):
     """Test that partial days round up."""
     now = datetime.now(timezone.utc)
     # 0.5 hours overdue
@@ -338,7 +348,9 @@ async def test_calculate_overdue_days_partial_day_rounds_up(sample_user: User, s
 
 
 @pytest.mark.asyncio
-async def test_calculate_overdue_days_with_grace_period(db: AsyncSession, sample_user: User, sample_item: CatalogItem):
+async def test_calculate_overdue_days_with_grace_period(
+    db: AsyncSession, sample_user: User, sample_item: CatalogItem
+):
     """Test grace period is applied before counting days."""
     policy = await create_or_update_fine_policy(
         db,
@@ -367,7 +379,9 @@ async def test_calculate_overdue_days_with_grace_period(db: AsyncSession, sample
 
 
 @pytest.mark.asyncio
-async def test_find_applicable_policy_all_match(db: AsyncSession, sample_user: User, sample_item: CatalogItem):
+async def test_find_applicable_policy_all_match(
+    db: AsyncSession, sample_user: User, sample_item: CatalogItem
+):
     """Test finding policy that matches all items and all roles."""
     policy = await create_or_update_fine_policy(
         db,
@@ -384,7 +398,9 @@ async def test_find_applicable_policy_all_match(db: AsyncSession, sample_user: U
 
 
 @pytest.mark.asyncio
-async def test_find_applicable_policy_specific_role(db: AsyncSession, sample_user: User, sample_item: CatalogItem):
+async def test_find_applicable_policy_specific_role(
+    db: AsyncSession, sample_user: User, sample_item: CatalogItem
+):
     """Test finding policy specific to a user role."""
     _ = await create_or_update_fine_policy(
         db,
@@ -443,9 +459,7 @@ async def test_apply_fine_policy_creates_new_fine(
     await db.commit()
     await db.refresh(checkout)
 
-    fine, was_modified = await apply_fine_policy(
-        checkout, sample_user, sample_item, db
-    )
+    fine, was_modified = await apply_fine_policy(checkout, sample_user, sample_item, db)
 
     assert fine is not None
     assert fine.amount == Decimal("0.75")  # 3 days * $0.25
@@ -533,9 +547,7 @@ async def test_apply_fine_policy_reading_minutes(
     await db.refresh(checkout)
 
     # Apply policy
-    fine, was_modified = await apply_fine_policy(
-        checkout, sample_child_user, sample_item, db
-    )
+    fine, was_modified = await apply_fine_policy(checkout, sample_child_user, sample_item, db)
 
     # Should not create a monetary fine
     assert fine is None
@@ -578,9 +590,7 @@ async def test_apply_fine_policy_respects_max_reading_minutes(
     await db.commit()
     await db.refresh(checkout)
 
-    fine, _ = await apply_fine_policy(
-        checkout, sample_child_user, sample_item, db
-    )
+    fine, _ = await apply_fine_policy(checkout, sample_child_user, sample_item, db)
 
     await db.refresh(sample_child_user)
     assert sample_child_user.reading_minutes_owed == 60  # Capped at max
@@ -617,9 +627,7 @@ async def test_record_fine_payment_full(
     await db.refresh(fine)
 
     # Pay the full fine
-    paid_fine = await record_fine_payment(
-        fine.id, fine.amount, db, payment_method="online"
-    )
+    paid_fine = await record_fine_payment(fine.id, fine.amount, db, payment_method="online")
     await db.commit()
 
     assert paid_fine.status == FineStatus.paid
@@ -692,9 +700,7 @@ async def test_waive_fine(
     await db.refresh(fine)
 
     # Waive the fine
-    waived_fine = await waive_fine(
-        fine.id, db, waived_by_id=sample_user.id, reason="Testing"
-    )
+    waived_fine = await waive_fine(fine.id, db, waived_by_id=sample_user.id, reason="Testing")
     await db.commit()
 
     assert waived_fine.status == FineStatus.waived
@@ -730,9 +736,7 @@ async def test_get_user_fines_summary(
     await db.commit()
 
     # Apply fines
-    checkouts_result = await db.execute(
-        select(Checkout).where(Checkout.user_id == sample_user.id)
-    )
+    checkouts_result = await db.execute(select(Checkout).where(Checkout.user_id == sample_user.id))
     for checkout in checkouts_result.scalars().all():
         await apply_fine_policy(checkout, sample_user, sample_item, db)
 

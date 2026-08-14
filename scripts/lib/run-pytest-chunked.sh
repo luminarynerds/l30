@@ -70,10 +70,15 @@ for hf in $HEAVY_FILES; do
 done
 sort "$RESULTS_DIR/root_files_all.txt" > "$RESULTS_DIR/root_files.txt"
 find tests/api -name 'test_*.py' | sort > "$RESULTS_DIR/api_files.txt"
+# pyproject testpaths is ["app/tests", "tests"]; until 2026-08-14 this gate
+# only enumerated tests/, silently skipping the ~30 files under app/tests
+# (~350 test functions). Probed same-env 2026-08-14: ~11 min of chunks.
+find app/tests -name 'test_*.py' | sort > "$RESULTS_DIR/app_files.txt"
 
 run_heavy
 run_group root "$RESULTS_DIR/root_files.txt"
 run_group api "$RESULTS_DIR/api_files.txt"
+run_group app "$RESULTS_DIR/app_files.txt"
 
 echo "run-pytest-chunked: results/junitxml in $RESULTS_DIR"
 if [ "$FAILED" -ne 0 ]; then
