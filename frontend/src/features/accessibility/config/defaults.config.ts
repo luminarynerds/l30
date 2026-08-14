@@ -2,18 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Default Accessibility Settings Configuration
- *
- * This file contains the default values for all accessibility settings.
- * These defaults are used when:
- * - A user visits the site for the first time
- * - Settings are reset
- * - LocalStorage is cleared or corrupted
- *
- * @module defaults.config
- */
-
 import type { AccessibilitySettings, AccessibilityProfile } from '../types/accessibility.types';
 
 function getCultureAwareDefaults(locale: string = 'en'): Partial<AccessibilitySettings> {
@@ -31,20 +19,6 @@ export const CULTURE_SUGGESTIONS: Record<string, { message: string; settings: Pa
   'ko': { message: 'Would you like larger text and higher contrast for better readability?', settings: { highContrast: true, fontSize: 'large' } },
 };
 
-/**
- * Default accessibility settings
- *
- * These defaults provide a baseline accessible experience while
- * allowing users to customize based on their needs.
- *
- * Culture-aware defaults are applied based on the user's locale.
- */
-/**
- * Built-in accessibility profiles
- *
- * These provide quick-apply presets for common use cases.
- * Users can also save their own custom profiles.
- */
 export const BUILT_IN_PROFILES: AccessibilityProfile[] = [
   {
     id: 'reading',

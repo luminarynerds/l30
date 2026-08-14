@@ -2,16 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Theme Configuration
- *
- * This file contains CSS class mappings and CSS custom properties
- * for all accessibility settings. It provides a centralized registry
- * of how settings translate to visual changes in the application.
- *
- * @module theme.config
- */
-
 import type {
   FontSize,
   LineSpacing,
@@ -19,12 +9,6 @@ import type {
   ColorBlindMode,
 } from '../types/accessibility.types';
 
-/**
- * CSS class names mapped to setting values
- *
- * These class names are applied to document.documentElement based on
- * current accessibility settings.
- */
 export const THEME_CLASSES = {
   // Font size classes
   fontSize: {

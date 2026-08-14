@@ -118,6 +118,7 @@ route_analysis_*.json
 *coverage*.html
 *report*.html
 *report*.json
+frontend/graph-result.json
 deploy-staging.sh
 
 # Database files

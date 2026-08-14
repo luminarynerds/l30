@@ -1,15 +1,15 @@
 # Storybook Documentation
 
-Welcome to the **Little Schitt Creek Library** component library documentation powered by Storybook!
+Welcome to the L30 component library documentation powered by Storybook.
 
 ## Overview
 
-This Storybook instance provides interactive documentation for all UI components used in the LSC Library project. Each component includes:
+This Storybook instance provides interactive documentation for L30 UI components. Each component includes:
 
 - **Interactive examples** with controls to modify props
 - **Usage guidelines** and best practices
 - **Accessibility notes** and WCAG compliance information
-- **Multiple variants and states** for comprehensive coverage
+- **Multiple variants and states**
 - **Code examples** showing how to use components
 - **Brand voice guidelines** for text-based components
 

@@ -2,11 +2,11 @@
   SPDX-FileCopyrightText: 2026 Luminary Nerds
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-# Lost & Damaged Workflow - Quick Reference
+# Lost & Damaged Workflow
 
-## Complete Implementation Summary
+## Endpoint overview
 
-All 13 safety-critical endpoints implemented, tested, and documented.
+This reference lists the 13 staff endpoints and their state transitions.
 
 ---
 
@@ -71,8 +71,6 @@ in_mending              # Item in repair queue
 |------|---------|
 | `/opt/l30/backend/app/api/v1/staff_lost_damaged.py` | All 13 endpoint implementations |
 | `/opt/l30/backend/tests/integration/test_lost_damaged_workflow.py` | Integration tests |
-| `/opt/l30/backend/docs/LOST_DAMAGED_ENDPOINTS.md` | Complete API documentation |
-| `/opt/l30/backend/docs/IMPLEMENTATION_SUMMARY.md` | Implementation details |
 
 ---
 
@@ -85,7 +83,7 @@ in_mending              # Item in repair queue
 5. **Audit Logged** - User ID and timestamp recorded for all actions
 6. **Financial Tracked** - All charges/credits create verifiable Fine records
 7. **Notifications Controlled** - Patron alerts only when send_notification=true
-8. **Error Handled** - Comprehensive validation prevents data corruption
+8. **Validation** - Request and state validation prevents invalid data
 
 ---
 
