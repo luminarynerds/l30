@@ -1,11 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import csv
 import io
 from app.core.logging import get_logger
 import os
-import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -37,13 +35,13 @@ from .constants import (
     REQUIRED_FIELDS,
 )
 from .helpers import _detect_file_format, _parse_date, _similarity
+from . import readers
 
 logger = get_logger(__name__)
 settings = get_settings()
 
 
 class ImportService:
-
     # ── Stage 1: Upload ───────────────────────────────────────────────────
 
     @staticmethod
@@ -59,9 +57,7 @@ class ImportService:
         file_format = _detect_file_format(filename)
 
         # Persist file to local uploads directory
-        upload_dir = os.path.join(
-            settings.storage_local_path, "imports", str(uuid.uuid4())
-        )
+        upload_dir = os.path.join(settings.storage_local_path, "imports", str(uuid.uuid4()))
         os.makedirs(upload_dir, exist_ok=True)
         file_path = os.path.join(upload_dir, filename)
         with open(file_path, "wb") as f:
@@ -103,10 +99,7 @@ class ImportService:
 
         # Apply column mapping if set
         if job.column_mapping:
-            rows = [
-                {job.column_mapping.get(k, k): v for k, v in row.items()}
-                for row in rows
-            ]
+            rows = [{job.column_mapping.get(k, k): v for k, v in row.items()} for row in rows]
 
         for idx, row in enumerate(rows, start=1):
             row_errors: list[dict] = []
@@ -116,7 +109,9 @@ class ImportService:
             for field in required:
                 val = row.get(field, "").strip() if row.get(field) else ""
                 if not val:
-                    row_errors.append({"field": field, "message": f"Required field '{field}' is missing"})
+                    row_errors.append(
+                        {"field": field, "message": f"Required field '{field}' is missing"}
+                    )
 
             # Type-specific validation
             if job.job_type == ImportJobType.PATRONS:
@@ -191,9 +186,7 @@ class ImportService:
     # ── Stage 3: Preview ──────────────────────────────────────────────────
 
     @staticmethod
-    async def preview(
-        db: AsyncSession, job: ImportJob, limit: int = 20
-    ) -> list[ImportRecord]:
+    async def preview(db: AsyncSession, job: ImportJob, limit: int = 20) -> list[ImportRecord]:
         result = await db.execute(
             select(ImportRecord)
             .where(ImportRecord.import_job_id == job.id)
@@ -210,9 +203,7 @@ class ImportService:
     ) -> ImportJob:
         job.column_mapping = mapping
         # Remove old import records for re-validation
-        await db.execute(
-            delete(ImportRecord).where(ImportRecord.import_job_id == job.id)
-        )
+        await db.execute(delete(ImportRecord).where(ImportRecord.import_job_id == job.id))
         await db.flush()
         return await ImportService.validate(db, job)
 
@@ -227,10 +218,12 @@ class ImportService:
             select(ImportRecord)
             .where(
                 ImportRecord.import_job_id == job.id,
-                ImportRecord.status.in_([
-                    ImportRecordStatus.VALID,
-                    ImportRecordStatus.WARNING,
-                ]),
+                ImportRecord.status.in_(
+                    [
+                        ImportRecordStatus.VALID,
+                        ImportRecordStatus.WARNING,
+                    ]
+                ),
             )
             .order_by(ImportRecord.row_number)
         )
@@ -244,9 +237,7 @@ class ImportService:
 
         for rec in records:
             data = rec.source_data or {}
-            dup_id, dup_score = await ImportService._check_duplicate(
-                db, job.job_type, data
-            )
+            dup_id, dup_score = await ImportService._check_duplicate(db, job.job_type, data)
             if dup_id is not None:
                 rec.is_duplicate = True
                 rec.duplicate_of_id = dup_id
@@ -263,13 +254,15 @@ class ImportService:
                 would_create += 1
 
             if len(samples) < 5:
-                samples.append({
-                    "row": rec.row_number,
-                    "data": data,
-                    "is_duplicate": rec.is_duplicate,
-                    "duplicate_of_id": rec.duplicate_of_id,
-                    "duplicate_score": rec.duplicate_score,
-                })
+                samples.append(
+                    {
+                        "row": rec.row_number,
+                        "data": data,
+                        "is_duplicate": rec.is_duplicate,
+                        "duplicate_of_id": rec.duplicate_of_id,
+                        "duplicate_score": rec.duplicate_score,
+                    }
+                )
 
         await db.flush()
 
@@ -314,10 +307,12 @@ class ImportService:
                 select(ImportRecord)
                 .where(
                     ImportRecord.import_job_id == job.id,
-                    ImportRecord.status.in_([
-                        ImportRecordStatus.VALID,
-                        ImportRecordStatus.WARNING,
-                    ]),
+                    ImportRecord.status.in_(
+                        [
+                            ImportRecordStatus.VALID,
+                            ImportRecordStatus.WARNING,
+                        ]
+                    ),
                 )
                 .order_by(ImportRecord.row_number)
                 .limit(batch_size)
@@ -328,9 +323,7 @@ class ImportService:
 
             for rec in batch:
                 try:
-                    created = await ImportService._import_record(
-                        db, job, rec
-                    )
+                    created = await ImportService._import_record(db, job, rec)
                     if created == "created":
                         rec.status = ImportRecordStatus.CREATED
                         job.created_rows += 1
@@ -376,10 +369,17 @@ class ImportService:
         # #29: Emit import metrics for monitoring
         try:
             from ...core.metrics import increment
-            fmt = job.job_type.value if hasattr(job.job_type, 'value') else str(job.job_type)
-            increment("import_records_total", {"format": fmt, "status": "created"}, job.created_rows)
-            increment("import_records_total", {"format": fmt, "status": "updated"}, job.updated_rows)
-            increment("import_records_total", {"format": fmt, "status": "skipped"}, job.skipped_rows)
+
+            fmt = job.job_type.value if hasattr(job.job_type, "value") else str(job.job_type)
+            increment(
+                "import_records_total", {"format": fmt, "status": "created"}, job.created_rows
+            )
+            increment(
+                "import_records_total", {"format": fmt, "status": "updated"}, job.updated_rows
+            )
+            increment(
+                "import_records_total", {"format": fmt, "status": "skipped"}, job.skipped_rows
+            )
             increment("import_records_total", {"format": fmt, "status": "error"}, job.error_rows)
         except Exception:  # noqa: BLE001  # metrics emission must not break import completion
             logger.warning("Failed to emit import metrics", exc_info=True)
@@ -411,10 +411,12 @@ class ImportService:
         result = await db.execute(
             select(ImportRecord).where(
                 ImportRecord.import_job_id == job.id,
-                ImportRecord.status.in_([
-                    ImportRecordStatus.CREATED,
-                    ImportRecordStatus.UPDATED,
-                ]),
+                ImportRecord.status.in_(
+                    [
+                        ImportRecordStatus.CREATED,
+                        ImportRecordStatus.UPDATED,
+                    ]
+                ),
                 ImportRecord.target_table.is_not(None),
                 ImportRecord.target_id.is_not(None),
             )
@@ -435,9 +437,7 @@ class ImportService:
         for rec in records:
             model_class = table_map.get(rec.target_table)
             if model_class and rec.status == ImportRecordStatus.CREATED:
-                await db.execute(
-                    delete(model_class).where(model_class.id == rec.target_id)
-                )
+                await db.execute(delete(model_class).where(model_class.id == rec.target_id))
                 rec.status = ImportRecordStatus.ROLLED_BACK
                 created_count += 1
             elif rec.status == ImportRecordStatus.UPDATED:
@@ -483,9 +483,7 @@ class ImportService:
 
     @staticmethod
     async def get_job(db: AsyncSession, job_id: int) -> Optional[ImportJob]:
-        result = await db.execute(
-            select(ImportJob).where(ImportJob.id == job_id)
-        )
+        result = await db.execute(select(ImportJob).where(ImportJob.id == job_id))
         return result.scalar_one_or_none()
 
     # ═══════════════════════════════════════════════════════════════════════
@@ -494,164 +492,30 @@ class ImportService:
 
     @staticmethod
     async def _read_rows(job: ImportJob) -> list[dict[str, str]]:
-        if job.file_format == ImportFileFormat.CSV:
-            return ImportService._read_csv(job.source_file_path)
-        elif job.file_format in (ImportFileFormat.MARC21, ImportFileFormat.MARCXML):
-            return ImportService._read_marc(job.source_file_path, job.file_format)
-        elif job.file_format == ImportFileFormat.JSON:
-            return ImportService._read_json(job.source_file_path)
-        return []
+        return await readers.read_rows(job)
 
     @staticmethod
     def _read_csv(path: str) -> list[dict[str, str]]:
-        rows: list[dict[str, str]] = []
-        with open(path, "r", encoding="utf-8-sig") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                # Strip whitespace from keys and values
-                cleaned = {
-                    k.strip().lower().replace(" ", "_"): (v.strip() if v else "")
-                    for k, v in row.items()
-                    if k is not None
-                }
-                rows.append(cleaned)
-        return rows
+        return readers.read_csv(path)
 
     @staticmethod
     def _read_marc(path: str, fmt: ImportFileFormat) -> list[dict[str, str]]:
-        rows: list[dict[str, str]] = []
-        try:
-            import pymarc
-
-            if fmt == ImportFileFormat.MARC21:
-                with open(path, "rb") as f:
-                    # to_unicode=True returns str fields; force_utf8 omitted so
-                    # pymarc honors MARC leader byte 9 for encoding selection
-                    # (UTF-8 vs MARC-8). Records from pre-2015 incumbents are
-                    # typically MARC-8.
-                    reader = pymarc.MARCReader(f, to_unicode=True)
-                    for record in reader:
-                        if record is None:
-                            continue
-                        rows.append(ImportService._marc_to_dict(record))
-            else:
-                records = pymarc.parse_xml_to_array(path)
-                for record in records:
-                    rows.append(ImportService._marc_to_dict(record))
-        except ImportError:
-            logger.error("pymarc not installed - cannot parse MARC files")
-        except (OSError, IOError, ValueError, KeyError) as exc:
-            logger.error(
-                f"MARC parse error: {exc}",
-                extra={"error_type": type(exc).__name__, "path": path},
-            )
-        return rows
+        return readers.read_marc(path, fmt)
 
     @staticmethod
     def _marc_to_dict(record) -> dict[str, str]:
-        data: dict[str, str] = {}
-
-        # 245 - Title
-        title_field = record.get("245")
-        if title_field:
-            parts = []
-            if title_field.get("a"):
-                parts.append(title_field["a"].rstrip(" /:;"))
-            if title_field.get("b"):
-                parts.append(title_field["b"].rstrip(" /:;"))
-            data["title"] = " ".join(parts)
-
-        # 100 - Author
-        author_field = record.get("100")
-        if author_field and author_field.get("a"):
-            data["author"] = author_field["a"].rstrip(",. ")
-
-        # 020 - ISBN
-        isbn_field = record.get("020")
-        if isbn_field and isbn_field.get("a"):
-            data["isbn"] = isbn_field["a"].split()[0]
-
-        # 010 $a - Library of Congress Control Number. LCCN may have leading
-        # spaces and a trailing serial-number suffix; the canonical form keeps
-        # only the contiguous alphanumeric run after stripping whitespace.
-        lccn_field = record.get("010")
-        if lccn_field and lccn_field.get("a"):
-            lccn_value = lccn_field["a"].strip().split()[0].replace("-", "")
-            if lccn_value:
-                data["lccn"] = lccn_value
-
-        # 035 $a - System control number. OCLC numbers are prefixed with
-        # "(OCoLC)" by convention; we strip the prefix and any "ocm"/"ocn"/"on"
-        # variants so the stored value is the bare numeric ID. Only the first
-        # OCLC-shaped 035 is captured (records can carry vendor IDs in 035 too).
-        for field in record.get_fields("035"):
-            value = (field.get("a") or "").strip()
-            if not value:
-                continue
-            if "(OCoLC)" in value:
-                cleaned = value.split("(OCoLC)", 1)[1].strip()
-                # Strip OCLC's legacy alphabetic prefixes
-                for prefix in ("ocm", "ocn", "on"):
-                    if cleaned.startswith(prefix):
-                        cleaned = cleaned[len(prefix):]
-                        break
-                cleaned = cleaned.lstrip("0") or "0"
-                if cleaned:
-                    data["oclc_number"] = cleaned
-                    break
-
-        # 260/264 - Publication
-        pub_field = record.get("264") or record.get("260")
-        if pub_field:
-            if pub_field.get("b"):
-                data["publisher"] = pub_field["b"].rstrip(",. ")
-            if pub_field.get("c"):
-                year_match = re.search(r"\d{4}", pub_field["c"])
-                if year_match:
-                    data["publication_year"] = year_match.group()
-
-        # 050/082 - Classification
-        lcc = record.get("050")
-        if lcc and lcc.get("a"):
-            data["lc_classification"] = lcc["a"]
-        dewey = record.get("082")
-        if dewey and dewey.get("a"):
-            data["dewey_decimal"] = dewey["a"]
-
-        # 520 - Description
-        desc_field = record.get("520")
-        if desc_field and desc_field.get("a"):
-            data["description"] = desc_field["a"]
-
-        # 650 - Subjects
-        subjects = []
-        for field in record.get_fields("650"):
-            if field.get("a"):
-                subjects.append(field["a"].rstrip(". "))
-        if subjects:
-            data["subjects"] = "; ".join(subjects)
-
-        data["item_type"] = "book"
-        return data
+        return readers.marc_to_dict(record)
 
     @staticmethod
     def _read_json(path: str) -> list[dict[str, str]]:
-        import json
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        if isinstance(data, list):
-            return [
-                {k: str(v) if v is not None else "" for k, v in item.items()}
-                for item in data
-            ]
-        return []
-
-    # ── Row validators ────────────────────────────────────────────────────
+        return readers.read_json(path)
 
     @staticmethod
     def _validate_patron_row(
-        row: dict, row_num: int,
-        errors: list[dict], warnings: list[dict],
+        row: dict,
+        row_num: int,
+        errors: list[dict],
+        warnings: list[dict],
     ) -> tuple[list[dict], list[dict]]:
         email = row.get("email", "").strip()
         if email and not EMAIL_PATTERN.match(email):
@@ -665,17 +529,21 @@ class ImportService:
         if patron_type:
             valid_types = {r.value for r in UserRole}
             if patron_type not in valid_types:
-                warnings.append({
-                    "field": "patron_type",
-                    "message": f"Unknown patron type '{patron_type}', will default to patron",
-                })
+                warnings.append(
+                    {
+                        "field": "patron_type",
+                        "message": f"Unknown patron type '{patron_type}', will default to patron",
+                    }
+                )
 
         return errors, warnings
 
     @staticmethod
     def _validate_catalog_row(
-        row: dict, row_num: int,
-        errors: list[dict], warnings: list[dict],
+        row: dict,
+        row_num: int,
+        errors: list[dict],
+        warnings: list[dict],
     ) -> tuple[list[dict], list[dict]]:
         isbn = row.get("isbn", "").strip()
         if isbn and not ISBN_PATTERN.match(isbn.replace("-", "")):
@@ -688,20 +556,29 @@ class ImportService:
                 if y < 1000 or y > datetime.now().year + 2:
                     warnings.append({"field": "publication_year", "message": f"Unusual year: {y}"})
             except ValueError:
-                errors.append({"field": "publication_year", "message": f"Not a valid year: '{pub_year}'"})
+                errors.append(
+                    {"field": "publication_year", "message": f"Not a valid year: '{pub_year}'"}
+                )
 
         item_type = row.get("item_type", "").strip().lower()
         if item_type:
             valid = {t.value for t in ItemType}
             if item_type not in valid:
-                warnings.append({"field": "item_type", "message": f"Unknown item type '{item_type}', will default to 'book'"})
+                warnings.append(
+                    {
+                        "field": "item_type",
+                        "message": f"Unknown item type '{item_type}', will default to 'book'",
+                    }
+                )
 
         return errors, warnings
 
     @staticmethod
     def _validate_holdings_row(
-        row: dict, row_num: int,
-        errors: list[dict], warnings: list[dict],
+        row: dict,
+        row_num: int,
+        errors: list[dict],
+        warnings: list[dict],
     ) -> tuple[list[dict], list[dict]]:
         barcode = row.get("item_barcode", "").strip()
         if barcode and not BARCODE_PATTERN.match(barcode):
@@ -712,81 +589,127 @@ class ImportService:
             try:
                 int(catalog_id)
             except ValueError:
-                errors.append({"field": "catalog_id", "message": f"catalog_id must be an integer: '{catalog_id}'"})
+                errors.append(
+                    {
+                        "field": "catalog_id",
+                        "message": f"catalog_id must be an integer: '{catalog_id}'",
+                    }
+                )
 
         condition = row.get("condition", "").strip().lower()
         if condition:
             from app.models.inventory import ItemCondition
+
             valid = {c.value for c in ItemCondition}
             if condition not in valid:
-                warnings.append({"field": "condition", "message": f"Unknown condition '{condition}', will default to 'good'"})
+                warnings.append(
+                    {
+                        "field": "condition",
+                        "message": f"Unknown condition '{condition}', will default to 'good'",
+                    }
+                )
 
         return errors, warnings
 
     @staticmethod
     def _validate_circ_row(
-        row: dict, row_num: int,
-        errors: list[dict], warnings: list[dict],
+        row: dict,
+        row_num: int,
+        errors: list[dict],
+        warnings: list[dict],
     ) -> tuple[list[dict], list[dict]]:
         checkout_date = row.get("checkout_date", "").strip()
         if checkout_date and _parse_date(checkout_date) is None:
-            errors.append({"field": "checkout_date", "message": f"Cannot parse date: '{checkout_date}'"})
+            errors.append(
+                {"field": "checkout_date", "message": f"Cannot parse date: '{checkout_date}'"}
+            )
 
         return_date = row.get("return_date", "").strip()
         if return_date and _parse_date(return_date) is None:
-            errors.append({"field": "return_date", "message": f"Cannot parse date: '{return_date}'"})
+            errors.append(
+                {"field": "return_date", "message": f"Cannot parse date: '{return_date}'"}
+            )
 
         return errors, warnings
 
     @staticmethod
     def _validate_fines_row(
-        row: dict, row_num: int,
-        errors: list[dict], warnings: list[dict],
+        row: dict,
+        row_num: int,
+        errors: list[dict],
+        warnings: list[dict],
     ) -> tuple[list[dict], list[dict]]:
         patron_barcode = row.get("patron_barcode", "").strip()
         if patron_barcode and not BARCODE_PATTERN.match(patron_barcode):
-            errors.append({"field": "patron_barcode", "message": f"Invalid barcode format: '{patron_barcode}'"})
+            errors.append(
+                {
+                    "field": "patron_barcode",
+                    "message": f"Invalid barcode format: '{patron_barcode}'",
+                }
+            )
 
         amount = row.get("amount", "").strip()
         if amount:
             try:
                 val = float(amount)
                 if val <= 0:
-                    errors.append({"field": "amount", "message": f"Amount must be positive, got: '{amount}'"})
+                    errors.append(
+                        {"field": "amount", "message": f"Amount must be positive, got: '{amount}'"}
+                    )
             except ValueError:
-                errors.append({"field": "amount", "message": f"Amount is not a valid number: '{amount}'"})
+                errors.append(
+                    {"field": "amount", "message": f"Amount is not a valid number: '{amount}'"}
+                )
 
         reason = row.get("reason", "").strip().lower()
         if reason:
             valid_reasons = {t.value for t in FineType}
             if reason not in valid_reasons:
-                warnings.append({
-                    "field": "reason",
-                    "message": f"Unknown fine reason '{reason}', will default to 'other'",
-                })
+                warnings.append(
+                    {
+                        "field": "reason",
+                        "message": f"Unknown fine reason '{reason}', will default to 'other'",
+                    }
+                )
 
         date_assessed = row.get("date_assessed", "").strip()
         if date_assessed and _parse_date(date_assessed) is None:
-            errors.append({"field": "date_assessed", "message": f"Cannot parse date: '{date_assessed}'"})
+            errors.append(
+                {"field": "date_assessed", "message": f"Cannot parse date: '{date_assessed}'"}
+            )
 
         item_barcode = row.get("item_barcode", "").strip()
         if item_barcode and not BARCODE_PATTERN.match(item_barcode):
-            warnings.append({"field": "item_barcode", "message": f"Invalid item barcode format: '{item_barcode}'"})
+            warnings.append(
+                {
+                    "field": "item_barcode",
+                    "message": f"Invalid item barcode format: '{item_barcode}'",
+                }
+            )
 
         return errors, warnings
 
     @staticmethod
     def _validate_holds_row(
-        row: dict, row_num: int,
-        errors: list[dict], warnings: list[dict],
+        row: dict,
+        row_num: int,
+        errors: list[dict],
+        warnings: list[dict],
     ) -> tuple[list[dict], list[dict]]:
         patron_barcode = row.get("patron_barcode", "").strip()
         if patron_barcode and not BARCODE_PATTERN.match(patron_barcode):
-            errors.append({"field": "patron_barcode", "message": f"Invalid barcode format: '{patron_barcode}'"})
+            errors.append(
+                {
+                    "field": "patron_barcode",
+                    "message": f"Invalid barcode format: '{patron_barcode}'",
+                }
+            )
 
         catalog_ref = row.get("catalog_reference", "").strip()
         if not catalog_ref:
-            errors.append({"field": "catalog_reference", "message": "catalog_reference is required"})
+            errors.append(
+                {"field": "catalog_reference", "message": "catalog_reference is required"}
+            )
 
         hold_date = row.get("hold_date", "").strip()
         if hold_date and _parse_date(hold_date) is None:
@@ -797,25 +720,39 @@ class ImportService:
             try:
                 pos_val = int(position)
                 if pos_val < 1:
-                    errors.append({"field": "position_in_queue", "message": f"Position must be >= 1, got: '{position}'"})
+                    errors.append(
+                        {
+                            "field": "position_in_queue",
+                            "message": f"Position must be >= 1, got: '{position}'",
+                        }
+                    )
             except ValueError:
-                errors.append({"field": "position_in_queue", "message": f"Position is not a valid integer: '{position}'"})
+                errors.append(
+                    {
+                        "field": "position_in_queue",
+                        "message": f"Position is not a valid integer: '{position}'",
+                    }
+                )
 
         hold_type = row.get("hold_type", "").strip().lower()
         if hold_type:
             valid_statuses = {s.value for s in HoldStatus}
             if hold_type not in valid_statuses:
-                warnings.append({
-                    "field": "hold_type",
-                    "message": f"Unknown hold type '{hold_type}', will default to 'pending'",
-                })
+                warnings.append(
+                    {
+                        "field": "hold_type",
+                        "message": f"Unknown hold type '{hold_type}', will default to 'pending'",
+                    }
+                )
 
         return errors, warnings
 
     @staticmethod
     def _validate_policies_row(
-        row: dict, row_num: int,
-        errors: list[dict], warnings: list[dict],
+        row: dict,
+        row_num: int,
+        errors: list[dict],
+        warnings: list[dict],
     ) -> tuple[list[dict], list[dict]]:
         from decimal import Decimal, InvalidOperation
         from app.models.catalog import BookBinding
@@ -850,10 +787,12 @@ class ImportService:
                     errors.append({"field": col, "message": f"{col} must be a number"})
 
         if not any((row.get(c) or "").strip() for c in knob_cols):
-            errors.append({
-                "field": "loan_period_days",
-                "message": "row has no policy values (at least one knob required)",
-            })
+            errors.append(
+                {
+                    "field": "loan_period_days",
+                    "message": "row has no policy values (at least one knob required)",
+                }
+            )
 
         return errors, warnings
 
@@ -863,7 +802,6 @@ class ImportService:
     async def _check_duplicate(
         db: AsyncSession, job_type: ImportJobType, data: dict
     ) -> tuple[Optional[int], Optional[float]]:
-
         if job_type == ImportJobType.PATRONS:
             email = data.get("email", "").strip()
             barcode = data.get("barcode", "").strip()
@@ -872,18 +810,14 @@ class ImportService:
                 # Email is encrypted + case-insensitive identity; dedup via the
                 # email_hash blind index (HMAC of the normalized lowercased email).
                 result = await db.execute(
-                    select(User.id).where(
-                        User.email_hash == email_blind_hash(email)
-                    )
+                    select(User.id).where(User.email_hash == email_blind_hash(email))
                 )
                 existing = result.scalar_one_or_none()
                 if existing:
                     return existing, 1.0
 
             if barcode:
-                result = await db.execute(
-                    select(User.id).where(User.library_card == barcode)
-                )
+                result = await db.execute(select(User.id).where(User.library_card == barcode))
                 existing = result.scalar_one_or_none()
                 if existing:
                     return existing, 1.0
@@ -915,9 +849,7 @@ class ImportService:
                     return existing, 1.0
 
             if isbn:
-                result = await db.execute(
-                    select(CatalogItem.id).where(CatalogItem.isbn == isbn)
-                )
+                result = await db.execute(select(CatalogItem.id).where(CatalogItem.isbn == isbn))
                 existing = result.scalar_one_or_none()
                 if existing:
                     return existing, 1.0
@@ -932,8 +864,7 @@ class ImportService:
             # strong identifier used to fall through to fuzzy scoring anyway.
             if title and author and not (oclc_number or lccn or isbn):
                 result = await db.execute(
-                    select(CatalogItem.id, CatalogItem.title, CatalogItem.author)
-                    .limit(50)
+                    select(CatalogItem.id, CatalogItem.title, CatalogItem.author).limit(50)
                 )
                 for row in result.all():
                     title_sim = _similarity(title, row.title or "")
@@ -945,9 +876,7 @@ class ImportService:
         elif job_type == ImportJobType.HOLDINGS:
             barcode = data.get("item_barcode", "").strip()
             if barcode:
-                result = await db.execute(
-                    select(ItemCopy.id).where(ItemCopy.barcode == barcode)
-                )
+                result = await db.execute(select(ItemCopy.id).where(ItemCopy.barcode == barcode))
                 existing = result.scalar_one_or_none()
                 if existing:
                     return existing, 1.0
@@ -965,16 +894,19 @@ class ImportService:
                 patron_id = patron_result.scalar_one_or_none()
                 if patron_id:
                     from decimal import Decimal, InvalidOperation
+
                     try:
                         amt = Decimal(amount)
                     except (InvalidOperation, ValueError, TypeError):
                         amt = None
                     if amt is not None:
                         fine_result = await db.execute(
-                            select(Fine.id).where(
+                            select(Fine.id)
+                            .where(
                                 Fine.user_id == patron_id,
                                 Fine.amount == amt,
-                            ).limit(1)
+                            )
+                            .limit(1)
                         )
                         existing = fine_result.scalar_one_or_none()
                         if existing:
@@ -994,11 +926,13 @@ class ImportService:
                     item_id = await ImportService._resolve_catalog_reference(db, catalog_ref)
                     if item_id:
                         hold_result = await db.execute(
-                            select(Hold.id).where(
+                            select(Hold.id)
+                            .where(
                                 Hold.user_id == patron_id,
                                 Hold.item_id == item_id,
                                 Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
-                            ).limit(1)
+                            )
+                            .limit(1)
                         )
                         existing = hold_result.scalar_one_or_none()
                         if existing:
@@ -1010,29 +944,37 @@ class ImportService:
             bind_v = data.get("binding", "").strip().lower()
             try:
                 from app.models.user import UserRole as _UR
+
                 role = _UR(role_v) if role_v else None
             except ValueError:
                 role = None
             try:
                 from app.models.catalog import ItemType as _IT
+
                 item_type = _IT(itype_v) if itype_v else None
             except ValueError:
                 item_type = None
             try:
                 from app.models.catalog import BookBinding as _BB
+
                 binding = _BB(bind_v) if bind_v else None
             except ValueError:
                 binding = None
             from app.services.setup_service import get_default_library_system_id
+
             lsid = await get_default_library_system_id(db)
-            q = select(CirculationPolicy.id).where(
-                CirculationPolicy.library_system_id == lsid,
-                CirculationPolicy.role == role,
-                CirculationPolicy.item_type == item_type,
-                CirculationPolicy.binding == binding,
-                CirculationPolicy.collection_id.is_(None),
-                CirculationPolicy.active.is_(True),
-            ).limit(1)
+            q = (
+                select(CirculationPolicy.id)
+                .where(
+                    CirculationPolicy.library_system_id == lsid,
+                    CirculationPolicy.role == role,
+                    CirculationPolicy.item_type == item_type,
+                    CirculationPolicy.binding == binding,
+                    CirculationPolicy.collection_id.is_(None),
+                    CirculationPolicy.active.is_(True),
+                )
+                .limit(1)
+            )
             existing = (await db.execute(q)).scalar_one_or_none()
             if existing:
                 return existing, 1.0
@@ -1042,15 +984,11 @@ class ImportService:
     # ── Record creation ───────────────────────────────────────────────────
 
     @staticmethod
-    async def _import_record(
-        db: AsyncSession, job: ImportJob, rec: ImportRecord
-    ) -> str:
+    async def _import_record(db: AsyncSession, job: ImportJob, rec: ImportRecord) -> str:
         data = rec.source_data or {}
 
         # Check for duplicates
-        dup_id, dup_score = await ImportService._check_duplicate(
-            db, job.job_type, data
-        )
+        dup_id, dup_score = await ImportService._check_duplicate(db, job.job_type, data)
 
         if dup_id is not None:
             if job.duplicate_action == DuplicateAction.SKIP:
@@ -1171,27 +1109,27 @@ class ImportService:
         home_branch_code = data.get("home_branch", "").strip().upper()
         if home_branch_code:
             from app.models.multi_branch import Branch
-            result = await db.execute(
-                select(Branch.id).where(Branch.code == home_branch_code)
-            )
+
+            result = await db.execute(select(Branch.id).where(Branch.code == home_branch_code))
             branch_id = result.scalar_one_or_none()
             if branch_id is not None:
                 user.home_branch_id = branch_id
             else:
                 logger.warning(
                     "home_branch code %r did not resolve to a Branch; leaving home_branch_id=None for user %r",
-                    home_branch_code, data.get("email"),
+                    home_branch_code,
+                    data.get("email"),
                 )
         # Resolve patron_category (PatronCategory.code, e.g. "STUDENT") to
         # PatronCategory.id. Missing/unknown codes log a warning and leave
         # patron_category_id=None -- mirrors the home_branch fallback.
         # Accept "categorycode" as an alias for Koha-export compatibility.
         category_code = (
-            data.get("patron_category", "").strip()
-            or data.get("categorycode", "").strip()
+            data.get("patron_category", "").strip() or data.get("categorycode", "").strip()
         ).upper()
         if category_code:
             from app.models.patron_category import PatronCategory
+
             result = await db.execute(
                 select(PatronCategory.id).where(PatronCategory.code == category_code)
             )
@@ -1202,7 +1140,8 @@ class ImportService:
                 logger.warning(
                     "patron_category code %r did not resolve to a PatronCategory; "
                     "leaving patron_category_id=None for user %r",
-                    category_code, data.get("email"),
+                    category_code,
+                    data.get("email"),
                 )
         # Set home_library_system_id to the sole LibrarySystem in the
         # deployment. The import job carries no library_system field, and
@@ -1211,6 +1150,7 @@ class ImportService:
         # are equivalent.
         if user.home_library_system_id is None:
             from app.services.setup_service import get_default_library_system_id
+
             user.home_library_system_id = await get_default_library_system_id(db)
 
         db.add(user)
@@ -1293,9 +1233,7 @@ class ImportService:
             # multiple imported copies don't collide on the
             # (catalog_item_id, copy_number) unique constraint.
             result = await db.execute(
-                select(func.max(ItemCopy.copy_number)).where(
-                    ItemCopy.catalog_item_id == catalog_id
-                )
+                select(func.max(ItemCopy.copy_number)).where(ItemCopy.catalog_item_id == catalog_id)
             )
             copy_number = (result.scalar_one_or_none() or 0) + 1
 
@@ -1322,9 +1260,7 @@ class ImportService:
     async def _create_circulation(db: AsyncSession, data: dict) -> tuple[int, str]:
         # Resolve patron by barcode
         patron_barcode = data.get("patron_barcode", "").strip()
-        patron_result = await db.execute(
-            select(User.id).where(User.library_card == patron_barcode)
-        )
+        patron_result = await db.execute(select(User.id).where(User.library_card == patron_barcode))
         patron_id = patron_result.scalar_one_or_none()
         if patron_id is None:
             raise ValueError(f"Patron barcode '{patron_barcode}' not found")
@@ -1332,8 +1268,7 @@ class ImportService:
         # Resolve item by barcode
         item_barcode = data.get("item_barcode", "").strip()
         item_result = await db.execute(
-            select(ItemCopy.id, ItemCopy.catalog_item_id)
-            .where(ItemCopy.barcode == item_barcode)
+            select(ItemCopy.id, ItemCopy.catalog_item_id).where(ItemCopy.barcode == item_barcode)
         )
         item_row = item_result.one_or_none()
         if item_row is None:
@@ -1391,9 +1326,7 @@ class ImportService:
                 select(CatalogItem).where(CatalogItem.id == item_row.catalog_item_id)
             )
             catalog_item = item_row_full.scalar_one()
-            loan_days = await circulation_policy.get_loan_period_days(
-                user, catalog_item, db
-            )
+            loan_days = await circulation_policy.get_loan_period_days(user, catalog_item, db)
             due_date = checkout_date + timedelta(days=loan_days)
 
         checkout = Checkout(
@@ -1418,9 +1351,7 @@ class ImportService:
         return checkout.id, "checkouts"
 
     @staticmethod
-    async def _resolve_catalog_reference(
-        db: AsyncSession, catalog_ref: str
-    ) -> Optional[int]:
+    async def _resolve_catalog_reference(db: AsyncSession, catalog_ref: str) -> Optional[int]:
         catalog_ref = catalog_ref.strip()
         if not catalog_ref:
             return None
@@ -1432,9 +1363,7 @@ class ImportService:
         try:
             item_id = int(catalog_ref)
             if 1 <= item_id <= 2147483647:
-                result = await db.execute(
-                    select(CatalogItem.id).where(CatalogItem.id == item_id)
-                )
+                result = await db.execute(select(CatalogItem.id).where(CatalogItem.id == item_id))
                 existing = result.scalar_one_or_none()
                 if existing:
                     return existing
@@ -1442,9 +1371,7 @@ class ImportService:
             pass
 
         # Try as ISBN
-        result = await db.execute(
-            select(CatalogItem.id).where(CatalogItem.isbn == catalog_ref)
-        )
+        result = await db.execute(select(CatalogItem.id).where(CatalogItem.isbn == catalog_ref))
         existing = result.scalar_one_or_none()
         if existing:
             return existing
@@ -1457,9 +1384,7 @@ class ImportService:
 
         # Resolve patron by barcode
         patron_barcode = data.get("patron_barcode", "").strip()
-        patron_result = await db.execute(
-            select(User.id).where(User.library_card == patron_barcode)
-        )
+        patron_result = await db.execute(select(User.id).where(User.library_card == patron_barcode))
         patron_id = patron_result.scalar_one_or_none()
         if patron_id is None:
             raise ValueError(f"Patron barcode '{patron_barcode}' not found")
@@ -1485,8 +1410,9 @@ class ImportService:
         item_barcode = data.get("item_barcode", "").strip()
         if item_barcode:
             item_result = await db.execute(
-                select(ItemCopy.id, ItemCopy.catalog_item_id)
-                .where(ItemCopy.barcode == item_barcode)
+                select(ItemCopy.id, ItemCopy.catalog_item_id).where(
+                    ItemCopy.barcode == item_barcode
+                )
             )
             item_row = item_result.one_or_none()
             if item_row:
@@ -1523,11 +1449,7 @@ class ImportService:
         if date_assessed_str:
             parsed = _parse_date(date_assessed_str)
             if parsed:
-                await db.execute(
-                    update(Fine)
-                    .where(Fine.id == fine.id)
-                    .values(created_at=parsed)
-                )
+                await db.execute(update(Fine).where(Fine.id == fine.id).values(created_at=parsed))
                 await db.flush()
 
         return fine.id, "fines"
@@ -1538,9 +1460,7 @@ class ImportService:
 
         # Resolve patron by barcode
         patron_barcode = data.get("patron_barcode", "").strip()
-        patron_result = await db.execute(
-            select(User.id).where(User.library_card == patron_barcode)
-        )
+        patron_result = await db.execute(select(User.id).where(User.library_card == patron_barcode))
         patron_id = patron_result.scalar_one_or_none()
         if patron_id is None:
             raise ValueError(f"Patron barcode '{patron_barcode}' not found")
@@ -1591,11 +1511,7 @@ class ImportService:
         if hold_date_str:
             parsed = _parse_date(hold_date_str)
             if parsed:
-                await db.execute(
-                    update(Hold)
-                    .where(Hold.id == hold.id)
-                    .values(created_at=parsed)
-                )
+                await db.execute(update(Hold).where(Hold.id == hold.id).values(created_at=parsed))
                 await db.flush()
 
         return hold.id, "holds"
@@ -1630,24 +1546,30 @@ class ImportService:
             item_type = None
         try:
             from app.models.catalog import BookBinding
+
             binding = BookBinding(bind_v) if bind_v else None
         except ValueError:
             binding = None
 
         active = False if active_v == "false" else True
         from app.services.setup_service import get_default_library_system_id
+
         lsid = await get_default_library_system_id(db)
 
         # Skip-if-identical guard: do not create a duplicate row for the same
         # dimension set (library_system + role + item_type + binding + no collection).
-        existing_q = select(CirculationPolicy.id).where(
-            CirculationPolicy.library_system_id == lsid,
-            CirculationPolicy.role == role,
-            CirculationPolicy.item_type == item_type,
-            CirculationPolicy.binding == binding,
-            CirculationPolicy.collection_id.is_(None),
-            CirculationPolicy.active.is_(True),
-        ).limit(1)
+        existing_q = (
+            select(CirculationPolicy.id)
+            .where(
+                CirculationPolicy.library_system_id == lsid,
+                CirculationPolicy.role == role,
+                CirculationPolicy.item_type == item_type,
+                CirculationPolicy.binding == binding,
+                CirculationPolicy.collection_id.is_(None),
+                CirculationPolicy.active.is_(True),
+            )
+            .limit(1)
+        )
         existing_id = (await db.execute(existing_q)).scalar_one_or_none()
         if existing_id is not None:
             return existing_id, "circulation_policy"
@@ -1683,9 +1605,7 @@ class ImportService:
             if data.get("barcode", "").strip():
                 updates["library_card"] = data["barcode"].strip()
             if updates:
-                await db.execute(
-                    update(User).where(User.id == existing_id).values(**updates)
-                )
+                await db.execute(update(User).where(User.id == existing_id).values(**updates))
 
         elif job_type in (ImportJobType.CATALOG_ITEMS, ImportJobType.MARC_RECORDS):
             updates = {}
@@ -1697,9 +1617,7 @@ class ImportService:
                 updates["publisher"] = data["publisher"].strip()
             if updates:
                 await db.execute(
-                    update(CatalogItem)
-                    .where(CatalogItem.id == existing_id)
-                    .values(**updates)
+                    update(CatalogItem).where(CatalogItem.id == existing_id).values(**updates)
                 )
 
         await db.flush()
