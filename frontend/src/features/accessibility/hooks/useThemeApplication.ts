@@ -9,7 +9,7 @@
 
 import { useEffect, useCallback } from 'react';
 import type { AccessibilitySettings } from '../types/accessibility.types';
-import { applyThemeClasses, clearThemeCache } from '../utils/cssApplicator';
+import { applyThemeClasses } from '../utils/cssApplicator';
 
 function shouldBeDark(settings: AccessibilitySettings): boolean | null {
   const { autoThemeSchedule, autoThemeDarkStart, autoThemeLightStart } = settings;
@@ -58,8 +58,6 @@ export function useThemeApplication(
   settings: AccessibilitySettings
 ): void {
   const applyTheme = useCallback(() => {
-    // Clear cache so the re-apply actually runs after schedule tick
-    clearThemeCache();
     applyScheduledTheme(settings);
   }, [settings]);
 
@@ -76,7 +74,6 @@ export function useThemeApplication(
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
       const handleSystemThemeChange = () => {
-        clearThemeCache();
         applyScheduledTheme(settings);
       };
 
