@@ -273,6 +273,14 @@ export function loadSettingsFromStorage(): AccessibilitySettings {
   }
 }
 
+export function hasStoredSettings(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function clearSettingsFromStorage(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);

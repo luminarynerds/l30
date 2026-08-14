@@ -40,12 +40,14 @@ import { applyPresetToSettings } from '../../../lib/neurodivergent-presets';
 import {
   useSettingsPersistence,
   loadSettingsFromStorage,
+  hasStoredSettings,
 } from '../hooks/useSettingsPersistence';
 import { useThemeApplication } from '../hooks/useThemeApplication';
 import { logger } from '../../../utils/logger';
 import {
   migrateNeurodivergentToAccessibility,
   detectLegacySettingsInStorage,
+  clearLegacySettings,
 } from '../utils/settingsMigration';
 import { t } from '@/i18n'
 
@@ -150,6 +152,43 @@ interface UnifiedAccessibilityProviderProps {
   enableLegacyMigration?: boolean;
 }
 
+/**
+ * Boot-time settings load. Exported for tests.
+ *
+ * Legacy migration is consume-once: the lsc-neurodivergent-settings key is
+ * read at most one boot (and only when no unified settings were ever
+ * saved), then deleted. Before 2026-08-14 a lingering legacy key was
+ * re-migrated on EVERY boot, shadowing the saved unified settings and
+ * overwriting them via persistence — the patron's changes applied live,
+ * then reverted on the next reload.
+ */
+export function loadInitialSettings(enableLegacyMigration: boolean): {
+  settings: AccessibilitySettings;
+  presetName?: string;
+} {
+  if (enableLegacyMigration && detectLegacySettingsInStorage()) {
+    try {
+      if (!hasStoredSettings()) {
+        const legacySettings = localStorage.getItem('lsc-neurodivergent-settings');
+        if (legacySettings) {
+          const parsed = JSON.parse(legacySettings) as NeurodivergentSettings;
+          const migrated = migrateNeurodivergentToAccessibility(parsed);
+          logger.info('Migrated legacy neurodivergent settings to unified format');
+          clearLegacySettings();
+          return { settings: migrated, presetName: parsed.presetName };
+        }
+      }
+    } catch (err: unknown) {
+      logger.warn('Failed to parse legacy settings, falling back:', err);
+    }
+    // Unified settings exist (or the legacy blob was unreadable): delete
+    // the legacy key so it can never shadow them again.
+    clearLegacySettings();
+  }
+
+  return { settings: loadSettingsFromStorage() };
+}
+
 export function UnifiedAccessibilityProvider({
   children,
   enableLegacyMigration = true,
@@ -163,32 +202,15 @@ export function UnifiedAccessibilityProvider({
   // Load initial settings with migration support
   const [settings, setSettings] = useState<AccessibilitySettings>(() => {
     try {
-      // Check for legacy settings if migration is enabled
-      if (enableLegacyMigration && detectLegacySettingsInStorage()) {
-        const legacySettings = localStorage.getItem('lsc-neurodivergent-settings');
-        if (legacySettings) {
-          try {
-            const parsed = JSON.parse(legacySettings) as NeurodivergentSettings;
-            const migrated = migrateNeurodivergentToAccessibility(parsed);
-            logger.info('Migrated legacy neurodivergent settings to unified format');
+      const { settings: initial, presetName } = loadInitialSettings(enableLegacyMigration);
 
-            // Preserve legacy preset name if available
-            if (parsed.presetName) {
-              setCurrentPreset(parsed.presetName);
-            }
-
-            setIsInitialized(true);
-            return migrated;
-          } catch (err: unknown) {
-            logger.warn('Failed to parse legacy settings, falling back:', err);
-          }
-        }
+      // Preserve legacy preset name if available
+      if (presetName) {
+        setCurrentPreset(presetName);
       }
 
-      // Try loading unified settings
-      const loadedSettings = loadSettingsFromStorage();
       setIsInitialized(true);
-      return loadedSettings;
+      return initial;
     } catch (_err) {
       logger.error('Failed to load accessibility settings:', _err);
       setError(_err as Error);
