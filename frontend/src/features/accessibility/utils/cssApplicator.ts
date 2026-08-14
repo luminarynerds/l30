@@ -10,9 +10,6 @@ import * as Sentry from "@/lib/sentry-lazy"
 
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { loadTheme } from '@/utils/themeLoader';
-
-// Cache for theme application to avoid unnecessary DOM operations
-let themeCache: string | null = null;
 import {
   isTheme,
   isFontSize,
@@ -38,11 +35,6 @@ import {
   ALL_COLOR_BLIND_MODE_CLASSES,
 } from '../config/theme.config';
 
-// Theme class application, kept separate so it can be re-asserted even on a
-// settings-cache hit. If anything else strips the theme class from <html>
-// while settings are unchanged, the cache would otherwise make the loss
-// permanent — the page then renders the :root dark tokens with light-mode
-// markup (unreadable dark-on-dark cards).
 function applyThemeClass(settings: AccessibilitySettings): void {
   const root = document.documentElement;
 
@@ -74,20 +66,14 @@ function applyThemeClass(settings: AccessibilitySettings): void {
   }
 }
 
+// Applies every settings class unconditionally. There used to be a
+// settings-hash cache that skipped this body when settings were unchanged;
+// it made any externally-stripped class permanent (the theme class grew a
+// re-assert carve-out for exactly that, 2026-07-06, and every other class
+// kept the exposure). Every operation below is an idempotent classList /
+// setProperty write and the lazy CSS loads are singleton-guarded, so the
+// cache bought nothing worth that failure mode.
 export function applyThemeClasses(settings: AccessibilitySettings): void {
-  // Create a hash of the current settings to detect changes
-  const settingsHash = JSON.stringify(settings);
-
-  // If settings haven't changed, skip the expensive DOM operations — but
-  // always re-assert the theme class, which must survive external removal.
-  if (themeCache === settingsHash) {
-    applyThemeClass(settings);
-    return;
-  }
-
-  // Update cache with new settings
-  themeCache = settingsHash;
-
   const root = document.documentElement;
 
   // Dyslexia Font
@@ -288,13 +274,6 @@ export function removeThemeClasses(): void {
   root.style.removeProperty('--font-scale');
   root.style.removeProperty('--font-weight-base');
   root.style.removeProperty('--enhanced-focus-opacity');
-
-  // Clear the cache when removing all theme classes
-  themeCache = null;
-}
-
-export function clearThemeCache(): void {
-  themeCache = null;
 }
 
 export function validateAndMergeSettings(

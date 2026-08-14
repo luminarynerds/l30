@@ -164,6 +164,5 @@ export {
 export {
   applyThemeClasses,
   removeThemeClasses,
-  clearThemeCache,
   validateAndMergeSettings,
 } from './utils/cssApplicator';

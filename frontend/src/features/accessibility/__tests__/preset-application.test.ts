@@ -22,7 +22,6 @@ import { ACCESSIBILITY_PRESETS, DYSLEXIA_SUPPORT_PRESET } from '../config/preset
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
 import {
   applyThemeClasses,
-  clearThemeCache,
   removeThemeClasses,
   validateAndMergeSettings,
 } from '../utils/cssApplicator';
@@ -35,12 +34,10 @@ function applyPreset(preset: typeof ACCESSIBILITY_PRESETS[number]) {
 
 describe('preset application', () => {
   beforeEach(() => {
-    clearThemeCache();
     removeThemeClasses();
   });
 
   afterEach(() => {
-    clearThemeCache();
     removeThemeClasses();
   });
 
@@ -105,7 +102,6 @@ describe('validateAndMergeSettings', () => {
   it('applying merged settings from stale input never produces "undefined" classes', () => {
     const stale = { fontSize: 'x-large' as unknown as never };
     const merged = validateAndMergeSettings(stale, DEFAULT_SETTINGS);
-    clearThemeCache();
     removeThemeClasses();
     applyThemeClasses(merged);
     expect(document.documentElement.className).not.toMatch(/undefined/);

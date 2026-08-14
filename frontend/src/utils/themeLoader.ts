@@ -3,12 +3,21 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
+import { shouldReloadAfterChunkError } from './lazyWithRetry'
 /**
  * Theme Loader
  *
  * Dynamically loads theme CSS files to reduce initial bundle size.
  * Uses a singleton pattern to prevent duplicate loading.
+ *
+ * Load failures follow the lazyWithRetry policy: retry once (transient
+ * network), then a loop-guarded hard reload (stale hashed asset in a tab
+ * that predates a deploy — the old URL 404s forever and only a reload gets
+ * the new manifest). Without this, enabling e.g. dyslexia font in a stale
+ * tab put the class on <html> with no stylesheet behind it: a silent no-op.
  */
+
+const RELOAD_STORAGE_KEY = 'lazy-retry:theme-css';
 
 // Track loaded themes to prevent duplicate loading
 const loadedThemes = new Set<string>();
@@ -47,26 +56,43 @@ export async function loadTheme(theme: string): Promise<void> {
       return;
     }
 
-    // Create and append link element
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = themePath;
-    link.dataset.theme = theme;
+    const attach = (attempt: number): void => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = themePath;
+      link.dataset.theme = theme;
 
-    link.onload = () => {
-      loadedThemes.add(theme);
-      loadingThemes.delete(theme);
-      resolve();
+      link.onload = () => {
+        loadedThemes.add(theme);
+        loadingThemes.delete(theme);
+        resolve();
+      };
+
+      link.onerror = () => {
+        link.remove();
+        if (attempt === 0) {
+          // quick retry for transient network hiccups
+          attach(1);
+          return;
+        }
+
+        loadingThemes.delete(theme);
+        Sentry.captureMessage(`Failed to load theme: ${theme}`, 'warning');
+        if (
+          typeof window !== 'undefined' &&
+          shouldReloadAfterChunkError(window.sessionStorage, RELOAD_STORAGE_KEY)
+        ) {
+          window.location.reload();
+        }
+        // Don't reject - theme CSS is optional, and after a reload-guard
+        // hit there is nothing more to do this page-life.
+        resolve();
+      };
+
+      document.head.appendChild(link);
     };
 
-    link.onerror = () => {
-      loadingThemes.delete(theme);
-      // Don't reject - theme CSS is optional
-      Sentry.captureMessage(`Failed to load theme: ${theme}`, 'warning');
-      resolve();
-    };
-
-    document.head.appendChild(link);
+    attach(0);
   });
 
   loadingThemes.set(theme, loadPromise);

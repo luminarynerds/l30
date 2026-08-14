@@ -3,32 +3,30 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /**
- * Regression tests for theme-class resilience.
+ * Regression tests for settings-class resilience.
  *
- * What this guards against: the settings-hash cache in applyThemeClasses
- * making an externally-stripped theme class permanent. If <html> loses its
- * .light/.dark/.high-contrast class while settings are unchanged, the page
- * renders the :root dark tokens under light-mode markup — dark cards with
- * dark text (seen live on the Orange demo, 2026-07-06). Re-applying with
- * unchanged settings must restore the theme class.
+ * What this guards against: an externally-stripped settings class staying
+ * lost when settings are unchanged. The original culprit was a settings-hash
+ * cache in applyThemeClasses (removed 2026-08-14): <html> losing its
+ * .light/.dark/.high-contrast class rendered the :root dark tokens under
+ * light-mode markup — dark cards with dark text (seen live on the Orange
+ * demo, 2026-07-06) — and every other settings class had the same exposure.
+ * Re-applying with unchanged settings must restore everything.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
 import {
   applyThemeClasses,
-  clearThemeCache,
   removeThemeClasses,
 } from '../utils/cssApplicator';
 
-describe('theme class re-assertion on cache hit', () => {
+describe('settings class re-assertion with unchanged settings', () => {
   beforeEach(() => {
-    clearThemeCache();
     removeThemeClasses();
   });
 
   afterEach(() => {
-    clearThemeCache();
     removeThemeClasses();
     document.documentElement.classList.remove('light');
   });
@@ -63,4 +61,26 @@ describe('theme class re-assertion on cache hit', () => {
     expect(cls.contains('light')).toBe(false);
     expect(cls.contains('high-contrast')).toBe(false);
   });
+
+  // The theme class was only ever the loudest casualty. Every other settings
+  // class has the same exposure: if a third-party script (or a wholesale
+  // className write) strips it while settings are unchanged, re-applying must
+  // restore it too — not just .light/.dark/.high-contrast.
+  it.each([
+    ['font-size-large', { fontSize: 'large' }],
+    ['reduce-motion', { reduceMotion: true }],
+    ['dyslexia-font', { dyslexiaFont: true }],
+  ] as const)(
+    'restores %s after external removal with unchanged settings',
+    (expectedClass, overrides) => {
+      const settings = { ...DEFAULT_SETTINGS, ...overrides };
+      applyThemeClasses(settings);
+      expect(document.documentElement.classList.contains(expectedClass)).toBe(true);
+
+      document.documentElement.classList.remove(expectedClass);
+
+      applyThemeClasses(settings); // unchanged settings — must still restore
+      expect(document.documentElement.classList.contains(expectedClass)).toBe(true);
+    }
+  );
 });
