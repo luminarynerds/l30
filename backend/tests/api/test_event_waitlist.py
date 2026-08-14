@@ -80,12 +80,12 @@ async def _create_open_event(test_db, *, max_attendees: int = 10) -> Event:
 
 
 def _stub_turnstile(monkeypatch) -> None:
-    from app.api.v1 import events as events_module
+    from app.api.v1 import event_waitlist_routes
 
     async def _fake_verify(*_a, **_kw):
         return True
 
-    monkeypatch.setattr(events_module, "verify_turnstile", _fake_verify)
+    monkeypatch.setattr(event_waitlist_routes, "verify_turnstile", _fake_verify)
 
 
 @pytest.mark.asyncio
@@ -107,9 +107,7 @@ async def test_waitlist_join_when_full(test_db, client, monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_waitlist_join_409_when_spots_available(
-    test_db, client, monkeypatch
-):
+async def test_waitlist_join_409_when_spots_available(test_db, client, monkeypatch):
     if _is_sqlite(test_db):
         pytest.skip("Endpoint compares tz-aware now() to start_time")
     _stub_turnstile(monkeypatch)
@@ -126,9 +124,7 @@ async def test_waitlist_join_409_when_spots_available(
 
 
 @pytest.mark.asyncio
-async def test_waitlist_join_idempotent_on_duplicate_email(
-    test_db, client, monkeypatch
-):
+async def test_waitlist_join_idempotent_on_duplicate_email(test_db, client, monkeypatch):
     if _is_sqlite(test_db):
         pytest.skip("Endpoint compares tz-aware now() to start_time")
     _stub_turnstile(monkeypatch)
@@ -149,9 +145,7 @@ async def test_waitlist_join_idempotent_on_duplicate_email(
 
 
 @pytest.mark.asyncio
-async def test_waitlist_position_1_indexed_and_404(
-    test_db, client, monkeypatch
-):
+async def test_waitlist_position_1_indexed_and_404(test_db, client, monkeypatch):
     if _is_sqlite(test_db):
         pytest.skip("Endpoint compares tz-aware now() to start_time")
     _stub_turnstile(monkeypatch)
@@ -188,9 +182,7 @@ async def test_waitlist_position_1_indexed_and_404(
 
 
 @pytest.mark.asyncio
-async def test_waitlist_cancel_by_token_and_wrong_token_403(
-    test_db, client, monkeypatch
-):
+async def test_waitlist_cancel_by_token_and_wrong_token_403(test_db, client, monkeypatch):
     if _is_sqlite(test_db):
         pytest.skip("Endpoint compares tz-aware now() to start_time")
     _stub_turnstile(monkeypatch)
@@ -216,9 +208,7 @@ async def test_waitlist_cancel_by_token_and_wrong_token_403(
 
 
 @pytest.mark.asyncio
-async def test_cancellation_triggers_claim_token_for_first_waitlister(
-    test_db, client, monkeypatch
-):
+async def test_cancellation_triggers_claim_token_for_first_waitlister(test_db, client, monkeypatch):
     """When a CONFIRMED registration is cancelled, the first WAITING patron
     on the new table is moved to NOTIFIED with a claim_token + 15min TTL.
 
@@ -278,17 +268,13 @@ async def test_cancellation_triggers_claim_token_for_first_waitlister(
 
     fastapi_app.dependency_overrides[get_current_user] = _override_user
     try:
-        cancel = await client.delete(
-            f"/api/v1/events/{event.id}/register/{confirmed_id}"
-        )
+        cancel = await client.delete(f"/api/v1/events/{event.id}/register/{confirmed_id}")
         assert cancel.status_code == 204, cancel.text
 
         # Re-read the waitlist row: must be NOTIFIED with a claim token.
         test_db.expire_all()
         res = await test_db.execute(
-            EventWaitlistEntry.__table__.select().where(
-                EventWaitlistEntry.id == waiter_id
-            )
+            EventWaitlistEntry.__table__.select().where(EventWaitlistEntry.id == waiter_id)
         )
         row = res.fetchone()
         assert row is not None
@@ -302,15 +288,14 @@ async def test_cancellation_triggers_claim_token_for_first_waitlister(
 
 
 @pytest.mark.asyncio
-async def test_claim_valid_token_promotes_and_expired_410(
-    test_db, client, monkeypatch
-):
+async def test_claim_valid_token_promotes_and_expired_410(test_db, client, monkeypatch):
     # /claim itself does not compare event.start_time to now(); it only
     # checks claim_token_expires_at. Works on SQLite.
     event = await _create_open_event(test_db, max_attendees=1)
 
     # Build a NOTIFIED entry directly so we don't need the cancel path
     import secrets
+
     entry = EventWaitlistEntry(
         event_id=event.id,
         email="claimer@example.com",
@@ -351,9 +336,7 @@ async def test_claim_valid_token_promotes_and_expired_410(
 
 
 @pytest.mark.asyncio
-async def test_per_event_ics_returns_calendar_mime_and_parses(
-    test_db, client
-):
+async def test_per_event_ics_returns_calendar_mime_and_parses(test_db, client):
     # Per-event ICS path does not compare start_time to now() — it just
     # formats. Works on either backend.
     event = await _create_open_event(test_db)

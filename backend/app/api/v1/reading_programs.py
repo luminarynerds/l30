@@ -16,21 +16,32 @@ from sqlalchemy.orm import selectinload
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
-from ...models.reading import (ReadingAchievement, ReadingLogEntry,
-                               ReadingPrize, ReadingProgram,
-                               ReadingProgramType, ReadingRegistration)
+from ...models.reading import (
+    ReadingAchievement,
+    ReadingLogEntry,
+    ReadingPrize,
+    ReadingProgram,
+    ReadingProgramType,
+    ReadingRegistration,
+)
 from ...models.user import User, UserRole
-from ...schemas.reading import (LogEntryWithAchievementsResponse,
-                                ProgramProgressResponse,
-                                ReadingAchievementResponse,
-                                ReadingLogEntryCreate, ReadingLogEntryResponse,
-                                ReadingProgramCreate, ReadingProgramResponse,
-                                ReadingRegistrationCreate,
-                                ReadingRegistrationResponse)
+from ...schemas.reading import (
+    LogEntryWithAchievementsResponse,
+    ProgramProgressResponse,
+    ReadingAchievementResponse,
+    ReadingLogEntryCreate,
+    ReadingLogEntryResponse,
+    ReadingProgramCreate,
+    ReadingProgramResponse,
+    ReadingRegistrationCreate,
+    ReadingRegistrationResponse,
+)
 from .auth import get_current_user
 from .dependencies import check_staff_access, is_staff_or_admin
 from pydantic import BaseModel, Field
 from ...services.organization_features_service import OrganizationFeaturesService
+from .reading_program_booklists import booklist_router
+from .reading_program_paper_logs import paper_log_router
 
 
 async def require_reading_programs_enabled(db: AsyncSession = Depends(get_db)) -> None:
@@ -50,7 +61,6 @@ router = APIRouter(
 
 
 class PaginatedProgramsResponse(BaseModel):
-
     items: List[ReadingProgramResponse]
     total: int
     limit: int
@@ -58,7 +68,6 @@ class PaginatedProgramsResponse(BaseModel):
 
 
 class SummerLaunchRequest(BaseModel):
-
     name: str = Field(..., min_length=3, max_length=200)
     description: Optional[str] = None
     start_date: date
@@ -67,7 +76,6 @@ class SummerLaunchRequest(BaseModel):
 
 
 class SummerLaunchTask(BaseModel):
-
     key: str
     title: str
     due_date: date
@@ -76,7 +84,6 @@ class SummerLaunchTask(BaseModel):
 
 
 class SummerLaunchResponse(BaseModel):
-
     source_program_id: int
     new_program_id: int
     cloned_prizes: int
@@ -90,9 +97,7 @@ async def _validate_log_entry_context(
     current_user: User,
 ) -> tuple["ReadingRegistration", "ReadingProgram"]:
     reg_result = await db.execute(
-        select(ReadingRegistration).where(
-            ReadingRegistration.id == entry.registration_id
-        )
+        select(ReadingRegistration).where(ReadingRegistration.id == entry.registration_id)
     )
     registration = reg_result.scalar_one_or_none()
 
@@ -137,9 +142,7 @@ async def _validate_log_entry_context(
 async def list_reading_programs_root(
     request: Request,
     active_only: bool = Query(False, description="Show only active programs"),
-    program_type: Optional[ReadingProgramType] = Query(
-        None, description="Filter by program type"
-    ),
+    program_type: Optional[ReadingProgramType] = Query(None, description="Filter by program type"),
     limit: int = Query(50, ge=1, le=100, description="Maximum number of programs to return"),
     offset: int = Query(0, ge=0, description="Number of programs to skip"),
     db: AsyncSession = Depends(get_db),
@@ -217,7 +220,9 @@ async def list_reading_programs_root(
     )
 
 
-@router.post("/programs", response_model=ReadingProgramResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/programs", response_model=ReadingProgramResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_reading_program(
     program: ReadingProgramCreate,
     db: AsyncSession = Depends(get_db),
@@ -228,7 +233,9 @@ async def create_reading_program(
 
     # Validate dates
     if program.end_date <= program.start_date:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="End date must be after start date")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="End date must be after start date"
+        )
 
     db_program = ReadingProgram(**program.model_dump(), created_by_id=current_user.id)
 
@@ -263,7 +270,9 @@ async def launch_summer_reading_automation(
     check_staff_access(current_user)
 
     if payload.end_date <= payload.start_date:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="End date must be after start date")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="End date must be after start date"
+        )
 
     source_program = await get_or_404(db, ReadingProgram, program_id, "Source program not found")
 
@@ -325,17 +334,72 @@ async def launch_summer_reading_automation(
     registration_live_date = payload.start_date - timedelta(days=21)
 
     tasks = [
-        SummerLaunchTask(key="clone_structure", title="Clone last year's program structure", due_date=payload.start_date - timedelta(days=30), notes="Program and settings cloned from prior year baseline."),
-        SummerLaunchTask(key="update_dates_theme", title="Update dates and themes", due_date=payload.start_date - timedelta(days=29), notes=f"Theme set to '{payload.theme}' and schedule refreshed."),
-        SummerLaunchTask(key="prize_inventory", title="Prize inventory setup", due_date=payload.start_date - timedelta(days=24), notes=f"{cloned_prizes} prior prize templates cloned and reset for new inventory counts."),
-        SummerLaunchTask(key="reading_log_config", title="Reading log configuration", due_date=payload.start_date - timedelta(days=21), notes="Goal type and thresholds copied; logging windows aligned to program dates."),
-        SummerLaunchTask(key="marketing_materials", title="Marketing material generation", due_date=payload.start_date - timedelta(days=18), notes=f"Auto-brief generated for '{payload.theme}' social, flyer, and newsletter assets."),
-        SummerLaunchTask(key="registration_activation", title="Registration page activation", due_date=registration_live_date, notes=f"Registration opens {registration_live_date.isoformat()} for patrons."),
-        SummerLaunchTask(key="staff_training", title="Staff training checklist", due_date=payload.start_date - timedelta(days=14), notes="Checklist includes scripts, FAQs, and escalation pathways."),
-        SummerLaunchTask(key="kickoff_scheduling", title="Kickoff event scheduling", due_date=kickoff_date, notes=f"Kickoff event queued for {kickoff_date.isoformat()}."),
-        SummerLaunchTask(key="partner_reminders", title="Partner coordination reminders", due_date=payload.start_date - timedelta(days=10), notes="Reminder cadence created for schools and community partners."),
-        SummerLaunchTask(key="dashboard_tracking", title="Progress tracking dashboards", due_date=payload.start_date - timedelta(days=7), notes="Dashboard tiles prepared for registration, logs, and prize redemptions."),
-        SummerLaunchTask(key="celebration_planning", title="Celebration event planning", due_date=celebration_date, notes=f"Celebration planning milestone set for {celebration_date.isoformat()}."),
+        SummerLaunchTask(
+            key="clone_structure",
+            title="Clone last year's program structure",
+            due_date=payload.start_date - timedelta(days=30),
+            notes="Program and settings cloned from prior year baseline.",
+        ),
+        SummerLaunchTask(
+            key="update_dates_theme",
+            title="Update dates and themes",
+            due_date=payload.start_date - timedelta(days=29),
+            notes=f"Theme set to '{payload.theme}' and schedule refreshed.",
+        ),
+        SummerLaunchTask(
+            key="prize_inventory",
+            title="Prize inventory setup",
+            due_date=payload.start_date - timedelta(days=24),
+            notes=f"{cloned_prizes} prior prize templates cloned and reset for new inventory counts.",
+        ),
+        SummerLaunchTask(
+            key="reading_log_config",
+            title="Reading log configuration",
+            due_date=payload.start_date - timedelta(days=21),
+            notes="Goal type and thresholds copied; logging windows aligned to program dates.",
+        ),
+        SummerLaunchTask(
+            key="marketing_materials",
+            title="Marketing material generation",
+            due_date=payload.start_date - timedelta(days=18),
+            notes=f"Auto-brief generated for '{payload.theme}' social, flyer, and newsletter assets.",
+        ),
+        SummerLaunchTask(
+            key="registration_activation",
+            title="Registration page activation",
+            due_date=registration_live_date,
+            notes=f"Registration opens {registration_live_date.isoformat()} for patrons.",
+        ),
+        SummerLaunchTask(
+            key="staff_training",
+            title="Staff training checklist",
+            due_date=payload.start_date - timedelta(days=14),
+            notes="Checklist includes scripts, FAQs, and escalation pathways.",
+        ),
+        SummerLaunchTask(
+            key="kickoff_scheduling",
+            title="Kickoff event scheduling",
+            due_date=kickoff_date,
+            notes=f"Kickoff event queued for {kickoff_date.isoformat()}.",
+        ),
+        SummerLaunchTask(
+            key="partner_reminders",
+            title="Partner coordination reminders",
+            due_date=payload.start_date - timedelta(days=10),
+            notes="Reminder cadence created for schools and community partners.",
+        ),
+        SummerLaunchTask(
+            key="dashboard_tracking",
+            title="Progress tracking dashboards",
+            due_date=payload.start_date - timedelta(days=7),
+            notes="Dashboard tiles prepared for registration, logs, and prize redemptions.",
+        ),
+        SummerLaunchTask(
+            key="celebration_planning",
+            title="Celebration event planning",
+            due_date=celebration_date,
+            notes=f"Celebration planning milestone set for {celebration_date.isoformat()}.",
+        ),
     ]
 
     return SummerLaunchResponse(
@@ -352,9 +416,7 @@ async def launch_summer_reading_automation(
 async def list_reading_programs(
     request: Request,
     active_only: bool = Query(False, description="Show only active programs"),
-    program_type: Optional[ReadingProgramType] = Query(
-        None, description="Filter by program type"
-    ),
+    program_type: Optional[ReadingProgramType] = Query(None, description="Filter by program type"),
     limit: int = Query(50, ge=1, le=100, description="Maximum number of programs to return"),
     offset: int = Query(0, ge=0, description="Number of programs to skip"),
     db: AsyncSession = Depends(get_db),
@@ -453,9 +515,7 @@ async def get_reading_program(
     registration_count = reg_result.scalar() or 0
 
     stats_result = await db.execute(
-        select(
-            func.sum(ReadingLogEntry.minutes_read), func.sum(ReadingLogEntry.books_read)
-        )
+        select(func.sum(ReadingLogEntry.minutes_read), func.sum(ReadingLogEntry.books_read))
         .select_from(ReadingLogEntry)
         .join(ReadingRegistration)
         .where(ReadingRegistration.program_id == program.id)
@@ -486,7 +546,9 @@ async def update_reading_program(
 
     # Validate dates
     if program_update.end_date <= program_update.start_date:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="End date must be after start date")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="End date must be after start date"
+        )
 
     # Update fields
     for field, value in program_update.model_dump().items():
@@ -504,9 +566,7 @@ async def update_reading_program(
     registration_count = reg_result.scalar() or 0
 
     stats_result = await db.execute(
-        select(
-            func.sum(ReadingLogEntry.minutes_read), func.sum(ReadingLogEntry.books_read)
-        )
+        select(func.sum(ReadingLogEntry.minutes_read), func.sum(ReadingLogEntry.books_read))
         .select_from(ReadingLogEntry)
         .join(ReadingRegistration)
         .where(ReadingRegistration.program_id == program.id)
@@ -560,7 +620,6 @@ async def delete_reading_program(
 
 
 class PaginatedRegistrationsResponse(BaseModel):
-
     items: List[ReadingRegistrationResponse]
     total: int
     limit: int
@@ -664,7 +723,9 @@ async def list_registrations(
 
 
 @router.post(
-    "/registrations", response_model=ReadingRegistrationResponse, status_code=status.HTTP_201_CREATED
+    "/registrations",
+    response_model=ReadingRegistrationResponse,
+    status_code=status.HTTP_201_CREATED,
 )
 async def register_for_program(
     registration: ReadingRegistrationCreate,
@@ -804,7 +865,9 @@ async def get_my_registrations(
 # ============================================================================
 
 
-@router.post("/log-entries", response_model=ReadingLogEntryResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/log-entries", response_model=ReadingLogEntryResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_log_entry(
     entry: ReadingLogEntryCreate,
     db: AsyncSession = Depends(get_db),
@@ -822,6 +885,7 @@ async def create_log_entry(
     from ...services.reading_program_notifications_service import (
         try_send_progress_nudge_safe,
     )
+
     await try_send_progress_nudge_safe(db, db_entry.registration_id)
 
     return ReadingLogEntryResponse.model_validate(db_entry)
@@ -838,9 +902,7 @@ async def get_my_log_entries(
 
     # Get user's registrations
     reg_result = await db.execute(
-        select(ReadingRegistration.id).where(
-            ReadingRegistration.user_id == current_user.id
-        )
+        select(ReadingRegistration.id).where(ReadingRegistration.user_id == current_user.id)
     )
     user_registration_ids = [r[0] for r in reg_result.all()]
 
@@ -853,7 +915,9 @@ async def get_my_log_entries(
 
     if registration_id:
         if registration_id not in user_registration_ids:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not your registration")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="Not your registration"
+            )
         query = query.where(ReadingLogEntry.registration_id == registration_id)
 
     query = query.order_by(ReadingLogEntry.logged_at.desc()).limit(limit)
@@ -873,12 +937,16 @@ async def get_program_progress(
     """Get detailed progress for a program registration."""
 
     # Get registration
-    registration = await get_or_404(db, ReadingRegistration, registration_id, "Registration not found")
+    registration = await get_or_404(
+        db, ReadingRegistration, registration_id, "Registration not found"
+    )
 
     # Check access
     is_staff = is_staff_or_admin(current_user)
     if not is_staff and registration.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' progress")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' progress"
+        )
 
     # Get program
     program_result = await db.execute(
@@ -925,9 +993,7 @@ async def get_program_progress(
         registration=ReadingRegistrationResponse.model_validate(registration),
         program=ReadingProgramResponse.model_validate(program),
         log_entries=[ReadingLogEntryResponse.model_validate(e) for e in log_entries],
-        achievements=[
-            ReadingAchievementResponse.model_validate(a) for a in achievements
-        ],
+        achievements=[ReadingAchievementResponse.model_validate(a) for a in achievements],
         total_minutes=total_minutes,
         total_books=total_books,
         total_pages=total_pages,
@@ -942,7 +1008,6 @@ async def get_program_progress(
 
 
 class LeaderboardEntry(BaseModel):
-
     rank: int
     display_name: str
     total_books: int
@@ -954,7 +1019,6 @@ class LeaderboardEntry(BaseModel):
 
 
 class LeaderboardResponse(BaseModel):
-
     program_id: int
     program_name: str
     leaderboard_type: str
@@ -983,7 +1047,9 @@ async def get_program_leaderboard(
 
     valid_sort = ["minutes", "books", "pages", "achievements"]
     if sort_by not in valid_sort:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"sort_by must be one of: {valid_sort}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=f"sort_by must be one of: {valid_sort}"
+        )
 
     stats_subq = (
         select(
@@ -1077,16 +1143,18 @@ async def get_program_leaderboard(
         if row.first_name:
             display_name = f"{row.first_name[:1]}***"
 
-        entries.append(LeaderboardEntry(
-            rank=i,
-            display_name=display_name,
-            total_books=books_v,
-            total_minutes=minutes_v,
-            total_pages=pages_v,
-            achievement_count=ach_v,
-            current_streak=0,
-            completion_percentage=min(round(completion, 2), 100.0),
-        ))
+        entries.append(
+            LeaderboardEntry(
+                rank=i,
+                display_name=display_name,
+                total_books=books_v,
+                total_minutes=minutes_v,
+                total_pages=pages_v,
+                achievement_count=ach_v,
+                current_streak=0,
+                completion_percentage=min(round(completion, 2), 100.0),
+            )
+        )
 
     user_rank: Optional[int] = None
     if current_user:
@@ -1138,7 +1206,6 @@ async def get_program_leaderboard(
 
 
 class StreakInfoResponse(BaseModel):
-
     current_streak: int
     longest_streak: int
     last_log_date: Optional[date] = None
@@ -1157,12 +1224,16 @@ async def get_registration_streak(
     Tracks consecutive days of reading activity.
     """
     # Get registration
-    registration = await get_or_404(db, ReadingRegistration, registration_id, "Registration not found")
+    registration = await get_or_404(
+        db, ReadingRegistration, registration_id, "Registration not found"
+    )
 
     # Check access
     is_staff = is_staff_or_admin(current_user)
     if not is_staff and registration.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' streaks")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' streaks"
+        )
 
     # Get all log entry dates
     entries_result = await db.execute(
@@ -1207,7 +1278,7 @@ async def get_registration_streak(
         streak = 1
         sorted_asc = sorted(unique_dates)
         for i in range(1, len(sorted_asc)):
-            if (sorted_asc[i] - sorted_asc[i-1]).days == 1:
+            if (sorted_asc[i] - sorted_asc[i - 1]).days == 1:
                 streak += 1
             else:
                 longest_streak = max(longest_streak, streak)
@@ -1233,7 +1304,6 @@ async def get_registration_streak(
 
 
 class BadgeProgressResponse(BaseModel):
-
     badge_id: str
     name: str
     description: str
@@ -1258,12 +1328,16 @@ async def get_badge_progress(
     from ...services.reading_achievement_service import ReadingAchievementService
 
     # Get registration
-    registration = await get_or_404(db, ReadingRegistration, registration_id, "Registration not found")
+    registration = await get_or_404(
+        db, ReadingRegistration, registration_id, "Registration not found"
+    )
 
     # Check access
     is_staff = is_staff_or_admin(current_user)
     if not is_staff and registration.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' badges")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' badges"
+        )
 
     # Use achievement service to get progress
     service = ReadingAchievementService(db)
@@ -1274,7 +1348,11 @@ async def get_badge_progress(
     return [BadgeProgressResponse(**p) for p in progress]
 
 
-@router.post("/log-entries-with-achievements", response_model=LogEntryWithAchievementsResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/log-entries-with-achievements",
+    response_model=LogEntryWithAchievementsResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_log_entry_with_achievements(
     entry: ReadingLogEntryCreate,
     db: AsyncSession = Depends(get_db),
@@ -1297,6 +1375,7 @@ async def create_log_entry_with_achievements(
     from ...services.reading_program_notifications_service import (
         try_send_progress_nudge_safe,
     )
+
     await try_send_progress_nudge_safe(db, db_entry.registration_id)
 
     # Check for new achievements
@@ -1307,9 +1386,7 @@ async def create_log_entry_with_achievements(
 
     return LogEntryWithAchievementsResponse(
         log_entry=ReadingLogEntryResponse.model_validate(db_entry),
-        new_achievements=[
-            ReadingAchievementResponse.model_validate(a) for a in new_achievements
-        ],
+        new_achievements=[ReadingAchievementResponse.model_validate(a) for a in new_achievements],
         achievements_earned=len(new_achievements),
     )
 
@@ -1343,7 +1420,9 @@ class ProgressResponseWithProgram(BaseModel):
     days_participated: int
 
 
-@router.post("/join", response_model=ReadingRegistrationResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/join", response_model=ReadingRegistrationResponse, status_code=status.HTTP_201_CREATED
+)
 async def join_reading_program(
     request: JoinProgramRequest,
     db: AsyncSession = Depends(get_db),
@@ -1475,8 +1554,9 @@ async def get_my_programs(
 
         # Count unique days with entries
         days_result = await db.execute(
-            select(func.count(func.distinct(func.cast(ReadingLogEntry.logged_at, Date))))
-            .where(ReadingLogEntry.registration_id == reg.id)
+            select(func.count(func.distinct(func.cast(ReadingLogEntry.logged_at, Date)))).where(
+                ReadingLogEntry.registration_id == reg.id
+            )
         )
         days_participated = days_result.scalar() or 0
 
@@ -1562,8 +1642,9 @@ async def get_reading_progress(
 
         # Count unique days with entries
         days_result = await db.execute(
-            select(func.count(func.distinct(func.cast(ReadingLogEntry.logged_at, Date))))
-            .where(ReadingLogEntry.registration_id == reg.id)
+            select(func.count(func.distinct(func.cast(ReadingLogEntry.logged_at, Date)))).where(
+                ReadingLogEntry.registration_id == reg.id
+            )
         )
         days_participated = days_result.scalar() or 0
 
@@ -1584,7 +1665,9 @@ async def get_reading_progress(
     return responses
 
 
-@router.post("/log-reading", response_model=ReadingLogEntryResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/log-reading", response_model=ReadingLogEntryResponse, status_code=status.HTTP_201_CREATED
+)
 async def log_reading(
     request: LogReadingRequest,
     db: AsyncSession = Depends(get_db),
@@ -1664,6 +1747,7 @@ async def log_reading(
     from ...services.reading_program_notifications_service import (
         try_send_progress_nudge_safe,
     )
+
     await try_send_progress_nudge_safe(db, db_entry.registration_id)
 
     return ReadingLogEntryResponse.model_validate(db_entry)
@@ -1691,8 +1775,9 @@ async def get_join(
     programs = programs_result.scalars().all()
 
     reg_result = await db.execute(
-        select(ReadingRegistration.program_id, ReadingRegistration.id)
-        .where(ReadingRegistration.user_id == current_user.id)
+        select(ReadingRegistration.program_id, ReadingRegistration.id).where(
+            ReadingRegistration.user_id == current_user.id
+        )
     )
     registrations = {program_id: reg_id for program_id, reg_id in reg_result.all()}
 
@@ -1715,7 +1800,6 @@ async def get_join(
         ],
         "total_available": len(programs),
     }
-
 
 
 @router.get("/log-entries")
@@ -1741,10 +1825,12 @@ async def get_log_entries(
     entries = entries_result.scalars().all()
 
     return {
-        "entries": [ReadingLogEntryResponse.model_validate(entry).model_dump(mode="json") for entry in entries],
+        "entries": [
+            ReadingLogEntryResponse.model_validate(entry).model_dump(mode="json")
+            for entry in entries
+        ],
         "total": len(entries),
     }
-
 
 
 @router.get("/log-entries-with-achievements")
@@ -1754,8 +1840,9 @@ async def get_log_entries_with_achievements(
 ):
     """Get recent log entries with achievement summary for the current user."""
     reg_ids_result = await db.execute(
-        select(ReadingRegistration.id, ReadingRegistration.program_id)
-        .where(ReadingRegistration.user_id == current_user.id)
+        select(ReadingRegistration.id, ReadingRegistration.program_id).where(
+            ReadingRegistration.user_id == current_user.id
+        )
     )
     registrations = reg_ids_result.all()
     registration_ids = [rid for rid, _ in registrations]
@@ -1785,7 +1872,10 @@ async def get_log_entries_with_achievements(
     achievements = achievements_result.scalars().all()
 
     return {
-        "entries": [ReadingLogEntryResponse.model_validate(entry).model_dump(mode="json") for entry in entries],
+        "entries": [
+            ReadingLogEntryResponse.model_validate(entry).model_dump(mode="json")
+            for entry in entries
+        ],
         "achievements": [
             {
                 "badge_id": achievement.badge_id,
@@ -1798,7 +1888,6 @@ async def get_log_entries_with_achievements(
         ],
         "totals": {"entries": len(entries), "achievements": len(achievements)},
     }
-
 
 
 @router.get("/log-reading")
@@ -1818,546 +1907,6 @@ async def get_log_reading(
     }
 
 
-# ============================================================================
-# Program Booklist (Recommended Reads per Program)
-# ============================================================================
-# Endpoints declared AFTER all /programs/{program_id}/... routes above are
-# defined, but they live on distinct sub-paths so FastAPI route resolution is
-# unambiguous. The booklist surface is gated by a second feature guard so
-# libraries with reading programs enabled can still keep booklist UI off.
-
-from ...models.catalog import CatalogItem  # noqa: E402
-from ...models.reading import ProgramBooklistItem  # noqa: E402
-from ...schemas.reading import (  # noqa: E402
-    BooklistCatalogItem,
-    ProgramBooklistItemCreate,
-    ProgramBooklistItemResponse,
-    ProgramBooklistItemUpdate,
-    ProgramBooklistReorderRequest,
-    ProgramBooklistResponse,
-)
-from .feature_guards import require_reading_programs_booklist_enabled  # noqa: E402
-
-
-def _serialize_booklist_item(row: ProgramBooklistItem) -> ProgramBooklistItemResponse:
-    ci: CatalogItem = row.catalog_item
-    return ProgramBooklistItemResponse(
-        id=row.id,
-        program_id=row.program_id,
-        display_order=row.display_order,
-        note=row.note,
-        added_at=row.added_at,
-        catalog_item=BooklistCatalogItem(
-            id=ci.id,
-            title=ci.title,
-            author=ci.author,
-            cover_url=ci.cover_url,
-            status=str(ci.status.value) if hasattr(ci.status, "value") else str(ci.status),
-            available_for_hold=ci.available_for_hold if hasattr(ci, "available_for_hold") else False,
-        ),
-    )
-
-
-@router.get(
-    "/programs/{program_id}/booklist",
-    response_model=ProgramBooklistResponse,
-    dependencies=[Depends(require_reading_programs_booklist_enabled)],
-)
-async def list_program_booklist(
-    program_id: int,
-    db: AsyncSession = Depends(get_db),
-):
-    """Return the curated booklist for a program, ordered by display_order."""
-    await get_or_404(db, ReadingProgram, program_id, "Program not found")
-    result = await db.execute(
-        select(ProgramBooklistItem)
-        .options(selectinload(ProgramBooklistItem.catalog_item))
-        .where(ProgramBooklistItem.program_id == program_id)
-        .order_by(ProgramBooklistItem.display_order.asc(), ProgramBooklistItem.id.asc())
-    )
-    rows = result.scalars().all()
-    return ProgramBooklistResponse(items=[_serialize_booklist_item(r) for r in rows])
-
-
-@router.post(
-    "/programs/{program_id}/booklist",
-    response_model=ProgramBooklistItemResponse,
-    status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_reading_programs_booklist_enabled)],
-)
-async def add_program_booklist_item(
-    program_id: int,
-    payload: ProgramBooklistItemCreate,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Staff: attach a catalog item to the program booklist."""
-    check_staff_access(current_user)
-    await get_or_404(db, ReadingProgram, program_id, "Program not found")
-    await get_or_404(db, CatalogItem, payload.catalog_item_id, "Catalog item not found")
-
-    dup = await db.execute(
-        select(ProgramBooklistItem).where(
-            ProgramBooklistItem.program_id == program_id,
-            ProgramBooklistItem.catalog_item_id == payload.catalog_item_id,
-        )
-    )
-    if dup.scalar_one_or_none() is not None:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Catalog item already on this program booklist",
-        )
-
-    row = ProgramBooklistItem(
-        program_id=program_id,
-        catalog_item_id=payload.catalog_item_id,
-        display_order=payload.display_order,
-        note=payload.note,
-        added_by_user_id=current_user.id,
-    )
-    db.add(row)
-    await db.commit()
-
-    # Re-fetch with catalog_item eager-loaded to avoid MissingGreenlet.
-    result = await db.execute(
-        select(ProgramBooklistItem)
-        .options(selectinload(ProgramBooklistItem.catalog_item))
-        .where(ProgramBooklistItem.id == row.id)
-    )
-    fresh = result.scalar_one()
-    return _serialize_booklist_item(fresh)
-
-
-@router.patch(
-    "/programs/{program_id}/booklist/{item_id}",
-    response_model=ProgramBooklistItemResponse,
-    dependencies=[Depends(require_reading_programs_booklist_enabled)],
-)
-async def update_program_booklist_item(
-    program_id: int,
-    item_id: int,
-    payload: ProgramBooklistItemUpdate,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Staff: update note and/or display_order on a booklist row."""
-    check_staff_access(current_user)
-    result = await db.execute(
-        select(ProgramBooklistItem)
-        .options(selectinload(ProgramBooklistItem.catalog_item))
-        .where(
-            ProgramBooklistItem.id == item_id,
-            ProgramBooklistItem.program_id == program_id,
-        )
-    )
-    row = result.scalar_one_or_none()
-    if row is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Booklist item not found"
-        )
-    if payload.display_order is not None:
-        row.display_order = payload.display_order
-    if payload.note is not None:
-        row.note = payload.note
-    await db.commit()
-    return _serialize_booklist_item(row)
-
-
-@router.delete(
-    "/programs/{program_id}/booklist/{item_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=[Depends(require_reading_programs_booklist_enabled)],
-)
-async def delete_program_booklist_item(
-    program_id: int,
-    item_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Staff: remove a booklist row (hard delete)."""
-    check_staff_access(current_user)
-    result = await db.execute(
-        select(ProgramBooklistItem).where(
-            ProgramBooklistItem.id == item_id,
-            ProgramBooklistItem.program_id == program_id,
-        )
-    )
-    row = result.scalar_one_or_none()
-    if row is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Booklist item not found"
-        )
-    await db.delete(row)
-    await db.commit()
-    return None
-
-
-@router.put(
-    "/programs/{program_id}/booklist/reorder",
-    response_model=ProgramBooklistResponse,
-    dependencies=[Depends(require_reading_programs_booklist_enabled)],
-)
-async def reorder_program_booklist(
-    program_id: int,
-    payload: ProgramBooklistReorderRequest,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Staff: bulk update display_order for booklist rows in one transaction."""
-    check_staff_access(current_user)
-    await get_or_404(db, ReadingProgram, program_id, "Program not found")
-
-    if not payload.order:
-        return ProgramBooklistResponse(items=[])
-
-    ids = [e.item_id for e in payload.order]
-    result = await db.execute(
-        select(ProgramBooklistItem).where(
-            ProgramBooklistItem.program_id == program_id,
-            ProgramBooklistItem.id.in_(ids),
-        )
-    )
-    rows = {r.id: r for r in result.scalars().all()}
-    for entry in payload.order:
-        row = rows.get(entry.item_id)
-        if row is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Booklist item {entry.item_id} not found",
-            )
-        row.display_order = entry.display_order
-    await db.commit()
-
-    fresh = await db.execute(
-        select(ProgramBooklistItem)
-        .options(selectinload(ProgramBooklistItem.catalog_item))
-        .where(ProgramBooklistItem.program_id == program_id)
-        .order_by(ProgramBooklistItem.display_order.asc(), ProgramBooklistItem.id.asc())
-    )
-    return ProgramBooklistResponse(
-        items=[_serialize_booklist_item(r) for r in fresh.scalars().all()]
-    )
-
-
-
-# ============================================================================
-# Paper Log / Kiosk Claim Code
-# ============================================================================
-
-import io  # noqa: E402
-
-from fastapi.responses import StreamingResponse  # noqa: E402
-
-from ...schemas.reading import (  # noqa: E402
-    PaperLogCodeResponse,
-    PaperLogRedeemRequest,
-    PaperLogRedeemResponse,
-)
-from ...services.paper_log_service import (  # noqa: E402
-    force_regenerate_code,
-    generate_or_get_code,
-    redeem_code,
-)
-from .feature_guards import require_reading_programs_paper_log_enabled  # noqa: E402
-
-
-def _build_paper_log_pdf(
-    *,
-    library_name: str,
-    program: ReadingProgram,
-    patron_name: str,
-    code: str,
-    redeem_url: str,
-) -> bytes:
-    from reportlab.lib import colors
-    from reportlab.lib.pagesizes import LETTER
-    from reportlab.lib.styles import getSampleStyleSheet
-    from reportlab.lib.units import inch
-    from reportlab.platypus import (
-        Paragraph,
-        SimpleDocTemplate,
-        Spacer,
-        Table,
-        TableStyle,
-    )
-
-    buf = io.BytesIO()
-    doc = SimpleDocTemplate(
-        buf,
-        pagesize=LETTER,
-        leftMargin=0.6 * inch,
-        rightMargin=0.6 * inch,
-        topMargin=0.5 * inch,
-        bottomMargin=0.5 * inch,
-        title=f"{program.name} - Reading Log",
-    )
-    styles = getSampleStyleSheet()
-    story = []
-
-    story.append(Paragraph(f"<b>{library_name}</b>", styles["Title"]))
-    story.append(Paragraph(program.name, styles["Heading2"]))
-    story.append(Paragraph(f"Reader: <b>{patron_name}</b>", styles["Normal"]))
-    if program.reading_goal_value and program.reading_goal_type:
-        story.append(
-            Paragraph(
-                f"Goal: {program.reading_goal_value} {program.reading_goal_type}",
-                styles["Normal"],
-            )
-        )
-    story.append(
-        Paragraph(
-            f"Program runs {program.start_date.isoformat()} "
-            f"to {program.end_date.isoformat()}.",
-            styles["Normal"],
-        )
-    )
-    story.append(Spacer(1, 0.18 * inch))
-
-    header = ["Date", "Title", "Author", "Quantity", "Notes"]
-    rows = [header] + [["", "", "", "", ""] for _ in range(20)]
-    tbl = Table(
-        rows,
-        colWidths=[0.9 * inch, 2.2 * inch, 1.4 * inch, 0.9 * inch, 1.8 * inch],
-        rowHeights=[0.28 * inch] + [0.32 * inch] * 20,
-    )
-    tbl.setStyle(
-        TableStyle(
-            [
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ]
-        )
-    )
-    story.append(tbl)
-    story.append(Spacer(1, 0.2 * inch))
-
-    story.append(
-        Paragraph(
-            f"<b>Claim code:</b> <font size=16><b>{code}</b></font>",
-            styles["Normal"],
-        )
-    )
-    story.append(
-        Paragraph(
-            f"Bring this sheet to the desk or enter the code at "
-            f"<b>{redeem_url}</b> to credit your entries.",
-            styles["Normal"],
-        )
-    )
-
-    try:
-        import qrcode  # type: ignore
-        from reportlab.lib.utils import ImageReader
-        from reportlab.platypus import Image as RLImage
-
-        qr = qrcode.QRCode(box_size=4, border=2)
-        qr.add_data(redeem_url)
-        qr.make(fit=True)
-        img = qr.make_image(fill_color="black", back_color="white")
-        qr_buf = io.BytesIO()
-        img.save(qr_buf, format="PNG")
-        qr_buf.seek(0)
-        story.append(Spacer(1, 0.1 * inch))
-        story.append(
-            RLImage(ImageReader(qr_buf), width=1.1 * inch, height=1.1 * inch)
-        )
-    except Exception:  # noqa: BLE001  # QR optional; printed URL is fallback
-        # QR optional; printed URL is sufficient fallback.
-        pass
-
-    doc.build(story)
-    return buf.getvalue()
-
-
-@router.get(
-    "/programs/{program_id}/registrations/{registration_id}/log.pdf",
-    dependencies=[Depends(require_reading_programs_paper_log_enabled)],
-)
-async def get_paper_log_pdf(
-    program_id: int,
-    registration_id: int,
-    request: Request,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Generate (or refresh) a paper log PDF for a registration."""
-    registration = await get_or_404(
-        db, ReadingRegistration, registration_id, "Registration not found"
-    )
-    if registration.program_id != program_id:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found"
-        )
-    is_staff = is_staff_or_admin(current_user)
-    if not is_staff and registration.user_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Not your registration"
-        )
-
-    program = await get_or_404(db, ReadingProgram, program_id, "Program not found")
-    user = await get_or_404(db, User, registration.user_id, "User not found")
-
-    code = await generate_or_get_code(db, registration)
-
-    base = f"{request.url.scheme}://{request.url.netloc}"
-    redeem_url = f"{base}/programs/redeem?code={code}"
-
-    library_name = "Library"
-    try:
-        from ...models.organization_features import OrganizationFeatures
-
-        result = await db.execute(select(OrganizationFeatures).limit(1))
-        feat = result.scalar_one_or_none()
-        if feat and getattr(feat, "library_name", None):
-            library_name = feat.library_name
-    except Exception:  # noqa: BLE001  # library name lookup best-effort — fall back to default
-        pass
-
-    patron_name = " ".join(
-        n
-        for n in [getattr(user, "first_name", None), getattr(user, "last_name", None)]
-        if n
-    ) or (getattr(user, "email", None) or "Reader")
-
-    pdf_bytes = _build_paper_log_pdf(
-        library_name=library_name,
-        program=program,
-        patron_name=patron_name,
-        code=code,
-        redeem_url=redeem_url,
-    )
-    headers = {
-        "Content-Disposition": (
-            f'attachment; filename="reading-log-{registration.id}.pdf"'
-        )
-    }
-    return StreamingResponse(
-        io.BytesIO(pdf_bytes), media_type="application/pdf", headers=headers
-    )
-
-
-@router.post(
-    "/redeem",
-    response_model=PaperLogRedeemResponse,
-    dependencies=[Depends(require_reading_programs_paper_log_enabled)],
-)
-async def redeem_paper_log(
-    payload: PaperLogRedeemRequest,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Redeem a paper log claim code; bulk-insert entries; fire badge check."""
-    is_staff = is_staff_or_admin(current_user)
-    try:
-        entry_dicts = [e.model_dump() for e in payload.entries]
-        registration, program, created = await redeem_code(
-            db, payload.code, entry_dicts
-        )
-    except ValueError as err:
-        token = str(err)
-        if token == "not_found":
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="Code not found"
-            ) from err
-        if token == "already_redeemed":
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Code already redeemed",
-            ) from err
-        if token == "expired":
-            raise HTTPException(
-                status_code=status.HTTP_410_GONE, detail="Code expired"
-            ) from err
-        if token == "invalid_entry":
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Entry validation failed",
-            ) from err
-        raise
-
-    if not is_staff and registration.user_id != current_user.id:
-        # Unwind: refund redemption so the code is reusable.
-        registration.paper_log_code_redeemed_at = None
-        for row in created:
-            await db.delete(row)
-        await db.commit()
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Not your code"
-        )
-
-    totals_result = await db.execute(
-        select(
-            func.coalesce(func.sum(ReadingLogEntry.books_read), 0),
-            func.coalesce(func.sum(ReadingLogEntry.minutes_read), 0),
-            func.coalesce(func.sum(ReadingLogEntry.pages_read), 0),
-        ).where(ReadingLogEntry.registration_id == registration.id)
-    )
-    total_books, total_minutes, total_pages = totals_result.one()
-
-    goal_percent = 0.0
-    goal_value = program.reading_goal_value or 0
-    goal_type = (program.reading_goal_type or "").lower()
-    if goal_value:
-        if goal_type == "books":
-            goal_percent = (total_books / goal_value) * 100.0
-        elif goal_type == "minutes":
-            goal_percent = (total_minutes / goal_value) * 100.0
-        elif goal_type == "pages":
-            goal_percent = (total_pages / goal_value) * 100.0
-
-    from ...services.reading_achievement_service import ReadingAchievementService
-
-    new_achievements = 0
-    try:
-        ach_service = ReadingAchievementService(db)
-        new = await ach_service.check_and_award_achievements(
-            user_id=registration.user_id,
-            program_id=registration.program_id,
-            registration_id=registration.id,
-        )
-        new_achievements = len(new)
-    except Exception:  # noqa: BLE001  # badge errors must not fail redemption
-        # Never fail redemption on badge-side errors.
-        pass
-
-    return PaperLogRedeemResponse(
-        registration_id=registration.id,
-        program_id=registration.program_id,
-        entries_created=len(created),
-        new_achievements=new_achievements,
-        total_books=int(total_books),
-        total_minutes=int(total_minutes),
-        total_pages=int(total_pages),
-        goal_percent=round(min(goal_percent, 999.99), 2),
-    )
-
-
-@router.post(
-    "/programs/{program_id}/registrations/{registration_id}/reset-log-code",
-    response_model=PaperLogCodeResponse,
-    dependencies=[Depends(require_reading_programs_paper_log_enabled)],
-)
-async def reset_paper_log_code(
-    program_id: int,
-    registration_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Staff: force-regenerate a paper log code (lost-sheet path)."""
-    check_staff_access(current_user)
-    registration = await get_or_404(
-        db, ReadingRegistration, registration_id, "Registration not found"
-    )
-    if registration.program_id != program_id:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found"
-        )
-    new_code = await force_regenerate_code(db, registration)
-    return PaperLogCodeResponse(
-        registration_id=registration.id,
-        paper_log_code=new_code,
-        paper_log_code_generated_at=registration.paper_log_code_generated_at,
-    )
+# Keep extracted route groups at the end to preserve FastAPI match order.
+router.include_router(booklist_router)
+router.include_router(paper_log_router)

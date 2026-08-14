@@ -25,7 +25,6 @@ from ...core.turnstile import verify_turnstile
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, EventRegistrationStatus
 from ...models.event_waitlist import (
-    ACTIVE_WAITLIST_STATUSES,
     EventWaitlistEntry,
     WaitlistStatus,
 )
@@ -43,73 +42,40 @@ from ...schemas.event import (
     EventWithStats,
     RelatedEventsResponse,
 )
-from ...schemas.event_registration import (RegistrationCreate,
-                                           RegistrationListResponse,
-                                           RegistrationResponse,
-                                           MyEventRegistrationResponse)
-from ...schemas.event_waitlist import (
-    WaitlistJoinRequest,
-    WaitlistJoinResponse,
-    WaitlistPositionResponse,
+from ...schemas.event_registration import (
+    RegistrationCreate,
+    RegistrationListResponse,
+    RegistrationResponse,
+    MyEventRegistrationResponse,
 )
-from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
-                                     EventReviewSummary, EventReviewDetailResponse,
-                                     ReviewModerationAction, ReviewModerationQueue,
-                                     EventReviewEditRequest)
+from ...schemas.event_review import (
+    EventReviewCreate,
+    EventReviewResponse,
+    EventReviewSummary,
+    EventReviewDetailResponse,
+    ReviewModerationAction,
+    ReviewModerationQueue,
+    EventReviewEditRequest,
+)
 from dateutil.rrule import rrulestr
 from ...services.event_recurrence import expand_event_instances
 from .auth import get_current_user, get_optional_user
 from .dependencies import require_staff
-from app.services.notifications.email_sender import EmailSenderService
 from app.services.notifications.types import NotificationType as NType
+from .event_helpers import (
+    branch_names_by_id as _branch_names_by_id,
+    ensure_aware_start as _ensure_aware_start,
+    normalize_email,
+    send_event_email as _send_event_email,
+)
+from .event_calendar import (
+    escape_ical as _ical_escape,
+    fold_ical as _ical_fold,
+    format_utc as _format_utc,
+)
+from .event_waitlist_routes import router as event_waitlist_router
 
 router = APIRouter(prefix="/events", tags=["events"])
-
-
-def normalize_email(email: str) -> str:
-    return email.lower().strip()
-
-
-def _ensure_aware_start(dt: datetime) -> datetime:
-    if dt.tzinfo is None:
-        return dt.replace(tzinfo=timezone.utc)
-    return dt
-
-
-async def _send_event_email(
-    notification_type: NType,
-    recipient_email: str | None,
-    context_data: dict,
-    db: AsyncSession,
-) -> None:
-    if not recipient_email:
-        return
-    try:
-        await EmailSenderService().send_templated(
-            notification_type=notification_type,
-            recipient_email=recipient_email,
-            context_data=context_data,
-            db=db,
-        )
-    except Exception as e:  # noqa: BLE001
-        logger.warning("Failed to send event email %s: %s", notification_type, e)
-
-
-async def _branch_names_by_id(
-    db: AsyncSession, branch_ids: set[int | None]
-) -> dict[int, str]:
-    """Batch-resolve branch names for the public event payload. Looked up
-    explicitly (not via relationship) to avoid async-lazy-load during
-    Pydantic serialization."""
-    wanted = {b for b in branch_ids if b is not None}
-    if not wanted:
-        return {}
-    from ...models.multi_branch import Branch
-
-    result = await db.execute(
-        select(Branch.id, Branch.name).where(Branch.id.in_(wanted))
-    )
-    return dict(result.all())
 
 
 @router.get("/tags", response_model=list[str])
@@ -169,56 +135,6 @@ async def list_event_audiences(
 # ---------------------------------------------------------------------------
 
 
-def _ical_escape(text: str | None) -> str:
-    if not text:
-        return ""
-    return (
-        text.replace("\\", "\\\\")
-        .replace(";", "\\;")
-        .replace(",", "\\,")
-        .replace("\r\n", "\\n")
-        .replace("\n", "\\n")
-        .replace("\r", "\\n")
-    )
-
-
-def _ical_fold(line: str) -> str:
-    encoded = line.encode("utf-8")
-    if len(encoded) <= 75:
-        return line
-    parts: list[bytes] = []
-    remaining = encoded
-    # First chunk: up to 75 bytes; subsequent chunks: up to 74 bytes (1 byte for leading space)
-    first = True
-    while remaining:
-        chunk_size = 75 if first else 74
-        # Avoid splitting in the middle of a UTF-8 multibyte sequence.
-        chunk = remaining[:chunk_size]
-        # Walk back if we've split a multibyte char.
-        while chunk and (chunk[-1] & 0xC0) == 0x80:
-            chunk = chunk[:-1]
-        # The walk above strips trailing continuation bytes but leaves a
-        # lone lead byte intact, which still breaks UTF-8 across the
-        # \r\n  fold (L30-BACKEND-5). Walk past the lead too.
-        if chunk and (chunk[-1] & 0xC0) == 0xC0:
-            chunk = chunk[:-1]
-        if not chunk:
-            # Defensive: take a single byte to make progress (shouldn't happen for valid UTF-8).
-            chunk = remaining[:1]
-        parts.append((b"\r\n " if not first else b"") + chunk)
-        remaining = remaining[len(chunk):]
-        first = False
-    return b"".join(parts).decode("utf-8")
-
-
-def _format_utc(dt: datetime) -> str:
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    else:
-        dt = dt.astimezone(timezone.utc)
-    return dt.strftime("%Y%m%dT%H%M%SZ")
-
-
 @router.get("/calendar.ics")
 async def events_ical_feed(
     request: Request,
@@ -275,9 +191,13 @@ async def events_ical_feed(
             end = event.end_time
         else:
             # Default to 1-hour duration if end_time is null.
-            end = (start if start.tzinfo else start.replace(tzinfo=timezone.utc)) + timedelta(hours=1)
+            end = (start if start.tzinfo else start.replace(tzinfo=timezone.utc)) + timedelta(
+                hours=1
+            )
 
-        last_modified = getattr(event, "updated_at", None) or getattr(event, "created_at", None) or now
+        last_modified = (
+            getattr(event, "updated_at", None) or getattr(event, "created_at", None) or now
+        )
         url = f"{site_url}/events/detail/{event.id}"
 
         categories: list[str] = []
@@ -305,9 +225,7 @@ async def events_ical_feed(
             ev_lines.append(f"LOCATION:{_ical_escape(loc)}")
         if categories:
             # Per RFC 5545, CATEGORIES is a comma-separated list of escaped TEXT values.
-            ev_lines.append(
-                "CATEGORIES:" + ",".join(_ical_escape(c) for c in categories)
-            )
+            ev_lines.append("CATEGORIES:" + ",".join(_ical_escape(c) for c in categories))
         ev_lines.append("END:VEVENT")
         lines.extend(ev_lines)
 
@@ -512,8 +430,7 @@ async def list_events(
         # Case-insensitive search in title and description
         search_pattern = f"%{search}%"
         search_filter = or_(
-            Event.title.ilike(search_pattern),
-            Event.description.ilike(search_pattern)
+            Event.title.ilike(search_pattern), Event.description.ilike(search_pattern)
         )
         query = query.where(search_filter)
         count_query = count_query.where(search_filter)
@@ -556,8 +473,10 @@ async def list_events(
     total = total_result.scalar() or 0
 
     # Sort by featured status first (featured events come first), then by start time
-    query = query.offset(pagination.offset).limit(pagination.limit).order_by(
-        Event.is_featured.desc(), Event.start_time
+    query = (
+        query.offset(pagination.offset)
+        .limit(pagination.limit)
+        .order_by(Event.is_featured.desc(), Event.start_time)
     )
 
     result = await db.execute(query)
@@ -585,11 +504,7 @@ async def list_events(
     review_counts = {}
     if past_event_ids:
         rating_result = await db.execute(
-            select(
-                EventReview.event_id,
-                func.avg(EventReview.rating),
-                func.count(EventReview.id)
-            )
+            select(EventReview.event_id, func.avg(EventReview.rating), func.count(EventReview.id))
             .where(EventReview.event_id.in_(past_event_ids))
             .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
             .where(EventReview.is_removed == 0)
@@ -666,9 +581,7 @@ async def list_events(
     # when none exist, so this assignment wins. SWR=600 lets edges serve a
     # stale list for 10 minutes while revalidating in the background.
     if "authorization" not in {k.lower() for k in request.headers.keys()}:
-        response.headers["Cache-Control"] = (
-            "public, max-age=300, stale-while-revalidate=600"
-        )
+        response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
 
     total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(
@@ -738,8 +651,6 @@ async def get_my_registrations(
     ]
 
 
-
-
 # ============================================================================
 # Event Review Moderation Endpoints
 # ============================================================================
@@ -748,7 +659,9 @@ async def get_my_registrations(
 @router.get("/moderation/queue", response_model=PaginatedResponse[ReviewModerationQueue])
 async def get_moderation_queue(
     pagination: PaginationParams = Depends(),
-    status_filter: str = Query("PENDING", description="Filter by status: PENDING, APPROVED, REJECTED"),
+    status_filter: str = Query(
+        "PENDING", description="Filter by status: PENDING, APPROVED, REJECTED"
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
@@ -757,14 +670,10 @@ async def get_moderation_queue(
     Requires staff or admin role.
     """
     # Build base count query
-    count_query = select(func.count(EventReview.id)).join(
-        Event, EventReview.event_id == Event.id
-    )
+    count_query = select(func.count(EventReview.id)).join(Event, EventReview.event_id == Event.id)
 
     # Build base data query
-    query = select(EventReview, Event.title).join(
-        Event, EventReview.event_id == Event.id
-    )
+    query = select(EventReview, Event.title).join(Event, EventReview.event_id == Event.id)
 
     # Filter by status
     if status_filter.upper() in ["PENDING", "APPROVED", "REJECTED"]:
@@ -777,7 +686,11 @@ async def get_moderation_queue(
     total = total_result.scalar() or 0
 
     # Order by created_at descending (newest first)
-    query = query.order_by(EventReview.created_at.desc()).offset(pagination.offset).limit(pagination.limit)
+    query = (
+        query.order_by(EventReview.created_at.desc())
+        .offset(pagination.offset)
+        .limit(pagination.limit)
+    )
 
     result = await db.execute(query)
     rows = result.all()
@@ -785,16 +698,18 @@ async def get_moderation_queue(
     # Convert rows to ReviewModerationQueue responses
     items = []
     for review, event_title in rows:
-        items.append(ReviewModerationQueue(
-            id=review.id,
-            event_id=review.event_id,
-            event_title=event_title,
-            patron_email=review.patron_email,
-            rating=review.rating,
-            comment=review.comment,
-            created_at=review.created_at,
-            moderation_status=review.moderation_status
-        ))
+        items.append(
+            ReviewModerationQueue(
+                id=review.id,
+                event_id=review.event_id,
+                event_title=event_title,
+                patron_email=review.patron_email,
+                rating=review.rating,
+                comment=review.comment,
+                created_at=review.created_at,
+                moderation_status=review.moderation_status,
+            )
+        )
 
     total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(
@@ -856,7 +771,7 @@ async def moderate_review(
     else:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid action. Must be 'approve', 'reject', or 'remove'"
+            detail="Invalid action. Must be 'approve', 'reject', or 'remove'",
         )
 
     await db.commit()
@@ -959,11 +874,9 @@ async def get_moderation_stats(
     """
     # Count reviews by status
     stats_result = await db.execute(
-        select(
-            EventReview.moderation_status,
-            func.count(EventReview.id)
+        select(EventReview.moderation_status, func.count(EventReview.id)).group_by(
+            EventReview.moderation_status
         )
-        .group_by(EventReview.moderation_status)
     )
     stats = {}
     for mod_status, count in stats_result.all():
@@ -971,8 +884,7 @@ async def get_moderation_stats(
 
     # Count removed reviews
     removed_result = await db.execute(
-        select(func.count(EventReview.id))
-        .where(EventReview.is_removed == 1)
+        select(func.count(EventReview.id)).where(EventReview.is_removed == 1)
     )
     removed_count = removed_result.scalar() or 0
 
@@ -1016,9 +928,7 @@ async def mark_registration_no_show(
     )
     registration = result.scalar_one_or_none()
     if not registration:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
     if registration.event_id != event_id:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -1077,9 +987,7 @@ async def check_in_registered_patron(
     )
     registration = result.scalar_one_or_none()
     if not registration:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
     if registration.event_id != event_id:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -1304,10 +1212,7 @@ async def get_event(
     now = datetime.now(timezone.utc)
     if _ensure_aware_start(event.start_time) < now:
         rating_result = await db.execute(
-            select(
-                func.avg(EventReview.rating),
-                func.count(EventReview.id)
-            )
+            select(func.avg(EventReview.rating), func.count(EventReview.id))
             .where(EventReview.event_id == event_id)
             .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
             .where(EventReview.is_removed == 0)
@@ -1486,9 +1391,7 @@ async def delete_event(
     the FK CASCADE) and an EVENT_CANCELLED email is dispatched to each
     affected patron. Email failures never block deletion.
     """
-    result = await db.execute(
-        select(Event).where(Event.id == event_id).with_for_update()
-    )
+    result = await db.execute(select(Event).where(Event.id == event_id).with_for_update())
     event = result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
@@ -1500,10 +1403,12 @@ async def delete_event(
         select(EventRegistration)
         .where(EventRegistration.event_id == event_id)
         .where(
-            EventRegistration.status.in_([
-                EventRegistrationStatus.CONFIRMED.value,
-                EventRegistrationStatus.WAITLISTED.value,
-            ])
+            EventRegistration.status.in_(
+                [
+                    EventRegistrationStatus.CONFIRMED.value,
+                    EventRegistrationStatus.WAITLISTED.value,
+                ]
+            )
         )
     )
     affected_registrations = affected_result.scalars().all()
@@ -1540,7 +1445,9 @@ async def delete_event(
     await db.commit()
 
 
-@router.post("/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED
+)
 @limiter.limit("10/minute")
 async def register_for_event(  # noqa: role-check -- public event registration, Turnstile-gated
     request: Request,
@@ -1573,22 +1480,22 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
     now = datetime.now(timezone.utc)
     if event.start_time <= now:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot register for an event that has already started"
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot register for an event that has already started",
         )
 
     # Check if event requires registration
     if not event.registration_required:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="This event does not require registration"
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This event does not require registration",
         )
 
     # Normalize email for consistent comparison and storage. Email is
     # optional when a phone number is given (schema enforces at-least-one),
     # so phone-only registrations dedupe on phone instead.
     normalized_email = (
-        normalize_email(registration.patron_email)
-        if registration.patron_email
-        else None
+        normalize_email(registration.patron_email) if registration.patron_email else None
     )
 
     # Check for duplicate registration (confirmed or waitlisted)
@@ -1622,11 +1529,8 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
         )
         current_count = count_result.scalar() or 0
         if current_count >= event.max_attendees:
-            # PR #999: event is full, refuse rather than auto-waitlisting.
-            # New waitlist surface lives at POST /events/{id}/waitlist
-            # (separate event_waitlist_entries table with claim-token flow).
-            # Existing EventRegistration rows with status=WAITLISTED still
-            # drain via the legacy promotion path in cancel_registration.
+            # New waitlist entries use the claim-token flow. Legacy waitlisted
+            # registrations still drain through cancel_registration.
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail={
@@ -1638,9 +1542,7 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
     # Photo-release: only persist patron's answer when the event actually
     # asked the question. If event.photos_will_be_taken is False, store NULL
     # regardless of what the client sent so the three-valued semantics hold.
-    photo_release = (
-        registration.photo_release_granted if event.photos_will_be_taken else None
-    )
+    photo_release = registration.photo_release_granted if event.photos_will_be_taken else None
 
     new_registration = EventRegistration(
         event_id=event_id,
@@ -1759,9 +1661,7 @@ async def get_event_registrations(
         spots_remaining = max(0, event.max_attendees - confirmed_count)
 
     return {
-        "registrations": [
-            RegistrationResponse.model_validate(r) for r in registrations
-        ],
+        "registrations": [RegistrationResponse.model_validate(r) for r in registrations],
         "total": confirmed_count,
         "waitlist_count": waitlist_count,
         "spots_remaining": spots_remaining,
@@ -1776,9 +1676,7 @@ async def cancel_registration(
     current_user: User = Depends(get_current_user),
 ):
     # Lock the event row to prevent race conditions during waitlist promotion
-    event_result = await db.execute(
-        select(Event).where(Event.id == event_id).with_for_update()
-    )
+    event_result = await db.execute(select(Event).where(Event.id == event_id).with_for_update())
     event = event_result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
@@ -1799,6 +1697,7 @@ async def cancel_registration(
     # own email, with a staff bypass mirroring the same role checks used by
     # require_staff (STAFF / ADMIN / SUPER_ADMIN / DIRECTOR).
     from ...models.user import UserRole
+
     staff_roles = {UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}
     is_staff = current_user.role in staff_roles
     if not is_staff and (
@@ -1812,7 +1711,9 @@ async def cancel_registration(
 
     # Check if already cancelled
     if registration.status == EventRegistrationStatus.CANCELLED.value:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration already cancelled")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Registration already cancelled"
+        )
 
     was_confirmed = registration.status == EventRegistrationStatus.CONFIRMED.value
     registration.status = EventRegistrationStatus.CANCELLED.value
@@ -1848,11 +1749,8 @@ async def cancel_registration(
             db,
         )
 
-    # PR #999: also notify the first patron on the NEW waitlist table when a
-    # confirmed seat is freed. We send a claim-token magic link (15 min TTL)
-    # rather than promoting directly, so the patron has to confirm. This runs
-    # AFTER the legacy promotion block so any pre-PR WAITLISTED rows drain
-    # first; new waitlist entries only get notified once those are gone.
+    # Notify the new waitlist only after legacy waitlisted registrations drain.
+    # The patron claims the available seat with a 15-minute magic link.
     new_waitlist_notified = None
     if was_confirmed and event.max_attendees and not promoted_registration:
         new_waitlist_result = await db.execute(
@@ -1866,11 +1764,12 @@ async def cancel_registration(
         next_waitlister = new_waitlist_result.scalar_one_or_none()
         if next_waitlister:
             import secrets as _secrets
+
             next_waitlister.status = WaitlistStatus.NOTIFIED.value
             next_waitlister.notified_at = datetime.now(timezone.utc)
             next_waitlister.claim_token = _secrets.token_urlsafe(32)
-            next_waitlister.claim_token_expires_at = (
-                datetime.now(timezone.utc) + timedelta(minutes=15)
+            next_waitlister.claim_token_expires_at = datetime.now(timezone.utc) + timedelta(
+                minutes=15
             )
             new_waitlist_notified = next_waitlister
 
@@ -1878,8 +1777,7 @@ async def cancel_registration(
         settings = get_settings()
         site_url = settings.frontend_url.rstrip("/")
         claim_url = (
-            f"{site_url}/events/detail/{event_id}?claim_token="
-            f"{new_waitlist_notified.claim_token}"
+            f"{site_url}/events/detail/{event_id}?claim_token={new_waitlist_notified.claim_token}"
         )
         await _send_event_email(
             NType.EVENT_WAITLIST_SPOT_AVAILABLE,
@@ -1945,7 +1843,9 @@ async def _send_event_waitlist_promoted_email(event, recipient_email, patron_nam
     )
 
 
-@router.delete("/{event_id}/registrations/{registration_id}/admin", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{event_id}/registrations/{registration_id}/admin", status_code=status.HTTP_204_NO_CONTENT
+)
 async def staff_cancel_registration(
     event_id: int,
     registration_id: int,
@@ -1954,9 +1854,7 @@ async def staff_cancel_registration(
 ):
     """Cancel a registration on behalf of a patron. Requires staff or admin role."""
     # Lock the event row to prevent race conditions during waitlist promotion
-    event_result = await db.execute(
-        select(Event).where(Event.id == event_id).with_for_update()
-    )
+    event_result = await db.execute(select(Event).where(Event.id == event_id).with_for_update())
     event = event_result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
@@ -1972,7 +1870,9 @@ async def staff_cancel_registration(
 
     # Check if already cancelled
     if registration.status == EventRegistrationStatus.CANCELLED.value:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration already cancelled")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Registration already cancelled"
+        )
 
     was_confirmed = registration.status == EventRegistrationStatus.CONFIRMED.value
     registration.status = EventRegistrationStatus.CANCELLED.value
@@ -2052,9 +1952,7 @@ async def acknowledge_accommodation(
     )
     registration = result.scalar_one_or_none()
     if not registration:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
     registration.accommodation_acknowledged_at = datetime.now(timezone.utc)
     registration.accommodation_acknowledged_by = current_user.id
@@ -2068,7 +1966,9 @@ async def acknowledge_accommodation(
 # ============================================================================
 
 
-@router.post("/{event_id}/reviews", response_model=EventReviewResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{event_id}/reviews", response_model=EventReviewResponse, status_code=status.HTTP_201_CREATED
+)
 @limiter.limit("10/minute")
 async def submit_event_review(
     request: Request,
@@ -2099,7 +1999,7 @@ async def submit_event_review(
     if event.start_time > now:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot review an event that hasn't happened yet"
+            detail="Cannot review an event that hasn't happened yet",
         )
 
     # Normalize email
@@ -2116,7 +2016,7 @@ async def submit_event_review(
     if not registration:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="You must have attended this event to leave a review"
+            detail="You must have attended this event to leave a review",
         )
 
     # Check for existing review
@@ -2127,8 +2027,7 @@ async def submit_event_review(
     )
     if existing_review.scalar_one_or_none():
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="You have already reviewed this event"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="You have already reviewed this event"
         )
 
     # Create review (auto-approved; staff can hide via PATCH /events/reviews/{id}/hide)
@@ -2153,7 +2052,7 @@ async def submit_event_review(
                 text=review.comment,
                 user_email=normalized_email,
                 review_id=new_review.id,
-                review_type="event_review"
+                review_type="event_review",
             )
 
             # Save flags to database
@@ -2162,7 +2061,7 @@ async def submit_event_review(
                     db=db,
                     review_id=new_review.id,
                     review_type="event_review",
-                    analysis_result=analysis_result
+                    analysis_result=analysis_result,
                 )
 
                 logger.info(
@@ -2198,9 +2097,7 @@ async def get_event_reviews(
     ]
 
     # Count query
-    count_result = await db.execute(
-        select(func.count(EventReview.id)).where(*base_filters)
-    )
+    count_result = await db.execute(select(func.count(EventReview.id)).where(*base_filters))
     total = count_result.scalar() or 0
 
     # Data query
@@ -2246,10 +2143,7 @@ async def get_event_review_summary(
 
     # Get average rating and total count (only approved, non-removed reviews)
     stats_result = await db.execute(
-        select(
-            func.avg(EventReview.rating),
-            func.count(EventReview.id)
-        )
+        select(func.avg(EventReview.rating), func.count(EventReview.id))
         .where(EventReview.event_id == event_id)
         .where(EventReview.moderation_status == ReviewModerationStatus.APPROVED.value)
         .where(EventReview.is_removed == 0)
@@ -2278,323 +2172,7 @@ async def get_event_review_summary(
     )
 
 
-
-# PR-999-WAITLIST-AND-ICS-APPENDED
-# Patch block: appended to backend/app/api/v1/events.py.
-# Adds waitlist join/position/cancel + magic-link claim + per-event + series .ics.
-# The block below is appended verbatim; imports it needs at top of events.py
-# are added separately.
-
-import secrets
-
-
-@router.post(
-    "/{event_id}/waitlist",
-    response_model=WaitlistJoinResponse,
-    status_code=status.HTTP_201_CREATED,
-)
-@limiter.limit("10/minute")
-async def join_waitlist(  # noqa: role-check -- public waitlist join, Turnstile-gated
-    request: Request,
-    event_id: int,
-    payload: WaitlistJoinRequest,
-    db: AsyncSession = Depends(get_db),
-):
-    """Public waitlist join. Mirrors /register's auth model: email + Turnstile.
-
-    Returns 409 with {"error": "event_has_spots", "register_url": ...} when
-    the event still has confirmed seats free, so patrons don't accidentally
-    waitlist for an event they could register for outright.
-    """
-    remote_ip = request.client.host if request.client else None
-    if not await verify_turnstile(payload.turnstile_token, remote_ip):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Bot verification failed"
-        )
-
-    result = await db.execute(
-        select(Event)
-        .where(Event.id == event_id)
-        .where(Event.is_published == True)  # noqa: E712
-        .with_for_update()
-    )
-    event = result.scalar_one_or_none()
-    if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-
-    now = datetime.now(timezone.utc)
-    if event.start_time <= now:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot join waitlist for an event that has already started",
-        )
-    if not event.registration_required:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This event does not require registration",
-        )
-    if not event.max_attendees:
-        # No cap means no need to waitlist. Send the patron to register.
-        return _waitlist_redirect_409(event_id, "event_has_unlimited_capacity")
-
-    # Capacity check: count CONFIRMED registrations only (matches reg_counts
-    # at line ~390). If seats remain, refuse the waitlist join.
-    count_result = await db.execute(
-        select(func.count(EventRegistration.id))
-        .where(EventRegistration.event_id == event_id)
-        .where(EventRegistration.status == EventRegistrationStatus.CONFIRMED.value)
-    )
-    confirmed_count = count_result.scalar() or 0
-    if confirmed_count < event.max_attendees:
-        return _waitlist_redirect_409(event_id, "event_has_spots")
-
-    normalized_email = normalize_email(payload.email)
-
-    # Idempotency: if patron already has an active waitlist row, return it.
-    existing = await db.execute(
-        select(EventWaitlistEntry)
-        .where(EventWaitlistEntry.event_id == event_id)
-        .where(func.lower(EventWaitlistEntry.email) == normalized_email)
-        .where(EventWaitlistEntry.status.in_(ACTIVE_WAITLIST_STATUSES))
-    )
-    existing_entry = existing.scalar_one_or_none()
-    if existing_entry:
-        position = await _compute_waitlist_position(db, event_id, existing_entry.id)
-        return WaitlistJoinResponse(
-            id=existing_entry.id,
-            event_id=event_id,
-            email=existing_entry.email,
-            position=position,
-            status=existing_entry.status,
-            created_at=existing_entry.created_at,
-            cancel_token=existing_entry.cancel_token or "",
-        )
-
-    entry = EventWaitlistEntry(
-        event_id=event_id,
-        email=normalized_email,
-        name=payload.name,
-        registrant_count=payload.registrant_count,
-        notes=payload.notes,
-        status=WaitlistStatus.WAITING.value,
-        cancel_token=secrets.token_urlsafe(32),
-    )
-    db.add(entry)
-    try:
-        await db.commit()
-    except IntegrityError:
-        # Partial unique index race: another tab beat us. Return that row.
-        await db.rollback()
-        retry = await db.execute(
-            select(EventWaitlistEntry)
-            .where(EventWaitlistEntry.event_id == event_id)
-            .where(func.lower(EventWaitlistEntry.email) == normalized_email)
-            .where(EventWaitlistEntry.status.in_(ACTIVE_WAITLIST_STATUSES))
-        )
-        retry_entry = retry.scalar_one_or_none()
-        if not retry_entry:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Could not join waitlist",
-            ) from None
-        position = await _compute_waitlist_position(db, event_id, retry_entry.id)
-        return WaitlistJoinResponse(
-            id=retry_entry.id,
-            event_id=event_id,
-            email=retry_entry.email,
-            position=position,
-            status=retry_entry.status,
-            created_at=retry_entry.created_at,
-            cancel_token=retry_entry.cancel_token or "",
-        )
-    await db.refresh(entry)
-    position = await _compute_waitlist_position(db, event_id, entry.id)
-
-    # Confirmation email is best-effort, mirroring the registration path.
-    await _send_event_email(
-        NType.EVENT_WAITLIST_JOINED,
-        normalized_email,
-        {
-            "patron_name": payload.name or "",
-            "event_title": event.title,
-            "event_date": event.start_time.strftime("%B %d, %Y"),
-            "event_time": event.start_time.strftime("%I:%M %p"),
-            "event_location": event.location or "See event details",
-            "position": position,
-        },
-        db,
-    )
-
-    return WaitlistJoinResponse(
-        id=entry.id,
-        event_id=event_id,
-        email=entry.email,
-        position=position,
-        status=entry.status,
-        created_at=entry.created_at,
-        cancel_token=entry.cancel_token or "",
-    )
-
-
-def _waitlist_redirect_409(event_id: int, code: str) -> None:
-    raise HTTPException(
-        status_code=status.HTTP_409_CONFLICT,
-        detail={
-            "error": code,
-            "register_url": f"/api/v1/events/{event_id}/register",
-        },
-    )
-
-
-async def _compute_waitlist_position(
-    db: AsyncSession, event_id: int, entry_id: int
-) -> int:
-    rows = await db.execute(
-        select(EventWaitlistEntry.id)
-        .where(EventWaitlistEntry.event_id == event_id)
-        .where(EventWaitlistEntry.status.in_(ACTIVE_WAITLIST_STATUSES))
-        .order_by(EventWaitlistEntry.created_at)
-    )
-    ids = [row[0] for row in rows.all()]
-    try:
-        return ids.index(entry_id) + 1
-    except ValueError:
-        return 0
-
-
-@router.get("/{event_id}/waitlist/position", response_model=WaitlistPositionResponse)
-async def get_waitlist_position(
-    event_id: int,
-    email: str = Query(..., description="Patron email to look up"),
-    db: AsyncSession = Depends(get_db),
-):
-    """Return the patron's 1-indexed position on the event's waitlist.
-
-    Public read; only returns information that the patron supplied themselves
-    (their own email). 404 if no active row exists.
-    """
-    normalized = normalize_email(email)
-    result = await db.execute(
-        select(EventWaitlistEntry)
-        .where(EventWaitlistEntry.event_id == event_id)
-        .where(func.lower(EventWaitlistEntry.email) == normalized)
-        .where(EventWaitlistEntry.status.in_(ACTIVE_WAITLIST_STATUSES))
-    )
-    entry = result.scalar_one_or_none()
-    if not entry:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not on waitlist")
-    position = await _compute_waitlist_position(db, event_id, entry.id)
-    return WaitlistPositionResponse(
-        event_id=event_id, email=entry.email, position=position, status=entry.status
-    )
-
-
-@router.delete("/{event_id}/waitlist", status_code=status.HTTP_204_NO_CONTENT)
-async def leave_waitlist(  # noqa: role-check (per-entry cancel_token)
-    event_id: int,
-    email: str = Query(...),
-    token: str = Query(..., description="cancel_token from the waitlist join response"),
-    db: AsyncSession = Depends(get_db),
-):
-    """Public waitlist removal via per-entry cancel_token.
-
-    No precedent existed on /register (which is auth'd via get_current_user);
-    we use the marketing double-optin-style per-row token pattern instead.
-    Documented in PR body.
-    """
-    normalized = normalize_email(email)
-    result = await db.execute(
-        select(EventWaitlistEntry)
-        .where(EventWaitlistEntry.event_id == event_id)
-        .where(func.lower(EventWaitlistEntry.email) == normalized)
-        .where(EventWaitlistEntry.status.in_(ACTIVE_WAITLIST_STATUSES))
-    )
-    entry = result.scalar_one_or_none()
-    if not entry:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not on waitlist")
-    if not secrets.compare_digest(entry.cancel_token or "", token):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Invalid cancel token"
-        )
-    entry.status = WaitlistStatus.CANCELLED.value
-    await db.commit()
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-@router.post(
-    "/{event_id}/waitlist/claim",
-    response_model=RegistrationResponse,
-    status_code=status.HTTP_201_CREATED,
-)
-async def claim_waitlist_spot(  # noqa: role-check (magic-link claim_token)
-    event_id: int,
-    token: str = Query(..., description="claim_token from the spot-available email"),
-    db: AsyncSession = Depends(get_db),
-):
-    """Magic-link claim. Promotes a notified waitlist entry to a real
-    EventRegistration (CONFIRMED). 410 if the token is expired."""
-    result = await db.execute(
-        select(EventWaitlistEntry)
-        .where(EventWaitlistEntry.event_id == event_id)
-        .where(EventWaitlistEntry.claim_token == token)
-        .where(EventWaitlistEntry.status == WaitlistStatus.NOTIFIED.value)
-        .with_for_update()
-    )
-    entry = result.scalar_one_or_none()
-    if not entry:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Claim not found"
-        )
-    now = datetime.now(timezone.utc)
-    expires_at = entry.claim_token_expires_at
-    if expires_at is None or (
-        expires_at.replace(tzinfo=timezone.utc) if expires_at.tzinfo is None else expires_at
-    ) < now:
-        entry.status = WaitlistStatus.EXPIRED.value
-        await db.commit()
-        raise HTTPException(
-            status_code=status.HTTP_410_GONE, detail="Claim token has expired"
-        )
-
-    event_result = await db.execute(
-        select(Event).where(Event.id == event_id).with_for_update()
-    )
-    event = event_result.scalar_one_or_none()
-    if not event:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-
-    registration = EventRegistration(
-        event_id=event_id,
-        patron_name=entry.name or entry.email,
-        patron_email=entry.email,
-        status=EventRegistrationStatus.CONFIRMED.value,
-    )
-    db.add(registration)
-    entry.status = WaitlistStatus.CLAIMED.value
-    try:
-        await db.commit()
-    except IntegrityError:
-        await db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="You already have an active registration for this event",
-        ) from None
-    await db.refresh(registration)
-    return RegistrationResponse(
-        id=registration.id,
-        event_id=registration.event_id,
-        patron_name=registration.patron_name,
-        patron_email=registration.patron_email,
-        patron_phone=registration.patron_phone,
-        status=registration.status,
-        registered_at=registration.registered_at,
-    )
-
-
-# ============================================================================
-# Per-event and per-series .ics endpoints. Feed-level lives at /events/calendar.ics
-# (PR #993). Helpers (_ical_escape, _format_utc, _ical_fold) are reused.
-# ============================================================================
+router.include_router(event_waitlist_router)
 
 
 @router.get("/{event_id}/calendar.ics")
@@ -2604,9 +2182,7 @@ async def event_ical(
 ) -> Response:
     """Single-event .ics download (RFC 5545)."""
     result = await db.execute(
-        select(Event)
-        .where(Event.id == event_id)
-        .where(Event.is_published == True)  # noqa: E712
+        select(Event).where(Event.id == event_id).where(Event.is_published == True)  # noqa: E712
     )
     event = result.scalar_one_or_none()
     if not event:
@@ -2620,12 +2196,9 @@ async def event_ical(
 
     start = event.start_time
     end = event.end_time or (
-        (start if start.tzinfo else start.replace(tzinfo=timezone.utc))
-        + timedelta(hours=1)
+        (start if start.tzinfo else start.replace(tzinfo=timezone.utc)) + timedelta(hours=1)
     )
-    last_modified = (
-        getattr(event, "updated_at", None) or getattr(event, "created_at", None) or now
-    )
+    last_modified = getattr(event, "updated_at", None) or getattr(event, "created_at", None) or now
     url = f"{site_url}/events/detail/{event.id}"
 
     lines: list[str] = [
@@ -2701,8 +2274,7 @@ async def series_ical(
     for ev in events:
         start = ev.start_time
         end = ev.end_time or (
-            (start if start.tzinfo else start.replace(tzinfo=timezone.utc))
-            + timedelta(hours=1)
+            (start if start.tzinfo else start.replace(tzinfo=timezone.utc)) + timedelta(hours=1)
         )
         url = f"{site_url}/events/detail/{ev.id}"
         lines.append("BEGIN:VEVENT")
