@@ -434,32 +434,52 @@ h1, h2, h3, h4, h5, h6 {
   background-color: #E0E0E0 !important;
 }
 
-/* Footer: dark bg with hardcoded grays needs explicit contrast */
-.high-contrast footer {
+/* Footer: dark bg with hardcoded grays needs explicit contrast.
+   Scoped to the site footer (#footer): the bare `footer` selector used to
+   blacken ANY nested <footer> (e.g. inside a blockquote) at 1.15:1. */
+.high-contrast footer#footer {
   background-color: #000000 !important;
   color: #FFFFFF !important;
 }
 
-.high-contrast footer a {
+.high-contrast footer#footer a {
   color: #FFFFFF !important;
   text-decoration: underline !important;
 }
 
-.high-contrast footer a:hover {
+.high-contrast footer#footer a:hover {
   color: #CCCCFF !important;
 }
 
 /* The footer's earth-* text/border utilities would be forced dark by the
    global light-HC rules above; pin them light on the forced-black footer. */
-.high-contrast footer .text-earth-300,
-.high-contrast footer .text-earth-400 {
+.high-contrast footer#footer .text-earth-300,
+.high-contrast footer#footer .text-earth-400 {
   color: #FFFFFF !important;
 }
-.high-contrast footer .border-earth-100,
-.high-contrast footer .border-earth-500,
-.high-contrast footer .border-earth-700,
-.high-contrast footer .border-earth-800 {
+.high-contrast footer#footer .border-earth-100,
+.high-contrast footer#footer .border-earth-500,
+.high-contrast footer#footer .border-earth-700,
+.high-contrast footer#footer .border-earth-800 {
   border-color: #FFFFFF !important;
+}
+
+/* Rose CTAs: the lsc-rose accent is a pale dusty rose that fails AA with
+   white text everywhere; in high contrast the CTA becomes a standard black
+   button. Matches the HC button treatment above (black on white, bordered). */
+.high-contrast .bg-lsc-rose,
+.high-contrast .bg-lsc-rose-light {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #000000 !important;
+}
+
+.high-contrast .bg-lsc-rose:hover,
+.high-contrast .bg-lsc-rose:focus,
+.high-contrast .bg-lsc-rose-light:hover,
+.high-contrast .bg-lsc-rose-light:focus {
+  background-color: #333333 !important;
+  color: #FFFFFF !important;
 }
 
 /* Status badges */
