@@ -62,7 +62,7 @@ function MoodCard({ mood, index }: { mood: MoodCategory; index: number }) {
       className="group block h-full rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 dark:focus-visible:ring-offset-lsc-dark"
     >
       <div
-        className={`relative overflow-hidden rounded-xl ${tone.bg} ${tone.hoverBg} h-full px-4 pt-8 pb-5 min-h-[150px] flex flex-col items-center text-center transition-colors duration-300 ease-out motion-safe:transition-all motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:-translate-y-0.5 motion-safe:group-hover:shadow-md motion-safe:group-focus-visible:shadow-md`}
+        className={`relative overflow-hidden rounded-xl ${tone.bg} ${tone.hoverBg} h-full px-4 pt-8 pb-5 min-h-[150px] flex flex-col items-center text-center transition-[background-color,transform,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:-translate-y-0.5 motion-safe:group-hover:shadow-md motion-safe:group-focus-visible:shadow-md`}
       >
         <span
           className={`inline-flex items-center px-2.5 py-0.5 mb-3 rounded-full text-[10px] uppercase tracking-wide font-semibold ${tone.chip}`}
@@ -70,7 +70,7 @@ function MoodCard({ mood, index }: { mood: MoodCategory; index: number }) {
           Mood
         </span>
         <span
-          className={`motion-safe:transform motion-safe:translate-y-2 motion-safe:group-hover:translate-y-0 motion-safe:group-focus-visible:translate-y-0 motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)]`}
+          className={`motion-safe:transform motion-safe:translate-y-2 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0 motion-safe:group-focus-visible:translate-y-0 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]`}
         >
           <MoodIcon name={mood.icon} className={`w-9 h-9 ${tone.icon}`} />
         </span>

@@ -244,6 +244,15 @@ export async function unifiedSearch(
 
   if (params.publisher) urlParams.set('publisher', params.publisher)
   if (params.location) urlParams.set('location', params.location)
+  if (params.subject_facets && params.subject_facets.length > 0) {
+    for (const value of params.subject_facets) urlParams.append('subject_facets', value)
+  }
+  if (params.author_facets && params.author_facets.length > 0) {
+    for (const value of params.author_facets) urlParams.append('author_facets', value)
+  }
+  if (params.series_facets && params.series_facets.length > 0) {
+    for (const value of params.series_facets) urlParams.append('series_facets', value)
+  }
 
   // Sort params are local-source only (indie returns relevance-ordered).
   // /search/unified ignores them when sources includes indie + multi-merge.

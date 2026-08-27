@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import '@testing-library/jest-dom'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 // Mock i18n so we don't need loadLanguage('en'). The page calls t(key, fallback)
@@ -50,6 +50,9 @@ vi.mock('@/lib/sentry-lazy', () => ({
 }))
 
 import BoardMeetingsPage from './BoardMeetingsPage'
+import { searchMeetings } from '../../api/board-api'
+
+const mockSearchMeetings = vi.mocked(searchMeetings)
 
 const baseMeeting = {
   meeting_type: 'regular',
@@ -66,6 +69,8 @@ const baseMeeting = {
 describe('BoardMeetingsPage cards', () => {
   beforeEach(() => {
     mockGet.mockReset()
+    mockSearchMeetings.mockReset()
+    mockSearchMeetings.mockResolvedValue({ results: [], total: 0 })
     mockSearchParams.value = new URLSearchParams()
   })
 
@@ -211,6 +216,8 @@ describe('BoardMeetingsPage cards', () => {
 describe('BoardMeetingsPage UX pack additions', () => {
   beforeEach(() => {
     mockGet.mockReset()
+    mockSearchMeetings.mockReset()
+    mockSearchMeetings.mockResolvedValue({ results: [], total: 0 })
     mockSearchParams.value = new URLSearchParams()
   })
 
@@ -402,5 +409,79 @@ describe('BoardMeetingsPage UX pack additions', () => {
     expect(within(section!).getByText(/sign in at the door/i)).toBeInTheDocument()
     expect(within(section!).getByText(/you'll have 3 minutes/i)).toBeInTheDocument()
     expect(within(section!).getByText(/recorded in the minutes/i)).toBeInTheDocument()
+  })
+})
+
+describe('BoardMeetingsPage complete result access', () => {
+  beforeEach(() => {
+    mockGet.mockReset()
+    mockSearchMeetings.mockReset()
+    mockSearchMeetings.mockResolvedValue({ results: [], total: 0 })
+    mockSearchParams.value = new URLSearchParams()
+  })
+
+  it('loads every default archive page so an older ?year remains directly accessible', async () => {
+    mockSearchParams.value = new URLSearchParams('year=2020')
+    const recentMeetings = Array.from({ length: 50 }, (_, index) => ({
+      ...baseMeeting,
+      id: 1000 + index,
+      title: `Recent archive meeting ${index + 1}`,
+      scheduled_date: `2025-${String((index % 12) + 1).padStart(2, '0')}-15T22:00:00Z`,
+    }))
+    const olderMeetings = Array.from({ length: 5 }, (_, index) => ({
+      ...baseMeeting,
+      id: 2000 + index,
+      title: `Older 2020 meeting ${index + 1}`,
+      scheduled_date: `2020-0${index + 1}-15T22:00:00Z`,
+    }))
+    mockGet
+      .mockResolvedValueOnce(recentMeetings)
+      .mockResolvedValueOnce(olderMeetings)
+
+    render(<BoardMeetingsPage />)
+
+    expect(await screen.findByText('Older 2020 meeting 5')).toBeInTheDocument()
+    expect(mockGet).toHaveBeenNthCalledWith(1, expect.stringContaining('limit=50&skip=0'))
+    expect(mockGet).toHaveBeenNthCalledWith(2, expect.stringContaining('limit=50&skip=50'))
+    const olderDetails = screen.getByText('Older 2020 meeting 1').closest('details')
+    expect(olderDetails).toHaveAttribute('open')
+    expect(within(olderDetails!).getByText(/5 meetings/i)).toBeInTheDocument()
+  })
+
+  it('loads search results beyond 50 and keeps shown and total counts accurate', async () => {
+    mockGet.mockResolvedValue([])
+    const firstPage = Array.from({ length: 50 }, (_, index) => ({
+      ...baseMeeting,
+      id: 3000 + index,
+      title: `Budget meeting ${index + 1}`,
+      scheduled_date: '2025-01-15T22:00:00Z',
+    }))
+    const secondPage = Array.from({ length: 5 }, (_, index) => ({
+      ...baseMeeting,
+      id: 4000 + index,
+      title: `Budget meeting ${index + 51}`,
+      scheduled_date: '2024-01-15T22:00:00Z',
+    }))
+    mockSearchMeetings
+      .mockResolvedValueOnce({ results: firstPage, total: 55 })
+      .mockResolvedValueOnce({ results: secondPage, total: 55 })
+
+    render(<BoardMeetingsPage />)
+    const searchInput = await screen.findByRole('textbox', {
+      name: /searchMeetingsByTitleDescription2/i,
+    })
+    fireEvent.change(searchInput, { target: { value: 'budget' } })
+
+    expect(await screen.findByText('Showing 50 of 55 meetings')).toBeInTheDocument()
+    expect(mockSearchMeetings).toHaveBeenCalledWith({ q: 'budget', skip: 0, limit: 50 })
+
+    fireEvent.click(screen.getByRole('button', { name: /load more meetings/i }))
+
+    expect(await screen.findByText('Budget meeting 55')).toBeInTheDocument()
+    expect(screen.getByText('Showing 55 of 55 meetings')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /load more meetings/i })).toBeNull()
+    await waitFor(() => {
+      expect(mockSearchMeetings).toHaveBeenLastCalledWith({ q: 'budget', skip: 50, limit: 50 })
+    })
   })
 })

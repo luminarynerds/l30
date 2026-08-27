@@ -23,6 +23,7 @@ import DocumentVersionHistory from './DocumentVersionHistory'
 import api from '../../api/api'
 import { useTranslation} from '@/i18n'
 import FocusTrap from 'focus-trap-react'
+import { openDownloadInNewTab } from '@/utils/openDownload'
 
 export interface BoardDocument {
   id: number
@@ -213,14 +214,7 @@ export default function DocumentsSection({
   }
 
   const handleDownloadDocument = (doc: BoardDocument) => {
-    // Create a download link using the file path
-    const link = document.createElement('a')
-    link.href = doc.file_path
-    link.setAttribute('download', doc.filename)
-    link.setAttribute('target', '_blank')
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+    openDownloadInNewTab(doc.file_path, doc.filename)
   }
 
   const filteredDocuments = documents.filter((doc) => {
