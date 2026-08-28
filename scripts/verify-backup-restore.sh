@@ -78,9 +78,12 @@ trap cleanup EXIT
 if [ $# -ge 1 ]; then
     BACKUP_FILE="$1"
 else
+    # Do not use `head -1` here. With `set -o pipefail`, head closes the pipe
+    # early and sort exits on SIGPIPE, causing the script to stop before the
+    # restore begins. sed reads the complete stream and keeps the pipeline green.
     BACKUP_FILE=$(find "$BACKUP_DIR" -maxdepth 1 -type f \
         \( -name 'l30_backup_*.sql.gz.age' -o -name 'l30_backup_*.sql.gz' \) \
-        -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-)
+        -printf '%T@ %p\n' 2>/dev/null | sort -nr | sed -n '1p' | cut -d' ' -f2-)
 fi
 
 if [ -z "${BACKUP_FILE:-}" ] || [ ! -f "$BACKUP_FILE" ]; then
