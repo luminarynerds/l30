@@ -51,18 +51,40 @@ vi.mock('@/lib/sentry-lazy', () => ({
 
 import BoardMeetingsPage from './BoardMeetingsPage'
 import { searchMeetings } from '../../api/board-api'
+import type { BoardMeeting as ApiBoardMeeting } from '../../api/board-api'
 
 const mockSearchMeetings = vi.mocked(searchMeetings)
 
-const baseMeeting = {
+const baseMeeting: Omit<ApiBoardMeeting, 'id'> & { agenda_preview: never[] } = {
   meeting_type: 'regular',
   title: '',
-  description: '',
+  description: null,
   scheduled_date: '',
+  start_time: null,
+  end_time: null,
+  location: null,
   is_virtual: false,
+  virtual_meeting_url: null,
   is_cancelled: false,
+  cancellation_reason: null,
+  quorum_met: null,
+  minutes_approved: false,
   public_comment_enabled: true,
-  public_comment_instructions: null as string | null,
+  public_comment_instructions: null,
+  accessibility_info: null,
+  has_executive_session: false,
+  executive_session_reason: null,
+  notice_lead_days_required: 3,
+  notice_status: 'pending',
+  notice_posted_at: null,
+  notice_posted_by_id: null,
+  notice_posting_locations: [],
+  notice_document_id: null,
+  agenda_published_at: null,
+  agenda_published_by_id: null,
+  created_at: '2026-01-01T00:00:00Z',
+  created_by_id: 1,
+  updated_at: null,
   agenda_preview: [],
 }
 
@@ -70,7 +92,7 @@ describe('BoardMeetingsPage cards', () => {
   beforeEach(() => {
     mockGet.mockReset()
     mockSearchMeetings.mockReset()
-    mockSearchMeetings.mockResolvedValue({ results: [], total: 0 })
+    mockSearchMeetings.mockResolvedValue({ results: [], total: 0, skip: 0, limit: 50 })
     mockSearchParams.value = new URLSearchParams()
   })
 
@@ -217,7 +239,7 @@ describe('BoardMeetingsPage UX pack additions', () => {
   beforeEach(() => {
     mockGet.mockReset()
     mockSearchMeetings.mockReset()
-    mockSearchMeetings.mockResolvedValue({ results: [], total: 0 })
+    mockSearchMeetings.mockResolvedValue({ results: [], total: 0, skip: 0, limit: 50 })
     mockSearchParams.value = new URLSearchParams()
   })
 
@@ -416,7 +438,7 @@ describe('BoardMeetingsPage complete result access', () => {
   beforeEach(() => {
     mockGet.mockReset()
     mockSearchMeetings.mockReset()
-    mockSearchMeetings.mockResolvedValue({ results: [], total: 0 })
+    mockSearchMeetings.mockResolvedValue({ results: [], total: 0, skip: 0, limit: 50 })
     mockSearchParams.value = new URLSearchParams()
   })
 
@@ -463,8 +485,8 @@ describe('BoardMeetingsPage complete result access', () => {
       scheduled_date: '2024-01-15T22:00:00Z',
     }))
     mockSearchMeetings
-      .mockResolvedValueOnce({ results: firstPage, total: 55 })
-      .mockResolvedValueOnce({ results: secondPage, total: 55 })
+      .mockResolvedValueOnce({ results: firstPage, total: 55, skip: 0, limit: 50 })
+      .mockResolvedValueOnce({ results: secondPage, total: 55, skip: 50, limit: 50 })
 
     render(<BoardMeetingsPage />)
     const searchInput = await screen.findByRole('textbox', {
