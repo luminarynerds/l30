@@ -11,8 +11,9 @@
 #
 # If no backup path is given, the latest file in /opt/l30/backups/daily/ is used.
 #
-# Designed to run monthly via cron:
-#   0 4 1 * * /opt/l30/scripts/verify-backup-restore.sh >> /opt/l30/backups/verify.log 2>&1
+# Run this monthly from a separate recovery host that holds the age identity.
+# The production host intentionally stores only the public recipient and must
+# never receive BACKUP_AGE_IDENTITY_FILE just to make a local cron job pass.
 
 set -euo pipefail
 
