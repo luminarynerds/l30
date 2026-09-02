@@ -11,8 +11,9 @@
 #
 # If no backup path is given, the latest file in /opt/l30/backups/daily/ is used.
 #
-# Designed to run monthly via cron:
-#   0 4 1 * * /opt/l30/scripts/verify-backup-restore.sh >> /opt/l30/backups/verify.log 2>&1
+# Run this monthly from a separate recovery host that holds the age identity.
+# The production host intentionally stores only the public recipient and must
+# never receive BACKUP_AGE_IDENTITY_FILE just to make a local cron job pass.
 
 set -euo pipefail
 
@@ -78,9 +79,12 @@ trap cleanup EXIT
 if [ $# -ge 1 ]; then
     BACKUP_FILE="$1"
 else
+    # Do not use `head -1` here. With `set -o pipefail`, head closes the pipe
+    # early and sort exits on SIGPIPE, causing the script to stop before the
+    # restore begins. sed reads the complete stream and keeps the pipeline green.
     BACKUP_FILE=$(find "$BACKUP_DIR" -maxdepth 1 -type f \
         \( -name 'l30_backup_*.sql.gz.age' -o -name 'l30_backup_*.sql.gz' \) \
-        -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-)
+        -printf '%T@ %p\n' 2>/dev/null | sort -nr | sed -n '1p' | cut -d' ' -f2-)
 fi
 
 if [ -z "${BACKUP_FILE:-}" ] || [ ! -f "$BACKUP_FILE" ]; then

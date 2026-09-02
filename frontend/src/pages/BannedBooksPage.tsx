@@ -62,8 +62,7 @@ export default function BannedBooksPage() {
     queryFn: () => getIntellectualFreedomResources(),
   })
 
-  // Both CTAs below want to land on the seeded Banned Books Week program,
-  // not an empty catalog subject query or program search. A fork that
+  // The signup CTA below lands on the seeded Banned Books Week program. A fork that
   // hasn't run the Task 5 seeder has no such program, so probe for it and
   // fall back to the plain programs list rather than a search with zero
   // results. active_only: true matches ReadingProgramsPage's own default
@@ -80,6 +79,13 @@ export default function BannedBooksPage() {
     staleTime: 5 * 60 * 1000,
   })
   const bbwProgramHref = bbwProgram ? '/programs?q=Banned+Books+Week' : '/programs'
+  const bannedBooksCatalogHref = `/catalog?q=${encodeURIComponent([
+    'Adventures of Huckleberry Finn',
+    'The Wonderful Wizard of Oz',
+    'Ulysses',
+    'Leaves of Grass',
+    "Uncle Tom's Cabin",
+  ].map(title => `"${title}"`).join(' OR '))}`
 
   const submitMutation = useMutation({
     mutationFn: (data: ReconsiderationRequest) => submitReconsiderationRequest(data),
@@ -175,7 +181,7 @@ export default function BannedBooksPage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              to={bbwProgramHref}
+              to={bannedBooksCatalogHref}
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
             >
               <BookOpen className="w-4 h-4" />
@@ -198,6 +204,41 @@ export default function BannedBooksPage() {
               <ChevronRight className="w-4 h-4" />
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* Current national context */}
+      <section className="mb-12" aria-labelledby="national-context-heading">
+        <div className="flex items-center gap-2 mb-4">
+          <ShieldAlert className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
+          <h2 id="national-context-heading" className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            {t('bannedBooks.nationalContext', 'National Context: 2025 Data')}
+          </h2>
+        </div>
+        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-6 space-y-4">
+          <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
+            {t('bannedBooks.nationalContextAla', "The American Library Association documented 4,235 unique titles challenged in 2025. It reports that 92% of challenges were initiated by pressure groups, government officials, or other decision makers, while fewer than 3% originated with individual parents.")}
+          </p>
+          <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
+            {t('bannedBooks.nationalContextPen', 'PEN America separately recorded 6,870 instances of school book bans affecting nearly 4,000 unique titles during the 2024-25 school year. These totals use different definitions, sources, and reporting periods, so they should not be added together.')}
+          </p>
+          <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
+            {t('bannedBooks.nationalContextEvidence', 'The pattern is organized as well as local. In a recorded 2024 coalition webinar, a rating-site founder described using BookLooks ratings and compiling district data to help trigger statewide removals. The linked evidence record includes the recording, transcript excerpts, and source grading.')}
+          </p>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <a href="https://www.ala.org/bbooks/book-ban-data" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-lsc-rose hover:underline">
+              {t('bannedBooks.ala2025Data', 'ALA 2025 data and methodology')} <ExternalLink className="w-3 h-3" />
+            </a>
+            <a href="https://pen.org/book-bans/pen-america-index-of-school-book-bans-2024-2025/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-lsc-rose hover:underline">
+              {t('bannedBooks.pen2025Index', 'PEN America 2024-25 index')} <ExternalLink className="w-3 h-3" />
+            </a>
+            <a href="https://librarians.cloud/#BBA-0931" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-lsc-rose hover:underline">
+              {t('bannedBooks.organizedCampaignEvidence', 'Documented campaign example (BBA-0931)')} <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            {t('bannedBooks.nationalDataCaveat', 'National figures are snapshots of reported incidents; many challenges are never reported. Local statistics below describe this library only.')}
+          </p>
         </div>
       </section>
 
@@ -661,7 +702,7 @@ export default function BannedBooksPage() {
                 {t('bannedBooks.nationalBanTracker', 'National Ban Tracker')}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
-                {t('bannedBooks.nationalBanTrackerDesc', 'Track book bans and challenges happening across the country in real time.')}
+                {t('bannedBooks.nationalBanTrackerDesc', 'Explore reported book bans and challenges from across the country, with source and coverage details.')}
               </p>
             </div>
             <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" />

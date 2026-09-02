@@ -259,7 +259,7 @@ export default function CatalogSearchBar({
           type="submit"
           disabled={isLoading}
           className={clsx(
-            'flex-1 px-5 sm:px-8 py-3 min-h-[48px] rounded-xl bg-forest-800 hover:bg-forest-900 dark:bg-forest-800 dark:hover:bg-forest-900 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation lg:flex-none',
+            'flex-1 px-5 sm:px-8 py-3 min-h-[48px] rounded-xl bg-forest-800 hover:bg-forest-900 dark:bg-forest-800 dark:hover:bg-forest-900 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-[background-color,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50 touch-manipulation lg:flex-none',
             reduceMotion && 'transition-none',
           )}
         >

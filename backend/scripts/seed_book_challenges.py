@@ -185,7 +185,7 @@ Originally issued in 1953 by the ALA and the American Book Publishers Council (n
         "resource_type": "external_link",
         "display_order": 3,
         "content": """
-Banned Books Week is an annual event celebrating the freedom to read. Typically held during the last week of September, it highlights the value of free and open access to information.
+Banned Books Week is an annual event celebrating the freedom to read. October 4-10 in 2026, it highlights the value of free and open access to information.
 
 The week draws national attention to the harms of censorship by spotlighting actual or attempted bannings of books across the United States. By focusing on efforts across the country to remove or restrict access to books, Banned Books Week brings together the entire book community - librarians, booksellers, publishers, journalists, teachers, and readers of all types - in shared support of the freedom to seek and to express ideas, even those some consider unorthodox or unpopular.
 """,
@@ -196,7 +196,7 @@ The week draws national attention to the harms of censorship by spotlighting act
         "resource_type": "article",
         "display_order": 4,
         "content": """
-At Bébé Memorial Library, we take all material reconsideration requests seriously. Our process ensures fair and thoughtful review:
+At our library, we take all material reconsideration requests seriously. Our process ensures fair and thoughtful review:
 
 ## The Process
 

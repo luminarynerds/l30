@@ -237,7 +237,7 @@ async def get_public_meetings(
     query = select(BoardMeeting).options(
         selectinload(BoardMeeting.agenda_items),
         selectinload(BoardMeeting.minutes),
-    ).where(or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)))
+    )
     if not privileged:
         query = query.where(BoardMeeting.notice_status.in_(_PUBLIC_NOTICE_STATUSES))
     if upcoming_only:

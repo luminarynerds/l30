@@ -889,8 +889,8 @@ def _render_banned_books_body(
     anonymized public challenge stories, for crawlers and no-JS readers."""
     escaped_library = _escape(library_name or "")
     outcomes = (stats or {}).get("outcomes", {}) or {}
-    retained = outcomes.get("RETAINED", 0) + outcomes.get("RETAINED_WITH_CHANGES", 0)
-    removed = outcomes.get("REMOVED", 0)
+    retained = outcomes.get("retained", outcomes.get("RETAINED", 0)) + outcomes.get("retained_with_changes", outcomes.get("RETAINED_WITH_CHANGES", 0))
+    removed = outcomes.get("removed", outcomes.get("REMOVED", 0))
     total = (stats or {}).get("total_challenges", 0)
     pending = (stats or {}).get("pending_challenges", 0)
     resolved_this_year = (stats or {}).get("resolved_this_year", 0)
