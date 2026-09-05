@@ -1,0 +1,439 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Luminary Nerds
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Overhang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
+
+<style>
+/* ---------- tokens: paper first ---------- */
+:root{
+  --paper:#EFEAE0;
+  --paper-2:#E5DFD2;
+  --ink:#1C1915;
+  --ink-2:#48423A;
+  --muted:#7A7367;
+  --rule:rgba(28,25,21,.18);
+  --rule-strong:#1C1915;
+  --accent:#2743C9;
+  --accent-ink:#1E35A6;
+  --riso-a:#2743C9;
+  --riso-b:#E8567A;
+  --blend:multiply;
+  --grain:.55;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1B1916; --paper-2:#26221E;
+    --ink:#EDE6D9; --ink-2:#C9C0B1; --muted:#8F877A;
+    --rule:rgba(237,230,217,.18); --rule-strong:#EDE6D9;
+    --accent:#8FA3FF; --accent-ink:#A9B8FF;
+    --riso-a:#5C74E8; --riso-b:#F07A97;
+    --blend:screen; --grain:.35;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1B1916; --paper-2:#26221E;
+  --ink:#EDE6D9; --ink-2:#C9C0B1; --muted:#8F877A;
+  --rule:rgba(237,230,217,.18); --rule-strong:#EDE6D9;
+  --accent:#8FA3FF; --accent-ink:#A9B8FF;
+  --riso-a:#5C74E8; --riso-b:#F07A97;
+  --blend:screen; --grain:.35;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Literata",Georgia,"Times New Roman",serif;font-size:18px;line-height:1.55;
+  -webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif;font-weight:500;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1140px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)}
+.caps{font-variant-caps:all-small-caps;letter-spacing:.09em;font-weight:500;font-size:.92rem}
+.ital{font-style:italic}
+
+/* ---------- masthead ---------- */
+.masthead{padding-top:18px}
+.topline{display:flex;justify-content:space-between;align-items:baseline;gap:18px;
+  padding-bottom:10px;border-bottom:1px solid var(--rule);color:var(--muted);flex-wrap:wrap}
+.topline button{font:inherit;background:none;border:0;padding:0;color:var(--muted);cursor:pointer;
+  font-variant-caps:all-small-caps;letter-spacing:.09em;font-weight:500;font-size:.92rem;
+  border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.topline button:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.wordmark{font-size:clamp(3.6rem,11.5vw,9.4rem);font-weight:500;letter-spacing:-.03em;line-height:.92;
+  text-align:center;padding:26px 0 8px;font-variation-settings:"opsz" 144}
+.wordmark .the{font-style:italic;font-weight:400;font-size:.6em;vertical-align:.32em;margin-right:.08em}
+.tagline{text-align:center;color:var(--ink-2);font-style:italic;font-size:1.08rem;max-width:44ch;margin:0 auto}
+.sections{display:flex;justify-content:center;gap:clamp(18px,3vw,36px);flex-wrap:wrap;
+  margin-top:22px;padding:12px 0;border-top:2px solid var(--rule-strong);border-bottom:1px solid var(--rule)}
+.sections a{color:var(--ink);transition:color .2s}
+.sections a:hover{color:var(--accent)}
+
+/* ---------- lead ---------- */
+.lead{display:grid;grid-template-columns:7fr 5fr;gap:clamp(28px,4vw,56px);padding:clamp(30px,4vw,48px) 0}
+@media (max-width:860px){.lead{grid-template-columns:1fr}}
+.illus{display:block;width:100%;height:auto;background:var(--paper-2)}
+.illus-cap{margin-top:8px;color:var(--muted);font-size:.86rem;font-style:italic}
+.lead-story{margin-top:22px}
+.label{color:var(--accent);display:flex;gap:10px;align-items:baseline}
+.label .sep{color:var(--muted)}
+.lead-story h2{font-size:clamp(2rem,4.4vw,3.3rem);margin-top:10px;font-variation-settings:"opsz" 144;
+  letter-spacing:-.02em;max-width:20ch}
+.lead-story h2 a{transition:color .2s}
+.lead-story h2 a:hover{color:var(--accent)}
+.standfirst{margin-top:16px;color:var(--ink-2);font-size:1.12rem;max-width:56ch}
+.readon{display:inline-block;margin-top:18px;color:var(--accent);font-style:italic;
+  border-bottom:1px solid currentColor;transition:color .2s}
+.readon:hover{color:var(--accent-ink)}
+
+.toc h3{font-family:"Literata",serif;font-variant-caps:all-small-caps;letter-spacing:.09em;font-weight:500;
+  font-size:.92rem;color:var(--muted);padding-bottom:10px;border-bottom:2px solid var(--rule-strong)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{padding:14px 0;border-bottom:1px solid var(--rule)}
+.toc .kind{color:var(--accent)}
+.toc h4{font-size:1.22rem;font-weight:500;margin-top:4px;line-height:1.2}
+.toc h4 a:hover{color:var(--accent)}
+.toc p{color:var(--ink-2);font-size:.96rem;margin-top:4px}
+
+/* ---------- recent ---------- */
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;
+  padding-bottom:10px;border-bottom:2px solid var(--rule-strong)}
+.sec-head h3{font-family:"Literata",serif;font-variant-caps:all-small-caps;letter-spacing:.09em;
+  font-weight:500;font-size:.92rem;color:var(--muted)}
+.sec-head a{color:var(--accent);font-style:italic}
+.sec-head a:hover{color:var(--accent-ink)}
+.recent{padding-top:clamp(8px,2vw,20px)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:clamp(22px,3vw,40px)}
+@media (max-width:860px){.grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.item{padding:22px 0;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:8px}
+.item .thumb{display:block;width:100%;height:auto;background:var(--paper-2);margin-bottom:6px}
+.item h4{font-size:1.36rem;font-weight:500;line-height:1.15;font-variation-settings:"opsz" 72}
+.item h4 a{transition:color .2s}
+.item h4 a:hover{color:var(--accent)}
+.item p{color:var(--ink-2);font-size:.98rem}
+.item .when{color:var(--muted);font-style:italic;font-size:.9rem;margin-top:auto;padding-top:4px}
+.older{display:inline-block;margin-top:26px;color:var(--accent);font-style:italic;border-bottom:1px solid currentColor}
+
+/* ---------- letter ---------- */
+.letter{margin-top:clamp(44px,6vw,72px);border-top:2px solid var(--rule-strong);border-bottom:2px solid var(--rule-strong);
+  padding:clamp(26px,4vw,40px) 0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,4vw,56px);align-items:center}
+@media (max-width:820px){.letter{grid-template-columns:1fr}}
+.letter h3{font-size:clamp(1.7rem,3.4vw,2.5rem);margin-top:8px;font-variation-settings:"opsz" 144;letter-spacing:-.015em}
+.letter .pitch{margin-top:12px;color:var(--ink-2);max-width:46ch}
+.form{display:flex;gap:0;border-bottom:1px solid var(--rule-strong);max-width:440px}
+.form input{flex:1;min-width:0;padding:12px 0;border:0;background:transparent;color:var(--ink);
+  font:inherit;font-size:1.05rem}
+.form input::placeholder{color:var(--muted);font-style:italic}
+.form input:focus{outline:none}
+.form button{border:0;background:transparent;padding:12px 0 12px 16px;color:var(--accent);font:inherit;
+  font-style:italic;cursor:pointer;transition:color .2s}
+.form button:hover{color:var(--accent-ink)}
+.fine{margin-top:12px;color:var(--muted);font-size:.9rem;font-style:italic}
+.done{color:var(--accent);font-style:italic;padding:12px 0}
+
+/* ---------- browse ---------- */
+.browse{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,4vw,56px);padding:clamp(34px,5vw,56px) 0 0}
+@media (max-width:720px){.browse{grid-template-columns:1fr}}
+.browse h3{font-family:"Literata",serif;font-variant-caps:all-small-caps;letter-spacing:.09em;font-weight:500;
+  font-size:.92rem;color:var(--muted);padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.topics{margin-top:14px;line-height:1.9;color:var(--ink-2)}
+.topics a{border-bottom:1px solid var(--rule);transition:color .2s,border-color .2s}
+.topics a:hover{color:var(--accent);border-color:var(--accent)}
+.topics .n{color:var(--muted);font-size:.86rem}
+.topics .dot{color:var(--muted);margin:0 8px}
+.months{margin:14px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}
+.months li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;color:var(--ink-2);break-inside:avoid}
+.months .n{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.months a:hover{color:var(--accent)}
+.all{display:inline-block;margin-top:14px;color:var(--accent);font-style:italic}
+
+/* ---------- footer ---------- */
+footer{margin-top:clamp(50px,7vw,90px);border-top:1px solid var(--rule);padding:26px 0 56px;color:var(--muted);font-size:.92rem}
+.colophon{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.colophon a:hover{color:var(--accent)}
+
+/* ---------- motion ---------- */
+html.js .reveal{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s ease}
+html.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html.js .reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="masthead wrap">
+  <div class="topline caps">
+    <span>No. 118 · Wednesday, 18 August 2027</span>
+    <button type="button" id="themeBtn" aria-label="Switch between day and night edition">Night edition</button>
+  </div>
+  <h1 class="wordmark"><span class="the">The</span>Overhang</h1>
+  <p class="tagline">A weekly letter on artificial intelligence, and the people who have to live with it.</p>
+  <nav class="sections caps" aria-label="Sections">
+    <a href="#recent">Essays</a>
+    <a href="#recent">Field notes</a>
+    <a href="#recent">Analysis</a>
+    <a href="#archive">Archive</a>
+    <a href="#letter">The letter</a>
+    <a href="#colophon">About</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section class="lead">
+    <article class="reveal">
+      <a href="post.html" aria-label="Read: Six months inside a company that runs on agents">
+        <svg class="illus" viewBox="0 0 800 520" role="img" aria-label="Two-colour illustration: a large blue disc and a rose disc overlapping above a long horizontal bar">
+          <rect width="800" height="520" style="fill:var(--paper-2)"/>
+          <g style="mix-blend-mode:var(--blend)">
+            <circle cx="330" cy="230" r="170" style="fill:var(--riso-a)" opacity=".92"/>
+            <circle cx="470" cy="270" r="140" style="fill:var(--riso-b)" opacity=".9"/>
+            <rect x="80" y="420" width="640" height="26" style="fill:var(--riso-a)" opacity=".9"/>
+            <rect x="80" y="456" width="420" height="10" style="fill:var(--riso-b)" opacity=".9"/>
+            <circle cx="655" cy="120" r="22" style="fill:var(--riso-b)" opacity=".9"/>
+          </g>
+          <rect width="800" height="520" filter="url(#grain)" style="opacity:var(--grain);mix-blend-mode:var(--blend)"/>
+        </svg>
+      </a>
+      <p class="illus-cap">Illustration for this issue by the editors.</p>
+      <div class="lead-story" id="lead-story">
+        <div class="label caps"><span>Field note</span><span class="sep">·</span><span style="color:var(--muted)">24 minutes</span></div>
+        <h2><a href="post.html">Six months inside a company that runs on agents</a></h2>
+        <p class="standfirst">A small Dutch insurance-software firm ships what used to take a floor of three hundred engineers. The throughput isn’t the interesting part. The interesting part is what happened to the org chart, the on-call rota, and the people who used to review the code.</p>
+        <a class="readon" href="post.html">Read the field note</a>
+      </div>
+    </article>
+
+    <aside class="toc reveal" aria-label="In this issue">
+      <h3>In this issue</h3>
+      <ol>
+        <li>
+          <div class="kind caps">Analysis</div>
+          <h4><a href="#recent">The end of the leaderboard</a></h4>
+          <p>Three labs stopped publishing test scores this spring. The reasons they gave are not the reasons.</p>
+        </li>
+        <li>
+          <div class="kind caps">Essay</div>
+          <h4><a href="#recent">What outlives the company</a></h4>
+          <p>A trained model is now the most durable thing a startup makes, and nobody has decided who inherits it.</p>
+        </li>
+        <li>
+          <div class="kind caps">Letter from Ohio</div>
+          <h4><a href="#recent">Power, water, and the price of a thought</a></h4>
+          <p>The numbers that matter this year are megawatts and the length of a queue at the grid.</p>
+        </li>
+        <li>
+          <div class="kind caps">Field note</div>
+          <h4><a href="#recent">Nine ways the machine gets it wrong</a></h4>
+          <p>Three hundred incident reports, sorted. Two failure modes account for most of the damage.</p>
+        </li>
+        <li>
+          <div class="kind caps">Essay</div>
+          <h4><a href="#recent">The small ones won</a></h4>
+          <p>While everyone watched the giants, a modest model shipped in a billion pockets.</p>
+        </li>
+      </ol>
+    </aside>
+  </section>
+
+  <section class="recent" id="recent">
+    <div class="sec-head reveal">
+      <h3>Recent dispatches</h3>
+      <a href="#archive">All 118 issues</a>
+    </div>
+    <div class="grid">
+
+      <article class="item reveal">
+        <svg class="thumb" viewBox="0 0 400 240" aria-hidden="true">
+          <rect width="400" height="240" style="fill:var(--paper-2)"/>
+          <g style="mix-blend-mode:var(--blend)">
+            <path d="M40 200 A160 160 0 0 1 360 200" fill="none" style="stroke:var(--riso-b)" stroke-width="34" opacity=".9"/>
+            <circle cx="200" cy="200" r="46" style="fill:var(--riso-a)" opacity=".92"/>
+          </g>
+          <rect width="400" height="240" filter="url(#grain)" style="opacity:var(--grain);mix-blend-mode:var(--blend)"/>
+        </svg>
+        <div class="label caps">Analysis</div>
+        <h4><a href="#recent">The end of the leaderboard</a></h4>
+        <p>Three frontier labs quietly stopped publishing test scores this spring. What replaced them is worse for everyone outside the buildings.</p>
+        <div class="when">14 August · 11 minutes</div>
+      </article>
+
+      <article class="item reveal">
+        <svg class="thumb" viewBox="0 0 400 240" aria-hidden="true">
+          <rect width="400" height="240" style="fill:var(--paper-2)"/>
+          <g style="mix-blend-mode:var(--blend)">
+            <rect x="60" y="50" width="280" height="24" style="fill:var(--riso-a)" opacity=".9"/>
+            <rect x="60" y="94" width="220" height="24" style="fill:var(--riso-a)" opacity=".9"/>
+            <rect x="60" y="138" width="250" height="24" style="fill:var(--riso-a)" opacity=".9"/>
+            <circle cx="320" cy="170" r="40" style="fill:var(--riso-b)" opacity=".9"/>
+          </g>
+          <rect width="400" height="240" filter="url(#grain)" style="opacity:var(--grain);mix-blend-mode:var(--blend)"/>
+        </svg>
+        <div class="label caps">Essay</div>
+        <h4><a href="#recent">What outlives the company</a></h4>
+        <p>Four bankruptcies this year, four different answers about who gets the model. A set of trained weights is the most durable thing a startup makes, and it appears in no contract.</p>
+        <div class="when">11 August · 9 minutes</div>
+      </article>
+
+      <article class="item reveal">
+        <svg class="thumb" viewBox="0 0 400 240" aria-hidden="true">
+          <rect width="400" height="240" style="fill:var(--paper-2)"/>
+          <g style="mix-blend-mode:var(--blend)">
+            <circle cx="150" cy="120" r="80" style="fill:var(--riso-b)" opacity=".9"/>
+            <circle cx="250" cy="120" r="80" style="fill:var(--riso-a)" opacity=".9"/>
+          </g>
+          <rect width="400" height="240" filter="url(#grain)" style="opacity:var(--grain);mix-blend-mode:var(--blend)"/>
+        </svg>
+        <div class="label caps">Letter from Ohio</div>
+        <h4><a href="#recent">Power, water, and the price of a thought</a></h4>
+        <p>A week in a county that is about to have more computers than people, and what the people think about it.</p>
+        <div class="when">4 August · 14 minutes</div>
+      </article>
+
+      <article class="item reveal">
+        <div class="label caps">Brief</div>
+        <h4><a href="#recent">Whatever happened to the context window?</a></h4>
+        <p>Four years of doubling, and the thing that finally made long documents work wasn’t more of anything. Nobody announced it; it just stopped being the number anyone quoted.</p>
+        <div class="when">8 August · 6 minutes</div>
+      </article>
+
+      <article class="item reveal">
+        <div class="label caps">Field note</div>
+        <h4><a href="#recent">Nine ways the machine gets it wrong</a></h4>
+        <p>A taxonomy assembled from three hundred incident reports across eleven companies, and the cheap check that catches the two worst.</p>
+        <div class="when">1 August · 17 minutes</div>
+      </article>
+
+      <article class="item reveal">
+        <div class="label caps">Essay</div>
+        <h4><a href="#recent">The small ones won</a></h4>
+        <p>While the industry watched the frontier, a modest model shipped in a billion pockets and reset what people expect a phone to do without asking anyone.</p>
+        <div class="when">28 July · 8 minutes</div>
+      </article>
+
+    </div>
+    <a class="older reveal" href="#archive">Older dispatches</a>
+  </section>
+
+  <section class="letter reveal" id="letter" aria-labelledby="letter-h">
+    <div>
+      <div class="caps" style="color:var(--muted)">The letter</div>
+      <h3 id="letter-h">One essay, five links, no hot takes.</h3>
+      <p class="pitch">Thursday mornings, before the week decides what it thinks. Read by 41,208 people who would rather understand this than be shouted at about it.</p>
+    </div>
+    <div>
+      <form class="form" id="subForm" novalidate>
+        <input type="email" id="subEmail" placeholder="Your email address" aria-label="Email address" required>
+        <button type="submit">Subscribe →</button>
+      </form>
+      <p class="fine" id="subFine">Free. Unsubscribe in one click. We never sell the list.</p>
+    </div>
+  </section>
+
+  <section class="browse" id="archive">
+    <div class="reveal">
+      <h3>Topics</h3>
+      <p class="topics">
+        <a href="#recent">Agents at work <span class="n">42</span></a><span class="dot">·</span>
+        <a href="#recent">Measuring things <span class="n">31</span></a><span class="dot">·</span>
+        <a href="#recent">Power &amp; land <span class="n">27</span></a><span class="dot">·</span>
+        <a href="#recent">Law &amp; enforcement <span class="n">24</span></a><span class="dot">·</span>
+        <a href="#recent">How the models work <span class="n">19</span></a><span class="dot">·</span>
+        <a href="#recent">Open weights <span class="n">16</span></a><span class="dot">·</span>
+        <a href="#recent">Work &amp; workers <span class="n">12</span></a>
+      </p>
+    </div>
+    <div class="reveal">
+      <h3>Archive</h3>
+      <ul class="months">
+        <li><a href="#archive">August 2027</a><span class="n">4</span></li>
+        <li><a href="#archive">July 2027</a><span class="n">9</span></li>
+        <li><a href="#archive">June 2027</a><span class="n">8</span></li>
+        <li><a href="#archive">May 2027</a><span class="n">9</span></li>
+        <li><a href="#archive">April 2027</a><span class="n">8</span></li>
+        <li><a href="#archive">March 2027</a><span class="n">9</span></li>
+        <li><a href="#archive">February 2027</a><span class="n">8</span></li>
+        <li><a href="#archive">January 2027</a><span class="n">9</span></li>
+      </ul>
+      <a class="all" href="#archive">Every issue since 2025 →</a>
+    </div>
+  </section>
+
+</main>
+
+<footer id="colophon">
+  <div class="wrap colophon">
+    <p>The Overhang is written and edited in Lisbon and Seattle. Independent since 2025. No sponsored issues, ever.</p>
+    <p>Set in Fraunces and Literata · <a href="#archive">Archive</a> · <a href="#recent">RSS</a> · <a href="#letter">Contact</a> · © 2027</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  document.documentElement.classList.add("js");
+  var darkMq = window.matchMedia("(prefers-color-scheme: dark)");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var btn = document.getElementById("themeBtn");
+  function effective(){
+    var set = document.documentElement.getAttribute("data-theme");
+    return set ? set : (darkMq.matches ? "dark" : "light");
+  }
+  function sync(){ btn.textContent = effective() === "dark" ? "Day edition" : "Night edition"; }
+  btn.addEventListener("click", function(){
+    document.documentElement.setAttribute("data-theme", effective() === "dark" ? "light" : "dark");
+    sync();
+  });
+  darkMq.addEventListener("change", sync);
+  sync();
+
+  var items = [].slice.call(document.querySelectorAll(".reveal"));
+  if (reduce || !("IntersectionObserver" in window)) {
+    items.forEach(function(el){ el.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
+    items.forEach(function(el){ io.observe(el); });
+    setTimeout(function(){ items.forEach(function(el){ el.classList.add("in"); }); }, 1500);
+  }
+
+  var form = document.getElementById("subForm"), fine = document.getElementById("subFine");
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var v = document.getElementById("subEmail").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      fine.textContent = "That address doesn’t look right. Check it and try again.";
+      fine.style.color = "var(--riso-b)";
+      return;
+    }
+    form.innerHTML = '<p class="done">Thank you. Check your inbox to confirm, and Thursday’s letter is yours.</p>';
+    form.style.borderBottom = "0";
+    fine.textContent = "Free. Unsubscribe in one click. We never sell the list.";
+    fine.style.color = "";
+  });
+})();
+</script>
+</body>
+</html>

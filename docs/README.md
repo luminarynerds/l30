@@ -23,6 +23,7 @@ prompted it is complete.
 | Library staff | [staff training](staff-training/README.md), [staff handbook](staff_handbook/) |
 | Operators | [security](security/), [backup and recovery runbooks](runbooks/) |
 | Developers | [codebase map](codebase-map/README.md), [backend docs](../backend/docs/README.md) |
+| Designers | [mockups](mockups/) -- static HTML design references, e.g. the [blog landing page](mockups/blog-landing-2027/README.md) |
 
 ## Historical records
 
