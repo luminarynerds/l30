@@ -26,9 +26,9 @@ jobs:
           - service: frontend
             context: ./frontend
             dockerfile: ./frontend/Dockerfile.prod
-          - service: proxy
-            context: ./caddy
-            dockerfile: ./caddy/Dockerfile
+          - service: nginx
+            context: .
+            dockerfile: ./nginx/Dockerfile.prod
           - service: init
             context: ./init
             dockerfile: ./init/Dockerfile
