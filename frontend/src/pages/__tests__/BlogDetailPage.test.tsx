@@ -165,7 +165,7 @@ describe('BlogDetailPage SEO meta', () => {
     )
     renderPage()
     await waitFor(() => {
-      const lastCall = usePageMetaSpy.mock.calls.at(-1)?.[0] as { ogImage?: string }
+      const lastCall = usePageMetaSpy.mock.calls.slice(-1)[0]?.[0] as { ogImage?: string }
       expect(lastCall?.ogImage).toBe('https://library.example.com/uploads/cover.jpg')
     })
   })
@@ -176,7 +176,7 @@ describe('BlogDetailPage SEO meta', () => {
     )
     renderPage()
     await waitFor(() => {
-      const lastCall = usePageMetaSpy.mock.calls.at(-1)?.[0] as { ogImage?: string }
+      const lastCall = usePageMetaSpy.mock.calls.slice(-1)[0]?.[0] as { ogImage?: string }
       expect(lastCall?.ogImage).toBe('https://cdn.example.com/cover.jpg')
     })
   })
@@ -187,7 +187,7 @@ describe('BlogDetailPage SEO meta', () => {
     await waitFor(() => {
       expect(usePageMetaSpy).toHaveBeenCalled()
     })
-    const lastCall = usePageMetaSpy.mock.calls.at(-1)?.[0] as { ogImage?: string }
+    const lastCall = usePageMetaSpy.mock.calls.slice(-1)[0]?.[0] as { ogImage?: string }
     expect(lastCall?.ogImage).toBeUndefined()
   })
 })

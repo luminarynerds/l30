@@ -62,21 +62,6 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
     { id: "events", label: "Events", icon: "📅" },
   ]
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate("/login")
-      return
-    }
-
-    if (!["admin", "director", "super_admin", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
-      navigate("/")
-      return
-    }
-
-    loadOfflineModeData()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, user?.role, navigate])
-
   const loadOfflineModeData = useCallback(async () => {
     try {
       setIsLoading(true)
@@ -95,6 +80,22 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/login")
+      return
+    }
+
+    if (!["admin", "director", "super_admin", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
+      navigate("/")
+      return
+    }
+
+    loadOfflineModeData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, user?.role, navigate])
 
   const handleActivateOfflineMode = async () => {
     if (!activateForm.reason.trim()) {

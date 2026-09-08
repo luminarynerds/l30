@@ -46,15 +46,6 @@ export default function BoardReportsPage() {
   const [skip, setSkip] = useState(0);
   const limit = 10;
 
-  useEffect(() => {
-    fetchReports();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skip]);
-
-  useEffect(() => {
-    loadDashboardPreview();
-  }, []);
-
   const fetchReports = async () => {
     try {
       setLoading(true);
@@ -68,6 +59,12 @@ export default function BoardReportsPage() {
     }
   };
 
+
+  useEffect(() => {
+    fetchReports();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skip]);
+
   const loadDashboardPreview = async () => {
     try {
       setPreviewLoading(true);
@@ -80,6 +77,11 @@ export default function BoardReportsPage() {
       setPreviewLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    loadDashboardPreview();
+  }, []);
 
   const generateMonthlyReport = async () => {
     try {

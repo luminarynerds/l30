@@ -55,11 +55,6 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; content: string } | null>(null);
   const [expandedReplies, setExpandedReplies] = useState<Set<number>>(new Set());
 
-  useEffect(() => {
-    fetchComments();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [goalId]);
-
   const fetchComments = async () => {
     setLoading(true);
     try {
@@ -71,6 +66,12 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    fetchComments();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goalId]);
 
   const handleSubmitComment = async (e: React.FormEvent) => {
     e.preventDefault();

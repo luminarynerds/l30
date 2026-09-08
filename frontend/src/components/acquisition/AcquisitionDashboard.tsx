@@ -170,9 +170,22 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
   const { isEssentialsMode } = useEssentialsMode()
   const [focusMode, setFocusMode] = useState(false)
 
+  const fetchDashboard = async () => {
+    setLoading(true)
+    try {
+      const json: DashboardData = await fetchApi('/acquisition/dashboard')
+      setData(json)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadDashboard'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+
   useEffect(() => {
     fetchDashboard()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [token])
 
   // Initialize focus-mode pref: explicit localStorage wins; otherwise auto-ON for essentialsMode users.
@@ -201,18 +214,6 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       }
       return next
     })
-  }
-
-  const fetchDashboard = async () => {
-    setLoading(true)
-    try {
-      const json: DashboardData = await fetchApi('/acquisition/dashboard')
-      setData(json)
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadDashboard'))
-    } finally {
-      setLoading(false)
-    }
   }
 
   const formatTimestamp = (ts: string): string => {

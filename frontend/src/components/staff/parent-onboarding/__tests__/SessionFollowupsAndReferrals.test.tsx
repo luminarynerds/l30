@@ -146,7 +146,7 @@ describe('SessionFollowupsAndReferrals -- follow-up creation', () => {
     await waitFor(() => {
       expect(createFollowupMock).toHaveBeenCalledTimes(1)
     })
-    const [sessionId, payload] = createFollowupMock.mock.calls[0]
+    const [sessionId, payload] = createFollowupMock.mock.calls[0]!
     expect(sessionId).toBe(42)
     expect(payload).toMatchObject({
       title: 'Confirm packet',
@@ -235,12 +235,12 @@ describe('SessionFollowupsAndReferrals -- referral creation', () => {
     await waitFor(() => {
       expect(createReferralMock).toHaveBeenCalledTimes(1)
     })
-    expect(createReferralMock.mock.calls[0][1]).toMatchObject({
+    expect(createReferralMock.mock.calls[0]![1]).toMatchObject({
       partner_agency_id: 5,
       purpose: 'WIC enrollment',
     })
     // Freetext should NOT be set when an agency was selected.
-    expect(createReferralMock.mock.calls[0][1].agency_name_freetext).toBeUndefined()
+    expect(createReferralMock.mock.calls[0]![1].agency_name_freetext).toBeUndefined()
   })
 
   it('captures freetext-only when the agency is not on file', async () => {
@@ -273,11 +273,11 @@ describe('SessionFollowupsAndReferrals -- referral creation', () => {
     await waitFor(() => {
       expect(createReferralMock).toHaveBeenCalledTimes(1)
     })
-    expect(createReferralMock.mock.calls[0][1]).toMatchObject({
+    expect(createReferralMock.mock.calls[0]![1]).toMatchObject({
       agency_name_freetext: 'Postpartum Support Network',
       purpose: 'support group',
     })
-    expect(createReferralMock.mock.calls[0][1].partner_agency_id).toBeUndefined()
+    expect(createReferralMock.mock.calls[0]![1].partner_agency_id).toBeUndefined()
   })
 })
 

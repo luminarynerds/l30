@@ -81,20 +81,6 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
   })
 
   const areas = ["Main Floor", "Children's Area", "Teen Area", "Adult Area", "Reference Section", "Makerspace"]
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate("/login")
-      return
-    }
-
-    if (!["admin", "director", "super_admin", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
-      navigate("/")
-      return
-    }
-
-    loadClosures()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, user?.role, navigate])
 
   const loadClosures = useCallback(async () => {
     try {
@@ -109,6 +95,21 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/login")
+      return
+    }
+
+    if (!["admin", "director", "super_admin", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
+      navigate("/")
+      return
+    }
+
+    loadClosures()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, user?.role, navigate])
 
   const handleCreateClosure = async () => {
     if (!form.closure_reason || !form.reason_details || !form.closure_start) {

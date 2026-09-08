@@ -35,15 +35,6 @@ export default function FinancialReportsPage(): React.ReactElement {
   const [totalRevenue, setTotalRevenue] = useState(0)
   const [totalExpenses, setTotalExpenses] = useState(0)
 
-  useEffect(() => {
-    if (!user || !['admin', 'super_admin'].includes(user.role)) {
-      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
-      return
-    }
-    loadFinancialData()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user])
-
   const loadFinancialData = async () => {
     if (!token) return
     setIsLoading(true)
@@ -104,6 +95,16 @@ export default function FinancialReportsPage(): React.ReactElement {
       setIsLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    if (!user || !['admin', 'super_admin'].includes(user.role)) {
+      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
+      return
+    }
+    loadFinancialData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
 
   const handleExportCSV = () => {
     const headers = ['Month', 'Revenue', 'Expenses', 'Fines']

@@ -59,6 +59,14 @@ function renderSidebar(overrides: Partial<React.ComponentProps<typeof CatalogFil
 }
 
 describe('CatalogFilterSidebar -- LanguageFacet', () => {
+  it('keeps the audio filter labelled and selectable independently of short books', () => {
+    const { props } = renderSidebar()
+    const audio = screen.getAllByLabelText('catalog.filterOptions.hasAudio')[0]!
+    expect(screen.getAllByLabelText('catalog.filterOptions.shortGentle').length).toBeGreaterThan(0)
+    fireEvent.click(audio)
+    expect(props.onFilterChange).toHaveBeenCalledWith('access', 'has_audio')
+  })
+
   it('renders the Language section with self-translated language names', () => {
     renderSidebar()
 

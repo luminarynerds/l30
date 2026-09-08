@@ -258,7 +258,7 @@ describe('ChildcarePage a11y', () => {
     }))
     // Belt-and-braces: never resurrect the old field name (would 422 on
     // backend's StrictInputSchema/extra=forbid).
-    const callArgs = mockRegister.mock.calls[0][1]
+    const callArgs = mockRegister.mock.calls[0]![1]
     expect(callArgs).not.toHaveProperty('child_age')
     expect(callArgs).not.toHaveProperty('allergies')
     expect(callArgs).not.toHaveProperty('special_needs')
@@ -298,7 +298,7 @@ describe('ChildcarePage a11y', () => {
     await waitFor(() => {
       expect(mockRegister).toHaveBeenCalledTimes(1)
     })
-    const payload = mockRegister.mock.calls[0][1] as Record<string, unknown>
+    const payload = mockRegister.mock.calls[0]![1] as Record<string, unknown>
     expect(payload.child_age_months).toBe(24)
     expect(payload.special_needs_notes).toMatch(/Allergies: peanut/)
     expect(payload.special_needs_notes).toMatch(/needs nap/)
@@ -507,7 +507,7 @@ describe('ChildcarePage staff roster check-in + no-show', () => {
     await waitFor(() => {
       expect(mockUpdate).toHaveBeenCalledTimes(1)
     })
-    const payload = mockUpdate.mock.calls[0][1] as Record<string, unknown>
+    const payload = mockUpdate.mock.calls[0]![1] as Record<string, unknown>
     expect(payload.status).toBe('no_show')
     expect(payload).not.toHaveProperty('no_show_reason')
   })
@@ -624,7 +624,7 @@ describe('ChildcarePage session management', () => {
     await waitFor(() => {
       expect(mockList).toHaveBeenCalled()
     })
-    const lastCall = mockList.mock.calls[mockList.mock.calls.length - 1][0]
+    const lastCall = mockList.mock.calls[mockList.mock.calls.length - 1]![0]
     expect(lastCall).toMatchObject({
       status: 'cancelled',
       branch_id: 2,
@@ -643,7 +643,7 @@ describe('ChildcarePage session management', () => {
     fireEvent.click(await screen.findByTestId('status-pill-cancelled'))
 
     await waitFor(() => {
-      const lastCall = mockList.mock.calls[mockList.mock.calls.length - 1][0]
+      const lastCall = mockList.mock.calls[mockList.mock.calls.length - 1]![0]
       expect(lastCall.status).toBe('cancelled')
     })
   })
@@ -660,7 +660,7 @@ describe('ChildcarePage session management', () => {
     fireEvent.click(await screen.findByTestId('childcare-reset-filters'))
 
     await waitFor(() => {
-      const lastCall = mockList.mock.calls[mockList.mock.calls.length - 1][0]
+      const lastCall = mockList.mock.calls[mockList.mock.calls.length - 1]![0]
       // After reset: status falls back to the default ("available"),
       // branch_id and to_date drop from the URL entirely, from_date
       // defaults to today (sent on every call). We assert what the user
@@ -752,7 +752,7 @@ describe('ChildcarePage session management', () => {
     // feedback_l30_openapi_handwritten_drift). Backend uses StrictInputSchema
     // (extra=forbid); any drift here returns 422. react-query v5 calls
     // mutationFn with (variables, context) so we inspect calls[0][0].
-    const payload = mockCreate.mock.calls[0][0] as Record<string, unknown>
+    const payload = mockCreate.mock.calls[0]![0] as Record<string, unknown>
     expect(payload).toMatchObject({
       branch_id: 1,
       date: '2026-07-01',

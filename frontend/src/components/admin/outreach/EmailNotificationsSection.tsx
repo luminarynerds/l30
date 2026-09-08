@@ -160,10 +160,6 @@ export function EmailNotificationsSection({ onBack }: EmailNotificationsSectionP
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null)
   const [auditEntries, setAuditEntries] = useState<AuditTrailEntry[]>([])
 
-  useEffect(() => {
-    void loadAuditLogs()
-  }, [])
-
   const loadAuditLogs = async () => {
     try {
       const response = await api.get<{ logs?: StaffActivityLog[] }>(
@@ -189,6 +185,11 @@ export function EmailNotificationsSection({ onBack }: EmailNotificationsSectionP
       setAuditEntries([])
     }
   }
+
+
+  useEffect(() => {
+    void loadAuditLogs()
+  }, [])
 
   const handleSave = async () => {
     await save(reason || undefined)

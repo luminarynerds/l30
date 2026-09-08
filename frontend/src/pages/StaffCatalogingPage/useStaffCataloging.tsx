@@ -188,23 +188,6 @@ export function useStaffCataloging() {
     }
   }, [formData.isbn, formData.title, formData.author, checkForDuplicates])
 
-
-  // Auto-trigger Z39.50 on valid ISBN entry (debounced)
-  useEffect(() => {
-    if (z3950AutoTimeout.current) clearTimeout(z3950AutoTimeout.current)
-    if (!showAddForm || editingItem) return
-    const isbn = formData.isbn.trim()
-    const isValidIsbn = /^\d{9}[\dX]$/.test(isbn) || /^\d{13}$/.test(isbn)
-    if (isValidIsbn && !formData.title.trim()) {
-      z3950AutoTimeout.current = setTimeout(() => {
-        handleZ3950Search()
-      }, 400)
-    }
-    return () => {
-      if (z3950AutoTimeout.current) clearTimeout(z3950AutoTimeout.current)
-    }
-  }, [formData.isbn, formData.title, showAddForm, editingItem])
-
   // Z39.50 search
   const handleZ3950Search = async () => {
     if (!formData.isbn && !formData.title) {
@@ -230,6 +213,24 @@ export function useStaffCataloging() {
       setIsSearchingZ3950(false)
     }
   }
+
+
+
+  // Auto-trigger Z39.50 on valid ISBN entry (debounced)
+  useEffect(() => {
+    if (z3950AutoTimeout.current) clearTimeout(z3950AutoTimeout.current)
+    if (!showAddForm || editingItem) return
+    const isbn = formData.isbn.trim()
+    const isValidIsbn = /^\d{9}[\dX]$/.test(isbn) || /^\d{13}$/.test(isbn)
+    if (isValidIsbn && !formData.title.trim()) {
+      z3950AutoTimeout.current = setTimeout(() => {
+        handleZ3950Search()
+      }, 400)
+    }
+    return () => {
+      if (z3950AutoTimeout.current) clearTimeout(z3950AutoTimeout.current)
+    }
+  }, [formData.isbn, formData.title, showAddForm, editingItem])
 
   // Import Z39.50 record into form (bulk import, kept for backward compat)
   const importZ3950Record = (record: Z3950SearchResult) => {

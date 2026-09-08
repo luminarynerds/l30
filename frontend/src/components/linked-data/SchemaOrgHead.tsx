@@ -31,38 +31,6 @@ interface SchemaOrgHeadProps {
 export default function SchemaOrgHead({ type, id }: SchemaOrgHeadProps): null {
   const [markup, setMarkup] = useState<SchemaOrgMarkup | null>(null)
 
-  useEffect(() => {
-     
-     
-    loadSchemaOrg()
-   
-  }, [type, id])
-
-  useEffect(() => {
-    if (!markup) return
-
-    // Create or update the JSON-LD script tag
-    const scriptId = `schema-org-${type}-${id || 'main'}`
-    let script = document.getElementById(scriptId) as HTMLScriptElement | null
-
-    if (!script) {
-      script = document.createElement('script')
-      script.id = scriptId
-      script.type = 'application/ld+json'
-      document.head.appendChild(script)
-    }
-
-    script.textContent = JSON.stringify(markup)
-
-    // Cleanup on unmount
-    return () => {
-      const existingScript = document.getElementById(scriptId)
-      if (existingScript) {
-        existingScript.remove()
-      }
-    }
-  }, [markup, type, id])
-
   const loadSchemaOrg = async () => {
     try {
       let data: SchemaOrgMarkup
@@ -92,6 +60,39 @@ export default function SchemaOrgHead({ type, id }: SchemaOrgHeadProps): null {
       Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
     }
   }
+
+
+  useEffect(() => {
+
+
+    loadSchemaOrg()
+
+  }, [type, id])
+
+  useEffect(() => {
+    if (!markup) return
+
+    // Create or update the JSON-LD script tag
+    const scriptId = `schema-org-${type}-${id || 'main'}`
+    let script = document.getElementById(scriptId) as HTMLScriptElement | null
+
+    if (!script) {
+      script = document.createElement('script')
+      script.id = scriptId
+      script.type = 'application/ld+json'
+      document.head.appendChild(script)
+    }
+
+    script.textContent = JSON.stringify(markup)
+
+    // Cleanup on unmount
+    return () => {
+      const existingScript = document.getElementById(scriptId)
+      if (existingScript) {
+        existingScript.remove()
+      }
+    }
+  }, [markup, type, id])
 
   // This component doesn't render anything visible
   return null

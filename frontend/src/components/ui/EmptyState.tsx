@@ -106,7 +106,7 @@ export function EmptyState({
 
   const config = sizeConfig[size]
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   const tip = useMemo(() => LIBRARY_TIPS[Math.floor(Math.random() * LIBRARY_TIPS.length)], [])
 
   // Variant styles

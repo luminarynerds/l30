@@ -18,10 +18,6 @@ export default function AdminLearningPathsPage() {
   const [loading, setLoading] = useState(true);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null);
 
-  useEffect(() => {
-    fetchPaths();
-  }, []);
-
   const fetchPaths = async () => {
     try {
       setLoading(true);
@@ -33,6 +29,11 @@ export default function AdminLearningPathsPage() {
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    fetchPaths();
+  }, []);
 
   const handleDelete = async (id: number) => {
     try {

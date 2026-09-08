@@ -55,10 +55,6 @@ export const EventMarketingDashboard: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
 
-  useEffect(() => {
-    loadCampaigns();
-  }, []);
-
   const loadCampaigns = async () => {
     setLoading(true);
     try {
@@ -70,6 +66,11 @@ export const EventMarketingDashboard: React.FC = () => {
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    loadCampaigns();
+  }, []);
 
   const activeCampaigns = campaigns.filter(c => c.archive_status === 'active');
   const archivedCampaigns = campaigns.filter(c => c.archive_status !== 'active');
@@ -253,11 +254,6 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
   const [loading, setLoading] = useState(false);
   const [tabValue, setTabValue] = useState(0);
 
-  useEffect(() => {
-    loadDistributions();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [campaign.id]);
-
   const loadDistributions = async () => {
     setLoading(true);
     try {
@@ -269,6 +265,12 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    loadDistributions();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [campaign.id]);
 
   const handleDistribute = async () => {
     try {
@@ -461,11 +463,6 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
   const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    loadAnalytics();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [campaignId]);
-
   const loadAnalytics = async () => {
     setLoading(true);
     try {
@@ -477,6 +474,12 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    loadAnalytics();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [campaignId]);
 
   if (loading || !analytics) {
     return (
@@ -564,11 +567,6 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
   const [summary, setSummary] = useState<{ total_responses: number; average_rating: number | null; would_attend_again_pct: number; would_recommend_pct: number; top_sources?: Array<{ source: string; count: number }>; recent_comments?: Array<{ rating: number; what_liked?: string; what_improve?: string }> } | null>(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    loadFeedback();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [campaignId]);
-
   const loadFeedback = async () => {
     setLoading(true);
     try {
@@ -580,6 +578,12 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    loadFeedback();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [campaignId]);
 
   if (loading || !summary) {
     return (

@@ -51,6 +51,21 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
   const [expandedSubmission, setExpandedSubmission] = useState<number | null>(null)
   const [isSyncing, setIsSyncing] = useState(false)
 
+  const loadSubmissions = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      const data = await emergencyOperationsAPI.paperBackup.getPendingSubmissions(filterType ?? undefined, 999)
+      setSubmissions(data)
+    } catch (error: unknown) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error(t('emergencyOperationsPaperBackup.failedToLoadPaperSubmissions'))
+    } finally {
+      setIsLoading(false)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterType])
+
+
   useEffect(() => {
     if (!isAuthenticated) {
       navigate("/login")
@@ -65,20 +80,6 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
     loadSubmissions()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
-
-  const loadSubmissions = useCallback(async () => {
-    try {
-      setIsLoading(true)
-      const data = await emergencyOperationsAPI.paperBackup.getPendingSubmissions(filterType ?? undefined, 999)
-      setSubmissions(data)
-    } catch (error: unknown) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(t('emergencyOperationsPaperBackup.failedToLoadPaperSubmissions'))
-    } finally {
-      setIsLoading(false)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterType])
 
   const handleSyncSubmission = async (submissionId: number) => {
     try {

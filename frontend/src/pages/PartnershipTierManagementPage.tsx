@@ -44,29 +44,6 @@ export default function PartnershipTierManagementPage() {
   const [selectedNewTier, setSelectedNewTier] = useState('')
   const [view, setView] = useState<'tiers' | 'schools'>('tiers')
 
-  useEffect(() => {
-    fetchTiers()
-    fetchSchools()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const fetchTiers = async () => {
-    try {
-      const data = await fetchApi('/school-partnerships/partnership-tiers')
-      const raw = Array.isArray(data) ? data : (data?.tiers ?? [])
-      setTiers(
-        raw.map((t: { tier: string; details?: { name?: string; features?: string[] } }) => ({
-          slug: t.tier,
-          name: t.details?.name ?? t.tier,
-          benefits: t.details?.features ?? [],
-        })),
-      )
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(t('partnershipTierManagement.failedToLoadPartnershipTiers'))
-    }
-  }
-
   const fetchSchools = async () => {
     try {
       const data = await fetchApi('/school-partnerships/schools')
@@ -85,6 +62,31 @@ export default function PartnershipTierManagementPage() {
       setLoading(false)
     }
   }
+
+
+  const fetchTiers = async () => {
+    try {
+      const data = await fetchApi('/school-partnerships/partnership-tiers')
+      const raw = Array.isArray(data) ? data : (data?.tiers ?? [])
+      setTiers(
+        raw.map((t: { tier: string; details?: { name?: string; features?: string[] } }) => ({
+          slug: t.tier,
+          name: t.details?.name ?? t.tier,
+          benefits: t.details?.features ?? [],
+        })),
+      )
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error(t('partnershipTierManagement.failedToLoadPartnershipTiers'))
+    }
+  }
+
+
+  useEffect(() => {
+    fetchTiers()
+    fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleUpgradeTier = async () => {
     if (!selectedSchool || !selectedNewTier) return

@@ -25,6 +25,12 @@ type LinkStub = HTMLLinkElement & {
 let loadTheme: (theme: string) => Promise<void>;
 
 let createdLinks: LinkStub[] = [];
+function createdLink(index: number): LinkStub {
+  const link = createdLinks[index];
+  if (!link) throw new Error(`Expected theme stylesheet link ${index} to exist`);
+  return link;
+}
+
 let reloadSpy: ReturnType<typeof vi.fn>;
 const realCreateElement = document.createElement.bind(document);
 
@@ -32,6 +38,8 @@ beforeEach(async () => {
   vi.resetModules();
   ({ loadTheme } = await import('../themeLoader'));
   createdLinks = [];
+  // Drive link events explicitly without happy-dom starting real stylesheet requests.
+  vi.spyOn(document.head, 'appendChild').mockImplementation(<T extends Node>(node: T) => node);
   vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
     const el = realCreateElement(tag) as LinkStub;
     if (tag === 'link') {
@@ -58,19 +66,19 @@ describe('loadTheme failure handling', () => {
     const promise = loadTheme('colorblind');
     expect(createdLinks.length).toBe(1);
 
-    createdLinks[0].onerror?.();
+    createdLink(0).onerror?.();
     await Promise.resolve();
     expect(createdLinks.length).toBe(2);
 
-    createdLinks[1].onload?.();
+    createdLink(1).onload?.();
     await promise;
   });
 
   it('reloads the page (loop-guarded) when the retry also fails', async () => {
     const promise = loadTheme('neuro-inclusive');
-    createdLinks[0].onerror?.();
+    createdLink(0).onerror?.();
     await Promise.resolve();
-    createdLinks[1].onerror?.();
+    createdLink(1).onerror?.();
     await promise;
 
     expect(reloadSpy).toHaveBeenCalledTimes(1);
@@ -78,18 +86,18 @@ describe('loadTheme failure handling', () => {
 
   it('does not reload again inside the loop window', async () => {
     const first = loadTheme('neuro-inclusive');
-    createdLinks[0].onerror?.();
+    createdLink(0).onerror?.();
     await Promise.resolve();
-    createdLinks[1].onerror?.();
+    createdLink(1).onerror?.();
     await first;
     expect(reloadSpy).toHaveBeenCalledTimes(1);
 
     // Second failing load right away: within RELOAD_LOOP_WINDOW_MS the
     // asset is genuinely gone; reloading again would loop.
     const second = loadTheme('colorblind');
-    createdLinks[2].onerror?.();
+    createdLink(2).onerror?.();
     await Promise.resolve();
-    createdLinks[3].onerror?.();
+    createdLink(3).onerror?.();
     await second;
     expect(reloadSpy).toHaveBeenCalledTimes(1);
     expect(RELOAD_LOOP_WINDOW_MS).toBeGreaterThan(0);
@@ -98,7 +106,7 @@ describe('loadTheme failure handling', () => {
   it('control: a successful load creates one link and never reloads', async () => {
     const promise = loadTheme('colorblind');
     expect(createdLinks.length).toBe(1);
-    createdLinks[0].onload?.();
+    createdLink(0).onload?.();
     await promise;
 
     expect(createdLinks.length).toBe(1);

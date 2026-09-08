@@ -47,11 +47,6 @@ export default function BoardReportSchedulesPage() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetchSchedules();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const fetchSchedules = async () => {
     try {
       setLoading(true);
@@ -64,6 +59,12 @@ export default function BoardReportSchedulesPage() {
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    fetchSchedules();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const deleteSchedule = (id: number) => {
     setPendingDeleteId(id);
@@ -310,13 +311,6 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
   });
   const [emailInput, setEmailInput] = useState("");
 
-  useEffect(() => {
-    if (scheduleId) {
-      fetchSchedule();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scheduleId]);
-
   const fetchSchedule = async () => {
     try {
       const response = await api.get(`${API_BASE}/board/reports/schedules/${scheduleId}`);
@@ -326,6 +320,14 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
       toast.error(t('boardReportSchedules.failedToLoadSchedule'));
     }
   };
+
+
+  useEffect(() => {
+    if (scheduleId) {
+      fetchSchedule();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scheduleId]);
 
   const addEmail = () => {
     const trimmed = emailInput.trim()

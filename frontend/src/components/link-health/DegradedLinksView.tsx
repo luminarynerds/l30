@@ -36,7 +36,7 @@ export function DegradedLinksView({ degradedLinks, hasError, onViewHistory, onRe
         : next === "empty"
           ? t("admin.adminLinkHealth.announceNoDegradedLinks")
           : t("admin.adminLinkHealth.announceDegradedLinkCount", { count: degradedLinks.length })
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- AT live region is an external side effect; ref guard prevents cascading
+
       setAnnouncement(msg)
     }
   }, [hasError, degradedLinks.length, t])

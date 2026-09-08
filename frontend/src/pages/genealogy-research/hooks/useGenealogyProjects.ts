@@ -12,10 +12,6 @@ export function useGenealogyProjects() {
   const [loading, setLoading] = useState(true)
   const [showCreateModal, setShowCreateModal] = useState(false)
 
-  useEffect(() => {
-    void loadProjects()
-  }, [])
-
   async function loadProjects() {
     try {
       setLoading(true)
@@ -27,6 +23,11 @@ export function useGenealogyProjects() {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    void loadProjects()
+  }, [])
 
   async function handleCreateProject(name: string, description: string, isPublic: boolean) {
     try {

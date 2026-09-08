@@ -515,22 +515,6 @@ export default function LibrarianConsultationPage() {
   const [isBookingLoading, setIsBookingLoading] = useState(false)
   const [isLoggedIn, setIsLoggedIn] = useState(true)
 
-  // Initial load: fetch schools
-  useEffect(() => {
-    fetchSchools()
-    checkAuth()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // When school changes, fetch slots and registrations
-  useEffect(() => {
-    if (selectedSchool) {
-      fetchSlots()
-      fetchUserRegistrations()
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSchool])
-
   // API Functions
   const checkAuth = async () => {
     try {
@@ -540,6 +524,7 @@ export default function LibrarianConsultationPage() {
       setIsLoggedIn(false)
     }
   }
+
 
   const fetchSchools = async () => {
     try {
@@ -555,6 +540,25 @@ export default function LibrarianConsultationPage() {
     }
   }
 
+
+  // Initial load: fetch schools
+  useEffect(() => {
+    fetchSchools()
+    checkAuth()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const fetchUserRegistrations = async () => {
+    if (!selectedSchool || !isLoggedIn) return
+    try {
+      const data = await fetchApi(`/school-partnerships/consultation-slots/${selectedSchool.id}/my-registrations`)
+      setUserRegistrations(data.registrations || [])
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+    }
+  }
+
+
   const fetchSlots = async () => {
     if (!selectedSchool) return
     setLoading(true)
@@ -569,15 +573,15 @@ export default function LibrarianConsultationPage() {
     }
   }
 
-  const fetchUserRegistrations = async () => {
-    if (!selectedSchool || !isLoggedIn) return
-    try {
-      const data = await fetchApi(`/school-partnerships/consultation-slots/${selectedSchool.id}/my-registrations`)
-      setUserRegistrations(data.registrations || [])
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+
+  // When school changes, fetch slots and registrations
+  useEffect(() => {
+    if (selectedSchool) {
+      fetchSlots()
+      fetchUserRegistrations()
     }
-  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSchool])
 
   const handleBookSlot = async (slot: ConsultationSlot) => {
     if (!isLoggedIn) {

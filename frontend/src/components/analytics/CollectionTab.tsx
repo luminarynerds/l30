@@ -136,7 +136,7 @@ export function CollectionTab({ token, dateRange }: Props) {
                       dataKey="checkouts"
                       nameKey="category"
                       // Percentage labels provide a non-color channel for differentiation (WCAG 1.4.1)
-                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
                       label={((entry: { category: string; percent: number }) =>
                         `${entry.category} ${(entry.percent * 100).toFixed(0)}%`) as any}
                     >

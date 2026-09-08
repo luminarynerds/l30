@@ -256,9 +256,9 @@ describe('EventsPageContent — landing reorder', () => {
     const filtersHeading = await screen.findByRole('heading', { name: /filters/i })
 
     // Node.DOCUMENT_POSITION_FOLLOWING === 4 means "argument is after this node".
-    // eslint-disable-next-line no-bitwise
+
     expect(happening.compareDocumentPosition(chipsNav) & 4).toBe(4)
-    // eslint-disable-next-line no-bitwise
+
     expect(chipsNav.compareDocumentPosition(filtersHeading) & 4).toBe(4)
   })
 })

@@ -65,20 +65,6 @@ export default function ProfessionalDevelopmentPage() {
   const [moduleCompleted, setModuleCompleted] = useState(false)
   const [view, setView] = useState<'browse' | 'progress' | 'certificates'>('browse')
 
-  useEffect(() => {
-    fetchSchools()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    if (selectedSchoolId) {
-      fetchModules()
-      fetchCompletions()
-      fetchCertificates()
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSchoolId])
-
   const fetchSchools = async () => {
     try {
       const data = await fetchApi('/school-partnerships/schools')
@@ -92,6 +78,34 @@ export default function ProfessionalDevelopmentPage() {
       toast.error(t('professionalDevelopment.failedToLoadSchools'))
     }
   }
+
+
+  useEffect(() => {
+    fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const fetchCertificates = async () => {
+    if (!selectedSchoolId) return
+    try {
+      const data = await fetchApi(`/school-partnerships/training-modules/${selectedSchoolId}/certificates`)
+      setCertificates(data.certificates || [])
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+    }
+  }
+
+
+  const fetchCompletions = async () => {
+    if (!selectedSchoolId) return
+    try {
+      const data = await fetchApi(`/school-partnerships/training-modules/${selectedSchoolId}/completions`)
+      setCompletions(data.completions || [])
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+    }
+  }
+
 
   const fetchModules = async () => {
     if (!selectedSchoolId) return
@@ -109,25 +123,15 @@ export default function ProfessionalDevelopmentPage() {
     }
   }
 
-  const fetchCompletions = async () => {
-    if (!selectedSchoolId) return
-    try {
-      const data = await fetchApi(`/school-partnerships/training-modules/${selectedSchoolId}/completions`)
-      setCompletions(data.completions || [])
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-    }
-  }
 
-  const fetchCertificates = async () => {
-    if (!selectedSchoolId) return
-    try {
-      const data = await fetchApi(`/school-partnerships/training-modules/${selectedSchoolId}/certificates`)
-      setCertificates(data.certificates || [])
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchModules()
+      fetchCompletions()
+      fetchCertificates()
     }
-  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSchoolId])
 
   const handleStartModule = async (module: TrainingModule) => {
     if (!selectedSchoolId) return

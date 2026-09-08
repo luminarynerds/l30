@@ -72,15 +72,6 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   const [deleteVendorConfirm, setDeleteVendorConfirm] = useState<{ id: number; name: string } | null>(null)
   const [deleteOrderConfirm, setDeleteOrderConfirm] = useState<{ id: number; name: string } | null>(null)
 
-  useEffect(() => {
-    if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
-      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
-      return
-    }
-    loadData()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, activeTab])
-
   const loadData = async () => {
     if (!token) return
     setIsLoading(true)
@@ -101,6 +92,16 @@ export default function AcquisitionManagementPage(): React.ReactElement {
       setIsLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
+      return
+    }
+    loadData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, activeTab])
 
   // Vendor handlers
   const openVendorForm = (vendor?: Vendor) => {
