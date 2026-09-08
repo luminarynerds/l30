@@ -82,11 +82,19 @@ def _redact_executive_session(response) -> None:
 
 @router.get("/search", response_model=MeetingSearchResponse)
 async def search_meetings(
-    q: Optional[str] = Query(None, description="Full-text search across title, description, location, agenda items"),
+    q: Optional[str] = Query(
+        None, description="Full-text search across title, description, location, agenda items"
+    ),
     meeting_type: Optional[str] = Query(None, description="Filter by meeting type"),
-    status: Optional[str] = Query(None, description="Filter by status: scheduled, completed, cancelled"),
-    date_from: Optional[str] = Query(None, description="Meetings on or after this date (YYYY-MM-DD)"),
-    date_to: Optional[str] = Query(None, description="Meetings on or before this date (YYYY-MM-DD)"),
+    status: Optional[str] = Query(
+        None, description="Filter by status: scheduled, completed, cancelled"
+    ),
+    date_from: Optional[str] = Query(
+        None, description="Meetings on or after this date (YYYY-MM-DD)"
+    ),
+    date_to: Optional[str] = Query(
+        None, description="Meetings on or before this date (YYYY-MM-DD)"
+    ),
     has_recording: Optional[bool] = Query(None, description="Only meetings with a recording URL"),
     committee_id: Optional[int] = Query(None, description="Filter by committee ID"),
     skip: int = Query(0, ge=0),
@@ -151,6 +159,7 @@ async def search_meetings(
     if date_from:
         try:
             from datetime import date
+
             dt_from = datetime.strptime(date_from, "%Y-%m-%d").replace(tzinfo=timezone.utc)
             filters.append(BoardMeeting.scheduled_date >= dt_from)
         except ValueError as e:
@@ -160,6 +169,7 @@ async def search_meetings(
     if date_to:
         try:
             from datetime import date, timedelta
+
             dt_to = datetime.strptime(date_to, "%Y-%m-%d").replace(tzinfo=timezone.utc)
             # Include the full day
             dt_to = dt_to.replace(hour=23, minute=59, second=59)
@@ -194,10 +204,7 @@ async def search_meetings(
 
     # Apply ordering and pagination
     paginated_query = (
-        base_query
-        .order_by(BoardMeeting.scheduled_date.desc())
-        .offset(skip)
-        .limit(limit)
+        base_query.order_by(BoardMeeting.scheduled_date.desc()).offset(skip).limit(limit)
     )
     result = await db.execute(paginated_query)
     meetings = result.scalars().all()
@@ -217,6 +224,7 @@ async def search_meetings(
 @router.get("", response_model=List[BoardMeetingListItem])
 async def get_public_meetings(
     upcoming_only: bool = Query(False, description="Only return upcoming meetings"),
+    skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
@@ -234,15 +242,19 @@ async def get_public_meetings(
 
     # selectinload(minutes) is required: meeting.minutes is touched during
     # response build, which 500s with MissingGreenlet on lazy-load.
-    query = select(BoardMeeting).options(
-        selectinload(BoardMeeting.agenda_items),
-        selectinload(BoardMeeting.minutes),
-    ).where(or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)))
+    query = (
+        select(BoardMeeting)
+        .options(
+            selectinload(BoardMeeting.agenda_items),
+            selectinload(BoardMeeting.minutes),
+        )
+        .where(or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)))
+    )
     if not privileged:
         query = query.where(BoardMeeting.notice_status.in_(_PUBLIC_NOTICE_STATUSES))
     if upcoming_only:
         query = query.where(BoardMeeting.scheduled_date >= datetime.now(timezone.utc))
-    query = query.order_by(BoardMeeting.scheduled_date.desc()).limit(limit)
+    query = query.order_by(BoardMeeting.scheduled_date.desc()).offset(skip).limit(limit)
 
     result = await db.execute(query)
     meetings = result.scalars().all()
@@ -256,8 +268,7 @@ async def get_public_meetings(
         agenda_source = meeting.agenda_items if (privileged or meeting.agenda_published_at) else []
         sorted_items = sorted(agenda_source, key=lambda x: x.sort_order)[:3]
         list_item.agenda_preview = [
-            AgendaPreviewItem(title=ai.title, item_number=ai.item_number)
-            for ai in sorted_items
+            AgendaPreviewItem(title=ai.title, item_number=ai.item_number) for ai in sorted_items
         ]
         minutes = meeting.minutes  # eager-loaded above
         if minutes is not None and minutes.approved and (not minutes.is_sealed or privileged):
@@ -267,8 +278,6 @@ async def get_public_meetings(
         list_item.agenda_packet_url = None
         responses.append(list_item)
     return responses
-
-
 
 
 @router.get("/calendar.ics")
@@ -303,7 +312,9 @@ async def meetings_ical_feed(db: AsyncSession = Depends(get_db)):
     def escape_ical(text):
         if not text:
             return ""
-        return text.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
+        return (
+            text.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
+        )
 
     lines = [
         "BEGIN:VCALENDAR",
@@ -363,7 +374,12 @@ async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
     def escape_xml(text):
         if not text:
             return ""
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+        return (
+            text.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace('"', "&quot;")
+        )
 
     def rfc822(dt):
         if dt is None:
@@ -399,7 +415,6 @@ async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
     )
 
     return Response(content=rss, media_type="application/rss+xml")
-
 
 
 @router.get("/{meeting_id}", response_model=BoardMeetingResponse)
@@ -438,8 +453,7 @@ async def get_public_meeting(
     agenda_source = meeting.agenda_items if (privileged or meeting.agenda_published_at) else []
     sorted_items = sorted(agenda_source, key=lambda x: x.sort_order)[:3]
     response.agenda_preview = [
-        AgendaPreviewItem(title=ai.title, item_number=ai.item_number)
-        for ai in sorted_items
+        AgendaPreviewItem(title=ai.title, item_number=ai.item_number) for ai in sorted_items
     ]
     return response
 
@@ -493,21 +507,34 @@ async def create_meeting_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new board meeting (staff/admin)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     from ....services.board_service import create_meeting as create_meeting_svc
+
     db_meeting = await create_meeting_svc(meeting.model_dump(), current_user.id, db)
 
-    db.add(BoardAuditLog(
-        user_id=current_user.id,
-        action=BoardAuditAction.MEETING_CREATED,
-        entity_type="BoardMeeting",
-        entity_id=db_meeting.id,
-        meeting_id=db_meeting.id,
-        details={"title": db_meeting.title, "meeting_type": db_meeting.meeting_type,
-                 "scheduled_date": db_meeting.scheduled_date.isoformat() if db_meeting.scheduled_date else None},
-    ))
+    db.add(
+        BoardAuditLog(
+            user_id=current_user.id,
+            action=BoardAuditAction.MEETING_CREATED,
+            entity_type="BoardMeeting",
+            entity_id=db_meeting.id,
+            meeting_id=db_meeting.id,
+            details={
+                "title": db_meeting.title,
+                "meeting_type": db_meeting.meeting_type,
+                "scheduled_date": db_meeting.scheduled_date.isoformat()
+                if db_meeting.scheduled_date
+                else None,
+            },
+        )
+    )
     await db.commit()
     audit_log_event(
         event_type="BOARD_MEETING_CREATED",
@@ -515,7 +542,12 @@ async def create_meeting_endpoint(
         email=current_user.email,
         ip_address=str(request.client.host) if request.client else "unknown",
         severity="INFO",
-        details={"meeting_id": db_meeting.id, "entity_type": "BoardMeeting", "title": db_meeting.title, "meeting_type": db_meeting.meeting_type},
+        details={
+            "meeting_id": db_meeting.id,
+            "entity_type": "BoardMeeting",
+            "title": db_meeting.title,
+            "meeting_type": db_meeting.meeting_type,
+        },
     )
     return db_meeting
 
@@ -529,7 +561,12 @@ async def update_meeting(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a meeting (staff/admin)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
@@ -538,14 +575,16 @@ async def update_meeting(
     for key, value in update_data.items():
         setattr(db_meeting, key, value)
 
-    db.add(BoardAuditLog(
-        user_id=current_user.id,
-        action=BoardAuditAction.MEETING_UPDATED,
-        entity_type="BoardMeeting",
-        entity_id=meeting_id,
-        meeting_id=meeting_id,
-        details={"updated_fields": list(update_data.keys())},
-    ))
+    db.add(
+        BoardAuditLog(
+            user_id=current_user.id,
+            action=BoardAuditAction.MEETING_UPDATED,
+            entity_type="BoardMeeting",
+            entity_id=meeting_id,
+            meeting_id=meeting_id,
+            details={"updated_fields": list(update_data.keys())},
+        )
+    )
     await db.commit()
     await db.refresh(db_meeting)
     audit_log_event(
@@ -554,7 +593,11 @@ async def update_meeting(
         email=current_user.email,
         ip_address=str(request.client.host) if request.client else "unknown",
         severity="INFO",
-        details={"meeting_id": meeting_id, "entity_type": "BoardMeeting", "updated_fields": list(update_data.keys())},
+        details={
+            "meeting_id": meeting_id,
+            "entity_type": "BoardMeeting",
+            "updated_fields": list(update_data.keys()),
+        },
     )
     return db_meeting
 
@@ -568,7 +611,12 @@ async def cancel_meeting(
     db: AsyncSession = Depends(get_db),
 ):
     """Cancel a meeting (staff/admin)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     db_meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
@@ -589,10 +637,12 @@ async def cancel_meeting(
             "reason": reason,
             "cancelled_at": now.isoformat(),
             "meeting_title": db_meeting.title,
-            "scheduled_date": db_meeting.scheduled_date.isoformat() if db_meeting.scheduled_date else None,
-            "cancelled_by": f"{current_user.first_name} {current_user.last_name}"
+            "scheduled_date": db_meeting.scheduled_date.isoformat()
+            if db_meeting.scheduled_date
+            else None,
+            "cancelled_by": f"{current_user.first_name} {current_user.last_name}",
         },
-        notes=f"Meeting cancelled: {reason[:100]}"
+        notes=f"Meeting cancelled: {reason[:100]}",
     )
     db.add(audit_entry)
 
@@ -603,7 +653,12 @@ async def cancel_meeting(
         email=current_user.email,
         ip_address=str(request.client.host) if request.client else "unknown",
         severity="WARNING",
-        details={"meeting_id": meeting_id, "entity_type": "BoardMeeting", "title": db_meeting.title, "reason": reason},
+        details={
+            "meeting_id": meeting_id,
+            "entity_type": "BoardMeeting",
+            "title": db_meeting.title,
+            "reason": reason,
+        },
     )
     return {"message": "Meeting cancelled"}
 
@@ -632,22 +687,32 @@ async def delete_meeting(
             detail="Cannot delete meeting with approved minutes. Minutes are permanent records.",
         )
 
-    db.add(BoardAuditLog(
-        user_id=current_user.id,
-        action=BoardAuditAction.MEETING_DELETED,
-        entity_type="BoardMeeting",
-        entity_id=meeting_id,
-        meeting_id=meeting_id,
-        details={"title": db_meeting.title,
-                 "scheduled_date": db_meeting.scheduled_date.isoformat() if db_meeting.scheduled_date else None},
-    ))
+    db.add(
+        BoardAuditLog(
+            user_id=current_user.id,
+            action=BoardAuditAction.MEETING_DELETED,
+            entity_type="BoardMeeting",
+            entity_id=meeting_id,
+            meeting_id=meeting_id,
+            details={
+                "title": db_meeting.title,
+                "scheduled_date": db_meeting.scheduled_date.isoformat()
+                if db_meeting.scheduled_date
+                else None,
+            },
+        )
+    )
     audit_log_event(
         event_type="BOARD_MEETING_DELETED",
         user_id=current_user.id,
         email=current_user.email,
         ip_address=str(request.client.host) if request.client else "unknown",
         severity="WARNING",
-        details={"meeting_id": meeting_id, "entity_type": "BoardMeeting", "title": db_meeting.title},
+        details={
+            "meeting_id": meeting_id,
+            "entity_type": "BoardMeeting",
+            "title": db_meeting.title,
+        },
     )
     await db.delete(db_meeting)
     await db.commit()
@@ -663,7 +728,12 @@ async def add_agenda_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Add an agenda item to a meeting (staff/admin)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     # Verify meeting exists and is not cancelled
@@ -673,20 +743,20 @@ async def add_agenda_item(
             status_code=400, detail="Cannot add agenda items to a cancelled meeting"
         )
 
-    db_item = AgendaItem(
-        **item.model_dump(), meeting_id=meeting_id, created_by_id=current_user.id
-    )
+    db_item = AgendaItem(**item.model_dump(), meeting_id=meeting_id, created_by_id=current_user.id)
     db.add(db_item)
     await db.flush()
 
-    db.add(BoardAuditLog(
-        user_id=current_user.id,
-        action=BoardAuditAction.AGENDA_ITEM_ADDED,
-        entity_type="AgendaItem",
-        entity_id=db_item.id,
-        meeting_id=meeting_id,
-        details={"title": db_item.title, "item_number": db_item.item_number},
-    ))
+    db.add(
+        BoardAuditLog(
+            user_id=current_user.id,
+            action=BoardAuditAction.AGENDA_ITEM_ADDED,
+            entity_type="AgendaItem",
+            entity_id=db_item.id,
+            meeting_id=meeting_id,
+            details={"title": db_item.title, "item_number": db_item.item_number},
+        )
+    )
     await db.commit()
     await db.refresh(db_item)
     audit_log_event(
@@ -695,7 +765,12 @@ async def add_agenda_item(
         email=current_user.email,
         ip_address=str(request.client.host) if request.client else "unknown",
         severity="INFO",
-        details={"agenda_item_id": db_item.id, "entity_type": "AgendaItem", "meeting_id": meeting_id, "title": db_item.title},
+        details={
+            "agenda_item_id": db_item.id,
+            "entity_type": "AgendaItem",
+            "meeting_id": meeting_id,
+            "title": db_item.title,
+        },
     )
     return db_item
 
@@ -710,7 +785,12 @@ async def generate_meeting_brief(
     db: AsyncSession = Depends(get_db),
 ):
     """Generate an AI brief for a meeting (staff/admin/board members)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         # Check if user is a board member
         result = await db.execute(
             select(BoardMember).where(
@@ -718,9 +798,7 @@ async def generate_meeting_brief(
             )
         )
         if not result.scalar_one_or_none():
-            raise HTTPException(
-                status_code=403, detail="Board member or staff access required"
-            )
+            raise HTTPException(status_code=403, detail="Board member or staff access required")
 
     # Verify meeting exists
     await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
@@ -754,16 +832,19 @@ async def get_meeting_brief(
     db: AsyncSession = Depends(get_db),
 ):
     """Get the AI brief for a meeting if one exists."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
             )
         )
         if not result.scalar_one_or_none():
-            raise HTTPException(
-                status_code=403, detail="Board member or staff access required"
-            )
+            raise HTTPException(status_code=403, detail="Board member or staff access required")
 
     service = get_meeting_prep_service(db)
     brief = await service.get_brief(meeting_id)
@@ -779,16 +860,19 @@ async def get_meeting_checklist(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a pre-meeting checklist for board members."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
             )
         )
         if not result.scalar_one_or_none():
-            raise HTTPException(
-                status_code=403, detail="Board member or staff access required"
-            )
+            raise HTTPException(status_code=403, detail="Board member or staff access required")
 
     service = get_meeting_prep_service(db)
     checklist = await service.get_meeting_checklist(meeting_id)
@@ -805,7 +889,9 @@ async def delete_meeting_brief(
     if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    result = await db.execute(select(BoardMeetingBrief).where(BoardMeetingBrief.meeting_id == meeting_id))
+    result = await db.execute(
+        select(BoardMeetingBrief).where(BoardMeetingBrief.meeting_id == meeting_id)
+    )
     brief = result.scalar_one_or_none()
     if not brief:
         raise HTTPException(status_code=404, detail="Brief not found")
@@ -825,16 +911,19 @@ async def get_meeting_attendance(
     db: AsyncSession = Depends(get_db),
 ):
     """Get attendance records for a meeting (staff/admin/board members)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
             )
         )
         if not result.scalar_one_or_none():
-            raise HTTPException(
-                status_code=403, detail="Board member or staff access required"
-            )
+            raise HTTPException(status_code=403, detail="Board member or staff access required")
 
     query = (
         select(MeetingAttendance)
@@ -845,7 +934,6 @@ async def get_meeting_attendance(
     return result.scalars().all()
 
 
-
 @router.get("/{meeting_id}/quorum")
 async def check_meeting_quorum(
     meeting_id: int,
@@ -853,21 +941,22 @@ async def check_meeting_quorum(
     db: AsyncSession = Depends(get_db),
 ):
     """Check if meeting has quorum based on attendance (staff/admin/board members)."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         result = await db.execute(
             select(BoardMember).where(
                 BoardMember.user_id == current_user.id, BoardMember.is_current == True
             )
         )
         if not result.scalar_one_or_none():
-            raise HTTPException(
-                status_code=403, detail="Board member or staff access required"
-            )
+            raise HTTPException(status_code=403, detail="Board member or staff access required")
 
     # Count current board members
-    member_result = await db.execute(
-        select(BoardMember).where(BoardMember.is_current == True)
-    )
+    member_result = await db.execute(select(BoardMember).where(BoardMember.is_current == True))
     total_members = len(member_result.scalars().all())
 
     # Count present voting members

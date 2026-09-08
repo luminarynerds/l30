@@ -166,7 +166,9 @@ async def _make_meeting(
     return meeting
 
 
-async def test_unauthenticated_draft_meeting_detail_404s(client: AsyncClient, db_session: AsyncSession):
+async def test_unauthenticated_draft_meeting_detail_404s(
+    client: AsyncClient, db_session: AsyncSession
+):
     """A draft/unposted meeting must not be readable by an unauthenticated caller."""
     meeting = await _make_meeting(
         db_session,
@@ -182,7 +184,9 @@ async def test_unauthenticated_draft_meeting_detail_404s(client: AsyncClient, db
     )
 
 
-async def test_unauthenticated_draft_meeting_excluded_from_list(client: AsyncClient, db_session: AsyncSession):
+async def test_unauthenticated_draft_meeting_excluded_from_list(
+    client: AsyncClient, db_session: AsyncSession
+):
     """The public meeting list must not include a draft/unposted meeting."""
     meeting = await _make_meeting(db_session, notice_status="draft")
 
@@ -193,7 +197,36 @@ async def test_unauthenticated_draft_meeting_excluded_from_list(client: AsyncCli
     assert meeting.id not in ids
 
 
-async def test_unauthenticated_draft_meeting_agenda_404s(client: AsyncClient, db_session: AsyncSession):
+async def test_public_meeting_list_applies_skip_after_ordering(
+    client: AsyncClient, db_session: AsyncSession
+):
+    """Page two must advance past page one instead of repeating it."""
+    newest = await _make_meeting(
+        db_session,
+        notice_status="posted",
+        title="Newest pagination meeting",
+    )
+    older = await _make_meeting(
+        db_session,
+        notice_status="posted",
+        title="Older pagination meeting",
+    )
+    newest.scheduled_date = datetime(2040, 2, 1, tzinfo=timezone.utc)
+    older.scheduled_date = datetime(2040, 1, 1, tzinfo=timezone.utc)
+    await db_session.commit()
+
+    first_page = await client.get("/api/v1/board/meetings?limit=1&skip=0")
+    second_page = await client.get("/api/v1/board/meetings?limit=1&skip=1")
+
+    assert first_page.status_code == 200
+    assert second_page.status_code == 200
+    assert [meeting["id"] for meeting in first_page.json()] == [newest.id]
+    assert [meeting["id"] for meeting in second_page.json()] == [older.id]
+
+
+async def test_unauthenticated_draft_meeting_agenda_404s(
+    client: AsyncClient, db_session: AsyncSession
+):
     """Agenda items for a draft meeting must not be readable by an unauthenticated caller."""
     meeting = await _make_meeting(db_session, notice_status="draft")
 
