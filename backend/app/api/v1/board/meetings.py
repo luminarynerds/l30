@@ -242,13 +242,9 @@ async def get_public_meetings(
 
     # selectinload(minutes) is required: meeting.minutes is touched during
     # response build, which 500s with MissingGreenlet on lazy-load.
-    query = (
-        select(BoardMeeting)
-        .options(
-            selectinload(BoardMeeting.agenda_items),
-            selectinload(BoardMeeting.minutes),
-        )
-        .where(or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)))
+    query = select(BoardMeeting).options(
+        selectinload(BoardMeeting.agenda_items),
+        selectinload(BoardMeeting.minutes),
     )
     if not privileged:
         query = query.where(BoardMeeting.notice_status.in_(_PUBLIC_NOTICE_STATUSES))

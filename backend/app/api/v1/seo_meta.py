@@ -8,6 +8,7 @@ injected for crawlers and social media previews.
 
 Used by nginx: bot user-agents get proxied here instead of the static SPA.
 """
+
 import json
 import re
 from app.core.logging import get_logger
@@ -83,6 +84,7 @@ async def _get_index_html() -> str:
 
     # Fetch from frontend container via HTTP
     import httpx
+
     try:
         async with httpx.AsyncClient(timeout=5) as client:
             resp = await client.get("http://frontend:80/")
@@ -136,9 +138,7 @@ def _set_tag(html: str, pattern: str, replacement_tag: str) -> str:
     lambda replacement avoids re.sub backslash-escape interpretation of the
     injected content.
     """
-    new_html, n = re.subn(
-        pattern, lambda _m: replacement_tag, html, count=1, flags=re.DOTALL
-    )
+    new_html, n = re.subn(pattern, lambda _m: replacement_tag, html, count=1, flags=re.DOTALL)
     if n:
         return new_html
     return html.replace("</head>", f"  {replacement_tag}\n  </head>", 1)
@@ -242,13 +242,18 @@ def _escape(s: str) -> str:
 def _summarize_for_card(meeting: BoardMeeting) -> str:
     raw = (meeting.description or "").strip()
     if not raw:
-        date_str = meeting.scheduled_date.strftime("%B %d, %Y") if meeting.scheduled_date else "an upcoming date"
+        date_str = (
+            meeting.scheduled_date.strftime("%B %d, %Y")
+            if meeting.scheduled_date
+            else "an upcoming date"
+        )
         return f"L30 Board {meeting.meeting_type or 'meeting'} on {date_str}"
     if len(raw) <= 200:
         return raw
     # word-boundary truncate
     cut = raw[:200].rsplit(" ", 1)[0]
     return f"{cut}\u2026"
+
 
 def _meeting_event_jsonld(meeting: BoardMeeting) -> dict:
     start = meeting.start_time or meeting.scheduled_date
@@ -294,7 +299,6 @@ def _meeting_event_jsonld(meeting: BoardMeeting) -> dict:
     return payload
 
 
-
 @router.get("/seo/ebooks/{ebook_id}", response_class=HTMLResponse)
 async def seo_ebook_detail(ebook_id: int, db: AsyncSession = Depends(get_db)):
     """Return index.html with ebook-specific meta tags for crawlers."""
@@ -306,15 +310,20 @@ async def seo_ebook_detail(ebook_id: int, db: AsyncSession = Depends(get_db)):
             client = get_metislib_client()
             data = await client.get_ebook(ebook_id)
             title = f"{data.get('title', 'Ebook')} by {data.get('author_name', 'Unknown')} | L30 Library"
-            desc = (data.get("description") or f"Borrow {data.get('title', 'this ebook')} from L30 Library.")[:200]
+            desc = (
+                data.get("description")
+                or f"Borrow {data.get('title', 'this ebook')} from L30 Library."
+            )[:200]
             image = data.get("cover_url")
-            return HTMLResponse(await _inject_meta(
-                title,
-                desc,
-                canonical_url=f"{settings.frontend_url.rstrip('/')}/ebooks/{ebook_id}",
-                og_type="article",
-                image=image,
-            ))
+            return HTMLResponse(
+                await _inject_meta(
+                    title,
+                    desc,
+                    canonical_url=f"{settings.frontend_url.rstrip('/')}/ebooks/{ebook_id}",
+                    og_type="article",
+                    image=image,
+                )
+            )
         except MetisLibError:
             pass
 
@@ -358,8 +367,10 @@ async def seo_board_meeting_detail(meeting_id: int, db: AsyncSession = Depends(g
         )
     )
 
+
 def _extract_id_from_slug(slug: str) -> int | None:
     import re
+
     m = re.search(r"-(\d+)$", slug)
     if m:
         return int(m.group(1))
@@ -384,15 +395,11 @@ async def seo_indie_author_detail(slug: str, db: AsyncSession = Depends(get_db))
     settings = get_settings()
 
     def _slug_expr(col):
-        return func.btrim(
-            func.regexp_replace(func.lower(col), "[^a-z0-9]+", "-", "g"), "-"
-        )
+        return func.btrim(func.regexp_replace(func.lower(col), "[^a-z0-9]+", "-", "g"), "-")
 
     try:
         author = (
-            await db.execute(
-                select(IndieAuthor).where(_slug_expr(IndieAuthor.pen_name) == slug)
-            )
+            await db.execute(select(IndieAuthor).where(_slug_expr(IndieAuthor.pen_name) == slug))
         ).scalar_one_or_none()
         catalog_row = (
             await db.execute(
@@ -436,13 +443,15 @@ async def seo_indie_author_detail(slug: str, db: AsyncSession = Depends(get_db))
     else:
         description = f"Discover books by {display_name} at L30 Library."
     image = author.profile_image_url if author else None
-    return HTMLResponse(await _inject_meta(
-        f"{display_name} — Indie Author — L30 Library",
-        description,
-        canonical_url=f"{settings.frontend_url.rstrip('/')}/indie/author/{slug}",
-        og_type="article",
-        image=image or None,
-    ))
+    return HTMLResponse(
+        await _inject_meta(
+            f"{display_name} — Indie Author — L30 Library",
+            description,
+            canonical_url=f"{settings.frontend_url.rstrip('/')}/indie/author/{slug}",
+            og_type="article",
+            image=image or None,
+        )
+    )
 
 
 @router.get("/seo/indie/book/{slug}", response_class=HTMLResponse)
@@ -462,15 +471,20 @@ async def seo_indie_book_detail(slug: str, db: AsyncSession = Depends(get_db)):
                 client = get_metislib_client()
                 data = await client.get_ebook(ebook_id, entry_type="indie_ebook")
                 title = f"{data.get('title', 'Ebook')} by {data.get('author_name') or data.get('author_pen_name', 'Unknown')} | L30 Library"
-                desc = (data.get("description") or f"Borrow {data.get('title', 'this ebook')} from L30 Library.")[:200]
+                desc = (
+                    data.get("description")
+                    or f"Borrow {data.get('title', 'this ebook')} from L30 Library."
+                )[:200]
                 image = data.get("cover_url")
-                return HTMLResponse(await _inject_meta(
-                    title,
-                    desc,
-                    canonical_url=f"{settings.frontend_url.rstrip('/')}/indie/book/{slug}",
-                    og_type="article",
-                    image=image or None,
-                ))
+                return HTMLResponse(
+                    await _inject_meta(
+                        title,
+                        desc,
+                        canonical_url=f"{settings.frontend_url.rstrip('/')}/indie/book/{slug}",
+                        og_type="article",
+                        image=image or None,
+                    )
+                )
             except MetisLibError:
                 pass
             except Exception:
@@ -487,6 +501,7 @@ async def seo_indie_book_detail(slug: str, db: AsyncSession = Depends(get_db)):
 # JSON-LD so crawlers that index either consume the same data, mirroring the
 # board-meeting Event payload pattern (PR #784).
 # ---------------------------------------------------------------------------
+
 
 def _truncate_for_meta(raw: str, limit: int = 160) -> str:
     raw = (raw or "").strip()
@@ -563,9 +578,7 @@ def _course_learning_resource_jsonld(course: Course) -> dict:
     return payload
 
 
-async def _published_patron_courses(
-    db: AsyncSession, limit: int = 10
-) -> list[Course]:
+async def _published_patron_courses(db: AsyncSession, limit: int = 10) -> list[Course]:
     stmt = (
         select(Course)
         .where(Course.lifecycle_stage == CourseLifecycleStage.PUBLISHED)
@@ -638,7 +651,9 @@ async def seo_learn_catalog(db: AsyncSession = Depends(get_db)):
     try:
         top_courses = await _published_patron_courses(db, limit=10)
     except Exception:
-        logger.exception("seo_learn_catalog: DB read failed; degrading to landing without hasCourse")
+        logger.exception(
+            "seo_learn_catalog: DB read failed; degrading to landing without hasCourse"
+        )
         top_courses = []
 
     return HTMLResponse(
@@ -794,6 +809,7 @@ def _event_breadcrumb_jsonld(event: Event, *, canonical_url: str) -> dict:
 
 async def _published_upcoming_events(db: AsyncSession, limit: int = 25) -> list[Event]:
     from datetime import datetime, timezone
+
     now = datetime.now(timezone.utc)
     stmt = (
         select(Event)
@@ -824,9 +840,7 @@ async def _discover_carousel_covers(db: AsyncSession, limit: int = 2) -> list[st
 
     thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
     is_postgres = bool(getattr(db, "bind", None)) and db.bind.dialect.name == "postgresql"
-    title_order = (
-        CatalogItem.title.collate("und-x-icu") if is_postgres else CatalogItem.title
-    )
+    title_order = CatalogItem.title.collate("und-x-icu") if is_postgres else CatalogItem.title
     stmt = (
         select(CatalogItem.cover_url)
         .where(CatalogItem.created_at >= thirty_days_ago)
@@ -889,8 +903,10 @@ def _render_banned_books_body(
     anonymized public challenge stories, for crawlers and no-JS readers."""
     escaped_library = _escape(library_name or "")
     outcomes = (stats or {}).get("outcomes", {}) or {}
-    retained = outcomes.get("RETAINED", 0) + outcomes.get("RETAINED_WITH_CHANGES", 0)
-    removed = outcomes.get("REMOVED", 0)
+    retained = outcomes.get("retained", outcomes.get("RETAINED", 0)) + outcomes.get(
+        "retained_with_changes", outcomes.get("RETAINED_WITH_CHANGES", 0)
+    )
+    removed = outcomes.get("removed", outcomes.get("REMOVED", 0))
     total = (stats or {}).get("total_challenges", 0)
     pending = (stats or {}).get("pending_challenges", 0)
     resolved_this_year = (stats or {}).get("resolved_this_year", 0)
@@ -920,8 +936,7 @@ def _render_banned_books_body(
         stories_html = "".join(story_parts)
     else:
         stories_html = (
-            '<p class="challenge-story-empty">No public challenge records are '
-            "available yet.</p>"
+            '<p class="challenge-story-empty">No public challenge records are available yet.</p>'
         )
 
     return (
@@ -992,9 +1007,7 @@ async def seo_banned_books(db: AsyncSession = Depends(get_db)):
     try:
         stats = await BookChallengeService.get_statistics(db)
     except Exception:
-        logger.exception(
-            "seo_banned_books: stats lookup failed; degrading to zeroed stats"
-        )
+        logger.exception("seo_banned_books: stats lookup failed; degrading to zeroed stats")
         stats = {}
 
     try:
@@ -1042,7 +1055,9 @@ async def seo_events_list(db: AsyncSession = Depends(get_db)):
     try:
         events = await _published_upcoming_events(db, limit=25)
     except Exception:
-        logger.exception("seo_events_list: DB read failed; degrading to landing without per-event JSON-LD")
+        logger.exception(
+            "seo_events_list: DB read failed; degrading to landing without per-event JSON-LD"
+        )
         events = []
 
     json_ld_payload: list[dict] = [
@@ -1129,6 +1144,7 @@ async def seo_event_detail(event_id: int, db: AsyncSession = Depends(get_db)):
 
 def _strip_tags(raw: str) -> str:
     import re
+
     no_tags = re.sub(r"<[^>]+>", " ", raw or "")
     return re.sub(r"\s+", " ", no_tags).strip()
 
@@ -1300,9 +1316,7 @@ async def seo_blog_post_detail(slug: str, db: AsyncSession = Depends(get_db)):
 
     try:
         result = await db.execute(
-            select(BlogPost)
-            .options(selectinload(BlogPost.tags))
-            .where(BlogPost.slug == slug)
+            select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.slug == slug)
         )
         post = result.scalar_one_or_none()
     except Exception:
@@ -1326,7 +1340,9 @@ async def seo_blog_post_detail(slug: str, db: AsyncSession = Depends(get_db)):
 
     # Description fallback chain: meta_description -> tldr -> body[:160] stripped.
     raw_desc = post.meta_description or post.tldr or _strip_tags(post.body)
-    description = _truncate_for_meta(raw_desc or f"Read this post on the {library} blog.", limit=160)
+    description = _truncate_for_meta(
+        raw_desc or f"Read this post on the {library} blog.", limit=160
+    )
 
     image = _absolute_url(post.featured_image)
 
@@ -1449,7 +1465,9 @@ async def seo_learning_paths_list(db: AsyncSession = Depends(get_db)):
     try:
         paths = await _public_paths(db, statuses=("published",))
     except Exception:
-        logger.exception("seo_learning_paths_list: DB read failed; degrading to shell without ItemList")
+        logger.exception(
+            "seo_learning_paths_list: DB read failed; degrading to shell without ItemList"
+        )
         paths = []
 
     json_ld = {
@@ -1499,11 +1517,7 @@ async def seo_learning_path_detail(path_id: int, db: AsyncSession = Depends(get_
         logger.exception("seo_learning_path_detail: DB read failed; returning unmodified shell")
         return HTMLResponse(await _get_index_html())
 
-    not_findable = (
-        path is None
-        or not path.is_public
-        or path.status not in ("published", "draft")
-    )
+    not_findable = path is None or not path.is_public or path.status not in ("published", "draft")
     if not_findable:
         return HTMLResponse(
             await _inject_meta(

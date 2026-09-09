@@ -7,6 +7,7 @@ and a body snippet (mission text, stats summary, public challenge stories)
 injected into <div id="root"> so crawlers and screen-reader-without-JS users
 get meaningful content instead of an empty root div.
 """
+
 import logging
 import re
 from pathlib import Path
@@ -22,6 +23,7 @@ import app.api.v1.seo_meta as seo_meta
 # Drift validator coverage for the new placeholder
 # ---------------------------------------------------------------------------
 
+
 def test_required_placeholders_includes_root_div():
     """The body-injection target must be tracked by the drift validator so
     a Vite-side rename doesn't silently break the no-JS SSR."""
@@ -33,11 +35,13 @@ def test_drift_validator_flags_missing_root_div(caplog):
     must log ERROR on the next index.html fetch."""
     caplog.set_level(logging.ERROR, logger="app.api.v1.seo_meta")
     # Shell missing the root div but otherwise intact.
-    shell = "\n".join([
-        "<!DOCTYPE html><html><head>",
-        "<title>Library</title>",
-        "</head><body><div id=\"not-root\"></div></body></html>",
-    ])
+    shell = "\n".join(
+        [
+            "<!DOCTYPE html><html><head>",
+            "<title>Library</title>",
+            '</head><body><div id="not-root"></div></body></html>',
+        ]
+    )
     seo_meta._validate_template_placeholders(shell)
     errors = [r for r in caplog.records if r.levelno >= logging.ERROR]
     assert len(errors) == 1
@@ -51,8 +55,7 @@ def test_real_frontend_index_has_root_div():
         pytest.skip(f"frontend/index.html not at {template_path}")
     contents = template_path.read_text()
     assert '<div id="root">' in contents, (
-        "Vite shell no longer contains <div id=\"root\">; update the SSR body "
-        "injection target."
+        'Vite shell no longer contains <div id="root">; update the SSR body injection target.'
     )
 
 
@@ -60,12 +63,18 @@ def test_real_frontend_index_has_root_div():
 # Body renderer (pure-function unit tests)
 # ---------------------------------------------------------------------------
 
+
 def test_render_banned_books_body_includes_mission_text():
     """The mission copy must appear in the SSR body (this is the main value
     of the page for non-JS readers)."""
     html = seo_meta._render_banned_books_body(
         library_name="Test Public Library",
-        stats={"total_challenges": 0, "pending_challenges": 0, "resolved_this_year": 0, "outcomes": {}},
+        stats={
+            "total_challenges": 0,
+            "pending_challenges": 0,
+            "resolved_this_year": 0,
+            "outcomes": {},
+        },
         challenges=[],
     )
     assert "Intellectual Freedom" in html
@@ -82,7 +91,7 @@ def test_render_banned_books_body_includes_stats_summary():
             "total_challenges": 12,
             "pending_challenges": 3,
             "resolved_this_year": 5,
-            "outcomes": {"RETAINED": 7, "REMOVED": 2, "RETAINED_WITH_CHANGES": 1},
+            "outcomes": {"retained": 7, "removed": 2, "retained_with_changes": 1},
         },
         challenges=[],
     )
@@ -166,6 +175,7 @@ def test_render_banned_books_body_escapes_html_in_user_strings():
 # Endpoint integration
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def _stub_ssr_index_html(monkeypatch):
     """Use the real frontend/index.html template (same pattern as test_seo_indie)."""
@@ -204,18 +214,22 @@ async def test_seo_banned_books_renders_title_meta_and_body(client, _stub_ssr_in
         "reasons": {},
     }
 
-    with patch(
-        "app.services.organization_features_service.OrganizationFeaturesService.is_feature_enabled",
-        new_callable=AsyncMock,
-        return_value=True,
-    ), patch(
-        "app.services.book_challenge_service.BookChallengeService.get_statistics",
-        new_callable=AsyncMock,
-        return_value=sample_stats,
-    ), patch(
-        "app.services.book_challenge_service.BookChallengeService.list_public_challenges",
-        new_callable=AsyncMock,
-        return_value=sample_challenges,
+    with (
+        patch(
+            "app.services.organization_features_service.OrganizationFeaturesService.is_feature_enabled",
+            new_callable=AsyncMock,
+            return_value=True,
+        ),
+        patch(
+            "app.services.book_challenge_service.BookChallengeService.get_statistics",
+            new_callable=AsyncMock,
+            return_value=sample_stats,
+        ),
+        patch(
+            "app.services.book_challenge_service.BookChallengeService.list_public_challenges",
+            new_callable=AsyncMock,
+            return_value=sample_challenges,
+        ),
     ):
         resp = await client.get("/api/v1/seo/banned-books")
 
@@ -255,18 +269,22 @@ async def test_seo_banned_books_degrades_when_feature_disabled(client, _stub_ssr
 async def test_seo_banned_books_survives_stats_lookup_failure(client, _stub_ssr_index_html):
     """If the stats query raises, the page must still render with the meta
     + mission text (graceful degradation, not 500)."""
-    with patch(
-        "app.services.organization_features_service.OrganizationFeaturesService.is_feature_enabled",
-        new_callable=AsyncMock,
-        return_value=True,
-    ), patch(
-        "app.services.book_challenge_service.BookChallengeService.get_statistics",
-        new_callable=AsyncMock,
-        side_effect=RuntimeError("DB unavailable"),
-    ), patch(
-        "app.services.book_challenge_service.BookChallengeService.list_public_challenges",
-        new_callable=AsyncMock,
-        return_value=[],
+    with (
+        patch(
+            "app.services.organization_features_service.OrganizationFeaturesService.is_feature_enabled",
+            new_callable=AsyncMock,
+            return_value=True,
+        ),
+        patch(
+            "app.services.book_challenge_service.BookChallengeService.get_statistics",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("DB unavailable"),
+        ),
+        patch(
+            "app.services.book_challenge_service.BookChallengeService.list_public_challenges",
+            new_callable=AsyncMock,
+            return_value=[],
+        ),
     ):
         resp = await client.get("/api/v1/seo/banned-books")
 
