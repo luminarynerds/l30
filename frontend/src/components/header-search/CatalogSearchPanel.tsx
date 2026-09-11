@@ -282,7 +282,7 @@ export default function CatalogSearchPanel({
                 {suggestion.suggestion_type === 'author' ? (
                   <User aria-hidden="true" className="w-4 h-4 text-brand-300 shrink-0" />
                 ) : (
-                  <BookOpen aria-hidden="true" className="w-4 h-4 text-earth-400 shrink-0" />
+                  <BookOpen aria-hidden="true" className="w-4 h-4 text-earth-600 shrink-0" />
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-lsc-cream font-medium truncate" title={suggestion.title ?? ''}>{suggestion.title}</p>

@@ -122,7 +122,7 @@ export default function SiteSearchPanel({
                 onClick={() => handleSiteSuggestionClick(result)}
                 className="w-full text-left px-3 py-2 rounded-lg flex items-start gap-3 bg-earth-800 hover:bg-earth-700 transition-colors"
               >
-                <BookOpen aria-hidden="true" className="w-4 h-4 text-earth-400 shrink-0 mt-0.5" />
+                <BookOpen aria-hidden="true" className="w-4 h-4 text-earth-600 shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
                   <p className="text-lsc-cream font-medium truncate" title={result.title}>{result.title}</p>
                   {result.snippet && (

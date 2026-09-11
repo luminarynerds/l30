@@ -323,7 +323,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                 </button>
                 <form onSubmit={handleSubmit} className="flex-1" role="search">
                   <div className="relative">
-                    <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400 pointer-events-none" />
+                    <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-600 pointer-events-none" />
                     <input
                       ref={inputRef}
                       type="search"
@@ -431,13 +431,13 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                       {recentSearches.map((search) => (
                         <li key={search} className="w-full flex items-center gap-2 px-2 py-1.5 bg-earth-800 rounded-lg text-earth-100 hover:bg-earth-700 transition-colors group">
                           <button type="button" onClick={() => handleRecentSearchClick(search)} className="flex-1 flex items-center gap-3 text-left">
-                            <Clock aria-hidden="true" className="w-4 h-4 text-earth-400" />
+                            <Clock aria-hidden="true" className="w-4 h-4 text-earth-600" />
                             <span className="flex-1 truncate" title={search}>{search}</span>
                           </button>
                           <button
                             type="button"
                             onClick={(e) => handleRemoveRecentSearch(search, e)}
-                            className="p-1 text-earth-400 hover:text-earth-200 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                            className="p-1 text-earth-600 hover:text-earth-200 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                             aria-label={`Remove ${search} from recent searches`}
                           >
                             <X aria-hidden="true" className="w-4 h-4" />

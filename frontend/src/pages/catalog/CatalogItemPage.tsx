@@ -673,7 +673,7 @@ export default function CatalogItemPage(): React.ReactElement {
                               'w-6 h-6 transition-colors',
                               isFilled
                                 ? 'text-lsc-rose fill-lsc-rose'
-                                : 'text-earth-500 dark:text-earth-400 hover:text-lsc-rose/40'
+                                : 'text-earth-600 dark:text-earth-400 hover:text-lsc-rose/40'
                             )}
                             aria-hidden="true"
                           />
