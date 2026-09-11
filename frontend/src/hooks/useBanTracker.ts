@@ -65,10 +65,19 @@ export function useBanTracker() {
     return () => clearTimeout(timer)
   }, [searchQuery])
 
-  // Reset page to 1 when filters change (other than page itself).
-  useEffect(() => {
-    setPage(1)
-  }, [searchDebounced, selectedState, selectedBanType, selectedReason, selectedSource])
+  const appliedSearch = searchDebounced.trim()
+  const filterValues = [appliedSearch, selectedState, selectedBanType, selectedReason, selectedSource]
+  const [previousRequest, setPreviousRequest] = useState({ filters: filterValues, page })
+  const filtersChanged = filterValues.some((value, index) => value !== previousRequest.filters[index])
+
+  // Adjust before effects run so changed filters never fetch the previous page.
+  if (filtersChanged || previousRequest.page !== page) {
+    const nextPage = filtersChanged ? 1 : page
+    setPreviousRequest({ filters: filterValues, page: nextPage })
+    if (page !== nextPage) setPage(nextPage)
+    setReportsLoading(true)
+    setReportsError(null)
+  }
 
   // Sync URL params from debounced filter values + current page.
   // Skip the first render so we don't churn the URL on mount with already-present params.
@@ -79,14 +88,14 @@ export function useBanTracker() {
       return
     }
     const next = new URLSearchParams()
-    if (searchDebounced.trim()) next.set(P_Q, searchDebounced.trim())
+    if (appliedSearch) next.set(P_Q, appliedSearch)
     if (selectedState) next.set(P_STATE, selectedState)
     if (selectedBanType) next.set(P_BAN_TYPE, selectedBanType)
     if (selectedReason) next.set(P_REASON, selectedReason)
     if (selectedSource) next.set(P_SOURCE, selectedSource)
     if (page > 1) next.set(P_PAGE, String(page))
     setSearchParams(next, { replace: true })
-  }, [searchDebounced, selectedState, selectedBanType, selectedReason, selectedSource, page, setSearchParams])
+  }, [appliedSearch, selectedState, selectedBanType, selectedReason, selectedSource, page, setSearchParams])
 
   useEffect(() => {
     let cancelled = false
@@ -137,36 +146,44 @@ export function useBanTracker() {
     return () => { cancelled = true }
   }, [])
 
-  const loadReports = useCallback(async () => {
-    setReportsLoading(true)
-    setReportsError(null)
-    try {
-      const params = new URLSearchParams()
-      params.set('page', String(page))
-      params.set('per_page', String(PER_PAGE))
-      if (selectedState) params.set('state', selectedState)
-      if (selectedBanType) params.set('ban_type', selectedBanType)
-      if (selectedReason) params.set('reason_category', selectedReason)
-      if (selectedSource) params.set('source', selectedSource)
-      if (searchDebounced.trim()) params.set('search', searchDebounced.trim())
+  const reportRequestId = useRef(0)
+  const fetchReports = useCallback(() => {
+    const requestId = ++reportRequestId.current
+    const params = new URLSearchParams()
+    params.set('page', String(page))
+    params.set('per_page', String(PER_PAGE))
+    if (selectedState) params.set('state', selectedState)
+    if (selectedBanType) params.set('ban_type', selectedBanType)
+    if (selectedReason) params.set('reason_category', selectedReason)
+    if (selectedSource) params.set('source', selectedSource)
+    if (appliedSearch) params.set('search', appliedSearch)
 
-      const data: BanReportsResponse = await api.get(
-        `${API_BASE}/ban-tracker/public/reports?${params.toString()}`
-      )
+    return api.get<BanReportsResponse>(
+      `${API_BASE}/ban-tracker/public/reports?${params.toString()}`
+    ).then(data => {
+      if (requestId !== reportRequestId.current) return
       setReports(data.items)
       setTotalPages(data.pages)
       setTotalReports(data.total)
-    } catch (err: unknown) {
+    }).catch((err: unknown) => {
+      if (requestId !== reportRequestId.current) return
       const e = err as { message?: string }
       setReportsError(e?.message ?? 'Failed to load reports')
-    } finally {
-      setReportsLoading(false)
-    }
-  }, [page, selectedState, selectedBanType, selectedReason, selectedSource, searchDebounced])
+    }).finally(() => {
+      if (requestId === reportRequestId.current) setReportsLoading(false)
+    })
+  }, [page, selectedState, selectedBanType, selectedReason, selectedSource, appliedSearch])
 
   useEffect(() => {
-    loadReports()
-  }, [loadReports])
+    void fetchReports()
+    return () => { reportRequestId.current += 1 }
+  }, [fetchReports])
+
+  const loadReports = useCallback(() => {
+    setReportsLoading(true)
+    setReportsError(null)
+    return fetchReports()
+  }, [fetchReports])
 
   const hasActiveFilters = !!(selectedState || selectedBanType || selectedReason || selectedSource || searchQuery)
 
