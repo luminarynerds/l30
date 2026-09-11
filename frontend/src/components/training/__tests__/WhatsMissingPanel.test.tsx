@@ -1,9 +1,10 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { vi } from 'vitest'
+import type { AuthoringModule } from '@/lib/authoring-checks'
 import WhatsMissingPanel from '../WhatsMissingPanel'
 
 const baseCourse = { title: 'C', thumbnail_url: '', access_level: 'patron', difficulty: 'beginner' }
-const baseModules: any[] = []
+const baseModules: AuthoringModule[] = []
 
 // The global test setup mounts a vi.fn()-based localStorage mock that doesn't
 // actually persist values. Wire a Map-backed store per test so dismiss/snooze

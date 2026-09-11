@@ -7,6 +7,8 @@ import { render, screen, waitFor } from "./utils/test-utils"
 import userEvent from "@testing-library/user-event"
 import { BrowserRouter, MemoryRouter } from "react-router-dom"
 import { ReactNode } from "react"
+import { createMockAuth } from './utils/auth-fixtures'
+import { mockUser, mockOrganizationFeatures } from './utils/mock-helpers'
 import AccountPage from "../pages/AccountPage"
 import { AuthProvider } from "../contexts/AuthContext"
 import { useAuth } from "@/contexts/AuthContext"
@@ -16,6 +18,7 @@ vi.mock('@/contexts/OrganizationFeaturesContext', async () => {
   const actual = await vi.importActual<typeof import('@/contexts/OrganizationFeaturesContext')>(
     '@/contexts/OrganizationFeaturesContext'
   )
+  const { mockOrganizationFeatures } = await import('./utils/mock-helpers')
   return {
     ...actual,
     // Default: all flags on, no items culled. Per-test calls override with
@@ -23,7 +26,7 @@ vi.mock('@/contexts/OrganizationFeaturesContext', async () => {
     // working default here prevents existing authenticated tests from
     // crashing on `undefined` once AccountPage starts calling the hook.
     useOrganizationFeatures: vi.fn(() => ({
-      features: {} as any,
+      features: { ...mockOrganizationFeatures },
       loading: false,
       isFeatureEnabled: () => true,
       refresh: vi.fn(),
@@ -326,17 +329,16 @@ describe("AccountPage", () => {
   })
 })
 
-const featuresAllOn = {
-  features: { volunteers_enabled: true, events_enabled: true, family_card_enabled: true, indie_platform_enabled: true, notifications_enabled: true },
+const featuresAllOn: ReturnType<typeof useOrganizationFeatures> = {
+  features: { ...mockOrganizationFeatures, volunteers_enabled: true },
   loading: false,
   isFeatureEnabled: (_k: string) => true,
-  refresh: vi.fn(),
   refetch: vi.fn(),
 }
 
-const featuresVolunteerOff = {
+const featuresVolunteerOff: ReturnType<typeof useOrganizationFeatures> = {
   ...featuresAllOn,
-  features: { ...featuresAllOn.features, volunteers_enabled: false },
+  features: { ...mockOrganizationFeatures, volunteers_enabled: false },
   isFeatureEnabled: (k: string) => k !== 'volunteers_enabled',
 }
 
@@ -344,28 +346,15 @@ describe('AccountPage flag cascade', () => {
   beforeEach(() => {
     // Provide an authenticated user for these tests (the existing setup
     // mocks useAuth as unauthenticated by default).
-    vi.mocked(useAuth).mockReturnValue({
-      user: { id: 1, first_name: 'Test', last_name: 'Patron', email: 't@x', role: 'patron', indie_author: false, library_card: '0001' } as any,
+    vi.mocked(useAuth).mockReturnValue(createMockAuth({
+      user: { ...mockUser, id: 1, first_name: 'Test', last_name: 'Patron', email: 't@x', role: 'patron', indie_author: null, library_card: '0001' },
       token: 'tok',
-      isLoading: false,
       isAuthenticated: true,
-      sessionExpired: false,
-      clearSessionExpired: vi.fn(),
-      login: vi.fn(),
-      register: vi.fn(),
-      logout: vi.fn(),
-      updateProfile: vi.fn(),
-      refreshUser: vi.fn(),
-      showTimeoutWarning: false,
-      timeoutSeconds: 0,
-      dismissTimeoutWarning: vi.fn(),
-      extendSession: vi.fn(),
-      getSessionDuration: vi.fn(() => null),
-    } as any)
+    }))
   })
 
   it('hides the Volunteer tab when volunteers_enabled is false', async () => {
-    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff as any)
+    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff)
 
     render(
       <BrowserRouter>
@@ -379,7 +368,7 @@ describe('AccountPage flag cascade', () => {
   })
 
   it('falls activeTab back to overview when the active flag flips off', async () => {
-    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresAllOn as any)
+    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresAllOn)
 
     const { rerender } = render(
       <MemoryRouter initialEntries={['/account?tab=volunteer']}>
@@ -396,7 +385,7 @@ describe('AccountPage flag cascade', () => {
     })
 
     // Flag flips off mid-session.
-    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff as any)
+    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff)
     rerender(
       <MemoryRouter initialEntries={['/account?tab=volunteer']}>
         <AccountPage />
@@ -411,7 +400,7 @@ describe('AccountPage flag cascade', () => {
   })
 
   it('does not mount the volunteer panel when ?tab=volunteer is bookmarked but volunteers_enabled is false', async () => {
-    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff as any)
+    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff)
 
     render(
       <MemoryRouter initialEntries={['/account?tab=volunteer']}>
@@ -434,7 +423,7 @@ describe('AccountPage flag cascade', () => {
     // in the section to be flagged off, which isn't currently achievable for
     // the My Library section (checkouts/holds/overview are unflagged) —
     // assert instead that the volunteer item drops while the heading stays.
-    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff as any)
+    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff)
 
     render(
       <BrowserRouter>

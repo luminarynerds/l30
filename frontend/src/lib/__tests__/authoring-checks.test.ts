@@ -129,7 +129,7 @@ describe('parseMissingAltImages — markdown alt-text scanner', () => {
 
   it('returns empty array on non-string input', () => {
     expect(parseMissingAltImages('')).toEqual([])
-    expect(parseMissingAltImages(null as any)).toEqual([])
-    expect(parseMissingAltImages(undefined as any)).toEqual([])
+    expect(parseMissingAltImages(null)).toEqual([])
+    expect(parseMissingAltImages(undefined)).toEqual([])
   })
 })

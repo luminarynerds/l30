@@ -17,7 +17,7 @@
  */
 
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { render, screen, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
@@ -97,7 +97,7 @@ import { BrandingProvider } from '@/contexts/BrandingContext'
 let lastLocationSearch = ''
 function LocationProbe() {
   const loc = useLocation()
-  lastLocationSearch = loc.search
+  useEffect(() => { lastLocationSearch = loc.search }, [loc.search])
   return null
 }
 

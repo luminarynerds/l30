@@ -16,6 +16,8 @@ vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
 vi.mock('@/hooks/useAllHubFavorites', () => ({ useAllHubFavorites: () => ({ favoritePaths: [], isLoading: false }) }))
 vi.mock('@/hooks/usePendingFlagCount', () => ({ usePendingFlagCount: () => 3 }))
 
+import { createMockAuth } from '@/__tests__/utils/auth-fixtures'
+import { mockUser } from '@/__tests__/utils/mock-helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { clearUIStateCache } from '@/hooks/usePersistedState'
 import { UnifiedStaffSidebar } from '../UnifiedStaffSidebar'
@@ -23,10 +25,10 @@ import { UnifiedStaffSidebar } from '../UnifiedStaffSidebar'
 const store = new Map<string, string>()
 beforeEach(() => {
   store.clear(); clearUIStateCache()
-  vi.mocked(useAuth).mockReturnValue({
-    user: { id: 1, role: 'staff', is_board_member: false } as any,
+  vi.mocked(useAuth).mockReturnValue(createMockAuth({
+    user: { ...mockUser, id: 1, role: 'staff', is_board_member: false },
     token: 't', isLoading: false, isAuthenticated: true,
-  } as any)
+  }))
   vi.mocked(localStorage.getItem).mockImplementation((k) => store.get(k) ?? null)
   vi.mocked(localStorage.setItem).mockImplementation((k, v) => { store.set(k, v) })
   vi.mocked(localStorage.removeItem).mockImplementation((k) => { store.delete(k) })

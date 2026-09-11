@@ -32,14 +32,16 @@ vi.mock('../../components/staff/FocusTimeAnalyticsDashboard', () => ({
   FocusTimeAnalyticsDashboard: () => <div>Analytics content</div>,
 }))
 
+import { createMockAuth } from '@/__tests__/utils/auth-fixtures'
+import { mockUser } from '@/__tests__/utils/mock-helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import StaffFocusTimePage from '../StaffFocusTimePage'
 
-const setRole = (role: string) => {
-  vi.mocked(useAuth).mockReturnValue({
-    user: { id: 1, role } as any,
+const setRole = (role: typeof mockUser.role) => {
+  vi.mocked(useAuth).mockReturnValue(createMockAuth({
+    user: { ...mockUser, id: 1, role },
     token: 't', isLoading: false, isAuthenticated: true,
-  } as any)
+  }))
 }
 
 const renderPage = () =>

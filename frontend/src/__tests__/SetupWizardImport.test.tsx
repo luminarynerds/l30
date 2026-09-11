@@ -20,7 +20,7 @@ describe('applyPlanToConfig', () => {
       ai_prefs: { model: 'x', temperature: 0.5, system_prompt: '', guardrails: {} },
       ils: { source_system: 'koha' as const, field_mapping: {}, options: { migrate_patrons: true, migrate_catalog: true, migrate_checkouts: false, migrate_fines: false } },
     }
-    const next = applyPlanToConfig(base, plan as any)
+    const next = applyPlanToConfig(base, plan)
     expect(next.library_name).toBe('SCPL')
     expect(next.feature_preset).toBe('full')
     expect(next.admin_email).toBe('')

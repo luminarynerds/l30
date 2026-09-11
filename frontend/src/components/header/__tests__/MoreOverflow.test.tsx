@@ -20,7 +20,7 @@ import type { NavGroup } from '../navConfig'
 // → budget with More = 250-60 = 190 → fits 1 item (100), 2nd (200) does not.
 let lastROCallback: ResizeObserverCallback | null = null
 const mockResizeObserver = () => {
-  class RO {
+  class RO implements ResizeObserver {
     cb: ResizeObserverCallback
     constructor(cb: ResizeObserverCallback) {
       this.cb = cb
@@ -30,7 +30,7 @@ const mockResizeObserver = () => {
     unobserve() {}
     disconnect() {}
   }
-  ;(globalThis as any).ResizeObserver = RO
+  vi.stubGlobal('ResizeObserver', RO)
 }
 
 const isActive = () => false

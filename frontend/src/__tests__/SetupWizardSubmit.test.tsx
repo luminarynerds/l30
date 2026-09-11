@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-const calls: any[] = []
+import type { RequestOptions } from '@/lib/api-client'
+
+const calls: Array<{ path: string; opts: RequestOptions }> = []
 vi.mock('@/lib/api-client', () => ({
-  fetchApi: vi.fn(async (path: string, opts?: any) => {
+  fetchApi: vi.fn(async (path: string, opts: RequestOptions = {}) => {
     calls.push({ path, opts })
     // /setup/admin returns the founding admin's access token
     return path === '/setup/admin' ? { access_token: 'founding-admin-token' } : {}
@@ -27,7 +29,7 @@ describe('setup wizard submit sequence', () => {
   beforeEach(() => { calls.length = 0 })
   it('posts the /setup/* bootstrap sequence in order', async () => {
     const { fetchApi } = await import('@/lib/api-client')
-    await buildSubmitSequence(config, aiPrefs, fetchApi as any)
+    await buildSubmitSequence(config, aiPrefs, fetchApi)
     expect(calls.map(c => `${c.opts?.method ?? 'GET'} ${c.path}`)).toEqual([
       'POST /setup/admin',
       'POST /setup/library-info',
@@ -36,16 +38,16 @@ describe('setup wizard submit sequence', () => {
       'POST /setup/ai',
       'POST /setup/complete',
     ])
-    const admin = JSON.parse(calls[0].opts.body)
+    const admin = JSON.parse(String(calls[0]!.opts.body))
     expect(admin).toEqual(expect.objectContaining({ first_name: 'Moira', last_name: 'Rose', email: 'moira@scpl.test' }))
     // Every post-admin step carries the founding admin's token (the
     // endpoints are admin-gated once an admin account exists)
     for (const c of calls.slice(1)) {
       expect(c.opts.token, `${c.path} must send the founding admin token`).toBe('founding-admin-token')
     }
-    const feats = JSON.parse(calls[3].opts.body)
+    const feats = JSON.parse(String(calls[3]!.opts.body))
     expect(feats).toEqual({ preset: 'small_library', overrides: { events_enabled: true } })
-    const ai = JSON.parse(calls[4].opts.body)
+    const ai = JSON.parse(String(calls[4]!.opts.body))
     expect(ai).toEqual(expect.objectContaining({ model: 'qwen2.5:0.5b' }))
   })
 })

@@ -17,15 +17,17 @@ vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
 vi.mock('@/hooks/usePendingFlagCount', () => ({ usePendingFlagCount: () => 0 }))
 vi.mock('@/hooks/useAllHubFavorites', () => ({ useAllHubFavorites: () => ({ favoritePaths: [], isLoading: false }) }))
 
+import { createMockAuth } from '@/__tests__/utils/auth-fixtures'
+import { mockUser } from '@/__tests__/utils/mock-helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { clearUIStateCache } from '@/hooks/usePersistedState'
 import { UnifiedStaffSidebar } from '../UnifiedStaffSidebar'
 
-const setRole = (role: string) => {
-  vi.mocked(useAuth).mockReturnValue({
-    user: { id: 1, role, is_board_member: false } as any,
+const setRole = (role: typeof mockUser.role) => {
+  vi.mocked(useAuth).mockReturnValue(createMockAuth({
+    user: { ...mockUser, id: 1, role, is_board_member: false },
     token: 't', isLoading: false, isAuthenticated: true,
-  } as any)
+  }))
 }
 
 const store = new Map<string, string>()

@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import type { AcquisitionRationale } from '@/types/acquisitionRationale'
 import { ChallengeRationaleViewer } from '@/components/challenges/ChallengeRationaleViewer'
 
 const STRINGS: Record<string, string> = {
@@ -36,7 +37,7 @@ vi.mock('@/i18n', () => ({
   }),
 }))
 
-const baseRationale = {
+const baseRationale: AcquisitionRationale = {
   id: 1,
   catalog_item_id: 5,
   created_by_id: null,
@@ -51,7 +52,7 @@ const baseRationale = {
   secondary_use_case_slugs: [],
   weeding_condition: 'signal_persistence',
   weeding_signal_note: null,
-  anticipated_challenge_reasons: ['lgbtq_content'] as const,
+  anticipated_challenge_reasons: ['lgbtq_content'],
   anticipated_challenge_acknowledged: true,
   patron_visible: false,
   public_summary: null,
@@ -61,8 +62,7 @@ describe('ChallengeRationaleViewer', () => {
   it('shows rationale fields when present', () => {
     render(
       <ChallengeRationaleViewer
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        rationale={baseRationale as any}
+        rationale={baseRationale}
         challengeReason="lgbtq_content"
       />,
     )
@@ -81,7 +81,7 @@ describe('ChallengeRationaleViewer', () => {
           {
             ...baseRationale,
             anticipated_challenge_reasons: ['violence'],
-          } as any
+          }
         }
         challengeReason="lgbtq_content"
       />,
@@ -103,8 +103,7 @@ describe('ChallengeRationaleViewer', () => {
   it('omits policy clause section when null', () => {
     render(
       <ChallengeRationaleViewer
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        rationale={{ ...baseRationale, policy_clause: null } as any}
+        rationale={{ ...baseRationale, policy_clause: null }}
         challengeReason="lgbtq_content"
       />,
     )

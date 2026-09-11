@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, userEvent } from '@/__tests__/utils/test-utils'
+import type { AnnualReport } from '@/api/annual-reports-api'
 import { ApiError } from '@/lib/api-client'
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -44,14 +45,15 @@ vi.mock('@/api/annual-reports-api', () => ({
 import ReportDetailsModal from '../ReportDetailsModal'
 
 
-const baseReport = {
+const baseReport: AnnualReport = {
   id: 7,
   fiscal_year: 2025,
   state_code: 'OH',
   library_name: 'Little Schitt Creek Library',
   status: 'generated',
   is_validated: false,
-} as any
+  generated_at: '2025-07-01T00:00:00Z',
+}
 
 describe('ReportDetailsModal — certify flow', () => {
   beforeEach(() => vi.clearAllMocks())
