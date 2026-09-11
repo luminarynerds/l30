@@ -379,4 +379,113 @@ describe("useHubFavorites", () => {
     expect(result.current.sidebar.favoritePaths).toEqual(success ? ["/staff/reports"] : []);
     expect(apiCalls.filter((call) => call.method === "GET")).toHaveLength(initialGets + (success ? 1 : 0));
   });
+
+  it.each(["save-first", "load-first"])(
+    "merges untouched favorites without overwriting a newer add (%s)",
+    async (order) => {
+      const load = deferred<typeof reportFavorite[]>();
+      const save = deferred<unknown>();
+      apiSpy.mockReturnValueOnce(load.promise).mockReturnValueOnce(save.promise);
+      const { result } = renderHook(() => useHubFavorites("report-hub"));
+      let toggle!: Promise<void>;
+      act(() => { toggle = result.current.toggle("/staff/reports"); });
+      expect(result.current.isFavorite("/staff/reports")).toBe(true);
+
+      if (order === "save-first") {
+        await act(async () => { save.resolve(reportFavorite); await toggle; });
+      }
+      await act(async () => {
+        load.resolve([{ ...reportFavorite, id: "2", item_path: "/staff/fines" }]);
+      });
+      expect(result.current.isLoading).toBe(false);
+      expect([...result.current.favorites].sort()).toEqual(["/staff/fines", "/staff/reports"]);
+
+      if (order === "load-first") {
+        await act(async () => { save.resolve(reportFavorite); await toggle; });
+      }
+      expect(result.current.isFavorite("/staff/reports")).toBe(true);
+      expect(apiCalls.map((call) => call.method)).toEqual(["GET", "POST"]);
+    },
+  );
+
+  it.each(["save-first", "load-first"])(
+    "a failed initial save reveals the loaded value for that item (%s)",
+    async (order) => {
+      const load = deferred<typeof reportFavorite[]>();
+      const save = deferred<unknown>();
+      apiSpy.mockReturnValueOnce(load.promise).mockReturnValueOnce(save.promise);
+      const { result } = renderHook(() => useHubFavorites("report-hub"));
+      let toggle!: Promise<void>;
+      act(() => { toggle = result.current.toggle("/staff/reports"); });
+
+      if (order === "save-first") {
+        await act(async () => { save.reject(new Error("save failed")); await toggle; });
+        expect(result.current.isFavorite("/staff/reports")).toBe(false);
+      }
+      await act(async () => { load.resolve([reportFavorite]); });
+      if (order === "load-first") {
+        await act(async () => { save.reject(new Error("save failed")); await toggle; });
+      }
+      expect(result.current.isLoading).toBe(false);
+      expect(result.current.isFavorite("/staff/reports")).toBe(true);
+    },
+  );
+
+  it("keeps a successful save when the initial lookup fails", async () => {
+    const load = deferred<typeof reportFavorite[]>();
+    apiSpy.mockReturnValueOnce(load.promise).mockResolvedValueOnce(reportFavorite);
+    const { result } = renderHook(() => useHubFavorites("report-hub"));
+
+    await act(() => result.current.toggle("/staff/reports"));
+    await act(async () => { load.reject(new Error("load failed")); });
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.isFavorite("/staff/reports")).toBe(true);
+  });
+
+  it("keeps a pending add after a load failure but rolls it back if saving fails", async () => {
+    const load = deferred<typeof reportFavorite[]>();
+    const save = deferred<unknown>();
+    apiSpy.mockReturnValueOnce(load.promise).mockReturnValueOnce(save.promise);
+    const { result } = renderHook(() => useHubFavorites("report-hub"));
+    let toggle!: Promise<void>;
+    act(() => { toggle = result.current.toggle("/staff/reports"); });
+
+    await act(async () => { load.reject(new Error("load failed")); });
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.isFavorite("/staff/reports")).toBe(true);
+
+    await act(async () => { save.reject(new Error("save failed")); await toggle; });
+    expect(result.current.favorites.size).toBe(0);
+  });
+
+  it.each([
+    { snapshotHasItem: true, removeSucceeds: true },
+    { snapshotHasItem: true, removeSucceeds: false },
+    { snapshotHasItem: false, removeSucceeds: false },
+  ])(
+    "keeps the latest removal or restores the prior save ($snapshotHasItem, $removeSucceeds)",
+    async ({ snapshotHasItem, removeSucceeds }) => {
+      const load = deferred<typeof reportFavorite[]>();
+      const removal = deferred<null>();
+      apiSpy.mockReturnValueOnce(load.promise).mockResolvedValueOnce(reportFavorite)
+        .mockReturnValueOnce(removal.promise);
+      const { result } = renderHook(() => useHubFavorites("report-hub"));
+      await act(() => result.current.toggle("/staff/reports"));
+      let toggle!: Promise<void>;
+      act(() => { toggle = result.current.toggle("/staff/reports"); });
+
+      await act(async () => { load.resolve(snapshotHasItem ? [reportFavorite] : []); });
+      expect(result.current.isFavorite("/staff/reports")).toBe(false);
+      expect(result.current.isLoading).toBe(false);
+
+      await act(async () => {
+        if (removeSucceeds) removal.resolve(null);
+        else removal.reject(new Error("remove failed"));
+        await toggle;
+      });
+      expect(result.current.isFavorite("/staff/reports")).toBe(!removeSucceeds);
+      expect(apiCalls.map((call) => call.method)).toEqual(["GET", "POST", "DELETE"]);
+    },
+  );
 });

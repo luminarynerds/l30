@@ -26,10 +26,11 @@ export function useHubFavorites(hubSlug: string): UseHubFavoritesResult {
   const userId = user?.id ?? null;
   const [state, setState] = useState(() => ({
     scope: { isAuthenticated, userId, hubSlug },
-    favorites: new Set<string>(),
+    loadedFavorites: new Set<string>(),
+    overrides: new Map<string, boolean>(),
     isLoading: isAuthenticated && Boolean(hubSlug),
   }));
-  const { scope, favorites, isLoading } = state;
+  const { scope, loadedFavorites, overrides, isLoading } = state;
   // A new scope also invalidates pending saves, even when returning to a hub.
   if (
     scope.isAuthenticated !== isAuthenticated ||
@@ -38,10 +39,22 @@ export function useHubFavorites(hubSlug: string): UseHubFavoritesResult {
   ) {
     setState({
       scope: { isAuthenticated, userId, hubSlug },
-      favorites: new Set(),
+      loadedFavorites: new Set(),
+      overrides: new Map(),
       isLoading: isAuthenticated && Boolean(hubSlug),
     });
   }
+
+  // The initial snapshot cannot overwrite newer local choices. Removing an
+  // override on save failure reveals the loaded value, even if it arrived late.
+  const favorites = useMemo(() => {
+    const next = new Set(loadedFavorites);
+    for (const [itemPath, favorite] of overrides) {
+      if (favorite) next.add(itemPath);
+      else next.delete(itemPath);
+    }
+    return next;
+  }, [loadedFavorites, overrides]);
 
   const inFlightRef = useRef(new WeakMap<typeof scope, Set<string>>());
 
@@ -57,15 +70,15 @@ export function useHubFavorites(hubSlug: string): UseHubFavoritesResult {
         if (cancelled) return;
         setState((prev) => prev.scope === scope ? {
           ...prev,
-          favorites: new Set((rows ?? []).map((r) => r.item_path)),
+          loadedFavorites: new Set((rows ?? []).map((r) => r.item_path)),
           isLoading: false,
         } : prev);
       })
       .catch(() => {
         if (cancelled) return;
-        // Swallow load errors: the star UI just stays empty.
+        // A failed lookup must not discard optimistic or already-saved choices.
         setState((prev) => prev.scope === scope ? {
-          ...prev, favorites: new Set(), isLoading: false,
+          ...prev, loadedFavorites: new Set(), isLoading: false,
         } : prev);
       });
     return () => {
@@ -90,13 +103,13 @@ export function useHubFavorites(hubSlug: string): UseHubFavoritesResult {
       inFlight.add(itemPath);
 
       const wasFavorite = favorites.has(itemPath);
+      const previousOverride = overrides.get(itemPath);
       // Optimistic update
       setState((prev) => {
         if (prev.scope !== scope) return prev;
-        const next = new Set(prev.favorites);
-        if (wasFavorite) next.delete(itemPath);
-        else next.add(itemPath);
-        return { ...prev, favorites: next };
+        const next = new Map(prev.overrides);
+        next.set(itemPath, !wasFavorite);
+        return { ...prev, overrides: next };
       });
 
       try {
@@ -118,16 +131,16 @@ export function useHubFavorites(hubSlug: string): UseHubFavoritesResult {
         // Roll back
         setState((prev) => {
           if (prev.scope !== scope) return prev;
-          const next = new Set(prev.favorites);
-          if (wasFavorite) next.add(itemPath);
-          else next.delete(itemPath);
-          return { ...prev, favorites: next };
+          const next = new Map(prev.overrides);
+          if (previousOverride === undefined) next.delete(itemPath);
+          else next.set(itemPath, previousOverride);
+          return { ...prev, overrides: next };
         });
       } finally {
         inFlight.delete(itemPath);
       }
     },
-    [favorites, scope],
+    [favorites, overrides, scope],
   );
 
   return useMemo(
