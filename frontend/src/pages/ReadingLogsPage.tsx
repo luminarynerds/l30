@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen, Loader2, TrendingUp, Award, Calendar, Trophy, Star, RefreshCw, AlertCircle } from 'lucide-react'
 import { getMyRegistrations, getProgramProgress } from '@/api/api'
@@ -16,7 +16,6 @@ export default function ReadingLogsPage(): React.ReactElement {
   const { token, isAuthenticated } = useAuth()
   const [selectedRegistrationId, setSelectedRegistrationId] = useState<number | null>(null)
   const [showForm, setShowForm] = useState(false)
-  const previousProgressRef = useRef<typeof progress>(null)
 
   // Fetch user registrations
   const { data: registrations = [], isLoading: isLoadingRegistrations, error: registrationsError, refetch: refetchRegistrations } = useQuery({
@@ -33,11 +32,12 @@ export default function ReadingLogsPage(): React.ReactElement {
     enabled: isAuthenticated && !!token && !!selectedRegistrationId,
   })
 
-  // Keep reference to previous progress for smooth transitions
-  if (progress) {
-    previousProgressRef.current = progress
+  // Retain successful progress while another registration loads or fails.
+  const [previousProgress, setPreviousProgress] = useState<typeof progress>(null)
+  if (progress && progress !== previousProgress) {
+    setPreviousProgress(progress)
   }
-  const displayProgress = progress || previousProgressRef.current
+  const displayProgress = progress || previousProgress
 
   if (!isAuthenticated) {
     return (

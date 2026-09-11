@@ -21,7 +21,7 @@ interface AIContentGeneratorProps {
 }
 
 export default function AIContentGenerator({ onContentGenerated }: AIContentGeneratorProps) {
-  const gen = useAIGeneration({ onContentGenerated })
+  const { instructionsRef, newTemplateLabelRef, ...gen } = useAIGeneration({ onContentGenerated })
 
   return (
     <div className="space-y-6">
@@ -62,7 +62,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
           </label>
           <textarea
             id="ai-instructions"
-            ref={gen.instructionsRef}
+            ref={instructionsRef}
             required
             rows={4}
             value={gen.instructions}
@@ -80,7 +80,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
           setShowSaveTemplate={gen.setShowSaveTemplate}
           newTemplateLabel={gen.newTemplateLabel}
           setNewTemplateLabel={gen.setNewTemplateLabel}
-          newTemplateLabelRef={gen.newTemplateLabelRef}
+          newTemplateLabelRef={newTemplateLabelRef}
           onApplyTemplate={gen.handleApplyTemplate}
           onSaveTemplate={gen.handleSaveTemplate}
           onDeleteTemplate={gen.handleDeleteTemplate}
