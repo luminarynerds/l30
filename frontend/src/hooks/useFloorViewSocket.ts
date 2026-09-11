@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getAccessToken } from '../utils/tokenStore'
 import { API_BASE } from '../api/types'
 
@@ -43,7 +43,11 @@ function buildSocketUrl(): string {
 export function useFloorViewSocket(onEvent: (event: FloorEvent) => void) {
   const [status, setStatus] = useState<FloorSocketStatus>('connecting')
   const onEventRef = useRef(onEvent)
-  onEventRef.current = onEvent
+  // Socket events must see only callbacks from committed renders.
+  useLayoutEffect(() => {
+    onEventRef.current = onEvent
+  }, [onEvent])
+
 
   useEffect(() => {
     let socket: WebSocket | null = null

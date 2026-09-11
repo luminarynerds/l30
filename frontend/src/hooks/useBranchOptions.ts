@@ -22,7 +22,6 @@ export function useBranchOptions(): UseBranchOptionsResult {
 
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
     listBranches({ active_only: true })
       .then(data => {
         if (cancelled) return

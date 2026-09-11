@@ -25,7 +25,7 @@ export function useBanTracker() {
   // Initial values are read once from URL; subsequent updates flow through local setters,
   // which write to both local state AND searchParams. We do NOT echo searchParams back into
   // local state on every render — that would create a write/read loop.
-  const initial = useRef({
+  const [initial] = useState(() => ({
     q: searchParams.get(P_Q) ?? '',
     state: searchParams.get(P_STATE) ?? '',
     banType: searchParams.get(P_BAN_TYPE) ?? '',
@@ -35,7 +35,7 @@ export function useBanTracker() {
       const n = parseInt(searchParams.get(P_PAGE) ?? '1', 10)
       return Number.isFinite(n) && n > 0 ? n : 1
     })(),
-  })
+  }))
 
   const [stats, setStats] = useState<BanStats | null>(null)
   const [statsLoading, setStatsLoading] = useState(true)
@@ -44,19 +44,19 @@ export function useBanTracker() {
   const [reports, setReports] = useState<BanReport[]>([])
   const [reportsLoading, setReportsLoading] = useState(true)
   const [reportsError, setReportsError] = useState<string | null>(null)
-  const [page, setPage] = useState(initial.current.page)
+  const [page, setPage] = useState(initial.page)
   const [totalPages, setTotalPages] = useState(1)
   const [totalReports, setTotalReports] = useState(0)
 
   const [catalogMatches, setCatalogMatches] = useState<BanReport[]>([])
   const [mostBanned, setMostBanned] = useState<MostBannedBook[]>([])
 
-  const [searchQuery, setSearchQuery] = useState(initial.current.q)
-  const [selectedState, setSelectedState] = useState(initial.current.state)
-  const [selectedBanType, setSelectedBanType] = useState(initial.current.banType)
-  const [selectedReason, setSelectedReason] = useState(initial.current.reason)
-  const [selectedSource, setSelectedSource] = useState(initial.current.source)
-  const [searchDebounced, setSearchDebounced] = useState(initial.current.q)
+  const [searchQuery, setSearchQuery] = useState(initial.q)
+  const [selectedState, setSelectedState] = useState(initial.state)
+  const [selectedBanType, setSelectedBanType] = useState(initial.banType)
+  const [selectedReason, setSelectedReason] = useState(initial.reason)
+  const [selectedSource, setSelectedSource] = useState(initial.source)
+  const [searchDebounced, setSearchDebounced] = useState(initial.q)
 
   useEffect(() => {
     const timer = setTimeout(() => {
