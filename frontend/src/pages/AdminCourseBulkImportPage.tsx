@@ -388,7 +388,7 @@ export default function AdminCourseBulkImportPage() {
             />
 
             {parseError && (
-              <div className="flex items-start gap-2 mt-3 p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg text-status-danger-600 dark:text-status-danger-400">
+              <div className="flex items-start gap-2 mt-3 p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg text-status-danger-700 dark:text-status-danger-400">
                 <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
                 <p className="text-sm">{parseError}</p>
               </div>

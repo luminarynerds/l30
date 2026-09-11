@@ -310,9 +310,9 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     className="p-4 flex items-center gap-4"
                   >
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
-                      index === 0 ? 'bg-status-warning-500 text-status-warning-900 dark:text-status-warning-200' :
-                      index === 1 ? 'bg-earth-400 text-lsc-dark dark:text-lsc-cream' :
-                      index === 2 ? 'bg-status-warning-600 text-status-warning-100' :
+                      index === 0 ? 'bg-status-warning-400 text-status-warning-900' :
+                      index === 1 ? 'bg-earth-400 text-earth-900' :
+                      index === 2 ? 'bg-status-warning-700 text-status-warning-100' :
                       'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
                     }`}>
                       {entry.rank}

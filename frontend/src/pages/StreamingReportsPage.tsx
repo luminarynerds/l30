@@ -432,10 +432,10 @@ function SummaryCard({
   color: 'accent' | 'success' | 'category' | 'warning'
 }) {
   const colors = {
-    accent: 'bg-status-info-100 dark:bg-status-info-900/30 text-status-info-600',
-    success: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-600',
-    category: 'bg-category-100 dark:bg-category-900/30 text-category-600',
-    warning: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600',
+    accent: 'bg-status-info-100 dark:bg-status-info-900/30 text-status-info-700 dark:text-status-info-400',
+    success: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-600 dark:text-status-success-400',
+    category: 'bg-category-100 dark:bg-category-900/30 text-category-600 dark:text-category-400',
+    warning: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400',
   }
 
   return (

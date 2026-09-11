@@ -838,25 +838,25 @@ export default function BlogFormPage(): React.ReactElement {
             <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Pre-publish checklist</h2>
             <ul className="space-y-2 text-sm">
               <li className="flex items-center gap-2">
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.title.trim() ? "bg-forest-100 text-forest-700" : "bg-status-danger-100 text-status-danger-700"}`}>
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.title.trim() ? "bg-forest-100 text-forest-800" : "bg-status-danger-100 text-status-danger-700"}`}>
                   {formData.title.trim() ? "\u2713" : "!"}
                 </span>
                 <span className="text-lsc-dark dark:text-lsc-cream">Title is set</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.body.trim().length > 50 ? "bg-forest-100 text-forest-700" : "bg-status-warning-100 text-status-warning-700"}`}>
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.body.trim().length > 50 ? "bg-forest-100 text-forest-800" : "bg-status-warning-100 text-status-warning-700"}`}>
                   {formData.body.trim().length > 50 ? "\u2713" : "!"}
                 </span>
                 <span className="text-lsc-dark dark:text-lsc-cream">Body has content</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.tldr?.trim() ? "bg-forest-100 text-forest-700" : "bg-status-warning-100 text-status-warning-700"}`}>
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.tldr?.trim() ? "bg-forest-100 text-forest-800" : "bg-status-warning-100 text-status-warning-700"}`}>
                   {formData.tldr?.trim() ? "\u2713" : "!"}
                 </span>
                 <span className="text-lsc-dark dark:text-lsc-cream">TL;DR summary</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.author_name.trim() ? "bg-forest-100 text-forest-700" : "bg-status-danger-100 text-status-danger-700"}`}>
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${formData.author_name.trim() ? "bg-forest-100 text-forest-800" : "bg-status-danger-100 text-status-danger-700"}`}>
                   {formData.author_name.trim() ? "\u2713" : "!"}
                 </span>
                 <span className="text-lsc-dark dark:text-lsc-cream">Author name</span>
@@ -866,7 +866,7 @@ export default function BlogFormPage(): React.ReactElement {
                 const ok = imageCheck.valid
                 return (
                   <li className="flex items-center gap-2">
-                    <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${ok ? "bg-forest-100 text-forest-700" : "bg-status-warning-100 text-status-warning-700"}`}>
+                    <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${ok ? "bg-forest-100 text-forest-800" : "bg-status-warning-100 text-status-warning-700"}`}>
                       {ok ? "\u2713" : "!"}
                     </span>
                     <span className="text-lsc-dark dark:text-lsc-cream">

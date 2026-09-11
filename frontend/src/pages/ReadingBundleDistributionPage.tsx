@@ -322,7 +322,7 @@ export default function ReadingBundleDistributionPage() {
                       }}
                       disabled={bundle.totalCopiesAvailable === 0}
                       title={bundle.totalCopiesAvailable === 0 ? 'No copies available' : undefined}
-                      className={`w-full px-4 py-2 rounded-lg transition font-medium ${bundle.totalCopiesAvailable === 0 ? 'bg-earth-300 dark:bg-earth-600 text-earth-600 dark:text-earth-400 cursor-not-allowed' : 'bg-earth-600 text-white hover:bg-earth-700'}`}
+                      className={`w-full px-4 py-2 rounded-lg transition font-medium ${bundle.totalCopiesAvailable === 0 ? 'bg-earth-300 dark:bg-earth-700 text-earth-700 dark:text-earth-200 cursor-not-allowed' : 'bg-earth-600 text-white hover:bg-earth-700'}`}
                     >
                       Distribute Bundle
                     </button>

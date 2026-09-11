@@ -82,7 +82,7 @@ const statusColors: Record<string, string> = {
   failed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400",
   tabled: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   referred: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
-  withdrawn: "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300",
+  withdrawn: "bg-earth-200 text-earth-700 dark:bg-earth-700 dark:text-earth-200",
 };
 
 const motionTypeLabels: Record<string, string> = {
@@ -156,7 +156,7 @@ const OutcomeBadge = ({ motion }: { motion: BoardMotion }) => {
       label: "Referred",
     },
     withdrawn: {
-      bg: "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 ring-1 ring-earth-300 dark:ring-earth-500",
+      bg: "bg-earth-200 dark:bg-earth-700 text-earth-700 dark:text-earth-200 ring-1 ring-earth-300 dark:ring-earth-500",
       icon: <Ban className="h-4 w-4" />,
       label: "Withdrawn",
     },

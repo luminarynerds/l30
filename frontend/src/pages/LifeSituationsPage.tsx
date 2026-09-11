@@ -105,7 +105,7 @@ const situations: Situation[] = [
     id: 'hardship',
     title: "I'm Experiencing Hardship",
     icon: <Heart aria-hidden="true" className="w-6 h-6" />,
-    color: 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20',
+    color: 'text-status-danger-700 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20',
     links: [
       { label: 'Food Assistance', to: '#community', description: 'Local food banks, community kitchens, and meal programs' },
       { label: 'Housing & Shelter Info', to: '#community', description: 'Emergency shelter, affordable housing, and rent assistance' },
@@ -117,7 +117,7 @@ const situations: Situation[] = [
     id: 'business',
     title: "I'm Starting a Business",
     icon: <Building2 aria-hidden="true" className="w-6 h-6" />,
-    color: 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-50 dark:bg-status-warning-900/20',
+    color: 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-50 dark:bg-status-warning-900/20',
     links: [
       { label: 'Business Resources & Databases', to: '/business', description: 'Free access to market research, business planning tools, and databases' },
       { label: 'Meeting Rooms', to: '/rooms', description: 'Free meeting rooms for non-profit groups, affordable for businesses' },

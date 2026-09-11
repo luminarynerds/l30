@@ -61,7 +61,7 @@ function Tile({ icon, label, value, count, ariaLabel, onClick, testId }: TilePro
   const activeClasses =
     "bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:border-lsc-rose dark:hover:border-lsc-rose-light cursor-pointer"
   const mutedClasses =
-    "bg-earth-50 dark:bg-earth-900 border-earth-200 dark:border-earth-800 text-earth-500 dark:text-earth-500 cursor-default"
+    "bg-earth-50 dark:bg-earth-900 border-earth-200 dark:border-earth-800 text-earth-500 dark:text-earth-400 cursor-default"
   return (
     <button
       type="button"

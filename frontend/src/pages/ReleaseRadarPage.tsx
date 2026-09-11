@@ -356,7 +356,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
         </div>
         <button
           onClick={() => setUnfollowConfirm(unfollowConfirm === follow.author.id ? null : follow.author.id)}
-          className={`p-2 rounded-xl transition-colors ${unfollowConfirm === follow.author.id ? "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600" : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 dark:hover:text-status-danger-400"}`}
+          className={`p-2 rounded-xl transition-colors ${unfollowConfirm === follow.author.id ? "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400" : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-status-danger-600 dark:hover:text-status-danger-400"}`}
           title={unfollowConfirm === follow.author.id ? "Click again to confirm" : "Unfollow"}
         >
           <X aria-hidden="true" className="w-4 h-4" />

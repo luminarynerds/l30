@@ -101,16 +101,16 @@ const StatCard: React.FC<StatCardProps> = ({
 }) => {
   const colorMap: Record<NonNullable<StatCardProps['color']>, string> = {
     blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-lsc-border dark:border-earth-700',
-    green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 border-status-success-200 dark:border-status-success-800',
-    red: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 border-status-danger-200 dark:border-status-danger-800',
-    yellow: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-600 border-status-warning-200 dark:border-status-warning-800',
-    purple: 'bg-category-50 dark:bg-category-900/20 text-category-600 border-category-200 dark:border-category-800',
+    green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400 border-status-success-200 dark:border-status-success-800',
+    red: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-400 border-status-danger-200 dark:border-status-danger-800',
+    yellow: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-400 border-status-warning-200 dark:border-status-warning-800',
+    purple: 'bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400 border-category-200 dark:border-category-800',
     // Semantic aliases
     accent: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-lsc-border dark:border-earth-700',
-    success: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 border-status-success-200 dark:border-status-success-800',
-    danger: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 border-status-danger-200 dark:border-status-danger-800',
-    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-600 border-status-warning-200 dark:border-status-warning-800',
-    category: 'bg-category-50 dark:bg-category-900/20 text-category-600 border-category-200 dark:border-category-800',
+    success: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400 border-status-success-200 dark:border-status-success-800',
+    danger: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-400 border-status-danger-200 dark:border-status-danger-800',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-400 border-status-warning-200 dark:border-status-warning-800',
+    category: 'bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400 border-category-200 dark:border-category-800',
   }
 
   return (
@@ -124,20 +124,20 @@ const StatCard: React.FC<StatCardProps> = ({
     >
       <div className="flex justify-between items-start">
         <div className="flex-1">
-          <p className="text-sm font-medium opacity-75">{title}</p>
+          <p className="text-sm font-medium">{title}</p>
           {loading ? (
             <div className="mt-2 h-8 bg-earth-200 dark:bg-earth-600 rounded motion-safe:animate-pulse w-24" />
           ) : (
             <div className="mt-2 flex items-baseline gap-2">
               <p className="text-3xl font-bold">{value}</p>
-              {unit && <span className="text-sm opacity-75">{unit}</span>}
+              {unit && <span className="text-sm">{unit}</span>}
             </div>
           )}
           {trend && (
             <p
               className={clsx(
                 'text-xs font-medium mt-2',
-                trend.direction === 'up' ? 'text-status-success-600' : 'text-status-danger-600'
+                trend.direction === 'up' ? 'text-status-success-700 dark:text-status-success-400' : 'text-status-danger-700 dark:text-status-danger-400'
               )}
             >
               {trend.direction === 'up' ? '↑' : '↓'} {Math.abs(trend.value)}%

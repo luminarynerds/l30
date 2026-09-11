@@ -570,11 +570,11 @@ function LeaderboardView({
   const getMedalColor = (rank: number) => {
     switch (rank) {
       case 1:
-        return 'bg-status-warning-400 text-status-warning-900 dark:text-status-warning-200'
+        return 'bg-status-warning-400 text-status-warning-900'
       case 2:
-        return 'bg-earth-300 text-lsc-dark/70 dark:text-lsc-cream/70'
+        return 'bg-earth-300 text-earth-700'
       case 3:
-        return 'bg-status-warning-600 text-status-warning-100'
+        return 'bg-status-warning-700 text-status-warning-100'
       default:
         return 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream'
     }

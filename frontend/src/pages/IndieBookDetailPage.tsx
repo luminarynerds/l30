@@ -420,7 +420,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 className={clsx(
                   'flex-1 py-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium transition-colors border',
                   favStatus?.favorited
-                    ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-300 dark:border-status-danger-700 text-status-danger-600 dark:text-status-danger-400'
+                    ? 'bg-status-danger-50 dark:bg-status-danger-900/20 border-status-danger-300 dark:border-status-danger-700 text-status-danger-700 dark:text-status-danger-400'
                     : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
                 )}
                 aria-label={favStatus?.favorited ? 'Remove from favorites' : 'Add to favorites'}

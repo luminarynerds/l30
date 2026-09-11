@@ -24,7 +24,7 @@ const STATUS_STYLES: Record<string, string> = {
   checked_in: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300',
   completed: 'bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70',
   cancelled: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
-  no_show: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400',
+  no_show: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400',
   rejected: 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300',
 }
 
@@ -557,7 +557,7 @@ export default function RoomBookingPage() {
                         <button
                           onClick={() => handleCancel(booking.id)}
                           disabled={cancellingId === booking.id}
-                          className="px-3 py-1.5 border border-status-danger-300 dark:border-status-danger-700 text-status-danger-600 dark:text-status-danger-400 text-sm font-medium rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 disabled:opacity-50 transition flex items-center gap-1"
+                          className="px-3 py-1.5 border border-status-danger-300 dark:border-status-danger-700 text-status-danger-700 dark:text-status-danger-400 text-sm font-medium rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 disabled:opacity-50 transition flex items-center gap-1"
                         >
                           {cancellingId === booking.id ? (
                             <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />

@@ -296,7 +296,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                         <td className="px-6 py-5">
                           <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
                             v.status === 'active' 
-                              ? 'bg-forest-50 text-forest-700 dark:bg-forest-900/20 dark:text-forest-400' 
+                              ? 'bg-forest-50 text-forest-800 dark:bg-forest-900/20 dark:text-forest-400'
                               : 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-300'
                           }`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${v.status === 'active' ? 'bg-forest-600' : 'bg-earth-400'}`} />

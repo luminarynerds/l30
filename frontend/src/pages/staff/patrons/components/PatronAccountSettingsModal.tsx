@@ -124,7 +124,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
   const statusColors: Record<string, string> = {
     active: "bg-lsc-green/10 text-forest-800 dark:bg-lsc-green/20 dark:text-status-success-300",
     suspended: "bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20",
-    expired: "bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400",
+    expired: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400",
   }
 
   return (

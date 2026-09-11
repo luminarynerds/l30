@@ -133,7 +133,7 @@ export default function SetupWizardPage(): React.ReactElement {
                     className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
                       step >= s.number
                         ? 'bg-lsc-rose text-white'
-                        : 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
+                        : 'bg-earth-200 dark:bg-earth-700 text-earth-700 dark:text-earth-300'
                     }`}
                   >
                     {s.number}

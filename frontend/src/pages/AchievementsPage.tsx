@@ -42,13 +42,13 @@ const CATEGORY_ICONS: Record<string, typeof Award> = {
 
 const CATEGORY_COLORS: Record<string, string> = {
   course: 'text-lsc-rose bg-lsc-cream dark:bg-lsc-dark/30',
-  exploration: 'text-earth-600 bg-earth-100 dark:bg-earth-800/30',
-  streak: 'text-status-warning-500 bg-status-warning-100 dark:bg-status-warning-900/30',
+  exploration: 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-800/30',
+  streak: 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30',
   lab: 'text-lsc-rose bg-lsc-cream dark:bg-earth-800/30',
-  secret: 'text-category-500 bg-category-100 dark:bg-category-900/30',
-  milestone: 'text-status-success-500 bg-status-success-100 dark:bg-status-success-900/30',
-  mastery: 'text-status-warning-500 bg-status-warning-100 dark:bg-status-warning-900/30',
-  community: 'text-pink-500 bg-pink-100 dark:bg-pink-900/30',
+  secret: 'text-category-700 dark:text-category-400 bg-category-100 dark:bg-category-900/30',
+  milestone: 'text-status-success-700 dark:text-status-success-400 bg-status-success-100 dark:bg-status-success-900/30',
+  mastery: 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30',
+  community: 'text-pink-700 dark:text-pink-400 bg-pink-100 dark:bg-pink-900/30',
   completionist: 'text-lsc-rose bg-lsc-rose/10 dark:bg-lsc-rose/20',
 };
 

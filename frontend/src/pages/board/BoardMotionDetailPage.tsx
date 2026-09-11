@@ -97,7 +97,7 @@ const statusColors: Record<string, string> = {
   failed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400",
   tabled: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   referred: "bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20 dark:text-lsc-rose-light",
-  withdrawn: "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300",
+  withdrawn: "bg-earth-200 text-earth-700 dark:bg-earth-700 dark:text-earth-200",
 };
 
 const motionTypeLabels: Record<string, string> = {

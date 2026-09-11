@@ -24,7 +24,7 @@ function StatCard({ icon, label, value, color }: {
   const colorClasses: Record<string, string> = {
     accent: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
     success: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400',
-    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-600 dark:text-status-warning-400',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-400',
     category: 'bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400',
   }
   return (

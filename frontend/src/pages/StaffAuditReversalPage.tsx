@@ -166,7 +166,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   const getActionTypeColor = (action: string) => {
     const a = action.toLowerCase()
     if (a.includes("delete") || a.includes("remove") || a.includes("lock"))
-      return "text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30"
+      return "text-status-danger-700 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30"
     if (a.includes("create") || a.includes("add") || a.includes("grant"))
       return "text-status-success-600 dark:text-status-success-400 bg-status-success-100 dark:bg-status-success-900/30"
     if (a.includes("update") || a.includes("change") || a.includes("edit"))

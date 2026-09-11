@@ -42,8 +42,8 @@ function CourseCard({
 }) {
   const difficultyColors = {
     beginner: 'text-status-success-600 dark:text-status-success-400 bg-status-success-50 dark:bg-status-success-900/20',
-    intermediate: 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-50 dark:bg-status-warning-900/20',
-    advanced: 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20',
+    intermediate: 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-50 dark:bg-status-warning-900/20',
+    advanced: 'text-status-danger-700 dark:text-status-danger-400 bg-status-danger-50 dark:bg-status-danger-900/20',
   }
 
   const difficultyLabel = {
