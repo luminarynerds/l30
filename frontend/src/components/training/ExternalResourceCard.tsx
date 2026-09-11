@@ -96,7 +96,7 @@ export default function ExternalResourceCard({
             }`}
           />
           {is_featured && (
-            <div className="absolute top-3 right-3 bg-status-warning-400 text-status-warning-900 dark:text-status-warning-200 px-3 py-1 rounded-full flex items-center gap-1 text-sm font-semibold">
+            <div className="absolute top-3 right-3 bg-status-warning-400 text-status-warning-900 px-3 py-1 rounded-full flex items-center gap-1 text-sm font-semibold">
               <Star className="w-4 h-4 fill-current" />
               Featured
             </div>

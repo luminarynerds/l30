@@ -115,7 +115,7 @@ export default function EssentialsHomePage() {
             <span
               className={`inline-flex items-center gap-2 px-3 py-1 rounded-full font-bold ${
                 isOpen
-                  ? 'bg-forest-50 text-forest-700 dark:bg-forest-900/30 dark:text-forest-400'
+                  ? 'bg-forest-50 text-forest-800 dark:bg-forest-900/30 dark:text-forest-400'
                   : 'bg-status-warning-50 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400'
               }`}
               role="status"

@@ -100,7 +100,7 @@ export function DegradedLinksView({ degradedLinks, hasError, onViewHistory, onRe
                       <span className="sr-only">{t("admin.adminLinkHealth.opensInNewTab")}</span>
                     </a>
                     {!link.is_monitored && (
-                      <span className="px-2 py-0.5 bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-300 rounded text-xs">
+                      <span className="px-2 py-0.5 bg-earth-200 dark:bg-earth-700 text-earth-700 dark:text-earth-200 rounded text-xs">
                         {t("admin.adminLinkHealth.notMonitoredBadge")}
                       </span>
                     )}

@@ -179,9 +179,9 @@ export function MonitoringSection({ onBack }: MonitoringSectionProps) {
 
   const getSeverityColor = (severity: string) => {
     switch (severity.toLowerCase()) {
-      case 'critical': return 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
-      case 'high': return 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
-      case 'medium': return 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
+      case 'critical': return 'text-status-danger-700 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
+      case 'high': return 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
+      case 'medium': return 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
       default: return 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700'
     }
   }

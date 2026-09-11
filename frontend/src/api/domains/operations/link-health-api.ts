@@ -448,9 +448,9 @@ export function getStatusColor(status: string): string {
     case 'healthy':
       return 'text-status-success-600 dark:text-status-success-400 bg-status-success-100 dark:bg-status-success-900/30'
     case 'degraded':
-      return 'text-status-warning-600 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
+      return 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
     case 'broken':
-      return 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
+      return 'text-status-danger-700 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
     case 'unknown':
     case 'timeout':
     case 'dns_error':

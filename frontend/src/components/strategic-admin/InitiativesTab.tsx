@@ -35,7 +35,7 @@ const statusColors: Record<string, string> = {
   in_progress: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300",
   on_hold: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300",
   completed: "bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-200",
-  cancelled: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400",
+  cancelled: "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400",
 };
 
 const statusLabels: Record<string, string> = {

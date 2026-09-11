@@ -63,7 +63,7 @@ function StatusBadge({ status, label }: { status: string; label: string }) {
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-        palette[status] ?? 'bg-earth-100 text-earth-800 dark:bg-earth-800'
+        palette[status] ?? 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300'
       }`}
     >
       {label}

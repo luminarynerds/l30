@@ -229,7 +229,7 @@ export default function ContentFlagsReview() {
                         </button>
                         <button
                           onClick={() => { setResolvingId(null); setReviewerNotes(''); }}
-                          className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-600 dark:text-earth-400 rounded-lg font-medium transition"
+                          className="px-4 py-2 bg-earth-200 dark:bg-earth-700 hover:bg-earth-300 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-100 rounded-lg font-medium transition"
                         >
                           {t('components.knowledgeBase.contentFlagsReview.cancel', 'Cancel')}
                         </button>

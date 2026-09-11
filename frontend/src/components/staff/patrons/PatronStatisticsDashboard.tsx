@@ -356,10 +356,10 @@ export function PatronStatisticsDashboard({
                   </p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Patrons need attention</p>
                   <div className="mt-2 flex items-center gap-2 flex-wrap">
-                    <span className="text-xs px-1.5 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-600 dark:text-status-danger-400 rounded">
+                    <span className="text-xs px-1.5 py-0.5 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400 rounded">
                       {statistics.at_risk_counts.patrons_with_many_overdue} overdue
                     </span>
-                    <span className="text-xs px-1.5 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-600 dark:text-status-warning-400 rounded">
+                    <span className="text-xs px-1.5 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400 rounded">
                       {statistics.at_risk_counts.patrons_with_high_fines} fines
                     </span>
                     <span className="text-xs px-1.5 py-0.5 bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 rounded">

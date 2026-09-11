@@ -5,8 +5,8 @@
 const colorClasses = {
   accent: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light',
   success: 'bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400',
-  warning: 'bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-  danger: 'bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400',
+  warning: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400',
+  danger: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400',
 }
 
 interface StatCardProps {

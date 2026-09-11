@@ -227,7 +227,7 @@ export function getClaimStatusColor(status: ClaimDisputeStatus): string {
     denied: 'bg-status-danger-100 text-status-danger-700',
     item_found: 'bg-status-success-100 text-status-success-700',
   }
-  return colors[status] || 'bg-earth-100 text-earth-700 dark:text-earth-200'
+  return colors[status] || 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-200'
 }
 
 export function isClaimResolved(status: ClaimDisputeStatus): boolean {

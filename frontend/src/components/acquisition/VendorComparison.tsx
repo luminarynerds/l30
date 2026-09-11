@@ -430,7 +430,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                                 : order.status === "submitted"
                                   ? "bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300"
                                   : order.status === "cancelled"
-                                    ? "bg-earth-200 text-earth-600 dark:bg-earth-600 dark:text-earth-300"
+                                    ? "bg-earth-200 text-earth-700 dark:bg-earth-700 dark:text-earth-200"
                                     : "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300"
                             }`}
                           >

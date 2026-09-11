@@ -86,10 +86,10 @@ export default function ResourcesTab({
                   )}
                   <div className="flex gap-2 mt-2 text-xs">
                     {aed.visible_signage && (
-                      <span className="bg-status-warning-200 text-status-warning-800 dark:text-status-warning-300 px-2 py-1 rounded">✓ Visible Signage</span>
+                      <span className="bg-status-warning-200 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-300 px-2 py-1 rounded">✓ Visible Signage</span>
                     )}
                     {aed.directional_signage && (
-                      <span className="bg-status-warning-200 text-status-warning-800 dark:text-status-warning-300 px-2 py-1 rounded">✓ Directional Signs</span>
+                      <span className="bg-status-warning-200 dark:bg-status-warning-900 text-status-warning-800 dark:text-status-warning-300 px-2 py-1 rounded">✓ Directional Signs</span>
                     )}
                   </div>
                 </div>

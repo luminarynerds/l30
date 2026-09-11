@@ -244,7 +244,7 @@ export default function StaffQA() {
               </button>
               <button
                 onClick={() => setShowNewQuestion(false)}
-                className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-600 dark:text-earth-400 rounded-lg font-medium transition"
+                className="px-4 py-2 bg-earth-200 dark:bg-earth-700 hover:bg-earth-300 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-100 rounded-lg font-medium transition"
               >
                 {t('components.knowledgeBase.staffQA.cancel', 'Cancel')}
               </button>
@@ -346,7 +346,7 @@ export default function StaffQA() {
                     </button>
                     <button
                       onClick={() => { setAnsweringId(null); setAnswerText(''); }}
-                      className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-600 dark:text-earth-400 rounded-lg font-medium transition"
+                      className="px-4 py-2 bg-earth-200 dark:bg-earth-700 hover:bg-earth-300 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-100 rounded-lg font-medium transition"
                     >
                       {t('components.knowledgeBase.staffQA.cancel', 'Cancel')}
                     </button>

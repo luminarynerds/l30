@@ -87,7 +87,7 @@ function AccessibilityErrorBoundary({
             setError(null);
             window.location.reload(); // Force reload to reset state
           }}
-          className="mt-2 bg-status-warning-200 hover:bg-status-warning-300 text-status-warning-800 dark:text-status-warning-300 px-3 py-1 rounded text-sm font-medium transition-colors"
+          className="mt-2 bg-status-warning-200 hover:bg-status-warning-300 text-status-warning-800 px-3 py-1 rounded text-sm font-medium transition-colors"
           aria-label={t('aria.common.reloadPageToRestoreAccessibility')}
         >
           Reload Page

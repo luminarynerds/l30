@@ -33,7 +33,7 @@ export function DashboardScene() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StaggeredList staggerMs={100}>
           {metrics.map((m) => {
-            const colorMap = { blue: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light', green: 'bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400', purple: 'bg-category-100 text-category-600 dark:bg-category-900/30 dark:text-category-400', orange: 'bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400' }
+            const colorMap = { blue: 'bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light', green: 'bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400', purple: 'bg-category-100 text-category-600 dark:bg-category-900/30 dark:text-category-400', orange: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-400' }
             return (
               <div key={m.label} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-lsc-border dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
                 <div className="flex items-center justify-between">
