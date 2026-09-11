@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import type { components } from '@/api/generated/schema'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiError, fetchApi } from '@/lib/api-client'
@@ -13,7 +14,7 @@ export default function FirstBootLanding() {
   const [demoError, setDemoError] = useState<string | null>(null)
 
   useEffect(() => {
-    fetchApi('/setup/status').then((data: any) => {
+    fetchApi<components['schemas']['SetupStatusResponse']>('/setup/status').then((data) => {
       if (!data.setup_required) navigate('/', { replace: true })
       else setLoading(false)
     }).catch(() => setLoading(false))

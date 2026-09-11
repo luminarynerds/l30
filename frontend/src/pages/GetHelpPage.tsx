@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import type { OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { Link } from "react-router-dom"
 import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
 import {
@@ -26,7 +27,7 @@ interface HelpCard {
   description: string
   to: string
   icon: React.ElementType
-  featureFlag?: string
+  featureFlag?: keyof OrganizationFeatures
 }
 
 export default function GetHelpPage(): React.ReactElement {
@@ -85,7 +86,7 @@ export default function GetHelpPage(): React.ReactElement {
       icon: Users,
     },
   ]
-  const visibleCards = helpCards.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag as any))
+  const visibleCards = helpCards.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag))
 
   return (
     <StandardPageLayout

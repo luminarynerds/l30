@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { API_BASE } from '@/api/types'
 import api from '@/lib/api-client'
 import { logger } from '@/utils/logger'
+import type { Branch } from '@/api/branch-api'
 import type { Announcement } from '@/api/domains/notifications/announcements-api'
 import type { DayHours, HoursOverride } from '@/api/domains/content/homepage-content-api'
 
@@ -26,7 +27,8 @@ interface PulseData {
 
 interface LibraryPulseProps {
   openStatus: { is_open: boolean; opens_at: string | null; closes_at: string | null } | null
-  mainBranch: any
+  // Preserve the legacy optional postal_code display field; the branch API uses zip_code.
+  mainBranch: (Pick<Branch, 'address_line1' | 'city' | 'state' | 'phone'> & { postal_code?: string | null }) | null
   todayHoursLabel: string | null
   announcements: Announcement[] | null
   upcomingEvent?: { id: number; title: string; start_time: string } | null

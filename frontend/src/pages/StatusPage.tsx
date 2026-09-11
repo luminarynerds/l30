@@ -20,9 +20,15 @@ import {
   Calendar,
   Info
 } from 'lucide-react'
+import type { ActiveIssue, RecoveryItem, SystemStatusResponse } from '@/api/domains/operations/system-status-api'
 import api from '@/lib/api-client'
 import { useTranslation, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
+
+// The public issues response does not currently serialize is_scheduled.
+type StatusPageIssue = ActiveIssue & { is_scheduled?: boolean }
+// The recent-recoveries query explicitly excludes unresolved rows.
+type RecentRecovery = RecoveryItem & { resolved_at: string }
 
 type ServiceStatus = 'operational' | 'degraded' | 'outage' | 'maintenance' | 'unknown'
 
@@ -147,8 +153,8 @@ export default function StatusPage(): React.ReactElement {
   const [services, setServices] = useState<LiveService[]>([])
   const [monitored, setMonitored] = useState(true)
   const [incidents, setIncidents] = useState<Incident[]>([])
-  const [scheduledMaintenance, setScheduledMaintenance] = useState<any[]>([])
-  const [recoveries, setRecoveries] = useState<any[]>([])
+  const [scheduledMaintenance, setScheduledMaintenance] = useState<StatusPageIssue[]>([])
+  const [recoveries, setRecoveries] = useState<RecentRecovery[]>([])
   const [lastChecked, setLastChecked] = useState<Date | null>(null)
   const [isRefreshing, setIsRefreshing] = useState(false)
 
@@ -171,9 +177,9 @@ export default function StatusPage(): React.ReactElement {
 
     // Staff-reported incidents (layered on top of the automated checks).
     try {
-      const statusData = await api.get(`${API_BASE}/system-status`)
+      const statusData = await api.get<Omit<SystemStatusResponse, 'active_issues'> & { active_issues: StatusPageIssue[] }>(`${API_BASE}/system-status`)
       const now = new Date()
-      const activeIncidents: Incident[] = (statusData.active_issues || []).map((issue: any) => ({
+      const activeIncidents: Incident[] = (statusData.active_issues || []).map((issue) => ({
         id: String(issue.id),
         title: issue.title,
         status: 'identified',
@@ -185,7 +191,7 @@ export default function StatusPage(): React.ReactElement {
       }))
       setIncidents(activeIncidents)
       setScheduledMaintenance(
-        (statusData.active_issues || []).filter((i: any) => i.is_scheduled || statusData.status === 'maintenance')
+        (statusData.active_issues || []).filter((i) => i.is_scheduled || statusData.status === 'maintenance')
       )
     } catch {
       setIncidents([])
@@ -193,7 +199,7 @@ export default function StatusPage(): React.ReactElement {
     }
 
     try {
-      const recoveryData = await api.get(`${API_BASE}/system-status/recent-recoveries?hours=168`)
+      const recoveryData = await api.get<{ recoveries: RecentRecovery[] }>(`${API_BASE}/system-status/recent-recoveries?hours=168`)
       setRecoveries(recoveryData.recoveries || [])
     } catch {
       setRecoveries([])
@@ -339,7 +345,7 @@ export default function StatusPage(): React.ReactElement {
           </div>
         ) : (
           <div className="space-y-3">
-            {scheduledMaintenance.map((m: any) => (
+            {scheduledMaintenance.map((m) => (
               <div key={m.id} className="p-4 bg-earth-50 dark:bg-earth-700/50 rounded-xl border border-lsc-border dark:border-earth-700">
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -456,7 +462,7 @@ export default function StatusPage(): React.ReactElement {
           </div>
         ) : (
           <div className="space-y-3">
-            {recoveries.map((r: any) => (
+            {recoveries.map((r) => (
               <div key={r.id} className="flex items-start justify-between p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl border border-lsc-border dark:border-earth-700">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">

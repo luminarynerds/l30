@@ -14,7 +14,7 @@ interface CourseCollectionsProps {
     title: string;
     description: string;
     icon: React.ElementType;
-    courses: Array<{ id: number; title: string; difficulty?: string; estimated_minutes?: number | null; [k: string]: any }>;
+    courses: Array<{ id: number; title: string; difficulty?: string; estimated_minutes?: number | null }>;
   }>;
 }
 

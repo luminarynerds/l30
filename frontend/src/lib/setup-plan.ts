@@ -26,11 +26,12 @@ export type ParseResult =
   | { ok: false; reason: string }
 
 export function parsePlan(text: string): ParseResult {
-  let raw: any
+  let raw: unknown
   try { raw = JSON.parse(text) } catch { return { ok: false, reason: 'This file is not valid JSON.' } }
   if (typeof raw !== 'object' || raw === null) return { ok: false, reason: 'This file is not a plan.' }
-  if (raw.plan_version !== PLAN_VERSION) {
-    return { ok: false, reason: `This plan was made with a different version (v${raw.plan_version}). Expected v${PLAN_VERSION}.` }
+  const planVersion = 'plan_version' in raw ? raw.plan_version : undefined
+  if (planVersion !== PLAN_VERSION) {
+    return { ok: false, reason: `This plan was made with a different version (v${planVersion}). Expected v${PLAN_VERSION}.` }
   }
   return { ok: true, plan: raw as SetupPlan }
 }

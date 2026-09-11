@@ -4,16 +4,17 @@
  */
 import React, { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import type { LucideIcon } from 'lucide-react'
+import type { OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { Monitor, Wrench, BookOpen, Users, Scale, Package } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 
 interface ActionItem {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  icon: React.ComponentType<any>
+  icon: LucideIcon
   titleKey: string
   link: string
-  featureFlag?: string
+  featureFlag?: keyof OrganizationFeatures
 }
 
 const ActionGrid: React.FC = () => {
@@ -29,7 +30,7 @@ const ActionGrid: React.FC = () => {
       { icon: Monitor, titleKey: 'home.actionGrid.digitalResources', link: '/digital', featureFlag: 'collection_management_enabled' },
       { icon: Package, titleKey: 'home.actionGrid.libraryOfThings', link: '/catalog?format=equipment', featureFlag: 'collection_management_enabled' },
     ]
-    return all.filter(a => !a.featureFlag || isFeatureEnabled(a.featureFlag as any))
+    return all.filter(a => !a.featureFlag || isFeatureEnabled(a.featureFlag))
   }, [isFeatureEnabled])
 
   if (actions.length === 0) return null

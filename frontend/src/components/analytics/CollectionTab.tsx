@@ -6,6 +6,7 @@ import { useState, useEffect } from "react"
 import { Loader2, PieChart, BarChart3, BookOpen } from "lucide-react"
 import toast from "react-hot-toast"
 import {
+  type PieLabelRenderProps,
   BarChart,
   Bar,
   PieChart as RechartsPieChart,
@@ -137,8 +138,8 @@ export function CollectionTab({ token, dateRange }: Props) {
                       nameKey="category"
                       // Percentage labels provide a non-color channel for differentiation (WCAG 1.4.1)
 
-                      label={((entry: { category: string; percent: number }) =>
-                        `${entry.category} ${(entry.percent * 100).toFixed(0)}%`) as any}
+                      label={(entry: PieLabelRenderProps) =>
+                        `${data.byCategory[entry.index]?.category} ${(Number(entry.percent) * 100).toFixed(0)}%`}
                     >
                       {data.byCategory.map((_, index) => (
                         <Cell key={`cell-${index}`} fill={getColor(chartColors.primary, index)} />
