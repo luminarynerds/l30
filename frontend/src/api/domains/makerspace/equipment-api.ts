@@ -966,7 +966,7 @@ export function formatStatus(status: EquipmentStatus | null): string {
 }
 
 export function getStatusColor(status: EquipmentStatus | CheckoutStatus | null): string {
-  if (!status) return 'bg-earth-100 text-earth-700 dark:text-earth-200'
+  if (!status) return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-200'
 
   const colors: Record<string, string> = {
     available: 'bg-status-success-100 text-status-success-700',
@@ -974,18 +974,18 @@ export function getStatusColor(status: EquipmentStatus | CheckoutStatus | null):
     reserved: 'bg-category-100 text-category-700',
     in_maintenance: 'bg-status-warning-100 text-status-warning-700',
     damaged: 'bg-status-warning-100 text-status-warning-700',
-    retired: 'bg-earth-100 text-earth-700 dark:text-earth-200',
+    retired: 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-200',
     lost: 'bg-status-danger-100 text-status-danger-700',
     active: 'bg-earth-100 text-lsc-rose',
     returned: 'bg-status-success-100 text-status-success-700',
     overdue: 'bg-status-danger-100 text-status-danger-700',
   }
 
-  return colors[status] || 'bg-earth-100 text-earth-700 dark:text-earth-200'
+  return colors[status] || 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-200'
 }
 
 export function getConditionColor(condition: EquipmentCondition | null): string {
-  if (!condition) return 'bg-earth-100 text-earth-700 dark:text-earth-200'
+  if (!condition) return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-200'
 
   const colors: Record<EquipmentCondition, string> = {
     excellent: 'bg-status-success-100 text-status-success-700',
@@ -993,10 +993,10 @@ export function getConditionColor(condition: EquipmentCondition | null): string 
     fair: 'bg-status-warning-100 text-status-warning-700',
     poor: 'bg-status-warning-100 text-status-warning-700',
     needs_repair: 'bg-status-danger-100 text-status-danger-700',
-    non_functional: 'bg-earth-100 text-earth-700 dark:text-earth-200',
+    non_functional: 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-200',
   }
 
-  return colors[condition] || 'bg-earth-100 text-earth-700 dark:text-earth-200'
+  return colors[condition] || 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-200'
 }
 
 export function isCheckoutOverdue(checkout: EquipmentCheckout): boolean {

@@ -344,9 +344,9 @@ export function getConfidenceColor(confidence: string): string {
   const colors: Record<string, string> = {
     high: 'text-status-success-700 bg-status-success-100',
     medium: 'text-status-warning-700 bg-status-warning-100',
-    low: 'text-earth-600 dark:text-earth-200 bg-earth-100',
+    low: 'text-earth-600 dark:text-earth-200 bg-earth-100 dark:bg-earth-800',
   }
-  return colors[confidence] || 'text-earth-600 dark:text-earth-200 bg-earth-100'
+  return colors[confidence] || 'text-earth-600 dark:text-earth-200 bg-earth-100 dark:bg-earth-800'
 }
 
 export function getSimilarityColor(score: number): string {
