@@ -7,6 +7,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { AcquisitionRationaleForm } from '@/components/cataloging/AcquisitionRationaleForm'
 
 const STRINGS: Record<string, string> = {
+  'acquisitionRationale.similar.empty': 'No similar rationales yet',
   'acquisitionRationale.title': 'Why we acquired this',
   'acquisitionRationale.signalLabel': 'What prompted this acquisition?',
   'acquisitionRationale.signalNote': 'Note about the signal (optional, privacy-safe)',
@@ -52,6 +53,7 @@ vi.mock('@/api/acquisitionRationale', () => ({
     { slug: 'fix_or_make_something', label: 'Fix or make something', category: 'use_moment', sort_order: 10, description: null },
   ]),
   listSignalCandidates: vi.fn().mockResolvedValue([]),
+  findSimilarRationales: vi.fn().mockResolvedValue({ query: '', hits: [] }),
   getRationale: vi.fn().mockResolvedValue(null),
   createRationale: vi.fn().mockResolvedValue({ id: 1 }),
   updateRationale: vi.fn().mockResolvedValue({ id: 1 }),
@@ -88,6 +90,7 @@ describe('AcquisitionRationaleForm', () => {
     fireEvent.change(screen.getByLabelText(/Primary use case/i), {
       target: { value: 'new_parent' },
     })
+    expect(await screen.findByText('No similar rationales yet')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Save rationale/i }))
 
     await waitFor(() => {
