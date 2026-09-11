@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   getDashboardProfile,
@@ -22,6 +22,7 @@ export function useDashboardProfile() {
     isLoading: enabled,
     hasSaved: false,
   }))
+  const saveSequence = useRef(0)
   const { scope, profile, isLoading } = state
   const accountChanged = scope.enabled !== enabled || scope.userId !== userId
   if (accountChanged || state.token !== token) {
@@ -53,8 +54,9 @@ export function useDashboardProfile() {
 
   const saveProfile = useCallback(async (data: DashboardProfileUpdate) => {
     if (!scope.enabled || !token) return
+    const requestSequence = ++saveSequence.current
     const updated = await updateDashboardProfile(token, data)
-    setState((prev) => prev.scope === scope
+    setState((prev) => prev.scope === scope && requestSequence === saveSequence.current
       ? { ...prev, profile: updated, isLoading: false, hasSaved: true }
       : prev)
     return updated

@@ -205,6 +205,36 @@ describe('useDashboardProfile', () => {
     expect(result.current.profile).toEqual(saved)
   })
 
+  it('keeps the newest same-account save when responses resolve out of order', async () => {
+    const first = deferred<DashboardProfile>()
+    const second = deferred<DashboardProfile>()
+    const firstData: DashboardProfileUpdate = {
+      dashboard_functions: ['front_desk'], dashboard_tone: 'standard',
+    }
+    const secondData: DashboardProfileUpdate = {
+      dashboard_functions: ['board_president'], dashboard_tone: 'calm',
+    }
+    const firstResult: DashboardProfile = {
+      dashboard_functions: ['front_desk'], dashboard_tone: 'standard',
+    }
+    vi.mocked(updateDashboardProfile)
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise)
+    const { result } = renderHook(() => useDashboardProfile())
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    let firstSave!: Promise<DashboardProfile | undefined>
+    let secondSave!: Promise<DashboardProfile | undefined>
+    act(() => {
+      firstSave = result.current.saveProfile(firstData)
+      secondSave = result.current.saveProfile(secondData)
+    })
+    await act(async () => { second.resolve(saved); await secondSave })
+    await act(async () => { first.resolve(firstResult); await firstSave })
+
+    expect(result.current.profile).toEqual(saved)
+  })
+
   it.each(['save-first', 'load-first'])('keeps a successful save across same-user token refresh (%s)', async (order) => {
     const pendingSave = deferred<DashboardProfile>()
     const refreshedLoad = deferred<DashboardProfile>()
