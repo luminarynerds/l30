@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
@@ -32,33 +32,43 @@ export function useConfigurationSection<T extends Record<string, unknown>>(
   options?: { successMessage?: string; errorMessage?: string; defaultReason?: string },
 ): UseConfigurationSectionResult<T> {
   const { features, loading, refetch } = useOrganizationFeatures()
-  const [value, setValue] = useState<T>(defaults)
-  const [initialValue, setInitialValue] = useState<T>(defaults)
+  const [draft, setDraft] = useState<T | null>(null)
+  const [saved, setSaved] = useState<{ source: unknown; value: T } | null>(null)
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    if (!features?.configuration) return
+  const hydrated = useMemo(() => {
+    if (!features?.configuration) return defaults
     const stored = (features.configuration as Record<string, unknown>)[key] as
       | Partial<T>
       | undefined
-    const hydrated = stored ? { ...defaults, ...stored } : defaults
-    setValue(hydrated)
-    setInitialValue(hydrated)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [features, key])
+    return stored ? { ...defaults, ...stored } : defaults
+  }, [defaults, features, key])
+
+  const savedForSource = saved?.source === features ? saved.value : null
+  const value = draft ?? savedForSource ?? hydrated
+  const initialValue = savedForSource ?? hydrated
+
+  const setValue = useCallback<React.Dispatch<React.SetStateAction<T>>>((next) => {
+    setDraft((previous) => {
+      const current = previous ?? hydrated
+      return typeof next === 'function'
+        ? (next as (current: T) => T)(current)
+        : next
+    })
+  }, [hydrated])
 
   const setField = useCallback(
     <K extends keyof T>(field: K, fieldValue: T[K]) => {
-      setValue((prev) => ({ ...prev, [field]: fieldValue }))
+      setDraft((previous) => ({ ...(previous ?? hydrated), [field]: fieldValue }))
     },
-    [],
+    [hydrated],
   )
 
   const changedFields = useMemo(() => {
     const changes: Partial<Record<keyof T, ConfigurationSectionChange<T>>> = {}
-    for (const key of Object.keys(value) as Array<keyof T>) {
-      if (value[key] !== initialValue[key]) {
-        changes[key] = { before: initialValue[key], after: value[key] }
+    for (const field of Object.keys(value) as Array<keyof T>) {
+      if (value[field] !== initialValue[field]) {
+        changes[field] = { before: initialValue[field], after: value[field] }
       }
     }
     return changes
@@ -80,12 +90,14 @@ export function useConfigurationSection<T extends Record<string, unknown>>(
         }
         await api.patch(`${API_BASE}/organization-features`, payload)
         await refetch()
-        setInitialValue(value)
+        setSaved({ source: features, value })
+        setDraft(null)
         toast.success(options?.successMessage || 'Settings updated')
       } catch (error: unknown) {
-        const err = error as { response?: { data?: { detail?: string } } }
+        const err = error as { response?: { data?: string | { detail?: string } } }
+        const detail = typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.detail
         toast.error(
-          err.response?.data?.detail ||
+          detail ||
             options?.errorMessage ||
             'Failed to update settings',
         )
@@ -93,12 +105,13 @@ export function useConfigurationSection<T extends Record<string, unknown>>(
         setSaving(false)
       }
     },
-    [features, key, value, refetch, options],
+    [features, key, options, refetch, value],
   )
 
   const reset = useCallback(() => {
-    setValue(initialValue)
-  }, [initialValue])
+    setDraft(null)
+    setSaved(null)
+  }, [])
 
   return {
     value,
