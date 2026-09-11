@@ -22,47 +22,56 @@ interface UseHubFavoritesResult {
 }
 
 export function useHubFavorites(hubSlug: string): UseHubFavoritesResult {
-  const { isAuthenticated } = useAuth();
-  const [favorites, setFavorites] = useState<Set<string>>(() => new Set());
-  const [isLoading, setIsLoading] = useState<boolean>(isAuthenticated);
-  // Tracks in-flight toggles for a given itemPath to dedup rapid double-clicks.
-  const inFlightRef = useRef<Set<string>>(new Set());
+  const { isAuthenticated, user } = useAuth();
+  const userId = user?.id ?? null;
+  const [state, setState] = useState(() => ({
+    scope: { isAuthenticated, userId, hubSlug },
+    favorites: new Set<string>(),
+    isLoading: isAuthenticated && Boolean(hubSlug),
+  }));
+  const { scope, favorites, isLoading } = state;
+  // A new scope also invalidates pending saves, even when returning to a hub.
+  if (
+    scope.isAuthenticated !== isAuthenticated ||
+    scope.userId !== userId ||
+    scope.hubSlug !== hubSlug
+  ) {
+    setState({
+      scope: { isAuthenticated, userId, hubSlug },
+      favorites: new Set(),
+      isLoading: isAuthenticated && Boolean(hubSlug),
+    });
+  }
+
+  const inFlightRef = useRef(new WeakMap<typeof scope, Set<string>>());
 
   useEffect(() => {
+    // An empty slug would fetch all hubs instead of disabling favorites.
+    if (!scope.isAuthenticated || !scope.hubSlug) return;
     let cancelled = false;
-    // No fetch when unauthenticated OR when no slug has been provided (e.g.
-    // a NavigationHub mount without `favorites` prop calls this hook with an
-    // empty slug to keep hook order stable). Backend would otherwise return
-    // ALL favorites for this user since empty hub_slug bypasses the filter.
-    if (!isAuthenticated || !hubSlug) {
-      setFavorites(new Set());
-      setIsLoading(false);
-      return () => {
-        cancelled = true;
-      };
-    }
-    setIsLoading(true);
     apiClient<HubFavoriteResponse[]>("/hub-favorites", {
       method: "GET",
-      params: { hub_slug: hubSlug },
+      params: { hub_slug: scope.hubSlug },
     })
       .then((rows) => {
         if (cancelled) return;
-        setFavorites(new Set((rows ?? []).map((r) => r.item_path)));
+        setState((prev) => prev.scope === scope ? {
+          ...prev,
+          favorites: new Set((rows ?? []).map((r) => r.item_path)),
+          isLoading: false,
+        } : prev);
       })
       .catch(() => {
         if (cancelled) return;
         // Swallow load errors: the star UI just stays empty.
-        setFavorites(new Set());
-      })
-      .finally(() => {
-        if (cancelled) return;
-        setIsLoading(false);
+        setState((prev) => prev.scope === scope ? {
+          ...prev, favorites: new Set(), isLoading: false,
+        } : prev);
       });
     return () => {
       cancelled = true;
     };
-  }, [hubSlug, isAuthenticated]);
+  }, [scope]);
 
   const isFavorite = useCallback(
     (itemPath: string) => favorites.has(itemPath),
@@ -71,29 +80,35 @@ export function useHubFavorites(hubSlug: string): UseHubFavoritesResult {
 
   const toggle = useCallback(
     async (itemPath: string) => {
-      if (!isAuthenticated) return;
-      if (inFlightRef.current.has(itemPath)) return;
-      inFlightRef.current.add(itemPath);
+      if (!scope.isAuthenticated || !scope.hubSlug) return;
+      let inFlight = inFlightRef.current.get(scope);
+      if (!inFlight) {
+        inFlight = new Set();
+        inFlightRef.current.set(scope, inFlight);
+      }
+      if (inFlight.has(itemPath)) return;
+      inFlight.add(itemPath);
 
       const wasFavorite = favorites.has(itemPath);
       // Optimistic update
-      setFavorites((prev) => {
-        const next = new Set(prev);
+      setState((prev) => {
+        if (prev.scope !== scope) return prev;
+        const next = new Set(prev.favorites);
         if (wasFavorite) next.delete(itemPath);
         else next.add(itemPath);
-        return next;
+        return { ...prev, favorites: next };
       });
 
       try {
         if (wasFavorite) {
           await apiClient<null>("/hub-favorites", {
             method: "DELETE",
-            body: JSON.stringify({ hub_slug: hubSlug, item_path: itemPath }),
+            body: JSON.stringify({ hub_slug: scope.hubSlug, item_path: itemPath }),
           });
         } else {
           await apiClient<HubFavoriteResponse>("/hub-favorites", {
             method: "POST",
-            body: JSON.stringify({ hub_slug: hubSlug, item_path: itemPath }),
+            body: JSON.stringify({ hub_slug: scope.hubSlug, item_path: itemPath }),
           });
         }
         // Notify the staff sidebar's all-favorites view to refetch immediately
@@ -101,17 +116,18 @@ export function useHubFavorites(hubSlug: string): UseHubFavoritesResult {
         window.dispatchEvent(new Event(STAFF_FAVORITES_CHANGED_EVENT));
       } catch {
         // Roll back
-        setFavorites((prev) => {
-          const next = new Set(prev);
+        setState((prev) => {
+          if (prev.scope !== scope) return prev;
+          const next = new Set(prev.favorites);
           if (wasFavorite) next.add(itemPath);
           else next.delete(itemPath);
-          return next;
+          return { ...prev, favorites: next };
         });
       } finally {
-        inFlightRef.current.delete(itemPath);
+        inFlight.delete(itemPath);
       }
     },
-    [favorites, hubSlug, isAuthenticated],
+    [favorites, scope],
   );
 
   return useMemo(

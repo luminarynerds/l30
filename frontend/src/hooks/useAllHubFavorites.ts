@@ -17,18 +17,32 @@ interface HubFavoriteResponse {
  * Server-backed favorites across ALL hubs for the current user. `/hub-favorites`
  * returns every favorite when no `hub_slug` filter is passed. The store is shared
  * with the Star toggles on hub-page item cards (see useHubFavorites), so starring
- * on a hub page surfaces the item here. Pass a changing `refreshKey` (e.g. the
+ * on a hub page surfaces the item here. Pass a changing pathname string as `refreshKey` (e.g. the
  * current pathname) to refetch on navigation. Also refetches immediately when a
  * hub-page Star toggle dispatches the `staff-favorites-changed` window event, so
  * a freshly starred item appears without waiting for navigation.
  */
 export const STAFF_FAVORITES_CHANGED_EVENT = 'staff-favorites-changed'
 
-export function useAllHubFavorites(refreshKey?: unknown): { favoritePaths: string[]; isLoading: boolean } {
-  const { isAuthenticated } = useAuth()
-  const [favoritePaths, setFavoritePaths] = useState<string[]>([])
-  const [isLoading, setIsLoading] = useState<boolean>(isAuthenticated)
+export function useAllHubFavorites(refreshKey?: string): { favoritePaths: string[]; isLoading: boolean } {
+  const { isAuthenticated, user } = useAuth()
+  const userId = user?.id ?? null
   const [version, setVersion] = useState(0)
+  const [state, setState] = useState(() => ({
+    request: { isAuthenticated, userId, refreshKey, version },
+    favoritePaths: [] as string[],
+    isLoading: isAuthenticated,
+  }))
+  const { request, favoritePaths, isLoading } = state
+  const accountChanged = request.isAuthenticated !== isAuthenticated || request.userId !== userId
+  if (accountChanged || !Object.is(request.refreshKey, refreshKey) || request.version !== version) {
+    setState({
+      request: { isAuthenticated, userId, refreshKey, version },
+      // Navigation and save notifications keep the same user's rail visible.
+      favoritePaths: accountChanged ? [] : favoritePaths,
+      isLoading: isAuthenticated,
+    })
+  }
 
   // Refetch when a Star is toggled anywhere in the app (current-page edits don't
   // change the pathname, so this is what makes them show up live in the rail).
@@ -39,13 +53,8 @@ export function useAllHubFavorites(refreshKey?: unknown): { favoritePaths: strin
   }, [])
 
   useEffect(() => {
+    if (!request.isAuthenticated) return
     let cancelled = false
-    if (!isAuthenticated) {
-      setFavoritePaths([])
-      setIsLoading(false)
-      return () => { cancelled = true }
-    }
-    setIsLoading(true)
     apiClient<HubFavoriteResponse[]>('/hub-favorites', { method: 'GET' })
       .then((rows) => {
         if (cancelled) return
@@ -54,13 +63,16 @@ export function useAllHubFavorites(refreshKey?: unknown): { favoritePaths: strin
         for (const r of rows ?? []) {
           if (!seen.has(r.item_path)) { seen.add(r.item_path); paths.push(r.item_path) }
         }
-        setFavoritePaths(paths)
+        setState((prev) => prev.request === request ? { ...prev, favoritePaths: paths, isLoading: false } : prev)
       })
-      .catch(() => { if (!cancelled) setFavoritePaths([]) })
-      .finally(() => { if (!cancelled) setIsLoading(false) })
+      .catch(() => {
+        if (!cancelled) {
+          setState((prev) => prev.request === request ? { ...prev, favoritePaths: [], isLoading: false } : prev)
+        }
+      })
     return () => { cancelled = true }
 
-  }, [isAuthenticated, refreshKey, version])
+  }, [request])
 
   return { favoritePaths, isLoading }
 }
