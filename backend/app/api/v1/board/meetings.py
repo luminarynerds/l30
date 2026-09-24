@@ -217,6 +217,7 @@ async def search_meetings(
 @router.get("", response_model=List[BoardMeetingListItem])
 async def get_public_meetings(
     upcoming_only: bool = Query(False, description="Only return upcoming meetings"),
+    skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
@@ -242,7 +243,9 @@ async def get_public_meetings(
         query = query.where(BoardMeeting.notice_status.in_(_PUBLIC_NOTICE_STATUSES))
     if upcoming_only:
         query = query.where(BoardMeeting.scheduled_date >= datetime.now(timezone.utc))
-    query = query.order_by(BoardMeeting.scheduled_date.desc()).limit(limit)
+    query = query.order_by(
+        BoardMeeting.scheduled_date.desc(), BoardMeeting.id.desc()
+    ).offset(skip).limit(limit)
 
     result = await db.execute(query)
     meetings = result.scalars().all()

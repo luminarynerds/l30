@@ -430,3 +430,35 @@ async def test_public_board_api_is_mounted(client: AsyncClient):
     )
     body = response.json()
     assert "upcoming" in body and "past" in body
+
+
+async def test_public_list_skip_pages_through_meetings_without_repeats(
+    client: AsyncClient, db_session: AsyncSession
+):
+    """BoardMeetingsPage pages with skip until a short page. The list endpoint
+    must honor skip (an ignored skip returns the first page forever) and keep a
+    stable order when meetings share a scheduled_date."""
+    same_time = datetime.now(timezone.utc) + timedelta(days=30)
+    created = []
+    for i in range(3):
+        meeting = await _make_meeting(db_session, notice_status="posted", title=f"Paged Meeting {i}")
+        meeting.scheduled_date = same_time
+        created.append(meeting)
+    await db_session.commit()
+
+    seen: list[int] = []
+    skip = 0
+    for _ in range(100):
+        response = await client.get(f"/api/v1/board/meetings?limit=2&skip={skip}")
+        assert response.status_code == 200
+        page = [m["id"] for m in response.json()]
+        seen.extend(page)
+        if len(page) < 2:
+            break
+        skip += len(page)
+    else:
+        pytest.fail("skip is not advancing: paging never reached a short page")
+
+    assert len(seen) == len(set(seen)), "a meeting appeared on more than one page"
+    for meeting in created:
+        assert meeting.id in seen
