@@ -86,7 +86,7 @@ rerank = [
     # NOTE: install via the CPU PyTorch index to avoid pulling 2GB of CUDA:
     #   pip install --extra-index-url https://download.pytorch.org/whl/cpu \
     #       ".[rerank]"
-    "torch>=2.2.0",
+    "torch>=2.13.0",
     "sentence-transformers>=2.7.0",
 ]
 
