@@ -110,7 +110,7 @@ export function formatEventDateTimeRange(
     new Intl.DateTimeFormat('en-US', {
       timeZone: LIBRARY_TIMEZONE,
       hour: 'numeric',
-      hour12: false,
+      hourCycle: 'h23',
     }).format(start),
   )
   if (localHour === 0 && durationMin >= 23 * 60) {
