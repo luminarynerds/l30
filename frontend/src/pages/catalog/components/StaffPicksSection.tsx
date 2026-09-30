@@ -70,40 +70,40 @@ export default function StaffPicksSection({ showImages }: StaffPicksSectionProps
         aria-label={t('catalog.staffPicks.ariaLabel')}
       >
         {picksList.items.map((pick) => (
-          <Link
-            key={pick.id}
-            to={catalogItemLink(pick.catalog_item.id, pick.catalog_item.title)}
-            state={{ fromCatalog: true }}
-            role="listitem"
-            className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose"
-          >
-            {showImages && (
-              <div className="w-[60px] h-[85px] rounded-lg overflow-hidden bg-lsc-border dark:bg-earth-700 flex-shrink-0">
-                {pick.catalog_item.cover_url ? (
-                  <CatalogCover
-                    coverUrl={pick.catalog_item.cover_url}
-                    itemId={pick.catalog_item.id}
-                    alt=""
-                    title={pick.catalog_item.title}
-                    itemType={pick.catalog_item.item_type}
-                    size="sm"
-                  />
-                ) : (
-                  <CatalogItemThumbnail title={pick.catalog_item.title} itemType={pick.catalog_item.item_type} />
+          <div key={pick.id} role="listitem">
+            <Link
+              to={catalogItemLink(pick.catalog_item.id, pick.catalog_item.title)}
+              state={{ fromCatalog: true }}
+              className="flex h-full items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+            >
+              {showImages && (
+                <div className="w-[60px] h-[85px] rounded-lg overflow-hidden bg-lsc-border dark:bg-earth-700 flex-shrink-0">
+                  {pick.catalog_item.cover_url ? (
+                    <CatalogCover
+                      coverUrl={pick.catalog_item.cover_url}
+                      itemId={pick.catalog_item.id}
+                      alt=""
+                      title={pick.catalog_item.title}
+                      itemType={pick.catalog_item.item_type}
+                      size="sm"
+                    />
+                  ) : (
+                    <CatalogItemThumbnail title={pick.catalog_item.title} itemType={pick.catalog_item.item_type} />
+                  )}
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={pick.catalog_item.title}>
+                  {pick.catalog_item.title}
+                </h3>
+                {pick.staff_notes && (
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-3 italic">
+                    "{pick.staff_notes}"
+                  </p>
                 )}
               </div>
-            )}
-            <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={pick.catalog_item.title}>
-                {pick.catalog_item.title}
-              </h3>
-              {pick.staff_notes && (
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-3 italic">
-                  "{pick.staff_notes}"
-                </p>
-              )}
-            </div>
-          </Link>
+            </Link>
+          </div>
         ))}
       </div>
     </div>
