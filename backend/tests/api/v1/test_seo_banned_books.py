@@ -82,7 +82,7 @@ def test_render_banned_books_body_includes_stats_summary():
             "total_challenges": 12,
             "pending_challenges": 3,
             "resolved_this_year": 5,
-            "outcomes": {"RETAINED": 7, "REMOVED": 2, "RETAINED_WITH_CHANGES": 1},
+            "outcomes": {"retained": 7, "removed": 2, "retained_with_changes": 1},
         },
         challenges=[],
     )

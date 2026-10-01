@@ -284,7 +284,7 @@ export default function HomePage(): React.ReactElement {
                     className="group inline-flex items-center gap-2 text-sm font-bold text-sage-700 dark:text-lsc-rose hover:text-sage-800 transition-colors"
                   >
                     {config.picks_link_label}
-                    <ArrowRight className="w-4 h-4 motion-safe:group-hover:translate-x-1 motion-safe:transition-transform" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-1 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]" aria-hidden="true" />
                   </Link>
                 </div>
               )}
@@ -326,14 +326,14 @@ export default function HomePage(): React.ReactElement {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/donate"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-lsc-rose/40 hover:border-lsc-rose hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 text-lsc-rose transition-colors font-semibold text-sm motion-safe:hover:scale-105 motion-safe:transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-lsc-rose/40 hover:border-lsc-rose hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 text-lsc-rose transition-colors font-semibold text-sm motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:scale-105 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
             >
               <Heart className="w-4 h-4" aria-hidden="true" />
               {t('home.support.donateButton')}
             </Link>
             <Link to="/about" className="group inline-flex items-center gap-2 text-sm font-bold text-earth-600 dark:text-earth-300 hover:text-lsc-rose transition-colors">
               {t('home.about.learnMore')} 
-              <ArrowRight className="w-4 h-4 motion-safe:group-hover:translate-x-1 motion-safe:transition-transform" />
+              <ArrowRight className="w-4 h-4 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-1 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]" />
             </Link>
           </div>
         </div>

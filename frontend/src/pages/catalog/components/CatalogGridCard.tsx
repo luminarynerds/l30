@@ -122,8 +122,8 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
     // anchor, lifted above the overlay with z-index — never nested inside it.
     <div
       className={clsx(
-        'group relative block rounded-xl motion-safe:transition-all motion-safe:duration-150',
-        'hover:shadow-lg motion-safe:hover:-translate-y-0.5',
+        'group relative block rounded-xl motion-safe:transition-[transform,box-shadow] motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]',
+        'hover:shadow-lg motion-safe:[@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5',
         shelfStatus && 'border-t-[3px]',
         shelfBorderClass,
       )}
