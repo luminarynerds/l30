@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
+
+from app.schemas._base import MoneyDecimal
 
 
 # ==================== Revenue Summary Schemas ====================
@@ -13,7 +14,7 @@ from pydantic import BaseModel, Field
 
 class RevenueByCategoryItem(BaseModel):
     count: int = Field(..., description="Number of fine payments")
-    total: float = Field(..., description="Total amount collected")
+    total: MoneyDecimal = Field(..., description="Total amount collected")
 
 
 class PeriodRange(BaseModel):
@@ -23,11 +24,11 @@ class PeriodRange(BaseModel):
 
 class MonthlyBreakdownItem(BaseModel):
     month: str = Field(..., description="Month in YYYY-MM format")
-    revenue: float = Field(..., description="Revenue for the month")
+    revenue: MoneyDecimal = Field(..., description="Revenue for the month")
 
 
 class RevenueSummaryResponse(BaseModel):
-    total_revenue: float = Field(..., description="Total revenue collected")
+    total_revenue: MoneyDecimal = Field(..., description="Total revenue collected")
     by_type: Dict[str, RevenueByCategoryItem] = Field(
         ..., description="Revenue breakdown by fine type"
     )
@@ -42,16 +43,16 @@ class RevenueSummaryResponse(BaseModel):
 
 class DailyDataPoint(BaseModel):
     date: str = Field(..., description="Date (YYYY-MM-DD)")
-    collected: float = Field(..., description="Amount collected on this date")
-    outstanding: float = Field(..., description="Outstanding balance as of this date")
+    collected: MoneyDecimal = Field(..., description="Amount collected on this date")
+    outstanding: MoneyDecimal = Field(..., description="Outstanding balance as of this date")
 
 
 class FineTrendsResponse(BaseModel):
     daily_data: List[DailyDataPoint] = Field(
         ..., description="Daily collection and outstanding data"
     )
-    total_collected: float = Field(..., description="Total collected in period")
-    total_outstanding: float = Field(..., description="Total outstanding balance")
+    total_collected: MoneyDecimal = Field(..., description="Total collected in period")
+    total_outstanding: MoneyDecimal = Field(..., description="Total outstanding balance")
     collection_rate: float = Field(..., description="Collection rate (0-1)")
     period_days: int = Field(..., description="Number of days analyzed")
 
@@ -61,7 +62,7 @@ class FineTrendsResponse(BaseModel):
 
 class PaymentMethodDetail(BaseModel):
     count: int = Field(..., description="Number of payments using this method")
-    total: float = Field(..., description="Total amount collected via this method")
+    total: MoneyDecimal = Field(..., description="Total amount collected via this method")
     percentage: float = Field(..., description="Percentage of total collected")
 
 
@@ -69,7 +70,7 @@ class PaymentMethodsResponse(BaseModel):
     payment_methods: Dict[str, PaymentMethodDetail] = Field(
         ..., description="Breakdown by payment method"
     )
-    total_collected: float = Field(..., description="Total amount collected")
+    total_collected: MoneyDecimal = Field(..., description="Total amount collected")
     period: PeriodRange = Field(..., description="Report period")
 
 
@@ -80,7 +81,7 @@ class WaivedFineDetail(BaseModel):
     id: int = Field(..., description="Fine ID")
     patron_id: Optional[int] = Field(None, description="Patron ID")
     fine_type: str = Field(..., description="Type of fine")
-    amount: float = Field(..., description="Fine amount waived")
+    amount: MoneyDecimal = Field(..., description="Fine amount waived")
     waived_at: Optional[str] = Field(None, description="Date waived (ISO format)")
     waived_by_id: Optional[int] = Field(None, description="ID of staff who waived")
     notes: Optional[str] = Field(None, description="Reason for waiving")
@@ -88,7 +89,7 @@ class WaivedFineDetail(BaseModel):
 
 class WaivedFinesSummary(BaseModel):
     total_waived_count: int = Field(..., description="Total waived fines in period")
-    total_waived_amount: float = Field(..., description="Total amount waived")
+    total_waived_amount: MoneyDecimal = Field(..., description="Total amount waived")
 
 
 # TODO(destyle): consolidate with backend/app/schemas/common.py:PaginationInfo when WaivedFinesResponse callers can migrate from {limit,offset,total} to {page,per_page,total,total_pages,has_next,has_previous} shape
@@ -112,13 +113,13 @@ class WaivedFinesResponse(BaseModel):
 class DelinquentAccount(BaseModel):
     patron_id: Optional[int] = Field(None, description="Patron ID")
     patron_name: Optional[str] = Field(None, description="Patron name")
-    balance: float = Field(..., description="Remaining balance")
+    balance: MoneyDecimal = Field(..., description="Remaining balance")
     days_overdue: int = Field(..., description="Days since fine created")
 
 
 class OutstandingBalancesResponse(BaseModel):
-    total_outstanding: float = Field(..., description="Total outstanding balance")
-    by_age: Dict[str, float] = Field(..., description="Outstanding balance by age category")
+    total_outstanding: MoneyDecimal = Field(..., description="Total outstanding balance")
+    by_age: Dict[str, MoneyDecimal] = Field(..., description="Outstanding balance by age category")
     delinquent_accounts: List[DelinquentAccount] = Field(
         ..., description="Top delinquent accounts by balance"
     )
@@ -129,9 +130,7 @@ class OutstandingBalancesResponse(BaseModel):
 
 class BudgetVsActualResponse(BaseModel):
     note: Optional[str] = Field(None, description="Additional notes")
-    monthly_actual: Dict[str, float] = Field(
-        ..., description="Actual revenue by month"
-    )
+    monthly_actual: Dict[str, MoneyDecimal] = Field(..., description="Actual revenue by month")
     year: int = Field(..., description="Year analyzed")
 
 
