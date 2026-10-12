@@ -31,7 +31,15 @@ describe('bannedBooksWeekFor', () => {
     expect(w!.end.getMonth()).toBe(9)
     expect(w!.end.getDate()).toBe(10)
     expect(w!.theme).toBe('Let Books Be. Protect the Freedom to Read.')
-    expect(w!.freedomReadDay.getDate()).toBe(10)
+    expect(w!.freedomReadDay?.getDate()).toBe(10)
+  })
+
+  it('keeps the announced 2027 dates without inventing its theme or action day', () => {
+    const w = bannedBooksWeekFor(2027)
+    expect(w).not.toBeNull()
+    expect(formatBannedBooksWeek(w!)).toBe('October 3-9, 2027')
+    expect(w!.theme).toBeNull()
+    expect(w!.freedomReadDay).toBeNull()
   })
 
   it('returns null for a year that is not in the table', () => {
@@ -82,7 +90,14 @@ describe('nextBannedBooksWeek', () => {
   })
 
   it('returns null once every known window has passed', () => {
-    expect(nextBannedBooksWeek(new Date(2026, 9, 11))).toBeNull()
+    expect(nextBannedBooksWeek(new Date(2027, 9, 10))).toBeNull()
+  })
+
+  it('moves to the announced 2027 window after the 2026 observance ends', () => {
+    const r = nextBannedBooksWeek(new Date(2026, 9, 12))
+    expect(r?.formatted).toBe('October 3-9, 2027')
+    expect(r?.theme).toBeNull()
+    expect(r?.freedomReadDay).toBeNull()
   })
 })
 
@@ -104,7 +119,7 @@ describe('fixture drift', () => {
   it('matches the backend seed fixture exactly', () => {
     const fixture = JSON.parse(readFileSync(FIXTURE, 'utf8')) as Record<
       string,
-      { start: string; end: string; theme: string; freedom_read_day: string }
+      { start: string; end: string; theme: string | null; freedom_read_day: string | null }
     >
     const iso = (d: Date) =>
       `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
@@ -118,7 +133,7 @@ describe('fixture drift', () => {
       expect(iso(ts.start)).toBe(fx.start)
       expect(iso(ts.end)).toBe(fx.end)
       expect(ts.theme).toBe(fx.theme)
-      expect(iso(ts.freedomReadDay)).toBe(fx.freedom_read_day)
+      expect(ts.freedomReadDay ? iso(ts.freedomReadDay) : null).toBe(fx.freedom_read_day)
     }
   })
 })

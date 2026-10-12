@@ -17,7 +17,9 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from '@/api/fetchApi'
-import { t, getCurrentLocale } from '@/i18n'
+import { t } from '@/i18n'
+import type { components } from '@/api/generated/schema'
+import { formatDate } from '@/utils/format-utils'
 
 interface Vendor {
   id: number
@@ -28,25 +30,7 @@ interface Vendor {
   is_active: boolean
 }
 
-interface VendorPerformance {
-  vendor_id: number
-  vendor_name: string
-  total_orders: number
-  total_spent: number
-  avg_delivery_days: number
-  fill_rate: number
-  on_time_rate: number
-  orders?: OrderHistory[]
-}
-
-interface OrderHistory {
-  id: number
-  po_number: string
-  order_date: string
-  total: number
-  status: string
-  delivery_days: number | null
-}
+type VendorPerformance = components['schemas']['VendorPerformanceResponse']
 
 interface Props {
   token: string
@@ -93,23 +77,20 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
     )
   }
 
-  const getRatingColor = (rate: number, thresholds: [number, number] = [80, 95]) => {
+  const getRatingColor = (rate: number | null | undefined, thresholds: [number, number] = [0.8, 0.95]) => {
+    if (rate == null) return "text-lsc-dark/70 dark:text-lsc-cream/60"
     if (rate >= thresholds[1]) return "text-status-success-600 dark:text-status-success-400"
     if (rate >= thresholds[0]) return "text-status-warning-600 dark:text-status-warning-400"
     return "text-status-danger-600 dark:text-status-danger-400"
   }
 
-  const getRatingBadge = (rate: number, thresholds: [number, number] = [80, 95]) => {
+  const getRatingBadge = (rate: number | null | undefined, thresholds: [number, number] = [0.8, 0.95]) => {
+    if (rate == null) return "bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300"
     if (rate >= thresholds[1])
       return "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300"
     if (rate >= thresholds[0])
       return "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300"
     return "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300"
-  }
-
-  const formatDate = (dateStr: string): string => {
-    const date = new Date(dateStr)
-    return date.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric", year: "numeric" })
   }
 
   const activeVendors = vendors.filter((v) => v.is_active)
@@ -123,6 +104,18 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
     .filter(Boolean) as VendorPerformance[]
 
   const activePerformance = activeVendorId ? performances[activeVendorId] : null
+  const deliveryDays = comparedPerformances
+    .map((p) => p.average_delivery_days)
+    .filter((days): days is number => days != null)
+  const fillRates = comparedPerformances
+    .map((p) => p.fill_rate)
+    .filter((rate): rate is number => rate != null)
+  const onTimeRates = comparedPerformances
+    .map((p) => p.on_time_rate)
+    .filter((rate): rate is number => rate != null)
+  const bestDeliveryDays = deliveryDays.length ? Math.min(...deliveryDays) : null
+  const bestFillRate = fillRates.length ? Math.max(...fillRates) : null
+  const bestOnTimeRate = onTimeRates.length ? Math.max(...onTimeRates) : null
 
   return (
     <div className="space-y-6">
@@ -240,17 +233,16 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                       Avg Delivery Days
                     </td>
                     {comparedPerformances.map((p) => {
-                      const best = Math.min(...comparedPerformances.map((cp) => cp.avg_delivery_days))
                       return (
                         <td
                           key={p.vendor_id}
                           className={`py-2.5 px-3 text-right font-medium ${
-                            p.avg_delivery_days === best
+                            p.average_delivery_days != null && p.average_delivery_days === bestDeliveryDays
                               ? "text-status-success-600 dark:text-status-success-400"
                               : "text-lsc-dark dark:text-lsc-cream"
                           }`}
                         >
-                          {(p.avg_delivery_days ?? 0).toFixed(1)} days
+                          {p.average_delivery_days == null ? "No delivery data" : `${p.average_delivery_days.toFixed(1)} days`}
                         </td>
                       )
                     })}
@@ -261,17 +253,16 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                       Fill Rate
                     </td>
                     {comparedPerformances.map((p) => {
-                      const best = Math.max(...comparedPerformances.map((cp) => cp.fill_rate))
                       return (
                         <td
                           key={p.vendor_id}
                           className={`py-2.5 px-3 text-right font-medium ${
-                            p.fill_rate === best
+                            p.fill_rate != null && p.fill_rate === bestFillRate
                               ? "text-status-success-600 dark:text-status-success-400"
                               : getRatingColor(p.fill_rate)
                           }`}
                         >
-                          {(p.fill_rate ?? 0).toFixed(1)}%
+                          {p.fill_rate == null ? "No fill data" : `${(p.fill_rate * 100).toFixed(1)}%`}
                         </td>
                       )
                     })}
@@ -282,17 +273,16 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                       On-Time Rate
                     </td>
                     {comparedPerformances.map((p) => {
-                      const best = Math.max(...comparedPerformances.map((cp) => cp.on_time_rate))
                       return (
                         <td
                           key={p.vendor_id}
                           className={`py-2.5 px-3 text-right font-medium ${
-                            p.on_time_rate === best
+                            p.on_time_rate != null && p.on_time_rate === bestOnTimeRate
                               ? "text-status-success-600 dark:text-status-success-400"
                               : getRatingColor(p.on_time_rate)
                           }`}
                         >
-                          {(p.on_time_rate ?? 0).toFixed(1)}%
+                          {p.on_time_rate == null ? "No delivery data" : `${(p.on_time_rate * 100).toFixed(1)}%`}
                         </td>
                       )
                     })}
@@ -349,13 +339,13 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                         <div>
                           <span className="text-lsc-dark/70 dark:text-lsc-cream/60">Avg Delivery</span>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                            {(perf.avg_delivery_days ?? 0).toFixed(1)} days
+                            {perf.average_delivery_days == null ? "No delivery data" : `${perf.average_delivery_days.toFixed(1)} days`}
                           </p>
                         </div>
                         <div>
                           <span className="text-lsc-dark/70 dark:text-lsc-cream/60">Fill Rate</span>
                           <p className={`font-semibold ${getRatingColor(perf.fill_rate)}`}>
-                            {(perf.fill_rate ?? 0).toFixed(1)}%
+                            {perf.fill_rate == null ? "No fill data" : `${(perf.fill_rate * 100).toFixed(1)}%`}
                           </p>
                         </div>
                       </div>
@@ -363,7 +353,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                         <span
                           className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full ${getRatingBadge(perf.on_time_rate)}`}
                         >
-                          On-time: {(perf.on_time_rate ?? 0).toFixed(0)}%
+                          On-time: {perf.on_time_rate == null ? "No delivery data" : `${(perf.on_time_rate * 100).toFixed(0)}%`}
                         </span>
                       </div>
                     </div>
@@ -377,7 +367,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
             })}
           </div>
 
-          {activePerformance && activePerformance.orders && activePerformance.orders.length > 0 && (
+          {activePerformance && activePerformance.recent_orders && activePerformance.recent_orders.length > 0 && (
             <div className="space-y-3">
               <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <ShoppingCart className="w-4 h-4 text-lsc-rose" />
@@ -405,9 +395,9 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                     </tr>
                   </thead>
                   <tbody>
-                    {activePerformance.orders.map((order) => (
+                    {activePerformance.recent_orders.map((order) => (
                       <tr
-                        key={order.id}
+                        key={order.po_number}
                         className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors"
                       >
                         <td className="py-2.5 px-3 font-medium text-lsc-dark dark:text-lsc-cream">
@@ -420,7 +410,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                           </span>
                         </td>
                         <td className="py-2.5 px-3 text-right text-lsc-dark dark:text-lsc-cream">
-                          {formatMoney(order.total)}
+                          {formatMoney(order.total_amount)}
                         </td>
                         <td className="py-2.5 px-3 text-center">
                           <span
@@ -438,7 +428,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                           </span>
                         </td>
                         <td className="py-2.5 px-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">
-                          {order.delivery_days !== null ? `${order.delivery_days} days` : "—"}
+                          {order.delivery_days != null ? `${order.delivery_days} days` : "—"}
                         </td>
                       </tr>
                     ))}
@@ -448,7 +438,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
             </div>
           )}
 
-          {activePerformance && (!activePerformance.orders || activePerformance.orders.length === 0) && (
+          {activePerformance && (!activePerformance.recent_orders || activePerformance.recent_orders.length === 0) && (
             <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
               <ShoppingCart className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-2" />
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
