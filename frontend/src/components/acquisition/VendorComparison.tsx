@@ -17,8 +17,9 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from '@/api/fetchApi'
-import { t, getCurrentLocale } from '@/i18n'
+import { t } from '@/i18n'
 import type { components } from '@/api/generated/schema'
+import { formatDate } from '@/utils/format-utils'
 
 interface Vendor {
   id: number
@@ -90,11 +91,6 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
     if (rate >= thresholds[0])
       return "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300"
     return "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300"
-  }
-
-  const formatDate = (dateStr: string): string => {
-    const date = new Date(dateStr)
-    return date.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric", year: "numeric" })
   }
 
   const activeVendors = vendors.filter((v) => v.is_active)

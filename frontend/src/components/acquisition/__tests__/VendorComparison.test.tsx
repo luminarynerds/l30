@@ -70,6 +70,7 @@ describe('VendorComparison backend response contract', () => {
     await user.click(screen.getByRole('button', { name: /Midwest Tape/ }))
     const table = await screen.findByRole('table')
     const received = within(table).getByRole('row', { name: /PO-2026-002/ })
+    expect(within(received).getByText('Jan 15, 2026')).toBeInTheDocument()
     expect(within(received).getByText('$312.85')).toBeInTheDocument()
     expect(within(received).getByText('13 days')).toBeInTheDocument()
     const draft = within(table).getByRole('row', { name: /PO-202606-FBD35A/ })
