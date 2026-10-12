@@ -600,7 +600,7 @@ export default function BannedBooksPage() {
                 {bannedBooksWeek.formatted}
               </p>
               <hr className="my-5 border-0 border-t border-lsc-border dark:border-earth-700" />
-              <blockquote className="font-serif text-lg italic text-lsc-dark/90 dark:text-lsc-cream/90">
+              {bannedBooksWeek.theme && <blockquote className="font-serif text-lg italic text-lsc-dark/90 dark:text-lsc-cream/90">
                 &ldquo;{bannedBooksWeek.theme}&rdquo;
                 {/* <cite>, not <footer>: index.css:438 styles every `footer`
                     as the site footer under .high-contrast (black background,
@@ -610,14 +610,14 @@ export default function BannedBooksPage() {
                 <cite className="mt-1 block text-sm not-italic text-lsc-dark/60 dark:text-lsc-cream/60">
                   {t('bannedBooks.themeAttribution', '2026 campaign theme, Banned Books Week Coalition')}
                 </cite>
-              </blockquote>
-              <p className="mt-4 text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80">
+              </blockquote>}
+              {bannedBooksWeek.freedomReadDay && <p className="mt-4 text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80">
                 {t('bannedBooks.freedomReadDayX', {
                   date: bannedBooksWeek.freedomReadDay.toLocaleDateString(undefined, {
                     weekday: 'long', month: 'long', day: 'numeric',
                   }),
                 })}
-              </p>
+              </p>}
             </>
           )}
           <p className="text-lsc-dark/80 dark:text-lsc-cream/90 mb-4">

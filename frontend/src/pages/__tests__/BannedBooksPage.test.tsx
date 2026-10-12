@@ -209,7 +209,7 @@ describe('Banned Books Week section', () => {
   })
 
   it('omits the date block entirely once the table has run out', async () => {
-    vi.setSystemTime(new Date(2027, 0, 1))
+    vi.setSystemTime(new Date(2028, 0, 1))
     renderPage()
     // The section still exists...
     expect(await screen.findByText('Banned Books Week')).toBeInTheDocument()

@@ -124,6 +124,19 @@ describe('BannedBooksPage E2 CTA wiring', () => {
     getReadingProgramsMock.mockResolvedValue([{ id: 1, name: 'Banned Books Week 2026' }])
   })
 
+  it('shows announced 2027 dates without carrying over the 2026 theme or action day', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 9, 12))
+    try {
+      render(wrap(<BannedBooksPage />))
+      expect(await screen.findByText('October 3-9, 2027')).toBeInTheDocument()
+      expect(screen.queryByText(/Let Books Be\. Protect the Freedom to Read\./)).not.toBeInTheDocument()
+      expect(screen.queryByText('bannedBooks.freedomReadDayX')).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('points the hero "Browse Banned Books in Our Catalog" CTA at the seeded program, not an empty subject query', async () => {
     // Was /catalog?subject=banned+books -- no "banned books" subject facet
     // exists in the catalog (0 results live), so it pointed nowhere. The
