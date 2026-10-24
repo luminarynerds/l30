@@ -4,7 +4,7 @@
 
 `sealed_sections_encrypted` on BoardMinutes was dead: never read or written
 anywhere, with a comment falsely claiming "Fernet-encrypted JSON" protection
-that was never implemented. Sam's call: whole-document `is_sealed` is the
+that was never implemented. Maintainer call: whole-document `is_sealed` is the
 intended and sufficient protection -- the column and its misleading comment
 were deleted, not wired up.
 """

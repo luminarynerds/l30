@@ -62,7 +62,7 @@ The patron-facing Help / Knowledge Base at `/help` is the canonical source for *
 
 ## For doc contributors
 
-The spec for this documentation lives at `2026-05-12-l30-staff-training-docs-design.md` (Sam's home repo, not the L30 repo -- this is a deliberate split between the L30 codebase and the cross-project doc-authoring workflow). The implementation plan for P0 lives at `2026-05-12-l30-staff-training-docs-p0.md`. Read both before writing.
+The spec for this documentation lives at `2026-05-12-l30-staff-training-docs-design.md` (kept outside this repo, not the L30 repo -- this is a deliberate split between the L30 codebase and the cross-project doc-authoring workflow). The implementation plan for P0 lives at `2026-05-12-l30-staff-training-docs-p0.md`. Read both before writing.
 
 Voice rules in short:
 

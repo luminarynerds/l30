@@ -185,7 +185,7 @@ class TestHeaders:
         assert headers.get("X-Patron-Ref") == "abc123def456"
 
     async def test_patron_email_never_sent(self, metislib_client):
-        # Privacy decision (Sam, 2026-07-07): patron email does NOT leave L30
+        # Privacy decision (maintainer, 2026-07-07): patron email does NOT leave L30
         # for MetisLib. The client identifies patrons only by the anonymized
         # X-Patron-Ref hash. This test pins both halves of that decision.
         mock_http = AsyncMock()

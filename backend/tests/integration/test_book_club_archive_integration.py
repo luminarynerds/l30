@@ -124,7 +124,7 @@ async def test_search_finds_discussion_in_active_meeting(test_db):
     discussion = BookClubDiscussion(
         meeting_id=active.id,
         user_id=creator.id,
-        author_display_name="Sam Chada",
+        author_display_name="Sam Calder",
         title="Beloved discussion",
         body="Toni Morrison's Beloved is a haunting novel about memory.",
     )

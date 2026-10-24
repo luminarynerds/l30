@@ -11,7 +11,7 @@
  * enough to pass a form validated with one could fail the other.
  *
  * This test characterizes the current split — it does not pick a canonical
- * regex. That's a product call for Sam (which one wins, and does the
+ * regex. That's a product call for the maintainer (which one wins, and does the
  * loser get deleted or reconciled).
  */
 import { describe, it, expect } from 'vitest'
