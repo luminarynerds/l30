@@ -104,3 +104,77 @@ async def test_scrub_value_withholds_strings_with_a_patron_name(db, patron_named
     out = await scrub_value(["ok", "Jane Smith failed"], db)
     assert out[0] == "ok"
     assert "Jane" not in out[1] and "Smith" not in out[1]
+
+
+@pytest.mark.parametrize(
+    "card", ["L30-AB12-CD34", "L30-AB12CD", "LSC123456", "TMP-AB12-CD34", "lsc-ab12cd"]
+)
+async def test_card_numbers_are_redacted(db, card):
+    r = await scrub_outbound(f"patron card {card} will not scan", db)
+    assert not r.blocked
+    assert card.lower() not in r.text.lower()
+
+
+async def test_card_prefix_comes_from_branding(db, monkeypatch):
+    monkeypatch.setattr(privacy.branding, "CARD_PREFIX", "ZQX")
+    r = await scrub_outbound("card ZQX-AB12-CD34 failed", db)
+    assert "AB12" not in r.text
+
+
+async def test_street_address_is_redacted(db):
+    r = await scrub_outbound("she lives at 123 Main St, Springfield and gets no mail", db)
+    assert not r.blocked
+    assert "123 Main St" not in r.text
+
+
+async def test_plain_numbers_are_not_redacted_as_addresses(db):
+    r = await scrub_outbound("loan period is 21 days with 2 renewals", db)
+    assert r.text == "loan period is 21 days with 2 renewals"
+
+
+@pytest.mark.parametrize("typed", ["Sean O'Brien", "sean o’brien", "O'BRIEN, SEAN"])
+async def test_apostrophe_surname_is_blocked(db, typed):
+    await _make_patron(db, "Sean", "O'Brien")
+    assert (await scrub_outbound(f"{typed} cannot renew", db)).blocked
+
+
+async def test_period_in_name_is_blocked(db):
+    await _make_patron(db, "Mary", "St. John")
+    assert (await scrub_outbound("Mary St. John cannot renew", db)).blocked
+
+
+async def test_nfd_accented_name_is_blocked(db):
+    import unicodedata
+
+    await _make_patron(db, "José", "García")  # stored NFC, as browsers submit
+    typed = unicodedata.normalize("NFD", "José García cannot renew")
+    assert typed != "José García cannot renew"
+    assert (await scrub_outbound(typed, db)).blocked
+
+
+async def test_scrub_value_scrubs_dict_keys(db):
+    out = await scrub_value({"jane@example.org": 1}, db)
+    assert "jane@example.org" not in out
+
+
+async def test_scrub_value_stringifies_unknown_types(db):
+    out = await scrub_value({"v": {"jane@example.org"}, "b": b"card LSC123456"}, db)
+    assert "jane@example.org" not in out["v"]
+    assert "LSC123456" not in out["b"]
+
+
+async def test_scrub_value_passes_scalars(db):
+    assert await scrub_value({"a": 1, "b": 2.5, "c": True, "d": None}, db) == {
+        "a": 1,
+        "b": 2.5,
+        "c": True,
+        "d": None,
+    }
+
+
+async def test_long_input_with_and_without_a_name(db):
+    await _make_patron(db, "Longtext", "Patronsmith")
+    filler = " ".join(f"word{i}" for i in range(5000))
+    assert (await scrub_outbound(f"{filler} Longtext Patronsmith end", db)).blocked
+    r = await scrub_outbound(f"{filler} Longtext only", db)
+    assert not r.blocked
