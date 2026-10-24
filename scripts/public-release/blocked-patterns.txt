@@ -1,0 +1,11 @@
+# Regexes that must not appear anywhere in a public release.
+# Production server address
+77\.37\.63\.167
+# Maintainer's surname and personal attributions
+Chada
+Sam's (decision|call|privacy ruling)
+Sam-approved
+# Operator-only infrastructure
+/opt/l30-wt-
+l30-edi-sftp-test
+ssh stacks
