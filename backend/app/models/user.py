@@ -198,7 +198,7 @@ class User(Base):
     # date_of_birth is encrypted at rest; SQL date comparisons are impossible,
     # so under_18 is a maintained boolean for age-gate queries. NOTE: under_18
     # is computed at write/backfill time. Recompute cadence and the exact
-    # 18th-birthday boundary semantics are PENDING Sam's decision (test_08); no
+    # 18th-birthday boundary semantics are PENDING a maintainer decision (test_08); no
     # recompute job is built here.
     date_of_birth = Column(EncryptedDate, nullable=True)
     under_18 = Column(Boolean, nullable=True, index=True)
@@ -743,7 +743,7 @@ def name_search_clause(search: str):
       - the whole query as an exact first OR last name,
       - the whole query as a last-name PREFIX,
       - for multi-token queries ("First Last"), exact first AND last name.
-    Substring-anywhere is intentionally not supported (Sam's decision).
+    Substring-anywhere is intentionally not supported (maintainer decision).
     Returns None when the query is empty."""
     from sqlalchemy import and_, or_
 

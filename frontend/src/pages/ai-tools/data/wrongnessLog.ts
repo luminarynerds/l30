@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Public log of corrected AI mistakes — hallucinations, misattributions,
- * missed handoffs. Sam edits this file directly to add new entries.
+ * missed handoffs. The maintainer edits this file directly to add new entries.
  *
  * Add a new entry by prepending an object to the `wrongnessLog` array.
  * Keep entries in reverse chronological order (newest first).

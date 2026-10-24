@@ -1527,7 +1527,7 @@ class TestDeletionCascades:
     ):
         """Test that deleting a course archives it and cascades that
         archive to its modules/lessons — nothing destroyed, nothing
-        orphaned (Sam's decision 2026-07-09).
+        orphaned (maintainer decision 2026-07-09).
 
         Modules/lessons have no lifecycle_stage of their own; every route
         that serves them gates purely on the parent course's stage, so the

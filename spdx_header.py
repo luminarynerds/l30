@@ -9,11 +9,11 @@ Usage
 -----
 Dry run (default - shows what would change without modifying files):
 
-    python spdx_header.py --root . --copyright "Sam Lastname"
+    python spdx_header.py --root . --copyright "Jane Doe"
 
 Apply changes:
 
-    python spdx_header.py --root . --copyright "Sam Lastname" --apply
+    python spdx_header.py --root . --copyright "Jane Doe" --apply
 
 License defaults to AGPL-3.0-or-later. Override with --license if needed.
 Year defaults to current year.
@@ -244,7 +244,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=Path("."),
                         help="Root directory to scan (default: current dir)")
     parser.add_argument("--copyright", required=True,
-                        help='Copyright holder name, e.g. "Sam Lastname"')
+                        help='Copyright holder name, e.g. "Jane Doe"')
     parser.add_argument("--year", type=int, default=datetime.now().year,
                         help="Copyright year (default: current year)")
     parser.add_argument("--license", default="AGPL-3.0-or-later", dest="license_id",

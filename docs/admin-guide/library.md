@@ -28,7 +28,7 @@ Multi-event planning workspace (e.g. a summer reading series).
 Requires `events_enabled`.
 
 ### Blog (`/staff/blog`)
-Staff blog editor (L30 blog module — not Sam's personal blog, not the
+Staff blog editor (L30 blog module — not a personal blog, not the
 Unhinged Librarian site). TipTap-based rich editor. Drafts are autosaved.
 
 ### Reading Programs (`/staff/admin/reading-programs`)

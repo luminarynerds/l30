@@ -49,7 +49,7 @@ export default defineConfig({
       thresholds: {
         statements: 43,
         // branches/functions/lines deliberately not gated yet — only the
-        // metric Sam's baseline (43.24%) was measured against. Add the
+        // metric the maintainer's baseline (43.24%) was measured against. Add the
         // others once each has its own known-green baseline. This number
         // only ever goes up — bump it by hand when a PR provably raises
         // real coverage, never automatically, never down.

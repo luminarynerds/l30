@@ -113,7 +113,7 @@ async def test_create_discussion_blocks_when_meeting_archived():
 async def test_create_discussion_persists_for_active_meeting():
     active = _meeting_obj(meeting_id=42, is_archived=False)
     user = SimpleNamespace(
-        id=99, first_name="Sam", last_name="Chada", email="sam@example.org",
+        id=99, first_name="Sam", last_name="Calder", email="sam@example.org",
     )
 
     # After db.refresh, simulate the columns that the DB would populate
@@ -148,7 +148,7 @@ async def test_create_discussion_persists_for_active_meeting():
     db.add.assert_called_once()
     db.commit.assert_awaited_once()
     assert out.id == 123
-    assert out.author_name == "Sam Chada"
+    assert out.author_name == "Sam Calder"
 
 
 @pytest.mark.asyncio

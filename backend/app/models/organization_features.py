@@ -80,7 +80,7 @@ class OrganizationFeatures(Base, TimestampMixin):
     home_visit_safety_enabled = Column(Boolean, nullable=False, default=False)
 
     # Map-aware "Today's route" day-plan view for staff home visits.
-    # Default OFF until Sam validates a real day plan in production and
+    # Default OFF until the maintainer validates a real day plan in production and
     # confirms the Nominatim public-instance volume is within policy.
     home_visit_day_plan_enabled = Column(Boolean, nullable=False, default=False)
 

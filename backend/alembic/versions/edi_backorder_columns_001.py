@@ -14,7 +14,7 @@ structured data. This adds three nullable columns so acquisitions staff get
 a live per-line/per-PO backorder view instead of grepping notes.
 
 Additive and nullable -- no backfill needed, existing rows get NULL.
-(Part A). Pre-approved by Sam 2026-06-17 as additive.
+(Part A). Pre-approved by the maintainer 2026-06-17 as additive.
 
 Idempotent: ADD COLUMN IF NOT EXISTS because init_db.py auto-creates tables
 from SQLAlchemy model metadata at container startup, before alembic runs.

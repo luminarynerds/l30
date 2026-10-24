@@ -31,8 +31,8 @@ umask 077
 # hardcoding /opt/l30 -- lets this script run from any install path.
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Source environment variables: prefer the operator .env.prod (Sam's
-# l30.org deployment, docker-compose.prod.yml), fall back to .env (dist
+# Source environment variables: prefer the operator .env.prod (the
+# l30.org reference deployment, docker-compose.prod.yml), fall back to .env (dist
 # installs, docker-compose.dist.yml -- .env.prod doesn't exist there).
 if [ -f "$PROJECT_DIR/.env.prod" ]; then
     set -a
