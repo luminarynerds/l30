@@ -1,0 +1,14 @@
+# Reviewed gitleaks findings that are not secrets (file:rule).
+# Reviewed 2026-10-24: test fixtures, UI storage-key names, a smoke-test
+# password, and a test Fernet key that matches no live key.
+backend/tests/integration/test_dependency_failures.py:generic-api-key
+backend/tests/unit/test_encryption_key_rotation.py:generic-api-key
+backend/tests/unit/test_totp_key_migration.py:generic-api-key
+backend/tests/unit/test_validation.py:generic-api-key
+frontend/src/__tests__/pages/AttendanceTrackingPage.test.tsx:generic-api-key
+frontend/src/components/account/FinancialSecurityBanner.tsx:generic-api-key
+frontend/src/components/admin/library-config/featureGroups.ts:generic-api-key
+frontend/src/components/setup/SetupStepFeatures.tsx:generic-api-key
+frontend/src/components/staff/StaffFeatureFlagsPage.tsx:generic-api-key
+frontend/src/pages/staff/circulation/hooks/usePatronSearch.ts:generic-api-key
+scripts/dist-smoke.sh:generic-api-key
