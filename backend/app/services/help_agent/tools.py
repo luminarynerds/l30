@@ -30,6 +30,7 @@ from app.models.help_agent import HelpAgentPatronRef
 from app.models.notification_failure import FailedNotificationRecord
 from app.models.user import User
 from app.services.help_agent.privacy import scrub_value
+from app.services.organization_features_service import OrganizationFeaturesService
 from app.services.suspension_service import check_patron_suspension_status
 
 logger = logging.getLogger(__name__)
@@ -156,35 +157,47 @@ async def check_hold_eligibility(input: dict, ctx: ToolContext) -> dict:
 
     patron = await _resolve_patron(input, ctx)
     db = ctx.db
-    reasons: list[str] = []
 
-    can_circulate, _, _ = await check_patron_suspension_status(patron, db)
-    if not can_circulate:
-        reasons.append("blocked_or_suspended")
+    # The place_hold checks can write: check_patron_suspension_status auto-lifts
+    # a lapsed suspension, and in fine-free mode check_fine_block auto-suspends a
+    # patron with overdue items (plus audit rows). Run them in a savepoint that
+    # is always rolled back so this tool never changes a patron record. Only
+    # plain values computed inside it are used afterwards, because the rollback
+    # may expire the ORM objects the checks touched.
+    savepoint = await db.begin_nested()
+    try:
+        reasons: list[str] = []
 
-    hold_limit = await get_hold_limit(patron, db)
-    hold_count = (
-        await db.execute(
-            select(func.count(Hold.id)).where(
-                Hold.user_id == patron.id,
-                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+        can_circulate, _, _ = await check_patron_suspension_status(patron, db)
+        if not can_circulate:
+            reasons.append("blocked_or_suspended")
+
+        hold_limit = await get_hold_limit(patron, db)
+        hold_count = (
+            await db.execute(
+                select(func.count(Hold.id)).where(
+                    Hold.user_id == patron.id,
+                    Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+                )
             )
-        )
-    ).scalar_one()
-    if hold_count >= hold_limit:
-        reasons.append("hold_limit_reached")
+        ).scalar_one()
+        if hold_count >= hold_limit:
+            reasons.append("hold_limit_reached")
 
-    card_valid, days_remaining = await check_card_expiration(patron, db)
-    if not card_valid:
-        reasons.append("card_expired")
+        card_valid, days_remaining = await check_card_expiration(patron, db)
+        if not card_valid:
+            reasons.append("card_expired")
 
-    can_proceed, balance_or_count = await check_fine_block(patron, db)
-    if not can_proceed:
-        # place_hold's own split: in fine-free mode a positive value is an overdue count.
-        if FINE_FREE_MODE and balance_or_count > 0:
-            reasons.append("overdue_items")
-        else:
-            reasons.append("fines_over_limit")
+        can_proceed, balance_or_count = await check_fine_block(patron, db)
+        if not can_proceed:
+            # place_hold's own split: in fine-free mode a positive value is an overdue count.
+            if FINE_FREE_MODE and balance_or_count > 0:
+                reasons.append("overdue_items")
+            else:
+                reasons.append("fines_over_limit")
+    finally:
+        if savepoint.is_active:
+            await savepoint.rollback()
 
     return {
         "can_place_hold": not reasons,
@@ -209,7 +222,14 @@ async def run_tool(name: str, input: dict, ctx: ToolContext) -> tuple[Any, bool]
     if handler is None:
         return {"error": "unknown_tool"}, True
     try:
-        return await handler(input, ctx), False
+        # get_or_create_features commits when it has to create the row, and a
+        # commit inside a savepoint closes it. Make sure the row exists first.
+        await OrganizationFeaturesService.get_or_create_features(ctx.db)
+        # Own savepoint per call: released on success so a handler's writes
+        # persist with the caller's transaction, rolled back on any exception so
+        # a DB error cannot leave the shared session in a failed transaction.
+        async with ctx.db.begin_nested():
+            return await handler(input, ctx), False
     except ToolError as exc:
         return {"error": exc.code}, True
     except Exception:

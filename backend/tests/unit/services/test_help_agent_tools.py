@@ -4,14 +4,17 @@ import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from sqlalchemy import func, select, text
 
 from app.core.config import get_settings
 from app.core.security import hash_password
+from app.models.circulation import Checkout, CheckoutStatus
 from app.models.circulation_policy import CirculationPolicy
 from app.models.notification_failure import (
     FailedNotificationRecord,
     NotificationChannel,
 )
+from app.models.operations_audit_log import OperationsAuditLog
 from app.models.user import PatronStatus, User, UserRole
 from app.services.help_agent import tools
 from app.services.help_agent.tools import ToolContext, mint_patron_ref, run_tool
@@ -225,3 +228,67 @@ async def test_handler_exception_becomes_tool_failed(ctx, monkeypatch, caplog):
     assert (out, err) == ({"error": "tool_failed"}, True)
     assert "jane@example.com" not in json.dumps(out)
     assert any("get_notice_health" in r.getMessage() for r in caplog.records)
+
+
+async def _audit_count(db):
+    return (await db.execute(select(func.count(OperationsAuditLog.id)))).scalar_one()
+
+
+async def _status(db, user_id):
+    return (await db.execute(select(User.patron_status).where(User.id == user_id))).scalar_one()
+
+
+async def test_hold_check_does_not_lift_a_lapsed_suspension(ctx, db):
+    patron = await _patron(
+        db,
+        "lapsed@example.com",
+        patron_status=PatronStatus.SUSPENDED,
+        suspension_reason="test",
+        suspended_until=datetime.now(timezone.utc) - timedelta(days=1),
+    )
+    assert patron.should_lift_suspension()
+    patron_id = patron.id
+    ref = await mint_patron_ref(ctx, patron_id)
+    before = await _audit_count(db)
+    out, err = await run_tool("check_hold_eligibility", {"patron_ref": ref}, ctx)
+    assert not err
+    await db.commit()
+    db.expire_all()
+    assert await _status(db, patron_id) == PatronStatus.SUSPENDED
+    assert await _audit_count(db) == before
+
+
+async def test_hold_check_does_not_auto_suspend_overdue_patron(
+    ctx, db, good_patron, test_catalog_item
+):
+    item_id = test_catalog_item.id
+    db.add(
+        Checkout(
+            user_id=good_patron.id,
+            item_id=item_id,
+            status=CheckoutStatus.overdue,
+            checked_out_at=datetime.now(timezone.utc) - timedelta(days=90),
+            due_date=datetime.now(timezone.utc) - timedelta(days=60),
+        )
+    )
+    await db.commit()
+    patron_id = good_patron.id
+    ref = await mint_patron_ref(ctx, patron_id)
+    before = await _audit_count(db)
+    out, err = await run_tool("check_hold_eligibility", {"patron_ref": ref}, ctx)
+    assert not err and "overdue_items" in out["reasons"]
+    await db.commit()
+    db.expire_all()
+    assert await _status(db, patron_id) == PatronStatus.ACTIVE
+    assert await _audit_count(db) == before
+
+
+async def test_db_error_in_handler_leaves_session_usable(ctx, monkeypatch):
+    async def bad_sql(input, ctx):
+        await ctx.db.execute(text("SELECT * FROM table_that_does_not_exist"))
+
+    monkeypatch.setitem(tools.TOOL_HANDLERS, "get_notice_health", bad_sql)
+    out, err = await run_tool("get_notice_health", {}, ctx)
+    assert (out, err) == ({"error": "tool_failed"}, True)
+    out, err = await run_tool("list_loan_rules", {}, ctx)
+    assert not err and isinstance(out, list)
