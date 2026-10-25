@@ -238,6 +238,7 @@ const RAW_HUBS: RawHub[] = [
         title: 'Technology & AI',
         items: [
           { label: 'AI Settings', to: '/staff/admin/ai', description: 'All AI features, models, and controls in one place' },
+          { label: 'Get help', to: '/staff/help', description: 'Ask tech-support questions about L30', featureFlag: 'help_agent_enabled' },
           { label: 'Search Engine', to: '/staff/admin/search-engine', description: 'Catalog search backend (PostgreSQL or Elasticsearch)' },
         ],
       },

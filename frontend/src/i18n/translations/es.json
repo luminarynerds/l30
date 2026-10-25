@@ -18689,5 +18689,78 @@
       "description": "Descripción",
       "schedule": "Horario"
     }
+  },
+  "helpAgent": {
+    "title": "Obtener ayuda",
+    "loading": "Cargando Obtener ayuda...",
+    "loadFailed": "No se pudo cargar Obtener ayuda.",
+    "retry": "Intentar de nuevo",
+    "noHub": "Obtener ayuda no está configurado en el servidor de esta biblioteca.",
+    "needsAdmin": "Un administrador debe activar Obtener ayuda.",
+    "supportEmail": "Correo de soporte:",
+    "notice": {
+      "title": "Antes de activar Obtener ayuda",
+      "body": "Obtener ayuda envía los chats de ayuda de su personal al soporte de Luminary Nerds para que un asistente pueda responderlos. Nunca envía registros de usuarios. Los nombres de usuarios se bloquean antes de que algo salga de este servidor.",
+      "turnOn": "Activar",
+      "notNow": "Ahora no",
+      "failed": "No se pudo activar Obtener ayuda. Intente de nuevo.",
+      "dismissed": "Obtener ayuda sigue desactivado. No se envía nada a ningún lado.",
+      "reopen": "Mostrar el aviso de nuevo"
+    },
+    "chat": {
+      "heading": "Conversación de ayuda",
+      "transcript": "Conversación de ayuda",
+      "empty": "Haga una pregunta sobre cómo usar L30. Describa el problema sin nombres de usuarios.",
+      "you": "Usted",
+      "assistant": "Asistente",
+      "messageLabel": "Su pregunta",
+      "send": "Enviar",
+      "sending": "Enviando...",
+      "resolved": "Eso lo resolvió"
+    },
+    "patron": {
+      "ask": "Preguntar sobre un usuario",
+      "needConversation": "Envíe primero su pregunta y después elija al usuario.",
+      "title": "Elegir un usuario",
+      "searchLabel": "Buscar un usuario",
+      "chip": "Preguntando sobre {name}. Solo este navegador muestra el nombre.",
+      "hideName": "Ocultar nombre"
+    },
+    "human": {
+      "button": "Hablar con una persona",
+      "title": "Hablar con una persona",
+      "summary": "Resumen",
+      "details": "Detalles",
+      "send": "Enviar a una persona",
+      "cancel": "Cancelar",
+      "opened": "Se abrió un caso de soporte. Referencia: {id}"
+    },
+    "proposal": {
+      "title": "Cambio sugerido",
+      "field": "Regla:",
+      "change": "Cambio:",
+      "reason": "Motivo:",
+      "yes": "Sí, hacer el cambio",
+      "no": "No",
+      "adminOnly": "Un administrador puede aprobar esto",
+      "applied": "Cambio aplicado.",
+      "declined": "Cambio rechazado.",
+      "undo": "Deshacer",
+      "stale": "Esta regla cambió después de la sugerencia, así que no se cambió nada.",
+      "alreadyDecided": "Esta sugerencia ya fue decidida."
+    },
+    "fields": {
+      "loan_period_days": "Período de préstamo (días)",
+      "max_renewals": "Renovaciones máximas",
+      "grace_period_days": "Período de gracia (días)",
+      "hold_pickup_days": "Plazo para recoger reservas (días)"
+    },
+    "status": {
+      "blocked": "Ese mensaje nombra a un usuario, así que no se envió. Describa el problema sin el nombre, o use Preguntar sobre un usuario.",
+      "hubDown": "El servicio de ayuda no está disponible en este momento.",
+      "capReached": "Se agotaron los chats de ayuda de este mes. Hablar con una persona sigue funcionando.",
+      "ticketOpened": "Se abrió un caso de soporte. Referencia: {id}",
+      "error": "Algo salió mal. Intente de nuevo."
+    }
   }
 }

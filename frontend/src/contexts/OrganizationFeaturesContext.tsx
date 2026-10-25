@@ -81,6 +81,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   collection_management_enabled: true,
   patron_engagement_enabled: true,
   impact_measurement_enabled: false,
+  help_agent_enabled: true,
   staff_wellness_enabled: true,
   faq_chatbot_enabled: true,
   financial_reports_enabled: true,

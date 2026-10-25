@@ -94,6 +94,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       { key: 'staff_wellness_enabled', description: 'Focus time and staff wellness tools' },
       { key: 'sip2_rfid_enabled', description: 'SIP2 endpoint and RFID hardware integration' },
       { key: 'emergency_services_enabled', description: 'Panic alert, threat response, safety tools' },
+      { key: 'help_agent_enabled', description: 'Staff "Get help" chat with Luminary Nerds support (needs a configured help hub)' },
     ],
   },
   {

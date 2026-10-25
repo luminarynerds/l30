@@ -136,6 +136,7 @@ const SerialIssuesPage = lazyWithRetry(() => import('../pages/SerialIssuesPage')
 
 const SupportTicketsPage = lazyWithRetry(() => import("../pages/SupportTicketsPage"), 'staff-support-tickets-page')
 const StaffSupportTriagePage = lazyWithRetry(() => import("../pages/staff/StaffSupportTriagePage"), 'staff-staff-support-triage-page')
+const StaffHelpAgentPage = lazyWithRetry(() => import("../pages/staff/StaffHelpAgentPage"), 'staff-staff-help-agent-page')
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazyWithRetry(() => import('../pages/AdminDashboardPage'), 'staff-admin-dashboard-page')
 const AdminDataExportPage = lazyWithRetry(() => import('../pages/AdminDataExportPage'), 'staff-admin-data-export-page')
@@ -369,6 +370,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="reports/audit-log" element={<Auth><ReportAuditLogPage /></Auth>} />
       <Route path="reference-chat" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffReferenceChatPage /></Auth></RequireFeature>} />
       <Route path="support/triage" element={<Auth><StaffSupportTriagePage /></Auth>} />
+      <Route path="help" element={<Auth><StaffHelpAgentPage /></Auth>} />
       <Route path="support/tickets" element={<RequireFeature feature="ai_tools_enabled"><Auth><SupportTicketsPage /></Auth></RequireFeature>} />
       <Route path="homepage" element={<Auth><StaffHomepageManagerPage /></Auth>} />
 

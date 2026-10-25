@@ -121474,6 +121474,11 @@ export interface components {
              */
             genealogy_enabled: boolean;
             /**
+             * Help Agent Enabled
+             * @default true
+             */
+            help_agent_enabled: boolean;
+            /**
              * Home Delivery Enabled
              * @default true
              */
@@ -121765,6 +121770,8 @@ export interface components {
             gamification_enabled?: boolean | null;
             /** Genealogy Enabled */
             genealogy_enabled?: boolean | null;
+            /** Help Agent Enabled */
+            help_agent_enabled?: boolean | null;
             /** Home Delivery Enabled */
             home_delivery_enabled?: boolean | null;
             /** Home Visit Day Plan Enabled */

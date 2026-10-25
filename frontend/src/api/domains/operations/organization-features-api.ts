@@ -104,6 +104,7 @@ export interface OrganizationFeatures {
   cohort_enabled: boolean
   aggregate_trending_enabled: boolean
   impact_measurement_enabled: boolean
+  help_agent_enabled: boolean
 
   home_visit_safety_enabled: boolean
   home_visit_day_plan_enabled: boolean
@@ -203,6 +204,7 @@ export interface OrganizationFeaturesUpdate {
   cohort_enabled?: boolean
   aggregate_trending_enabled?: boolean
   impact_measurement_enabled?: boolean
+  help_agent_enabled?: boolean
 
   home_visit_safety_enabled?: boolean
   home_visit_day_plan_enabled?: boolean
