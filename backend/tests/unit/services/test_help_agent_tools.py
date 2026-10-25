@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import json
+import logging
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -224,7 +225,14 @@ async def test_handler_exception_becomes_tool_failed(ctx, monkeypatch, caplog):
         raise RuntimeError("db exploded for jane@example.com")
 
     monkeypatch.setitem(tools.TOOL_HANDLERS, "get_notice_health", boom)
-    out, err = await run_tool("get_notice_health", {}, ctx)
+    # "app" has propagate=False once app.main is imported, so caplog's root handler
+    # can miss it. Attach to the logger itself.
+    tools_logger = logging.getLogger("app.services.help_agent.tools")
+    tools_logger.addHandler(caplog.handler)
+    try:
+        out, err = await run_tool("get_notice_health", {}, ctx)
+    finally:
+        tools_logger.removeHandler(caplog.handler)
     assert (out, err) == ({"error": "tool_failed"}, True)
     assert "jane@example.com" not in json.dumps(out)
     assert any("get_notice_health" in r.getMessage() for r in caplog.records)

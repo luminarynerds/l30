@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.services.help_agent.hub_client import HubClient, HubUnavailable
 from app.services.help_agent.orchestrator import _staff_payload, run_turn
 from app.services.help_agent.privacy import scrub_outbound
@@ -56,7 +56,7 @@ def _hub_down() -> JSONResponse:
 
 class TurnRequest(BaseModel):
     conversation_id: str | None = None
-    message: str
+    message: str = Field(min_length=1, max_length=8000)
 
 
 class ResolvedRequest(BaseModel):
@@ -74,8 +74,8 @@ class DecideRequest(BaseModel):
 
 class HumanRequest(BaseModel):
     conversation_id: str | None = None
-    summary: str
-    description: str
+    summary: str = Field(min_length=1, max_length=255)
+    description: str = Field(min_length=1, max_length=8000)
 
 
 @router.get("/state")
@@ -133,7 +133,9 @@ async def create_patron_ref(
     db: AsyncSession = Depends(get_db),
 ):
     exists = (
-        await db.execute(select(User.id).where(User.id == body.patron_user_id))
+        await db.execute(
+            select(User.id).where(User.id == body.patron_user_id, User.role == UserRole.PATRON)
+        )
     ).scalar_one_or_none()
     if exists is None:
         raise HTTPException(status_code=404, detail="Patron not found")

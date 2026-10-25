@@ -469,3 +469,57 @@ async def test_patrons_cannot_reach_any_route(
         r = await (c.get(url) if method == "get" else c.post(url, json=body))
         assert r.status_code == 403, url
     assert fake_hub.requests == []
+
+
+# ------------------------------------------------------------ size limits
+
+
+async def test_turn_over_limit_message_is_422_and_sends_nothing(
+    as_user, test_staff, help_agent_on, fake_hub
+):
+    body = {"conversation_id": None, "message": "x" * 8001}
+    r = await as_user(test_staff).post(f"{BASE}/turn", json=body)
+    assert r.status_code == 422
+    assert fake_hub.requests == []
+
+
+async def test_turn_empty_message_is_422(as_user, test_staff, help_agent_on, fake_hub):
+    r = await as_user(test_staff).post(
+        f"{BASE}/turn", json={"conversation_id": None, "message": ""}
+    )
+    assert r.status_code == 422 and fake_hub.requests == []
+
+
+@pytest.mark.parametrize("field,size", [("summary", 256), ("description", 8001)])
+async def test_human_over_limit_is_422_and_sends_nothing(
+    as_user, test_staff, help_agent_on, fake_hub, field, size
+):
+    r = await as_user(test_staff).post(f"{BASE}/human", json={**HUMAN, field: "x" * size})
+    assert r.status_code == 422
+    assert fake_hub.requests == []
+
+
+async def test_human_at_limit_is_accepted(as_user, test_staff, help_agent_on, fake_hub):
+    body = {**HUMAN, "summary": "s" * 255, "description": "d" * 8000}
+    r = await as_user(test_staff).post(f"{BASE}/human", json=body)
+    assert r.status_code == 200
+
+
+# ------------------------------------------------- patron-ref role check
+
+
+async def test_patron_ref_for_staff_user_is_404_same_as_unknown(
+    as_user, test_staff, test_admin, db, help_agent_on
+):
+    c = as_user(test_staff)
+    unknown = await c.post(
+        f"{BASE}/patron-ref", json={"conversation_id": "conv-1", "patron_user_id": 987654}
+    )
+    for target in (test_staff, test_admin):
+        r = await c.post(
+            f"{BASE}/patron-ref", json={"conversation_id": "conv-1", "patron_user_id": target.id}
+        )
+        assert r.status_code == 404
+        assert r.json()["error"]["message"] == unknown.json()["error"]["message"]
+    await db.rollback()
+    assert (await db.execute(select(HelpAgentPatronRef))).scalars().all() == []
