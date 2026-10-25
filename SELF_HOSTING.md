@@ -106,6 +106,8 @@ These are disabled by default and only needed if you use them:
 - `METISLIB_ENABLED` -- cooperative ebook integration
 - `SIP2_ENABLED` -- self-checkout kiosk protocol
 - `S3_BUCKET` -- S3-compatible storage for uploads (default is local filesystem)
+- `HELP_AGENT_HUB_URL`, `HELP_AGENT_HUB_CREDENTIAL` -- the staff "Get help" service. Staff help chats and support tickets are sent to the support service at that URL, which uses Anthropic's Claude. Patron names are blocked and contact details removed on your server before anything is sent, and patron records never leave it. Leave both empty (the default) and the feature stays off. When both are set, an admin must acknowledge a one-time notice on the Get help page before it activates, and can turn it off in library settings.
+- `HELP_AGENT_SUPPORT_EMAIL` -- address shown to staff when the help service is unreachable
 
 Route-related variables (`ROUTE_*`) have sensible defaults and are covered in the Frontend Route Convention section below.
 
