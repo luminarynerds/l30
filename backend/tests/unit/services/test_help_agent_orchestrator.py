@@ -1,0 +1,277 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+import json
+import uuid
+
+import httpx
+import pytest
+from sqlalchemy import func, select
+
+from app.core.config import get_settings
+from app.models.circulation_policy import CirculationPolicy
+from app.models.help_agent import HelpAgentProposal
+from app.models.multi_branch import LibrarySystem
+from app.models.user import User, UserRole
+from app.services.help_agent.hub_client import HubClient, HubUnavailable
+from app.services.help_agent.orchestrator import MAX_TOOL_ROUNDS, run_turn
+
+
+@pytest.fixture
+def settings(monkeypatch):
+    s = get_settings()
+    monkeypatch.setattr(s, "help_agent_hub_url", "https://hub.example.test")
+    monkeypatch.setattr(s, "help_agent_hub_credential", "test-credential")
+    return s
+
+
+@pytest.fixture
+def staff(test_staff):
+    return test_staff
+
+
+@pytest.fixture
+async def patron_named(db):
+    user = User(
+        email=f"patron-{uuid.uuid4().hex}@example.org",
+        first_name="Jane",
+        last_name="Smith",
+        role=UserRole.PATRON,
+        is_active=True,
+    )
+    db.add(user)
+    await db.commit()
+    return user
+
+
+@pytest.fixture
+async def policy(db):
+    system = LibrarySystem(code=f"ORCH{uuid.uuid4().hex[:6]}", name="Orch System")
+    db.add(system)
+    await db.flush()
+    row = CirculationPolicy(
+        library_system_id=system.id,
+        role=UserRole.PATRON,
+        item_type=None,
+        loan_period_days=14,
+        max_renewals=2,
+        grace_period_days=1,
+        hold_pickup_days=7,
+        overdue_fine_per_day=0,
+        max_fine=5,
+    )
+    db.add(row)
+    await db.commit()
+    await db.refresh(row)
+    return row
+
+
+class FakeHub:
+    """Scripted hub. `script` is a list of responses (dict, or httpx.Response);
+    the last one repeats. Requests are recorded as parsed JSON bodies."""
+
+    def __init__(self, settings, script):
+        self.script = script
+        self.requests: list[dict] = []
+        self.headers: list[httpx.Headers] = []
+        self.client = HubClient(settings, transport=httpx.MockTransport(self._handle))
+
+    def _handle(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(json.loads(request.content))
+        self.headers.append(request.headers)
+        item = self.script[min(len(self.requests) - 1, len(self.script) - 1)]
+        return item if isinstance(item, httpx.Response) else httpx.Response(200, json=item)
+
+
+def _tools(*calls):
+    return {
+        "conversation_id": "conv-hub-1",
+        "status": "tool_calls",
+        "text": None,
+        "tool_calls": [{"id": i, "name": n, "input": inp} for i, n, inp in calls],
+    }
+
+
+REPLY = {"conversation_id": "conv-hub-1", "status": "reply", "text": "All sorted."}
+
+
+async def test_blocked_message_never_reaches_hub(db, staff, patron_named, settings):
+    hub = FakeHub(settings, [{}])
+    out = await run_turn(db, staff, None, message="Jane Smith can't log in", hub=hub.client)
+    assert out.status == "blocked" and out.blocked_reason == "patron_name"
+    assert hub.requests == []
+
+
+async def test_tool_calls_run_locally_and_results_go_back(db, staff, settings):
+    hub = FakeHub(settings, [_tools(("tu_1", "list_loan_rules", {})), REPLY])
+    out = await run_turn(db, staff, None, message="notices aren't sending", hub=hub.client)
+    assert out.status == "reply" and out.text == "All sorted."
+    assert out.conversation_id == "conv-hub-1"
+    first, second = hub.requests
+    assert first["conversation_id"] is None and first["message"] == "notices aren't sending"
+    assert "tool_results" not in first and "event" not in first
+    assert second["tool_results"][0]["tool_use_id"] == "tu_1"
+    assert second["tool_results"][0]["is_error"] is False
+    assert "message" not in second
+    # follow-up reuses the hub's conversation id
+    assert second["conversation_id"] == "conv-hub-1"
+
+
+async def test_request_carries_bearer_staff_and_version(db, staff, settings):
+    hub = FakeHub(settings, [REPLY])
+    await run_turn(db, staff, None, message="hi", hub=hub.client)
+    assert hub.headers[0]["authorization"] == "Bearer test-credential"
+    body = hub.requests[0]
+    assert body["staff"] == {"name": staff.full_name, "email": staff.email, "role": "staff"}
+    assert body["l30_version"] == settings.l30_version
+
+
+async def test_unknown_tool_goes_back_as_error(db, staff, settings):
+    hub = FakeHub(settings, [_tools(("tu_9", "nope", {})), REPLY])
+    await run_turn(db, staff, None, message="x", hub=hub.client)
+    res = hub.requests[1]["tool_results"][0]
+    assert res["is_error"] is True and res["content"] == {"error": "unknown_tool"}
+
+
+async def test_tool_results_are_scrubbed_before_sending(db, staff, settings, monkeypatch):
+    from app.services.help_agent import orchestrator
+
+    async def fake_run_tool(name, input, ctx):
+        return {"note": "call 801-555-0100 or jane@example.com"}, False
+
+    monkeypatch.setattr(orchestrator, "run_tool", fake_run_tool)
+    hub = FakeHub(settings, [_tools(("tu_1", "list_loan_rules", {})), REPLY])
+    await run_turn(db, staff, None, message="x", hub=hub.client)
+    sent = json.dumps(hub.requests[1]["tool_results"])
+    assert "jane@example.com" not in sent and "801-555-0100" not in sent
+
+
+async def test_proposal_surfaces_to_ui(db, staff, policy, settings):
+    hub = FakeHub(
+        settings,
+        [
+            _tools(
+                (
+                    "tu_1",
+                    "propose_loan_rule_change",
+                    {
+                        "policy_id": policy.id,
+                        "field": "loan_period_days",
+                        "new_value": 21,
+                        "reason": "Staff asked for three weeks",
+                    },
+                )
+            ),
+            REPLY,
+        ],
+    )
+    out = await run_turn(db, staff, None, message="make loans 21 days", hub=hub.client)
+    assert out.status == "reply"
+    (p,) = out.proposals
+    assert p["field"] == "loan_period_days" and p["old_value"] == 14 and p["new_value"] == 21
+    assert p["policy_id"] == policy.id and p["reason"] == "Staff asked for three weeks"
+    assert set(p) == {"proposal_id", "policy_id", "field", "old_value", "new_value", "reason"}
+
+
+async def test_hub_timeout_gives_plain_status(db, staff, settings):
+    def boom(request):
+        raise httpx.ConnectTimeout("t")
+
+    hub = HubClient(settings, transport=httpx.MockTransport(boom))
+    out = await run_turn(db, staff, None, message="help", hub=hub)
+    assert out.status == "hub_unavailable"
+
+
+async def test_tool_loop_stops_after_max_rounds(db, staff, settings):
+    hub = FakeHub(settings, [_tools(("tu_1", "list_loan_rules", {}))])
+    out = await run_turn(db, staff, None, message="x", hub=hub.client)
+    assert out.status == "hub_unavailable"
+    assert len(hub.requests) == MAX_TOOL_ROUNDS + 1
+
+
+async def test_cap_reached_passes_through(db, staff, settings):
+    hub = FakeHub(
+        settings, [{"conversation_id": "c1", "status": "cap_reached", "text": "Monthly cap hit."}]
+    )
+    out = await run_turn(db, staff, None, message="x", hub=hub.client)
+    assert out.status == "cap_reached" and out.text == "Monthly cap hit."
+
+
+async def test_ticket_opened_returns_public_id(db, staff, settings):
+    hub = FakeHub(
+        settings,
+        [{"conversation_id": "c1", "status": "ticket_opened", "ticket": {"public_id": "T-42"}}],
+    )
+    out = await run_turn(db, staff, None, message="x", hub=hub.client)
+    assert out.status == "ticket_opened" and out.ticket_public_id == "T-42"
+
+
+@pytest.mark.parametrize("code", [401, 403, 409, 500, 503])
+async def test_non_2xx_is_hub_unavailable(db, staff, settings, code):
+    hub = FakeHub(settings, [httpx.Response(code, json={"detail": "no"})])
+    out = await run_turn(db, staff, None, message="x", hub=hub.client)
+    assert out.status == "hub_unavailable"
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        httpx.Response(200, content=b"<html>not json"),
+        httpx.Response(200, json={"status": "reply"}),
+        httpx.Response(200, json={"conversation_id": "c1"}),
+    ],
+)
+async def test_malformed_response_is_hub_unavailable(db, staff, settings, bad):
+    hub = FakeHub(settings, [bad])
+    out = await run_turn(db, staff, None, message="x", hub=hub.client)
+    assert out.status == "hub_unavailable"
+
+
+async def test_event_is_sent_instead_of_message_and_strings_scrubbed(db, staff, settings):
+    hub = FakeHub(settings, [REPLY])
+    event = {
+        "type": "proposal_decided",
+        "proposal_id": "p1",
+        "approved": True,
+        "applied": False,
+        "error": "failed for jane@example.com",
+    }
+    out = await run_turn(db, staff, "conv-hub-1", event=event, hub=hub.client)
+    assert out.status == "reply"
+    body = hub.requests[0]
+    assert "message" not in body and "tool_results" not in body
+    assert body["conversation_id"] == "conv-hub-1"
+    assert body["event"]["proposal_id"] == "p1" and body["event"]["approved"] is True
+    assert "jane@example.com" not in json.dumps(body["event"])
+
+
+async def test_proposal_persists_when_hub_dies_mid_loop(db, staff, policy, settings):
+    propose = _tools(
+        (
+            "tu_1",
+            "propose_loan_rule_change",
+            {
+                "policy_id": policy.id,
+                "field": "max_renewals",
+                "new_value": 3,
+                "reason": "Staff asked",
+            },
+        )
+    )
+    hub = FakeHub(settings, [propose, httpx.Response(503)])
+    out = await run_turn(db, staff, None, message="x", hub=hub.client)
+    assert out.status == "hub_unavailable"
+    await db.rollback()  # anything uncommitted would vanish here
+    count = (
+        await db.execute(
+            select(func.count())
+            .select_from(HelpAgentProposal)
+            .where(HelpAgentProposal.conversation_id == "conv-hub-1")
+        )
+    ).scalar_one()
+    assert count == 1
+
+
+async def test_client_raises_hub_unavailable_directly(settings):
+    client = HubClient(settings, transport=httpx.MockTransport(lambda r: httpx.Response(502)))
+    with pytest.raises(HubUnavailable):
+        await client.status()
