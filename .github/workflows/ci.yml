@@ -83,7 +83,10 @@ jobs:
         working-directory: backend
         run: |
           pip install -e .
-          pip install mypy
+          # Pinned to the versions .mypy-baseline.json was recorded with; an
+          # unpinned upgrade shows up as hundreds of "new" errors. Bump both
+          # together with: python scripts/mypy_delta.py --rebaseline
+          pip install mypy==2.4.0 "sqlalchemy[asyncio]==2.1.6"
       - name: mypy delta (blocks only NEW errors)
         working-directory: backend
         run: python scripts/mypy_delta.py
