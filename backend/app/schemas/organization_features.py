@@ -145,6 +145,9 @@ class OrganizationFeaturesResponse(OrganizationFeaturesBase):
     updated_at: Optional[datetime]
     updated_by_id: Optional[int]
 
+    # Read-only: hub configured AND help_agent_enabled. Drives nav visibility.
+    help_agent_available: bool = False
+
     class Config:
         from_attributes = True
 

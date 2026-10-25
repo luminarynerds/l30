@@ -49,6 +49,7 @@ type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : n
 
 type Feedback =
   | { kind: 'blocked' }
+  | { kind: 'checkFailed' }
   | { kind: 'cap' }
   | { kind: 'hubDown'; email: string }
   | { kind: 'error'; text: string }
@@ -200,6 +201,12 @@ function HelpChat({
   const nextId = useRef(1)
   const messageRef = useRef<HTMLTextAreaElement>(null)
   const hintId = useId()
+  const askRef = useRef<HTMLButtonElement>(null)
+  const humanRef = useRef<HTMLButtonElement>(null)
+  const patronSearchRef = useRef<HTMLInputElement>(null)
+  const summaryRef = useRef<HTMLInputElement>(null)
+  // Element id to focus after the next render (for controls that are removed or replaced).
+  const pendingFocusId = useRef<string | null>(null)
 
   const [entries, setEntries] = useState<Entry[]>([])
   const [conversationId, setConversationId] = useState<string | null>(null)
@@ -242,7 +249,11 @@ function HelpChat({
           setFeedback({ kind: 'hubDown', email: body.support_email ?? supportEmail })
           return
         }
-        if (error.status === 422 && (body.reason === 'patron_name' || body.reason === 'check_failed')) {
+        if (error.status === 422 && body.reason === 'check_failed') {
+          setFeedback({ kind: 'checkFailed' })
+          return
+        }
+        if (error.status === 422 && body.reason === 'patron_name') {
           setFeedback({ kind: 'blocked' })
           return
         }
@@ -257,7 +268,7 @@ function HelpChat({
     (outcome: TurnOutcome, staffText?: string): boolean => {
       if (outcome.conversation_id) setConversationId(outcome.conversation_id)
       if (outcome.status === 'blocked') {
-        setFeedback({ kind: 'blocked' })
+        setFeedback({ kind: outcome.blocked_reason === 'check_failed' ? 'checkFailed' : 'blocked' })
         return false
       }
       if (outcome.status === 'hub_unavailable') {
@@ -296,6 +307,8 @@ function HelpChat({
       handleError(error)
     } finally {
       setBusy(false)
+      // Send is disabled while busy; keep focus in the box so it never drops to <body>.
+      messageRef.current?.focus()
     }
   }
 
@@ -311,6 +324,8 @@ function HelpChat({
       handleError(error)
     } finally {
       setBusy(false)
+      // "That fixed it" disappears after success; move focus to the box.
+      messageRef.current?.focus()
     }
   }
 
@@ -321,20 +336,47 @@ function HelpChat({
     setFeedback(null)
     try {
       const outcome = await decideHelpProposal(proposal.proposal_id, approve)
+      pendingFocusId.current = `proposal-status-${entryId}`
       update({ status: approve ? 'applied' : 'declined' })
       applyOutcome(outcome)
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         const reason = (error.body as { reason?: string } | undefined)?.reason
+        pendingFocusId.current = `proposal-status-${entryId}`
         update({
           status: 'error',
           error: t(reason === 'stale' ? 'helpAgent.proposal.stale' : 'helpAgent.proposal.alreadyDecided'),
         })
         return
       }
+      pendingFocusId.current = `proposal-yes-${entryId}`
       update({ status: 'pending' })
       handleError(error)
     }
+  }
+
+  useEffect(() => {
+    if (!pendingFocusId.current) return
+    document.getElementById(pendingFocusId.current)?.focus()
+    pendingFocusId.current = null
+  }, [entries])
+
+  useEffect(() => {
+    if (pickerOpen) patronSearchRef.current?.focus()
+  }, [pickerOpen])
+
+  useEffect(() => {
+    if (humanOpen) summaryRef.current?.focus()
+  }, [humanOpen])
+
+  const closePicker = () => {
+    setPickerOpen(false)
+    askRef.current?.focus()
+  }
+
+  const closeHuman = () => {
+    setHumanOpen(false)
+    humanRef.current?.focus()
   }
 
   // Patron picker: same suggestion search the staff patron screens use.
@@ -375,7 +417,7 @@ function HelpChat({
     try {
       const { public_id } = await talkToHuman(conversationId, summary.trim(), details.trim())
       push({ kind: 'notice', text: t('helpAgent.human.opened', { id: public_id }) })
-      setHumanOpen(false)
+      closeHuman()
       setSummary('')
       setDetails('')
     } catch (error) {
@@ -431,6 +473,7 @@ function HelpChat({
                     isAdmin ? (
                       <div className="flex gap-3 mt-3">
                         <button
+                          id={`proposal-yes-${entry.id}`}
                           type="button"
                           className={BTN_PRIMARY}
                           disabled={entry.status === 'busy'}
@@ -452,15 +495,23 @@ function HelpChat({
                     )
                   ) : null}
                   {entry.status === 'applied' && (
-                    <p className="mt-3 text-sm">
+                    <p id={`proposal-status-${entry.id}`} tabIndex={-1} className="mt-3 text-sm">
                       {t('helpAgent.proposal.applied')}{' '}
                       <Link to={AUDIT_REVERSAL_PATH} className="underline">
                         {t('helpAgent.proposal.undo')}
                       </Link>
                     </p>
                   )}
-                  {entry.status === 'declined' && <p className="mt-3 text-sm">{t('helpAgent.proposal.declined')}</p>}
-                  {entry.status === 'error' && <p className="mt-3 text-sm">{entry.error}</p>}
+                  {entry.status === 'declined' && (
+                    <p id={`proposal-status-${entry.id}`} tabIndex={-1} className="mt-3 text-sm">
+                      {t('helpAgent.proposal.declined')}
+                    </p>
+                  )}
+                  {entry.status === 'error' && (
+                    <p id={`proposal-status-${entry.id}`} tabIndex={-1} className="mt-3 text-sm">
+                      {entry.error}
+                    </p>
+                  )}
                 </article>
               )
             }
@@ -482,6 +533,7 @@ function HelpChat({
         {feedback && (
           <div role="alert" className="mb-4 p-3 rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
             {feedback.kind === 'blocked' && t('helpAgent.status.blocked')}
+            {feedback.kind === 'checkFailed' && t('helpAgent.status.checkFailed')}
             {feedback.kind === 'cap' && t('helpAgent.status.capReached')}
             {feedback.kind === 'error' && feedback.text}
             {feedback.kind === 'hubDown' && (
@@ -523,6 +575,7 @@ function HelpChat({
             <button
               type="button"
               className={BTN_SECONDARY}
+              ref={askRef}
               disabled={!conversationId}
               aria-describedby={!conversationId ? hintId : undefined}
               aria-expanded={pickerOpen}
@@ -536,6 +589,7 @@ function HelpChat({
               </button>
             )}
             <button
+              ref={humanRef}
               type="button"
               className={BTN_SECONDARY}
               aria-expanded={humanOpen}
@@ -553,7 +607,11 @@ function HelpChat({
       </section>
 
       {pickerOpen && conversationId && (
-        <section className={CARD} aria-labelledby="help-agent-patron-title">
+        <section
+          className={CARD}
+          aria-labelledby="help-agent-patron-title"
+          onKeyDown={(e) => e.key === 'Escape' && closePicker()}
+        >
           <h2 id="help-agent-patron-title" className="text-lg font-semibold mb-2">
             {t('helpAgent.patron.title')}
           </h2>
@@ -562,6 +620,7 @@ function HelpChat({
           </label>
           <input
             id="help-agent-patron-search"
+            ref={patronSearchRef}
             type="text"
             value={patronQuery}
             onChange={(e) => setPatronQuery(e.target.value)}
@@ -583,11 +642,18 @@ function HelpChat({
               ))}
             </ul>
           )}
+          <button type="button" className={`${BTN_SECONDARY} mt-3`} onClick={closePicker}>
+            {t('helpAgent.patron.close')}
+          </button>
         </section>
       )}
 
       {humanOpen && (
-        <section className={CARD} aria-labelledby="help-agent-human-title">
+        <section
+          className={CARD}
+          aria-labelledby="help-agent-human-title"
+          onKeyDown={(e) => e.key === 'Escape' && closeHuman()}
+        >
           <h2 id="help-agent-human-title" className="text-lg font-semibold mb-2">
             {t('helpAgent.human.title')}
           </h2>
@@ -598,6 +664,7 @@ function HelpChat({
               </label>
               <input
                 id="help-agent-human-summary"
+                ref={summaryRef}
                 type="text"
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
@@ -622,7 +689,7 @@ function HelpChat({
               <button type="submit" className={BTN_PRIMARY} disabled={busy || !summary.trim() || !details.trim()}>
                 {t('helpAgent.human.send')}
               </button>
-              <button type="button" className={BTN_SECONDARY} onClick={() => setHumanOpen(false)}>
+              <button type="button" className={BTN_SECONDARY} onClick={closeHuman}>
                 {t('helpAgent.human.cancel')}
               </button>
             </div>

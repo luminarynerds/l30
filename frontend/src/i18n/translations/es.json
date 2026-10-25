@@ -18724,7 +18724,8 @@
       "title": "Elegir un usuario",
       "searchLabel": "Buscar un usuario",
       "chip": "Preguntando sobre {name}. Solo este navegador muestra el nombre.",
-      "hideName": "Ocultar nombre"
+      "hideName": "Ocultar nombre",
+      "close": "Cerrar"
     },
     "human": {
       "button": "Hablar con una persona",
@@ -18760,7 +18761,8 @@
       "hubDown": "El servicio de ayuda no está disponible en este momento.",
       "capReached": "Se agotaron los chats de ayuda de este mes. Hablar con una persona sigue funcionando.",
       "ticketOpened": "Se abrió un caso de soporte. Referencia: {id}",
-      "error": "Algo salió mal. Intente de nuevo."
+      "error": "Algo salió mal. Intente de nuevo.",
+      "checkFailed": "No se pudo revisar su mensaje en busca de nombres de usuarios, así que no se envió. Intente de nuevo."
     }
   }
 }

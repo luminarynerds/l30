@@ -105,6 +105,8 @@ export interface OrganizationFeatures {
   aggregate_trending_enabled: boolean
   impact_measurement_enabled: boolean
   help_agent_enabled: boolean
+  /** Read-only: hub configured and help_agent_enabled. Drives nav visibility. */
+  help_agent_available: boolean
 
   home_visit_safety_enabled: boolean
   home_visit_day_plan_enabled: boolean

@@ -119,6 +119,7 @@ export const mockOrganizationFeatures = {
   community_outcomes_enabled: true,
   impact_measurement_enabled: false,
   help_agent_enabled: true,
+  help_agent_available: false,
   home_visit_safety_enabled: false,
   home_visit_day_plan_enabled: false,
   family_card_enabled: true,

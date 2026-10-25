@@ -364,6 +364,151 @@ describe('StaffHelpAgentPage', () => {
   })
 })
 
+const CHECK_FAILED_COPY =
+  "Your message couldn't be checked for patron names, so it wasn't sent. Try again."
+
+describe('check_failed copy', () => {
+  it('shows the check-failed message for a blocked turn with reason check_failed', async () => {
+    const user = userEvent.setup()
+    routes({
+      'GET /help-agent/state': stateResponse('on'),
+      'POST /help-agent/turn': outcome({ status: 'blocked', text: null, blocked_reason: 'check_failed' }),
+    })
+    renderPage()
+    await ask(user, 'Printer is down')
+    expect(await screen.findByText(CHECK_FAILED_COPY)).toBeInTheDocument()
+    expect(screen.queryByText(BLOCKED_COPY)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Your question')).toHaveValue('Printer is down')
+  })
+
+  it('shows the check-failed message for a /human 422 with reason check_failed', async () => {
+    const user = userEvent.setup()
+    routes({
+      'GET /help-agent/state': stateResponse('on'),
+      'POST /help-agent/human': new ApiError('x', 422, 'x', undefined, { reason: 'check_failed' }),
+    })
+    renderPage()
+    await user.click(await screen.findByRole('button', { name: 'Talk to a human' }))
+    await user.type(screen.getByLabelText('Summary'), 'Printer down')
+    await user.type(screen.getByLabelText('Details'), 'It will not print.')
+    await user.click(screen.getByRole('button', { name: 'Send to a human' }))
+    expect(await screen.findByText(CHECK_FAILED_COPY)).toBeInTheDocument()
+  })
+})
+
+describe('focus management', () => {
+  it('returns focus to the message box after sending', async () => {
+    const user = userEvent.setup()
+    routes({ 'GET /help-agent/state': stateResponse('on'), 'POST /help-agent/turn': outcome() })
+    renderPage()
+    await ask(user, 'How do I clear the cache?')
+    await screen.findByText('Try clearing the cache.')
+    expect(document.activeElement).toBe(screen.getByLabelText('Your question'))
+  })
+
+  it('returns focus to the message box after a blocked message', async () => {
+    const user = userEvent.setup()
+    routes({
+      'GET /help-agent/state': stateResponse('on'),
+      'POST /help-agent/turn': outcome({ status: 'blocked', text: null, blocked_reason: 'patron_name' }),
+    })
+    renderPage()
+    await ask(user, 'Jane Smith cannot log in')
+    await screen.findByText(BLOCKED_COPY)
+    expect(document.activeElement).toBe(screen.getByLabelText('Your question'))
+  })
+
+  it('returns focus to the message box after That fixed it', async () => {
+    const user = userEvent.setup()
+    routes({
+      'GET /help-agent/state': stateResponse('on'),
+      'POST /help-agent/turn': outcome(),
+      'POST /help-agent/resolved': outcome({ text: 'Glad that helped.' }),
+    })
+    renderPage()
+    await ask(user, 'Cache question')
+    await user.click(await screen.findByRole('button', { name: 'That fixed it' }))
+    await screen.findByText('Glad that helped.')
+    expect(document.activeElement).toBe(screen.getByLabelText('Your question'))
+  })
+
+  it('moves focus to the card status after a proposal decision', async () => {
+    const user = userEvent.setup()
+    routes({
+      'GET /help-agent/state': stateResponse('on'),
+      'POST /help-agent/turn': outcome({ proposals: [proposal] }),
+      'POST /help-agent/proposals/prop-1/decide': outcome({ text: 'Done.' }),
+    })
+    renderPage()
+    await ask(user, 'Loans are too short')
+    await user.click(await screen.findByRole('button', { name: 'Yes, change it' }))
+    await screen.findByText('Done.')
+    await waitFor(() => expect(document.activeElement?.textContent).toContain('Change applied.'))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
+  it('moves focus to the status after declining a proposal', async () => {
+    const user = userEvent.setup()
+    routes({
+      'GET /help-agent/state': stateResponse('on'),
+      'POST /help-agent/turn': outcome({ proposals: [proposal] }),
+      'POST /help-agent/proposals/prop-1/decide': outcome({ text: 'Okay, left as is.' }),
+    })
+    renderPage()
+    await ask(user, 'Loans are too short')
+    await user.click(await screen.findByRole('button', { name: 'No' }))
+    await screen.findByText('Okay, left as is.')
+    await waitFor(() => expect(document.activeElement?.textContent).toContain('Change declined.'))
+  })
+
+  it('moves focus into the patron picker and back to its trigger on close', async () => {
+    const user = userEvent.setup()
+    routes({ 'GET /help-agent/state': stateResponse('on'), 'POST /help-agent/turn': outcome() })
+    renderPage()
+    await ask(user, 'Hold question')
+    const trigger = await screen.findByRole('button', { name: 'Ask about a patron' })
+    await waitFor(() => expect(trigger).toBeEnabled())
+
+    await user.click(trigger)
+    expect(document.activeElement).toBe(screen.getByLabelText('Search for a patron'))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(document.activeElement).toBe(trigger)
+
+    await user.click(trigger)
+    expect(document.activeElement).toBe(screen.getByLabelText('Search for a patron'))
+    await user.keyboard('{Escape}')
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('moves focus into the Talk to a human form and back to its trigger on cancel', async () => {
+    const user = userEvent.setup()
+    routes({ 'GET /help-agent/state': stateResponse('on') })
+    renderPage()
+    const trigger = await screen.findByRole('button', { name: 'Talk to a human' })
+    await user.click(trigger)
+    expect(document.activeElement).toBe(screen.getByLabelText('Summary'))
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(document.activeElement).toBe(trigger)
+
+    await user.click(trigger)
+    await user.keyboard('{Escape}')
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('returns focus to the trigger after a ticket is sent', async () => {
+    const user = userEvent.setup()
+    routes({ 'GET /help-agent/state': stateResponse('on'), 'POST /help-agent/human': { public_id: 'T-9' } })
+    renderPage()
+    const trigger = await screen.findByRole('button', { name: 'Talk to a human' })
+    await user.click(trigger)
+    await user.type(screen.getByLabelText('Summary'), 'Printer down')
+    await user.type(screen.getByLabelText('Details'), 'It will not print.')
+    await user.click(screen.getByRole('button', { name: 'Send to a human' }))
+    await screen.findByText(/T-9/)
+    expect(document.activeElement).toBe(trigger)
+  })
+})
+
 describe('keyboard', () => {
   it('reaches the log, message box and every action with Tab alone, and approves with Enter', async () => {
     const user = userEvent.setup()

@@ -16347,7 +16347,7 @@ export interface paths {
         put?: never;
         /**
          * Create Guest Pass
-         * @description Create a guest pass for non-cardholders (staff only).
+         * @description Create a guest pass for a non-cardholder.
          */
         post: operations["create_guest_pass_api_v1_computers_guest_passes_post"];
         delete?: never;
@@ -16365,9 +16365,7 @@ export interface paths {
         };
         /**
          * Validate Guest Pass
-         * @description Validate a guest pass code (public, no auth required).
-         *
-         *     Returns only non-sensitive fields. Staff endpoints return full details.
+         * @description Validate a guest pass without exposing sensitive fields.
          */
         get: operations["validate_guest_pass_api_v1_computers_guest_passes__pass_code__get"];
         put?: never;
@@ -16911,7 +16909,7 @@ export interface paths {
         put?: never;
         /**
          * Join Waitlist
-         * @description Add to the waitlist for a computer.
+         * @description Add a patron or guest to a computer's waitlist.
          */
         post: operations["join_waitlist_api_v1_computers_waitlist_post"];
         delete?: never;
@@ -16949,7 +16947,7 @@ export interface paths {
         };
         /**
          * Get Waitlist Position
-         * @description Get current patron's waitlist position.
+         * @description Get the current patron's waitlist position.
          */
         get: operations["get_waitlist_position_api_v1_computers_waitlist_position_get"];
         put?: never;
@@ -22705,20 +22703,12 @@ export interface paths {
         put?: never;
         /**
          * Join Waitlist
-         * @description Public waitlist join. Mirrors /register's auth model: email + Turnstile.
-         *
-         *     Returns 409 with {"error": "event_has_spots", "register_url": ...} when
-         *     the event still has confirmed seats free, so patrons don't accidentally
-         *     waitlist for an event they could register for outright.
+         * @description Join the waitlist for a full, published event.
          */
         post: operations["join_waitlist_api_v1_events__event_id__waitlist_post"];
         /**
          * Leave Waitlist
-         * @description Public waitlist removal via per-entry cancel_token.
-         *
-         *     No precedent existed on /register (which is auth'd via get_current_user);
-         *     we use the marketing double-optin-style per-row token pattern instead.
-         *     Documented in PR body.
+         * @description Remove a waitlist entry using its per-entry cancellation token.
          */
         delete: operations["leave_waitlist_api_v1_events__event_id__waitlist_delete"];
         options?: never;
@@ -22737,8 +22727,7 @@ export interface paths {
         put?: never;
         /**
          * Claim Waitlist Spot
-         * @description Magic-link claim. Promotes a notified waitlist entry to a real
-         *     EventRegistration (CONFIRMED). 410 if the token is expired.
+         * @description Promote a notified waitlist entry to a confirmed registration.
          */
         post: operations["claim_waitlist_spot_api_v1_events__event_id__waitlist_claim_post"];
         delete?: never;
@@ -22756,10 +22745,7 @@ export interface paths {
         };
         /**
          * Get Waitlist Position
-         * @description Return the patron's 1-indexed position on the event's waitlist.
-         *
-         *     Public read; only returns information that the patron supplied themselves
-         *     (their own email). 404 if no active row exists.
+         * @description Return a patron's 1-indexed position on an event waitlist.
          */
         get: operations["get_waitlist_position_api_v1_events__event_id__waitlist_position_get"];
         put?: never;
@@ -26122,6 +26108,142 @@ export interface paths {
          *     initialised. More lenient than the readiness probe.
          */
         get: operations["startup_check_api_v1_health_startup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help-agent/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge Notice */
+        post: operations["acknowledge_notice_api_v1_help_agent_acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help-agent/human": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Talk To Human */
+        post: operations["talk_to_human_api_v1_help_agent_human_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help-agent/patron-ref": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Patron Ref */
+        post: operations["create_patron_ref_api_v1_help_agent_patron_ref_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help-agent/proposals/{proposal_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_v1_help_agent_proposals__proposal_id__decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help-agent/resolved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Resolved */
+        post: operations["post_resolved_api_v1_help_agent_resolved_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help-agent/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get State */
+        get: operations["get_state_api_v1_help_agent_state_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help-agent/turn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Turn */
+        post: operations["post_turn_api_v1_help_agent_turn_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help-agent/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Usage */
+        get: operations["get_usage_api_v1_help_agent_usage_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -32625,35 +32747,7 @@ export interface paths {
         put?: never;
         /**
          * Assign Course To Report
-         * @description Manager assigns a course to one of their direct reports (Wave 4).
-         *
-         *     Authorization rules:
-         *       - `require_staff` rejects patrons up front (403).
-         *       - The target `user_id` MUST be a direct report of the caller per
-         *         `learning_team_service.is_report_of` (same StaffOnboarding.manager_id
-         *         link as the team-progress endpoint). Manager assigning to a
-         *         non-report → 403. A manager cannot assign to themselves via this
-         *         route (use the regular self-enroll endpoint instead).
-         *
-         *     Idempotency:
-         *       - If the target already has an enrollment for this course, we update
-         *         its `is_required`, `due_at`, and `assigned_by_id` rather than
-         *         inserting a duplicate. This means re-assigning to "bump" a
-         *         recommendation up to required is a single POST.
-         *
-         *     Due date fallback:
-         *       - If `due_at` is supplied, use it verbatim.
-         *       - Otherwise fall back to `now + course.duration_days`.
-         *       - If the course has no `duration_days`, the deadline stays NULL
-         *         (no deadline) — same behaviour as the self-enroll endpoint.
-         *
-         *     Audit:
-         *       - Writes a `training_assigned` event to `ops_audit` so we can answer
-         *         "who assigned what to whom" later. Best-effort: failures here do
-         *         not break the assign.
-         *
-         *     Transaction:
-         *       - `flush()` only — `get_db()` controls commit lifecycle (CLAUDE.md).
+         * @description Assign or update a course enrollment for one of the caller's reports.
          */
         post: operations["assign_course_to_report_api_v1_learning_enrollments_assign_post"];
         delete?: never;
@@ -33429,18 +33523,7 @@ export interface paths {
         };
         /**
          * Get Team Progress Endpoint
-         * @description Aggregated training progress for the caller's direct reports.
-         *
-         *     Direct reports come from `StaffOnboarding.manager_id == current_user.id`
-         *     (we deliberately reuse this link rather than adding `users.manager_id`).
-         *
-         *     Authorization:
-         *       - Patrons: 403 (enforced by `require_staff`).
-         *       - Staff/Admin: only their own reports — `manager_id` is **never** taken
-         *         from a query param. If the caller has no reports, returns `[]` and
-         *         the frontend hides the Team tab.
-         *
-         *     Read-only: no audit write needed (auth events are covered upstream).
+         * @description Return aggregate training progress for the caller's direct reports.
          */
         get: operations["get_team_progress_endpoint_api_v1_learning_team_progress_get"];
         put?: never;
@@ -35819,13 +35902,13 @@ export interface paths {
             cookie?: never;
         };
         /** Check Is Open */
-        get: operations["check_is_open_api_v1_library_hours_is_open_head"];
+        get: operations["check_is_open_api_v1_library_hours_is_open_get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         /** Check Is Open */
-        head: operations["check_is_open_api_v1_library_hours_is_open_head"];
+        head: operations["check_is_open_api_v1_library_hours_is_open_get"];
         patch?: never;
         trace?: never;
     };
@@ -97044,6 +97127,11 @@ export interface components {
             /** Patron Name */
             patron_name: string;
         };
+        /** DecideRequest */
+        DecideRequest: {
+            /** Approve */
+            approve: boolean;
+        };
         /** DecideRequestPayload */
         DecideRequestPayload: {
             /**
@@ -108592,6 +108680,15 @@ export interface components {
             hub_slug: string;
             /** Item Path */
             item_path: string;
+        };
+        /** HumanRequest */
+        HumanRequest: {
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Description */
+            description: string;
+            /** Summary */
+            summary: string;
         };
         /** HybridSearchResponse */
         HybridSearchResponse: {
@@ -121474,6 +121571,11 @@ export interface components {
              */
             genealogy_enabled: boolean;
             /**
+             * Help Agent Available
+             * @default false
+             */
+            help_agent_available: boolean;
+            /**
              * Help Agent Enabled
              * @default true
              */
@@ -127563,6 +127665,13 @@ export interface components {
             started_date: string | null;
             /** User Id */
             user_id: number;
+        };
+        /** PatronRefRequest */
+        PatronRefRequest: {
+            /** Conversation Id */
+            conversation_id: string;
+            /** Patron User Id */
+            patron_user_id: number;
         };
         /** PatronRequestCreate */
         PatronRequestCreate: {
@@ -138124,6 +138233,11 @@ export interface components {
             provenance: {
                 [key: string]: components["schemas"]["ProvenanceEntry"];
             };
+        };
+        /** ResolvedRequest */
+        ResolvedRequest: {
+            /** Conversation Id */
+            conversation_id: string;
         };
         /**
          * ResourceCategory
@@ -152811,6 +152925,13 @@ export interface components {
          * @enum {string}
          */
         TriggerType: "event" | "schedule" | "manual";
+        /** TurnRequest */
+        TurnRequest: {
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Message */
+            message: string;
+        };
         /** TutorRegistrationRequest */
         TutorRegistrationRequest: {
             /** Bio */
@@ -205018,6 +205139,233 @@ export interface operations {
             };
         };
     };
+    acknowledge_notice_api_v1_help_agent_acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    talk_to_human_api_v1_help_agent_human_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HumanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_patron_ref_api_v1_help_agent_patron_ref_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatronRefRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_v1_help_agent_proposals__proposal_id__decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_resolved_api_v1_help_agent_resolved_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolvedRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_state_api_v1_help_agent_state_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    post_turn_api_v1_help_agent_turn_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_usage_api_v1_help_agent_usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
     list_applications_api_v1_home_delivery_applications_get: {
         parameters: {
             query?: never;
@@ -223460,7 +223808,7 @@ export interface operations {
             };
         };
     };
-    check_is_open_api_v1_library_hours_is_open_head: {
+    check_is_open_api_v1_library_hours_is_open_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -223480,7 +223828,7 @@ export interface operations {
             };
         };
     };
-    check_is_open_api_v1_library_hours_is_open_head: {
+    check_is_open_api_v1_library_hours_is_open_get: {
         parameters: {
             query?: never;
             header?: never;

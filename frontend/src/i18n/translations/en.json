@@ -18723,7 +18723,8 @@
       "title": "Pick a patron",
       "searchLabel": "Search for a patron",
       "chip": "Asking about {name}. Only this browser shows the name.",
-      "hideName": "Hide name"
+      "hideName": "Hide name",
+      "close": "Close"
     },
     "human": {
       "button": "Talk to a human",
@@ -18759,7 +18760,8 @@
       "hubDown": "The help service isn't reachable right now.",
       "capReached": "This month's help chats are used up. Talk to a human still works.",
       "ticketOpened": "A support ticket was opened. Reference: {id}",
-      "error": "Something went wrong. Try again."
+      "error": "Something went wrong. Try again.",
+      "checkFailed": "Your message couldn't be checked for patron names, so it wasn't sent. Try again."
     }
   }
 }
