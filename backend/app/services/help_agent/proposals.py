@@ -18,6 +18,7 @@ from app.models.audit_log import AuditAction, AuditLog
 from app.models.circulation_policy import CirculationPolicy
 from app.models.help_agent import HelpAgentProposal
 from app.models.user import User
+from app.schemas.circulation_policy import CirculationPolicyUpdate
 from app.services.help_agent.tools import ToolContext, ToolError
 
 # Never money fields (overdue_fine_per_day, max_fine, fine_free).
@@ -25,12 +26,18 @@ WRITABLE_POLICY_FIELDS: frozenset[str] = frozenset(
     {"loan_period_days", "max_renewals", "grace_period_days", "hold_pickup_days"}
 )
 
-_RANGES: dict[str, tuple[int, int]] = {
-    "loan_period_days": (1, 365),
-    "grace_period_days": (1, 365),
-    "hold_pickup_days": (1, 365),
-    "max_renewals": (0, 20),
-}
+
+def _schema_range(field: str) -> tuple[int, int]:
+    """Bounds from the admin form's schema, so the agent can never exceed an admin."""
+    low = high = None
+    for constraint in CirculationPolicyUpdate.model_fields[field].metadata:
+        low = getattr(constraint, "ge", low)
+        high = getattr(constraint, "le", high)
+    assert low is not None and high is not None, field
+    return low, high
+
+
+_RANGES: dict[str, tuple[int, int]] = {f: _schema_range(f) for f in WRITABLE_POLICY_FIELDS}
 
 _MAX_REASON_LENGTH = 1000
 
@@ -87,7 +94,10 @@ async def decide_proposal(
     """
     proposal = (
         await db.execute(
-            select(HelpAgentProposal).where(HelpAgentProposal.id == proposal_id).with_for_update()
+            select(HelpAgentProposal)
+            .where(HelpAgentProposal.id == proposal_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
         )
     ).scalar_one_or_none()
     if proposal is None:
@@ -110,6 +120,7 @@ async def decide_proposal(
             select(CirculationPolicy)
             .where(CirculationPolicy.id == proposal.policy_id)
             .with_for_update()
+            .execution_options(populate_existing=True)
         )
     ).scalar_one_or_none()
     if policy is None or getattr(policy, proposal.field) != proposal.old_value:

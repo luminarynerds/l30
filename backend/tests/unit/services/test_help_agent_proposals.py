@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.models.audit_log import AuditAction, AuditLog
 from app.models.circulation_policy import CirculationPolicy
@@ -66,17 +66,35 @@ async def test_money_and_other_fields_are_refused(ctx, policy, field):
 @pytest.mark.parametrize(
     "field,value",
     [
-        ("loan_period_days", 0),
+        ("loan_period_days", -1),
         ("loan_period_days", 366),
         ("max_renewals", -1),
         ("max_renewals", 21),
-        ("hold_pickup_days", 0),
-        ("grace_period_days", 366),
+        ("hold_pickup_days", 31),
+        ("hold_pickup_days", 366),
+        ("grace_period_days", 31),
     ],
 )
 async def test_out_of_range_value_is_refused(ctx, policy, field, value):
     out, err = await run_tool("propose_loan_rule_change", _args(policy, field, value), ctx)
     assert err and out["error"] == "value_out_of_range"
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("loan_period_days", 0),
+        ("loan_period_days", 365),
+        ("max_renewals", 0),
+        ("max_renewals", 20),
+        ("hold_pickup_days", 0),
+        ("hold_pickup_days", 30),
+        ("grace_period_days", 30),
+    ],
+)
+async def test_values_the_admin_form_accepts_are_accepted(ctx, policy, field, value):
+    out, err = await run_tool("propose_loan_rule_change", _args(policy, field, value), ctx)
+    assert not err and out["status"] == "awaiting_staff"
 
 
 @pytest.mark.parametrize("value", [True, "21", 21.5])
@@ -195,3 +213,37 @@ async def test_revert_refused_when_field_changed_since(db, ctx, policy, test_adm
     assert not result.success
     await db.refresh(policy)
     assert policy.loan_period_days == 30
+
+
+async def test_decide_sees_decision_made_in_another_session(db, ctx, policy, test_admin):
+    from tests.conftest import get_session_factory
+
+    p = await propose_change(ctx, policy.id, "loan_period_days", 21, "x")
+    await db.commit()
+    # Both objects are now in this session's identity map (expire_on_commit=False).
+    assert p.status == "awaiting_staff" and policy.loan_period_days == 14
+    async with get_session_factory()() as other:
+        await decide_proposal(other, p.id, test_admin, True, None)
+    with pytest.raises(ValueError, match="already_decided"):
+        await decide_proposal(db, p.id, test_admin, True, None)
+    await db.refresh(p)
+    assert p.status == "applied"
+
+
+async def test_decide_sees_policy_edit_made_in_another_session(db, ctx, policy, test_admin):
+    from tests.conftest import get_session_factory
+
+    p = await propose_change(ctx, policy.id, "loan_period_days", 21, "x")
+    await db.commit()
+    assert policy.loan_period_days == 14
+    async with get_session_factory()() as other:
+        await other.execute(
+            update(CirculationPolicy)
+            .where(CirculationPolicy.id == policy.id)
+            .values(loan_period_days=7)
+        )
+        await other.commit()
+    with pytest.raises(ValueError, match="stale"):
+        await decide_proposal(db, p.id, test_admin, True, None)
+    await db.refresh(policy)
+    assert policy.loan_period_days == 7
