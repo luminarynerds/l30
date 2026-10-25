@@ -9,6 +9,7 @@ Covers:
     placeholder, no db.add)
   * get_club_detail hides archived meetings from upcoming_meetings
 """
+
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -47,7 +48,9 @@ async def test_list_discussions_returns_empty_when_meeting_archived():
     db.execute = AsyncMock(side_effect=[_stub_first(None)])
 
     out = await BookClubPatronService.list_discussions(
-        club_id=1, meeting_id=42, db=db,
+        club_id=1,
+        meeting_id=42,
+        db=db,
     )
 
     assert out == []
@@ -77,7 +80,9 @@ async def test_list_discussions_returns_threads_for_active_meeting():
     )
 
     out = await BookClubPatronService.list_discussions(
-        club_id=1, meeting_id=42, db=db,
+        club_id=1,
+        meeting_id=42,
+        db=db,
     )
 
     assert len(out) == 1
@@ -113,7 +118,10 @@ async def test_create_discussion_blocks_when_meeting_archived():
 async def test_create_discussion_persists_for_active_meeting():
     active = _meeting_obj(meeting_id=42, is_archived=False)
     user = SimpleNamespace(
-        id=99, first_name="Sam", last_name="Chada", email="sam@example.org",
+        id=99,
+        first_name="Sam",
+        last_name="Calder",
+        email="sam@example.org",
     )
 
     # After db.refresh, simulate the columns that the DB would populate
@@ -131,7 +139,7 @@ async def test_create_discussion_persists_for_active_meeting():
     db.execute = AsyncMock(
         side_effect=[
             _stub_first(active),  # meeting lookup
-            _stub_first(user),    # user lookup for display name
+            _stub_first(user),  # user lookup for display name
         ]
     )
     db.refresh = AsyncMock(side_effect=_refresh_side_effect)
@@ -148,7 +156,7 @@ async def test_create_discussion_persists_for_active_meeting():
     db.add.assert_called_once()
     db.commit.assert_awaited_once()
     assert out.id == 123
-    assert out.author_name == "Sam Chada"
+    assert out.author_name == "Sam Calder"
 
 
 @pytest.mark.asyncio
@@ -156,22 +164,37 @@ async def test_get_club_detail_hides_archived_meetings():
     """Archived meetings must never appear in patron upcoming_meetings."""
     future = datetime.now(timezone.utc) + timedelta(days=7)
     active = SimpleNamespace(
-        id=1, title="Active meeting", meeting_date=future, location=None,
-        status=DiscussionStatus.planned, is_archived=False,
+        id=1,
+        title="Active meeting",
+        meeting_date=future,
+        location=None,
+        status=DiscussionStatus.planned,
+        is_archived=False,
     )
     archived = SimpleNamespace(
-        id=2, title="Archived meeting", meeting_date=future, location=None,
-        status=DiscussionStatus.planned, is_archived=True,
+        id=2,
+        title="Archived meeting",
+        meeting_date=future,
+        location=None,
+        status=DiscussionStatus.planned,
+        is_archived=True,
     )
     member = SimpleNamespace(
-        id=10, user_id=99, joined_at=datetime.now(timezone.utc),
+        id=10,
+        user_id=99,
+        joined_at=datetime.now(timezone.utc),
         role=SimpleNamespace(value="member"),
         user=SimpleNamespace(first_name="Sam", last_name="C", email="s@x"),
     )
     club = SimpleNamespace(
-        id=1, name="Club", description="", meeting_frequency="monthly",
-        max_members=None, created_at=datetime.now(timezone.utc),
-        members=[member], meetings=[active, archived],
+        id=1,
+        name="Club",
+        description="",
+        meeting_frequency="monthly",
+        max_members=None,
+        created_at=datetime.now(timezone.utc),
+        members=[member],
+        meetings=[active, archived],
     )
 
     result = MagicMock()
@@ -180,7 +203,9 @@ async def test_get_club_detail_hides_archived_meetings():
     db.execute = AsyncMock(return_value=result)
 
     detail = await BookClubPatronService.get_club_detail(
-        club_id=1, user_id=99, db=db,
+        club_id=1,
+        user_id=99,
+        db=db,
     )
 
     assert detail is not None

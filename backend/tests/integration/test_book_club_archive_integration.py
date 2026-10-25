@@ -11,6 +11,7 @@ The archive endpoints + non-FTS service paths are covered by the
 service-level unit tests in
 ``backend/tests/services/test_book_club_archive_service.py``.
 """
+
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -124,7 +125,7 @@ async def test_search_finds_discussion_in_active_meeting(test_db):
     discussion = BookClubDiscussion(
         meeting_id=active.id,
         user_id=creator.id,
-        author_display_name="Sam Chada",
+        author_display_name="Sam Calder",
         title="Beloved discussion",
         body="Toni Morrison's Beloved is a haunting novel about memory.",
     )
@@ -132,7 +133,9 @@ async def test_search_finds_discussion_in_active_meeting(test_db):
     await test_db.commit()
 
     hits = await book_club_service.search_discussions(
-        club_id=club.id, q="beloved", db=test_db,
+        club_id=club.id,
+        q="beloved",
+        db=test_db,
     )
 
     assert len(hits) >= 1
@@ -148,27 +151,39 @@ async def test_search_excludes_archived_by_default_includes_when_opted_in(test_d
     creator = await _make_user(test_db)
     club, active, archived = await _make_club_with_meetings(test_db, creator)
 
-    test_db.add_all([
-        BookClubDiscussion(
-            meeting_id=active.id, user_id=creator.id,
-            author_display_name="A. Author",
-            title="Pickles", body="We talked about pickles in May.",
-        ),
-        BookClubDiscussion(
-            meeting_id=archived.id, user_id=creator.id,
-            author_display_name="A. Author",
-            title="Pickles", body="The January meeting also covered pickles.",
-        ),
-    ])
+    test_db.add_all(
+        [
+            BookClubDiscussion(
+                meeting_id=active.id,
+                user_id=creator.id,
+                author_display_name="A. Author",
+                title="Pickles",
+                body="We talked about pickles in May.",
+            ),
+            BookClubDiscussion(
+                meeting_id=archived.id,
+                user_id=creator.id,
+                author_display_name="A. Author",
+                title="Pickles",
+                body="The January meeting also covered pickles.",
+            ),
+        ]
+    )
     await test_db.commit()
 
     active_only = await book_club_service.search_discussions(
-        club_id=club.id, q="pickles", db=test_db, include_archived=False,
+        club_id=club.id,
+        q="pickles",
+        db=test_db,
+        include_archived=False,
     )
     assert active_only and all(not h["meeting_is_archived"] for h in active_only)
 
     everything = await book_club_service.search_discussions(
-        club_id=club.id, q="pickles", db=test_db, include_archived=True,
+        club_id=club.id,
+        q="pickles",
+        db=test_db,
+        include_archived=True,
     )
     archived_titles = [h["meeting_title"] for h in everything if h["meeting_is_archived"]]
     assert "Archived January Meeting" in archived_titles
@@ -179,16 +194,24 @@ async def test_search_respects_date_filters(test_db):
     creator = await _make_user(test_db)
     club, active, archived = await _make_club_with_meetings(test_db, creator)
 
-    test_db.add_all([
-        BookClubDiscussion(
-            meeting_id=active.id, user_id=creator.id,
-            author_display_name="A", title="Bananas", body="banana banana",
-        ),
-        BookClubDiscussion(
-            meeting_id=archived.id, user_id=creator.id,
-            author_display_name="B", title="Bananas", body="banana banana",
-        ),
-    ])
+    test_db.add_all(
+        [
+            BookClubDiscussion(
+                meeting_id=active.id,
+                user_id=creator.id,
+                author_display_name="A",
+                title="Bananas",
+                body="banana banana",
+            ),
+            BookClubDiscussion(
+                meeting_id=archived.id,
+                user_id=creator.id,
+                author_display_name="B",
+                title="Bananas",
+                body="banana banana",
+            ),
+        ]
+    )
     await test_db.commit()
 
     # Date window covering only the future active meeting
@@ -196,8 +219,12 @@ async def test_search_respects_date_filters(test_db):
     dt = datetime.now(timezone.utc) + timedelta(days=30)
 
     hits = await book_club_service.search_discussions(
-        club_id=club.id, q="bananas", db=test_db,
-        include_archived=True, date_from=df, date_to=dt,
+        club_id=club.id,
+        q="bananas",
+        db=test_db,
+        include_archived=True,
+        date_from=df,
+        date_to=dt,
     )
 
     assert hits
@@ -210,18 +237,23 @@ async def test_search_limit_caps_at_50(test_db):
     creator = await _make_user(test_db)
     club, active, _ = await _make_club_with_meetings(test_db, creator)
 
-    test_db.add_all([
-        BookClubDiscussion(
-            meeting_id=active.id, user_id=creator.id,
-            author_display_name=f"User{i}",
-            title=f"Title {i}",
-            body=f"watermelon {i} watermelon",
-        )
-        for i in range(60)
-    ])
+    test_db.add_all(
+        [
+            BookClubDiscussion(
+                meeting_id=active.id,
+                user_id=creator.id,
+                author_display_name=f"User{i}",
+                title=f"Title {i}",
+                body=f"watermelon {i} watermelon",
+            )
+            for i in range(60)
+        ]
+    )
     await test_db.commit()
 
     hits = await book_club_service.search_discussions(
-        club_id=club.id, q="watermelon", db=test_db,
+        club_id=club.id,
+        q="watermelon",
+        db=test_db,
     )
     assert len(hits) <= 50

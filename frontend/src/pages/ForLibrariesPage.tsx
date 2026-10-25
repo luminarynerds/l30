@@ -11,7 +11,7 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 // moment is visually continuous with the library a director just toured.
 // Styling is self-contained here so it does not touch the product design system.
 //
-// A11Y-MODE EXEMPTION (Sam-approved 2026-07-06): because everything below is
+// A11Y-MODE EXEMPTION (maintainer-approved 2026-07-06): because everything below is
 // inline `style` from the C palette, the site display modes (high-contrast,
 // dark, dyslexia, colorblind) intentionally do not restyle this page. That is
 // acceptable for a marketing/sales surface whose default-mode contrast is

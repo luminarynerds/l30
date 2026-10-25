@@ -505,7 +505,7 @@ class TestMinorGatingRealRows:
         assert allowed_response.response == "Welcome back!"
 
     async def test_patron_chat_log_row_has_no_prompt_preview_or_user_id(self, test_db):
-        """Sam's privacy ruling: patron chat questions are a reading-history
+        """Maintainer privacy ruling: patron chat questions are a reading-history
         record, so the ai_usage_logs audit row must carry no content and no
         patron link -- even for a signed-in patron whose user_id is otherwise
         known. Contrast test_log_content_default_true_preserves_staff_previews,

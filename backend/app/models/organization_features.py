@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from sqlalchemy import (Boolean, Column, ForeignKey, Integer)
+from sqlalchemy import Boolean, Column, ForeignKey, Integer
 from sqlalchemy.dialects.postgresql import JSONB
 from app.models.mixins import TimestampMixin
 
@@ -9,7 +9,6 @@ from ..core.database import Base
 
 
 class OrganizationFeatures(Base, TimestampMixin):
-
     __tablename__ = "organization_features"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -80,7 +79,7 @@ class OrganizationFeatures(Base, TimestampMixin):
     home_visit_safety_enabled = Column(Boolean, nullable=False, default=False)
 
     # Map-aware "Today's route" day-plan view for staff home visits.
-    # Default OFF until Sam validates a real day plan in production and
+    # Default OFF until the maintainer validates a real day plan in production and
     # confirms the Nominatim public-instance volume is within policy.
     home_visit_day_plan_enabled = Column(Boolean, nullable=False, default=False)
 

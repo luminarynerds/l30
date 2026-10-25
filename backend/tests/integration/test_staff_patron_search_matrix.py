@@ -282,7 +282,7 @@ class TestStaffPatronSearchMatrix:
         name_search_clause (app/models/user.py) only supports last-name
         PREFIX matching via a blind index -- first/last name are encrypted
         at rest, and "substring-anywhere is intentionally not supported"
-        (Sam's decision, see the docstring). A first-name prefix like "Ali"
+        (maintainer decision, see the docstring). A first-name prefix like "Ali"
         for "Alice" can't match; "Smi" for last name "Smith" can.
         """
         from tests.conftest import get_staff_token

@@ -25,8 +25,8 @@ const MONTH_NAMES = [
 export type BannedBooksWeekYear = {
   start: Date
   end: Date
-  theme: string
-  freedomReadDay: Date
+  theme: string | null
+  freedomReadDay: Date | null
 }
 
 // Local-midnight Dates so formatting does not drift across timezones.
@@ -36,6 +36,14 @@ const BANNED_BOOKS_WEEK: Record<number, BannedBooksWeekYear> = {
     end: new Date(2026, 9, 10),
     theme: 'Let Books Be. Protect the Freedom to Read.',
     freedomReadDay: new Date(2026, 9, 10),
+  },
+  // Dates announced at https://www.ala.org/bbooks/banned (checked 2026-10-12).
+  // The 2027 theme and Let Freedom Read Day have not been announced there.
+  2027: {
+    start: new Date(2027, 9, 3),
+    end: new Date(2027, 9, 9),
+    theme: null,
+    freedomReadDay: null,
   },
 }
 

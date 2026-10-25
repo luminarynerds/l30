@@ -16,7 +16,7 @@ import pytest
 
 FORM_PAYLOAD = {
     "first_name": "Sam",
-    "last_name": "Chada",
+    "last_name": "Calder",
     "email": "sam@example.org",
     "phone": "555-0100",
     "address": "123 Main St",
@@ -57,17 +57,14 @@ async def test_apply_accepts_public_form_payload(test_db, test_patron):
     """The exact payload the /volunteer/apply page sends must create a draft."""
     response = await _post_apply(test_patron, test_db, FORM_PAYLOAD)
     assert response.status_code == 201, (
-        f"apply must accept the public form payload; got "
-        f"{response.status_code}: {response.text}"
+        f"apply must accept the public form payload; got {response.status_code}: {response.text}"
     )
 
     from sqlalchemy import select
     from app.models.volunteer import VolunteerApplication
 
     result = await test_db.execute(
-        select(VolunteerApplication).where(
-            VolunteerApplication.id == response.json()["id"]
-        )
+        select(VolunteerApplication).where(VolunteerApplication.id == response.json()["id"])
     )
     application = result.scalar_one()
     # Interests are mapped to VolunteerRoleCategory values: approval feeds
@@ -130,9 +127,7 @@ async def test_review_approve_reads_json_body(test_db, test_patron, test_admin):
     assert apply_response.status_code == 201
     application_id = apply_response.json()["id"]
 
-    response = await _post_review(
-        test_admin, test_db, application_id, {"status": "approved"}
-    )
+    response = await _post_review(test_admin, test_db, application_id, {"status": "approved"})
     assert response.status_code == 200, (
         f"approve must accept JSON body; got {response.status_code}: {response.text}"
     )
@@ -146,9 +141,7 @@ async def test_review_invalid_status_is_400(test_db, test_patron, test_admin):
     assert apply_response.status_code == 201
     application_id = apply_response.json()["id"]
 
-    response = await _post_review(
-        test_admin, test_db, application_id, {"status": "not-a-status"}
-    )
+    response = await _post_review(test_admin, test_db, application_id, {"status": "not-a-status"})
     assert response.status_code == 400, (
         f"invalid status must 400; got {response.status_code}: {response.text}"
     )

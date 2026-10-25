@@ -146,7 +146,7 @@ async def test_last_name_prefix_via_search_clause(db_session):
 @pytest.mark.asyncio
 async def test_substring_anywhere_no_longer_matches(db_session):
     """Intentional behavior change: 'lace' no longer finds 'Lovelace'.
-    Substring-anywhere search was dropped with encryption (Sam's decision)."""
+    Substring-anywhere search was dropped with encryption (maintainer decision)."""
     await _make_patron(db_session, "Ada", "Lovelace", "a3@example.org")
 
     prefix_hash = name_blind_hash("lace")

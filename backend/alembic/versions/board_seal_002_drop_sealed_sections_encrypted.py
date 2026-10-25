@@ -11,7 +11,7 @@ executive-session redaction feature that was never built: grep confirms it
 is never read or written anywhere in the app, and its "Fernet-encrypted
 JSON" comment falsely implied protection that doesn't exist. Whole-document
 is_sealed (checked in app/api/v1/board/public.py) is the intended and
-sufficient protection (Sam's call, 2026-07-04 Fernet/PII audit finding C4).
+sufficient protection (maintainer call, 2026-07-04 Fernet/PII audit finding C4).
 
 Idempotent: uses IF EXISTS/IF NOT EXISTS because init_db.py auto-creates
 tables from SQLAlchemy model metadata at container startup -- a fresh

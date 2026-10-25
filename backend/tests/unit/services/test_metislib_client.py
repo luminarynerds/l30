@@ -13,8 +13,12 @@ from httpx import Response, Request, ConnectError, TimeoutException
 
 from app.services.metislib_client import MetisLibClient
 from app.services.metislib_errors import (
-    MetisLibError, MetisLibUnavailable, MetisLibTimeout,
-    MetisLibNotFound, MetisLibAuthError, MetisLibValidationError,
+    MetisLibError,
+    MetisLibUnavailable,
+    MetisLibTimeout,
+    MetisLibNotFound,
+    MetisLibAuthError,
+    MetisLibValidationError,
 )
 
 
@@ -185,7 +189,7 @@ class TestHeaders:
         assert headers.get("X-Patron-Ref") == "abc123def456"
 
     async def test_patron_email_never_sent(self, metislib_client):
-        # Privacy decision (Sam, 2026-07-07): patron email does NOT leave L30
+        # Privacy decision (maintainer, 2026-07-07): patron email does NOT leave L30
         # for MetisLib. The client identifies patrons only by the anonymized
         # X-Patron-Ref hash. This test pins both halves of that decision.
         mock_http = AsyncMock()
@@ -194,7 +198,9 @@ class TestHeaders:
         metislib_client._http_client = mock_http
 
         await metislib_client._request(
-            "GET", "/access/download/1", patron_hash="abc123",
+            "GET",
+            "/access/download/1",
+            patron_hash="abc123",
         )
         call_kwargs = mock_http.request.call_args
         headers = call_kwargs.kwargs.get("headers") or call_kwargs[1].get("headers", {})
@@ -203,8 +209,10 @@ class TestHeaders:
         # The API surface must not grow an email path back.
         with pytest.raises(TypeError):
             await metislib_client._request(
-                "GET", "/access/download/1",
-                patron_hash="abc123", patron_email="test@lib.org",
+                "GET",
+                "/access/download/1",
+                patron_hash="abc123",
+                patron_email="test@lib.org",
             )
 
     async def test_extra_headers_passed(self, metislib_client):
@@ -214,7 +222,8 @@ class TestHeaders:
         metislib_client._http_client = mock_http
 
         await metislib_client._request(
-            "POST", "/ama/sessions",
+            "POST",
+            "/ama/sessions",
             extra_headers={"X-Staff-Name": "Jane Doe"},
         )
         call_kwargs = mock_http.request.call_args
@@ -264,7 +273,8 @@ class TestLendingMethods:
             with patch.object(metislib_client, "_invalidate", new_callable=AsyncMock):
                 await metislib_client.checkout(42, "patron_abc")
                 mock_req.assert_called_once_with(
-                    "POST", "/access/checkout",
+                    "POST",
+                    "/access/checkout",
                     json_body={"ebook_id": 42},
                     patron_hash="patron_abc",
                 )
@@ -282,7 +292,8 @@ class TestLendingMethods:
             mock_req.return_value = {"hold_id": 1}
             await metislib_client.place_hold(42, "patron_abc")
             mock_req.assert_called_once_with(
-                "POST", "/holds/place",
+                "POST",
+                "/holds/place",
                 json_body={"ebook_id": 42},
                 patron_hash="patron_abc",
             )

@@ -1,0 +1,32 @@
+# Paths removed from the public l30-library export. One glob per line.
+# Ops / Sam's VPS
+.github/workflows/deploy-production.yml
+docker-compose.orange-demo.yml
+docker-compose.orange-vps.yml
+nginx/host/
+scripts/check-drift.sh
+scripts/monitoring-setup.sh
+scripts/setup-monitoring-production.sh
+scripts/reconnect-network.sh
+rollback.sh
+docs/runbooks/
+docs/OFFSITE_BACKUP_SETUP.md
+docs/SERVER_SECURITY.md
+docs/security/disk-encryption.md
+# Internal audits, specs, strategy
+docs/audit-*.md
+docs/annual_report_field_audit.md
+docs/onboarding-strategy.md
+docs/l30-architecture-brief.md
+docs/specs/
+docs/superpowers/
+backend/docs/
+# Sam's prod deploy wrappers and post-deploy checks (VPS-only)
+scripts/deploy-backend.sh
+scripts/deploy-frontend.sh
+scripts/deploy-frontend-cp.sh
+scripts/deploy_updates.sh
+scripts/post-deploy-healthcheck.sh
+scripts/post-deploy-check.sh
+# The release tooling itself
+scripts/public-release/

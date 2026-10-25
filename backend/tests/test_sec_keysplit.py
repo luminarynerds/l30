@@ -220,7 +220,7 @@ def test_production_rejects_placeholder_jwt_secret_key():
 def test_production_warns_but_does_not_fail_when_token_encryption_key_unset(caplog):
     """Existing fork-and-gift installs never set TOKEN_ENCRYPTION_KEY. Unlike
     PII_HASH_KEY, this must WARN loudly, not raise -- hard-failing would break
-    their next rebuild (Sam's call, 2026-07 Fernet audit finding C3)."""
+    their next rebuild (maintainer call, 2026-07 Fernet audit finding C3)."""
     base = {
         "ENVIRONMENT": "production",
         "SECRET_KEY": "x" * 40,
