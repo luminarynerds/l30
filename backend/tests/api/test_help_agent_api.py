@@ -243,6 +243,7 @@ async def test_off_agent_never_reaches_the_hub_on_any_route(
         ("post", f"{BASE}/proposals/{pending_proposal.id}/decide", {"approve": True}),
         ("post", f"{BASE}/human", {"conversation_id": None, "summary": "s", "description": "d"}),
         ("get", f"{BASE}/usage", None),
+        ("get", f"{BASE}/proposals", None),
     ]
     for method, url, body in calls:
         r = await (c.get(url) if method == "get" else c.post(url, json=body))
@@ -386,6 +387,78 @@ async def test_decide_unknown_proposal_404(as_user, test_admin, help_agent_on, f
         f"{BASE}/proposals/no-such-id/decide", json={"approve": True}
     )
     assert r.status_code == 404
+
+
+# ------------------------------------------------------- pending list
+
+
+async def test_admin_lists_awaiting_proposals(
+    as_user, test_admin, test_staff, help_agent_on, pending_proposal, fake_hub
+):
+    r = await as_user(test_admin).get(f"{BASE}/proposals?status=awaiting_staff")
+    assert r.status_code == 200, r.text
+    rows = r.json()
+    assert len(rows) == 1
+    row = rows[0]
+    assert set(row) == {
+        "proposal_id",
+        "policy_id",
+        "field",
+        "old_value",
+        "new_value",
+        "reason",
+        "created_at",
+        "conversation_id",
+    }
+    assert row["proposal_id"] == pending_proposal.id
+    assert (row["field"], row["old_value"], row["new_value"]) == ("loan_period_days", 14, 21)
+    assert row["conversation_id"] == "conv-1"
+    assert test_staff.full_name not in r.text and test_staff.email not in r.text
+    assert fake_hub.requests == []
+
+
+async def test_proposal_list_excludes_decided_and_is_newest_first(
+    as_user, test_admin, test_staff, db, help_agent_on, pending_proposal, policy, fake_hub
+):
+    ctx = ToolContext(db=db, staff=test_staff, conversation_id="conv-2")
+    newer = await propose_change(ctx, policy.id, "max_renewals", 3, "newer")
+    newer.created_at = datetime.now(timezone.utc)
+    pending_proposal.created_at = datetime(2020, 1, 1, tzinfo=timezone.utc)
+    await db.commit()
+    c = as_user(test_admin)
+    ids = [x["proposal_id"] for x in (await c.get(f"{BASE}/proposals")).json()]
+    assert ids == [newer.id, pending_proposal.id]
+    assert (await c.post(_decide_url(newer), json={"approve": False})).status_code == 200
+    ids = [x["proposal_id"] for x in (await c.get(f"{BASE}/proposals")).json()]
+    assert ids == [pending_proposal.id]
+
+
+async def test_proposal_list_is_admin_only(as_user, test_staff, help_agent_on, pending_proposal):
+    r = await as_user(test_staff).get(f"{BASE}/proposals")
+    assert r.status_code == 403
+
+
+async def test_proposal_list_404_when_off(as_user, test_admin, org_features, fake_hub):
+    assert (await as_user(test_admin).get(f"{BASE}/proposals")).status_code == 404
+
+
+async def test_proposal_list_rejects_other_status(as_user, test_admin, help_agent_on):
+    assert (await as_user(test_admin).get(f"{BASE}/proposals?status=applied")).status_code == 422
+
+
+async def test_conversation_id_over_column_width_is_422(
+    as_user, test_staff, help_agent_on, fake_hub
+):
+    c = as_user(test_staff)
+    long_id = "x" * 65
+    assert (
+        await c.post(f"{BASE}/turn", json={**TURN, "conversation_id": long_id})
+    ).status_code == 422
+    assert (await c.post(f"{BASE}/resolved", json={"conversation_id": long_id})).status_code == 422
+    assert (
+        await c.post(f"{BASE}/human", json={**HUMAN, "conversation_id": long_id})
+    ).status_code == 422
+    assert fake_hub.requests == []
 
 
 # ---------------------------------------------------------------- human

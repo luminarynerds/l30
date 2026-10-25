@@ -23,6 +23,11 @@ export interface HelpProposal {
   reason: string
 }
 
+export interface PendingProposal extends HelpProposal {
+  created_at: string
+  conversation_id: string
+}
+
 export type TurnStatus = 'reply' | 'ticket_opened' | 'cap_reached' | 'blocked' | 'hub_unavailable'
 
 export interface TurnOutcome {
@@ -55,6 +60,9 @@ export const createPatronRef = (conversationId: string, patronUserId: number) =>
     conversation_id: conversationId,
     patron_user_id: patronUserId,
   })
+
+export const listPendingProposals = () =>
+  fetchApi<PendingProposal[]>(`${BASE}/proposals?status=awaiting_staff`)
 
 export const decideHelpProposal = (proposalId: string, approve: boolean) =>
   post<TurnOutcome>(`/proposals/${encodeURIComponent(proposalId)}/decide`, { approve })

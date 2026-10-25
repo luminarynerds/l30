@@ -18698,9 +18698,10 @@
     "noHub": "Obtener ayuda no está configurado en el servidor de esta biblioteca.",
     "needsAdmin": "Un administrador debe activar Obtener ayuda.",
     "supportEmail": "Correo de soporte:",
+    "contactAdmin": "Comuníquese con el administrador de L30.",
     "notice": {
       "title": "Antes de activar Obtener ayuda",
-      "body": "Obtener ayuda envía los chats de ayuda de su personal al soporte de Luminary Nerds para que un asistente pueda responderlos. Nunca envía registros de usuarios. Los nombres de usuarios se bloquean antes de que algo salga de este servidor.",
+      "body": "Obtener ayuda envía los chats de ayuda de su personal al soporte de Luminary Nerds, que usa Claude de Anthropic para responder. Los nombres y correos del personal llegan a Luminary Nerds para que podamos responderles. Nunca envía registros de usuarios. Antes de que algo salga de este servidor, se bloquean los mensajes con el nombre completo de cualquier persona en los registros de su biblioteca, y se eliminan los correos, números de teléfono, números de tarjeta y direcciones. No se detectan los nombres mal escritos ni los de personas que no están en sus registros, así que no incluya nombres de usuarios y use Preguntar sobre un usuario.",
       "turnOn": "Activar",
       "notNow": "Ahora no",
       "failed": "No se pudo activar Obtener ayuda. Intente de nuevo.",
@@ -18725,7 +18726,11 @@
       "searchLabel": "Buscar un usuario",
       "chip": "Preguntando sobre {name}. Solo este navegador muestra el nombre.",
       "hideName": "Ocultar nombre",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "found_one": "Se encontró 1 usuario",
+      "found_other": "Se encontraron {count} usuarios",
+      "none": "No se encontraron usuarios",
+      "searchFailed": "No se pudo buscar usuarios. Intente de nuevo."
     },
     "human": {
       "button": "Hablar con una persona",
@@ -18743,7 +18748,9 @@
       "reason": "Motivo:",
       "yes": "Sí, hacer el cambio",
       "no": "No",
-      "adminOnly": "Un administrador puede aprobar esto",
+      "adminOnly": "Un administrador lo verá en Obtener ayuda y puede aprobarlo.",
+      "waitingTitle": "Esperando aprobación",
+      "waitingLoadFailed": "No se pudieron cargar las sugerencias que esperan aprobación.",
       "applied": "Cambio aplicado.",
       "declined": "Cambio rechazado.",
       "undo": "Deshacer",

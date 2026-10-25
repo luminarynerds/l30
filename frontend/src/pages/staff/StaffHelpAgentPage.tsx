@@ -8,7 +8,7 @@
  * chip). The message carries an opaque `[patron:<ref>]` token and nothing
  * else about the patron.
  */
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LifeBuoy, Loader2 } from 'lucide-react'
 
@@ -23,11 +23,12 @@ import {
   createPatronRef,
   decideHelpProposal,
   getHelpAgentState,
+  listPendingProposals,
   markHelpResolved,
   sendHelpTurn,
   talkToHuman,
 } from '@/api/help-agent-api'
-import type { HelpAgentState, HelpProposal, TurnOutcome } from '@/api/help-agent-api'
+import type { HelpAgentState, HelpProposal, PendingProposal, TurnOutcome } from '@/api/help-agent-api'
 
 const AUDIT_REVERSAL_PATH = '/staff/audit-reversal'
 
@@ -39,11 +40,9 @@ const INPUT =
   'w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream'
 const CARD = 'bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm text-lsc-dark dark:text-lsc-cream'
 
-type ProposalStatus = 'pending' | 'busy' | 'applied' | 'declined' | 'error'
-
 type Entry =
   | { id: number; kind: 'staff' | 'assistant' | 'notice'; text: string }
-  | { id: number; kind: 'proposal'; proposal: HelpProposal; status: ProposalStatus; error?: string }
+  | { id: number; kind: 'proposal'; proposal: HelpProposal; status: CardStatus; error?: string }
 
 type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never
 
@@ -56,7 +55,7 @@ type Feedback =
 
 function SupportEmail({ email }: { email: string }) {
   const { t } = useTranslation()
-  if (!email) return null
+  if (!email) return <p>{t('helpAgent.contactAdmin')}</p>
   return (
     <p>
       {t('helpAgent.supportEmail')}{' '}
@@ -131,6 +130,202 @@ export default function StaffHelpAgentPage() {
         )}
       </div>
     </AdminShell>
+  )
+}
+
+type CardStatus = 'pending' | 'busy' | 'applied' | 'declined' | 'error'
+
+/** One suggested rule change with its Yes / No controls. `domKey` keeps element ids unique per card. */
+function ProposalCard({
+  domKey,
+  proposal,
+  status,
+  error,
+  reply,
+  canDecide,
+  onDecide,
+}: {
+  domKey: string
+  proposal: HelpProposal
+  status: CardStatus
+  error?: string
+  reply?: string | null
+  canDecide: boolean
+  onDecide: (approve: boolean) => void
+}) {
+  const { t } = useTranslation()
+  const statusId = `proposal-status-${domKey}`
+  return (
+    <article
+      className="rounded-xl border border-lsc-border dark:border-earth-600 p-4"
+      aria-labelledby={`proposal-${domKey}`}
+    >
+      <h3 id={`proposal-${domKey}`} className="font-semibold">
+        {t('helpAgent.proposal.title')}
+      </h3>
+      <dl className="mt-2 text-sm space-y-1">
+        <div className="flex gap-2">
+          <dt className="font-medium">{t('helpAgent.proposal.field')}</dt>
+          <dd>{t(`helpAgent.fields.${proposal.field}`, proposal.field)}</dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="font-medium">{t('helpAgent.proposal.change')}</dt>
+          <dd>{`${proposal.old_value} → ${proposal.new_value}`}</dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="font-medium">{t('helpAgent.proposal.reason')}</dt>
+          <dd>{proposal.reason}</dd>
+        </div>
+      </dl>
+      {status === 'pending' || status === 'busy' ? (
+        canDecide ? (
+          <div className="flex gap-3 mt-3">
+            <button
+              id={`proposal-yes-${domKey}`}
+              type="button"
+              className={BTN_PRIMARY}
+              disabled={status === 'busy'}
+              onClick={() => onDecide(true)}
+            >
+              {t('helpAgent.proposal.yes')}
+            </button>
+            <button
+              type="button"
+              className={BTN_SECONDARY}
+              disabled={status === 'busy'}
+              onClick={() => onDecide(false)}
+            >
+              {t('helpAgent.proposal.no')}
+            </button>
+          </div>
+        ) : (
+          <p className="mt-3 text-sm">{t('helpAgent.proposal.adminOnly')}</p>
+        )
+      ) : null}
+      {status === 'pending' && error && (
+        <p role="alert" className="mt-2 text-sm">
+          {error}
+        </p>
+      )}
+      {status === 'applied' && (
+        <p id={statusId} tabIndex={-1} className="mt-3 text-sm">
+          {t('helpAgent.proposal.applied')}{' '}
+          <Link to={AUDIT_REVERSAL_PATH} className="underline">
+            {t('helpAgent.proposal.undo')}
+          </Link>
+        </p>
+      )}
+      {status === 'declined' && (
+        <p id={statusId} tabIndex={-1} className="mt-3 text-sm">
+          {t('helpAgent.proposal.declined')}
+        </p>
+      )}
+      {status === 'error' && (
+        <p id={statusId} tabIndex={-1} className="mt-3 text-sm">
+          {error}
+        </p>
+      )}
+      {reply && <p className="mt-2 text-sm">{reply}</p>}
+    </article>
+  )
+}
+
+type PendingItem = { proposal: PendingProposal; status: CardStatus; error?: string; reply?: string | null }
+
+/**
+ * Admin-only list of suggestions still waiting on a decision. Suggestions made
+ * in a non-admin's chat exist only in that browser, so this is where an admin
+ * finds them. The decision's follow-up reply shows under the item, not in the
+ * transcript, because the conversation may not be the one open here.
+ */
+function PendingProposals({
+  hiddenIds,
+  onAgentOff,
+}: {
+  hiddenIds: Set<string>
+  onAgentOff: () => Promise<void>
+}) {
+  const { t } = useTranslation()
+  const [items, setItems] = useState<PendingItem[]>([])
+  const [loadFailed, setLoadFailed] = useState(false)
+  const pendingFocusId = useRef<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    listPendingProposals()
+      .then((rows) => !cancelled && setItems(rows.map((proposal) => ({ proposal, status: 'pending' }))))
+      .catch((error) => {
+        if (cancelled) return
+        if (error instanceof ApiError && error.status === 404) void onAgentOff()
+        else setLoadFailed(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [onAgentOff])
+
+  useEffect(() => {
+    if (!pendingFocusId.current) return
+    document.getElementById(pendingFocusId.current)?.focus()
+    pendingFocusId.current = null
+  }, [items])
+
+  const decide = async (id: string, approve: boolean) => {
+    const update = (patch: Partial<PendingItem>) =>
+      setItems((prev) => prev.map((i) => (i.proposal.proposal_id === id ? { ...i, ...patch } : i)))
+    const statusId = `proposal-status-pending-${id}`
+    update({ status: 'busy', error: undefined })
+    try {
+      const outcome = await decideHelpProposal(id, approve)
+      pendingFocusId.current = statusId
+      update({ status: approve ? 'applied' : 'declined', reply: outcome.text })
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        const reason = (error.body as { reason?: string } | undefined)?.reason
+        pendingFocusId.current = statusId
+        update({
+          status: 'error',
+          error: t(reason === 'stale' ? 'helpAgent.proposal.stale' : 'helpAgent.proposal.alreadyDecided'),
+        })
+        return
+      }
+      pendingFocusId.current = `proposal-yes-pending-${id}`
+      if (error instanceof ApiError && error.status === 404) {
+        void onAgentOff()
+        return
+      }
+      update({ status: 'pending', error: t('helpAgent.status.error') })
+    }
+  }
+
+  const visible = items.filter((i) => !hiddenIds.has(i.proposal.proposal_id))
+  if (visible.length === 0 && !loadFailed) return null
+  return (
+    <section className={CARD} aria-labelledby="help-agent-waiting-title">
+      <h2 id="help-agent-waiting-title" className="text-lg font-semibold mb-2">
+        {t('helpAgent.proposal.waitingTitle')}
+      </h2>
+      {loadFailed && (
+        <p role="alert" className="mb-3">
+          {t('helpAgent.proposal.waitingLoadFailed')}
+        </p>
+      )}
+      <ul className="space-y-3">
+        {visible.map((item) => (
+          <li key={item.proposal.proposal_id}>
+            <ProposalCard
+              domKey={`pending-${item.proposal.proposal_id}`}
+              proposal={item.proposal}
+              status={item.status}
+              error={item.error}
+              reply={item.reply}
+              canDecide
+              onDecide={(approve) => void decide(item.proposal.proposal_id, approve)}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -220,10 +415,17 @@ function HelpChat({
   const [patronQuery, setPatronQuery] = useState('')
   const [patronResults, setPatronResults] = useState<Patron[]>([])
   const [patronName, setPatronName] = useState<string | null>(null)
+  const [patronSearch, setPatronSearch] = useState<'idle' | 'done' | 'error'>('idle')
 
   const [humanOpen, setHumanOpen] = useState(false)
   const [summary, setSummary] = useState('')
   const [details, setDetails] = useState('')
+
+  const transcriptProposalIds = useMemo(
+    () =>
+      new Set(entries.flatMap((e) => (e.kind === 'proposal' ? [e.proposal.proposal_id] : []))),
+    [entries],
+  )
 
   const push = useCallback((entry: DistributiveOmit<Entry, 'id'>) => {
     setEntries((prev) => [...prev, { ...entry, id: nextId.current++ } as Entry])
@@ -384,8 +586,16 @@ function HelpChat({
     if (!pickerOpen || !token || patronQuery.trim().length < 2) return
     let cancelled = false
     const timer = setTimeout(async () => {
-      const results = await searchPatronsSuggestions(token, patronQuery.trim())
-      if (!cancelled) setPatronResults(results)
+      try {
+        const results = await searchPatronsSuggestions(token, patronQuery.trim())
+        if (cancelled) return
+        setPatronResults(results)
+        setPatronSearch('done')
+      } catch {
+        if (cancelled) return
+        setPatronResults([])
+        setPatronSearch('error')
+      }
     }, 250)
     return () => {
       cancelled = true
@@ -427,9 +637,7 @@ function HelpChat({
     }
   }
 
-  const fieldLabel = (field: string) => t(`helpAgent.fields.${field}`, field)
-
-  return (
+    return (
     <div className="space-y-4">
       <section className={CARD} aria-labelledby="help-agent-chat-title">
         <h2 id="help-agent-chat-title" className="sr-only">
@@ -439,80 +647,22 @@ function HelpChat({
           role="log"
           aria-live="polite"
           aria-label={t('helpAgent.chat.transcript')}
-          className="space-y-3 min-h-24 max-h-[28rem] overflow-y-auto mb-4"
+          className={`space-y-3 min-h-24 max-h-[28rem] overflow-y-auto mb-4 rounded-xl ${FOCUS_RING}`}
           tabIndex={0}
         >
           {entries.length === 0 && <p className="text-lsc-dark/80 dark:text-lsc-cream/80">{t('helpAgent.chat.empty')}</p>}
           {entries.map((entry) => {
             if (entry.kind === 'proposal') {
-              const { proposal } = entry
               return (
-                <article
+                <ProposalCard
                   key={entry.id}
-                  className="rounded-xl border border-lsc-border dark:border-earth-600 p-4"
-                  aria-labelledby={`proposal-${entry.id}`}
-                >
-                  <h3 id={`proposal-${entry.id}`} className="font-semibold">
-                    {t('helpAgent.proposal.title')}
-                  </h3>
-                  <dl className="mt-2 text-sm space-y-1">
-                    <div className="flex gap-2">
-                      <dt className="font-medium">{t('helpAgent.proposal.field')}</dt>
-                      <dd>{fieldLabel(proposal.field)}</dd>
-                    </div>
-                    <div className="flex gap-2">
-                      <dt className="font-medium">{t('helpAgent.proposal.change')}</dt>
-                      <dd>{`${proposal.old_value} → ${proposal.new_value}`}</dd>
-                    </div>
-                    <div className="flex gap-2">
-                      <dt className="font-medium">{t('helpAgent.proposal.reason')}</dt>
-                      <dd>{proposal.reason}</dd>
-                    </div>
-                  </dl>
-                  {entry.status === 'pending' || entry.status === 'busy' ? (
-                    isAdmin ? (
-                      <div className="flex gap-3 mt-3">
-                        <button
-                          id={`proposal-yes-${entry.id}`}
-                          type="button"
-                          className={BTN_PRIMARY}
-                          disabled={entry.status === 'busy'}
-                          onClick={() => void decide(entry.id, proposal, true)}
-                        >
-                          {t('helpAgent.proposal.yes')}
-                        </button>
-                        <button
-                          type="button"
-                          className={BTN_SECONDARY}
-                          disabled={entry.status === 'busy'}
-                          onClick={() => void decide(entry.id, proposal, false)}
-                        >
-                          {t('helpAgent.proposal.no')}
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="mt-3 text-sm">{t('helpAgent.proposal.adminOnly')}</p>
-                    )
-                  ) : null}
-                  {entry.status === 'applied' && (
-                    <p id={`proposal-status-${entry.id}`} tabIndex={-1} className="mt-3 text-sm">
-                      {t('helpAgent.proposal.applied')}{' '}
-                      <Link to={AUDIT_REVERSAL_PATH} className="underline">
-                        {t('helpAgent.proposal.undo')}
-                      </Link>
-                    </p>
-                  )}
-                  {entry.status === 'declined' && (
-                    <p id={`proposal-status-${entry.id}`} tabIndex={-1} className="mt-3 text-sm">
-                      {t('helpAgent.proposal.declined')}
-                    </p>
-                  )}
-                  {entry.status === 'error' && (
-                    <p id={`proposal-status-${entry.id}`} tabIndex={-1} className="mt-3 text-sm">
-                      {entry.error}
-                    </p>
-                  )}
-                </article>
+                  domKey={String(entry.id)}
+                  proposal={entry.proposal}
+                  status={entry.status}
+                  error={entry.error}
+                  canDecide={isAdmin}
+                  onDecide={(approve) => void decide(entry.id, entry.proposal, approve)}
+                />
               )
             }
             const label =
@@ -606,6 +756,8 @@ function HelpChat({
         </form>
       </section>
 
+      {isAdmin && <PendingProposals hiddenIds={transcriptProposalIds} onAgentOff={onAgentOff} />}
+
       {pickerOpen && conversationId && (
         <section
           className={CARD}
@@ -623,10 +775,27 @@ function HelpChat({
             ref={patronSearchRef}
             type="text"
             value={patronQuery}
-            onChange={(e) => setPatronQuery(e.target.value)}
+            onChange={(e) => {
+              setPatronQuery(e.target.value)
+              if (e.target.value.trim().length < 2) setPatronSearch('idle')
+            }}
             autoComplete="off"
             className={`${INPUT} ${FOCUS_RING}`}
           />
+          <p role="status" className="mt-2 text-sm">
+            {patronQuery.trim().length >= 2 && patronSearch === 'done'
+              ? patronResults.length === 0
+                ? t('helpAgent.patron.none')
+                : t(patronResults.length === 1 ? 'helpAgent.patron.found_one' : 'helpAgent.patron.found_other', {
+                    count: patronResults.length,
+                  })
+              : ''}
+          </p>
+          {patronSearch === 'error' && patronQuery.trim().length >= 2 && (
+            <p role="alert" className="mt-2 text-sm">
+              {t('helpAgent.patron.searchFailed')}
+            </p>
+          )}
           {patronQuery.trim().length >= 2 && patronResults.length > 0 && (
             <ul className="mt-2 space-y-1">
               {patronResults.map((patron) => (

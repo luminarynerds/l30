@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.models.help_agent import HelpAgentProposal
 from app.models.user import User
 from app.services.help_agent.hub_client import HubClient, HubUnavailable
 from app.services.help_agent.orchestrator import _staff_payload, run_turn
@@ -56,16 +57,16 @@ def _hub_down() -> JSONResponse:
 
 
 class TurnRequest(BaseModel):
-    conversation_id: str | None = None
+    conversation_id: str | None = Field(default=None, max_length=64)
     message: str = Field(min_length=1, max_length=8000)
 
 
 class ResolvedRequest(BaseModel):
-    conversation_id: str = Field(min_length=1)
+    conversation_id: str = Field(min_length=1, max_length=64)
 
 
 class PatronRefRequest(BaseModel):
-    conversation_id: str = Field(min_length=1)
+    conversation_id: str = Field(min_length=1, max_length=64)
     patron_user_id: int
 
 
@@ -74,7 +75,7 @@ class DecideRequest(BaseModel):
 
 
 class HumanRequest(BaseModel):
-    conversation_id: str | None = None
+    conversation_id: str | None = Field(default=None, max_length=64)
     summary: str = Field(min_length=1, max_length=255)
     description: str = Field(min_length=1, max_length=8000)
 
@@ -142,6 +143,48 @@ async def create_patron_ref(
     ref = await mint_patron_ref(ctx, body.patron_user_id)
     await db.commit()
     return {"patron_ref": ref}
+
+
+_MAX_PENDING_PROPOSALS = 50
+
+
+@router.get("/proposals")
+async def list_proposals(
+    status: str = "awaiting_staff",
+    admin: User = Depends(require_admin),
+    _on: User = Depends(require_help_agent_on),
+    db: AsyncSession = Depends(get_db),
+):
+    """Proposals waiting on an admin. Proposals made in a non-admin's chat live
+    only in that browser, so this is the admin's way to see and decide them.
+    No staff names or ids are returned."""
+    if status != "awaiting_staff":
+        raise HTTPException(status_code=422, detail="Only status=awaiting_staff is supported")
+    rows = (
+        (
+            await db.execute(
+                select(HelpAgentProposal)
+                .where(HelpAgentProposal.status == "awaiting_staff")
+                .order_by(HelpAgentProposal.created_at.desc(), HelpAgentProposal.id)
+                .limit(_MAX_PENDING_PROPOSALS)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    return [
+        {
+            "proposal_id": r.id,
+            "policy_id": r.policy_id,
+            "field": r.field,
+            "old_value": r.old_value,
+            "new_value": r.new_value,
+            "reason": r.reason,
+            "created_at": r.created_at,
+            "conversation_id": r.conversation_id,
+        }
+        for r in rows
+    ]
 
 
 @router.post("/proposals/{proposal_id}/decide")

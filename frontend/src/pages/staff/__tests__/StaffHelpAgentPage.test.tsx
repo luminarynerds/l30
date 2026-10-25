@@ -78,8 +78,16 @@ const proposal = {
   reason: 'Patrons asked for longer loans.',
 }
 
-function stateResponse(state: string, isAdmin = true) {
-  return { state, is_admin: isAdmin, support_email: 'help@luminarynerds.com' }
+function stateResponse(state: string, isAdmin = true, supportEmail = 'help@luminarynerds.com') {
+  return { state, is_admin: isAdmin, support_email: supportEmail }
+}
+
+const PENDING_ROUTE = 'GET /help-agent/proposals?status=awaiting_staff'
+const pendingRow = {
+  ...proposal,
+  proposal_id: 'prop-9',
+  created_at: '2026-10-24T12:00:00Z',
+  conversation_id: 'conv-other',
 }
 
 /** Route mock: map "METHOD /path" to a value or a function. */
@@ -87,6 +95,7 @@ function routes(map: Record<string, unknown>) {
   mockFetchApi.mockImplementation(async (path: string, init?: { method?: string; body?: unknown }) => {
     const key = `${init?.method ?? 'GET'} ${path}`
     const hit = Object.entries(map).find(([k]) => key === k || (k.endsWith('*') && key.startsWith(k.slice(0, -1))))
+    if (!hit && key === PENDING_ROUTE) return []
     if (!hit) throw new Error(`unmocked ${key}`)
     const value = hit[1]
     if (typeof value === 'function') return value(init)
@@ -136,7 +145,9 @@ describe('StaffHelpAgentPage', () => {
     expect(
       await screen.findByText(/Get help sends your staff's help chats to Luminary Nerds support/),
     ).toBeInTheDocument()
-    expect(screen.getByText(/It never sends patron records\. Patron names are blocked before anything leaves this server\./)).toBeInTheDocument()
+    expect(screen.getByText(/uses Anthropic's Claude to answer\. Staff names and emails go to Luminary Nerds so we can reply\./)).toBeInTheDocument()
+    expect(screen.getByText(/It never sends patron records\. Before anything leaves this server, messages with the full name of anyone in your library's records are blocked/)).toBeInTheDocument()
+    expect(screen.getByText(/Misspelled names and names of people not in your records aren't caught/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Not now' })).toBeInTheDocument()
     await expectNoViolations(container)
 
@@ -200,7 +211,7 @@ describe('StaffHelpAgentPage', () => {
     expect(await screen.findByText('Patrons asked for longer loans.')).toBeInTheDocument()
     expect(screen.getByText('14 → 21')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Yes, change it' })).not.toBeInTheDocument()
-    expect(screen.getByText('An admin can approve this')).toBeInTheDocument()
+    expect(screen.getByText('An admin will see this under Get help and can approve it.')).toBeInTheDocument()
     await expectNoViolations(container)
   })
 
@@ -544,6 +555,129 @@ describe('keyboard', () => {
     yes.focus()
     await user.keyboard('{Enter}')
     expect(await screen.findByText('Done.')).toBeInTheDocument()
+  })
+})
+
+describe('waiting for approval (admin)', () => {
+  it('lists pending proposals for an admin and approves from the list', async () => {
+    const user = userEvent.setup()
+    routes({
+      'GET /help-agent/state': stateResponse('on'),
+      [PENDING_ROUTE]: [pendingRow],
+      'POST /help-agent/proposals/prop-9/decide': outcome({
+        conversation_id: 'conv-other',
+        text: 'Done, loans are now 21 days.',
+      }),
+    })
+    const { container } = renderPage()
+
+    expect(await screen.findByRole('heading', { name: 'Waiting for approval' })).toBeInTheDocument()
+    expect(screen.getByText('14 → 21')).toBeInTheDocument()
+    await expectNoViolations(container)
+    await user.click(screen.getByRole('button', { name: 'Yes, change it' }))
+
+    expect(await screen.findByText('Change applied.')).toBeInTheDocument()
+    expect(screen.getByText('Done, loans are now 21 days.')).toBeInTheDocument()
+    expect(mockFetchApi).toHaveBeenCalledWith('/help-agent/proposals/prop-9/decide', {
+      method: 'POST',
+      body: { approve: true },
+    })
+    // the open conversation is untouched
+    expect(within(screen.getByRole('log')).queryByText('Done, loans are now 21 days.')).not.toBeInTheDocument()
+    await expectNoViolations(container)
+  })
+
+  it('shows no waiting section when nothing is pending, and none for non-admins', async () => {
+    routes({ 'GET /help-agent/state': stateResponse('on'), [PENDING_ROUTE]: [] })
+    const { unmount } = renderPage()
+    await screen.findByRole('log')
+    expect(screen.queryByRole('heading', { name: 'Waiting for approval' })).not.toBeInTheDocument()
+    unmount()
+
+    mockFetchApi.mockReset()
+    routes({ 'GET /help-agent/state': stateResponse('on', false) })
+    renderPage()
+    await screen.findByRole('log')
+    expect(mockFetchApi.mock.calls.some((c) => String(c[0]).includes('/proposals?'))).toBe(false)
+  })
+
+  it('shows a 409 from the list as a status line', async () => {
+    const user = userEvent.setup()
+    routes({
+      'GET /help-agent/state': stateResponse('on'),
+      [PENDING_ROUTE]: [pendingRow],
+      'POST /help-agent/proposals/prop-9/decide': new ApiError('x', 409, 'x', undefined, { reason: 'already_decided' }),
+    })
+    renderPage()
+    await user.click(await screen.findByRole('button', { name: 'No' }))
+    expect(await screen.findByText('This suggestion was already decided.')).toBeInTheDocument()
+  })
+})
+
+describe('empty support email', () => {
+  it('points to the L30 administrator instead of an empty address', async () => {
+    const user = userEvent.setup()
+    routes({
+      'GET /help-agent/state': stateResponse('off_by_admin', false, ''),
+    })
+    const first = renderPage()
+    expect(await screen.findByText('Contact your L30 administrator.')).toBeInTheDocument()
+    expect(screen.queryByText('Support email:')).not.toBeInTheDocument()
+    first.unmount()
+
+    mockFetchApi.mockReset()
+    routes({
+      'GET /help-agent/state': stateResponse('on', true, ''),
+      'POST /help-agent/turn': outcome({ status: 'hub_unavailable', text: null }),
+      'POST /help-agent/human': new ApiError('down', 503, 'down', undefined, { support_email: '' }),
+    })
+    renderPage()
+    await ask(user, 'Help please')
+    expect(await screen.findByText(/The help service isn't reachable right now\./)).toBeInTheDocument()
+    expect(screen.getByText('Contact your L30 administrator.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /@/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Talk to a human' }))
+    await user.type(screen.getByLabelText('Summary'), 'Printer down')
+    await user.type(screen.getByLabelText('Details'), 'It will not print.')
+    await user.click(screen.getByRole('button', { name: 'Send to a human' }))
+    expect(await screen.findByText('Contact your L30 administrator.')).toBeInTheDocument()
+  })
+})
+
+describe('patron picker announcements', () => {
+  async function openPicker(user: ReturnType<typeof userEvent.setup>) {
+    routes({ 'GET /help-agent/state': stateResponse('on'), 'POST /help-agent/turn': outcome() })
+    renderPage()
+    await ask(user, 'Hold question')
+    const trigger = await screen.findByRole('button', { name: 'Ask about a patron' })
+    await waitFor(() => expect(trigger).toBeEnabled())
+    await user.click(trigger)
+    return screen.getByLabelText('Search for a patron')
+  }
+
+  it('announces the result count politely', async () => {
+    const user = userEvent.setup()
+    const input = await openPicker(user)
+    await user.type(input, 'Jane')
+    const status = await screen.findByText('1 patron found')
+    expect(status).toHaveAttribute('role', 'status')
+  })
+
+  it('announces an empty result and a failed search', async () => {
+    const { searchPatronsSuggestions } = await import('@/api/staff-api/patrons')
+    const mocked = vi.mocked(searchPatronsSuggestions)
+    const user = userEvent.setup()
+    mocked.mockResolvedValueOnce([])
+    const input = await openPicker(user)
+    await user.type(input, 'Zed')
+    expect(await screen.findByText('No patrons found')).toBeInTheDocument()
+
+    mocked.mockRejectedValue(new Error('boom'))
+    await user.clear(input)
+    await user.type(input, 'Boom')
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't search for patrons. Try again.")
+    mocked.mockResolvedValue([{ id: 77, first_name: 'Jane', last_name: 'Smith', email: null, library_card: null }] as never)
   })
 })
 

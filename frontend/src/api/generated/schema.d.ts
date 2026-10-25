@@ -26167,6 +26167,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/help-agent/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Proposals
+         * @description Proposals waiting on an admin. Proposals made in a non-admin's chat live
+         *     only in that browser, so this is the admin's way to see and decide them.
+         *     No staff names or ids are returned.
+         */
+        get: operations["list_proposals_api_v1_help_agent_proposals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/help-agent/proposals/{proposal_id}/decide": {
         parameters: {
             query?: never;
@@ -205204,6 +205226,37 @@ export interface operations {
                 "application/json": components["schemas"]["PatronRefRequest"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_proposals_api_v1_help_agent_proposals_get: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

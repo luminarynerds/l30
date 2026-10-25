@@ -18697,9 +18697,10 @@
     "noHub": "Get help isn't set up on this library's server.",
     "needsAdmin": "An admin needs to turn on Get help.",
     "supportEmail": "Support email:",
+    "contactAdmin": "Contact your L30 administrator.",
     "notice": {
       "title": "Before you turn on Get help",
-      "body": "Get help sends your staff's help chats to Luminary Nerds support so an assistant can answer them. It never sends patron records. Patron names are blocked before anything leaves this server.",
+      "body": "Get help sends your staff's help chats to Luminary Nerds support, which uses Anthropic's Claude to answer. Staff names and emails go to Luminary Nerds so we can reply. It never sends patron records. Before anything leaves this server, messages with the full name of anyone in your library's records are blocked, and emails, phone numbers, card numbers and street addresses are removed. Misspelled names and names of people not in your records aren't caught, so leave patron names out and use Ask about a patron instead.",
       "turnOn": "Turn on",
       "notNow": "Not now",
       "failed": "Couldn't turn on Get help. Try again.",
@@ -18724,7 +18725,11 @@
       "searchLabel": "Search for a patron",
       "chip": "Asking about {name}. Only this browser shows the name.",
       "hideName": "Hide name",
-      "close": "Close"
+      "close": "Close",
+      "found_one": "1 patron found",
+      "found_other": "{count} patrons found",
+      "none": "No patrons found",
+      "searchFailed": "Couldn't search for patrons. Try again."
     },
     "human": {
       "button": "Talk to a human",
@@ -18742,7 +18747,9 @@
       "reason": "Why:",
       "yes": "Yes, change it",
       "no": "No",
-      "adminOnly": "An admin can approve this",
+      "adminOnly": "An admin will see this under Get help and can approve it.",
+      "waitingTitle": "Waiting for approval",
+      "waitingLoadFailed": "Couldn't load the suggestions waiting for approval.",
       "applied": "Change applied.",
       "declined": "Change declined.",
       "undo": "Undo",
