@@ -395,3 +395,9 @@ async def test_turn_deadline_caps_a_slow_hub_request(db, staff, settings, monkey
     out = await run_turn(db, staff, None, message="x", hub=hub)
     assert out.status == "hub_unavailable"
     assert time.monotonic() - started < 2
+
+
+async def test_cap_reached_on_a_new_conversation_has_no_id(db, staff, settings):
+    hub = FakeHub(settings, [{"conversation_id": None, "status": "cap_reached", "text": "Monthly cap hit."}])
+    out = await run_turn(db, staff, None, message="x", hub=hub.client)
+    assert out.status == "cap_reached" and out.conversation_id is None

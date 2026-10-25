@@ -28,9 +28,12 @@ def _validate_turn(data: dict) -> None:
         logger.warning("help hub turn response malformed: %s", why)
         raise HubUnavailable(f"hub response malformed: {why}")
 
-    for key in ("status", "conversation_id"):
-        if not isinstance(data.get(key), str) or not data[key]:
-            bad(f"{key} missing or not a string")
+    if not isinstance(data.get("status"), str) or not data["status"]:
+        bad("status missing or not a string")
+    # cap_reached on a new conversation starts nothing, so it carries no id.
+    if not (data["status"] == "cap_reached" and data.get("conversation_id") is None):
+        if not isinstance(data.get("conversation_id"), str) or not data["conversation_id"]:
+            bad("conversation_id missing or not a string")
     if data.get("text") is not None and not isinstance(data["text"], str):
         bad("text not a string")
     if data.get("ticket") is not None and not isinstance(data["ticket"], dict):
