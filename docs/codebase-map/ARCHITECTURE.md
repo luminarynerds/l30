@@ -68,7 +68,7 @@ nginx, plus a co-located local Ollama instance and Umami analytics.
 | SPA | `l30-frontend` | Vite build served by nginx `:80` | static assets `cp`-ed into container on deploy |
 | DB | `l30-database` | `pgvector/pgvector:pg16` | extensions/bootstrap via `scripts/init-*.sql` (`compose:58-59`) |
 | Cache/sessions/jobstore | `l30-redis` | `redis:7-alpine` | rate-limit counters, cache, APScheduler jobstore, pub/sub bus |
-| Local AI | external | Ollama | `llama3.2:3b` (chat) + `nomic-embed-text` (embeddings); **no third-party AI** |
+| Local AI | external | Ollama | `llama3.2:3b` (chat) + `nomic-embed-text` (embeddings); **no third-party AI for patron-facing features** (the optional staff help service is the one exception) |
 | Analytics | external | Umami | self-hosted, per the privacy brief |
 
 **Two-nginx trap & coexistence.** Host nginx → `l30-nginx` is a deliberate two-hop.
@@ -237,9 +237,16 @@ look like OpenAI** (`EMBEDDING_API_URL=…api.openai.com…`, `text-embedding-3-
 `docker-compose.prod.yml` sets
 `EMBEDDING_API_URL=…/ollama…:11434/v1/embeddings`, `EMBEDDING_MODEL=nomic-embed-text`,
 `EMBEDDING_DIMENSION=768`. Ollama exposes an OpenAI-compatible `/v1/embeddings`, so the
-same client code talks to the **local** model. **No third-party AI call leaves the
-box** in the reference deployment — the defaults are upstream placeholders, not the
-live path.
+same client code talks to the **local** model. **No patron-facing AI call leaves the
+box** in the reference deployment; the defaults are upstream placeholders, not the
+live path. The one exception is the optional staff help service (off unless
+`HELP_AGENT_HUB_URL` and `HELP_AGENT_HUB_CREDENTIAL` are set): staff help chats go to
+Luminary Nerds' support service, which uses Anthropic's Claude. The library server
+first blocks any message containing the full name of anyone in the user records and
+redacts emails, phone numbers, card numbers and common street-address formats.
+Misspelled names, names typed without accents, and names of people not in the
+records are not caught. No patron records are sent; staff-typed chat text and ticket
+text are sent after that check.
 
 > A second subsystem — the support-agent RAG embedder (`services/support_agent/`,
 > `models/support_agent.py`, `Vector(768)`) — was **removed 2026-06-02**

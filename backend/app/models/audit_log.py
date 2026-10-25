@@ -162,6 +162,9 @@ class AuditAction(StrEnum):
     # Integration probes
     INTEGRATION_PROBE = "integration_probe"
 
+    # Staff help agent
+    HELP_AGENT_POLICY_CHANGED = "help_agent_policy_changed"
+
 
 
 class AuditLog(Base):

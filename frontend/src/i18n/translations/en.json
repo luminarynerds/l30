@@ -18688,5 +18688,88 @@
       "description": "Description",
       "schedule": "Schedule"
     }
+  },
+  "helpAgent": {
+    "title": "Get help",
+    "loading": "Loading Get help...",
+    "loadFailed": "Couldn't load Get help.",
+    "retry": "Try again",
+    "noHub": "Get help isn't set up on this library's server.",
+    "needsAdmin": "An admin needs to turn on Get help.",
+    "supportEmail": "Support email:",
+    "contactAdmin": "Contact your L30 administrator.",
+    "notice": {
+      "title": "Before you turn on Get help",
+      "body": "Get help sends your staff's help chats to Luminary Nerds support, which uses Anthropic's Claude to answer. Staff names and emails go to Luminary Nerds so we can reply. It never sends patron records. Before anything leaves this server, messages with the full name of anyone in your library's records are blocked, and emails, phone numbers, card numbers and common street-address formats are removed. Misspelled names, names typed without accents, and names of people not in your records aren't caught, so leave patron names out and use Ask about a patron instead.",
+      "turnOn": "Turn on",
+      "notNow": "Not now",
+      "failed": "Couldn't turn on Get help. Try again.",
+      "dismissed": "Get help is still off. Nothing is sent anywhere.",
+      "reopen": "Show the notice again"
+    },
+    "chat": {
+      "heading": "Help conversation",
+      "transcript": "Help conversation",
+      "empty": "Ask a question about using L30. Describe the problem without patron names.",
+      "you": "You",
+      "assistant": "Assistant",
+      "messageLabel": "Your question",
+      "send": "Send",
+      "sending": "Sending...",
+      "resolved": "That fixed it"
+    },
+    "patron": {
+      "ask": "Ask about a patron",
+      "needConversation": "Send your question first, then pick the patron.",
+      "title": "Pick a patron",
+      "searchLabel": "Search for a patron",
+      "chip": "Asking about {name}. Only this browser shows the name.",
+      "hideName": "Hide name",
+      "close": "Close",
+      "found_one": "1 patron found",
+      "found_other": "{count} patrons found",
+      "none": "No patrons found",
+      "searchFailed": "Couldn't search for patrons. Try again.",
+      "cardEnding": ", card ending {last4}"
+    },
+    "human": {
+      "button": "Talk to a human",
+      "title": "Talk to a human",
+      "summary": "Summary",
+      "details": "Details",
+      "send": "Send to a human",
+      "cancel": "Cancel",
+      "opened": "A support ticket was opened. Reference: {id}"
+    },
+    "proposal": {
+      "title": "Suggested change",
+      "field": "Rule:",
+      "change": "Change:",
+      "reason": "Why:",
+      "yes": "Yes, change it",
+      "no": "No",
+      "adminOnly": "An admin will see this under Get help and can approve it.",
+      "waitingTitle": "Waiting for approval",
+      "waitingLoadFailed": "Couldn't load the suggestions waiting for approval.",
+      "applied": "Change applied.",
+      "declined": "Change declined.",
+      "undo": "Undo",
+      "stale": "This rule changed after the suggestion was made, so nothing was changed.",
+      "alreadyDecided": "This suggestion was already decided."
+    },
+    "fields": {
+      "loan_period_days": "Loan period (days)",
+      "max_renewals": "Maximum renewals",
+      "grace_period_days": "Grace period (days)",
+      "hold_pickup_days": "Hold pickup window (days)"
+    },
+    "status": {
+      "blocked": "That message names a patron, so it wasn't sent. Describe the problem without the name, or use Ask about a patron.",
+      "hubDown": "The help service isn't reachable right now.",
+      "capReached": "This month's help chats are used up. Talk to a human still works.",
+      "ticketOpened": "A support ticket was opened. Reference: {id}",
+      "error": "Something went wrong. Try again.",
+      "checkFailed": "Your message couldn't be checked for patron names, so it wasn't sent. Try again."
+    }
   }
 }

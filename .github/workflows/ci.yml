@@ -51,6 +51,14 @@ jobs:
         run: |
           pip install -e .
           pip install pytest pytest-asyncio pytest-cov aiosqlite jsonschema faker
+      - name: Raise Postgres lock limit
+        # create_all builds every table in one transaction, which overruns the
+        # default 64 locks. Matches docker-compose.yml. Service containers take
+        # no startup flags, so set it and restart.
+        run: |
+          PGPASSWORD=l30 psql -h localhost -U l30 -d l30_test -c 'ALTER SYSTEM SET max_locks_per_transaction = 256;'
+          docker restart ${{ job.services.postgres.id }}
+          until pg_isready -h localhost -U l30; do sleep 1; done
       - name: Create test DB extensions
         run: |
           PGPASSWORD=l30 psql -h localhost -U l30 -d l30_test \

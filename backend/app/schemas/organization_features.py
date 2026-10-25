@@ -107,6 +107,7 @@ class OrganizationFeaturesBase(BaseModel):
     cohort_enabled: bool = False
     aggregate_trending_enabled: bool = True
     impact_measurement_enabled: bool = False
+    help_agent_enabled: bool = True
 
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
@@ -143,6 +144,9 @@ class OrganizationFeaturesResponse(OrganizationFeaturesBase):
     created_at: datetime | None = None
     updated_at: Optional[datetime]
     updated_by_id: Optional[int]
+
+    # Read-only: hub configured AND help_agent_enabled. Drives nav visibility.
+    help_agent_available: bool = False
 
     class Config:
         from_attributes = True
@@ -225,6 +229,7 @@ class OrganizationFeaturesUpdate(StrictInputSchema):
     cohort_enabled: Optional[bool] = None
     aggregate_trending_enabled: Optional[bool] = None
     impact_measurement_enabled: Optional[bool] = None
+    help_agent_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None

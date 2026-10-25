@@ -776,6 +776,7 @@ from .joy_capture import (
     JoyVisibility, MoodType, JoyMomentType,
 )
 from .organization_features import OrganizationFeatures
+from .help_agent import HelpAgentPatronRef, HelpAgentProposal
 from .recent_search import RecentSearch
 from .search_analytics import SearchClickLog, SearchQueryLog
 
@@ -1069,6 +1070,8 @@ from .catalog_demand_signal import CatalogDemandSignal, DemandSignalType, Demand
 from .shelf_note import ShelfNote, ShelfNoteCategory
 
 __all__ = [
+    'HelpAgentPatronRef',
+    'HelpAgentProposal',
     'AvailabilityWatch',
     'CatalogDemandSignal',
     'DemandSignalType',

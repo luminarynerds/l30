@@ -81,12 +81,12 @@ from .patrons_schemas import (
     PatronStatisticsResponse,
     PatronStatusUpdate,
 )
+from ....services.patron_filters import cardholder_filter
 from .patron_bulk_routes import router as patron_bulk_router
 from .patron_circulation_routes import router as patron_circulation_router
 
 
-def _cardholder_filter():
-    return or_(User.role == UserRole.PATRON, User.library_card.isnot(None))
+_cardholder_filter = cardholder_filter
 
 
 router = APIRouter(prefix="/staff/patrons", tags=["staff-patron-operations"])

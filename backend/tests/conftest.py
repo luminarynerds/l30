@@ -51,7 +51,8 @@ def _check_database_availability_sync(db_url: str) -> bool:
         return True
 
     try:
-        sync_url = db_url.replace("+asyncpg", "").replace("+aiosqlite", "")
+        # Name psycopg2 explicitly: SQLAlchemy 2.1 defaults bare postgresql:// to psycopg (v3), which isn't installed.
+        sync_url = db_url.replace("+asyncpg", "+psycopg2").replace("+aiosqlite", "")
         from sqlalchemy import create_engine, text
         engine = create_engine(sync_url, pool_pre_ping=True)
         with engine.connect() as conn:

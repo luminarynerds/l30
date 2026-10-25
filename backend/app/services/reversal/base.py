@@ -203,6 +203,8 @@ REVERSIBLE_ACTIONS = frozenset([
     AuditAction.ACTION_ITEM_STATUS_CHANGED,
     AuditAction.NOTE_ADDED,
     AuditAction.STATUS_CHANGED,
+    # Help agent loan-rule change - can revert if the field still holds the new value
+    AuditAction.HELP_AGENT_POLICY_CHANGED,
 ])
 
 ACTION_TO_REVERT_ACTION = {
@@ -225,6 +227,7 @@ ACTION_TO_REVERT_ACTION = {
     AuditAction.ACTION_ITEM_STATUS_CHANGED: AuditAction.SETTINGS_REVERTED,
     AuditAction.NOTE_ADDED: AuditAction.SETTINGS_REVERTED,
     AuditAction.STATUS_CHANGED: AuditAction.SETTINGS_REVERTED,
+    AuditAction.HELP_AGENT_POLICY_CHANGED: AuditAction.SETTINGS_REVERTED,
 }
 
 

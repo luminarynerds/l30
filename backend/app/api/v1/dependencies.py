@@ -63,10 +63,17 @@ async def require_staff(
     return current_user
 
 
+ADMIN_ROLES = (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR)
+
+
+def is_admin(user: User) -> bool:
+    return user.role in ADMIN_ROLES
+
+
 async def require_admin(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",
@@ -125,10 +132,6 @@ async def require_library_admin(
 
 def is_staff_or_admin(user: User) -> bool:
     return user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.LEGAL]
-
-
-def is_admin(user: User) -> bool:
-    return user.role in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
 
 
 def is_super_admin(user: User) -> bool:

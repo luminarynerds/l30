@@ -92,6 +92,12 @@ def _serialize_features(features: OrganizationFeatures) -> OrganizationFeaturesR
     redacted_config["email_marketing"] = redacted_em
 
     response.configuration = redacted_config
+    settings = get_settings()
+    response.help_agent_available = bool(
+        settings.help_agent_hub_url
+        and settings.help_agent_hub_credential
+        and features.help_agent_enabled
+    )
     return response
 
 

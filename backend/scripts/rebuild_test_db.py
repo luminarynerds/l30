@@ -46,7 +46,8 @@ def main() -> None:
     from app.core.database import Base
     from tests.database_setup import _dedup_indexes
 
-    engine = create_engine(sync_url)
+    # Name psycopg2 explicitly: SQLAlchemy 2.1 defaults bare postgresql:// to psycopg (v3), which isn't installed.
+    engine = create_engine(sync_url.replace("postgresql://", "postgresql+psycopg2://", 1))
     with engine.connect() as conn:
         conn = conn.execution_options(isolation_level="AUTOCOMMIT")
         dbname = conn.execute(text("select current_database()")).scalar()

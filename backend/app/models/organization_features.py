@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from sqlalchemy import (Boolean, Column, ForeignKey, Integer)
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer)
 from sqlalchemy.dialects.postgresql import JSONB
 from app.models.mixins import TimestampMixin
 
@@ -153,6 +153,11 @@ class OrganizationFeatures(Base, TimestampMixin):
 
     # Per-age-group circulation limits (NULL = use role-based limits)
     age_group_limits = Column(JSONB, nullable=True, default=None)
+
+    # Staff "Get help" agent. Only active when the hub is configured; stays
+    # inactive until an admin acknowledges the one-time notice.
+    help_agent_enabled = Column(Boolean, nullable=False, default=True, server_default="true")
+    help_agent_notice_acknowledged_at = Column(DateTime(timezone=True), nullable=True)
 
     # Audit fields, server_default=func.now()), onupdate=func.now(), nullable=True)
     updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)

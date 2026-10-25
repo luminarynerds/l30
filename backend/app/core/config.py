@@ -415,6 +415,12 @@ class Settings(BaseSettings):
     librarian_agent_library_slug: str = Field(default="l30", alias="LIBRARIAN_AGENT_LIBRARY_SLUG")
     librarian_agent_api_key: str = Field(default="", alias="LIBRARIAN_AGENT_API_KEY")
 
+    # ============ staff "Get help" agent (external support hub) ============
+    # Feature is off unless both hub_url and hub_credential are set.
+    help_agent_hub_url: str = Field(default="", alias="HELP_AGENT_HUB_URL")
+    help_agent_hub_credential: str = Field(default="", alias="HELP_AGENT_HUB_CREDENTIAL")
+    help_agent_support_email: str = Field(default="", alias="HELP_AGENT_SUPPORT_EMAIL")
+
     # Parent resource guide -- verification trail
     # Threshold above which an item is rendered as "stale" in the UI and
     # auto-styled with the rose-tinted card border. v1 is a single global
