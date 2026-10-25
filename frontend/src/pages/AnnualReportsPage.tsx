@@ -34,22 +34,6 @@ export default function AnnualReportsPage(): React.ReactElement {
   const [filterStateCode, setFilterStateCode] = useState<string | undefined>()
   const [refreshing, setRefreshing] = useState(false)
 
-  // Check authentication
-  useEffect(() => {
-    if (!user) {
-      toast.error(t('toast.authenticationRequired'))
-      return
-    }
-
-    if (!['admin', 'super_admin', 'staff', 'director'].includes(user.role)) {
-      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
-      return
-    }
-
-    loadReports()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user])
-
   const loadReports = async (fiscalYear?: number, stateCode?: string) => {
     if (!token) return
 
@@ -65,6 +49,23 @@ export default function AnnualReportsPage(): React.ReactElement {
       setIsLoading(false)
     }
   }
+
+
+  // Check authentication
+  useEffect(() => {
+    if (!user) {
+      toast.error(t('toast.authenticationRequired'))
+      return
+    }
+
+    if (!['admin', 'super_admin', 'staff', 'director'].includes(user.role)) {
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
+      return
+    }
+
+    loadReports()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
 
   const handleGenerateReport = async (
     fiscalYear: number,

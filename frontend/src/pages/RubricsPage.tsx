@@ -25,11 +25,15 @@ export default function RubricsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [showFeaturedOnly, setShowFeaturedOnly] = useState(false);
 
-  useEffect(() => {
-    loadRubrics();
-    loadCategories();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCategory, showFeaturedOnly]);
+  const loadCategories = async () => {
+    try {
+      const cats = await rubricsApi.getCategories();
+      setCategories(cats);
+    } catch (_err) {
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
+    }
+  };
+
 
   const loadRubrics = async () => {
     try {
@@ -47,14 +51,12 @@ export default function RubricsPage() {
     }
   };
 
-  const loadCategories = async () => {
-    try {
-      const cats = await rubricsApi.getCategories();
-      setCategories(cats);
-    } catch (_err) {
-      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
-    }
-  };
+
+  useEffect(() => {
+    loadRubrics();
+    loadCategories();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCategory, showFeaturedOnly]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

@@ -56,19 +56,6 @@ export default function FamilyReadingChallengesPage() {
   const [studentAge, setStudentAge] = useState('')
   const [view, setView] = useState<'challenges' | 'myProgress'>('challenges')
 
-  useEffect(() => {
-    fetchSchools()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    if (selectedSchoolId) {
-      fetchChallenges()
-      fetchRegistrations()
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSchoolId])
-
   const fetchSchools = async () => {
     try {
       const data = await fetchApi('/school-partnerships/schools')
@@ -82,6 +69,25 @@ export default function FamilyReadingChallengesPage() {
       toast.error(t('familyReadingChallenges.failedToLoadSchools'))
     }
   }
+
+
+  useEffect(() => {
+    fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const fetchRegistrations = async () => {
+    if (!selectedSchoolId) return
+    try {
+      const data = await fetchApi(
+        `/school-partnerships/family-challenges/${selectedSchoolId}/registrations`
+      )
+      setRegistrations(data.registrations || [])
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+    }
+  }
+
 
   const fetchChallenges = async () => {
     if (!selectedSchoolId) return
@@ -97,17 +103,14 @@ export default function FamilyReadingChallengesPage() {
     }
   }
 
-  const fetchRegistrations = async () => {
-    if (!selectedSchoolId) return
-    try {
-      const data = await fetchApi(
-        `/school-partnerships/family-challenges/${selectedSchoolId}/registrations`
-      )
-      setRegistrations(data.registrations || [])
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchChallenges()
+      fetchRegistrations()
     }
-  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSchoolId])
 
   const handleRegisterChallenge = async () => {
     if (!selectedChallenge || !selectedSchoolId || !familyName || !studentAge) {

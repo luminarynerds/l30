@@ -56,19 +56,6 @@ export default function LibraryVisitSchedulingPage() {
   const [purpose, setPurpose] = useState('')
   const [view, setView] = useState<'scheduled' | 'requests'>('scheduled')
 
-  useEffect(() => {
-    fetchSchools()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    if (selectedSchoolId) {
-      fetchVisits()
-      fetchRequests()
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSchoolId])
-
   const fetchSchools = async () => {
     try {
       const data = await fetchApi('/school-partnerships/schools')
@@ -82,6 +69,23 @@ export default function LibraryVisitSchedulingPage() {
       toast.error(t('libraryVisitScheduling.failedToLoadSchools'))
     }
   }
+
+
+  useEffect(() => {
+    fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const fetchRequests = async () => {
+    if (!selectedSchoolId) return
+    try {
+      const data = await fetchApi(`/school-partnerships/library-visits/requests/${selectedSchoolId}`)
+      setRequests(data.requests || [])
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+    }
+  }
+
 
   const fetchVisits = async () => {
     if (!selectedSchoolId) return
@@ -97,15 +101,14 @@ export default function LibraryVisitSchedulingPage() {
     }
   }
 
-  const fetchRequests = async () => {
-    if (!selectedSchoolId) return
-    try {
-      const data = await fetchApi(`/school-partnerships/library-visits/requests/${selectedSchoolId}`)
-      setRequests(data.requests || [])
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchVisits()
+      fetchRequests()
     }
-  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSchoolId])
 
   const handleSubmitRequest = async () => {
     if (!selectedSchoolId || !requestedDate || !numberOfStudents || !gradeLevel || !teacherName || !purpose) {

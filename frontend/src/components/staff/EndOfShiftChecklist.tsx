@@ -89,11 +89,26 @@ export function EndOfShiftChecklist() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [loggedWins, setLoggedWins] = useState<any[]>([]);
 
-  useEffect(() => {
-    loadSession();
-    loadWins();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const loadWins = async () => {
+    try {
+      const data = await fetchApi('/staff/daily-wins');
+      setLoggedWins(data.wins || []);
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
+    }
+  };
+
+
+  const createNewSession = async () => {
+    try {
+      const data = await fetchApi('/staff/shift-sessions', {
+        method: 'POST',
+      });
+      setSession(data);
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
+    }
+  };
 
   const loadSession = async () => {
     try {
@@ -112,25 +127,12 @@ export function EndOfShiftChecklist() {
     }
   };
 
-  const createNewSession = async () => {
-    try {
-      const data = await fetchApi('/staff/shift-sessions', {
-        method: 'POST',
-      });
-      setSession(data);
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
-    }
-  };
 
-  const loadWins = async () => {
-    try {
-      const data = await fetchApi('/staff/daily-wins');
-      setLoggedWins(data.wins || []);
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
-    }
-  };
+  useEffect(() => {
+    loadSession();
+    loadWins();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleItemUpdate = async (itemId: number, newStatus: 'pending' | 'completed' | 'skipped', notes?: string) => {
     if (!session) return;
@@ -280,8 +282,8 @@ export function EndOfShiftChecklist() {
           const categoryComplete = items?.every((i: ChecklistItem) => i.status !== 'pending') || false;
 
           return (
-             
-             
+
+
             <Card key={category} className={categoryComplete ? 'bg-earth-50 dark:bg-earth-900' : ''}>
               <button
                 type="button"

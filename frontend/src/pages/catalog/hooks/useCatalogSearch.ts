@@ -17,7 +17,7 @@ import { SEARCH_PREFS_KEY } from '@/pages/catalog/utils/catalogPageConstants'
 import { useCatalogDebouncedFilters } from '@/pages/catalog/hooks/useCatalogDebouncedFilters'
 import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
 import { useCatalogViewMode } from '@/pages/catalog/hooks/useCatalogViewMode'
-import { itemMatchesReadingTime, itemMatchesTopic, itemMatchesAccess } from '@/pages/catalog/utils/catalogFilterData'
+import { itemMatchesAccess, READING_TIME_BRACKETS, TOPIC_FILTERS } from '@/pages/catalog/utils/catalogFilterData'
 import { clean } from '@/lib/utils'
 import { CATALOG_SORT_VALUES, FACET_GROUP_LABELS, QUIET_BANNER_KEY, SORT_OPTIONS } from '@/pages/catalog/utils/catalogSearchConstants'
 import { getGentleResultsMessage } from '@/pages/catalog/utils/catalogSearchCopy'
@@ -51,6 +51,46 @@ export type { CatalogFilters } from '@/pages/catalog/utils/catalogFilters'
 const ITEM_HEIGHT = 160
 const NON_BOOK_FORMATS: ContentFormat[] = ['ebook', 'audiobook', 'dvd', 'bluray', 'cd', 'vinyl', 'magazine', 'game', 'equipment', 'kit', 'tool', 'video_streaming', 'music']
 
+export function getInitialLargePrintOnly(params: URLSearchParams): boolean {
+  return parseSiblingBoolsFromUrl(params).showLargePrintOnly ?? false
+}
+
+export function getSelectedFacetInput(filters: CatalogFilters) {
+  return {
+    subject_facets: filters.subject_facets.length ? filters.subject_facets : undefined,
+    author_facets: filters.author_facets.length ? filters.author_facets : undefined,
+    series_facets: filters.series_facets.length ? filters.series_facets : undefined,
+  }
+}
+
+export function hasClientPostFilters(filters: CatalogFilters): boolean {
+  return filters.access === 'has_audio'
+}
+
+export function getSemanticFilterInput(filters: CatalogFilters) {
+  const reading = READING_TIME_BRACKETS.find((item) => item.value === filters.reading_time)
+  const topic = TOPIC_FILTERS.find((item) => item.value === filters.topic)
+  const shortGentle = filters.access === 'short_gentle'
+  const visualGraphic = filters.access === 'visual_graphic'
+  return {
+    min_pages: reading && 'minPages' in reading ? reading.minPages : undefined,
+    max_pages: shortGentle ? 200 : reading && 'maxPages' in reading ? reading.maxPages - 1 : undefined,
+    subject_facets: topic?.match ?? (visualGraphic ? ['Graphic Novels'] : undefined),
+  }
+}
+
+export function getCatalogResultWindow(
+  clientPostFiltersActive: boolean,
+  preferPagination: boolean,
+  currentPage: number,
+) {
+  if (clientPostFiltersActive) return { limit: 100, offset: 0 }
+  return {
+    limit: preferPagination ? 20 : 100,
+    offset: preferPagination ? (currentPage - 1) * 20 : 0,
+  }
+}
+
 export function useCatalogSearch() {
   const {
     quietMode,
@@ -79,7 +119,9 @@ export function useCatalogSearch() {
   const [showNewArrivals, setShowNewArrivals] = useState(
     () => parseSiblingBoolsFromUrl(initialParams.current).showNewArrivals ?? false,
   )
-  const [showLargePrintOnly, setShowLargePrintOnly] = useState(false)
+  const [showLargePrintOnly, setShowLargePrintOnly] = useState(
+    () => getInitialLargePrintOnly(initialParams.current),
+  )
   const [simplifiedView, setSimplifiedView] = useState(accessibilitySimplifiedView)
   const [speakingItemId, setSpeakingItemId] = useState<number | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
@@ -313,8 +355,9 @@ export function useCatalogSearch() {
   // landing panel never rendered.
   const activeFilterChips = buildActiveFilterChips(filters, showNewArrivals, showLargePrintOnly)
   const hasActiveFilters = activeFilterChips.length > 0
+  const clientPostFiltersActive = hasClientPostFilters(debouncedFilters)
 
-  const { data, isLoading, error, refetch } = useQuery({
+  const { data: rawData, isLoading, error, refetch } = useQuery({
     queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection, [...(debouncedFilters.subject_facets ?? [])].sort(), [...(debouncedFilters.author_facets ?? [])].sort(), [...(debouncedFilters.series_facets ?? [])].sort()],
     queryFn: async () => {
       const isIndieFilter = debouncedFilters.item_type === 'indie_ebook'
@@ -328,8 +371,17 @@ export function useCatalogSearch() {
             : undefined
       const sources = isIndieFilter ? ['indie' as ContentSource] : undefined
       const availableOnly = debouncedFilters.available_only ? true : undefined
-      const limit = preferPagination ? 20 : 100
-      const offset = preferPagination ? (currentPage - 1) * 20 : 0
+      const { limit, offset } = getCatalogResultWindow(
+        clientPostFiltersActive,
+        preferPagination,
+        currentPage,
+      )
+      const semanticFilters = getSemanticFilterInput(debouncedFilters)
+      const selectedFacets = getSelectedFacetInput(debouncedFilters)
+      const subjectFacets = [
+        ...(selectedFacets.subject_facets ?? []),
+        ...(semanticFilters.subject_facets ?? []),
+      ]
 
       const yearMin = debouncedFilters.year_min ? parseInt(debouncedFilters.year_min) : undefined
       const yearMax = debouncedFilters.year_max ? parseInt(debouncedFilters.year_max) : undefined
@@ -354,6 +406,10 @@ export function useCatalogSearch() {
         is_large_print: showLargePrintOnly ? true : undefined,
         publisher: debouncedFilters.publisher || undefined,
         location: debouncedFilters.location || undefined,
+        min_pages: semanticFilters.min_pages,
+        max_pages: semanticFilters.max_pages,
+        ...selectedFacets,
+        subject_facets: subjectFacets.length > 0 ? subjectFacets : undefined,
       })
 
       // Run the main results query and the facets query in parallel so the
@@ -418,29 +474,41 @@ export function useCatalogSearch() {
   } = useCatalogSuggestions({
     searchQuery,
     activeQuery,
-    totalResults: data?.total,
+    totalResults: rawData?.total,
   })
 
   // -----------------------------------------------------------------------
   // Virtualizer & post-filter
   // -----------------------------------------------------------------------
 
-  const items: CatalogDisplayItem[] = data?.items ?? []
+  const items: CatalogDisplayItem[] = rawData?.items ?? []
 
   // Post-filter items using client-side filter logic (memoized to avoid recomputing on every render)
   const filteredItems = useMemo(() => {
     if (!items.length) return []
     return items.filter(item => {
-      if (filters.reading_time && !itemMatchesReadingTime(item.page_count, filters.reading_time)) return false
-      if (filters.topic && !itemMatchesTopic(item.subjects, filters.topic)) return false
-      if (filters.access && !itemMatchesAccess(
+      if (filters.access === 'has_audio' && !itemMatchesAccess(
         { title: item.title, item_type: item.item_type, subjects: item.subjects, page_count: item.page_count },
         filters.access,
         items.map(i => ({ title: i.title, item_type: i.item_type }))
       )) return false
       return true
     })
-  }, [items, filters.reading_time, filters.topic, filters.access])
+  }, [items, filters.access])
+
+  // reading_time/topic/access are evaluated client-side. When any is active,
+  // describe only the bounded result set we actually evaluated instead of
+  // claiming the backend's unfiltered total or offering misleading pages.
+  const data = useMemo(() => {
+    if (!rawData || !clientPostFiltersActive) return rawData
+    return {
+      ...rawData,
+      total: filteredItems.length,
+      page: 1,
+      per_page: 100,
+      pages: filteredItems.length > 0 ? 1 : 0,
+    }
+  }, [rawData, clientPostFiltersActive, filteredItems.length])
 
   const shouldVirtualize = !preferPagination && filteredItems.length > 20 && viewMode === 'list'
 

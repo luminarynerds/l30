@@ -514,12 +514,6 @@ export default function GenealogyInquiryPage(): React.ReactElement {
   const [isLoadingHistory, setIsLoadingHistory] = useState(false)
   const [submittedInquiry, setSubmittedInquiry] = useState<GenealogyInquiry | null>(null)
 
-  useEffect(() => {
-    if (isAuthenticated && activeTab === 'track') {
-      loadMyHistory()
-    }
-  }, [isAuthenticated, activeTab])
-
   const loadMyHistory = async () => {
     setIsLoadingHistory(true)
     try {
@@ -531,6 +525,13 @@ export default function GenealogyInquiryPage(): React.ReactElement {
       setIsLoadingHistory(false)
     }
   }
+
+
+  useEffect(() => {
+    if (isAuthenticated && activeTab === 'track') {
+      loadMyHistory()
+    }
+  }, [isAuthenticated, activeTab])
 
   const handleInquirySubmitted = (inquiry: GenealogyInquiry) => {
     setSubmittedInquiry(inquiry)

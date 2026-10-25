@@ -60,7 +60,7 @@ export function SimilarRationalesPanel({
       .catch((err: unknown) => {
         // Backend is best-effort; a real 500 here is rare. Log + render empty.
         if (cancelled) return
-        // eslint-disable-next-line no-console
+
         console.warn('findSimilarRationales failed:', err)
         setHits([])
         setHasSearched(true)

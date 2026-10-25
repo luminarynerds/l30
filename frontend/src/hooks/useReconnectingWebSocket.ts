@@ -220,7 +220,7 @@ export function useReconnectingWebSocket(
   }, [])
 
   // Connect to WebSocket
-  const connect = useCallback(() => {
+  const connect = useCallback(function connect() {
     // Don't connect if disabled or already connecting/connected
     if (!enabled) return
     if (wsRef.current?.readyState === WebSocket.OPEN) return

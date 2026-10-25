@@ -24,11 +24,6 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
   const [events, setEvents] = useState<TimelineEvent[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    loadTimeline()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId])
-
   async function loadTimeline() {
     try {
       setLoading(true)
@@ -57,6 +52,12 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    loadTimeline()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId])
 
   const eventTypeColors: Record<string, string> = {
     birth: 'bg-status-success-500',

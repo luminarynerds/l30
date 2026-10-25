@@ -58,7 +58,7 @@ export function SceneTransition({ sceneKey, children }: { sceneKey: number; chil
 
   useEffect(() => {
     if (prefersReducedMotion) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- animation sequence requires staged state updates
+
     setDirection(sceneKey > prevKey.current ? 'right' : 'left')
     prevKey.current = sceneKey
     setVisible(false)

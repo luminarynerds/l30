@@ -126,7 +126,7 @@ export default function BlogFormPage(): React.ReactElement {
         loadedIdRef.current = id
       })
       .finally(() => setLoadingPost(false))
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [id, isEdit, token])
 
   // Auto-generate slug from title
@@ -195,6 +195,41 @@ export default function BlogFormPage(): React.ReactElement {
     delay: 2000,
     enabled: isEdit && !!id && !!token && formData.status === "draft" && !isSaving,
   })
+
+  const handleSave = async (publishOnSave = false) => {
+    if (!token || !formData.title.trim()) {
+      toast.error("Title is required")
+      return
+    }
+
+    setIsSaving(true)
+    try {
+      const data = {
+        ...formData,
+        status: publishOnSave ? "published" : formData.status,
+        series_name: formData.series_name || undefined,
+        series_order: formData.series_order ?? undefined,
+        tldr: formData.tldr || undefined,
+        meta_description: formData.meta_description || "",
+        featured_image: formData.featured_image || undefined,
+        author_role: formData.author_role || undefined,
+      }
+
+      if (isEdit && id) {
+        await updateBlogPost(token, parseInt(id), data)
+        toast.success("Post updated")
+      } else {
+        await createBlogPost(token, data)
+        toast.success("Post created")
+      }
+      navigate("/staff/blog")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
 
   // Ctrl+S / Cmd+S keyboard shortcut
   useEffect(() => {
@@ -273,40 +308,6 @@ export default function BlogFormPage(): React.ReactElement {
 
   const handleRemoveTag = (tag: string) => {
     setFormData((prev) => ({ ...prev, tags: prev.tags.filter((t) => t !== tag) }))
-  }
-
-  const handleSave = async (publishOnSave = false) => {
-    if (!token || !formData.title.trim()) {
-      toast.error("Title is required")
-      return
-    }
-
-    setIsSaving(true)
-    try {
-      const data = {
-        ...formData,
-        status: publishOnSave ? "published" : formData.status,
-        series_name: formData.series_name || undefined,
-        series_order: formData.series_order ?? undefined,
-        tldr: formData.tldr || undefined,
-        meta_description: formData.meta_description || "",
-        featured_image: formData.featured_image || undefined,
-        author_role: formData.author_role || undefined,
-      }
-
-      if (isEdit && id) {
-        await updateBlogPost(token, parseInt(id), data)
-        toast.success("Post updated")
-      } else {
-        await createBlogPost(token, data)
-        toast.success("Post created")
-      }
-      navigate("/staff/blog")
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save")
-    } finally {
-      setIsSaving(false)
-    }
   }
 
   const handleSchedule = async () => {

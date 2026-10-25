@@ -29,11 +29,6 @@ export const ReliabilityScore: React.FC<Props> = ({ userId }) => {
   const [loading, setLoading] = useState(true)
   const [showTooltip, setShowTooltip] = useState(false)
 
-  useEffect(() => {
-    loadScore()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId])
-
   const loadScore = async () => {
     try {
       setLoading(true)
@@ -45,6 +40,12 @@ export const ReliabilityScore: React.FC<Props> = ({ userId }) => {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    loadScore()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId])
 
   if (loading) {
     return <div className="reliability-score loading">Loading...</div>

@@ -214,20 +214,6 @@ export default function BulkOperationsPanel<T = unknown>({
     onSelectionChange([])
   }, [onSelectionChange])
 
-  // Handle action click
-  const handleActionClick = useCallback((action: BulkAction<T>) => {
-    setIsDropdownOpen(false)
-
-    if (action.confirmMessage) {
-      setConfirmAction(action)
-    } else {
-      executeAction(action)
-     
-     
-    }
-   
-  }, [selectedIds])
-
   // Execute action
   const executeAction = useCallback(async (action: BulkAction<T>) => {
     setConfirmAction(null)
@@ -276,6 +262,21 @@ export default function BulkOperationsPanel<T = unknown>({
       setIsExecuting(false)
     }
   }, [selectedIds, itemLabel, onSelectionChange])
+
+
+  // Handle action click
+  const handleActionClick = useCallback((action: BulkAction<T>) => {
+    setIsDropdownOpen(false)
+
+    if (action.confirmMessage) {
+      setConfirmAction(action)
+    } else {
+      executeAction(action)
+
+
+    }
+
+  }, [selectedIds])
 
   // Dismiss result
   const handleDismissResult = useCallback(() => {

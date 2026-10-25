@@ -81,6 +81,41 @@ export const PanicAlertProvider: React.FC<{
   // Register service worker for system freeze resilience
   usePanicAlertServiceWorker()
 
+  const triggerAlert = useCallback(
+    async (source: PanicAlertSource, notes?: string): Promise<PanicAlert> => {
+      setIsLoading(true)
+      setError(null)
+
+      try {
+        const alert = await triggerPanicAlert(clean({
+          activation_source: source,
+          situation_notes: notes,
+          metadata: {
+            userAgent: navigator.userAgent,
+            timestamp: new Date().toISOString(),
+          },
+        }))
+
+        setLastAlertTriggered(alert)
+
+        // If mobile with vibration enabled, vibrate
+        if (isMobileDevice && preferences?.vibration_enabled && 'vibrate' in navigator) {
+          navigator.vibrate([100, 50, 100]) // Pattern: 100ms vibrate, 50ms pause, 100ms vibrate
+        }
+
+        return alert
+      } catch (err: unknown) {
+        const errorMsg = err instanceof Error ? err.message : 'Failed to trigger alert'
+        setError(errorMsg)
+        throw err
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [isMobileDevice, preferences?.vibration_enabled],
+  )
+
+
   // Detect mobile device
   useEffect(() => {
     const isMobile =
@@ -118,45 +153,11 @@ export const PanicAlertProvider: React.FC<{
 
       window.addEventListener('devicemotion', handleDeviceMotion)
       return () => window.removeEventListener('devicemotion', handleDeviceMotion)
-     
-     
+
+
     }
-   
+
   }, [])
-
-  const triggerAlert = useCallback(
-    async (source: PanicAlertSource, notes?: string): Promise<PanicAlert> => {
-      setIsLoading(true)
-      setError(null)
-
-      try {
-        const alert = await triggerPanicAlert(clean({
-          activation_source: source,
-          situation_notes: notes,
-          metadata: {
-            userAgent: navigator.userAgent,
-            timestamp: new Date().toISOString(),
-          },
-        }))
-
-        setLastAlertTriggered(alert)
-
-        // If mobile with vibration enabled, vibrate
-        if (isMobileDevice && preferences?.vibration_enabled && 'vibrate' in navigator) {
-          navigator.vibrate([100, 50, 100]) // Pattern: 100ms vibrate, 50ms pause, 100ms vibrate
-        }
-
-        return alert
-      } catch (err: unknown) {
-        const errorMsg = err instanceof Error ? err.message : 'Failed to trigger alert'
-        setError(errorMsg)
-        throw err
-      } finally {
-        setIsLoading(false)
-      }
-    },
-    [isMobileDevice, preferences?.vibration_enabled],
-  )
 
   const loadPreferences = useCallback(async () => {
     setPreferencesLoading(true)

@@ -23,11 +23,6 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
   const [collaborators, setCollaborators] = useState<ProjectCollaborator[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    loadCollaborators()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project.id])
-
   async function loadCollaborators() {
     try {
       setLoading(true)
@@ -39,6 +34,12 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    loadCollaborators()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project.id])
 
   const roleColors: Record<string, string> = {
     owner: 'bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300',

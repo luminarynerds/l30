@@ -26,7 +26,7 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
       <button
         type="button"
         className={clsx(
-          'flex items-center justify-center gap-1 px-2 py-[5px] min-h-[36px] rounded-lg text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-lsc-rose lg:px-3',
+          'flex items-center justify-center gap-1 px-2 py-[5px] min-h-[36px] rounded-lg text-xs font-bold transition-[background-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-2 focus-visible:ring-lsc-rose lg:px-3',
           viewMode === 'list'
             ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
             : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
@@ -42,7 +42,7 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
       <button
         type="button"
         className={clsx(
-          'flex items-center justify-center gap-1 px-2 py-[5px] min-h-[36px] rounded-lg text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-lsc-rose lg:px-3',
+          'flex items-center justify-center gap-1 px-2 py-[5px] min-h-[36px] rounded-lg text-xs font-bold transition-[background-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-2 focus-visible:ring-lsc-rose lg:px-3',
           viewMode === 'grid'
             ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
             : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'

@@ -268,7 +268,7 @@ const LessonEditorPanel = forwardRef<LessonEditorPanelHandle, LessonEditorPanelP
   useEffect(() => {
     const isDirty = autoSaveEnabled && JSON.stringify(autoSaveSnapshot) !== baselineRef.current
     onDirtyChangeRef.current?.(isDirty)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [autoSaveEnabled, autoSaveSnapshot])
 
   useImperativeHandle(ref, () => ({

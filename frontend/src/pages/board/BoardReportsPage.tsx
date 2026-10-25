@@ -30,6 +30,7 @@ import { WebsiteTrafficCard } from '../../components/board/WebsiteTrafficCard'
 import { EmailReportModal } from '../../components/board/EmailReportModal'
 import { BoardReportGeneratorForm } from '../../components/board/BoardReportGeneratorForm'
 import PageContainer from '@/components/layout/PageContainer'
+import { openDownloadInNewTab } from '@/utils/openDownload'
 
 export default function BoardReportsPage() {
   const { t } = useTranslation()
@@ -46,15 +47,6 @@ export default function BoardReportsPage() {
   const [skip, setSkip] = useState(0);
   const limit = 10;
 
-  useEffect(() => {
-    fetchReports();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skip]);
-
-  useEffect(() => {
-    loadDashboardPreview();
-  }, []);
-
   const fetchReports = async () => {
     try {
       setLoading(true);
@@ -68,6 +60,12 @@ export default function BoardReportsPage() {
     }
   };
 
+
+  useEffect(() => {
+    fetchReports();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skip]);
+
   const loadDashboardPreview = async () => {
     try {
       setPreviewLoading(true);
@@ -80,6 +78,11 @@ export default function BoardReportsPage() {
       setPreviewLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    loadDashboardPreview();
+  }, []);
 
   const generateMonthlyReport = async () => {
     try {
@@ -132,12 +135,10 @@ export default function BoardReportsPage() {
       if (!res.ok) throw new Error(`Download failed: ${res.status}`);
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `board_report_${reportId}.${format === "powerpoint" ? "pptx" : "pdf"}`);
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode?.removeChild(link);
+      openDownloadInNewTab(
+        url,
+        `board_report_${reportId}.${format === "powerpoint" ? "pptx" : "pdf"}`,
+      );
       window.URL.revokeObjectURL(url);
       toast.success(t('toast.boardReports.reportDownloaded'));
     } catch (error: unknown) {

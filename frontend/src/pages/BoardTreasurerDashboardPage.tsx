@@ -300,7 +300,7 @@ interface TreasurerDashboardBodyProps {
   setHideSensitiveData: (v: boolean) => void
 }
 
-// eslint-disable-next-line complexity
+
 const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
   startDate,
   endDate,

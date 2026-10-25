@@ -72,10 +72,18 @@ interface ReportDetailsModalProps {
 }
 
 export default function ReportDetailsModal({
-  report,
+  report: sourceReport,
   onClose,
   onRefresh,
 }: ReportDetailsModalProps): React.ReactElement {
+  const [certification, setCertification] = useState<{
+    source: AnnualReport
+    status: AnnualReport['status']
+    is_validated: boolean
+  } | null>(null)
+  const report = certification?.source === sourceReport
+    ? { ...sourceReport, status: certification.status, is_validated: certification.is_validated }
+    : sourceReport
   const { t } = useTranslation()
   const { token } = useAuth()
   const [activeTab, setActiveTab] = useState<
@@ -103,8 +111,11 @@ export default function ReportDetailsModal({
       const result = await certifyAnnualReport(token, report.id)
       toast.success('Report certified')
       // Reflect the new status locally so the chip flips without a re-fetch flicker.
-      report.status = result.status as AnnualReport['status']
-      report.is_validated = result.is_validated
+      setCertification({
+        source: sourceReport,
+        status: result.status as AnnualReport['status'],
+        is_validated: result.is_validated,
+      })
       await onRefresh()
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 409) {

@@ -123,7 +123,7 @@ export default function CatalogLandingPanel({
               <Link
                 key={card.link}
                 to={card.link}
-                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <ExploreIcon name={card.icon} />
                 <div>
@@ -157,7 +157,7 @@ export default function CatalogLandingPanel({
               <Link
                 key={list.id}
                 to={`/public-reading-lists/${list.id}`}
-                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <Bookmark className="w-5 h-5 text-lsc-rose flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="min-w-0">

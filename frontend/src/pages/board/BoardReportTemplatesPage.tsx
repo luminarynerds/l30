@@ -35,11 +35,6 @@ export default function BoardReportTemplatesPage() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetchTemplates();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const fetchTemplates = async () => {
     try {
       setLoading(true);
@@ -52,6 +47,12 @@ export default function BoardReportTemplatesPage() {
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    fetchTemplates();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const deleteTemplate = (id: number) => {
     setPendingDeleteId(id);
@@ -259,13 +260,6 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
     },
   });
 
-  useEffect(() => {
-    if (templateId) {
-      fetchTemplate();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [templateId]);
-
   const fetchTemplate = async () => {
     try {
       const response = await api.get(`${API_BASE}/board/reports/templates/${templateId}`);
@@ -275,6 +269,14 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
       toast.error(t('boardReportTemplates.failedToLoadTemplate'));
     }
   };
+
+
+  useEffect(() => {
+    if (templateId) {
+      fetchTemplate();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templateId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
