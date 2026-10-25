@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...models.audit_log import AuditAction, AuditLog
 from ...models.circulation import Checkout, CheckoutStatus
+from ...models.circulation_policy import CirculationPolicy
 from ...models.fine import Fine, FineStatus
 from ...models.user import User, UserRole
 from .base import (
@@ -92,6 +93,8 @@ class AuditReversalStrategy:
             return await self._check_can_revert_note_added(audit_log)
         elif action == AuditAction.STATUS_CHANGED:
             return await self._check_can_revert_status_changed(audit_log)
+        elif action == AuditAction.HELP_AGENT_POLICY_CHANGED:
+            return await self._check_can_revert_help_agent_policy_changed(audit_log)
 
         return CanRevertResult(
             can_revert=False,
@@ -161,6 +164,10 @@ class AuditReversalStrategy:
             return await self._revert_note_added(audit_log, admin_id, ip_address, user_agent)
         elif action == AuditAction.STATUS_CHANGED:
             return await self._revert_status_changed(audit_log, admin_id, ip_address, user_agent)
+        elif action == AuditAction.HELP_AGENT_POLICY_CHANGED:
+            return await self._revert_help_agent_policy_changed(
+                audit_log, admin_id, ip_address, user_agent
+            )
 
         return ReversalResult(
             success=False,
@@ -1624,4 +1631,87 @@ class AuditReversalStrategy:
                 "resource_type": resource_type,
                 "status": {"from": new_status, "to": previous_status},
             },
+        )
+
+    async def _help_agent_policy_target(self, audit_log: AuditLog):
+        """Return (policy, field, old_value, new_value), or (None, reason, None, None)."""
+        from ..help_agent.proposals import WRITABLE_POLICY_FIELDS
+
+        details = audit_log.details or {}
+        policy_id = details.get("policy_id")
+        field = details.get("field")
+        old_value = details.get("old_value")
+        new_value = details.get("new_value")
+        if field not in WRITABLE_POLICY_FIELDS or policy_id is None or old_value is None:
+            return None, "Missing or invalid policy details in audit log", None, None
+        policy = (
+            await self.db.execute(
+                select(CirculationPolicy).where(CirculationPolicy.id == policy_id)
+            )
+        ).scalar_one_or_none()
+        if policy is None:
+            return None, "Circulation policy no longer exists", None, None
+        if getattr(policy, field) != new_value:
+            return (
+                None,
+                f"{field} has changed since this entry (now {getattr(policy, field)}, "
+                f"expected {new_value}); edit the policy directly instead",
+                None,
+                None,
+            )
+        return policy, field, old_value, new_value
+
+    async def _check_can_revert_help_agent_policy_changed(
+        self, audit_log: AuditLog
+    ) -> CanRevertResult:
+        policy, detail, _, _ = await self._help_agent_policy_target(audit_log)
+        if policy is None:
+            return CanRevertResult(
+                can_revert=False, reason=detail, action_type=str(audit_log.action)
+            )
+        return CanRevertResult(
+            can_revert=True,
+            reason=f"Can restore {detail} on policy {policy.id}",
+            action_type=str(audit_log.action),
+        )
+
+    async def _revert_help_agent_policy_changed(
+        self,
+        audit_log: AuditLog,
+        admin_id: int,
+        ip_address: Optional[str],
+        user_agent: Optional[str],
+    ) -> ReversalResult:
+        policy, field, old_value, new_value = await self._help_agent_policy_target(audit_log)
+        if policy is None:
+            return ReversalResult(success=False, message=field)
+
+        setattr(policy, field, old_value)
+        reversal_audit = AuditLog(
+            admin_id=admin_id,
+            target_user_id=None,
+            action=AuditAction.SETTINGS_REVERTED,
+            details={
+                "original_audit_log_id": audit_log.id,
+                "resource_id": policy.id,
+                "resource_type": "circulation_policy",
+                "field": field,
+                "reverted_from": new_value,
+                "reverted_to": old_value,
+                "original_action": str(audit_log.action),
+                "original_action_date": audit_log.created_at.isoformat()
+                if audit_log.created_at
+                else None,
+            },
+            ip_address=ip_address,
+            user_agent=user_agent[:500] if user_agent else None,
+        )
+        self.db.add(reversal_audit)
+        await self.db.flush()
+
+        return ReversalResult(
+            success=True,
+            message=f"Successfully reverted {field} on policy {policy.id} from {new_value} to {old_value}",
+            audit_log_id=reversal_audit.id,
+            reverted_changes={field: {"from": new_value, "to": old_value}},
         )

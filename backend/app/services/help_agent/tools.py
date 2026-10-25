@@ -208,12 +208,27 @@ async def check_hold_eligibility(input: dict, ctx: ToolContext) -> dict:
     }
 
 
+async def propose_loan_rule_change(input: dict, ctx: ToolContext) -> dict:
+    # Imported here: proposals imports ToolContext and ToolError from this module.
+    from app.services.help_agent.proposals import propose_change
+
+    proposal = await propose_change(
+        ctx,
+        input.get("policy_id"),
+        input.get("field"),
+        input.get("new_value"),
+        input.get("reason"),
+    )
+    return {"proposal_id": proposal.id, "status": proposal.status}
+
+
 ToolHandler = Callable[[dict, ToolContext], Awaitable[Any]]
 
 TOOL_HANDLERS: dict[str, ToolHandler] = {
     "get_notice_health": get_notice_health,
     "list_loan_rules": list_loan_rules,
     "check_hold_eligibility": check_hold_eligibility,
+    "propose_loan_rule_change": propose_loan_rule_change,
 }
 
 

@@ -18,6 +18,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    # Native PG enum: the audit row for an applied loan-rule change needs this value.
+    op.execute("ALTER TYPE auditaction ADD VALUE IF NOT EXISTS 'help_agent_policy_changed'")
     op.execute(
         "ALTER TABLE organization_features "
         "ADD COLUMN IF NOT EXISTS help_agent_enabled BOOLEAN NOT NULL DEFAULT true"
