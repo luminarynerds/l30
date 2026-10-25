@@ -8,6 +8,8 @@ refs and any proposals created along the way persist.
 """
 
 import logging
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from sqlalchemy import select
@@ -16,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.models.help_agent import HelpAgentProposal
 from app.models.user import User
-from app.services.help_agent.hub_client import HubClient, HubUnavailable
+from app.services.help_agent.hub_client import HUB_TIMEOUT_SECONDS, HubClient, HubUnavailable
 from app.services.help_agent.privacy import scrub_outbound, scrub_value
 from app.services.help_agent.tools import ToolContext, run_tool
 
@@ -24,6 +26,9 @@ logger = logging.getLogger(__name__)
 
 MAX_TOOL_ROUNDS = 8
 MAX_CALLS_PER_ROUND = 8
+# nginx closes /api/ requests at 60 s; stay under it so the staff member gets an
+# answer instead of a gateway error.
+TURN_DEADLINE_SECONDS = 45.0
 _PASS_THROUGH = {"reply", "ticket_opened", "cap_reached"}
 
 
@@ -79,7 +84,9 @@ async def run_turn(
     message: str | None = None,
     event: dict | None = None,
     hub: HubClient | None = None,
+    clock: Callable[[], float] = time.monotonic,
 ) -> TurnOutcome:
+    deadline = clock() + TURN_DEADLINE_SECONDS
     settings = get_settings()
     hub = hub or HubClient(settings)
 
@@ -93,7 +100,7 @@ async def run_turn(
             )
         payload: dict = {"message": scrubbed.text}
     elif event is not None:
-        payload = {"event": await scrub_value(event, db)}
+        payload = {"event": await scrub_value(event, db, use_ner=False)}
     else:
         raise ValueError("run_turn needs a message or an event")
 
@@ -106,7 +113,14 @@ async def run_turn(
 
     try:
         for round_no in range(MAX_TOOL_ROUNDS + 1):
-            response = await hub.post_turn({"conversation_id": conversation_id, **base, **payload})
+            remaining = deadline - clock()
+            if remaining <= 0:
+                logger.warning("help turn passed its %ss deadline", TURN_DEADLINE_SECONDS)
+                break
+            response = await hub.post_turn(
+                {"conversation_id": conversation_id, **base, **payload},
+                timeout=min(HUB_TIMEOUT_SECONDS, remaining),
+            )
             conversation_id = response["conversation_id"]
             status = response["status"]
             if status == "tool_calls":
@@ -135,7 +149,7 @@ async def run_turn(
                     results.append(
                         {
                             "tool_use_id": call["id"],
-                            "content": await scrub_value(content, db),
+                            "content": await scrub_value(content, db, use_ner=False),
                             "is_error": is_error,
                         }
                     )

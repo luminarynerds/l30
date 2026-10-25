@@ -7,6 +7,7 @@ logged; the credential and request bodies never are.
 """
 
 import logging
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -51,18 +52,36 @@ def _validate_turn(data: dict) -> None:
             bad("tool call input not an object")
 
 
+def _hub_url_allowed(url: str) -> bool:
+    """The bearer credential and staff identity ride on every request, so
+    plain http is only allowed to this machine."""
+    parts = urlsplit(url)
+    if parts.scheme == "https":
+        return True
+    return parts.scheme == "http" and parts.hostname in ("127.0.0.1", "localhost")
+
+
 class HubClient:
+    _warned_insecure = False
+
     def __init__(self, settings, transport: httpx.AsyncBaseTransport | None = None):
         self._base_url = (settings.help_agent_hub_url or "").rstrip("/")
         self._headers = {"Authorization": f"Bearer {settings.help_agent_hub_credential}"}
         self._transport = transport
 
-    async def _request(self, method: str, path: str, body: dict | None = None) -> dict:
+    async def _request(
+        self, method: str, path: str, body: dict | None = None, timeout: float | None = None
+    ) -> dict:
+        if not _hub_url_allowed(self._base_url):
+            if not HubClient._warned_insecure:
+                HubClient._warned_insecure = True
+                logger.error("help hub URL must be https (http only for 127.0.0.1 or localhost)")
+            raise HubUnavailable("hub URL must be https")
         try:
             async with httpx.AsyncClient(
                 base_url=self._base_url,
                 headers=self._headers,
-                timeout=HUB_TIMEOUT_SECONDS,
+                timeout=HUB_TIMEOUT_SECONDS if timeout is None else timeout,
                 transport=self._transport,
             ) as client:
                 response = await client.request(method, path, json=body)
@@ -81,8 +100,8 @@ class HubClient:
             raise HubUnavailable("hub returned a non-object body")
         return data
 
-    async def post_turn(self, body: dict) -> dict:
-        data = await self._request("POST", "/v1/turns", body)
+    async def post_turn(self, body: dict, timeout: float | None = None) -> dict:
+        data = await self._request("POST", "/v1/turns", body, timeout)
         _validate_turn(data)
         return data
 

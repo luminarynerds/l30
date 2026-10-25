@@ -337,3 +337,43 @@ async def test_calls_past_the_per_round_cap_are_not_run(db, staff, policy, setti
     for r in results[MAX_CALLS_PER_ROUND:]:
         assert r["is_error"] is True and r["content"] == {"error": "too_many_calls"}
     assert len(out.proposals) == MAX_CALLS_PER_ROUND
+
+
+async def test_tool_results_never_use_ner_but_staff_message_does(db, staff, settings, monkeypatch):
+    from app.services.help_agent import privacy
+
+    calls: list[str] = []
+
+    async def fake_anonymize(self, text):
+        calls.append(text)
+        return type("R", (), {"cleaned_text": text})()
+
+    monkeypatch.setattr(privacy.AnonymizationService, "anonymize", fake_anonymize)
+    hub = FakeHub(settings, [_tools(("tu_1", "list_loan_rules", {})), REPLY])
+    await run_turn(db, staff, None, message="how do loan rules work", hub=hub.client)
+    assert calls == ["how do loan rules work"]
+
+
+async def test_turn_deadline_shrinks_timeout_then_stops(db, staff, settings):
+    from app.services.help_agent import orchestrator
+
+    timeouts: list[float] = []
+
+    def handle(request):
+        timeouts.append(request.extensions["timeout"]["read"])
+        return httpx.Response(200, json=_tools(("tu_1", "list_loan_rules", {})))
+
+    hub = HubClient(settings, transport=httpx.MockTransport(handle))
+    now = [1000.0]
+
+    def clock():
+        value = now[0]
+        now[0] += 15.0  # every clock read costs 15 simulated seconds
+        return value
+
+    out = await run_turn(db, staff, None, message="x", hub=hub, clock=clock)
+    assert out.status == "hub_unavailable"
+    assert 1 <= len(timeouts) < MAX_TOOL_ROUNDS + 1
+    assert all(t <= orchestrator.TURN_DEADLINE_SECONDS for t in timeouts)
+    assert min(timeouts) < 20.0  # a late request got a shrunken timeout
+    assert orchestrator.TURN_DEADLINE_SECONDS == 45
