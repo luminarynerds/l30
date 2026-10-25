@@ -122,19 +122,27 @@ async def contains_patron_name(text: str, db: AsyncSession) -> bool:
     return False
 
 
-async def scrub_outbound(text: str, db: AsyncSession) -> ScrubResult:
+async def scrub_outbound(text: str, db: AsyncSession, *, use_ner: bool = True) -> ScrubResult:
+    """Block full patron names, redact cards/addresses/emails/phones. use_ner
+    False skips the Ollama pass (tool output: short, structured, and one NER
+    round trip per string would blow the turn time budget); the name check and
+    regex redaction still run and every failure still blocks."""
     try:
         if await contains_patron_name(text, db):
             return ScrubResult(text="", blocked=True, reason="patron_name")
         cleaned = _redact_cards_and_addresses(text)
-        cleaned = (await AnonymizationService().anonymize(cleaned)).cleaned_text
+        service = AnonymizationService()
+        if use_ner:
+            cleaned = (await service.anonymize(cleaned)).cleaned_text
+        else:
+            cleaned, _types = service._apply_regex(cleaned)
     except Exception:  # noqa: BLE001 -- fail closed: no message leaves unchecked
         logger.exception("help agent outbound privacy check failed; blocking")
         return ScrubResult(text="", blocked=True, reason="check_failed")
     return ScrubResult(text=cleaned, blocked=False, reason=None)
 
 
-async def scrub_value(value: Any, db: AsyncSession) -> Any:
+async def scrub_value(value: Any, db: AsyncSession, *, use_ner: bool = True) -> Any:
     """Scrub every string (values and dict keys) inside nested dicts/lists
     (tool results). A blocked string is replaced with a placeholder, never
     passed through. Unknown types are stringified and scrubbed, so nothing
@@ -144,11 +152,15 @@ async def scrub_value(value: Any, db: AsyncSession) -> Any:
     if isinstance(value, dict):
         return {
             (
-                k if isinstance(k, (int, float, bool)) else await scrub_value(k, db)
-            ): await scrub_value(v, db)
+                k
+                if isinstance(k, (int, float, bool))
+                else await scrub_value(k, db, use_ner=use_ner)
+            ): await scrub_value(v, db, use_ner=use_ner)
             for k, v in value.items()
         }
     if isinstance(value, (list, tuple)):
-        return [await scrub_value(v, db) for v in value]
-    result = await scrub_outbound(value if isinstance(value, str) else str(value), db)
+        return [await scrub_value(v, db, use_ner=use_ner) for v in value]
+    result = await scrub_outbound(
+        value if isinstance(value, str) else str(value), db, use_ner=use_ner
+    )
     return _WITHHELD if result.blocked else result.text

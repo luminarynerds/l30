@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import json
+from unittest.mock import AsyncMock
 import logging
 from datetime import datetime, timedelta, timezone
 
@@ -130,6 +131,26 @@ async def test_notice_health_scrubs_last_error(ctx, db):
     )
     await db.commit()
     out, _ = await run_tool("get_notice_health", {}, ctx)
+    assert "jane.doe@example.com" not in json.dumps(out)
+
+
+async def test_notice_health_scrub_skips_ner(ctx, db, monkeypatch):
+    from app.services.help_agent import privacy
+
+    anonymize = AsyncMock()
+    monkeypatch.setattr(privacy.AnonymizationService, "anonymize", anonymize)
+    db.add(
+        FailedNotificationRecord(
+            channel=NotificationChannel.EMAIL,
+            template_name="hold_ready",
+            recipient_hash="h",
+            error_message="rejected address jane.doe@example.com",
+            error_type="validation",
+        )
+    )
+    await db.commit()
+    out, _ = await run_tool("get_notice_health", {}, ctx)
+    anonymize.assert_not_called()
     assert "jane.doe@example.com" not in json.dumps(out)
 
 

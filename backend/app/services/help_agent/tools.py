@@ -111,7 +111,9 @@ async def get_notice_health(input: dict, ctx: ToolContext) -> dict:
                 "template_name": template_name,
                 "error_type": etype,
                 "count": count,
-                "last_error": await scrub_value(newest.scalar_one_or_none() or "", ctx.db),
+                "last_error": await scrub_value(
+                    newest.scalar_one_or_none() or "", ctx.db, use_ner=False
+                ),
             }
         )
     return {

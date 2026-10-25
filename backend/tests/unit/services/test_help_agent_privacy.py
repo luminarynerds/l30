@@ -8,6 +8,7 @@ production (that listener runs whether or not PII encryption is enabled).
 """
 
 import uuid
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -178,3 +179,34 @@ async def test_long_input_with_and_without_a_name(db):
     assert (await scrub_outbound(f"{filler} Longtext Patronsmith end", db)).blocked
     r = await scrub_outbound(f"{filler} Longtext only", db)
     assert not r.blocked
+
+
+async def test_no_ner_scrub_blocks_name_and_redacts_without_calling_ollama(
+    db, patron_named, monkeypatch
+):
+    anonymize = AsyncMock()
+    monkeypatch.setattr(privacy.AnonymizationService, "anonymize", anonymize)
+    monkeypatch.setattr(
+        privacy.AnonymizationService, "_get_ollama", AsyncMock(side_effect=AssertionError)
+    )
+    out = await scrub_value(
+        {"note": "mail jane@example.org", "who": "Jane Smith", "n": 2}, db, use_ner=False
+    )
+    assert "jane@example.org" not in out["note"]
+    assert out["who"] == privacy._WITHHELD
+    assert out["n"] == 2
+    anonymize.assert_not_called()
+
+
+async def test_no_ner_scrub_still_fails_closed(db, monkeypatch):
+    monkeypatch.setattr(privacy, "contains_patron_name", AsyncMock(side_effect=RuntimeError))
+    r = await scrub_outbound("hello", db, use_ner=False)
+    assert r.blocked and r.reason == "check_failed"
+
+
+async def test_staff_message_scrub_still_uses_ner(db, monkeypatch):
+    anonymize = AsyncMock(return_value=SimpleNamespace(cleaned_text="cleaned"))
+    monkeypatch.setattr(privacy.AnonymizationService, "anonymize", anonymize)
+    r = await scrub_outbound("hello there", db)
+    anonymize.assert_awaited_once()
+    assert r.text == "cleaned"
