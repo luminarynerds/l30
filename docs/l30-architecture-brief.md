@@ -11,7 +11,7 @@
 
 **Most library systems handle privacy as a policy question and treat cataloging as a back-office afterthought. L30 handles privacy as an architectural one and treats cataloging as a first-class concern.**
 
-On privacy: AGPL-licensed self-hosting means patron data lives on infrastructure the library controls. AI runs locally via Ollama, so patron queries never reach a third-party AI provider. Analytics use the open-source Umami platform on the library's own server. Where policy is required, the defaults favor patron control over institutional convenience.
+On privacy: AGPL-licensed self-hosting means patron data lives on infrastructure the library controls. AI runs locally via Ollama, so patron queries never reach a third-party AI provider. The one optional exception is the staff help service, where staff tech-support chats go to Luminary Nerds' support service (which uses Anthropic's Claude) after patron names are blocked and contact details removed. Analytics use the open-source Umami platform on the library's own server. Where policy is required, the defaults favor patron control over institutional convenience.
 
 On cataloging: MARC21 is the canonical bibliographic store. BIBFRAME 2.0 is derived through a one-way sync layer and published as linked data in four RDF serializations with a SPARQL endpoint. AGPL licensing means catalogers can read the source for the cataloging interface, fix their own bugs, and contribute back.
 

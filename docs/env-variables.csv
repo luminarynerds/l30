@@ -77,6 +77,9 @@ EXTERNAL SERVICES & INTEGRATIONS,FEDERATED_SEARCH_ENABLE_DEFAULTS,true,No,Seed t
 EXTERNAL SERVICES & INTEGRATIONS,FEDERATED_SEARCH_SERVERS_JSON,,No,"JSON list of federated-search server definitions, overriding/extending the built-in defaults.",No
 EXTERNAL SERVICES & INTEGRATIONS,GOOGLE_BOOKS_API_KEY,,No,Google Books API key for cover art and metadata lookups (optional).,No
 EXTERNAL SERVICES & INTEGRATIONS,GOOGLE_MAPS_API_KEY,,No,Google Maps credential for delivery routing (optional),No
+EXTERNAL SERVICES & INTEGRATIONS,HELP_AGENT_HUB_CREDENTIAL,,No,Secret credential for the staff help service. Feature stays off unless this and HELP_AGENT_HUB_URL are both set.,No
+EXTERNAL SERVICES & INTEGRATIONS,HELP_AGENT_HUB_URL,,No,URL of the staff help support service (Luminary Nerds). Staff help chats and tickets are sent here after patron names are blocked and contact details removed. Blank keeps the feature off.,No
+EXTERNAL SERVICES & INTEGRATIONS,HELP_AGENT_SUPPORT_EMAIL,,No,Support address shown to staff when the help service is unreachable.,No
 EXTERNAL SERVICES & INTEGRATIONS,INDIE_EBOOK_STORAGE_SUBDIR,indie_ebooks,No,Storage subdirectory for locally-published indie author ebooks.,No
 EXTERNAL SERVICES & INTEGRATIONS,INDIE_OPDS_IMPORT_ENABLED,false,No,Enable importing indie ebooks from an external OPDS catalog feed.,No
 EXTERNAL SERVICES & INTEGRATIONS,KNOWLEDGE_PIPELINE_CAPTURE_ENABLED,false,No,Capture staff library-agent interactions into the knowledge base pipeline.,No
