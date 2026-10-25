@@ -19,6 +19,38 @@ class HubUnavailable(Exception):
     """The hub could not be reached or gave an unusable answer."""
 
 
+def _validate_turn(data: dict) -> None:
+    """Reject any 2xx turn response whose shape the orchestrator could not
+    safely walk. Mutates `data` only to default tool_calls to []."""
+
+    def bad(why: str):
+        logger.warning("help hub turn response malformed: %s", why)
+        raise HubUnavailable(f"hub response malformed: {why}")
+
+    for key in ("status", "conversation_id"):
+        if not isinstance(data.get(key), str) or not data[key]:
+            bad(f"{key} missing or not a string")
+    if data.get("text") is not None and not isinstance(data["text"], str):
+        bad("text not a string")
+    if data.get("ticket") is not None and not isinstance(data["ticket"], dict):
+        bad("ticket not an object")
+    calls = data.get("tool_calls")
+    if calls is None:
+        data["tool_calls"] = []
+        return
+    if not isinstance(calls, list):
+        bad("tool_calls not a list")
+    for call in calls:
+        if not isinstance(call, dict):
+            bad("tool call not an object")
+        if not isinstance(call.get("id"), str) or not isinstance(call.get("name"), str):
+            bad("tool call id or name not a string")
+        if call.get("input") is None:
+            call["input"] = {}
+        elif not isinstance(call["input"], dict):
+            bad("tool call input not an object")
+
+
 class HubClient:
     def __init__(self, settings, transport: httpx.AsyncBaseTransport | None = None):
         self._base_url = (settings.help_agent_hub_url or "").rstrip("/")
@@ -51,9 +83,7 @@ class HubClient:
 
     async def post_turn(self, body: dict) -> dict:
         data = await self._request("POST", "/v1/turns", body)
-        if not data.get("status") or not data.get("conversation_id"):
-            logger.warning("help hub turn response missing status or conversation_id")
-            raise HubUnavailable("hub response missing status or conversation_id")
+        _validate_turn(data)
         return data
 
     async def open_ticket(self, body: dict) -> dict:

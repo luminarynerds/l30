@@ -3,14 +3,21 @@
 """Local tables for the staff "Get help" agent."""
 
 import secrets
+import string
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text, func
 
 from ..core.database import Base
 
 
+def letters_token(length: int) -> str:
+    """Random ASCII-letters-only token. No digits, so the outbound scrubber's
+    phone, card and address patterns can never rewrite it in transit."""
+    return "".join(secrets.choice(string.ascii_letters) for _ in range(length))
+
+
 def _new_patron_ref() -> str:
-    return secrets.token_urlsafe(12)
+    return letters_token(20)
 
 
 class HelpAgentPatronRef(Base):

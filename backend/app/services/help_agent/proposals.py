@@ -7,7 +7,6 @@ the same role as editing the policy directly, and writes an AuditLog row that
 the existing /admin/audit reversal flow can undo.
 """
 
-import secrets
 from datetime import datetime, timezone
 
 from sqlalchemy import select
@@ -16,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1.dependencies import is_admin
 from app.models.audit_log import AuditAction, AuditLog
 from app.models.circulation_policy import CirculationPolicy
-from app.models.help_agent import HelpAgentProposal
+from app.models.help_agent import HelpAgentProposal, letters_token
 from app.models.user import User
 from app.schemas.circulation_policy import CirculationPolicyUpdate
 from app.services.help_agent.tools import ToolContext, ToolError
@@ -68,7 +67,7 @@ async def propose_change(
         raise ToolError("field_not_set")
 
     proposal = HelpAgentProposal(
-        id=secrets.token_hex(16),
+        id="prop_" + letters_token(24),
         conversation_id=ctx.conversation_id,
         staff_user_id=ctx.staff.id,
         policy_id=policy.id,

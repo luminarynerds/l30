@@ -13,7 +13,7 @@ from app.models.help_agent import HelpAgentProposal
 from app.models.multi_branch import LibrarySystem
 from app.models.user import User, UserRole
 from app.services.help_agent.hub_client import HubClient, HubUnavailable
-from app.services.help_agent.orchestrator import MAX_TOOL_ROUNDS, run_turn
+from app.services.help_agent.orchestrator import MAX_CALLS_PER_ROUND, MAX_TOOL_ROUNDS, run_turn
 
 
 @pytest.fixture
@@ -275,3 +275,65 @@ async def test_client_raises_hub_unavailable_directly(settings):
     client = HubClient(settings, transport=httpx.MockTransport(lambda r: httpx.Response(502)))
     with pytest.raises(HubUnavailable):
         await client.status()
+
+
+def _propose_call(policy, call_id="tu_1"):
+    return (
+        call_id,
+        "propose_loan_rule_change",
+        {"policy_id": policy.id, "field": "max_renewals", "new_value": 3, "reason": "Staff asked"},
+    )
+
+
+_GOOD_ID = {"id": "tu_2", "name": "list_loan_rules", "input": {}}
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"tool_calls": "list_loan_rules"},
+        {"tool_calls": ["list_loan_rules"]},
+        {"tool_calls": [{"id": 1, "name": "x", "input": {}}]},
+        {"tool_calls": [{"id": "a", "name": None, "input": {}}]},
+        {"tool_calls": [{"id": "a", "name": "x", "input": "nope"}]},
+        {"tool_calls": [_GOOD_ID, 5]},
+        {"status": ["reply"]},
+        {"status": {"a": 1}},
+        {"conversation_id": 7},
+        {"conversation_id": ["c"]},
+        {"text": {"a": 1}},
+        {"status": "reply", "ticket": "T-1"},
+        {"status": "ticket_opened", "ticket": ["T-1"]},
+    ],
+)
+async def test_wrong_shape_2xx_is_hub_unavailable_and_keeps_earlier_proposals(
+    db, staff, policy, settings, bad
+):
+    propose = _tools(_propose_call(policy))
+    second = {**_tools(("tu_9", "list_loan_rules", {})), **bad}
+    hub = FakeHub(settings, [propose, second])
+    out = await run_turn(db, staff, None, message="x", hub=hub.client)
+    assert out.status == "hub_unavailable"
+    await db.rollback()
+    count = (
+        await db.execute(
+            select(func.count())
+            .select_from(HelpAgentProposal)
+            .where(HelpAgentProposal.conversation_id == "conv-hub-1")
+        )
+    ).scalar_one()
+    assert count == 1
+
+
+async def test_calls_past_the_per_round_cap_are_not_run(db, staff, policy, settings):
+    n = MAX_CALLS_PER_ROUND + 3
+    calls = [_propose_call(policy, f"tu_{i}") for i in range(n)]
+    hub = FakeHub(settings, [_tools(*calls), REPLY])
+    out = await run_turn(db, staff, None, message="x", hub=hub.client)
+    assert out.status == "reply"
+    results = hub.requests[1]["tool_results"]
+    assert [r["tool_use_id"] for r in results] == [f"tu_{i}" for i in range(n)]
+    assert all(not r["is_error"] for r in results[:MAX_CALLS_PER_ROUND])
+    for r in results[MAX_CALLS_PER_ROUND:]:
+        assert r["is_error"] is True and r["content"] == {"error": "too_many_calls"}
+    assert len(out.proposals) == MAX_CALLS_PER_ROUND

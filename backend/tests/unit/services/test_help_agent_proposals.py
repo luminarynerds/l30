@@ -247,3 +247,16 @@ async def test_decide_sees_policy_edit_made_in_another_session(db, ctx, policy, 
         await decide_proposal(db, p.id, test_admin, True, None)
     await db.refresh(policy)
     assert policy.loan_period_days == 7
+
+
+async def test_minted_ids_and_refs_survive_the_outbound_scrub(db):
+    import re
+
+    from app.models.help_agent import _new_patron_ref, letters_token
+    from app.services.help_agent.privacy import scrub_value
+
+    ids = ["prop_" + letters_token(24) for _ in range(500)] + [
+        _new_patron_ref() for _ in range(500)
+    ]
+    assert not any(re.search(r"\d", i) for i in ids)
+    assert await scrub_value(ids, db) == ids

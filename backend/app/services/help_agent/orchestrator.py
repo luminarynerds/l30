@@ -23,6 +23,7 @@ from app.services.help_agent.tools import ToolContext, run_tool
 logger = logging.getLogger(__name__)
 
 MAX_TOOL_ROUNDS = 8
+MAX_CALLS_PER_ROUND = 8
 _PASS_THROUGH = {"reply", "ticket_opened", "cap_reached"}
 
 
@@ -113,12 +114,19 @@ async def run_turn(
                     break
                 ctx = ToolContext(db=db, staff=staff, conversation_id=conversation_id)
                 results = []
-                for call in response.get("tool_calls") or []:
-                    content, is_error = await run_tool(
-                        call.get("name", ""), call.get("input") or {}, ctx
-                    )
+                for index, call in enumerate(response["tool_calls"]):
+                    if index >= MAX_CALLS_PER_ROUND:
+                        results.append(
+                            {
+                                "tool_use_id": call["id"],
+                                "content": {"error": "too_many_calls"},
+                                "is_error": True,
+                            }
+                        )
+                        continue
+                    content, is_error = await run_tool(call["name"], call["input"], ctx)
                     if (
-                        call.get("name") == "propose_loan_rule_change"
+                        call["name"] == "propose_loan_rule_change"
                         and not is_error
                         and isinstance(content, dict)
                         and content.get("proposal_id")
@@ -126,7 +134,7 @@ async def run_turn(
                         proposal_ids.append(content["proposal_id"])
                     results.append(
                         {
-                            "tool_use_id": call.get("id"),
+                            "tool_use_id": call["id"],
                             "content": await scrub_value(content, db),
                             "is_error": is_error,
                         }
