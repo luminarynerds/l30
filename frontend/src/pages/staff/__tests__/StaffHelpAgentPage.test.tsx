@@ -327,6 +327,17 @@ describe('StaffHelpAgentPage', () => {
     expect(everyBody).not.toMatch(/Jane|Smith/)
   })
 
+  it('scrolls the transcript to the newest entry', async () => {
+    const user = userEvent.setup()
+    routes({ 'GET /help-agent/state': stateResponse('on'), 'POST /help-agent/turn': outcome() })
+    renderPage()
+    const log = await screen.findByRole('log')
+    Object.defineProperty(log, 'scrollHeight', { configurable: true, value: 900 })
+    await ask(user, 'Cache question')
+    await screen.findByText('Try clearing the cache.')
+    expect(log.scrollTop).toBe(900)
+  })
+
   it('shows the support email when Talk to a human gets a 503', async () => {
     const user = userEvent.setup()
     routes({
@@ -441,6 +452,20 @@ describe('focus management', () => {
     await user.click(await screen.findByRole('button', { name: 'That fixed it' }))
     await screen.findByText('Glad that helped.')
     expect(document.activeElement).toBe(screen.getByLabelText('Your question'))
+  })
+
+  it('keeps That fixed it when marking resolved did not go through', async () => {
+    const user = userEvent.setup()
+    routes({
+      'GET /help-agent/state': stateResponse('on'),
+      'POST /help-agent/turn': outcome(),
+      'POST /help-agent/resolved': outcome({ status: 'hub_unavailable', text: null }),
+    })
+    renderPage()
+    await ask(user, 'Cache question')
+    await user.click(await screen.findByRole('button', { name: 'That fixed it' }))
+    await screen.findByText("The help service isn't reachable right now.")
+    expect(screen.getByRole('button', { name: 'That fixed it' })).toBeInTheDocument()
   })
 
   it('moves focus to the card status after a proposal decision', async () => {
@@ -662,6 +687,23 @@ describe('patron picker announcements', () => {
     await user.type(input, 'Jane')
     const status = await screen.findByText('1 patron found')
     expect(status).toHaveAttribute('role', 'status')
+  })
+
+  it('tells same-name patrons apart by card ending', async () => {
+    const { fetchPatronSuggestions } = await import('@/api/staff-api/patrons')
+    const user = userEvent.setup()
+    vi.mocked(fetchPatronSuggestions).mockResolvedValueOnce([
+      { id: 77, first_name: 'Jane', last_name: 'Smith', email: null, library_card_number: '21000001234' },
+      { id: 78, first_name: 'Jane', last_name: 'Smith', email: null, library_card_number: '21000005678' },
+    ] as never)
+    const input = await openPicker(user)
+    await user.type(input, 'Jane')
+    expect(await screen.findByRole('button', { name: /Jane Smith\s*, card ending 1234/ })).toBeInTheDocument()
+    const second = screen.getByRole('button', { name: /Jane Smith\s*, card ending 5678/ })
+    await user.tab()
+    await user.tab()
+    expect(document.activeElement).toBe(second)
+    await expectNoViolations(document.body)
   })
 
   it('announces an empty result and a failed search', async () => {

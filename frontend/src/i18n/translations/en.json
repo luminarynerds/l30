@@ -18729,7 +18729,8 @@
       "found_one": "1 patron found",
       "found_other": "{count} patrons found",
       "none": "No patrons found",
-      "searchFailed": "Couldn't search for patrons. Try again."
+      "searchFailed": "Couldn't search for patrons. Try again.",
+      "cardEnding": ", card ending {last4}"
     },
     "human": {
       "button": "Talk to a human",

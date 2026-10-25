@@ -18730,7 +18730,8 @@
       "found_one": "Se encontró 1 usuario",
       "found_other": "Se encontraron {count} usuarios",
       "none": "No se encontraron usuarios",
-      "searchFailed": "No se pudo buscar usuarios. Intente de nuevo."
+      "searchFailed": "No se pudo buscar usuarios. Intente de nuevo.",
+      "cardEnding": ", tarjeta terminada en {last4}"
     },
     "human": {
       "button": "Hablar con una persona",

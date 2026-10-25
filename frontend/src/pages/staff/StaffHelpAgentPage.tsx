@@ -53,6 +53,12 @@ type Feedback =
   | { kind: 'hubDown'; email: string }
   | { kind: 'error'; text: string }
 
+/** Last four of the card number, so same-name patrons can be told apart in the picker. */
+function cardEnding(patron: Patron): string | null {
+  const card = patron.library_card_number ?? patron.library_card
+  return card ? card.slice(-4) : null
+}
+
 function SupportEmail({ email }: { email: string }) {
   const { t } = useTranslation()
   if (!email) return <p>{t('helpAgent.contactAdmin')}</p>
@@ -396,6 +402,7 @@ function HelpChat({
   const nextId = useRef(1)
   const messageRef = useRef<HTMLTextAreaElement>(null)
   const hintId = useId()
+  const logRef = useRef<HTMLDivElement>(null)
   const askRef = useRef<HTMLButtonElement>(null)
   const humanRef = useRef<HTMLButtonElement>(null)
   const patronSearchRef = useRef<HTMLInputElement>(null)
@@ -520,8 +527,7 @@ function HelpChat({
     setFeedback(null)
     try {
       const outcome = await markHelpResolved(conversationId)
-      applyOutcome(outcome)
-      setResolved(true)
+      if (applyOutcome(outcome)) setResolved(true)
     } catch (error) {
       handleError(error)
     } finally {
@@ -558,6 +564,7 @@ function HelpChat({
   }
 
   useEffect(() => {
+    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
     if (!pendingFocusId.current) return
     document.getElementById(pendingFocusId.current)?.focus()
     pendingFocusId.current = null
@@ -644,6 +651,7 @@ function HelpChat({
           {t('helpAgent.chat.heading')}
         </h2>
         <div
+          ref={logRef}
           role="log"
           aria-live="polite"
           aria-label={t('helpAgent.chat.transcript')}
@@ -806,6 +814,11 @@ function HelpChat({
                     onClick={() => void pickPatron(patron)}
                   >
                     {`${patron.first_name} ${patron.last_name}`.trim()}
+                    {cardEnding(patron) && (
+                      <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                        {t('helpAgent.patron.cardEnding', { last4: cardEnding(patron) })}
+                      </span>
+                    )}
                   </button>
                 </li>
               ))}
