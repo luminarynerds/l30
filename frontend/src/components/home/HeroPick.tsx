@@ -34,9 +34,9 @@ export default function HeroPick({ hero }: HeroPickProps): React.ReactElement {
 
   return (
     <article className="rounded-xl bg-lsc-white dark:bg-earth-800/40 border border-lsc-border dark:border-earth-700 overflow-hidden">
-      <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-5 p-5 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-8">
+      <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-8">
         <div className="flex justify-start">
-          <div className="w-full aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-700 shadow-sm lg:max-w-[18rem]">
+          <div className="w-full max-w-[10rem] sm:max-w-none aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-700 shadow-sm lg:max-w-[18rem]">
             {imageError ? (
               <CatalogItemThumbnail
                 title={item.title}
@@ -55,8 +55,8 @@ export default function HeroPick({ hero }: HeroPickProps): React.ReactElement {
             )}
           </div>
         </div>
-        <div className="flex flex-col justify-center gap-3 md:gap-4">
-          <h2 className="font-serif text-2xl md:text-4xl text-lsc-dark dark:text-lsc-cream leading-tight">
+        <div className="flex min-w-0 flex-col justify-center gap-3 md:gap-4">
+          <h2 className="font-serif text-2xl md:text-4xl text-lsc-dark dark:text-lsc-cream leading-tight [overflow-wrap:anywhere]">
             {item.title}
           </h2>
           {item.author && (

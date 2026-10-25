@@ -539,14 +539,14 @@ function FilterContent({
         </label>
       </CollapsibleSection>
 
-      {/* 2. Format -- open by default */}
+      {/* Active format stays visible; other format choices are disclosed on demand. */}
       <FilterGroup
         title={t('catalog.filterGroups.format')}
         values={FORMAT_FACETS}
         activeValue={filters.item_type}
         formatLabel={(v) => FORMAT_LABELS[v] || v}
         onSelect={(v) => onFilterChange('item_type', v)}
-        defaultOpen
+        defaultOpen={false}
       />
 
       {/* 3. Access & Sensory -- open by default (primary for our ND audience) */}

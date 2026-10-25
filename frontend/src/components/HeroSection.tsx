@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Search, IdCard, Printer, DoorOpen, Wifi, ArrowRight, BookOpen } from 'lucide-react'
+import { Search, IdCard, Printer, DoorOpen, ArrowRight, BookOpen } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useBranding } from '@/contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
@@ -19,7 +19,7 @@ interface HeroSectionProps {
 
 const HeroSection: React.FC<HeroSectionProps> = ({
   title,
-  subtitle: _subtitle,
+  subtitle,
   onSearch,
   showSearchChips = true,
 }) => {
@@ -34,7 +34,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const displayTitle = branding.hero_title || title || t('home.hero.title')
   const hasHero = Boolean(branding.hero_image_url)
 
-  const subtitleClosing = t('home.hero.subtitle.closing') as string
+  const subtitleClosing = branding.hero_subtitle || subtitle || t('home.hero.subtitle.closing') as string
 
   const handleSearch = () => {
     const query = searchQuery.trim()
@@ -50,30 +50,20 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const highlights = [
     ...(isFeatureEnabled('front_desk_enabled') ? [{ icon: IdCard, label: t('home.hero.highlights.getCard'), link: '/get-started' }] : []),
     ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ icon: DoorOpen, label: t('home.hero.highlights.bookSpace'), link: '/rooms' }] : []),
-    ...(isFeatureEnabled('collection_management_enabled') ? [{ icon: Wifi, label: t('home.hero.highlights.borrowHotspot'), link: '/catalog?q=hotspot' }] : []),
     ...(isFeatureEnabled('front_desk_enabled') ? [{ icon: Printer, label: t('home.hero.highlights.printScan'), link: '/tech' }] : []),
   ]
 
   const searchChips = [
-    { key: 'forkids', label: t('home.hero.chip.forkids', 'Books for kids') },
-    { key: 'cozymysteries', label: t('home.hero.chip.cozymysteries', 'Cozy mysteries') },
-    { key: 'largeprint', label: t('home.hero.chip.largeprint', 'Large-print mysteries') },
-    { key: 'picturebooks', label: t('home.hero.chip.picturebooks', 'Picture books') },
+    { key: 'new', label: t('libraryExperience.browseNew', 'New arrivals'), href: '/catalog?is_new=true' },
+    { key: 'largeprint', label: t('libraryExperience.browseLargePrint', 'Large print'), href: '/catalog?is_large_print=true' },
+    { key: 'audio', label: t('libraryExperience.browseAudio', 'Audiobooks'), href: '/catalog?type=audiobook' },
   ]
-
-  const searchPrompts = [
-    t('home.hero.searchPrompts.0', 'What are you in the mood for?'),
-    t('home.hero.searchPrompts.1', 'In the mood to discover something new?'),
-    t('home.hero.searchPrompts.2', "We probably have it. Let's look."),
-    t('home.hero.searchPrompts.3', "Tell us what you're after — we'll help you find it."),
-  ]
-  const searchPrompt = searchPrompts[new Date().getDate() % searchPrompts.length]
 
   return (
     <section
       className={
         hasHero
-          ? '-mt-8 relative pt-28 pb-4'
+          ? '-mt-8 relative pt-12 pb-4'
           : 'relative overflow-hidden max-w-5xl mx-auto pt-2 pb-4 px-4 sm:px-6 rounded-xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60'
       }
     >
@@ -101,19 +91,19 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
       <div className={hasHero ? 'relative z-10 max-w-6xl mx-auto px-4 sm:px-6' : 'relative z-10'}>
       {/* Editorial hero */}
-      <div className="mb-10 md:mb-12">
-        <p className="font-mono text-xs normal-case text-lsc-rose dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
+      <div className="mb-6 md:mb-8">
+        <p className="font-mono text-xs normal-case text-lsc-rose dark:text-lsc-rose mb-3">
           {branding.tagline || t('home.hero.tagline')}
         </p>
 
-        <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
+        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-lsc-dark dark:text-lsc-cream leading-[1.15] mb-4 min-w-0 [overflow-wrap:anywhere]">
           {displayTitle.split('<br/>').map((line, i) => (
             <React.Fragment key={i}>
               {line.split(/(<em>.*?<\/em>)/g).map((segment, j) => {
                 const emMatch = /^<em>(.*?<\/em>)$/.exec(segment)
                 if (emMatch?.[1]) {
                   return (
-                    <span key={j} className="text-sage-600 dark:text-lsc-rose italic">
+                    <span key={j} className="text-sage-600 dark:text-lsc-rose not-italic">
                       {emMatch[1].replace(/<\/em>$/, '')}
                     </span>
                   )
@@ -125,7 +115,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           ))}
         </h1>
 
-        <div className="max-w-2xl space-y-4 motion-safe:animate-hero-fade-up-2">
+        <div className="max-w-2xl space-y-4">
           {subtitleClosing && (
             <p className="text-base md:text-lg text-earth-800 dark:text-earth-300 leading-relaxed">
               {subtitleClosing}
@@ -135,9 +125,9 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       {/* Search */}
-      <div className="max-w-2xl mb-8 md:mb-10 motion-safe:animate-hero-fade-up-2">
+      <div className="max-w-2xl mb-4">
         <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
-          {searchPrompt}
+          {t('libraryExperience.searchHeading', 'Search catalog')}
         </h2>
         <div className="relative">
           <label htmlFor="search" className="sr-only">
@@ -193,34 +183,35 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {showSearchChips && (
-          <div className="mt-4 pb-4 lg:pb-0 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-earth-700 dark:text-earth-300">
-              {t('home.hero.tryLabel', 'Try:')}
-            </span>
+          <details className="mt-2">
+            <summary className="cursor-pointer min-h-[44px] py-3 text-sm text-earth-700 dark:text-earth-300 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500">
+              {t('libraryExperience.browseFormats', 'Browse by format')}
+            </summary>
+            <div className="pb-2 flex flex-wrap items-center gap-2">
             {searchChips.map((chip) => (
               <button
                 key={chip.key}
                 type="button"
                 onClick={() => {
-                  addRecentSearch(chip.label)
-                  navigate(`/catalog?q=${encodeURIComponent(chip.label)}`)
+                  navigate(chip.href)
                 }}
                 className="text-xs font-medium px-3 py-2.5 min-h-[44px] rounded-lg bg-lsc-white dark:bg-earth-800 hover:bg-rose-50 dark:hover:bg-earth-700 text-lsc-dark dark:text-earth-200 border border-rose-200 dark:border-earth-600 hover:border-rose-300 dark:hover:border-earth-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 motion-safe:transition-[background-color,border-color,transform] motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[0.97]"
               >
                 {chip.label}
               </button>
             ))}
-          </div>
+            </div>
+          </details>
         )}
       </div>
 
       {/* Quick actions (secondary) */}
-      <div className="flex flex-wrap gap-x-5 gap-y-2 mb-6 md:mb-8 motion-safe:animate-hero-fade-up-3">
+      <div className="flex flex-wrap gap-x-5 gap-y-1 mb-2">
         {highlights.map((item) => (
           <Link
             key={item.label}
             to={item.link}
-            className="group inline-flex items-center gap-2 text-sm text-earth-700 hover:text-sage-700 dark:text-earth-300 dark:hover:text-lsc-rose no-underline motion-safe:transition-colors duration-300"
+            className="group inline-flex min-h-[44px] items-center gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 text-sm text-earth-700 hover:text-sage-700 dark:text-earth-300 dark:hover:text-lsc-rose no-underline motion-safe:transition-colors duration-300"
           >
             <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-rose" aria-hidden="true" />
             <span>{item.label}</span>

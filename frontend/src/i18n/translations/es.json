@@ -1,4 +1,16 @@
 {
+  "libraryExperience": {
+    "browseFormats": "Explorar por formato",
+    "footerTasks": "Usa la biblioteca",
+    "footerAbout": "Tu biblioteca",
+    "footerPolicies": "Políticas y acceso",
+    "browseCollections": "Explorar colecciones de lectura",
+    "searchHeading": "Buscar en el catálogo",
+    "browseNew": "Novedades",
+    "browseLargePrint": "Letra grande",
+    "browseAudio": "Audiolibros",
+    "moreShelves": "Más colecciones de lectura"
+  },
   "comingSoon": {
     "pageTitle": "Próximamente",
     "heading": "Próximamente",

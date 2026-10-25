@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useQuery } from '@tanstack/react-query'
-import { Clock, Monitor, Calendar, HandHelping, ArrowRight } from 'lucide-react'
+import { Clock, Monitor, Calendar, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getLabMap, type LabMapStation } from '@/api/computer-lab-map-api'
 import type { Event } from '@/api/events-api'
@@ -119,18 +119,6 @@ export default function TodayStrip({
       }),
     })
   })
-
-  // --- Walk-in services pill ---
-  // TODO: replace with admin-configurable drop-in service list when backend lands.
-  // No public "drop-in services" endpoint exists today; ComputerLabStatus and
-  // walk-in-rooms-api are both staff-side. Placeholder shown only when library is open.
-  if (openStatus?.is_open) {
-    pills.push({
-      key: 'walkin',
-      icon: <HandHelping className="w-4 h-4" aria-hidden="true" />,
-      text: t('home.today.walkInPlaceholder', 'Walk-in tech help this afternoon'),
-    })
-  }
 
   if (pills.length === 0) return null
 

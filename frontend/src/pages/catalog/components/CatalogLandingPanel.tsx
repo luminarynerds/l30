@@ -100,10 +100,25 @@ export default function CatalogLandingPanel({
 
   return (
     <div>
+      <div className="lg:hidden">
       <CatalogFormatChips
         activeFormat={activeFormat}
         onSelect={(format) => onBrowseFormat(format)}
       />
+      </div>
+      {hasData && filteredItems.length > 0 && (
+        <div className="mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
+          <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            {t('catalog.landing.everythingAvailable')}
+          </h2>
+          {viewMode === 'list' ? renderListItems() : renderGridItems()}
+        </div>
+      )}
+      {!effectiveQuietMode && <details className="mt-8 border-t border-lsc-border dark:border-earth-700 pt-4">
+        <summary className="cursor-pointer min-h-[44px] py-3 rounded text-base font-semibold text-sage-700 dark:text-lsc-rose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500">
+          {t('libraryExperience.browseCollections', 'Browse reading collections')}
+        </summary>
+        <div className="pt-4">
       {!effectiveQuietMode && (
         <RecentlyViewedRow showImages={effectiveShowImages} />
       )}
@@ -176,14 +191,9 @@ export default function CatalogLandingPanel({
         </div>
       )}
 
-      {hasData && filteredItems.length > 0 && (
-        <div className="mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-            {t('catalog.landing.everythingAvailable')}
-          </h2>
-          {viewMode === 'list' ? renderListItems() : renderGridItems()}
+
         </div>
-      )}
+      </details>}
     </div>
   )
 }

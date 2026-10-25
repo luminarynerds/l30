@@ -1,4 +1,16 @@
 {
+  "libraryExperience": {
+    "browseFormats": "Browse by format",
+    "footerTasks": "Use the library",
+    "footerAbout": "Your library",
+    "footerPolicies": "Policies and access",
+    "browseCollections": "Browse reading collections",
+    "searchHeading": "Search catalog",
+    "browseNew": "New arrivals",
+    "browseLargePrint": "Large print",
+    "browseAudio": "Audiobooks",
+    "moreShelves": "More reading collections"
+  },
   "comingSoon": {
     "pageTitle": "Coming Soon",
     "heading": "Coming Soon",

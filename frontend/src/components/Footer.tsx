@@ -74,16 +74,25 @@ export default function Footer() {
             <FooterSocialLinks />
           </div>
 
-          <nav aria-label={t('footer.footerNavigation')} className="mb-6">
-            <ul className="flex flex-wrap gap-x-6 gap-y-1">
-              {[...mainLinks, ...aboutLinks, ...legalLinks, { to: '/donate', label: t('footer.donate') }].map(({ to, label }) => (
-                <li key={to}>
-                  <Link to={to} className="text-sm text-earth-300 hover:text-white transition-colors min-h-[44px] inline-flex items-center">
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <nav aria-label={t('footer.footerNavigation')} className="mb-6 space-y-5">
+            {[
+              { title: t('libraryExperience.footerTasks', 'Use the library'), links: mainLinks },
+              { title: t('libraryExperience.footerAbout', 'Your library'), links: [...aboutLinks, { to: '/donate', label: t('footer.donate') }] },
+              { title: t('libraryExperience.footerPolicies', 'Policies and access'), links: legalLinks },
+            ].map((group) => (
+              <div key={group.title}>
+                <h2 className="text-sm font-semibold text-earth-100 mb-1">{group.title}</h2>
+                <ul className="flex flex-wrap gap-x-6 gap-y-1">
+                  {group.links.map(({ to, label }) => (
+                    <li key={to}>
+                      <Link to={to} className="text-sm text-earth-300 hover:text-earth-100 transition-colors min-h-[44px] inline-flex items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </nav>
 
           {/* Inline display toggles for screen-reader users navigating by landmark.
