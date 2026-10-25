@@ -408,7 +408,8 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
                     pass
     else:
         # For PostgreSQL, use SYNCHRONOUS engine to avoid AsyncPG prepared statement caching issues
-        sync_url = database_url.replace("postgresql+asyncpg://", "postgresql://").replace("postgresql+asyncpg", "postgresql")
+        # Name psycopg2 explicitly: SQLAlchemy 2.1 defaults bare postgresql:// to psycopg (v3), which isn't installed.
+        sync_url = database_url.replace("postgresql+asyncpg", "postgresql+psycopg2")
 
         # Postgres tolerates duplicate index *definitions* across models but
         # `create_all` still emits two `CREATE INDEX` statements with the same
