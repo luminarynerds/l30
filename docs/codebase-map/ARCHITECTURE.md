@@ -241,8 +241,12 @@ same client code talks to the **local** model. **No patron-facing AI call leaves
 box** in the reference deployment; the defaults are upstream placeholders, not the
 live path. The one exception is the optional staff help service (off unless
 `HELP_AGENT_HUB_URL` and `HELP_AGENT_HUB_CREDENTIAL` are set): staff help chats go to
-Luminary Nerds' support service, which uses Anthropic's Claude, after the library
-server blocks patron names and removes contact details.
+Luminary Nerds' support service, which uses Anthropic's Claude. The library server
+first blocks any message containing the full name of anyone in the user records and
+redacts emails, phone numbers, card numbers and common street-address formats.
+Misspelled names, names typed without accents, and names of people not in the
+records are not caught. No patron records are sent; staff-typed chat text and ticket
+text are sent after that check.
 
 > A second subsystem — the support-agent RAG embedder (`services/support_agent/`,
 > `models/support_agent.py`, `Vector(768)`) — was **removed 2026-06-02**
