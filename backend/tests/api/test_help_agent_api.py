@@ -508,9 +508,10 @@ async def test_human_at_limit_is_accepted(as_user, test_staff, help_agent_on, fa
 # ------------------------------------------------- patron-ref role check
 
 
-async def test_patron_ref_for_staff_user_is_404_same_as_unknown(
+async def test_patron_ref_for_staff_without_card_is_404_same_as_unknown(
     as_user, test_staff, test_admin, db, help_agent_on
 ):
+    assert test_staff.library_card is None and test_admin.library_card is None
     c = as_user(test_staff)
     unknown = await c.post(
         f"{BASE}/patron-ref", json={"conversation_id": "conv-1", "patron_user_id": 987654}
@@ -523,3 +524,15 @@ async def test_patron_ref_for_staff_user_is_404_same_as_unknown(
         assert r.json()["error"]["message"] == unknown.json()["error"]["message"]
     await db.rollback()
     assert (await db.execute(select(HelpAgentPatronRef))).scalars().all() == []
+
+
+async def test_patron_ref_for_cardholding_non_patron_gets_a_ref(
+    as_user, test_staff, test_admin, db, help_agent_on
+):
+    test_admin.library_card = "29000000000123"
+    await db.commit()
+    r = await as_user(test_staff).post(
+        f"{BASE}/patron-ref",
+        json={"conversation_id": "conv-1", "patron_user_id": test_admin.id},
+    )
+    assert r.status_code == 200 and list(r.json()) == ["patron_ref"]

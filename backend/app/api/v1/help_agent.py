@@ -18,12 +18,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.services.help_agent.hub_client import HubClient, HubUnavailable
 from app.services.help_agent.orchestrator import _staff_payload, run_turn
 from app.services.help_agent.privacy import scrub_outbound
 from app.services.help_agent.proposals import decide_proposal
 from app.services.help_agent.state import HelpAgentState, get_help_agent_state
+from app.services.patron_filters import cardholder_filter
 from app.services.help_agent.tools import ToolContext, mint_patron_ref
 from app.services.organization_features_service import OrganizationFeaturesService
 
@@ -133,9 +134,7 @@ async def create_patron_ref(
     db: AsyncSession = Depends(get_db),
 ):
     exists = (
-        await db.execute(
-            select(User.id).where(User.id == body.patron_user_id, User.role == UserRole.PATRON)
-        )
+        await db.execute(select(User.id).where(User.id == body.patron_user_id, cardholder_filter()))
     ).scalar_one_or_none()
     if exists is None:
         raise HTTPException(status_code=404, detail="Patron not found")
