@@ -420,6 +420,9 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
         try:
             engine = create_engine(sync_url)
 
+            # create_type=False enums must exist before create_all, or a fresh DB fails on the first enum column.
+            _ensure_enum_types(Base, engine)
+
             # Create only missing tables (never drop existing data)
             with engine.begin() as conn:
                 Base.metadata.create_all(conn, checkfirst=True)
@@ -433,7 +436,6 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
             # safe, fail-soft per object. Type changes / column removals still need
             # the manual scripts/rebuild_test_db.py full rebuild.
             try:
-                _ensure_enum_types(Base, engine)
                 _ensure_enum_values(Base, engine)
                 _reconcile_missing_columns(Base, engine)
             except Exception as e:  # noqa: BLE001 — heal is best-effort, never fatal
