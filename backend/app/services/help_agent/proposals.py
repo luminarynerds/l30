@@ -42,10 +42,11 @@ _MAX_REASON_LENGTH = 1000
 
 
 async def propose_change(
-    ctx: ToolContext, policy_id: int, field: str, new_value: int, reason: str
+    ctx: ToolContext, policy_id: object, field: object, new_value: object, reason: object
 ) -> HelpAgentProposal:
-    """Record a proposal. Flushes, never commits; the caller owns the transaction."""
-    if field not in WRITABLE_POLICY_FIELDS:
+    """Record a proposal. Flushes, never commits; the caller owns the transaction.
+    Arguments come straight from model tool input, so each is type-checked here."""
+    if not isinstance(field, str) or field not in WRITABLE_POLICY_FIELDS:
         raise ToolError("field_not_allowed")
     low, high = _RANGES[field]
     if (

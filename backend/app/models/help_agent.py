@@ -4,8 +4,10 @@
 
 import secrets
 import string
+from datetime import datetime
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column
 
 from ..core.database import Base
 
@@ -25,11 +27,17 @@ class HelpAgentPatronRef(Base):
 
     __tablename__ = "help_agent_patron_refs"
 
-    ref = Column(String(32), primary_key=True, default=_new_patron_ref)
-    conversation_id = Column(String(64), nullable=False, index=True)
-    staff_user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    patron_user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    ref: Mapped[str] = mapped_column(String(32), primary_key=True, default=_new_patron_ref)
+    conversation_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    staff_user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    patron_user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
 
 class HelpAgentProposal(Base):
@@ -37,19 +45,25 @@ class HelpAgentProposal(Base):
 
     __tablename__ = "help_agent_proposals"
 
-    id = Column(String(36), primary_key=True)
-    conversation_id = Column(String(64), nullable=False, index=True)
-    staff_user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    policy_id = Column(
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    conversation_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    staff_user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    policy_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("circulation_policy.id", ondelete="CASCADE"), nullable=False
     )
-    field = Column(String(40), nullable=False)
-    old_value = Column(Integer, nullable=False)
-    new_value = Column(Integer, nullable=False)
-    reason = Column(Text, nullable=False)
+    field: Mapped[str] = mapped_column(String(40), nullable=False)
+    old_value: Mapped[int] = mapped_column(Integer, nullable=False)
+    new_value: Mapped[int] = mapped_column(Integer, nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
     # awaiting_staff | applied | declined | failed
-    status = Column(String(20), nullable=False, default="awaiting_staff")
-    decided_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    decided_at = Column(DateTime(timezone=True), nullable=True)
-    audit_log_id = Column(Integer, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="awaiting_staff")
+    decided_by_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    audit_log_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

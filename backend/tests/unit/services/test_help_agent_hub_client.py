@@ -38,7 +38,8 @@ async def test_non_https_hub_is_refused_without_sending(url, caplog, monkeypatch
     finally:
         hub_logger.removeHandler(caplog.handler)
     assert seen == []
-    assert len([r for r in caplog.records if "must be https" in r.message]) == 1
+    # The same record can reach caplog twice (direct handler + root) when "app" still propagates.
+    assert len({id(r) for r in caplog.records if "must be https" in r.message}) == 1
 
 
 @pytest.mark.parametrize(

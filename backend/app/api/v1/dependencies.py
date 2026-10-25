@@ -134,10 +134,6 @@ def is_staff_or_admin(user: User) -> bool:
     return user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.LEGAL]
 
 
-def is_admin(user: User) -> bool:
-    return user.role in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
-
-
 def is_super_admin(user: User) -> bool:
     return user.role == UserRole.SUPER_ADMIN
 

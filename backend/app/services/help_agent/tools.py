@@ -122,7 +122,7 @@ async def get_notice_health(input: dict, ctx: ToolContext) -> dict:
     }
 
 
-def _money(value: Decimal | None) -> str:
+def _money(value: Any) -> str:
     return f"{Decimal(value if value is not None else 0):.2f}"
 
 
