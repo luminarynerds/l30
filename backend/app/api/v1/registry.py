@@ -1051,6 +1051,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     favorites = _lazy_import('app.api.v1.favorites')
     hub_infra = _lazy_import('app.api.v1.hub_infra')
     support = _lazy_import('app.api.v1.support')
+    help_agent = _lazy_import('app.api.v1.help_agent')
     work_relationships = _lazy_import('app.api.v1.work_relationships')
     series_management = _lazy_import('app.api.v1.series_management')
     postgres_search = _lazy_import('app.api.v1.postgres_search')
@@ -1068,6 +1069,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(favorites.router, prefix="/api/v1")
     app.include_router(hub_infra.router, prefix="/api/v1")
     app.include_router(support.router, prefix="/api/v1")
+    app.include_router(help_agent.router, prefix="/api/v1")
 
     # --- Admin: integrations status (read-only diagnostics) ---
     integrations = _lazy_import("app.api.v1.integrations")
