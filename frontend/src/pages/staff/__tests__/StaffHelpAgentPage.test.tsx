@@ -36,7 +36,7 @@ vi.mock('@/components/shells/AdminShell', () => ({
 }))
 
 vi.mock('@/api/staff-api/patrons', () => ({
-  searchPatronsSuggestions: vi.fn(async () => [
+  fetchPatronSuggestions: vi.fn(async () => [
     { id: 77, first_name: 'Jane', last_name: 'Smith', email: null, library_card: null },
   ]),
 }))
@@ -147,7 +147,7 @@ describe('StaffHelpAgentPage', () => {
     ).toBeInTheDocument()
     expect(screen.getByText(/uses Anthropic's Claude to answer\. Staff names and emails go to Luminary Nerds so we can reply\./)).toBeInTheDocument()
     expect(screen.getByText(/It never sends patron records\. Before anything leaves this server, messages with the full name of anyone in your library's records are blocked/)).toBeInTheDocument()
-    expect(screen.getByText(/Misspelled names and names of people not in your records aren't caught/)).toBeInTheDocument()
+    expect(screen.getByText(/common street-address formats are removed. Misspelled names, names typed without accents, and names of people not in your records aren't caught/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Not now' })).toBeInTheDocument()
     await expectNoViolations(container)
 
@@ -665,8 +665,8 @@ describe('patron picker announcements', () => {
   })
 
   it('announces an empty result and a failed search', async () => {
-    const { searchPatronsSuggestions } = await import('@/api/staff-api/patrons')
-    const mocked = vi.mocked(searchPatronsSuggestions)
+    const { fetchPatronSuggestions } = await import('@/api/staff-api/patrons')
+    const mocked = vi.mocked(fetchPatronSuggestions)
     const user = userEvent.setup()
     mocked.mockResolvedValueOnce([])
     const input = await openPicker(user)

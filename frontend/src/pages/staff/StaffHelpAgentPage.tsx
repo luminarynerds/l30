@@ -16,7 +16,7 @@ import { AdminShell } from '@/components/shells/AdminShell'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/i18n'
 import { ApiError } from '@/lib/api-client'
-import { searchPatronsSuggestions } from '@/api/staff-api/patrons'
+import { fetchPatronSuggestions } from '@/api/staff-api/patrons'
 import type { Patron } from '@/api/staff-api/patrons'
 import {
   acknowledgeHelpNotice,
@@ -581,13 +581,13 @@ function HelpChat({
     humanRef.current?.focus()
   }
 
-  // Patron picker: same suggestion search the staff patron screens use.
+  // Patron picker: same suggestion search the staff patron screens use, but errors reach the UI.
   useEffect(() => {
     if (!pickerOpen || !token || patronQuery.trim().length < 2) return
     let cancelled = false
     const timer = setTimeout(async () => {
       try {
-        const results = await searchPatronsSuggestions(token, patronQuery.trim())
+        const results = await fetchPatronSuggestions(token, patronQuery.trim())
         if (cancelled) return
         setPatronResults(results)
         setPatronSearch('done')

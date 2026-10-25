@@ -7,6 +7,7 @@ session is committed once at the end whatever the outcome, so minted patron
 refs and any proposals created along the way persist.
 """
 
+import asyncio
 import logging
 import time
 from collections.abc import Callable
@@ -117,10 +118,16 @@ async def run_turn(
             if remaining <= 0:
                 logger.warning("help turn passed its %ss deadline", TURN_DEADLINE_SECONDS)
                 break
-            response = await hub.post_turn(
-                {"conversation_id": conversation_id, **base, **payload},
-                timeout=min(HUB_TIMEOUT_SECONDS, remaining),
-            )
+            try:
+                # httpx applies its timeout per phase; this caps the whole request.
+                async with asyncio.timeout(remaining):
+                    response = await hub.post_turn(
+                        {"conversation_id": conversation_id, **base, **payload},
+                        timeout=min(HUB_TIMEOUT_SECONDS, remaining),
+                    )
+            except TimeoutError:
+                logger.warning("help turn passed its %ss deadline", TURN_DEADLINE_SECONDS)
+                break
             conversation_id = response["conversation_id"]
             status = response["status"]
             if status == "tool_calls":

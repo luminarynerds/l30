@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import asyncio
 import json
+import time
 import uuid
 
 import httpx
@@ -377,3 +379,19 @@ async def test_turn_deadline_shrinks_timeout_then_stops(db, staff, settings):
     assert all(t <= orchestrator.TURN_DEADLINE_SECONDS for t in timeouts)
     assert min(timeouts) < 20.0  # a late request got a shrunken timeout
     assert orchestrator.TURN_DEADLINE_SECONDS == 45
+
+
+async def test_turn_deadline_caps_a_slow_hub_request(db, staff, settings, monkeypatch):
+    from app.services.help_agent import orchestrator
+
+    monkeypatch.setattr(orchestrator, "TURN_DEADLINE_SECONDS", 0.2)
+
+    async def handle(request):
+        await asyncio.sleep(5)
+        return httpx.Response(200, json=REPLY)
+
+    hub = HubClient(settings, transport=httpx.MockTransport(handle))
+    started = time.monotonic()
+    out = await run_turn(db, staff, None, message="x", hub=hub)
+    assert out.status == "hub_unavailable"
+    assert time.monotonic() - started < 2

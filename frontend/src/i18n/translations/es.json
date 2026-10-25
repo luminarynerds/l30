@@ -18701,7 +18701,7 @@
     "contactAdmin": "Comuníquese con el administrador de L30.",
     "notice": {
       "title": "Antes de activar Obtener ayuda",
-      "body": "Obtener ayuda envía los chats de ayuda de su personal al soporte de Luminary Nerds, que usa Claude de Anthropic para responder. Los nombres y correos del personal llegan a Luminary Nerds para que podamos responderles. Nunca envía registros de usuarios. Antes de que algo salga de este servidor, se bloquean los mensajes con el nombre completo de cualquier persona en los registros de su biblioteca, y se eliminan los correos, números de teléfono, números de tarjeta y direcciones. No se detectan los nombres mal escritos ni los de personas que no están en sus registros, así que no incluya nombres de usuarios y use Preguntar sobre un usuario.",
+      "body": "Obtener ayuda envía los chats de ayuda de su personal al soporte de Luminary Nerds, que usa Claude de Anthropic para responder. Los nombres y correos del personal llegan a Luminary Nerds para que podamos responderles. Nunca envía registros de usuarios. Antes de que algo salga de este servidor, se bloquean los mensajes con el nombre completo de cualquier persona en los registros de su biblioteca, y se eliminan los correos, números de teléfono, números de tarjeta y los formatos comunes de dirección postal. No se detectan los nombres mal escritos, los nombres escritos sin acentos ni los de personas que no están en sus registros, así que no incluya nombres de usuarios y use Preguntar sobre un usuario.",
       "turnOn": "Activar",
       "notNow": "Ahora no",
       "failed": "No se pudo activar Obtener ayuda. Intente de nuevo.",

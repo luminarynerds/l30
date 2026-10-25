@@ -18700,7 +18700,7 @@
     "contactAdmin": "Contact your L30 administrator.",
     "notice": {
       "title": "Before you turn on Get help",
-      "body": "Get help sends your staff's help chats to Luminary Nerds support, which uses Anthropic's Claude to answer. Staff names and emails go to Luminary Nerds so we can reply. It never sends patron records. Before anything leaves this server, messages with the full name of anyone in your library's records are blocked, and emails, phone numbers, card numbers and street addresses are removed. Misspelled names and names of people not in your records aren't caught, so leave patron names out and use Ask about a patron instead.",
+      "body": "Get help sends your staff's help chats to Luminary Nerds support, which uses Anthropic's Claude to answer. Staff names and emails go to Luminary Nerds so we can reply. It never sends patron records. Before anything leaves this server, messages with the full name of anyone in your library's records are blocked, and emails, phone numbers, card numbers and common street-address formats are removed. Misspelled names, names typed without accents, and names of people not in your records aren't caught, so leave patron names out and use Ask about a patron instead.",
       "turnOn": "Turn on",
       "notNow": "Not now",
       "failed": "Couldn't turn on Get help. Try again.",

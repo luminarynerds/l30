@@ -701,20 +701,25 @@ export async function searchPatrons(
 }
 
 // Quick search for autocomplete suggestions (limited results)
+// Same as searchPatronsSuggestions, but a failed request throws so callers can show an error.
+export async function fetchPatronSuggestions(token: string, query: string): Promise<Patron[]> {
+  if (!query || query.length < 2) return []
+
+  const params = new URLSearchParams()
+  params.set('search', query)
+  params.set('limit', '5')
+  params.set('offset', '0')
+
+  const response = await fetchApi<{ patrons: Patron[]; total_count: number }>(`/staff/patrons?${params}`, { token })
+  return response.patrons
+}
+
 export async function searchPatronsSuggestions(
   token: string,
   query: string
 ): Promise<Patron[]> {
   try {
-    if (!query || query.length < 2) return []
-
-    const params = new URLSearchParams()
-    params.set('search', query)
-    params.set('limit', '5')
-    params.set('offset', '0')
-
-    const response = await fetchApi<{ patrons: Patron[]; total_count: number }>(`/staff/patrons?${params}`, { token })
-    return response.patrons
+    return await fetchPatronSuggestions(token, query)
   } catch {
     return []
   }
