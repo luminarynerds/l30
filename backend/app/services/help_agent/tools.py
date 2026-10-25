@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import Result, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.authorization import (
@@ -84,8 +84,9 @@ async def _resolve_patron(input: dict, ctx: ToolContext) -> User:
 
 async def get_notice_health(input: dict, ctx: ToolContext) -> dict:
     cutoff = datetime.now(timezone.utc) - timedelta(days=7)
-    error_type = func.coalesce(FailedNotificationRecord.error_type, "unknown")
-    recent = FailedNotificationRecord.created_at >= cutoff
+    # Any: the legacy Column-style model types these comparisons as plain bool.
+    error_type: Any = func.coalesce(FailedNotificationRecord.error_type, "unknown")
+    recent: Any = FailedNotificationRecord.created_at >= cutoff
 
     # Only these columns are ever selected: never recipient_hint or recipient_hash.
     groups = await ctx.db.execute(
@@ -94,9 +95,9 @@ async def get_notice_health(input: dict, ctx: ToolContext) -> dict:
         .group_by(FailedNotificationRecord.template_name, error_type)
         .order_by(func.count().desc(), FailedNotificationRecord.template_name)
     )
-    failures = []
+    failures: list[dict[str, Any]] = []
     for template_name, etype, count in groups.all():
-        newest = await ctx.db.execute(
+        newest: Result[Any] = await ctx.db.execute(
             select(FailedNotificationRecord.error_message)
             .where(
                 recent,

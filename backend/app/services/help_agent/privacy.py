@@ -111,7 +111,7 @@ async def contains_patron_name(text: str, db: AsyncSession) -> bool:
     # One array parameter, not one bind per hash: long input would otherwise
     # pass asyncpg's 32,767-parameter limit.
     hashes = cast(list(spans), ARRAY(String))
-    rows = await db.execute(
+    rows: Any = await db.execute(
         select(User.first_name_hash, User.last_name_hash).where(
             User.first_name_hash == any_(hashes), User.last_name_hash == any_(hashes)
         )
