@@ -384,7 +384,7 @@ export default function CatalogPage(): React.ReactElement {
         />
 
         {/* Results area */}
-        <main className="flex-1 min-w-0" id="results-top" ref={resultsRef}>
+        <div className="flex-1 min-w-0" id="results-top" ref={resultsRef}>
 
           {/* Readers'-advisory shelf banner -- only when ?shelf= present */}
           {shelfSlug && <ShelfBanner slug={shelfSlug} onClear={clearShelf} />}
@@ -515,6 +515,9 @@ export default function CatalogPage(): React.ReactElement {
           )}
 
           {/* Results or Loading/Error/Empty states */}
+          {(activeQuery || hasActiveFilters) && (
+            <h2 className="sr-only">{t('aria.catalogResultsList.catalogResults')}</h2>
+          )}
           <CatalogResultsList
             filteredItems={filteredItems}
             viewMode={resolvedViewMode}
@@ -564,7 +567,7 @@ export default function CatalogPage(): React.ReactElement {
               hasData={!!data}
             />
           )}
-        </main>
+        </div>
       </div>
     </div>
   )

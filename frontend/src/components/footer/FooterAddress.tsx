@@ -40,6 +40,7 @@ export function FooterAddress() {
 
   const phoneHref = branding.phone ? `tel:${branding.phone.replace(/[^+\d]/g, '')}` : ''
   const showAddress = Boolean(branding.address_line1 || branding.address_line2 || branding.city)
+  const statusLabel = t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText
 
   return (
     <address className="not-italic">
@@ -47,6 +48,7 @@ export function FooterAddress() {
       <div className="flex items-center gap-2 mt-2">
         <Link
           to="/branches#hours"
+          aria-label={`${t('navigation.hoursAndLocations')}: ${statusLabel}`}
           className="group inline-flex items-center gap-1.5 rounded min-h-[44px] min-w-[44px] px-2 -mx-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
         >
           <span
@@ -60,7 +62,7 @@ export function FooterAddress() {
               className={`w-1.5 h-1.5 rounded-full ${libraryStatus.isOpen ? 'bg-status-success-400' : 'bg-brand-300'}`}
               aria-hidden="true"
             />
-            {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
+            {statusLabel}
           </span>
         </Link>
       </div>
