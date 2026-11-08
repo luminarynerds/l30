@@ -20,6 +20,7 @@ export const mockUser: User = {
   email: 'test@example.com',
   first_name: 'Test',
   last_name: 'User',
+  pronouns: null,
   library_card: 'LSC000001',
   role: 'patron' as const,
   is_active: true,

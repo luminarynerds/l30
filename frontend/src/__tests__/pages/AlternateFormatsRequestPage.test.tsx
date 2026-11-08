@@ -33,7 +33,7 @@ vi.mock('@/lib/sentry-lazy', () => ({
 
 import AlternateFormatsRequestPage from '@/pages/AlternateFormatsRequestPage'
 
-const fetchMock = vi.fn(() =>
+const fetchMock = vi.fn((): Promise<{ ok: boolean; json: () => Promise<unknown> }> =>
   Promise.resolve({ ok: true, json: () => Promise.resolve({}) }),
 )
 global.fetch = fetchMock as unknown as typeof fetch

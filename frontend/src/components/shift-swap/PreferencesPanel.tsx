@@ -40,10 +40,6 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
   const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
   const shiftTypes = ['opening', 'closing', 'mid_day', 'full_day', 'partial']
 
-  useEffect(() => {
-    loadPreferences()
-  }, [])
-
   const loadPreferences = async () => {
     try {
       setLoading(true)
@@ -55,6 +51,11 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    loadPreferences()
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

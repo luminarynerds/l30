@@ -43,7 +43,7 @@ vi.mock('@/api/annual-reports-api', () => ({
 
 import ReportDetailsModal from '../ReportDetailsModal'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 const baseReport = {
   id: 7,
   fiscal_year: 2025,
@@ -99,9 +99,10 @@ describe('ReportDetailsModal — certify flow', () => {
       validated_by_id: 1,
     })
     const onRefresh = vi.fn().mockResolvedValue(undefined)
+    const report = Object.freeze({ ...baseReport })
 
     render(
-      <ReportDetailsModal report={baseReport} onClose={vi.fn()} onRefresh={onRefresh} />
+      <ReportDetailsModal report={report} onClose={vi.fn()} onRefresh={onRefresh} />
     )
     const user = userEvent.setup()
 
@@ -109,6 +110,9 @@ describe('ReportDetailsModal — certify flow', () => {
 
     await waitFor(() => expect(certifyMock).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(onRefresh).toHaveBeenCalled())
+    expect(screen.getByText('Status: Validated')).toBeInTheDocument()
+    expect(report.status).toBe('generated')
+    expect(report.is_validated).toBe(false)
   })
 
   it('surfaces persisted report.validation_errors on open', () => {

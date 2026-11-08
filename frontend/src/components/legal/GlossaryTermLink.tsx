@@ -31,7 +31,7 @@ export default function GlossaryTermLink({
 
       // Check if there's enough space below
       if (triggerRect.bottom + popoverRect.height + 10 > window.innerHeight) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- positions popover from measured DOM rects; cannot be derived during render
+
         setPosition('top')
       } else {
         setPosition('bottom')

@@ -54,7 +54,7 @@ export function OverviewView({
         : next === "empty"
           ? t("admin.adminLinkHealth.announceOverviewClean")
           : t("admin.adminLinkHealth.announceOverviewSummary", { broken: brokenLinks.length, alerts: alerts.length })
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- AT live region is an external side effect; ref guard prevents cascading
+
       setAnnouncement(msg)
     }
   }, [hasError, brokenLinks.length, alerts.length, t])

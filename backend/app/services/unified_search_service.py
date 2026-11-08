@@ -249,6 +249,8 @@ class UnifiedSearchService:
         year_max: int | None = None,
         min_lexile: int | None = None,
         max_lexile: int | None = None,
+        min_pages: int | None = None,
+        max_pages: int | None = None,
         language: list[str] | None = None,
         sort_by: str | None = None,
         sort_direction: str | None = None,
@@ -282,6 +284,8 @@ class UnifiedSearchService:
                 or bool(location)
                 or min_lexile is not None
                 or max_lexile is not None
+                or min_pages is not None
+                or max_pages is not None
                 or language
             )
             if indie_cannot_filter:
@@ -298,6 +302,7 @@ class UnifiedSearchService:
                         query, formats, limit + offset,
                         year_min=year_min, year_max=year_max,
                         min_lexile=min_lexile, max_lexile=max_lexile,
+                        min_pages=min_pages, max_pages=max_pages,
                         language=language,
                         available_only=available_only,
                         sort_by=sort_by,
@@ -402,6 +407,8 @@ class UnifiedSearchService:
         year_max: int | None = None,
         min_lexile: int | None = None,
         max_lexile: int | None = None,
+        min_pages: int | None = None,
+        max_pages: int | None = None,
         language: list[str] | None = None,
         available_only: bool = False,
         sort_by: str | None = None,
@@ -436,6 +443,8 @@ class UnifiedSearchService:
                 year_max=year_max,
                 min_lexile=min_lexile,
                 max_lexile=max_lexile,
+                min_pages=min_pages,
+                max_pages=max_pages,
                 language=language,
                 status=ItemStatus.available if available_only else None,
                 publisher=publisher,

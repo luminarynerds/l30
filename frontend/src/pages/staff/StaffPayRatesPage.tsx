@@ -53,11 +53,6 @@ export default function StaffPayRatesPage() {
     notes: "",
   })
 
-  useEffect(() => {
-    if (!token) return
-    void loadCurrent()
-  }, [token])
-
   const loadCurrent = async () => {
     setLoadingCurrent(true)
     setErr(null)
@@ -71,6 +66,12 @@ export default function StaffPayRatesPage() {
       setLoadingCurrent(false)
     }
   }
+
+
+  useEffect(() => {
+    if (!token) return
+    void loadCurrent()
+  }, [token])
 
   const loadHistory = async (staffId: number) => {
     setLoadingHistory(true)

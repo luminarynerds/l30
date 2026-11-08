@@ -23,7 +23,7 @@ async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False
 
 
 def get_board_meetings():
-    """Generate board meetings - past and upcoming."""
+    """Generate representative public meetings and a multi-year archive."""
     now = datetime.now(timezone.utc)
 
     # Helper to create meeting datetime at specific time
@@ -135,6 +135,49 @@ def get_board_meetings():
         },
     ]
 
+    # A stable, public archive large enough to exercise clients that paginate at
+    # 50 records. Meetings are held on the second Tuesday of each month; selected
+    # cancellations remain posted as part of the public record.
+    cancelled_months = {
+        (2020, 4): "Cancelled during the public health emergency.",
+        (2021, 2): "Cancelled due to severe winter weather.",
+        (2024, 1): "Cancelled due to unsafe travel conditions.",
+    }
+    archive_meetings = []
+    for year in range(2019, 2025):
+        for month in range(1, 13):
+            first = datetime(year, month, 1, tzinfo=timezone.utc)
+            days_to_tuesday = (1 - first.weekday()) % 7
+            meeting_date = first + timedelta(days=days_to_tuesday + 7)
+            start = meeting_date.replace(hour=18)
+            cancellation_reason = cancelled_months.get((year, month))
+            archive_meetings.append(
+                {
+                    "meeting_type": "regular",
+                    "title": f"Regular Board Meeting - {meeting_date.strftime('%B %Y')}",
+                    "description": (
+                        "Monthly public meeting of the Library Board of Trustees, "
+                        "including approval of prior minutes, financial reports, "
+                        "the library director's report, and public comment."
+                    ),
+                    "scheduled_date": start,
+                    "start_time": start,
+                    "end_time": start + timedelta(hours=2),
+                    "location": "Main Branch - Community Room",
+                    "is_virtual": False,
+                    "virtual_meeting_url": None,
+                    "is_cancelled": cancellation_reason is not None,
+                    "cancellation_reason": cancellation_reason,
+                    "notice_status": "posted",
+                }
+            )
+
+    meetings.extend(archive_meetings)
+
+    # Seeded public-page examples should be visible without privileged access.
+    for meeting in meetings:
+        meeting.setdefault("notice_status", "posted")
+
     return meetings
 
 
@@ -150,7 +193,7 @@ async def seed_board_meetings():
         # First, get a valid user ID for created_by_id (required field)
         async with async_session() as session:
             result = await session.execute(
-                text("SELECT id FROM users WHERE role IN ('ADMIN', 'STAFF') LIMIT 1")
+                text("SELECT id FROM users WHERE role IN ('admin', 'staff') LIMIT 1")
             )
             row = result.fetchone()
             if not row:
@@ -164,7 +207,7 @@ async def seed_board_meetings():
                 await session.execute(
                     text("""
                         INSERT INTO users (email, hashed_password, role, is_active, created_at)
-                        VALUES ('admin@lsclibrary.org', 'placeholder', 'ADMIN', true, NOW())
+                        VALUES ('admin@lsclibrary.org', 'placeholder', 'admin', true, NOW())
                         ON CONFLICT (email) DO NOTHING
                     """)
                 )
@@ -193,10 +236,12 @@ async def seed_board_meetings():
                         INSERT INTO board_meetings
                         (meeting_type, title, description, scheduled_date, start_time, end_time,
                          location, is_virtual, virtual_meeting_url, is_cancelled, cancellation_reason,
+                         notice_status,
                          created_by_id)
                         VALUES
                         (:meeting_type, :title, :description, :scheduled_date, :start_time, :end_time,
                          :location, :is_virtual, :virtual_meeting_url, :is_cancelled, :cancellation_reason,
+                         :notice_status,
                          :created_by_id)
                     """),
                     {
@@ -211,6 +256,7 @@ async def seed_board_meetings():
                         "virtual_meeting_url": meeting.get("virtual_meeting_url"),
                         "is_cancelled": meeting["is_cancelled"],
                         "cancellation_reason": meeting.get("cancellation_reason"),
+                        "notice_status": meeting["notice_status"],
                         "created_by_id": created_by_id,
                     }
                 )

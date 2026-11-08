@@ -80,7 +80,7 @@ export function usePatronSearch(token: string | null): UsePatronSearchReturn {
     setPatronQuery("")
     addToRecent(patron)
     if (onSelect) onSelect()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [addToRecent])
 
   const clearPatron = useCallback(() => {

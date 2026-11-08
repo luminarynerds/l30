@@ -43,10 +43,6 @@ export default function SupportTicketsPage() {
   const [total, setTotal] = useState(0)
   const [statusFilter, setStatusFilter] = useState('')
 
-  useEffect(() => {
-    fetchTickets()
-  }, [statusFilter])
-
   const fetchTickets = async () => {
     setLoading(true)
     try {
@@ -64,6 +60,11 @@ export default function SupportTicketsPage() {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    fetchTickets()
+  }, [statusFilter])
 
   return (
     <AdminShell

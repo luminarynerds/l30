@@ -42,7 +42,7 @@ export function usePatronKeyboardShortcuts(config: KeyboardShortcutsConfig): voi
   const configRef = useRef(config)
   useEffect(() => { configRef.current = config; }, [config])
 
-  // eslint-disable-next-line complexity
+
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
     if (!enabled) return
 

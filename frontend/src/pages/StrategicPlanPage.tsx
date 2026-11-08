@@ -128,11 +128,6 @@ export default function StrategicPlanPage() {
     priority: 3
   });
 
-  useEffect(() => {
-    fetchData();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -149,6 +144,12 @@ export default function StrategicPlanPage() {
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    fetchData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const toggleGoal = (goalId: number) => {
     setExpandedGoals(prev =>

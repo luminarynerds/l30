@@ -117,6 +117,8 @@ async def unified_search(
     year_max: int | None = Query(None, description="Maximum publication year"),
     min_lexile: int | None = Query(None, ge=-400, le=2000, description="Minimum Lexile measure"),
     max_lexile: int | None = Query(None, ge=-400, le=2000, description="Maximum Lexile measure"),
+    min_pages: int | None = Query(None, ge=1, description="Minimum page count"),
+    max_pages: int | None = Query(None, ge=1, description="Maximum page count"),
     language: list[str] = Query(
         default=[],
         description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select, OR within group. Max 20.",
@@ -176,6 +178,8 @@ async def unified_search(
     """
     if len(language) > 20:
         raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
+    if min_pages is not None and max_pages is not None and min_pages > max_pages:
+        raise HTTPException(status_code=400, detail="min_pages cannot exceed max_pages")
     for name, vals in (("subject_facets", subject_facets), ("author_facets", author_facets), ("series_facets", series_facets)):
         if len(vals) > 20:
             raise HTTPException(status_code=400, detail=f"{name} is capped at 20 entries per request")
@@ -223,6 +227,8 @@ async def unified_search(
         year_max=year_max,
         min_lexile=min_lexile,
         max_lexile=max_lexile,
+        min_pages=min_pages,
+        max_pages=max_pages,
         language=language or None,
         sort_by=sort_by,
         sort_direction=sort_direction,

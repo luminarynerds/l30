@@ -18,10 +18,6 @@ export default function AdminMigrationWizardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    loadHistory()
-  }, [])
-
   const loadHistory = async () => {
     try {
       setLoading(true)
@@ -34,6 +30,11 @@ export default function AdminMigrationWizardPage() {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    loadHistory()
+  }, [])
 
   const getStatusColor = (status: string) => {
     switch (status) {

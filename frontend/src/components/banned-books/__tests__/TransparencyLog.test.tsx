@@ -149,7 +149,7 @@ describe('TransparencyLog', () => {
     fireEvent.change(outcomeSelect, { target: { value: 'removed' } })
 
     await waitFor(() => {
-      const lastCall = mockedGetPublicChallenges.mock.calls.at(-1)![0]
+      const lastCall = mockedGetPublicChallenges.mock.calls.slice(-1)[0]![0]
       expect(lastCall.outcome).toBe('removed')
     })
 
@@ -157,7 +157,7 @@ describe('TransparencyLog', () => {
     fireEvent.click(resetButton)
 
     await waitFor(() => {
-      const lastCall = mockedGetPublicChallenges.mock.calls.at(-1)![0]
+      const lastCall = mockedGetPublicChallenges.mock.calls.slice(-1)[0]![0]
       expect(lastCall.outcome).toBeUndefined()
       expect(lastCall.year).toBeUndefined()
       expect(lastCall.reason).toBeUndefined()
@@ -183,7 +183,7 @@ describe('TransparencyLog', () => {
 
     fireEvent.click(nextButton)
     await waitFor(() => {
-      const lastCall = mockedGetPublicChallenges.mock.calls.at(-1)![0]
+      const lastCall = mockedGetPublicChallenges.mock.calls.slice(-1)[0]![0]
       expect(lastCall.page).toBe(2)
     })
     // "Page 2 of 3" is announced.

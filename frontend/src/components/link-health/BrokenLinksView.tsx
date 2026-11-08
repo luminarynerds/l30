@@ -39,7 +39,7 @@ export function BrokenLinksView({ brokenLinks, sourceFilter, hasError, onSourceF
         : next === "empty"
           ? t("admin.adminLinkHealth.announceNoBrokenLinks")
           : t("admin.adminLinkHealth.announceBrokenLinkCount", { count: brokenLinks.length })
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- AT live region is an external side effect; ref guard prevents cascading
+
       setAnnouncement(msg)
     }
   }, [hasError, brokenLinks.length, t])

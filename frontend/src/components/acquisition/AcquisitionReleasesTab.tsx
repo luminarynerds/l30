@@ -31,7 +31,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
   const [detailRelease, setDetailRelease] = useState<LibrarianRelease | null>(null)
   const [showPOModal, setShowPOModal] = useState(false)
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (!detailRelease) return
     const updated = r.releases.find((rel) => rel.book.id === detailRelease.book.id)

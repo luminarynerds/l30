@@ -52,10 +52,6 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
   const [error, setError] = useState<string | null>(null);
   const [showLinkForm, setShowLinkForm] = useState(false);
 
-  useEffect(() => {
-    fetchHouseholdData();
-  }, []);
-
   const fetchHouseholdData = async () => {
     setLoading(true);
     setError(null);
@@ -69,6 +65,11 @@ export const FamilyOverview: React.FC<FamilyOverviewProps> = ({ onClose }) => {
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    fetchHouseholdData();
+  }, []);
 
   if (loading) {
     return (

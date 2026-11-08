@@ -86,18 +86,6 @@ export default function SchoolImpactReportingPage() {
   const [view, setView] = useState<'detail' | 'comparison'>('detail')
   const [exportFormat, setExportFormat] = useState<'pdf' | 'csv'>('pdf')
 
-  useEffect(() => {
-    fetchSchools()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    if (selectedSchoolId) {
-      fetchImpactReport()
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSchoolId])
-
   const fetchSchools = async () => {
     try {
       const data = await fetchApi('/school-partnerships/schools')
@@ -111,6 +99,12 @@ export default function SchoolImpactReportingPage() {
       toast.error(t('errors.failedToLoadSchools') || 'Failed to load schools')
     }
   }
+
+
+  useEffect(() => {
+    fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const fetchImpactReport = async () => {
     if (!selectedSchoolId) return
@@ -157,6 +151,14 @@ export default function SchoolImpactReportingPage() {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchImpactReport()
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSchoolId])
 
   const fetchComparisonReport = async () => {
     setLoading(true)

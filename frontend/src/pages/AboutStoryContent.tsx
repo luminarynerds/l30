@@ -110,10 +110,6 @@ export default function AboutStoryContent() {
   const [data, setData] = useState<OurStoryData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchStory();
-  }, []);
-
   const fetchStory = async () => {
     try {
       const res = await api.get(`${API_BASE}/strategic/our-story`);
@@ -124,6 +120,11 @@ export default function AboutStoryContent() {
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    fetchStory();
+  }, []);
 
   if (loading) {
     return (

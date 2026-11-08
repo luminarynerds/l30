@@ -19,13 +19,15 @@ export default function RubricDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'view' | 'assessments'>('view');
 
-  useEffect(() => {
-    if (rubricId) {
-      loadRubric();
-      loadAssessments();
+  const loadAssessments = async () => {
+    try {
+      const data = await rubricsApi.listAssessments(Number(rubricId));
+      setAssessments(data);
+    } catch {
+      // User might not be logged in, which is fine - silently skip loading assessments
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rubricId]);
+  };
+
 
   const loadRubric = async () => {
     try {
@@ -39,14 +41,14 @@ export default function RubricDetailPage() {
     }
   };
 
-  const loadAssessments = async () => {
-    try {
-      const data = await rubricsApi.listAssessments(Number(rubricId));
-      setAssessments(data);
-    } catch {
-      // User might not be logged in, which is fine - silently skip loading assessments
+
+  useEffect(() => {
+    if (rubricId) {
+      loadRubric();
+      loadAssessments();
     }
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rubricId]);
 
   const handleExportCSV = () => {
     if (!rubric) return;

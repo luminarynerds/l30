@@ -75,6 +75,21 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
     estimated_items_affected: undefined as number | undefined,
   })
 
+  const loadProjects = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      // In real implementation, would fetch from API
+      setProjects([])
+    } catch (error: unknown) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error(t('emergencyOperationsRecovery.failedToLoadRecoveryProjects'))
+    } finally {
+      setIsLoading(false)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+
   useEffect(() => {
     if (!isAuthenticated) {
       navigate("/login")
@@ -89,20 +104,6 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
     loadProjects()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
-
-  const loadProjects = useCallback(async () => {
-    try {
-      setIsLoading(true)
-      // In real implementation, would fetch from API
-      setProjects([])
-    } catch (error: unknown) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(t('emergencyOperationsRecovery.failedToLoadRecoveryProjects'))
-    } finally {
-      setIsLoading(false)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   const handleCreateProject = async () => {
     if (!form.project_name.trim() || !form.disaster_type || !form.disaster_date) {

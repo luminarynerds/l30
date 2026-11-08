@@ -138,13 +138,14 @@ async def _make_meeting(
     has_executive_session: bool = False,
     executive_session_reason: str | None = None,
     agenda_published: bool = False,
+    is_cancelled: bool = False,
     title: str = "Regression Meeting",
 ) -> BoardMeeting:
     meeting = BoardMeeting(
         meeting_type="regular",
         title=title,
         scheduled_date=datetime.now(timezone.utc) + timedelta(days=7),
-        is_cancelled=False,
+        is_cancelled=is_cancelled,
         notice_status=notice_status,
         has_executive_session=has_executive_session,
         executive_session_reason=executive_session_reason,
@@ -191,6 +192,59 @@ async def test_unauthenticated_draft_meeting_excluded_from_list(client: AsyncCli
     assert response.status_code == 200
     ids = {m["id"] for m in response.json()}
     assert meeting.id not in ids
+
+
+async def test_public_list_includes_posted_cancelled_meeting_but_not_draft_cancelled_meeting(
+    client: AsyncClient, db_session: AsyncSession
+):
+    """Cancellation notices stay archive-visible only after their notice is public."""
+    posted = await _make_meeting(
+        db_session,
+        notice_status="posted",
+        is_cancelled=True,
+        title="Posted Cancelled Meeting",
+    )
+    draft = await _make_meeting(
+        db_session,
+        notice_status="draft",
+        is_cancelled=True,
+        title="Draft Cancelled Meeting",
+    )
+
+    response = await client.get("/api/v1/board/meetings?limit=100")
+
+    assert response.status_code == 200
+    meetings = {meeting["id"]: meeting for meeting in response.json()}
+    assert posted.id in meetings
+    assert meetings[posted.id]["is_cancelled"] is True
+    assert draft.id not in meetings
+
+
+async def test_public_meeting_list_applies_skip_after_ordering(
+    client: AsyncClient, db_session: AsyncSession
+):
+    """Page two must advance past page one instead of repeating it."""
+    newest = await _make_meeting(
+        db_session,
+        notice_status="posted",
+        title="Newest pagination meeting",
+    )
+    older = await _make_meeting(
+        db_session,
+        notice_status="posted",
+        title="Older pagination meeting",
+    )
+    newest.scheduled_date = datetime(2040, 2, 1, tzinfo=timezone.utc)
+    older.scheduled_date = datetime(2040, 1, 1, tzinfo=timezone.utc)
+    await db_session.commit()
+
+    first_page = await client.get("/api/v1/board/meetings?limit=1&skip=0")
+    second_page = await client.get("/api/v1/board/meetings?limit=1&skip=1")
+
+    assert first_page.status_code == 200
+    assert second_page.status_code == 200
+    assert [meeting["id"] for meeting in first_page.json()] == [newest.id]
+    assert [meeting["id"] for meeting in second_page.json()] == [older.id]
 
 
 async def test_unauthenticated_draft_meeting_agenda_404s(client: AsyncClient, db_session: AsyncSession):

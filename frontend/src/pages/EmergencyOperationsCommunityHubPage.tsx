@@ -98,6 +98,21 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
     activation_message: "",
   })
 
+  const loadHubs = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      const data = await emergencyOperationsAPI.communityResourceHub.getActiveHubs()
+      setHubs(data)
+    } catch (error: unknown) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error(t('emergencyOperationsCommunityHub.failedToLoadCommunityHubs'))
+    } finally {
+      setIsLoading(false)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+
   useEffect(() => {
     if (!isAuthenticated) {
       navigate("/login")
@@ -123,20 +138,6 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
-
-  const loadHubs = useCallback(async () => {
-    try {
-      setIsLoading(true)
-      const data = await emergencyOperationsAPI.communityResourceHub.getActiveHubs()
-      setHubs(data)
-    } catch (error: unknown) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(t('emergencyOperationsCommunityHub.failedToLoadCommunityHubs'))
-    } finally {
-      setIsLoading(false)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   const handleCreateHub = async () => {
     if (!form.hub_name.trim() || !form.location_description.trim()) {

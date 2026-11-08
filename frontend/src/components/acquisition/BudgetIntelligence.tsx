@@ -63,11 +63,6 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
   const [data, setData] = useState<IntelligenceResponse | null>(null)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    fetchIntelligence()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
-
   const fetchIntelligence = async () => {
     setLoading(true)
     try {
@@ -79,6 +74,12 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    fetchIntelligence()
+
+  }, [token])
 
   const formatDate = (dateStr: string | null): string => {
     if (!dateStr) return "N/A"

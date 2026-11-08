@@ -128,7 +128,7 @@ describe('StaffBlogPage — Trash view', () => {
 
     await waitFor(() => {
       const calls = mockGetAdminPosts.mock.calls
-      const lastCall = calls[calls.length - 1]
+      const lastCall = calls[calls.length - 1]!
       // signature: getAdminPosts(token, { status, q, page, per_page })
       expect(lastCall[1]).toMatchObject({ status: 'trash' })
     })

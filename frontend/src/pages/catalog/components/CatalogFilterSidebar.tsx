@@ -464,11 +464,14 @@ function FilterContent({
   }))
 
   // Build translated access options
+  const accessLabels = {
+    has_audio: t('catalog.filterOptions.hasAudio'),
+    visual_graphic: t('catalog.filterOptions.visualGraphic'),
+    short_gentle: t('catalog.filterOptions.shortGentle'),
+  }
   const translatedAccess = ACCESS_FILTERS.map(a => ({
     ...a,
-    label: a.value === 'has_audio' ? t('catalog.filterOptions.hasAudio')
-         : a.value === 'visual_graphic' ? t('catalog.filterOptions.visualGraphic')
-         : t('catalog.filterOptions.shortGentle'),
+    label: accessLabels[a.value],
   }))
 
   // Build translated topic options

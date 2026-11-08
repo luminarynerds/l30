@@ -120,10 +120,6 @@ export default function AdminAboutUsPage() {
   const [editingBio, setEditingBio] = useState<StaffBio | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null)
 
-  useEffect(() => {
-    fetchBios()
-  }, [])
-
   const fetchBios = async () => {
     try {
       setLoading(true)
@@ -135,6 +131,11 @@ export default function AdminAboutUsPage() {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    fetchBios()
+  }, [])
 
   const handleCreate = async (data: StaffBioCreate | StaffBioUpdate) => {
     try {

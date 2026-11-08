@@ -53,21 +53,6 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [offlineStatus, setOfflineStatus] = useState<any>(null)
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate("/login")
-      return
-    }
-
-    if (!["admin", "director", "super_admin", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
-      navigate("/")
-      return
-    }
-
-    loadDashboardData()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, user?.role, navigate])
-
   const loadDashboardData = useCallback(async () => {
     try {
       setIsLoading(true)
@@ -97,6 +82,22 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/login")
+      return
+    }
+
+    if (!["admin", "director", "super_admin", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
+      navigate("/")
+      return
+    }
+
+    loadDashboardData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, user?.role, navigate])
 
   if (authLoading || isLoading) {
     return (

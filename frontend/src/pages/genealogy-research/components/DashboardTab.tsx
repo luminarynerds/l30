@@ -43,11 +43,6 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
   const [dashboard, setDashboard] = useState<ProjectDashboard | null>(null)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    loadDashboard()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId])
-
   async function loadDashboard() {
     try {
       setLoading(true)
@@ -59,6 +54,12 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    loadDashboard()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId])
 
   if (loading || !dashboard) {
     return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin" /></div>

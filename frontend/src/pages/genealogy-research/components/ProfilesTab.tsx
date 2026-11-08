@@ -17,11 +17,6 @@ export default function DNATab({ projectId }: { projectId: number }) {
   }>>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    loadProfiles()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId])
-
   async function loadProfiles() {
     try {
       setLoading(true)
@@ -34,6 +29,12 @@ export default function DNATab({ projectId }: { projectId: number }) {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    loadProfiles()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId])
 
   if (loading) {
     return <div className="flex justify-center py-12"><Loader className="w-6 h-6 motion-safe:animate-spin" /></div>

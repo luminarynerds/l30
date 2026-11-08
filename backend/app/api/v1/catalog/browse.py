@@ -287,6 +287,8 @@ async def search_catalog(
     year_max: int | None = Query(None, description="Maximum publication year"),
     min_lexile: int | None = Query(None, ge=-400, le=2000, description="Min Lexile (inclusive)"),
     max_lexile: int | None = Query(None, ge=-400, le=2000, description="Max Lexile (inclusive)"),
+    min_pages: int | None = Query(None, ge=1, description="Minimum page count"),
+    max_pages: int | None = Query(None, ge=1, description="Maximum page count"),
     location: str | None = Query(None, description="Filter by location"),
     cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status"),
     sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level"),
@@ -327,6 +329,8 @@ async def search_catalog(
     """
     if min_lexile is not None and max_lexile is not None and min_lexile > max_lexile:
         raise HTTPException(status_code=400, detail="min_lexile cannot exceed max_lexile")
+    if min_pages is not None and max_pages is not None and min_pages > max_pages:
+        raise HTTPException(status_code=400, detail="min_pages cannot exceed max_pages")
     if len(language) > 20:
         raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
     if len(subject_facets) > 20:
@@ -353,6 +357,7 @@ async def search_catalog(
         item_types=item_types or None, status=status,
         year_min=year_min, year_max=year_max, location=location,
         min_lexile=min_lexile, max_lexile=max_lexile,
+        min_pages=min_pages, max_pages=max_pages,
         cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
         is_new=is_new, is_large_print=is_large_print,
         available_for_hold=available_for_hold,
@@ -1141,4 +1146,3 @@ async def get_hold_queue_info(
         "estimated_wait_days": estimated_wait_days,
         "total_copies": total_copies,
     }
-

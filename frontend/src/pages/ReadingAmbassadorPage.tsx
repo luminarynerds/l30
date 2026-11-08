@@ -53,20 +53,6 @@ export default function ReadingAmbassadorPage() {
 
   const fetchedRef = useRef(false)
 
-  useEffect(() => {
-    if (fetchedRef.current) return
-    fetchedRef.current = true
-    fetchSchools()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    if (selectedSchoolId) {
-      fetchCertifications()
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSchoolId])
-
   const fetchSchools = async () => {
     try {
       const data = await fetchApi('/school-partnerships/schools')
@@ -88,6 +74,14 @@ export default function ReadingAmbassadorPage() {
     }
   }
 
+
+  useEffect(() => {
+    if (fetchedRef.current) return
+    fetchedRef.current = true
+    fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const fetchCertifications = async () => {
     if (!selectedSchoolId) return
     setLoading(true)
@@ -103,6 +97,14 @@ export default function ReadingAmbassadorPage() {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchCertifications()
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSchoolId])
 
   const handleDownloadCertificate = async (certId: number) => {
     try {
