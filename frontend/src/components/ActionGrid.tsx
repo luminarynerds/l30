@@ -35,9 +35,9 @@ const ActionGrid: React.FC = () => {
   if (actions.length === 0) return null
 
   return (
-    <section className="">
+    <section>
       <div className="mb-6 md:mb-10">
-        <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream">
+        <h2 id="at-library-heading" className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream">
           {t('home.actionGrid.title')}
         </h2>
         <p className="text-sm md:text-base text-earth-600 dark:text-earth-400 mt-2">
@@ -45,17 +45,17 @@ const ActionGrid: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 md:gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
         {actions.map((action) => {
           const Icon = action.icon
           return (
             <Link
               key={action.titleKey}
               to={action.link}
-              className="flex items-center gap-4 p-5 md:p-6 rounded-xl bg-lsc-white dark:bg-earth-800/40 border border-lsc-border dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-lsc-rose/40 hover:bg-lsc-cream dark:hover:bg-earth-800/70 transition-colors duration-300 group"
+              className="flex min-h-[56px] min-w-0 items-center gap-3 py-3 border-b border-lsc-border dark:border-earth-700/30 text-lsc-dark dark:text-lsc-cream hover:text-sage-700 dark:hover:text-lsc-rose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 rounded-sm group"
             >
-              <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-900/30 flex items-center justify-center group-hover:bg-sage-50 dark:group-hover:bg-lsc-rose/10 transition-colors duration-500">
-                <Icon className="w-6 h-6 text-sage-700 dark:text-lsc-rose motion-safe:group-hover:scale-110 motion-safe:transition-transform duration-500" aria-hidden={true} />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center">
+                <Icon className="w-5 h-5 text-sage-700 dark:text-lsc-rose" aria-hidden={true} />
               </div>
               <span className="text-sm md:text-base font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:group-hover:text-lsc-rose transition-colors duration-500">
                 {t(action.titleKey)}

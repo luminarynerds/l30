@@ -91,7 +91,7 @@ export function PatronCommunicationTab({
       setTimeout(() => el.classList.remove("ring-2", "ring-lsc-rose"), 1500)
       onScrollComplete?.()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [scrollToNoteId, comm.communicationSubTab, comm.isLoadingCommunication, comm.patronNotes, onScrollComplete])
 
   if (!token) {

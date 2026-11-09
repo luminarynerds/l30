@@ -68,12 +68,6 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
   const [settings, setSettings] = useState<SystemSettings | null>(null)
   const [overdueNoticeDaysInput, setOverdueNoticeDaysInput] = useState('')
 
-  useEffect(() => { void loadSystems() }, [])
-
-  useEffect(() => {
-    if (selectedSystemId) void loadSettings(selectedSystemId)
-  }, [selectedSystemId])
-
   const loadSystems = async () => {
     try {
       const data = await api.get<LibrarySystem[]>(`${API_BASE}/branches/systems`)
@@ -84,6 +78,9 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
       toast.error(t('admin.adminSiteSettings.failedToLoadLibrarySystems'))
     }
   }
+
+
+  useEffect(() => { void loadSystems() }, [])
 
   const loadSettings = async (systemId: number) => {
     try {
@@ -98,6 +95,11 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    if (selectedSystemId) void loadSettings(selectedSystemId)
+  }, [selectedSystemId])
 
   const handleNumberChange = (field: keyof SystemSettings, value: string) => {
     if (!settings) return

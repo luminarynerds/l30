@@ -37,10 +37,6 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
   const [declineReason, setDeclineReason] = useState<{ [key: number]: string }>({});
   const [showDeclineForm, setShowDeclineForm] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetchPendingLinks();
-  }, []);
-
   const fetchPendingLinks = async () => {
     setLoading(true);
     setError(null);
@@ -55,6 +51,11 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    fetchPendingLinks();
+  }, []);
 
   const handleApprove = async (linkId: number) => {
     setProcessingId(linkId);

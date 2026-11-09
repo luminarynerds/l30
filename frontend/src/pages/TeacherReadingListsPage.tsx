@@ -65,19 +65,6 @@ export default function TeacherReadingListsPage() {
   const [filterGrade, setFilterGrade] = useState('')
   const [filterTopic, setFilterTopic] = useState('')
 
-  useEffect(() => {
-    fetchSchools()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    if (selectedSchoolId) {
-      fetchLists()
-      fetchListRequests()
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSchoolId])
-
   const fetchSchools = async () => {
     try {
       const data = await fetchApi('/school-partnerships/schools')
@@ -91,6 +78,24 @@ export default function TeacherReadingListsPage() {
       toast.error(t('teacherReadingLists.failedToLoadSchools'))
     }
   }
+
+
+  useEffect(() => {
+    fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const fetchListRequests = async () => {
+    if (!selectedSchoolId) return
+    try {
+      const data = await fetchApi(`/school-partnerships/schools/${selectedSchoolId}/reading-list-requests`)
+      const list = Array.isArray(data) ? data : (data?.requests ?? [])
+      setListRequests(list)
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+    }
+  }
+
 
   const fetchLists = async () => {
     if (!selectedSchoolId) return
@@ -107,6 +112,15 @@ export default function TeacherReadingListsPage() {
     }
   }
 
+
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchLists()
+      fetchListRequests()
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSchoolId])
+
   const fetchListItems = async (listId: number) => {
     try {
       const data = await fetchApi(`/school-partnerships/reading-lists/${listId}`)
@@ -114,17 +128,6 @@ export default function TeacherReadingListsPage() {
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('teacherReadingLists.failedToLoadReadingList'))
-    }
-  }
-
-  const fetchListRequests = async () => {
-    if (!selectedSchoolId) return
-    try {
-      const data = await fetchApi(`/school-partnerships/schools/${selectedSchoolId}/reading-list-requests`)
-      const list = Array.isArray(data) ? data : (data?.requests ?? [])
-      setListRequests(list)
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }
 

@@ -96,6 +96,28 @@ export default function StrategicAdminPage() {
     setDragOverGoalId(null);
   }, []);
 
+  const fetchPlanDetails = async (planId: number) => {
+    try {
+      const [planRes, milestonesRes] = await Promise.all([
+        api.get(`/api/v1/strategic/plans/${planId}`) as Promise<Plan>,
+        api.get(`/api/v1/strategic/plans/${planId}/milestones?include_private=true`) as Promise<{ items: Milestone[] }>,
+      ]);
+      setPlan(planRes);
+      setPlanForm({
+        ...planRes,
+        period_start: planRes.period_start?.split("T")[0] || "",
+        period_end: planRes.period_end?.split("T")[0] || "",
+        values: planRes.values || [],
+        history_timeline: planRes.history_timeline || [],
+      });
+      setGoals(planRes.goals || []);
+      setMilestones(milestonesRes?.items || []);
+    } catch (_err) {
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
+    }
+  };
+
+
   const handleDrop = useCallback(async (e: React.DragEvent, targetGoalId: number) => {
     e.preventDefault();
     setDragOverGoalId(null);
@@ -141,6 +163,26 @@ export default function StrategicAdminPage() {
     setDragOverGoalId(null);
   }, []);
 
+
+  const fetchPlans = async () => {
+    setLoading(true);
+    try {
+      const res = await api.get("/api/v1/strategic/plans") as { items: Plan[] };
+      setPlans(res.items);
+      if (res.items.length > 0) {
+        const active = res.items.find((p: Plan) => p.status === "active") || res.items[0];
+        if (active?.id) {
+          setSelectedPlanId(active.id);
+        }
+      }
+    } catch (_err) {
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
   useEffect(() => {
     if (!isAdmin) return;
     fetchPlans();
@@ -176,46 +218,6 @@ export default function StrategicAdminPage() {
     loadPlanDetails()
     return () => { cancelled = true }
   }, [selectedPlanId])
-
-
-  const fetchPlans = async () => {
-    setLoading(true);
-    try {
-      const res = await api.get("/api/v1/strategic/plans") as { items: Plan[] };
-      setPlans(res.items);
-      if (res.items.length > 0) {
-        const active = res.items.find((p: Plan) => p.status === "active") || res.items[0];
-        if (active?.id) {
-          setSelectedPlanId(active.id);
-        }
-      }
-    } catch (_err) {
-      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchPlanDetails = async (planId: number) => {
-    try {
-      const [planRes, milestonesRes] = await Promise.all([
-        api.get(`/api/v1/strategic/plans/${planId}`) as Promise<Plan>,
-        api.get(`/api/v1/strategic/plans/${planId}/milestones?include_private=true`) as Promise<{ items: Milestone[] }>,
-      ]);
-      setPlan(planRes);
-      setPlanForm({
-        ...planRes,
-        period_start: planRes.period_start?.split("T")[0] || "",
-        period_end: planRes.period_end?.split("T")[0] || "",
-        values: planRes.values || [],
-        history_timeline: planRes.history_timeline || [],
-      });
-      setGoals(planRes.goals || []);
-      setMilestones(milestonesRes?.items || []);
-    } catch (_err) {
-      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
-    }
-  };
 
   const savePlan = async () => {
     setSaving(true);

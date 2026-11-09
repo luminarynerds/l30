@@ -185,8 +185,8 @@ export default function FederatedSearchPage() {
 
       {/* ILL Detail Modal */}
       {selectedResult && !selectedResult.attribution?.some((a) => a.source === 'local-catalog') && (
-         
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+
+
         <ModalBackdrop onClose={() => setSelectedResult(null)} title="Interlibrary Loan Request">
 
           {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}

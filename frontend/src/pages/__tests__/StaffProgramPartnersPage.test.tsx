@@ -139,7 +139,7 @@ describe('StaffProgramPartnersPage', () => {
       () => {
         const calls = mockList.mock.calls
         expect(calls.length).toBeGreaterThan(initialCalls)
-        expect(calls.at(-1)![0].search).toBe('friends')
+        expect(calls[calls.length - 1]![0].search).toBe('friends')
       },
       { timeout: 2000 },
     )

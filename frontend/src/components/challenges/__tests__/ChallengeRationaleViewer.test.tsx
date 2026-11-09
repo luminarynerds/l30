@@ -76,7 +76,7 @@ describe('ChallengeRationaleViewer', () => {
   it('flags unanticipated challenge category', () => {
     render(
       <ChallengeRationaleViewer
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
         rationale={
           {
             ...baseRationale,

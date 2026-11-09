@@ -23,12 +23,8 @@ export interface ItemAvailabilityInfo {
  * to 50 ids per request, which comfortably covers a results page.
  */
 export function useAvailabilityMap(itemIds: number[]): Map<number, ItemAvailabilityInfo> {
-  const ids = useMemo(
-    () => [...new Set(itemIds)].sort((a, b) => a - b).slice(0, 50),
-    // join() gives a stable dependency for what is a fresh array each render
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [itemIds.join(',')],
-  )
+  // React Query hashes array keys by value, so a fresh array keeps the same cache entry.
+  const ids = [...new Set(itemIds)].sort((a, b) => a - b).slice(0, 50)
 
   const { data = [] } = useQuery({
     queryKey: ['batch-availability', ids],

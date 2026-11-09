@@ -34,15 +34,6 @@ export default function StaffManagementPage(): React.ReactElement {
   })
   const [deleteStaffConfirm, setDeleteStaffConfirm] = useState<{ id: number; name: string } | null>(null)
 
-  useEffect(() => {
-    if (!user || !['admin', 'super_admin'].includes(user.role)) {
-      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
-      return
-    }
-    loadStaff()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user])
-
   const loadStaff = async () => {
     if (!token) return
     setIsLoading(true)
@@ -55,6 +46,16 @@ export default function StaffManagementPage(): React.ReactElement {
       setIsLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    if (!user || !['admin', 'super_admin'].includes(user.role)) {
+      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
+      return
+    }
+    loadStaff()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
 
   const handleSearch = () => loadStaff()
 

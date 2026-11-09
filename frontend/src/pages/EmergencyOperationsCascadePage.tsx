@@ -44,6 +44,21 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
   const [contactForm, setContactForm] = useState(INITIAL_CONTACT_FORM)
   const [executeForm, setExecuteForm] = useState({ trigger_reason: "" })
 
+  const loadCascades = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      const data = await emergencyOperationsAPI.emergencyContact.getActiveCascades()
+      setCascades(data)
+    } catch (error: unknown) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error(t('emergencyOperationsCascade.failedToLoadCascades'))
+    } finally {
+      setIsLoading(false)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+
   useEffect(() => {
     if (!isAuthenticated) {
       navigate("/login")
@@ -58,20 +73,6 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
     loadCascades()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
-
-  const loadCascades = useCallback(async () => {
-    try {
-      setIsLoading(true)
-      const data = await emergencyOperationsAPI.emergencyContact.getActiveCascades()
-      setCascades(data)
-    } catch (error: unknown) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(t('emergencyOperationsCascade.failedToLoadCascades'))
-    } finally {
-      setIsLoading(false)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   const handleCreateCascade = async () => {
     if (!cascadeForm.cascade_name.trim()) {

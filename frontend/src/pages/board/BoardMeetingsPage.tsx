@@ -100,6 +100,7 @@ const MEETING_STATUSES = [
 
 const DEBOUNCE_MS = 300;
 const MS_PER_DAY = 86_400_000;
+const MEETINGS_PAGE_SIZE = 50;
 
 export default function BoardMeetingsPage() {
   const branding = useBranding()
@@ -110,9 +111,11 @@ export default function BoardMeetingsPage() {
   const [pastMeetings, setPastMeetings] = useState<BoardMeeting[]>([]);
   const [searchResults, setSearchResults] = useState<BoardMeeting[]>([]);
   const [searchTotal, setSearchTotal] = useState(0);
+  const [searchParamsSnapshot, setSearchParamsSnapshot] = useState<MeetingSearchParams>({});
 
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
+  const [searchLoadingMore, setSearchLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [retryKey, _setRetryKey] = useState(0);
 
@@ -153,8 +156,21 @@ export default function BoardMeetingsPage() {
 
     const fetchMeetings = async () => {
       try {
-        const data = await api.get(`${API_BASE}/board/meetings?limit=50`) as MeetingListResponse;
-        const meetings = extractMeetings(data);
+        const meetings: BoardMeeting[] = [];
+        const seenMeetingIds = new Set<number>();
+        let skip = 0;
+        while (true) {
+          const data = await api.get(
+            `${API_BASE}/board/meetings?limit=${MEETINGS_PAGE_SIZE}&skip=${skip}`,
+          ) as MeetingListResponse;
+          const page = extractMeetings(data);
+          const newMeetings = page.filter((meeting) => !seenMeetingIds.has(meeting.id));
+          if (newMeetings.length === 0 && page.length > 0) break;
+          newMeetings.forEach((meeting) => seenMeetingIds.add(meeting.id));
+          meetings.push(...newMeetings);
+          if (page.length < MEETINGS_PAGE_SIZE) break;
+          skip += page.length;
+        }
         const now = new Date();
         const upcoming = meetings.filter(
           (m: BoardMeeting) => {
@@ -197,9 +213,10 @@ export default function BoardMeetingsPage() {
   const runSearch = useCallback(async (params: MeetingSearchParams) => {
     setSearchLoading(true);
     try {
-      const response = await searchMeetings({ ...params, limit: 50 });
+      const response = await searchMeetings({ ...params, skip: 0, limit: MEETINGS_PAGE_SIZE });
       setSearchResults(response.results as BoardMeeting[]);
       setSearchTotal(response.total);
+      setSearchParamsSnapshot(params);
     } catch (_err) {
       Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
       setSearchResults([]);
@@ -208,6 +225,23 @@ export default function BoardMeetingsPage() {
       setSearchLoading(false);
     }
   }, [retryKey]);
+
+  const loadMoreSearchResults = async () => {
+    setSearchLoadingMore(true);
+    try {
+      const response = await searchMeetings({
+        ...searchParamsSnapshot,
+        skip: searchResults.length,
+        limit: MEETINGS_PAGE_SIZE,
+      });
+      setSearchResults((current) => [...current, ...(response.results as BoardMeeting[])]);
+      setSearchTotal(response.total);
+    } catch (_err) {
+      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
+    } finally {
+      setSearchLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
     if (!isSearchActive) {
@@ -537,6 +571,8 @@ export default function BoardMeetingsPage() {
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <a
             href={`${API_BASE}/board/meetings/calendar.ics`}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90"
           >
             <CalendarPlus className="h-4 w-4" aria-hidden="true" />
@@ -601,6 +637,8 @@ export default function BoardMeetingsPage() {
         <div className="flex items-center gap-2 mt-3">
           <a
             href={`${API_BASE}/board/meetings/calendar.ics`}
+            target="_blank"
+            rel="noopener noreferrer"
             title={t("boardMeetings.subscribeCalendarFeedTooltip", "Subscribe to calendar feed")}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
           >
@@ -609,6 +647,8 @@ export default function BoardMeetingsPage() {
           </a>
           <a
             href={`${API_BASE}/board/meetings/feed.xml`}
+            target="_blank"
+            rel="noopener noreferrer"
             title={t("boardMeetings.rssFeedTooltip", "RSS feed")}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
           >
@@ -798,11 +838,32 @@ export default function BoardMeetingsPage() {
               </button>
             </div>
           ) : (
-            <div className="grid gap-4">
-              {searchResults.map((meeting) => (
-                <MeetingCard key={meeting.id} meeting={meeting} />
-              ))}
-            </div>
+            <>
+              <p className="mb-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70" aria-live="polite">
+                {t("boardMeetings.showingSearchResults", "Showing {{shown}} of {{total}} meetings")
+                  .replace("{{shown}}", String(searchResults.length))
+                  .replace("{{total}}", String(searchTotal))}
+              </p>
+              <div className="grid gap-4">
+                {searchResults.map((meeting) => (
+                  <MeetingCard key={meeting.id} meeting={meeting} />
+                ))}
+              </div>
+              {searchResults.length < searchTotal && (
+                <div className="mt-6 text-center">
+                  <button
+                    type="button"
+                    onClick={loadMoreSearchResults}
+                    disabled={searchLoadingMore}
+                    className="min-h-11 px-5 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
+                  >
+                    {searchLoadingMore
+                      ? t("boardMeetings.loadingMoreMeetings", "Loading more meetings...")
+                      : t("boardMeetings.loadMoreMeetings", "Load more meetings")}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </section>
       ) : (

@@ -76,7 +76,7 @@ export default function AddUserModal({
     if (hasRequestedSchoolsRef.current) return
     hasRequestedSchoolsRef.current = true
     let cancelled = false
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot fetch trigger
+
     setIsLoadingSchools(true)
     listSchoolPartnersForTeacherCard(token)
       .then((rows) => {

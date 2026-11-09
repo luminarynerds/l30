@@ -96,7 +96,7 @@ describe("BlogListPage alternate feed links", () => {
     await waitFor(() => {
       const links = getAlternateLinks()
       expect(links).toHaveLength(1)
-      expect(links[0].getAttribute("href")).toBe("/api/v1/blog/feed")
+      expect(links[0]!.getAttribute("href")).toBe("/api/v1/blog/feed")
     })
   })
 

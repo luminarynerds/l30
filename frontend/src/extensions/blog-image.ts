@@ -4,6 +4,13 @@
  */
 import Image from "@tiptap/extension-image"
 
+declare module "@tiptap/extension-image" {
+  interface SetImageOptions {
+    /** Persisted by BlogImage for decorative images. */
+    role?: string
+  }
+}
+
 /**
  * BlogImage extends the stock @tiptap/extension-image with a `role` attribute
  * so decorative images can be inserted as `<img alt="" role="presentation">`.

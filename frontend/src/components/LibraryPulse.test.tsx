@@ -78,6 +78,14 @@ describe('LibraryPulse — Visit Us card', () => {
     expect(directions).toHaveAttribute('target', '_blank')
   })
 
+  it('uses the branch postal code and never sends missing address values to maps', () => {
+    render(<LibraryPulse {...baseProps} mainBranch={{ address_line1: '402 Creek Road', zip_code: 'L1R 1R3' }} openStatus={null} />)
+    const directions = screen.getByRole('link', { name: /get directions/i })
+    expect(decodeURIComponent(directions.getAttribute('href')!)).toContain('402 Creek Road, L1R 1R3')
+    expect(directions.getAttribute('href')).not.toMatch(/undefined|null/)
+    expect(screen.queryByText(/we.re closed now/i)).not.toBeInTheDocument()
+  })
+
   it('has no axe violations when open', async () => {
     const { container } = render(<LibraryPulse {...baseProps} openStatus={{ is_open: true, opens_at: '09:00', closes_at: '20:00' }} />)
     expect(await axe(container)).toHaveNoViolations()

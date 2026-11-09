@@ -137,16 +137,17 @@ describe('BannedBooksPage E2 CTA wiring', () => {
     }
   })
 
-  it('points the hero "Browse Banned Books in Our Catalog" CTA at the seeded program, not an empty subject query', async () => {
+  it('points the hero "Browse Banned Books in Our Catalog" CTA at a catalog search for the curated titles', () => {
     // Was /catalog?subject=banned+books -- no "banned books" subject facet
     // exists in the catalog (0 results live), so it pointed nowhere. The
-    // program's booklist tab is the real browse destination; see task-6
-    // brief. Href resolves once the BBW-program probe query settles.
+    // curated program titles are combined with the catalog's supported
+    // quoted-phrase OR syntax so the destination remains the catalog.
     render(wrap(<BannedBooksPage />))
-    await waitFor(() => {
-      const link = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
-      expect(link).toHaveAttribute('href', '/programs?q=Banned+Books+Week')
-    })
+    const link = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
+    expect(link.getAttribute('href')).toMatch(/^\/catalog\?q=/)
+    const query = new URLSearchParams(link.getAttribute('href')?.split('?')[1]).get('q')
+    expect(query).toContain('"Adventures of Huckleberry Finn"')
+    expect(query).toContain('"Uncle Tom\'s Cabin"')
   })
 
   it('renders the ALA frequently-challenged outbound link with safe target attrs', () => {
@@ -184,7 +185,7 @@ describe('BannedBooksPage E2 CTA wiring', () => {
       expect(joinLink).toHaveAttribute('href', '/programs')
     })
     const browseLink = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
-    expect(browseLink).toHaveAttribute('href', '/programs')
+    expect(browseLink.getAttribute('href')).toMatch(/^\/catalog\?q=/)
   })
 
   it('falls back to the plain programs list when the BBW program exists but has been deactivated', async () => {
@@ -221,7 +222,7 @@ describe('BannedBooksPage E2 CTA wiring', () => {
     const joinLink = screen.getByRole('link', { name: /Join Banned Books Week/i })
     expect(joinLink).toHaveAttribute('href', '/programs')
     const browseLink = screen.getByRole('link', { name: /Browse Banned Books in Our Catalog/i })
-    expect(browseLink).toHaveAttribute('href', '/programs')
+    expect(browseLink.getAttribute('href')).toMatch(/^\/catalog\?q=/)
   })
 
   it('renders "View in Catalog" link on challenge stories when catalog_item_id is set', async () => {

@@ -100,10 +100,25 @@ export default function CatalogLandingPanel({
 
   return (
     <div>
+      <div className="lg:hidden">
       <CatalogFormatChips
         activeFormat={activeFormat}
         onSelect={(format) => onBrowseFormat(format)}
       />
+      </div>
+      {hasData && filteredItems.length > 0 && (
+        <div className="mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
+          <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            {t('catalog.landing.everythingAvailable')}
+          </h2>
+          {viewMode === 'list' ? renderListItems() : renderGridItems()}
+        </div>
+      )}
+      {!effectiveQuietMode && <details className="mt-8 border-t border-lsc-border dark:border-earth-700 pt-4">
+        <summary className="cursor-pointer min-h-[44px] py-3 rounded text-base font-semibold text-sage-700 dark:text-lsc-rose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500">
+          {t('libraryExperience.browseCollections', 'Browse reading collections')}
+        </summary>
+        <div className="pt-4">
       {!effectiveQuietMode && (
         <RecentlyViewedRow showImages={effectiveShowImages} />
       )}
@@ -123,7 +138,7 @@ export default function CatalogLandingPanel({
               <Link
                 key={card.link}
                 to={card.link}
-                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <ExploreIcon name={card.icon} />
                 <div>
@@ -157,7 +172,7 @@ export default function CatalogLandingPanel({
               <Link
                 key={list.id}
                 to={`/public-reading-lists/${list.id}`}
-                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-rose/50 hover:shadow-sm transition-[border-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <Bookmark className="w-5 h-5 text-lsc-rose flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="min-w-0">
@@ -176,14 +191,9 @@ export default function CatalogLandingPanel({
         </div>
       )}
 
-      {hasData && filteredItems.length > 0 && (
-        <div className="mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-            {t('catalog.landing.everythingAvailable')}
-          </h2>
-          {viewMode === 'list' ? renderListItems() : renderGridItems()}
+
         </div>
-      )}
+      </details>}
     </div>
   )
 }

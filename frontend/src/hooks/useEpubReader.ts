@@ -124,6 +124,36 @@ export function useEpubReader({ ebookId, settings }: UseEpubReaderArgs): UseEpub
     writeTimerRef.current = setTimeout(flushProgress, 1500)
   }, [flushProgress])
 
+  // ---- live re-theme when accessibility settings change ----
+  const applyTheme = useCallback(() => {
+    const rendition = renditionRef.current
+    if (!rendition) return
+    const pal = PALETTE[settings.theme] ?? PALETTE.light
+    const bodyRules: Record<string, string> = {
+      color: `${pal.color} !important`,
+      background: `${pal.background} !important`,
+      'line-height': `${LINE_HEIGHT[settings.lineSpacing]} !important`,
+      'letter-spacing': `${LETTER_SPACING[settings.letterSpacingBody]} !important`,
+    }
+    if (settings.dyslexiaFont) {
+      bodyRules['font-family'] = "'Atkinson Hyperlegible', system-ui, sans-serif !important"
+    }
+    // Fresh theme name each time so stale overrides (e.g. an old font-family)
+    // don't linger when a setting is toggled back off.
+    const name = `l30-${themeCounterRef.current++}`
+    const childRules = settings.dyslexiaFont
+      ? { 'font-family': "'Atkinson Hyperlegible', system-ui, sans-serif !important" }
+      : {}
+    rendition.themes.register(name, {
+      body: bodyRules,
+      'p, li, blockquote, div, span, a, h1, h2, h3, h4, h5, h6': childRules,
+    })
+    rendition.themes.select(name)
+    rendition.themes.fontSize(FONT_SIZE_PCT[settings.fontSize])
+    if (containerRef.current) containerRef.current.style.background = pal.background
+  }, [settings])
+
+
   // ---- mount: fetch bytes + render ----
   useEffect(() => {
     let cancelled = false
@@ -241,35 +271,6 @@ export function useEpubReader({ ebookId, settings }: UseEpubReaderArgs): UseEpub
       window.removeEventListener('beforeunload', flushProgress)
     }
   }, [flushProgress])
-
-  // ---- live re-theme when accessibility settings change ----
-  const applyTheme = useCallback(() => {
-    const rendition = renditionRef.current
-    if (!rendition) return
-    const pal = PALETTE[settings.theme] ?? PALETTE.light
-    const bodyRules: Record<string, string> = {
-      color: `${pal.color} !important`,
-      background: `${pal.background} !important`,
-      'line-height': `${LINE_HEIGHT[settings.lineSpacing]} !important`,
-      'letter-spacing': `${LETTER_SPACING[settings.letterSpacingBody]} !important`,
-    }
-    if (settings.dyslexiaFont) {
-      bodyRules['font-family'] = "'Atkinson Hyperlegible', system-ui, sans-serif !important"
-    }
-    // Fresh theme name each time so stale overrides (e.g. an old font-family)
-    // don't linger when a setting is toggled back off.
-    const name = `l30-${themeCounterRef.current++}`
-    const childRules = settings.dyslexiaFont
-      ? { 'font-family': "'Atkinson Hyperlegible', system-ui, sans-serif !important" }
-      : {}
-    rendition.themes.register(name, {
-      body: bodyRules,
-      'p, li, blockquote, div, span, a, h1, h2, h3, h4, h5, h6': childRules,
-    })
-    rendition.themes.select(name)
-    rendition.themes.fontSize(FONT_SIZE_PCT[settings.fontSize])
-    if (containerRef.current) containerRef.current.style.background = pal.background
-  }, [settings])
 
   useEffect(() => {
     if (ready) applyTheme()

@@ -38,12 +38,6 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
   const [readingSummary, setReadingSummary] = useState<ReadingSummary | null>(null)
   const [loadError, setLoadError] = useState(false)
 
-  useEffect(() => {
-    if (!user || !token) return
-    loadData()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, token])
-
   const loadData = async () => {
     setIsLoading(true)
     setLoadError(false)
@@ -113,6 +107,13 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
       setIsLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    if (!user || !token) return
+    loadData()
+
+  }, [user, token])
 
   if (!user) {
     return (

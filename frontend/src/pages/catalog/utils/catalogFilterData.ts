@@ -24,7 +24,6 @@ export const READING_TIME_BRACKETS = [
 ] as const
 
 export const ACCESS_FILTERS = [
-  { value: 'has_audio', label: 'Has audio version' },
   { value: 'visual_graphic', label: 'Visual / graphic' },
   { value: 'short_gentle', label: 'Short & gentle (under 200 pages)' },
 ] as const

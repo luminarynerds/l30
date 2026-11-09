@@ -75,13 +75,6 @@ export default function StaffStrategicPage() {
   const [updateForm, setUpdateForm] = useState({ progress: 0, note: "" });
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (isStaff) {
-      fetchGoals();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isStaff]);
-
   const fetchGoals = async () => {
     setLoading(true);
     try {
@@ -93,6 +86,14 @@ export default function StaffStrategicPage() {
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    if (isStaff) {
+      fetchGoals();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isStaff]);
 
   const openUpdateModal = (goal: Goal) => {
     setSelectedGoal(goal);

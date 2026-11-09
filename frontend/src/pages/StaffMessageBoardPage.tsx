@@ -95,17 +95,6 @@ export default function StaffMessageBoardPage(): React.ReactElement {
     getCategories().then(setCategories).catch(() => {})
   }, [])
 
-  useEffect(() => {
-    fetchPosts()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, categoryFilter, searchQuery])
-
-  // Deep link: /staff/message-board/:postId opens that post directly
-  useEffect(() => {
-    if (postId) openPost(Number(postId))
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [postId])
-
   const fetchPosts = async () => {
     try {
       setLoading(true)
@@ -121,6 +110,12 @@ export default function StaffMessageBoardPage(): React.ReactElement {
     }
   }
 
+
+  useEffect(() => {
+    fetchPosts()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, categoryFilter, searchQuery])
+
   const openPost = async (postId: number) => {
     try {
       const data = await getPost(postId)
@@ -129,6 +124,13 @@ export default function StaffMessageBoardPage(): React.ReactElement {
       setError(e instanceof Error ? e.message : 'Failed to load post')
     }
   }
+
+
+  // Deep link: /staff/message-board/:postId opens that post directly
+  useEffect(() => {
+    if (postId) openPost(Number(postId))
+
+  }, [postId])
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault()

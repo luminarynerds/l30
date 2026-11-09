@@ -83,6 +83,14 @@ export default function AISaidWhatLab() {
 
   const round = ROUNDS[currentRound]!;
 
+  const handleAnswer = (index: number, answer: Answer) => {
+    if (revealed) return;
+    const newAnswers = [...answers];
+    newAnswers[index] = answer;
+    setAnswers(newAnswers);
+  };
+
+
   // Keyboard navigation handler for radio group pattern (WCAG 2.2)
   const handleKeyDown = useCallback((
     e: React.KeyboardEvent,
@@ -126,13 +134,6 @@ export default function AISaidWhatLab() {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealed]);
-
-  const handleAnswer = (index: number, answer: Answer) => {
-    if (revealed) return;
-    const newAnswers = [...answers];
-    newAnswers[index] = answer;
-    setAnswers(newAnswers);
-  };
 
   const handleReveal = () => {
     setRevealed(true);
@@ -288,7 +289,7 @@ export default function AISaidWhatLab() {
                   )}
                 >
                   <p className="text-lsc-dark dark:text-lsc-cream mb-3">"{claim.text}"</p>
-                  
+
                   {!revealed ? (
                     <div
                       ref={(el) => { buttonGroupRefs.current[i] = el; }}

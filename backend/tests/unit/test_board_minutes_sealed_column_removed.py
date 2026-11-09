@@ -49,10 +49,7 @@ class TestSealedSectionsEncryptedColumnRemoved:
         so a fresh install's board_minutes never had this column, and a bare
         DROP COLUMN (no IF EXISTS) would fail there."""
         migration = (
-            BACKEND
-            / "alembic"
-            / "versions"
-            / "board_seal_002_drop_sealed_sections_encrypted.py"
+            BACKEND / "alembic" / "versions" / "board_seal_002_drop_sealed_sections_encrypted.py"
         )
         assert migration.exists()
         src = migration.read_text()

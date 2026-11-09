@@ -44,10 +44,6 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
   const [creating, setCreating] = useState<Record<number, boolean>>({})
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null)
 
-  useEffect(() => {
-    fetchSuggestions()
-  }, [token])
-
   const fetchSuggestions = async () => {
     setLoading(true)
     try {
@@ -59,6 +55,11 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
       setLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    fetchSuggestions()
+  }, [token])
 
   const createTemplate = async (suggestion: TemplateSuggestion, index: number) => {
     setCreating((prev) => ({ ...prev, [index]: true }))

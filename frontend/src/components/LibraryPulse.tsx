@@ -182,12 +182,12 @@ export default function LibraryPulse({
                 <span className={`relative inline-flex rounded-full h-3 w-3 ${open ? 'bg-forest-600' : 'bg-status-warning-500'}`}></span>
               </span>
               <p className={`font-serif text-3xl md:text-4xl leading-none ${open ? 'text-forest-700 dark:text-forest-400' : 'text-status-warning-700 dark:text-status-warning-400'}`}>
-                {open ? t('home.heartbeat.open') : t('home.heartbeat.closed')}
+                {!openStatus ? t('navigation.hoursAndLocations') : open ? t('home.heartbeat.open') : t('home.heartbeat.closed')}
               </p>
             </div>
 
             <p className="mt-3 text-[15px] text-lsc-dark dark:text-lsc-cream">
-              {subline}
+              {openStatus && subline}
             </p>
 
             {hasWeek && (
@@ -239,10 +239,11 @@ export default function LibraryPulse({
                 </p>
                 <address className="not-italic text-sm text-lsc-dark dark:text-lsc-cream leading-relaxed">
                   {mainBranch.address_line1}<br />
-                  {mainBranch.city}, {mainBranch.state} {mainBranch.postal_code}
+                  {mainBranch.address_line2 && <>{mainBranch.address_line2}<br /></>}
+                  {[mainBranch.city, mainBranch.state, mainBranch.zip_code].filter(Boolean).join(', ')}
                 </address>
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mainBranch.address_line1}, ${mainBranch.city}, ${mainBranch.state} ${mainBranch.postal_code}`)}`}
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([mainBranch.address_line1, mainBranch.address_line2, mainBranch.city, mainBranch.state, mainBranch.zip_code].filter(Boolean).join(', '))}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group inline-flex items-center gap-1.5 mt-2 text-sm font-bold text-sage-700 dark:text-lsc-rose hover:text-sage-800 transition-colors focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:outline-none rounded"
@@ -259,7 +260,7 @@ export default function LibraryPulse({
                   <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                   {t('home.visitUs.callDesk')}
                 </p>
-                <a href={`tel:${mainBranch.phone}`} className="text-sm text-lsc-dark dark:text-lsc-cream border-b border-earth-100 dark:border-earth-700/50 hover:border-sage-500 transition-colors">
+                <a href={`tel:${mainBranch.phone.replace(/[^+\d]/g, '')}`} className="text-sm text-lsc-dark dark:text-lsc-cream border-b border-earth-100 dark:border-earth-700/50 hover:border-sage-500 transition-colors">
                   {mainBranch.phone}
                 </a>
               </div>

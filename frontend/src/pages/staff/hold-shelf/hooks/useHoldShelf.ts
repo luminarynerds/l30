@@ -48,51 +48,6 @@ export function useHoldShelf() {
     }
   }, [authLoading, isAuthenticated, user, navigate, t])
 
-  useEffect(() => {
-    if (isAuthenticated && token && user && user.role !== "patron") {
-      loadPullList()
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, token, user])
-
-  // --- Filtered items based on search query ---
-  const filteredPullList = useMemo(() => {
-    if (!pullList || !searchQuery.trim()) return pullList
-    const q = searchQuery.toLowerCase()
-    const filteredLocations = pullList.locations
-      .map((loc) => ({
-        ...loc,
-        items: loc.items.filter(
-          (item) =>
-            item.patron_name.toLowerCase().includes(q) ||
-            item.item_title.toLowerCase().includes(q)
-        ),
-        item_count: 0,
-      }))
-      .map((loc) => ({ ...loc, item_count: loc.items.length }))
-      .filter((loc) => loc.items.length > 0)
-
-    return {
-      ...pullList,
-      locations: filteredLocations,
-      total_items: filteredLocations.reduce((sum, loc) => sum + loc.items.length, 0),
-    }
-  }, [pullList, searchQuery])
-
-  // --- Expired holds: items from pullList where days_until_expiry < 0 ---
-  const expiredHolds = useMemo(() => {
-    if (!pullList) return []
-    const items: PullListItem[] = []
-    for (const loc of pullList.locations) {
-      for (const item of loc.items) {
-        if (item.days_until_expiry !== null && item.days_until_expiry < 0) {
-          items.push(item)
-        }
-      }
-    }
-    return items
-  }, [pullList])
-
   const loadPullList = async () => {
     if (!token) return
     setIsLoading(true)
@@ -138,6 +93,52 @@ export function useHoldShelf() {
       setIsLoading(false)
     }
   }
+
+
+  useEffect(() => {
+    if (isAuthenticated && token && user && user.role !== "patron") {
+      loadPullList()
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, token, user])
+
+  // --- Filtered items based on search query ---
+  const filteredPullList = useMemo(() => {
+    if (!pullList || !searchQuery.trim()) return pullList
+    const q = searchQuery.toLowerCase()
+    const filteredLocations = pullList.locations
+      .map((loc) => ({
+        ...loc,
+        items: loc.items.filter(
+          (item) =>
+            item.patron_name.toLowerCase().includes(q) ||
+            item.item_title.toLowerCase().includes(q)
+        ),
+        item_count: 0,
+      }))
+      .map((loc) => ({ ...loc, item_count: loc.items.length }))
+      .filter((loc) => loc.items.length > 0)
+
+    return {
+      ...pullList,
+      locations: filteredLocations,
+      total_items: filteredLocations.reduce((sum, loc) => sum + loc.items.length, 0),
+    }
+  }, [pullList, searchQuery])
+
+  // --- Expired holds: items from pullList where days_until_expiry < 0 ---
+  const expiredHolds = useMemo(() => {
+    if (!pullList) return []
+    const items: PullListItem[] = []
+    for (const loc of pullList.locations) {
+      for (const item of loc.items) {
+        if (item.days_until_expiry !== null && item.days_until_expiry < 0) {
+          items.push(item)
+        }
+      }
+    }
+    return items
+  }, [pullList])
 
   const loadExpiringHolds = async () => {
     if (!token) return

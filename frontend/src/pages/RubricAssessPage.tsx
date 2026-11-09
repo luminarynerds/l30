@@ -20,13 +20,6 @@ export default function RubricAssessPage() {
   const [completed, setCompleted] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
-  useEffect(() => {
-    if (rubricId) {
-      loadData();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rubricId, assessmentId]);
-
   const loadData = async () => {
     try {
       setLoading(true);
@@ -48,6 +41,14 @@ export default function RubricAssessPage() {
       setLoading(false);
     }
   };
+
+
+  useEffect(() => {
+    if (rubricId) {
+      loadData();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rubricId, assessmentId]);
 
   const showToast = (message: string, type: 'success' | 'error') => {
     setToast({ message, type });

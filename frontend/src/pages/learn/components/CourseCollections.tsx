@@ -8,7 +8,7 @@ import { Star, Clock } from "lucide-react";
 import { useTranslation } from "@/i18n";
 
 interface CourseCollectionsProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   collections: Array<{
     id: string;
     title: string;

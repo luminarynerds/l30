@@ -104,6 +104,8 @@ describe("PatronStatisticsDashboard expiring-cards tile", () => {
     activeAlertFilter: "none" as const,
     onAlertFilterChange: vi.fn(),
     onAlertClick: vi.fn(),
+    onOpenPatron: vi.fn(),
+    onRemindPatron: vi.fn(),
     formatDate: (d: string) => d,
   }
 

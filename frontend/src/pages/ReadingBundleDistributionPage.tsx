@@ -49,19 +49,6 @@ export default function ReadingBundleDistributionPage() {
   const [view, setView] = useState<'bundles' | 'distributions'>('bundles')
   const [filterTheme, setFilterTheme] = useState('')
 
-  useEffect(() => {
-    fetchSchools()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    if (selectedSchoolId) {
-      fetchBundles()
-      fetchDistributions()
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSchoolId])
-
   const fetchSchools = async () => {
     try {
       const data = await fetchApi('/school-partnerships/schools')
@@ -76,19 +63,11 @@ export default function ReadingBundleDistributionPage() {
     }
   }
 
-  const fetchBundles = async () => {
-    if (!selectedSchoolId) return
-    setLoading(true)
-    try {
-      const data = await fetchApi(`/school-partnerships/take-home-bundles/${selectedSchoolId}`)
-      setBundles(data.bundles || [])
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(t('readingBundleDistribution.failedToLoadReadingBundles'))
-    } finally {
-      setLoading(false)
-    }
-  }
+
+  useEffect(() => {
+    fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const fetchDistributions = async () => {
     if (!selectedSchoolId) return
@@ -105,6 +84,30 @@ export default function ReadingBundleDistributionPage() {
       setDistributionsLoading(false)
     }
   }
+
+
+  const fetchBundles = async () => {
+    if (!selectedSchoolId) return
+    setLoading(true)
+    try {
+      const data = await fetchApi(`/school-partnerships/take-home-bundles/${selectedSchoolId}`)
+      setBundles(data.bundles || [])
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error(t('readingBundleDistribution.failedToLoadReadingBundles'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+
+  useEffect(() => {
+    if (selectedSchoolId) {
+      fetchBundles()
+      fetchDistributions()
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSchoolId])
 
   const handleDistributeBundle = async () => {
     if (!selectedBundle || !selectedSchoolId || !studentName || !className) {

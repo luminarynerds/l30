@@ -29,13 +29,6 @@ export default function AdminLearningPathFormPage() {
 
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (isEdit) {
-      fetchPath();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
-
   const fetchPath = async () => {
     try {
       const response = await api.get(`/learning-paths/${id}`);
@@ -54,6 +47,14 @@ export default function AdminLearningPathFormPage() {
       Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     }
   };
+
+
+  useEffect(() => {
+    if (isEdit) {
+      fetchPath();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

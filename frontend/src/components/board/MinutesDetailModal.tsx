@@ -6,6 +6,7 @@ import React from 'react'
 import { Download, Printer } from 'lucide-react'
 import { attendeeName, type MeetingMinutes } from './MinutesSection'
 import { Modal } from '../ui/Modal'
+import { openDownloadInNewTab } from '@/utils/openDownload'
 
 interface MinutesDetailModalProps {
   minutes: MeetingMinutes
@@ -36,13 +37,10 @@ ${minutes.notes || 'No notes recorded'}
 Generated on: ${new Date().toLocaleDateString()}
     `.trim()
 
-    const element = document.createElement('a')
-    element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content))
-    element.setAttribute('download', `${title.replace(/[^a-zA-Z0-9_-]/g, '_')}.txt`)
-    element.style.display = 'none'
-    document.body.appendChild(element)
-    element.click()
-    document.body.removeChild(element)
+    openDownloadInNewTab(
+      'data:text/plain;charset=utf-8,' + encodeURIComponent(content),
+      `${title.replace(/[^a-zA-Z0-9_-]/g, '_')}.txt`,
+    )
   }
 
   const modalTitle = minutes.meeting_title || `Meeting #${minutes.meeting_id} Minutes`

@@ -33,7 +33,7 @@ export function AlertsView({ alerts, severityFilter, hasError, onSeverityFilter,
         : next === "empty"
           ? t("admin.adminLinkHealth.announceNoAlerts")
           : t("admin.adminLinkHealth.announceAlertCount", { count: alerts.length })
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- AT live region is an external side effect; ref guard prevents cascading
+
       setAnnouncement(msg)
     }
   }, [hasError, alerts.length, t])

@@ -106,14 +106,16 @@ export default function StaffPositivityHubPage(): React.ReactElement {
   }
 
   useEffect(() => { const f = async () => { try { setIsLoading(true); setError(null); const [ed, dd] = await Promise.all([listPositivityEntries(1, 15), getPositivityDigest(30)]); setEntries(ed.entries); setDigest(dd) } catch (e) { setError(e instanceof Error ? e.message : 'Failed to load'); Sentry.captureException(e instanceof Error ? e : new Error(String(e))) } finally { setIsLoading(false) } }; f() }, [])
-   
-   
-  useEffect(() => { if (activeTab === 'moderation') fetchMod() }, [activeTab])
-   
-  useEffect(() => { if (activeTab === 'advocacy') fetchAdv() }, [activeTab, advocacyDays])
 
   const fetchMod = async () => { try { setModerationLoading(true); const d = await getModerationQueue(1, 50); setModerationEntries(d.entries) } catch (e) { setError(e instanceof Error ? e.message : 'Failed') } finally { setModerationLoading(false) } }
+
+
+
+  useEffect(() => { if (activeTab === 'moderation') fetchMod() }, [activeTab])
   const fetchAdv = async () => { try { setAdvocacyLoading(true); const d = await getAdvocacyEntries(advocacyDays); setAdvocacyData(d) } catch (e) { setError(e instanceof Error ? e.message : 'Failed') } finally { setAdvocacyLoading(false) } }
+
+
+  useEffect(() => { if (activeTab === 'advocacy') fetchAdv() }, [activeTab, advocacyDays])
 
   const monthlyDigest = useMemo(() => digest || { feedback: 0, win: 0, program: 0, thank_you: 0, compliment: 0, story: 0, appreciation: 0, total: 0, advocacy_flagged: 0, patron_submissions: 0, pending_moderation: 0 }, [digest])
   const positivitySummary = summarizePositivity(monthlyDigest.total, complaintsCount)

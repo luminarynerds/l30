@@ -29,7 +29,9 @@ class UserRole(StrEnum):
     ADMIN = "admin"
     DIRECTOR = "director"  # Library Director - access to sensitive operations
     LEGAL = "legal"  # Legal counsel - access to law enforcement requests
-    LIBRARY_ADMIN = "library_admin"  # Library-scoped admin (e.g., connection groups, childcare session mgmt)
+    LIBRARY_ADMIN = (
+        "library_admin"  # Library-scoped admin (e.g., connection groups, childcare session mgmt)
+    )
     STAFF = "staff"
     PATRON = "patron"
     TEACHER = "teacher"
@@ -81,17 +83,31 @@ class User(Base):
     last_name_hash = Column(String(64), nullable=True, index=True)
     last_name_prefix_hash = Column(JSONB, nullable=True)
 
-    role = Column(SQLEnum(UserRole, values_callable=lambda x: [e.value for e in x]), default=UserRole.PATRON, nullable=False, index=True)
-    staff_role = Column(String(50), nullable=True)  # 'front_desk', 'cataloger', 'youth_services', 'manager'
+    role = Column(
+        SQLEnum(UserRole, values_callable=lambda x: [e.value for e in x]),
+        default=UserRole.PATRON,
+        nullable=False,
+        index=True,
+    )
+    staff_role = Column(
+        String(50), nullable=True
+    )  # 'front_desk', 'cataloger', 'youth_services', 'manager'
     # Holds an ALA-accredited MLS/MLIS — drives PLS MLS-librarian FTE split.
     has_mls = Column(Boolean, default=False, nullable=False, server_default="false")
     dashboard_functions = Column(JSON, nullable=True)  # e.g. ["front_desk", "board_ops"]
-    dashboard_tone = Column(String(20), nullable=False, server_default="standard")  # calm, standard, full
+    dashboard_tone = Column(
+        String(20), nullable=False, server_default="standard"
+    )  # calm, standard, full
     is_active = Column(Boolean, default=True, nullable=False, index=True)
 
     # Patron status for lifecycle management (keeps is_active for backwards compatibility)
     patron_status = Column(
-        SQLEnum(PatronStatus, name="patronstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            PatronStatus,
+            name="patronstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=PatronStatus.ACTIVE,
         nullable=False,
         index=True,
@@ -142,9 +158,14 @@ class User(Base):
 
     # Notice delivery preference
     notice_preference = Column(
-        SQLEnum(NoticePreference, name="noticepreference", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            NoticePreference,
+            name="noticepreference",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=NoticePreference.EMAIL,
-        nullable=False
+        nullable=False,
     )
 
     # Structured mailing address (USPS standards)
@@ -159,9 +180,14 @@ class User(Base):
 
     # Address verification status
     address_status = Column(
-        SQLEnum(AddressStatus, name="addressstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            AddressStatus,
+            name="addressstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=AddressStatus.UNVERIFIED,
-        nullable=False
+        nullable=False,
     )
     address_verified_at = Column(DateTime(timezone=True), nullable=True)
     address_returned_mail_count = Column(Integer, default=0, nullable=False)
@@ -187,12 +213,13 @@ class User(Base):
             use_alter=True,
             name="users_school_id_fkey",
         ),
-        nullable=True, index=True,
+        nullable=True,
+        index=True,
     )
     photo_url = Column(Text, nullable=True)  # Base64 or URL to photo
 
     # UI Mode preference
-    ui_mode = Column(String(50), default='full', nullable=False)  # 'essentials' or 'full'
+    ui_mode = Column(String(50), default="full", nullable=False)  # 'essentials' or 'full'
 
     # COPPA Compliance - Age verification and parental consent
     # date_of_birth is encrypted at rest; SQL date comparisons are impossible,
@@ -207,7 +234,9 @@ class User(Base):
     )
     parental_consent_given = Column(Boolean, default=False, nullable=False)
     parental_consent_date = Column(DateTime(timezone=True), nullable=True)
-    parental_consent_method = Column(String(50), nullable=True)  # "email_verification", "in_person", "phone"
+    parental_consent_method = Column(
+        String(50), nullable=True
+    )  # "email_verification", "in_person", "phone"
     _parental_consent_email = Column("parental_consent_email", String(500), nullable=True)
     parental_consent_email = EncryptedPIIField("_parental_consent_email")
     parent_guardian_name = Column(String(200), nullable=True)
@@ -254,14 +283,16 @@ class User(Base):
     # kill-switch is the aggregate_trending_enabled feature flag.
     aggregate_recommendations_opt_out = Column(Boolean, default=False, nullable=False)
     # Notification frequency: 'instant', 'daily', 'weekly', 'never'
-    notification_frequency = Column(String(20), default='instant', nullable=False)
+    notification_frequency = Column(String(20), default="instant", nullable=False)
 
     # Two-Factor Authentication (TOTP)
     totp_secret = Column(Text, nullable=True)  # AES-256 encrypted TOTP secret
     totp_enabled = Column(Boolean, default=False, nullable=False)
     totp_confirmed_at = Column(DateTime(timezone=True), nullable=True)
     recovery_codes = Column(Text, nullable=True)  # JSON array of bcrypt-hashed codes
-    totp_setup_dismissals = Column(Integer, default=0, server_default='0', nullable=False)  # 2FA setup prompt dismissal count
+    totp_setup_dismissals = Column(
+        Integer, default=0, server_default="0", nullable=False
+    )  # 2FA setup prompt dismissal count
 
     # Recovery email
     _recovery_email = Column("recovery_email", String(500), nullable=True)
@@ -276,7 +307,7 @@ class User(Base):
 
     # Onboarding tracking
     onboarding_completed_at = Column(DateTime(timezone=True), nullable=True)
-    onboarding_version = Column(String(20), nullable=True, default='1.0')
+    onboarding_version = Column(String(20), nullable=True, default="1.0")
     onboarding_skipped = Column(Boolean, default=False, nullable=False)
     show_tooltips = Column(Boolean, default=True, nullable=False)
     show_feature_highlights = Column(Boolean, default=True, nullable=False)
@@ -296,16 +327,10 @@ class User(Base):
     # Multi-branch support
     # NOTE: Foreign keys commented out - branches and library_systems tables don't exist yet
     # They will be created by bootstrap seeding
-    home_branch_id = Column(
-        Integer, nullable=True, index=True
-    )
-    home_library_system_id = Column(
-        Integer, nullable=True, index=True
-    )
+    home_branch_id = Column(Integer, nullable=True, index=True)
+    home_library_system_id = Column(Integer, nullable=True, index=True)
     # For staff: which branch they primarily work at
-    work_branch_id = Column(
-        Integer, nullable=True, index=True
-    )
+    work_branch_id = Column(Integer, nullable=True, index=True)
 
     # Patron differentiation axis (Koha categorycode equivalent). Nullable;
     # staff users typically leave this NULL. See models/patron_category.py.
@@ -322,12 +347,24 @@ class User(Base):
     household_id = Column(Integer, nullable=True, index=True)
 
     # Residency
-    is_resident = Column(Boolean, nullable=True, default=None, doc="Auto-detected from zip code. null=unknown, True=in-service-area, False=out-of-area")
-    residency_override = Column(Boolean, nullable=True, default=None, doc="Admin manual override. When set, takes precedence over auto-detection")
+    is_resident = Column(
+        Boolean,
+        nullable=True,
+        default=None,
+        doc="Auto-detected from zip code. null=unknown, True=in-service-area, False=out-of-area",
+    )
+    residency_override = Column(
+        Boolean,
+        nullable=True,
+        default=None,
+        doc="Admin manual override. When set, takes precedence over auto-detection",
+    )
     residency_verified_at = Column(DateTime(timezone=True), nullable=True)
 
     # Room reservation no-show tracking
-    room_reservation_no_show_count = Column(Integer, default=0, nullable=False)  # Track no-show count for room reservations
+    room_reservation_no_show_count = Column(
+        Integer, default=0, nullable=False
+    )  # Track no-show count for room reservations
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -366,16 +403,10 @@ class User(Base):
     # to prevent garbage collection issues. This ensures related objects are only loaded
     # when explicitly accessed, rather than eagerly loaded.
     refresh_tokens = relationship(
-        "RefreshToken",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
+        "RefreshToken", back_populates="user", cascade="all, delete-orphan", lazy="select"
     )
     favorites = relationship(
-        "Favorite",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
+        "Favorite", back_populates="user", cascade="all, delete-orphan", lazy="select"
     )
     hub_favorites = relationship(
         "UserHubFavorite",
@@ -389,20 +420,16 @@ class User(Base):
         cascade="all, delete-orphan",
         lazy="select",
     )
-    reading_statuses = relationship("ReadingStatus", back_populates="user", cascade="all, delete-orphan")
+    reading_statuses = relationship(
+        "ReadingStatus", back_populates="user", cascade="all, delete-orphan"
+    )
     reviews = relationship("Review", back_populates="user", cascade="all, delete-orphan")
     # NOTE: Commented out - ReadingList model doesn't exist
     reading_lists = relationship(
-        "ReadingList",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
+        "ReadingList", back_populates="user", cascade="all, delete-orphan", lazy="select"
     )
     password_history = relationship(
-        "PasswordHistory",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
+        "PasswordHistory", back_populates="user", cascade="all, delete-orphan", lazy="select"
     )
     # COPPA - Parent/guardian relationship (self-referential with lazy loading)
     parent_guardian = relationship(
@@ -410,13 +437,13 @@ class User(Base):
         remote_side="User.id",
         foreign_keys=[parent_guardian_id],
         back_populates="children",
-        lazy="select"
+        lazy="select",
     )
     children = relationship(
         "User",
         foreign_keys="User.parent_guardian_id",
         back_populates="parent_guardian",
-        lazy="select"
+        lazy="select",
     )
     # Multi-branch relationships
     # NOTE: Commented out - Branch and LibrarySystem models don't exist
@@ -463,57 +490,49 @@ class User(Base):
     # )
     # Print management relationships
     print_jobs = relationship(
-        "PrintJob",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
+        "PrintJob", back_populates="user", cascade="all, delete-orphan", lazy="select"
     )
     print_quota = relationship(
         "PrintQuota",
         back_populates="user",
         uselist=False,
         cascade="all, delete-orphan",
-        lazy="select"
+        lazy="select",
     )
     print_refunds = relationship(
         "PrintRefund",
         back_populates="user",
         cascade="all, delete-orphan",
         lazy="select",
-        foreign_keys="PrintRefund.user_id"
+        foreign_keys="PrintRefund.user_id",
     )
     scan_to_emails = relationship(
-        "ScanToEmail",
-        back_populates="user",
-        cascade="all, delete-orphan",
-        lazy="select"
+        "ScanToEmail", back_populates="user", cascade="all, delete-orphan", lazy="select"
     )
     # Family account linking relationships
     household_link_requests = relationship(
         "HouseholdLink",
         foreign_keys="HouseholdLink.requester_id",
         back_populates="requester",
-        lazy="select"
+        lazy="select",
     )
     household_link_targets = relationship(
         "HouseholdLink",
         foreign_keys="HouseholdLink.target_parent_id",
         back_populates="target_parent",
-        lazy="select"
+        lazy="select",
     )
 
     # Notification preferences relationship
     notification_preferences = relationship(
-        "UserNotificationPreference",
-        back_populates="user",
-        uselist=False,
-        lazy="select"
+        "UserNotificationPreference", back_populates="user", uselist=False, lazy="select"
     )
 
     def set_phone(self, value: str | None) -> None:
         self.phone = value  # EncryptedPIIField handles encryption
         if value:
             from ..core.encryption import hash_pii
+
             stripped = re.sub(r"\D", "", value)
             self.phone_hash = hash_pii(stripped, field="phone")
             self.phone_last4 = stripped[-4:] if len(stripped) >= 4 else stripped
@@ -542,9 +561,12 @@ class User(Base):
         if self.date_of_birth is None:
             return None
         from datetime import date
+
         today = date.today()
-        return today.year - self.date_of_birth.year - (
-            (today.month, today.day) < (self.date_of_birth.month, self.date_of_birth.day)
+        return (
+            today.year
+            - self.date_of_birth.year
+            - ((today.month, today.day) < (self.date_of_birth.month, self.date_of_birth.day))
         )
 
     @property
@@ -573,6 +595,7 @@ class User(Base):
         if self.card_expires_at is None:
             return False
         from datetime import datetime, timedelta, timezone
+
         now = datetime.now(timezone.utc)
         grace_period = timedelta(days=grace_period_days)
         return now > (self.card_expires_at + grace_period)
@@ -581,6 +604,7 @@ class User(Base):
         if self.card_expires_at is None:
             return None
         from datetime import datetime, timezone
+
         now = datetime.now(timezone.utc)
         delta = self.card_expires_at - now
         return delta.days
@@ -603,6 +627,7 @@ class User(Base):
         if self.suspended_until is None:
             return False
         from datetime import datetime, timezone
+
         now = datetime.now(timezone.utc)
         return now >= self.suspended_until
 
@@ -640,9 +665,7 @@ class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     token = Column(String(255), unique=True, nullable=False, index=True)
     device_info = Column(String(255), nullable=True)
     ip_address = Column(String(45), nullable=True)
@@ -663,7 +686,6 @@ class RefreshToken(Base):
 
 
 class PasswordHistory(Base):
-
     __tablename__ = "password_history"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -692,7 +714,9 @@ class DeletedEmail(Base):
     block_expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
 
     # Deletion type for audit purposes
-    deletion_type = Column(String(50), nullable=False)  # 'self_service', 'staff_initiated', 'scheduled'
+    deletion_type = Column(
+        String(50), nullable=False
+    )  # 'self_service', 'staff_initiated', 'scheduled'
 
     # Optional: Staff member who processed the deletion (null for self-service)
     processed_by_staff_id = Column(Integer, nullable=True)
@@ -706,11 +730,13 @@ _LAST_NAME_PREFIX_MAX = 12
 
 def name_blind_hash(value: str) -> str:
     from ..core.encryption import hash_pii
+
     return hash_pii(value, field="name")
 
 
 def email_blind_hash(value: str) -> str:
     from ..core.encryption import hash_pii
+
     return hash_pii(value, field="email")
 
 
@@ -809,6 +835,7 @@ def _recompute_phone_hash(user: "User") -> None:
     value = user.phone
     if value:
         from ..core.encryption import hash_pii
+
         stripped = re.sub(r"\D", "", value)
         user.phone_hash = hash_pii(stripped, field="phone") if stripped else None
         user.phone_last4 = (stripped[-4:] if len(stripped) >= 4 else stripped) or None

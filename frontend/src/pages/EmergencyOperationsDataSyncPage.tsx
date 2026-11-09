@@ -54,6 +54,26 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
   const [isSyncing, setIsSyncing] = useState(false)
   const [expandedItem, setExpandedItem] = useState<number | null>(null)
 
+  const loadSyncData = useCallback(async () => {
+    try {
+      setIsLoading(false) // After first load, just update quietly
+      const [items, stats] = await Promise.all([
+        emergencyOperationsAPI.dataSync.getPendingSyncItems(filterEntityType ?? undefined, 200),
+        emergencyOperationsAPI.dataSync.getSyncStatistics(),
+      ])
+
+      setSyncItems(items)
+      setStatistics(stats)
+    } catch (error: unknown) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      if (!statistics) {
+        toast.error(t('emergencyOperationsDataSync.failedToLoadSyncData'))
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterEntityType, statistics])
+
+
   useEffect(() => {
     if (!isAuthenticated) {
       navigate("/login")
@@ -79,25 +99,6 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
     return () => clearInterval(interval)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRefresh])
-
-  const loadSyncData = useCallback(async () => {
-    try {
-      setIsLoading(false) // After first load, just update quietly
-      const [items, stats] = await Promise.all([
-        emergencyOperationsAPI.dataSync.getPendingSyncItems(filterEntityType ?? undefined, 200),
-        emergencyOperationsAPI.dataSync.getSyncStatistics(),
-      ])
-
-      setSyncItems(items)
-      setStatistics(stats)
-    } catch (error: unknown) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      if (!statistics) {
-        toast.error(t('emergencyOperationsDataSync.failedToLoadSyncData'))
-      }
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterEntityType, statistics])
 
   const handleCompleteSyncItem = async (itemId: number) => {
     try {

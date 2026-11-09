@@ -59,7 +59,7 @@ export function useAllHubFavorites(refreshKey?: unknown): { favoritePaths: strin
       .catch(() => { if (!cancelled) setFavoritePaths([]) })
       .finally(() => { if (!cancelled) setIsLoading(false) })
     return () => { cancelled = true }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch on auth change, explicit refreshKey, or favorites-changed event
+
   }, [isAuthenticated, refreshKey, version])
 
   return { favoritePaths, isLoading }
