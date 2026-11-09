@@ -227,13 +227,13 @@ export default function BannedBooksPage() {
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <a href="https://www.ala.org/bbooks/book-ban-data" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-lsc-rose hover:underline">
-              {t('bannedBooks.ala2025Data', 'ALA 2025 data and methodology')} <ExternalLink className="w-3 h-3" />
+              {t('bannedBooks.ala2025Data', 'ALA 2025 data and methodology')} <ExternalLink className="w-3 h-3" aria-hidden="true" />
             </a>
             <a href="https://pen.org/book-bans/pen-america-index-of-school-book-bans-2024-2025/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-lsc-rose hover:underline">
-              {t('bannedBooks.pen2025Index', 'PEN America 2024-25 index')} <ExternalLink className="w-3 h-3" />
+              {t('bannedBooks.pen2025Index', 'PEN America 2024-25 index')} <ExternalLink className="w-3 h-3" aria-hidden="true" />
             </a>
             <a href="https://moms4all.org/rating-machine/#BBA-1075" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-lsc-rose hover:underline">
-              {t('bannedBooks.organizedCampaignEvidence', 'Documented campaign example (BBA-1075)')} <ExternalLink className="w-3 h-3" />
+              {t('bannedBooks.organizedCampaignEvidence', 'Documented campaign example (BBA-1075)')} <ExternalLink className="w-3 h-3" aria-hidden="true" />
             </a>
           </div>
           <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
