@@ -214,7 +214,12 @@ export default function DocumentsSection({
   }
 
   const handleDownloadDocument = (doc: BoardDocument) => {
-    openDownloadInNewTab(doc.file_path, doc.filename)
+    try {
+      openDownloadInNewTab(doc.file_path, doc.filename)
+    } catch (err) {
+      console.error(err)
+      toast.error(t('toast.documentLinkInvalid', "This document's link can't be opened. Ask library staff to check it."))
+    }
   }
 
   const filteredDocuments = documents.filter((doc) => {

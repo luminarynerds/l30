@@ -5493,7 +5493,8 @@
     },
     "streamingReports": {
       "failedToLoadReport": "Error al cargar report"
-    }
+    },
+    "documentLinkInvalid": "No se puede abrir el enlace de este documento. Pida al personal de la biblioteca que lo revise."
   },
   "privacy": {
     "pageTitle": "Política de privacidad"

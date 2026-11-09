@@ -5493,7 +5493,8 @@
     },
     "streamingReports": {
       "failedToLoadReport": "Failed to load report"
-    }
+    },
+    "documentLinkInvalid": "This document's link can't be opened. Ask library staff to check it."
   },
   "privacy": {
     "pageTitle": "Privacy Policy"
