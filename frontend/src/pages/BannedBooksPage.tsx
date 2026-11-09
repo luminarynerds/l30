@@ -232,8 +232,8 @@ export default function BannedBooksPage() {
             <a href="https://pen.org/book-bans/pen-america-index-of-school-book-bans-2024-2025/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-lsc-rose hover:underline">
               {t('bannedBooks.pen2025Index', 'PEN America 2024-25 index')} <ExternalLink className="w-3 h-3" />
             </a>
-            <a href="https://librarians.cloud/#BBA-0931" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-lsc-rose hover:underline">
-              {t('bannedBooks.organizedCampaignEvidence', 'Documented campaign example (BBA-0931)')} <ExternalLink className="w-3 h-3" />
+            <a href="https://moms4all.org/rating-machine/#BBA-1075" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-lsc-rose hover:underline">
+              {t('bannedBooks.organizedCampaignEvidence', 'Documented campaign example (BBA-1075)')} <ExternalLink className="w-3 h-3" />
             </a>
           </div>
           <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
