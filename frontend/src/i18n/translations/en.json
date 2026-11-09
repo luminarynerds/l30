@@ -7436,7 +7436,15 @@
     "joinBannedBooksWeek": "Join Banned Books Week",
     "learnMoreAboutBannedBooksWeek": "Learn more about Banned Books Week",
     "freedomReadDayX": "Let Freedom Read Day, {{date}}",
-    "themeAttribution": "2026 campaign theme, Banned Books Week Coalition"
+    "themeAttribution": "2026 campaign theme, Banned Books Week Coalition",
+    "ala2025Data": "ALA 2025 data and methodology",
+    "nationalContext": "National Context: 2025 Data",
+    "nationalContextAla": "The American Library Association documented 4,235 unique titles challenged in 2025. It reports that 92% of challenges were initiated by pressure groups, government officials, or other decision makers, while fewer than 3% originated with individual parents.",
+    "nationalContextEvidence": "The pattern is organized as well as local. In a recorded 2024 coalition webinar, a rating-site founder described using BookLooks ratings and compiling district data to help trigger statewide removals. The linked evidence record includes the recording, transcript excerpts, and source grading.",
+    "nationalContextPen": "PEN America separately recorded 6,870 instances of school book bans affecting nearly 4,000 unique titles during the 2024-25 school year. These totals use different definitions, sources, and reporting periods, so they should not be added together.",
+    "nationalDataCaveat": "National figures are snapshots of reported incidents; many challenges are never reported. Local statistics below describe this library only.",
+    "organizedCampaignEvidence": "Documented campaign example (BBA-0931)",
+    "pen2025Index": "PEN America 2024-25 index"
   },
   "betaFeedback": {
     "somethingIsBrokenOrNot": "Something is broken or not working right",

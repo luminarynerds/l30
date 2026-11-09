@@ -7436,7 +7436,15 @@
     "joinBannedBooksWeek": "Participe en la Semana de los Libros Prohibidos",
     "learnMoreAboutBannedBooksWeek": "Más información sobre la Semana de los Libros Prohibidos",
     "freedomReadDayX": "Día de la Libertad de Leer, {{date}}",
-    "themeAttribution": "Tema de la campaña 2026, Banned Books Week Coalition"
+    "themeAttribution": "Tema de la campaña 2026, Banned Books Week Coalition",
+    "ala2025Data": "Datos y metodología de ALA de 2025",
+    "nationalContext": "Contexto nacional: datos de 2025",
+    "nationalContextAla": "La Asociación Estadounidense de Bibliotecas documentó 4.235 títulos únicos cuestionados en 2025. Informa que el 92 % de los cuestionamientos fueron iniciados por grupos de presión, funcionarios gubernamentales u otros responsables de decisiones, mientras que menos del 3 % se originó con padres individuales.",
+    "nationalContextEvidence": "El patrón es organizado además de local. En un seminario web de una coalición grabado en 2024, la fundadora de un sitio de calificaciones describió el uso de calificaciones de BookLooks y la recopilación de datos distritales para ayudar a activar retiros estatales. El registro enlazado incluye la grabación, extractos de la transcripción y evaluación de fuentes.",
+    "nationalContextPen": "PEN America registró por separado 6.870 casos de prohibiciones de libros escolares que afectaron a casi 4.000 títulos únicos durante el año escolar 2024-25. Estos totales usan definiciones, fuentes y períodos distintos, por lo que no deben sumarse.",
+    "nationalDataCaveat": "Las cifras nacionales son una muestra de incidentes reportados; muchos cuestionamientos nunca se informan. Las estadísticas locales a continuación describen solo esta biblioteca.",
+    "organizedCampaignEvidence": "Ejemplo documentado de campaña (BBA-0931)",
+    "pen2025Index": "Índice 2024-25 de PEN America"
   },
   "betaFeedback": {
     "somethingIsBrokenOrNot": "Algo está roto o no funciona bien",
