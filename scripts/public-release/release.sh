@@ -60,13 +60,20 @@ fi
 gitleaks dir "$TREE" --no-banner --redact --config "$WORK/gitleaks.toml" \
   --report-format json --report-path "$WORK/gitleaks.json" >/dev/null 2>&1 || true
 # Known-safe findings (test fixtures, UI storage-key names) live in
-# gitleaks-baseline.txt as "file:line"; anything else stops the release.
+# gitleaks-baseline.txt as "file:rule:hash", where hash is the first 12 hex
+# chars of the sha256 of the flagged line. Keying on the line's content, not
+# just the file, means a new secret in a baselined file still stops the
+# release, while unrelated edits that move the line do not.
 new_findings="$(python3 - "$WORK/gitleaks.json" "$TREE" "$HERE/gitleaks-baseline.txt" <<'PY'
-import json, sys
+import hashlib, json, sys
 findings, tree, baseline = sys.argv[1:]
 known = {l.strip() for l in open(baseline) if l.strip() and not l.startswith('#')}
 for f in json.load(open(findings)):
-    key = f"{f['File'].removeprefix(tree + '/')}:{f['RuleID']}"
+    path = f['File'].removeprefix(tree + '/')
+    with open(f['File'], encoding='utf-8', errors='replace') as src:
+        line = src.read().splitlines()[f['StartLine'] - 1].strip()
+    digest = hashlib.sha256(line.encode()).hexdigest()[:12]
+    key = f"{path}:{f['RuleID']}:{digest}"
     if key not in known:
         print(key)
 PY
@@ -89,11 +96,13 @@ echo "== sync into $DEST"
 rsync -a --delete --exclude .git "$TREE"/ "$DEST"/
 git -C "$DEST" add -A -f
 if git -C "$DEST" diff --cached --quiet; then
+  # Not an exit: a --push rerun after a local-only run lands here and
+  # still has to push the commit that run made.
   echo "nothing changed since the last release"
-  exit 0
+else
+  git -C "$DEST" commit -q -m "Release $(date -u +%Y-%m-%d) from $SHA"
+  git -C "$DEST" log --oneline -1
 fi
-git -C "$DEST" commit -q -m "Release $(date -u +%Y-%m-%d) from $SHA"
-git -C "$DEST" log --oneline -1
 
 if [ "$PUSH" = "--push" ]; then
   git -C "$DEST" push -q origin HEAD
