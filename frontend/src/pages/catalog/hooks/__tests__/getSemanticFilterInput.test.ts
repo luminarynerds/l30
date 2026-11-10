@@ -11,12 +11,12 @@ describe('getSemanticFilterInput page limits', () => {
     expect(withFilters({ reading_time: 'over_4h' })).toMatchObject({ min_pages: 300, max_pages: undefined })
   })
 
-  it('caps short & gentle at 200 pages', () => {
-    expect(withFilters({ access: 'short_gentle' })).toMatchObject({ max_pages: 200 })
+  it('caps short & gentle below 200 pages, matching its "under 200 pages" label', () => {
+    expect(withFilters({ access: 'short_gentle' })).toMatchObject({ max_pages: 199 })
   })
 
   it('keeps the stricter cap when reading time and short & gentle are both set', () => {
     expect(withFilters({ reading_time: 'under_2h', access: 'short_gentle' })).toMatchObject({ max_pages: 149 })
-    expect(withFilters({ reading_time: '2_to_4h', access: 'short_gentle' })).toMatchObject({ min_pages: 150, max_pages: 200 })
+    expect(withFilters({ reading_time: '2_to_4h', access: 'short_gentle' })).toMatchObject({ min_pages: 150, max_pages: 199 })
   })
 })

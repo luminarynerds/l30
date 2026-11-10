@@ -120,15 +120,17 @@ async def unified_search(
     min_pages: int | None = Query(
         None,
         ge=1,
-        description="Minimum page count (inclusive). Drops indie source (no page counts); items with no page count are excluded.",
+        le=100000,
+        description="Minimum page count (inclusive); items with no page count are excluded.",
     ),
     max_pages: int | None = Query(
         None,
         ge=1,
-        description="Maximum page count (inclusive). Drops indie source (no page counts); items with no page count are excluded.",
+        le=100000,
+        description="Maximum page count (inclusive); items with no page count are excluded.",
     ),
     is_new: bool = Query(
-        False, description="Only new arrivals (added in the last 30 days). Drops indie source."
+        False, description="Only new arrivals (added or imported in the last 30 days)."
     ),
     language: list[str] = Query(
         default=[],
@@ -255,8 +257,10 @@ async def unified_search(
     # latency is unaffected; record_signal_detached opens its own
     # AsyncSession (this request-scoped one closes the moment we
     # return). Service swallows its own errors -- this hook must never
-    # break search.
-    if result.total_results == 0 and q.strip():
+    # break search. Zero results caused by the page-count or new-arrivals
+    # filters are a narrowing choice, not unmet demand, so they are skipped.
+    narrowed_by_browse_filter = min_pages is not None or max_pages is not None or is_new
+    if result.total_results == 0 and q.strip() and not narrowed_by_browse_filter:
         asyncio.create_task(
             record_signal_detached(
                 signal_type="failed_search",

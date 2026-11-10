@@ -290,10 +290,10 @@ async def search_catalog(
     min_lexile: int | None = Query(None, ge=-400, le=2000, description="Min Lexile (inclusive)"),
     max_lexile: int | None = Query(None, ge=-400, le=2000, description="Max Lexile (inclusive)"),
     min_pages: int | None = Query(
-        None, ge=1, description="Min page count (inclusive); items with no page count are excluded"
+        None, ge=1, le=100000, description="Min page count (inclusive); items with no page count are excluded"
     ),
     max_pages: int | None = Query(
-        None, ge=1, description="Max page count (inclusive); items with no page count are excluded"
+        None, ge=1, le=100000, description="Max page count (inclusive); items with no page count are excluded"
     ),
     location: str | None = Query(None, description="Filter by location"),
     cataloging_status: CatalogingStatus | None = Query(
@@ -344,8 +344,6 @@ async def search_catalog(
     """
     if min_lexile is not None and max_lexile is not None and min_lexile > max_lexile:
         raise HTTPException(status_code=400, detail="min_lexile cannot exceed max_lexile")
-    if min_pages is not None and max_pages is not None and min_pages > max_pages:
-        raise HTTPException(status_code=400, detail="min_pages cannot exceed max_pages")
     if len(language) > 20:
         raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
     if len(subject_facets) > 20:

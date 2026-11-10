@@ -123,7 +123,7 @@ export default function DocumentsSection({
     } finally {
       setLoading(false)
     }
-  }, [token])
+  }, [])
 
   useEffect(() => {
     fetchDocuments()

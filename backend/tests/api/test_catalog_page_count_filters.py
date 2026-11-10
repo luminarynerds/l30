@@ -66,6 +66,12 @@ async def test_no_page_filter_returns_all_including_unknown(staff_client, books_
     assert len(await _titles(staff_client, "")) == 5
 
 
-async def test_min_pages_above_max_pages_is_400(staff_client, books_across_page_counts):
-    r = await _get(staff_client, "/api/v1/catalog/search?min_pages=300&max_pages=100")
-    assert r.status_code == 400
+async def test_contradictory_range_returns_empty_not_error(staff_client, books_across_page_counts):
+    # "4+ hours" + "Short & gentle" sends min 300 / max 199. The facets call
+    # hits this endpoint, so an error here would blank the sidebar.
+    assert await _titles(staff_client, "min_pages=300&max_pages=199") == set()
+
+
+async def test_out_of_range_page_count_is_rejected_before_the_database(staff_client):
+    r = await _get(staff_client, "/api/v1/catalog/search?max_pages=99999999999")
+    assert r.status_code == 422

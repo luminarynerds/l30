@@ -49,7 +49,7 @@ describe('useCatalogSearch correctness helpers', () => {
 
   it('maps supported access filters and does not treat them as client-only', () => {
     expect(getSemanticFilterInput({ ...EMPTY_FILTERS, access: 'short_gentle' }))
-      .toEqual({ min_pages: undefined, max_pages: 200, subject_facets: undefined })
+      .toEqual({ min_pages: undefined, max_pages: 199, subject_facets: undefined })
     expect(hasClientPostFilters({ ...EMPTY_FILTERS, access: 'short_gentle' })).toBe(false)
   })
 

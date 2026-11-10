@@ -5,6 +5,7 @@ import contextlib
 import hashlib
 from app.core.logging import get_logger
 from dataclasses import dataclass, field
+from datetime import timedelta
 from enum import StrEnum
 from typing import Any
 
@@ -279,16 +280,14 @@ class UnifiedSearchService:
             #  - language: MetisLib uses ISO 639-1 codes (e.g. "en"); the API
             #    contract + local BIBFRAME use ISO 639-2/B (e.g. "eng"), so
             #    indie cannot satisfy the documented language filter.
-            #  - page count and new arrivals: indie carries neither
+            # Page count and new arrivals are filtered on indie's own
+            # page_count / imported_at columns instead of dropping it.
             indie_cannot_filter = (
                 bool(is_large_print)
                 or bool(publisher)
                 or bool(location)
                 or min_lexile is not None
                 or max_lexile is not None
-                or min_pages is not None
-                or max_pages is not None
-                or is_new
                 or language
             )
             if indie_cannot_filter:
@@ -328,9 +327,15 @@ class UnifiedSearchService:
             if ContentSource.INDIE in sources:
                 search_tasks.append(
                     self._search_indie_ebooks(
-                        query, formats, limit + offset,
-                        year_min=year_min, year_max=year_max,
+                        query,
+                        formats,
+                        limit + offset,
+                        year_min=year_min,
+                        year_max=year_max,
                         language=language,
+                        min_pages=min_pages,
+                        max_pages=max_pages,
+                        is_new=is_new,
                     )
                 )
 
@@ -544,6 +549,9 @@ class UnifiedSearchService:
         year_min: int | None = None,
         year_max: int | None = None,
         language: list[str] | None = None,
+        min_pages: int | None = None,
+        max_pages: int | None = None,
+        is_new: bool = False,
     ) -> tuple[list[UnifiedSearchResult], int]:
         """Read owned indie_ebooks table. MetisLib client call removed (Tier-3 cutover)."""
         if formats and ContentFormat.EBOOK not in formats:
@@ -566,6 +574,13 @@ class UnifiedSearchService:
                         IndieEbook.description.ilike(pattern),
                     )
                 )
+            if min_pages is not None:
+                stmt = stmt.where(IndieEbook.page_count >= min_pages)
+            if max_pages is not None:
+                stmt = stmt.where(IndieEbook.page_count <= max_pages)
+            if is_new:
+                # Same 30-day window as the local catalog's is_new filter.
+                stmt = stmt.where(IndieEbook.imported_at >= utc_now() - timedelta(days=30))
 
             count_stmt = select(func.count()).select_from(stmt.subquery())
             total = int((await self.db.execute(count_stmt)).scalar() or 0)

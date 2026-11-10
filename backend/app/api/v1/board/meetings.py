@@ -218,7 +218,7 @@ async def search_meetings(
 async def get_public_meetings(
     upcoming_only: bool = Query(False, description="Only return upcoming meetings"),
     limit: int = Query(20, ge=1, le=100),
-    skip: int = Query(0, ge=0, description="Meetings to skip, newest first (archive paging)"),
+    skip: int = Query(0, ge=0, le=100000, description="Meetings to skip, newest first (archive paging)"),
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),
 ):
