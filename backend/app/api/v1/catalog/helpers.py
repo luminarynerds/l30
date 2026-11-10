@@ -88,6 +88,8 @@ async def _execute_catalog_search(
     publisher: str | None = None,
     min_lexile: int | None = None,
     max_lexile: int | None = None,
+    min_pages: int | None = None,
+    max_pages: int | None = None,
     cataloging_status: CatalogingStatus | None = None,
     sensitivity_level: SensitivityLevel | None = None,
     is_new: bool = False,
@@ -159,6 +161,8 @@ async def _execute_catalog_search(
         publisher=publisher,
         min_lexile=min_lexile,
         max_lexile=max_lexile,
+        min_pages=min_pages,
+        max_pages=max_pages,
         cataloging_status=cataloging_status.value if cataloging_status else None,
         sensitivity_level=sensitivity_level.value if sensitivity_level else None,
         is_new=is_new,
@@ -370,6 +374,13 @@ async def _execute_catalog_search(
     if max_lexile is not None:
         query = query.where(CatalogItem.lexile_number <= max_lexile)
         count_query = count_query.where(CatalogItem.lexile_number <= max_lexile)
+
+    if min_pages is not None:
+        query = query.where(CatalogItem.page_count >= min_pages)
+        count_query = count_query.where(CatalogItem.page_count >= min_pages)
+    if max_pages is not None:
+        query = query.where(CatalogItem.page_count <= max_pages)
+        count_query = count_query.where(CatalogItem.page_count <= max_pages)
 
     if location:
         pattern = f"%{_escape_ilike(location)}%"

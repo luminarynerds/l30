@@ -103,8 +103,8 @@ export default function DocumentsSection({
   const canCreate = ['staff', 'admin', 'super_admin'].includes(userRole)
 
   const fetchDocuments = useCallback(async () => {
-    if (!token) return
-
+    // GET /board/documents is public (published + is_public only), so
+    // logged-out visitors load it too; writes below still require a token.
     try {
       setLoading(true)
       setError(null)

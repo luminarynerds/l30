@@ -27,6 +27,14 @@ describe('homepage discovery', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Large print' }))
     expect(screen.getByLabelText('destination')).toHaveTextContent('/catalog?is_large_print=true')
   })
+  it('sends the Audiobooks and New arrivals chips to filters the catalog reads', () => {
+    setup()
+    fireEvent.click(screen.getByText('Browse by format'))
+    fireEvent.click(screen.getByRole('button', { name: 'Audiobooks' }))
+    expect(screen.getByLabelText('destination')).toHaveTextContent('/catalog?item_type=audiobook')
+    fireEvent.click(screen.getByRole('button', { name: 'New arrivals' }))
+    expect(screen.getByLabelText('destination')).toHaveTextContent('/catalog?is_new=true')
+  })
   it('preserves Enter search and safely encodes the query', () => {
     setup()
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '  A & B  ' } })

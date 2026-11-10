@@ -72,9 +72,13 @@ export function getSemanticFilterInput(filters: CatalogFilters) {
   const topic = TOPIC_FILTERS.find((item) => item.value === filters.topic)
   const shortGentle = filters.access === 'short_gentle'
   const visualGraphic = filters.access === 'visual_graphic'
+  const pageCaps = [
+    shortGentle ? 200 : undefined,
+    reading && 'maxPages' in reading ? reading.maxPages - 1 : undefined,
+  ].filter((cap): cap is number => cap !== undefined)
   return {
     min_pages: reading && 'minPages' in reading ? reading.minPages : undefined,
-    max_pages: shortGentle ? 200 : reading && 'maxPages' in reading ? reading.maxPages - 1 : undefined,
+    max_pages: pageCaps.length ? Math.min(...pageCaps) : undefined,
     subject_facets: topic?.match ?? (visualGraphic ? ['Graphic Novels'] : undefined),
   }
 }
@@ -404,6 +408,7 @@ export function useCatalogSearch() {
         max_lexile: debouncedFilters.max_lexile ?? undefined,
         language: debouncedFilters.language ? [debouncedFilters.language] : undefined,
         is_large_print: showLargePrintOnly ? true : undefined,
+        is_new: showNewArrivals ? true : undefined,
         publisher: debouncedFilters.publisher || undefined,
         location: debouncedFilters.location || undefined,
         min_pages: semanticFilters.min_pages,

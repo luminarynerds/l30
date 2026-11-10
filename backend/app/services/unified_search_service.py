@@ -258,6 +258,9 @@ class UnifiedSearchService:
         subject_facets: list[str] | None = None,
         author_facets: list[str] | None = None,
         series_facets: list[str] | None = None,
+        min_pages: int | None = None,
+        max_pages: int | None = None,
+        is_new: bool = False,
     ) -> UnifiedSearchResponse:
         with tracer.start_as_current_span("unified_search.search"):
             add_span_attributes(
@@ -276,12 +279,16 @@ class UnifiedSearchService:
             #  - language: MetisLib uses ISO 639-1 codes (e.g. "en"); the API
             #    contract + local BIBFRAME use ISO 639-2/B (e.g. "eng"), so
             #    indie cannot satisfy the documented language filter.
+            #  - page count and new arrivals: indie carries neither
             indie_cannot_filter = (
                 bool(is_large_print)
                 or bool(publisher)
                 or bool(location)
                 or min_lexile is not None
                 or max_lexile is not None
+                or min_pages is not None
+                or max_pages is not None
+                or is_new
                 or language
             )
             if indie_cannot_filter:
@@ -295,9 +302,16 @@ class UnifiedSearchService:
             if ContentSource.LOCAL in sources:
                 search_tasks.append(
                     self._search_local_catalog(
-                        query, formats, limit + offset,
-                        year_min=year_min, year_max=year_max,
-                        min_lexile=min_lexile, max_lexile=max_lexile,
+                        query,
+                        formats,
+                        limit + offset,
+                        year_min=year_min,
+                        year_max=year_max,
+                        min_lexile=min_lexile,
+                        max_lexile=max_lexile,
+                        min_pages=min_pages,
+                        max_pages=max_pages,
+                        is_new=is_new,
                         language=language,
                         available_only=available_only,
                         sort_by=sort_by,
@@ -412,6 +426,9 @@ class UnifiedSearchService:
         subject_facets: list[str] | None = None,
         author_facets: list[str] | None = None,
         series_facets: list[str] | None = None,
+        min_pages: int | None = None,
+        max_pages: int | None = None,
+        is_new: bool = False,
     ) -> tuple[list[UnifiedSearchResult], int]:
         try:
             # Imported inside the method to avoid a circular import (catalog.helpers imports back into services).
@@ -436,6 +453,9 @@ class UnifiedSearchService:
                 year_max=year_max,
                 min_lexile=min_lexile,
                 max_lexile=max_lexile,
+                min_pages=min_pages,
+                max_pages=max_pages,
+                is_new=is_new,
                 language=language,
                 status=ItemStatus.available if available_only else None,
                 publisher=publisher,
@@ -447,7 +467,9 @@ class UnifiedSearchService:
                 sort_direction=sort_direction,
                 is_large_print=is_large_print,
                 page=1,
-                per_page=min(limit, MAX_MERGE_WINDOW),  # cap; cross-source pagination drift is a documented known limitation
+                per_page=min(
+                    limit, MAX_MERGE_WINDOW
+                ),  # cap; cross-source pagination drift is a documented known limitation
                 current_user=None,  # anonymous: PUBLIC + CATALOGED only
             )
             items = result.get("items", [])

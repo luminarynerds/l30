@@ -50,6 +50,19 @@ describe('DocumentsSection download', () => {
     expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/can't be opened/))
   })
 
+  it('lists public documents for logged-out visitors', async () => {
+    vi.mocked(api.get).mockResolvedValue([doc('/files/budget.pdf')])
+
+    render(
+      <UnifiedAccessibilityProvider>
+        <DocumentsSection token={null} userRole="patron" />
+      </UnifiedAccessibilityProvider>,
+    )
+
+    expect(await screen.findByRole('button', { name: 'Download Budget Packet' })).toBeInTheDocument()
+    expect(api.get).toHaveBeenCalledWith(expect.stringContaining('/board/documents'))
+  })
+
   it('opens a normal document link', async () => {
     vi.mocked(api.get).mockResolvedValue([doc('/files/budget.pdf')])
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})

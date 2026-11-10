@@ -150,6 +150,8 @@ export interface UnifiedSearchParams {
   max_lexile?: number | null
   min_pages?: number
   max_pages?: number
+  /** New arrivals only (added in the last 30 days). Drops indie source. */
+  is_new?: boolean
   // ISO 639-2/B codes (eng, spa, fre, ...). year/lexile/language are all
   // forwarded to /search/unified, which now honors them (local via BIBFRAME;
   // indie dropped when lexile/language is set).
@@ -231,6 +233,7 @@ export async function unifiedSearch(
   }
   if (params.min_pages !== undefined) urlParams.set('min_pages', String(params.min_pages))
   if (params.max_pages !== undefined) urlParams.set('max_pages', String(params.max_pages))
+  if (params.is_new) urlParams.set('is_new', 'true')
 
   if (params.language && params.language.length > 0) {
     // FastAPI list[str] query param: repeat the key
@@ -292,6 +295,7 @@ export async function unifiedSearch(
     if (params.max_lexile != null) fallbackParams.set('max_lexile', String(params.max_lexile))
     if (params.min_pages !== undefined) fallbackParams.set('min_pages', String(params.min_pages))
     if (params.max_pages !== undefined) fallbackParams.set('max_pages', String(params.max_pages))
+    if (params.is_new) fallbackParams.set('is_new', 'true')
     if (params.language && params.language.length > 0) {
       // FastAPI list[str] query param: repeat the key
       for (const code of params.language) fallbackParams.append('language', code)
@@ -403,6 +407,7 @@ export async function fetchCatalogFacets(
   }
   if (params.min_pages !== undefined) qp.set('min_pages', String(params.min_pages))
   if (params.max_pages !== undefined) qp.set('max_pages', String(params.max_pages))
+  if (params.is_new) qp.set('is_new', 'true')
 
   if (params.subject_facets && params.subject_facets.length > 0) {
     for (const v of params.subject_facets) {
