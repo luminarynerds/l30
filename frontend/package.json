@@ -98,7 +98,8 @@
     "express": {
       "path-to-regexp": "0.1.13"
     },
-    "proxy-addr": "^2.0.8"
+    "proxy-addr": "^2.0.8",
+    "postcss-selector-parser": "^6.1.5"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",

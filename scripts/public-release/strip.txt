@@ -15,6 +15,7 @@ docs/SERVER_SECURITY.md
 docs/security/disk-encryption.md
 # Internal audits, specs, strategy
 docs/audit-*.md
+docs/dependency-security-*.md
 docs/annual_report_field_audit.md
 docs/onboarding-strategy.md
 docs/l30-architecture-brief.md
