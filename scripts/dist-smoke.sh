@@ -376,6 +376,66 @@ fi
 rm -f "$BACKEND_LOG"
 
 # =============================================================================
+# Step 9: Verify the packages actually installed in the production image.
+# The Docker build resolves pyproject.toml independently of uv.lock, including
+# the heavy reranker extra. Import it without fetching or loading model weights.
+# =============================================================================
+echo ""
+info "Step 9: patched runtime dependency imports and image/token round trips"
+if "${COMPOSE[@]}" exec -T l30-backend python3 - <<'PYTHON'
+import os
+from datetime import datetime, timedelta, timezone
+from importlib.metadata import version
+from io import BytesIO
+
+import certifi
+import jwt
+from packaging.version import Version
+from PIL import Image
+from sentence_transformers import CrossEncoder
+from scripts.check_reranker_compatibility import main as check_reranker
+
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+check_reranker()
+
+for package, minimum in {
+    "Pillow": "13.0.0",
+    "PyJWT": "2.15.0",
+    "certifi": "2026.10.19",
+    "sentence-transformers": "5.6.0",
+}.items():
+    installed = version(package)
+    assert Version(installed) >= Version(minimum), (package, installed, minimum)
+    print(f"{package}={installed}")
+assert callable(CrossEncoder)
+assert certifi.where()
+for image_format in ("PNG", "JPEG", "WEBP"):
+    output = BytesIO()
+    Image.new("RGB", (16, 24), (12, 34, 56)).save(output, format=image_format)
+    output.seek(0)
+    with Image.open(output) as image:
+        image.load()
+        assert image.size == (16, 24)
+key = "synthetic-container-check-key-32-bytes-long"
+encoded = jwt.encode({"sub": "synthetic", "exp": datetime.now(timezone.utc) + timedelta(minutes=1)}, key, algorithm="HS256")
+assert jwt.decode(encoded, key, algorithms=["HS256"])["sub"] == "synthetic"
+expired = jwt.encode({"sub": "synthetic", "exp": datetime.now(timezone.utc) - timedelta(minutes=1)}, key, algorithm="HS256")
+try:
+    jwt.decode(expired, key, algorithms=["HS256"])
+except jwt.ExpiredSignatureError:
+    pass
+else:
+    raise AssertionError("Expired JWT was accepted")
+print("Runtime package imports, three image formats and JWT expiry checks passed")
+PYTHON
+then
+    pass "Patched runtime packages import; image formats and JWT expiry work"
+else
+    fail "Runtime dependency verification failed"
+fi
+
+# =============================================================================
 # Summary
 # =============================================================================
 echo ""

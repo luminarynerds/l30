@@ -4,138 +4,89 @@
 -->
 # Developer Setup
 
-Get the L30 library system running locally for code review and testing.
+Start with an isolated source installation for code review and evaluation.
+Use a separate machine or Docker environment from any library deployment:
+the Compose files use fixed container and volume names.
 
 ## Prerequisites
 
-- Docker Compose v2+
-- Git
-- (Optional) Node 18+ and Python 3.11+ for running outside Docker
+- Git, Docker, and Docker Compose v2
+- Python 3.12 and Node.js 20+ for tests outside Docker
 
-## Quick Start
+## Start an evaluation instance
 
-    # Clone
-    git clone git@github.com:luminarynerds/l30.git
-    cd l30
-
-    # Configure environment
-    cp .env.example .env
-
-    # Start all services
-    docker compose up -d
-
-    # Verify
-    curl http://localhost:8000/health    # Backend API
-    open http://localhost:8080            # Frontend app
-
-All five containers should be healthy within 60 seconds: database, redis, l30-backend, frontend, nginx.
-
-## Environment Variables
-
-.env.example contains all configuration with sensible defaults for local development.
-
-Required (have defaults that work locally):
-- DATABASE_URL: PostgreSQL connection string (points to Docker container)
-- REDIS_URL: Redis connection string (points to Docker container)
-- SECRET_KEY: JWT signing key (default provided, change in production)
-
-Optional (features degrade gracefully without these):
-- SENTRY_DSN / VITE_SENTRY_DSN: Error tracking. Without it, errors go to console only.
-- SENDGRID_API_KEY: Email delivery. Without it, emails are logged but not sent.
-- OPENAI_API_KEY: AI features (semantic search, etc.). Without it, AI features are disabled.
-
-Most of the application works without any third-party credentials.
-
-## Seed Data
-
-The database is seeded automatically on first run. The seed data includes:
-
-- 36 user accounts across all role types
-- 78 catalog items (books, audiobooks, comics) with real Open Library cover images
-- 141 checkouts with return history
-- 6 book clubs with members and meeting history
-- 8 announcements (active and upcoming)
-- 8 rooms with 33 reservations
-- 12 upcoming events with registrations
-- 2 indie authors with 6 ebooks
-- 12 achievements and user stats
-- 6 learning paths
-- Staff picks lists with curated selections
-
-## Test Accounts
-
-All test accounts use the password: Patron@LSC2026!
-
-| Role | Email | Access Level |
-|------|-------|-------------|
-| Director | director@yourlibrary.org | Full admin + sensitive operations |
-| Admin | admin@yourlibrary.org | Administrative functions |
-| Staff | staff@yourlibrary.org | Staff tools and patron management |
-| Patron | elena.vasquez@yourlibrary.org | Patron-facing features |
-| Child | yuki.sato@yourlibrary.org | Age-restricted patron account |
-
-Additional patron accounts: marcus.chen@, priya.sharma@, jamal.washington@, sophie.dubois@ (all @yourlibrary.org).
-
-The email domain for seed accounts comes from `EMAIL_DOMAIN` in your `.env` file.
-In the L30 production instance, this is `l30.org`.
-
-## Useful Commands
-
-    # Logs
-    docker compose logs -f l30-backend # API request/response logs
-    docker compose logs -f frontend    # Build and serve logs
-    docker compose logs -f nginx       # Request routing logs
-    docker compose logs -f database    # PostgreSQL logs (slow queries >500ms)
-
-    # Database access
-    docker compose exec database psql -U l30 l30_library
-
-    # Run backend tests
-    docker compose exec l30-backend pytest -v
-
-    # Run frontend unit tests
-    docker compose exec frontend npm test
-
-    # Run frontend e2e tests (Playwright)
-    npx playwright test
-
-    # Rebuild after code changes
-    docker compose up -d --build l30-backend  # Backend only
-    docker compose up -d --build frontend  # Frontend only
-    docker compose up -d --build           # Everything
-
-## Production vs Local
-
-Self-hosted installs use docker-compose.dist.yml (builds from source; see
-INSTALL.md). The reference l30.org deployment layers docker-compose.prod.yml
-on top, which is operator-specific and not part of a fresh install. Both configure:
-- Pinned container names (l30-backend, l30-frontend, etc.)
-- Pinned volume names (l30_postgres_data, etc.)
-- Resource limits and security settings
-- Host nginx on the server proxies the public domain to container port 8081
-
-Do not use docker-compose.prod.yml for local development. The default docker-compose.yml is configured for local use.
-
-## Branding
-
-Library identity (name, domain, contact info, colors) is configured in
-`branding.json`. Copy `branding.json.example` to get started:
-
-```
-cp branding.json.example branding.json
+```bash
+git clone https://github.com/luminarynerds/l30-library.git
+cd l30-library
+./setup.sh --domain yourlibrary.example --email admin@yourlibrary.example --name "Example Library"
+docker compose -f docker-compose.dist.yml up -d --build
+docker compose -f docker-compose.dist.yml ps
+curl -f http://127.0.0.1:8081/health
 ```
 
-The frontend reads branding values at build time. The backend reads
-`LIBRARY_NAME`, `FROM_EMAIL`, `FRONTEND_URL`, and `EMAIL_DOMAIN` from
-environment variables in `.env`.
+Open `http://localhost:8081` and create an administrator through the setup
+wizard. Setup generates `.env` with private secrets and `branding.json`.
+`.env.example` is a short reference stub; it is not a complete working
+configuration. Do not copy it over the generated `.env`.
 
-## Primary Domain
+The distribution images are runtime images, not test environments. Their
+backend and frontend ports are internal; use the reverse proxy on port 8081.
+The database starts with bootstrap/reference data, not a guaranteed list of
+sample patrons or shared test passwords. The install smoke test explicitly
+creates its own synthetic administrator and demo data.
 
-The L30 production site is at l30.org. A second domain (librarians.cloud)
-also resolves to the same application, left over from testing. Other
-instances will use whatever domain is configured in `DOMAIN` and
-`FRONTEND_URL`.
+## Inspect logs and rebuild
 
-## Repository
+```bash
+docker compose -f docker-compose.dist.yml logs --tail=100 l30-backend
+docker compose -f docker-compose.dist.yml up -d --build l30-backend frontend
+```
 
-git@github.com:luminarynerds/l30.git - main branch
+See [INSTALL.md](INSTALL.md) for server installation and HTTPS, and
+[SELF_HOSTING.md](SELF_HOSTING.md) for environment variables and optional
+integrations. Mail, AI, and other external integrations need their own
+configuration; they are not prerequisites for the basic evaluation.
+
+## Run the install smoke test
+
+On an isolated Docker host with port 8081 free:
+
+```bash
+./scripts/dist-smoke.sh
+```
+
+This builds from source, starts a synthetic evaluation instance, checks
+health and login, loads demo records, and attempts a checkout. It removes
+its own test containers and volumes on exit. It does not certify every
+feature. The same test is available in the manual **Dist Install Smoke**
+GitHub Actions workflow.
+
+## Contributor tests
+
+Frontend tests run from source, rather than inside the nginx runtime image:
+
+```bash
+cd frontend
+npm ci
+npm run typecheck
+npm test
+```
+
+Backend tests need a Python test environment and an isolated PostgreSQL
+instance with pgvector, pg_trgm and pgcrypto. Tests use the database name
+`l30_test`; never point them at a production database. Follow the service,
+dependency and environment setup in
+[the backend workflow](.github/workflows/backend-tests.yml) or
+[the focused contract workflow](.github/workflows/off-button-contract.yml).
+Set `TEST_REQUIRE_POSTGRES=1` so a failed PostgreSQL connection cannot silently
+substitute SQLite.
+
+The root `docker-compose.yml` is a reference development configuration with
+different port mappings and an `.env.prod` requirement. It is not interchangeable
+with the distribution Compose file used above.
+
+## Repository and contributions
+
+The release repository is [luminarynerds/l30-library](https://github.com/luminarynerds/l30-library).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for pull-request conventions and
+[SECURITY.md](SECURITY.md) for vulnerability reports.

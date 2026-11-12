@@ -5,22 +5,22 @@ name = "l30-library"
 version = "0.1.0"
 description = "L30 Library"
 requires-python = ">=3.11"
-# Security Update (2026-02-15): Minimum versions updated to address 12 CVEs
-# - cryptography>=46.0.5, pillow>=12.2.0, python-multipart>=0.0.26
-# - Build tools: pip>=26.0, setuptools>=78.1.1, wheel>=0.46.2
+# Security floors are maintained with the dependency review in
+# docs/dependency-security-2026-10-25.md.
 dependencies = [
     "fastapi>=0.109.0",
     "uvicorn[standard]>=0.27.0",
     "gunicorn>=21.0.0",
     "sqlalchemy[asyncio]>=2.0.25",
     "asyncpg>=0.29.0",
-    "PyJWT>=2.12.0",
+    "PyJWT>=2.15.0",
     "bcrypt>=4.0.1",
     "python-multipart>=0.0.31",  # Security: Fix CVE-2026-24486, DoS via large multipart preamble
     "pydantic[email]>=2.5.3",
     "pydantic-settings>=2.14.2",
     "redis>=5.0.1",
     "httpx>=0.26.0",
+    "certifi>=2026.10.19",  # Security floor for the HTTP clients' CA bundle
     "aiohttp>=3.14.3",
     # email-validator removed: transitive dep of pydantic[email], not imported directly
     "slowapi>=0.1.9",
@@ -41,7 +41,7 @@ dependencies = [
     "numpy>=1.21.0",
     "paramiko>=3.4.0",
     "python-pptx>=0.6.21",
-    "pillow>=12.3.0",  # Security: 10 PYSEC advisories fixed in 12.3.0 (pip-audit, 2026-09)
+    "pillow>=13.0.0",  # Security: image-decoder and Ghostscript fixes (2026-10)
     "pypdf>=6.16.1",  # Security: 10 PYSEC advisories fixed by 6.16.1 (pip-audit, 2026-09)
     "pikepdf>=10.0.0",  # PDF accessibility tagging (structure tags, MarkInfo, StructTreeRoot)
     # OpenTelemetry moved to [project.optional-dependencies] tracing group (25MB+ with grpc)
@@ -87,7 +87,7 @@ rerank = [
     #   pip install --extra-index-url https://download.pytorch.org/whl/cpu \
     #       ".[rerank]"
     "torch>=2.2.0",
-    "sentence-transformers>=2.7.0",
+    "sentence-transformers>=5.6.0,<6",
 ]
 
 [build-system]

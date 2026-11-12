@@ -20,7 +20,7 @@ L30 is under active development on `main`. We support the latest tagged release 
 
 **Do not file public GitHub issues for security vulnerabilities.**
 
-Use [GitHub's private vulnerability reporting](https://github.com/luminarynerds/l30/security/advisories/new) instead. This goes to maintainers privately and lets us coordinate a fix and disclosure.
+Use [GitHub's private vulnerability reporting](https://github.com/luminarynerds/l30-library/security/advisories/new) when available. Reports go to this repository's maintainers privately. Maintainers must enable this feature when the repository is made public; it is not available for this private release candidate.
 
 If you cannot use GitHub private reporting, file a public issue titled "Request for private security contact" and we will reach out.
 

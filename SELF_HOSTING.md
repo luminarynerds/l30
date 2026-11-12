@@ -12,7 +12,7 @@ Everything builds from source with Docker -- clone, configure, start:
 
 ```bash
 cd /opt
-git clone https://github.com/luminarynerds/l30.git
+git clone https://github.com/luminarynerds/l30-library.git l30
 cd l30
 
 # Generate secrets and configure your library (creates .env + branding.json)

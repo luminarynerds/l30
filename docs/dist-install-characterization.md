@@ -1,5 +1,9 @@
 # L30 Distribution Install — Failure Surface Characterization (2026-07-05)
 
+> Historical report against the July 5 revision below. It is not a current
+> list of unresolved defects. Use [INSTALL.md](../INSTALL.md) for the current
+> source-install path and the Dist Install Smoke workflow to verify a release.
+
 **Method:** fresh clone of `luminarynerds/l30` (HEAD `8d2d7c5`), local Docker Desktop
 on macOS (arm64), built from source (GHCR images are private/unpullable). Domain
 `orange.local`, library name "City of Orange Public Library", admin email

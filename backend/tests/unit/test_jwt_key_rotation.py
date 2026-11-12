@@ -168,10 +168,14 @@ class TestJWTKeyRotation:
                 verify_token(token, check_revocation=False)
             assert "signature" in str(exc_info.value).lower() or "validation" in str(exc_info.value).lower()
 
-    def test_verify_token_logs_previous_key_usage(self, caplog):
+    def test_verify_token_logs_previous_key_usage(self, caplog, monkeypatch):
         """Test that verify_token logs when token is verified with previous key."""
         import logging
-        caplog.set_level(logging.INFO)
+        # App startup disables propagation on the app logger. Capture on the
+        # emitting logger directly so this also works with full app fixtures.
+        logger = logging.getLogger("app.core.security")
+        caplog.set_level(logging.INFO, logger=logger.name)
+        monkeypatch.setattr(logger, "handlers", [caplog.handler])
 
         with patch('app.core.security.settings') as mock_settings:
             previous_key = "old-key"

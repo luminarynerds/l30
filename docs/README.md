@@ -19,10 +19,10 @@ prompted it is complete.
 
 | Audience | Documentation |
 |---|---|
-| Library administrators | [admin guide](admin-guide/README.md), [governance](governance/README.md), [runbooks](runbooks/) |
+| Library administrators | [admin guide](admin-guide/README.md), [governance](governance/README.md) |
 | Library staff | [staff training](staff-training/README.md), [staff handbook](staff_handbook/) |
-| Operators | [security](security/), [backup and recovery runbooks](runbooks/) |
-| Developers | [codebase map](codebase-map/README.md), [backend docs](../backend/docs/README.md) |
+| Operators | [security](security/), [backups and self-hosting](../SELF_HOSTING.md#backups) |
+| Developers | [codebase map](codebase-map/README.md), [developer setup](../DEVELOPER_SETUP.md) |
 
 ## Historical records
 

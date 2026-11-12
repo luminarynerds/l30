@@ -50,7 +50,15 @@ the logs for false positives.
 
 ## Security History
 
-Production `.env` files containing secrets were committed to git history in January 2026. On 2026-07-07 every affected credential (database passwords, API keys, JWT/PII encryption keys) was hash-verified against every live deployment and confirmed already rotated -- the leaked values match nothing in production; vendor keys were empty placeholders. On 2026-07-08 the offending blobs were removed from all git history with `git-filter-repo` and verified by a full-history gitleaks scan (0 findings across every commit and branch). Note: GitHub retains old objects in pull-request refs (`refs/pull/*`) that a force-push cannot rewrite, so a fully public release should be published from a fresh repository rather than by flipping this one public.
+This source release uses a fresh repository history. The private development
+repository previously contained committed credentials; publishing that old
+repository or its pull-request references is not the release process.
+
+Scan the complete release history before publication, review each finding,
+and keep real environment files, databases, uploads, and operator credentials
+out of the repository. Test fixtures and UI storage keys can produce scanner
+matches; those need specific review rather than broad exclusions being treated
+as proof that no secrets exist.
 
 ## Delegated Work
 
