@@ -11,10 +11,10 @@
  * edits shift line numbers and would otherwise false-positive as "new").
  *
  * Modes:
- *   --warn        Print delta, always exit 0 (rollout phase / non-blocking runs).
+ *   --warn        Report new signatures without failing; checker failures remain fatal.
  *   --rebaseline  Write current signatures to .tsc-baseline.json and exit 0.
  */
-import { execSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -29,13 +29,21 @@ const REBASE = args.has('--rebaseline')
 
 const ERROR_RE = /^(.+?)\((\d+),(\d+)\): error (TS\d+):/
 
-function runTsc() {
-  try {
-    execSync('npx tsc --noEmit -p tsconfig.json', { cwd: frontendDir, encoding: 'utf8' })
-    return ''
-  } catch (e) {
-    return (e.stdout || '').toString()
+export function runTsc(run = spawnSync) {
+  const result = run(process.execPath, [
+    resolve(frontendDir, 'node_modules/typescript/bin/tsc'),
+    '--noEmit', '-p', 'tsconfig.json', '--pretty', 'false',
+  ], { cwd: frontendDir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  if (result.stderr) process.stderr.write(result.stderr)
+  if (result.error || result.signal || ![0, 1, 2].includes(result.status)) {
+    throw new Error(`TypeScript checker failed: ${result.error || result.signal || result.status}; ${result.stderr || ''}`)
   }
+  const output = result.stdout || ''
+  const malformed = output.split('\n').some(line => /error TS\d+:/.test(line) && !ERROR_RE.test(line))
+  if (malformed || (result.status !== 0 && parseSignatures(output).size === 0)) {
+    throw new Error(`Unrecognized TypeScript failure output: ${output}`)
+  }
+  return output
 }
 
 function parseSignatures(output) {
@@ -47,26 +55,38 @@ function parseSignatures(output) {
   return sigs
 }
 
-const current = parseSignatures(runTsc())
+export function main(check = runTsc, { warn = WARN, rebaseline = REBASE, baselineFile = baselinePath } = {}) {
+  let current
+  try {
+    current = parseSignatures(check())
+  } catch (error) {
+    console.error(`tsc-delta: ${error.message}`)
+    return 2
+  }
 
-if (REBASE) {
-  writeFileSync(baselinePath, JSON.stringify([...current].sort(), null, 2) + '\n')
-  console.log(`tsc-delta: baseline written to ${baselinePath} (${current.size} known errors)`)
-  process.exit(0)
+  if (rebaseline) {
+    writeFileSync(baselineFile, JSON.stringify([...current].sort(), null, 2) + '\n')
+    console.log(`tsc-delta: baseline written to ${baselineFile} (${current.size} known errors)`)
+    return 0
+  }
+
+  if (!existsSync(baselineFile)) {
+    console.error(`tsc-delta: baseline missing at ${baselineFile}; run with --rebaseline first.`)
+    return 2
+  }
+
+  const baseline = new Set(JSON.parse(readFileSync(baselineFile, 'utf8')))
+  const added = [...current].filter((s) => !baseline.has(s))
+
+  if (added.length > 0) {
+    console.error(`tsc-delta: ${added.length} NEW type error(s) not in baseline:`)
+    for (const s of added) console.error(`  ${s}`)
+    if (!warn) return 1
+  }
+  console.log(`tsc-delta: ${current.size} total signatures, ${added.length} new vs baseline` + (added.length ? ` (warn-only, ${added.length} ignored)` : ''))
+  return 0
 }
 
-if (!existsSync(baselinePath)) {
-  console.error(`tsc-delta: baseline missing at ${baselinePath}; run with --rebaseline first.`)
-  process.exit(2)
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exit(main())
 }
-
-const baseline = new Set(JSON.parse(readFileSync(baselinePath, 'utf8')))
-const added = [...current].filter((s) => !baseline.has(s))
-
-if (added.length > 0) {
-  console.error(`tsc-delta: ${added.length} NEW type error(s) not in baseline:`)
-  for (const s of added) console.error(`  ${s}`)
-  if (!WARN) process.exit(1)
-}
-console.log(`tsc-delta: ${current.size} total errors, 0 new vs baseline` + (added.length ? ` (warn-only, ${added.length} ignored)` : ''))
-process.exit(0)

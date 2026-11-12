@@ -12,8 +12,8 @@ For local-dev setup (Docker, env vars, ports), see [DEVELOPER_SETUP.md](DEVELOPE
 
 ```sh
 # Fork on GitHub, then:
-git clone git@github.com:YOUR_USER/l30.git
-cd l30
+git clone git@github.com:YOUR_USER/l30-library.git
+cd l30-library
 git checkout -b feat/your-feature-name
 
 # Make changes, run tests, then:
@@ -52,15 +52,17 @@ Subject line under 70 chars. Body explains WHY, not WHAT. Reference issues with 
 ## Tests
 
 **Backend** (`cd backend && pytest`):
-- Use the venv at `backend/.venv` (`python -m venv .venv && uv pip sync` to set up).
-- Tests need a Postgres + Redis -- the easiest path is `docker compose up -d database redis` then `pytest`.
-- Required env: `DATABASE_URL`, `SECRET_KEY`, `PII_ENCRYPTION_ENABLED=true`. See `.env.example`.
+- Use Python 3.12 and the test dependencies listed in the backend GitHub Actions workflows.
+- Tests need isolated PostgreSQL and Redis services. See [DEVELOPER_SETUP.md](DEVELOPER_SETUP.md).
+- Use synthetic data and `TEST_REQUIRE_POSTGRES=1`; never use a production database.
 
 **Frontend** (`cd frontend && npm test`):
 - `npm run typecheck` for TypeScript validation.
 - `npm test` runs Vitest unit/component tests.
 
-CI is currently disabled (cost). PRs are validated locally before merge.
+Pull requests run the configured CI checks. The full source-install smoke
+workflow is manual because it builds the whole stack; run it before a release.
+A workflow file being present does not establish that its latest run passed.
 
 ## Pull requests
 

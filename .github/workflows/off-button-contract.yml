@@ -67,6 +67,24 @@ jobs:
         python-version: '3.12'
         cache: 'pip'
 
+    - name: Size PostgreSQL lock table for the full model schema
+      # Fresh create_all holds locks on thousands of tables, indexes and sequences.
+      # PostgreSQL's default of 64 exhausts the shared lock table before commit.
+      env:
+        PG_CONTAINER: ${{ job.services.postgres.id }}
+      run: |
+        docker exec "$PG_CONTAINER" psql -U lsc -d lsc_test -v ON_ERROR_STOP=1 \
+          -c 'ALTER SYSTEM SET max_locks_per_transaction = 1024;'
+        docker restart "$PG_CONTAINER"
+        for attempt in {1..30}; do
+          if docker exec "$PG_CONTAINER" pg_isready -U lsc -d lsc_test; then
+            docker exec "$PG_CONTAINER" psql -U lsc -d lsc_test -Atqc \
+              'SHOW max_locks_per_transaction' | grep -qx 1024
+            exit 0
+          fi
+          sleep 1
+        done
+        exit 1
     - name: Install dependencies
       run: |
         cd backend

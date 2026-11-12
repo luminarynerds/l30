@@ -408,7 +408,9 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
                     pass
     else:
         # For PostgreSQL, use SYNCHRONOUS engine to avoid AsyncPG prepared statement caching issues
-        sync_url = database_url.replace("postgresql+asyncpg://", "postgresql://").replace("postgresql+asyncpg", "postgresql")
+        # Keep schema creation on the declared psycopg2 driver, matching
+        # conftest's availability check even with SQLAlchemy 2.1 defaults.
+        sync_url = database_url.replace("postgresql+asyncpg", "postgresql+psycopg2", 1)
 
         # Postgres tolerates duplicate index *definitions* across models but
         # `create_all` still emits two `CREATE INDEX` statements with the same
@@ -418,6 +420,11 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
         engine = None
         try:
             engine = create_engine(sync_url)
+
+            # Models using create_type=False expect their PostgreSQL enums to
+            # exist before the first table is created, even on a fresh CI DB.
+            _ensure_enum_types(Base, engine)
+            _ensure_enum_values(Base, engine)
 
             # Create only missing tables (never drop existing data)
             with engine.begin() as conn:
@@ -432,8 +439,6 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
             # safe, fail-soft per object. Type changes / column removals still need
             # the manual scripts/rebuild_test_db.py full rebuild.
             try:
-                _ensure_enum_types(Base, engine)
-                _ensure_enum_values(Base, engine)
                 _reconcile_missing_columns(Base, engine)
             except Exception as e:  # noqa: BLE001 — heal is best-effort, never fatal
                 print(f"⚠️  additive schema reconcile skipped: {e}")

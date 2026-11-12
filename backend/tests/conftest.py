@@ -51,7 +51,9 @@ def _check_database_availability_sync(db_url: str) -> bool:
         return True
 
     try:
-        sync_url = db_url.replace("+asyncpg", "").replace("+aiosqlite", "")
+        # SQLAlchemy 2.1 defaults bare PostgreSQL URLs to psycopg 3.
+        # This project declares psycopg2-binary, so select it explicitly.
+        sync_url = db_url.replace("postgresql+asyncpg://", "postgresql+psycopg2://").replace("+aiosqlite", "")
         from sqlalchemy import create_engine, text
         engine = create_engine(sync_url, pool_pre_ping=True)
         with engine.connect() as conn:
@@ -193,7 +195,8 @@ async def ensure_tables_created():
         # Try to use Alembic migrations if available, otherwise use raw table creation
         from tests.database_setup import initialize_test_database
 
-        await initialize_test_database(_actual_database_url, use_alembic=True)
+        if not await initialize_test_database(_actual_database_url, use_alembic=True):
+            raise RuntimeError("Test database schema initialization failed; see setup output.")
         _tables_created = True
 
 

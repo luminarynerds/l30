@@ -41,7 +41,7 @@ Copy and paste these commands one at a time:
 
 ```
 apt update && apt upgrade -y
-apt install -y ca-certificates curl gnupg
+apt install -y ca-certificates curl gnupg git
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 chmod a+r /etc/apt/keyrings/docker.gpg
@@ -76,7 +76,7 @@ internet regardless.
 
 ```
 cd /opt
-git clone https://github.com/luminarynerds/l30.git
+git clone https://github.com/luminarynerds/l30-library.git l30
 cd l30
 ```
 

@@ -4,7 +4,12 @@ L30 is an open-source Integrated Library System (ILS) for small and medium
 libraries. Patron accounts, circulation, catalog, events, reading programs,
 and more -- packaged as Docker containers that any library can run.
 
-Licensed under AGPL-3.0. Live demo at [l30.org](https://l30.org).
+Licensed under AGPL-3.0. Try the [demo](https://demo.l30.org).
+
+This repository is a source release for evaluation and contribution. It is
+not a claim that every feature or deployment configuration has passed a
+production-readiness audit. Review [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before
+using real patron data.
 
 ## What is in this repository
 
@@ -17,71 +22,38 @@ Licensed under AGPL-3.0. Live demo at [l30.org](https://l30.org).
 Start with the [documentation guide](docs/README.md) to find material for
 developers, library staff, administrators, and operators.
 
-## Quick Start for Other Libraries
+## Run a source installation
 
-Want to run your own instance? You do not need the source code. Download
-three files and run the setup script:
+Clone the complete repository. The Docker build needs the backend, frontend,
+nginx configuration, and initialization scripts; downloading only the
+Compose and environment files is not sufficient.
+
+Prerequisites: Git, Docker, and Docker Compose v2. For a public server, also
+arrange a domain and HTTPS reverse proxy as described in [INSTALL.md](INSTALL.md).
 
 ```bash
-mkdir -p /opt/l30 && cd /opt/l30
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/docker-compose.dist.yml
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/.env.dist
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/setup.sh
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/branding.json.example
-chmod +x setup.sh
-./setup.sh
+git clone https://github.com/luminarynerds/l30-library.git
+cd l30-library
+./setup.sh --domain yourlibrary.example --email admin@yourlibrary.example --name "Your Library"
 docker compose -f docker-compose.dist.yml up -d --build
 ```
 
-The setup script generates secrets, asks for your library name and domain,
-and creates your configuration files. The first `up --build` compiles the
-backend and frontend images from this repo (10-20 minutes on a small VPS);
-later restarts reuse them.
-
-For detailed instructions, see [INSTALL.md](INSTALL.md) (for non-technical
-librarians) or [SELF_HOSTING.md](SELF_HOSTING.md) (for sysadmins).
-
-## Quick start (development)
-
-### Prerequisites
-
-- Docker 20.10+
-- Docker Compose v2 (`docker compose`)
-- Git
-
-### 1) Clone and configure environment
+Setup generates `.env` and `branding.json`. Keep `.env` private.
+The first start builds the images from source and initializes a new database.
+Do not use an existing library's database or volumes for an evaluation.
 
 ```bash
-git clone https://github.com/luminarynerds/l30.git
-cd l30
-./setup.sh
-cp .env .env.prod
+docker compose -f docker-compose.dist.yml ps
+curl -f http://127.0.0.1:8081/health
 ```
 
-> `docker-compose.yml` loads backend variables from `.env.prod`. `./setup.sh`
-> generates `.env` from `.env.dist` with secrets auto-generated; copy it to
-> `.env.prod` for this compose file to pick up. (`.env.example` is a stub,
-> not a working config -- don't use it.)
+Open `http://localhost:8081` for the setup wizard and create your first
+administrator. The backend is accessed through this reverse proxy; the
+distribution stack does not publish a separate API port.
 
-### 2) Start the stack
-
-```bash
-docker compose up -d --build
-```
-
-### 3) Verify services
-
-```bash
-docker compose ps
-curl -f http://localhost:8000/health
-curl -I http://localhost:8081/
-```
-
-### 4) Access local endpoints
-
-- Backend API health: `http://localhost:8000/health`
-- Backend OpenAPI docs: `http://localhost:8000/docs`
-- Frontend via reverse proxy: `http://localhost:8081`
+See [INSTALL.md](INSTALL.md) for the full server setup,
+[SELF_HOSTING.md](SELF_HOSTING.md) for operator configuration, and
+[DEVELOPER_SETUP.md](DEVELOPER_SETUP.md) for contributor setup and tests.
 
 ## Local developer workflow (without Docker)
 
@@ -89,7 +61,7 @@ curl -I http://localhost:8081/
 
 ```bash
 cd backend
-pip install -e ".[dev]"
+pip install -e .
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -107,4 +79,4 @@ Vite default URL is `http://localhost:5173`.
 
 - Version: `0.1.0`
 - License: AGPL-3.0
-- Last updated: August 2026
+- Source release: October 24, 2026
