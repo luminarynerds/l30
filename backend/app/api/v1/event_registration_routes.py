@@ -355,7 +355,8 @@ async def cancel_registration(
             promoted_registration = next_in_line
 
     # Send waitlist promotion email before commit, mirroring the
-    # confirmation-email try/except pattern at the top of this module.
+    # confirmation-email send in register_for_event (events.py); the
+    # failure-swallowing try/except lives in event_helpers.send_event_email.
     if promoted_registration:
         await _send_event_email(
             NType.EVENT_WAITLIST_PROMOTED,
@@ -514,7 +515,8 @@ async def staff_cancel_registration(
             promoted_registration = next_in_line
 
     # Send waitlist promotion email before commit, mirroring the
-    # confirmation-email try/except pattern at the top of this module.
+    # confirmation-email send in register_for_event (events.py); the
+    # failure-swallowing try/except lives in event_helpers.send_event_email.
     if promoted_registration:
         await _send_event_email(
             NType.EVENT_WAITLIST_PROMOTED,
