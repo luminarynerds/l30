@@ -76,7 +76,7 @@ async def create_module(
     # doesn't trip MissingGreenlet on relationship access -- ModuleResponse
     # nests LessonResponse, which itself needs `variants`, so a shallow
     # db.refresh(attribute_names=["lessons"]) isn't enough (same idiom as
-    # the course-import re-fetch above).
+    # the import_course re-fetch in learning_clone_import_routes.py).
     result = await db.execute(
         select(Module)
         .options(selectinload(Module.lessons).selectinload(Lesson.variants))
@@ -111,7 +111,7 @@ async def update_module(
     # nests LessonResponse, which itself needs `variants`, so a shallow
     # db.refresh(attribute_names=["lessons"]) isn't enough: it reloads the
     # `lessons` collection but not each lesson's own `variants` (same idiom
-    # as the course-import re-fetch elsewhere in this file).
+    # as the import_course re-fetch in learning_clone_import_routes.py).
     result = await db.execute(
         select(Module)
         .options(selectinload(Module.lessons).selectinload(Lesson.variants))

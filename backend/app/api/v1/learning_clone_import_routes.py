@@ -214,7 +214,7 @@ async def import_course(
         so async Pydantic serialization doesn't trip MissingGreenlet
         (per feedback_l30_async_property_landmine).
     """
-    # 1) Duplicate-title pre-check (mirrors clone_course, learning.py:1213-1221).
+    # 1) Duplicate-title pre-check (mirrors clone_course above).
     #    Live courses only — soft-deleted titles don't collide.
     incoming_title = body.course.title.strip()
     dup_q = select(Course.id).where(
@@ -227,7 +227,7 @@ async def import_course(
             detail="A course with that title already exists",
         )
 
-    # 2) Validate prerequisite IDs exist (mirrors create_course, learning.py:486-499).
+    # 2) Validate prerequisite IDs exist (mirrors the prerequisite check in create_course, learning.py).
     prereq_ids = body.course.prerequisite_course_ids or []
     if prereq_ids:
         prereq_result = await db.execute(select(Course.id).where(Course.id.in_(prereq_ids)))
