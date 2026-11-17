@@ -7,7 +7,7 @@ from typing import List, Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...models.learning import Course, Enrollment
+from ...models.learning import Course, CourseLifecycleStage, Enrollment
 from ...schemas.learning import PrerequisiteCourseInfo, SkillBrief
 
 
@@ -118,3 +118,9 @@ async def get_prerequisite_courses_with_status(
             )
 
     return prerequisites
+
+
+def _coerce_lifecycle_stage(course: Course) -> None:
+    stage = course.lifecycle_stage
+    if isinstance(stage, str):
+        course.lifecycle_stage = CourseLifecycleStage(stage)
