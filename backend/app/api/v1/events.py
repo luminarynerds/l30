@@ -2,9 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from typing import Optional
 from app.core.logging import get_logger
-from app.core.branding import branding
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, or_, select
@@ -24,10 +22,6 @@ from ...core.rate_limit import limiter
 from ...core.turnstile import verify_turnstile
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, EventRegistrationStatus
-from ...models.event_waitlist import (
-    EventWaitlistEntry,
-    WaitlistStatus,
-)
 from ...models.event_review import EventReview, ReviewModerationStatus
 from ...models.user import User
 from ...schemas.common import PaginatedResponse, PaginationInfo
@@ -42,24 +36,10 @@ from ...schemas.event import (
     EventWithStats,
     RelatedEventsResponse,
 )
-from ...schemas.event_registration import (
-    RegistrationCreate,
-    RegistrationListResponse,
-    RegistrationResponse,
-    MyEventRegistrationResponse,
-)
-from ...schemas.event_review import (
-    EventReviewCreate,
-    EventReviewResponse,
-    EventReviewSummary,
-    EventReviewDetailResponse,
-    ReviewModerationAction,
-    ReviewModerationQueue,
-    EventReviewEditRequest,
-)
+from ...schemas.event_registration import RegistrationCreate, RegistrationResponse
 from dateutil.rrule import rrulestr
 from ...services.event_recurrence import expand_event_instances
-from .auth import get_current_user, get_optional_user
+from .auth import get_optional_user
 from .dependencies import require_staff
 from app.services.notifications.types import NotificationType as NType
 from .event_helpers import (
@@ -68,11 +48,7 @@ from .event_helpers import (
     normalize_email,
     send_event_email as _send_event_email,
 )
-from .event_calendar import (
-    escape_ical as _ical_escape,
-    fold_ical as _ical_fold,
-    format_utc as _format_utc,
-)
+from .event_calendar import fold_ical as _ical_fold  # noqa: F401  re-exported
 from .event_waitlist_routes import router as event_waitlist_router
 from .event_registration_routes import router as event_registration_router
 from .event_review_routes import router as event_review_router
