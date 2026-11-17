@@ -38,9 +38,7 @@ from .learning_team import (
     router as learning_team_router,
 )
 from .learning_helpers import (
-    MAX_PREREQUISITE_DEPTH,  # noqa: F401  re-exported
     check_circular_prerequisites,
-    get_user_completed_course_ids,  # noqa: F401  re-exported
     _skills_for_course,
     get_prerequisite_courses_with_status,
     _coerce_lifecycle_stage,
