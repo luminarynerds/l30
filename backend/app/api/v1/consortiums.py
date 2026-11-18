@@ -68,6 +68,7 @@ router = APIRouter(prefix="/consortiums", tags=["consortiums"])
 # DEPENDENCIES
 # =============================================================================
 
+
 async def get_consortium_service(db: AsyncSession = Depends(get_db)) -> ConsortiumService:
     return ConsortiumService(db)
 
@@ -76,13 +77,16 @@ async def get_billing_service(db: AsyncSession = Depends(get_db)) -> ConsortiumB
     return ConsortiumBillingService(db)
 
 
-async def get_invoice_export_service(db: AsyncSession = Depends(get_db)) -> ConsortiumInvoiceExportService:
+async def get_invoice_export_service(
+    db: AsyncSession = Depends(get_db),
+) -> ConsortiumInvoiceExportService:
     return ConsortiumInvoiceExportService(db)
 
 
 # =============================================================================
 # CONSORTIUM ENDPOINTS
 # =============================================================================
+
 
 @router.post("", response_model=ConsortiumResponse, status_code=status.HTTP_201_CREATED)
 async def create_consortium(
@@ -96,7 +100,7 @@ async def create_consortium(
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Consortium with code '{data.code}' already exists"
+            detail=f"Consortium with code '{data.code}' already exists",
         )
 
     return await service.create_consortium(**data.model_dump())
@@ -112,7 +116,7 @@ async def list_consortiums(
     return await service.list_consortiums(active_only=active_only)
 
 
-@router.get("/{consortium_id}", response_model=ConsortiumDetailResponse)
+@router.get("/{consortium_id:int}", response_model=ConsortiumDetailResponse)
 async def get_consortium(
     consortium_id: int,
     current_user: User = Depends(require_staff),
@@ -121,10 +125,7 @@ async def get_consortium(
     """Get a consortium by ID with members and settings."""
     consortium = await service.get_consortium(consortium_id)
     if not consortium:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Consortium not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consortium not found")
     return consortium
 
 
@@ -137,14 +138,10 @@ async def update_consortium(
 ):
     """Update a consortium. Requires ADMIN role."""
     consortium = await service.update_consortium(
-        consortium_id,
-        **data.model_dump(exclude_unset=True)
+        consortium_id, **data.model_dump(exclude_unset=True)
     )
     if not consortium:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Consortium not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consortium not found")
     return consortium
 
 
@@ -157,10 +154,7 @@ async def get_consortium_settings(
     """Get consortium settings."""
     consortium = await service.get_consortium(consortium_id)
     if not consortium:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Consortium not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consortium not found")
     return consortium.settings
 
 
@@ -173,14 +167,10 @@ async def update_consortium_settings(
 ):
     """Update consortium settings. Requires ADMIN role."""
     settings = await service.update_consortium_settings(
-        consortium_id,
-        **data.model_dump(exclude_unset=True)
+        consortium_id, **data.model_dump(exclude_unset=True)
     )
     if not settings:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Consortium not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consortium not found")
     return settings
 
 
@@ -188,7 +178,12 @@ async def update_consortium_settings(
 # MEMBER ENDPOINTS
 # =============================================================================
 
-@router.post("/{consortium_id}/members", response_model=ConsortiumMemberResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/{consortium_id}/members",
+    response_model=ConsortiumMemberResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def add_member(
     consortium_id: int,
     data: ConsortiumMemberCreate,
@@ -201,12 +196,11 @@ async def add_member(
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Library system is already a member of this consortium"
+            detail="Library system is already a member of this consortium",
         )
 
     return await service.add_member(
-        consortium_id=consortium_id,
-        **data.model_dump(exclude={"consortium_id"})
+        consortium_id=consortium_id, **data.model_dump(exclude={"consortium_id"})
     )
 
 
@@ -235,10 +229,7 @@ async def get_member(
     """Get a consortium member by ID."""
     member = await service.get_member(member_id)
     if not member:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Member not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Member not found")
     return member
 
 
@@ -250,15 +241,9 @@ async def update_member(
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Update a consortium member. Requires ADMIN role."""
-    member = await service.update_member(
-        member_id,
-        **data.model_dump(exclude_unset=True)
-    )
+    member = await service.update_member(member_id, **data.model_dump(exclude_unset=True))
     if not member:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Member not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Member not found")
     return member
 
 
@@ -269,14 +254,9 @@ async def suspend_member(
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Suspend a consortium member. Requires ADMIN role."""
-    member = await service.update_member_status(
-        member_id, ConsortiumMemberStatus.SUSPENDED
-    )
+    member = await service.update_member_status(member_id, ConsortiumMemberStatus.SUSPENDED)
     if not member:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Member not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Member not found")
     return member
 
 
@@ -287,14 +267,9 @@ async def activate_member(
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Activate a consortium member. Requires ADMIN role."""
-    member = await service.update_member_status(
-        member_id, ConsortiumMemberStatus.ACTIVE
-    )
+    member = await service.update_member_status(member_id, ConsortiumMemberStatus.ACTIVE)
     if not member:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Member not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Member not found")
     return member
 
 
@@ -302,7 +277,10 @@ async def activate_member(
 # RECIPROCAL BORROWING ENDPOINTS
 # =============================================================================
 
-@router.get("/members/{member_id}/reciprocal-settings", response_model=ReciprocalBorrowingSettingsResponse)
+
+@router.get(
+    "/members/{member_id}/reciprocal-settings", response_model=ReciprocalBorrowingSettingsResponse
+)
 async def get_reciprocal_settings(
     member_id: int,
     current_user: User = Depends(require_staff),
@@ -311,14 +289,13 @@ async def get_reciprocal_settings(
     """Get reciprocal borrowing settings for a member."""
     member = await service.get_member(member_id)
     if not member:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Member not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Member not found")
     return member.reciprocal_settings
 
 
-@router.patch("/members/{member_id}/reciprocal-settings", response_model=ReciprocalBorrowingSettingsResponse)
+@router.patch(
+    "/members/{member_id}/reciprocal-settings", response_model=ReciprocalBorrowingSettingsResponse
+)
 async def update_reciprocal_settings(
     member_id: int,
     data: ReciprocalBorrowingSettingsUpdate,
@@ -327,14 +304,10 @@ async def update_reciprocal_settings(
 ):
     """Update reciprocal borrowing settings. Requires ADMIN role."""
     settings = await service.update_reciprocal_settings(
-        member_id,
-        **data.model_dump(exclude_unset=True)
+        member_id, **data.model_dump(exclude_unset=True)
     )
     if not settings:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Member not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Member not found")
     return settings
 
 
@@ -346,12 +319,8 @@ async def check_can_borrow(
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Check if a patron can borrow at a consortium member."""
-    can_borrow, reason = await service.can_patron_borrow_at_member(
-        patron_id, member_id
-    )
-    limits = await service.get_patron_checkout_limits_at_member(
-        patron_id, member_id
-    )
+    can_borrow, reason = await service.can_patron_borrow_at_member(patron_id, member_id)
+    limits = await service.get_patron_checkout_limits_at_member(patron_id, member_id)
 
     return {
         "patron_id": patron_id,
@@ -367,7 +336,12 @@ async def check_can_borrow(
 # PATRON LINK ENDPOINTS (Cross-authentication)
 # =============================================================================
 
-@router.post("/patron-links", response_model=ConsortiumPatronLinkResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/patron-links",
+    response_model=ConsortiumPatronLinkResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_patron_link(
     data: ConsortiumPatronLinkCreate,
     current_user: User = Depends(require_staff),
@@ -379,7 +353,7 @@ async def create_patron_link(
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Patron is already linked to this member"
+            detail="Patron is already linked to this member",
         )
 
     return await service.create_patron_link(**data.model_dump())
@@ -405,10 +379,7 @@ async def get_patron_link(
     """Get a patron link by ID."""
     link = await service.get_patron_link_by_id(link_id)
     if not link:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Patron link not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron link not found")
     return link
 
 
@@ -423,16 +394,14 @@ async def block_patron_at_member(
     """Block a patron from borrowing at a consortium member. Requires STAFF role."""
     link = await service.block_patron_at_member(user_id, member_id, reason)
     if not link:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Patron link not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Patron link not found")
     return {"status": "blocked", "reason": reason}
 
 
 # =============================================================================
 # BILLING ENDPOINTS
 # =============================================================================
+
 
 @router.post("/{consortium_id}/billing/generate")
 async def generate_billing(
@@ -443,9 +412,7 @@ async def generate_billing(
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """Generate billing for a period. Requires ADMIN role."""
-    records = await service.generate_billing_for_period(
-        consortium_id, period_start, period_end
-    )
+    records = await service.generate_billing_for_period(consortium_id, period_start, period_end)
     return {
         "records_created": len(records),
         "period": {"start": period_start, "end": period_end},
@@ -476,7 +443,7 @@ async def list_billing_records(
     )
 
 
-@router.get("/billing/{billing_id}", response_model=ConsortiumBillingResponse)
+@router.get("/billing/{billing_id:int}", response_model=ConsortiumBillingResponse)
 async def get_billing_record(
     billing_id: int,
     current_user: User = Depends(require_admin),
@@ -486,8 +453,7 @@ async def get_billing_record(
     record = await service.get_billing_record(billing_id)
     if not record:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Billing record not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Billing record not found"
         )
     return record
 
@@ -517,8 +483,7 @@ async def create_invoice(
     records = await service.create_invoice(billing_ids, due_days)
     if not records:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No billing records found"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="No billing records found"
         )
     return {
         "invoice_number": records[0].invoice_number,
@@ -537,8 +502,7 @@ async def get_payment_info(
     record = await service.get_billing_record(billing_id)
     if not record:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Billing record not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Billing record not found"
         )
     return {
         "billing_id": record.id,
@@ -560,8 +524,7 @@ async def record_payment(
     record = await service.record_payment(billing_id, payment_reference)
     if not record:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Billing record not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Billing record not found"
         )
     return record
 
@@ -576,14 +539,18 @@ async def get_dispute_info(
     record = await service.get_billing_record(billing_id)
     if not record:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Billing record not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Billing record not found"
         )
     return {
         "billing_id": record.id,
         "status": record.status,
         "can_dispute": record.status not in ["paid", "disputed"],
-        "dispute_reasons": ["incorrect_amount", "duplicate_charge", "service_not_received", "other"],
+        "dispute_reasons": [
+            "incorrect_amount",
+            "duplicate_charge",
+            "service_not_received",
+            "other",
+        ],
     }
 
 
@@ -598,8 +565,7 @@ async def dispute_billing(
     record = await service.dispute_billing(billing_id, reason)
     if not record:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Billing record not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Billing record not found"
         )
     return record
 
@@ -624,14 +590,13 @@ async def get_financial_summary(
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """Get financial summary for the consortium."""
-    return await service.get_consortium_financial_summary(
-        consortium_id, from_date, to_date
-    )
+    return await service.get_consortium_financial_summary(consortium_id, from_date, to_date)
 
 
 # =============================================================================
 # WHITE LABEL ENDPOINTS
 # =============================================================================
+
 
 @router.get("/members/{member_id}/white-label", response_model=ConsortiumWhiteLabelResponse | None)
 async def get_white_label(
@@ -651,10 +616,7 @@ async def update_white_label(
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Update white label configuration. Requires ADMIN role."""
-    return await service.update_white_label(
-        member_id,
-        **data.model_dump(exclude_unset=True)
-    )
+    return await service.update_white_label(member_id, **data.model_dump(exclude_unset=True))
 
 
 @router.get("/white-label/by-domain")
@@ -668,7 +630,7 @@ async def get_white_label_by_domain(
     if not config:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="No white label configuration found for this domain"
+            detail="No white label configuration found for this domain",
         )
     return config
 
@@ -676,6 +638,7 @@ async def get_white_label_by_domain(
 # =============================================================================
 # SEARCHABLE SYSTEMS ENDPOINT
 # =============================================================================
+
 
 @router.get("/{consortium_id}/searchable-systems")
 async def get_searchable_systems(
@@ -685,15 +648,14 @@ async def get_searchable_systems(
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get list of library systems to include in catalog search."""
-    system_ids = await service.get_searchable_systems(
-        consortium_id, requesting_system_id
-    )
+    system_ids = await service.get_searchable_systems(consortium_id, requesting_system_id)
     return {"library_system_ids": system_ids}
 
 
 # =============================================================================
 # INVOICE EXPORT ENDPOINTS
 # =============================================================================
+
 
 @router.get("/billing/{billing_id}/export/pdf")
 async def export_invoice_pdf(
@@ -706,8 +668,7 @@ async def export_invoice_pdf(
     record = await service.get_billing_record(billing_id)
     if not record:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Billing record not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Billing record not found"
         )
 
     # Generate PDF
@@ -733,8 +694,7 @@ async def export_invoice_csv(
     record = await service.get_billing_record(billing_id)
     if not record:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Billing record not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Billing record not found"
         )
 
     # Generate CSV
@@ -770,8 +730,7 @@ async def export_invoices_bulk_pdf(
 
     if not records:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No billing records found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="No billing records found"
         )
 
     return {
@@ -813,7 +772,7 @@ async def export_consortium_billing_csv(
     if not records:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="No billing records found for the specified criteria"
+            detail="No billing records found for the specified criteria",
         )
 
     # Generate CSV

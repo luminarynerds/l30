@@ -11,6 +11,7 @@ Provides endpoints for:
 - Previous order checking
 - Price estimation
 """
+
 import asyncio
 from app.core.logging import get_logger
 import re
@@ -94,7 +95,7 @@ class RecentSearch(BaseModel):
 
 
 def normalize_isbn(isbn: str) -> str:
-    return re.sub(r'[-\s]', '', isbn.strip())
+    return re.sub(r"[-\s]", "", isbn.strip())
 
 
 def is_valid_isbn_10(isbn: str) -> bool:
@@ -103,7 +104,7 @@ def is_valid_isbn_10(isbn: str) -> bool:
         return False
     if not isbn[:-1].isdigit():
         return False
-    if not (isbn[-1].isdigit() or isbn[-1].upper() == 'X'):
+    if not (isbn[-1].isdigit() or isbn[-1].upper() == "X"):
         return False
 
     # Calculate checksum
@@ -111,7 +112,7 @@ def is_valid_isbn_10(isbn: str) -> bool:
     for i, char in enumerate(isbn[:-1]):
         total += int(char) * (10 - i)
     check = isbn[-1].upper()
-    check_val = 10 if check == 'X' else int(check)
+    check_val = 10 if check == "X" else int(check)
     return (total + check_val) % 11 == 0
 
 
@@ -121,14 +122,11 @@ def is_valid_isbn_13(isbn: str) -> bool:
         return False
     if not isbn.isdigit():
         return False
-    if not (isbn.startswith('978') or isbn.startswith('979')):
+    if not (isbn.startswith("978") or isbn.startswith("979")):
         return False
 
     # Calculate checksum
-    total = sum(
-        int(digit) * (1 if i % 2 == 0 else 3)
-        for i, digit in enumerate(isbn[:-1])
-    )
+    total = sum(int(digit) * (1 if i % 2 == 0 else 3) for i, digit in enumerate(isbn[:-1]))
     check_digit = (10 - (total % 10)) % 10
     return int(isbn[-1]) == check_digit
 
@@ -144,20 +142,17 @@ def isbn_10_to_13(isbn_10: str) -> str | None:
         return None
 
     # Remove check digit and prepend 978
-    isbn_12 = '978' + isbn_10[:-1]
+    isbn_12 = "978" + isbn_10[:-1]
 
     # Calculate new check digit
-    total = sum(
-        int(digit) * (1 if i % 2 == 0 else 3)
-        for i, digit in enumerate(isbn_12)
-    )
+    total = sum(int(digit) * (1 if i % 2 == 0 else 3) for i, digit in enumerate(isbn_12))
     check_digit = (10 - (total % 10)) % 10
     return isbn_12 + str(check_digit)
 
 
 def isbn_13_to_10(isbn_13: str) -> str | None:
     isbn_13 = normalize_isbn(isbn_13)
-    if not is_valid_isbn_13(isbn_13) or not isbn_13.startswith('978'):
+    if not is_valid_isbn_13(isbn_13) or not isbn_13.startswith("978"):
         return None
 
     # Remove 978 prefix and check digit
@@ -166,9 +161,8 @@ def isbn_13_to_10(isbn_13: str) -> str | None:
     # Calculate new check digit
     total = sum(int(digit) * (10 - i) for i, digit in enumerate(isbn_9))
     check = (11 - (total % 11)) % 11
-    check_char = 'X' if check == 10 else str(check)
+    check_char = "X" if check == 10 else str(check)
     return isbn_9 + check_char
-
 
 
 @router.get("/external-search", response_model=ExternalSearchResponse)
@@ -199,11 +193,7 @@ async def search_external_catalogs(
                                 source_id=doc.get("key", ""),
                                 title=doc.get("title", "Unknown"),
                                 author=", ".join(doc.get("author_name", [])[:3]),
-                                isbn=(
-                                    doc.get("isbn", [None])[0]
-                                    if doc.get("isbn")
-                                    else None
-                                ),
+                                isbn=(doc.get("isbn", [None])[0] if doc.get("isbn") else None),
                                 cover_url=(
                                     f"https://covers.openlibrary.org/b/id/{doc.get('cover_i')}-M.jpg"
                                     if doc.get("cover_i")
@@ -333,7 +323,7 @@ async def lookup_isbn_open_library(isbn: str) -> dict | None:
                 if data.get("publish_date"):
                     # Try to extract year from various formats
                     date_str = data["publish_date"]
-                    year_match = re.search(r'\d{4}', date_str)
+                    year_match = re.search(r"\d{4}", date_str)
                     if year_match:
                         pub_year = int(year_match.group())
 
@@ -347,9 +337,7 @@ async def lookup_isbn_open_library(isbn: str) -> dict | None:
                     "author": author,
                     "cover_url": cover_url,
                     "publisher": (
-                        data.get("publishers", [None])[0]
-                        if data.get("publishers")
-                        else None
+                        data.get("publishers", [None])[0] if data.get("publishers") else None
                     ),
                     "publication_year": pub_year,
                     "description": (
@@ -424,10 +412,7 @@ async def lookup_isbn_google_books(isbn: str) -> dict | None:
                     # Get cover URL (prefer higher resolution)
                     cover_url = None
                     image_links = vol.get("imageLinks", {})
-                    cover_url = (
-                        image_links.get("thumbnail")
-                        or image_links.get("smallThumbnail")
-                    )
+                    cover_url = image_links.get("thumbnail") or image_links.get("smallThumbnail")
                     # Clean up the URL (Google often returns http)
                     if cover_url and cover_url.startswith("http:"):
                         cover_url = cover_url.replace("http:", "https:")
@@ -436,7 +421,7 @@ async def lookup_isbn_google_books(isbn: str) -> dict | None:
                     pub_year = None
                     if vol.get("publishedDate"):
                         date_str = vol["publishedDate"]
-                        year_match = re.search(r'\d{4}', date_str)
+                        year_match = re.search(r"\d{4}", date_str)
                         if year_match:
                             pub_year = int(year_match.group())
 
@@ -447,9 +432,7 @@ async def lookup_isbn_google_books(isbn: str) -> dict | None:
                         "publisher": vol.get("publisher"),
                         "publication_year": pub_year,
                         "description": (
-                            vol.get("description", "")[:500]
-                            if vol.get("description")
-                            else None
+                            vol.get("description", "")[:500] if vol.get("description") else None
                         ),
                         "page_count": vol.get("pageCount"),
                         "subjects": vol.get("categories", [])[:5],
@@ -470,9 +453,7 @@ async def lookup_isbn_google_books(isbn: str) -> dict | None:
     return None
 
 
-async def check_catalog_existence(
-    db: AsyncSession, isbn: str
-) -> tuple[bool, int | None]:
+async def check_catalog_existence(db: AsyncSession, isbn: str) -> tuple[bool, int | None]:
     normalized = normalize_isbn(isbn)
 
     # Try both ISBN-10 and ISBN-13 forms
@@ -490,9 +471,7 @@ async def check_catalog_existence(
     # either hyphenated (e.g. "978-0-13-110412-9") or unhyphenated.
     # isbns_to_check is already hyphen/space-stripped via normalize_isbn,
     # so we strip the same characters from CatalogItem.isbn for the compare.
-    normalized_db_isbn = func.replace(
-        func.replace(CatalogItem.isbn, "-", ""), " ", ""
-    )
+    normalized_db_isbn = func.replace(func.replace(CatalogItem.isbn, "-", ""), " ", "")
     result = await db.execute(
         select(CatalogItem.id).where(normalized_db_isbn.in_(isbns_to_check)).limit(1)
     )
@@ -501,9 +480,7 @@ async def check_catalog_existence(
     return (catalog_item is not None, catalog_item)
 
 
-async def check_previous_orders(
-    db: AsyncSession, isbn: str
-) -> tuple[bool, list[str]]:
+async def check_previous_orders(db: AsyncSession, isbn: str) -> tuple[bool, list[str]]:
     normalized = normalize_isbn(isbn)
 
     # Try both ISBN-10 and ISBN-13 forms
@@ -523,9 +500,7 @@ async def check_previous_orders(
     # Normalize stored ISBN on the DB side (see check_catalog_existence
     # for rationale). PurchaseOrderItem.isbn is staff-entered and may
     # also be hyphenated.
-    normalized_po_isbn = func.replace(
-        func.replace(PurchaseOrderItem.isbn, "-", ""), " ", ""
-    )
+    normalized_po_isbn = func.replace(func.replace(PurchaseOrderItem.isbn, "-", ""), " ", "")
     result = await db.execute(
         select(PurchaseOrder.po_number)
         .join(PurchaseOrderItem)
@@ -537,9 +512,7 @@ async def check_previous_orders(
     return (len(po_numbers) > 0, po_numbers)
 
 
-async def lookup_single_isbn(
-    isbn: str, db: AsyncSession | None = None
-) -> ISBNLookupResult | None:
+async def lookup_single_isbn(isbn: str, db: AsyncSession | None = None) -> ISBNLookupResult | None:
     normalized = normalize_isbn(isbn)
 
     if not is_valid_isbn(normalized):
@@ -562,9 +535,7 @@ async def lookup_single_isbn(
 
     if db:
         in_catalog, catalog_item_id = await check_catalog_existence(db, normalized)
-        previously_ordered, previous_po_numbers = await check_previous_orders(
-            db, normalized
-        )
+        previously_ordered, previous_po_numbers = await check_previous_orders(db, normalized)
 
     return ISBNLookupResult(
         isbn=normalized,
@@ -589,6 +560,15 @@ async def lookup_single_isbn(
 
 
 # ============ ISBN Lookup Endpoints ============
+
+
+@router.get("/isbn-lookup/bulk")
+async def get_isbn_lookup_bulk_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get status of /isbn-lookup/bulk operation."""
+    return {"status": "pending", "processed": 0, "total": 0}
 
 
 @router.get("/isbn-lookup/{isbn}", response_model=ISBNLookupResponse)
@@ -774,13 +754,3 @@ async def check_isbn_in_catalog(
         "previously_ordered": previously_ordered,
         "previous_po_numbers": po_numbers,
     }
-
-
-@router.get("/isbn-lookup/bulk")
-async def get_isbn_lookup_bulk_status(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get status of /isbn-lookup/bulk operation."""
-    return {"status": "pending", "processed": 0, "total": 0}
-

@@ -20,7 +20,6 @@ from ...core.pagination_config import PaginationDefaults
 from ...core.shortcuts import get_or_404
 from ...models.equipment import (
     Equipment,
-    EquipmentAgreement,
     EquipmentAlert,
     EquipmentCheckout,
     EquipmentCondition,
@@ -89,7 +88,9 @@ router = APIRouter(prefix="/equipment", tags=["equipment"])
 @router.get("", response_model=EquipmentListResponse)
 async def list_equipment(
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     equipment_type: Optional[EquipmentType] = Query(None),
     status: Optional[EquipmentStatus] = Query(None),
     condition: Optional[EquipmentCondition] = Query(None),
@@ -139,7 +140,7 @@ async def list_available_equipment(
     return [EquipmentBriefResponse.model_validate(item) for item in items]
 
 
-@router.get("/{equipment_id}", response_model=EquipmentResponse)
+@router.get("/{equipment_id:int}", response_model=EquipmentResponse)
 async def get_equipment(
     equipment_id: int,
     db: AsyncSession = Depends(get_db),
@@ -260,7 +261,9 @@ async def check_equipment_availability(
 # ============================================================================
 
 
-@router.post("/checkout", response_model=EquipmentCheckoutResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/checkout", response_model=EquipmentCheckoutResponse, status_code=status.HTTP_201_CREATED
+)
 async def checkout_equipment(
     checkout_in: EquipmentCheckoutCreate,
     db: AsyncSession = Depends(get_db),
@@ -277,7 +280,7 @@ async def checkout_equipment(
     elif checkout_in.patron_id and checkout_in.patron_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Cannot checkout equipment for another patron"
+            detail="Cannot checkout equipment for another patron",
         )
 
     checkout = await equipment_service.checkout_equipment(
@@ -555,7 +558,9 @@ async def renew_equipment_checkout(
 async def get_my_equipment_checkouts(
     include_history: bool = Query(False),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -571,32 +576,34 @@ async def get_my_equipment_checkouts(
     items = []
     for checkout in checkouts:
         equipment = await equipment_service.get_equipment(db, checkout.equipment_id)
-        items.append(EquipmentCheckoutResponse(
-            id=checkout.id,
-            equipment_id=checkout.equipment_id,
-            user_id=checkout.user_id,
-            status=checkout.status,
-            checked_out_at=checkout.checked_out_at,
-            due_date=checkout.due_date,
-            returned_at=checkout.returned_at,
-            renewal_count=checkout.renewal_count,
-            condition_at_checkout=checkout.condition_at_checkout,
-            condition_at_return=checkout.condition_at_return,
-            checkout_notes=checkout.checkout_notes,
-            return_notes=checkout.return_notes,
-            fine_amount=checkout.fine_amount,
-            fine_paid=checkout.fine_paid,
-            deposit_amount=checkout.deposit_amount,
-            deposit_collected=checkout.deposit_collected,
-            deposit_refunded=checkout.deposit_refunded,
-            deposit_refund_amount=checkout.deposit_refund_amount,
-            deposit_deduction_reason=checkout.deposit_deduction_reason,
-            equipment_name=equipment.name if equipment else None,
-            equipment_type=equipment.equipment_type if equipment else None,
-            equipment_barcode=equipment.barcode if equipment else None,
-            return_instructions=equipment.return_instructions if equipment else None,
-            included_accessories=equipment.included_accessories if equipment else None,
-        ))
+        items.append(
+            EquipmentCheckoutResponse(
+                id=checkout.id,
+                equipment_id=checkout.equipment_id,
+                user_id=checkout.user_id,
+                status=checkout.status,
+                checked_out_at=checkout.checked_out_at,
+                due_date=checkout.due_date,
+                returned_at=checkout.returned_at,
+                renewal_count=checkout.renewal_count,
+                condition_at_checkout=checkout.condition_at_checkout,
+                condition_at_return=checkout.condition_at_return,
+                checkout_notes=checkout.checkout_notes,
+                return_notes=checkout.return_notes,
+                fine_amount=checkout.fine_amount,
+                fine_paid=checkout.fine_paid,
+                deposit_amount=checkout.deposit_amount,
+                deposit_collected=checkout.deposit_collected,
+                deposit_refunded=checkout.deposit_refunded,
+                deposit_refund_amount=checkout.deposit_refund_amount,
+                deposit_deduction_reason=checkout.deposit_deduction_reason,
+                equipment_name=equipment.name if equipment else None,
+                equipment_type=equipment.equipment_type if equipment else None,
+                equipment_barcode=equipment.barcode if equipment else None,
+                return_instructions=equipment.return_instructions if equipment else None,
+                included_accessories=equipment.included_accessories if equipment else None,
+            )
+        )
 
     return EquipmentCheckoutListResponse(
         items=items,
@@ -612,7 +619,9 @@ async def get_patron_equipment_checkouts(
     patron_id: int,
     include_history: bool = Query(False),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
@@ -629,34 +638,36 @@ async def get_patron_equipment_checkouts(
     for checkout in checkouts:
         equipment = await equipment_service.get_equipment(db, checkout.equipment_id)
         patron = await db.get(User, checkout.user_id)
-        items.append(EquipmentCheckoutResponse(
-            id=checkout.id,
-            equipment_id=checkout.equipment_id,
-            user_id=checkout.user_id,
-            status=checkout.status,
-            checked_out_at=checkout.checked_out_at,
-            due_date=checkout.due_date,
-            returned_at=checkout.returned_at,
-            renewal_count=checkout.renewal_count,
-            condition_at_checkout=checkout.condition_at_checkout,
-            condition_at_return=checkout.condition_at_return,
-            checkout_notes=checkout.checkout_notes,
-            return_notes=checkout.return_notes,
-            fine_amount=checkout.fine_amount,
-            fine_paid=checkout.fine_paid,
-            deposit_amount=checkout.deposit_amount,
-            deposit_collected=checkout.deposit_collected,
-            deposit_refunded=checkout.deposit_refunded,
-            deposit_refund_amount=checkout.deposit_refund_amount,
-            deposit_deduction_reason=checkout.deposit_deduction_reason,
-            equipment_name=equipment.name if equipment else None,
-            equipment_type=equipment.equipment_type if equipment else None,
-            equipment_barcode=equipment.barcode if equipment else None,
-            return_instructions=equipment.return_instructions if equipment else None,
-            included_accessories=equipment.included_accessories if equipment else None,
-            patron_name=patron.full_name if patron else None,
-            patron_email=patron.email if patron else None,
-        ))
+        items.append(
+            EquipmentCheckoutResponse(
+                id=checkout.id,
+                equipment_id=checkout.equipment_id,
+                user_id=checkout.user_id,
+                status=checkout.status,
+                checked_out_at=checkout.checked_out_at,
+                due_date=checkout.due_date,
+                returned_at=checkout.returned_at,
+                renewal_count=checkout.renewal_count,
+                condition_at_checkout=checkout.condition_at_checkout,
+                condition_at_return=checkout.condition_at_return,
+                checkout_notes=checkout.checkout_notes,
+                return_notes=checkout.return_notes,
+                fine_amount=checkout.fine_amount,
+                fine_paid=checkout.fine_paid,
+                deposit_amount=checkout.deposit_amount,
+                deposit_collected=checkout.deposit_collected,
+                deposit_refunded=checkout.deposit_refunded,
+                deposit_refund_amount=checkout.deposit_refund_amount,
+                deposit_deduction_reason=checkout.deposit_deduction_reason,
+                equipment_name=equipment.name if equipment else None,
+                equipment_type=equipment.equipment_type if equipment else None,
+                equipment_barcode=equipment.barcode if equipment else None,
+                return_instructions=equipment.return_instructions if equipment else None,
+                included_accessories=equipment.included_accessories if equipment else None,
+                patron_name=patron.full_name if patron else None,
+                patron_email=patron.email if patron else None,
+            )
+        )
 
     return EquipmentCheckoutListResponse(
         items=items,
@@ -703,17 +714,8 @@ async def get_my_agreements(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get current user's equipment agreements."""
-    agreements_result = await db.execute(
-        select(EquipmentAgreement).where(EquipmentAgreement.user_id == current_user.id)
-    )
-    agreements = agreements_result.scalars().all()
-    return AgreementStatusResponse(
-        has_agreement=len(agreements) > 0,
-        agreement_count=len(agreements),
-        agreements=[agreement for agreement in agreements],
-        last_agreement=agreements[0] if agreements else None,
-    )
+    """Get current user's equipment agreement status (same as /agreements/my)."""
+    return await get_my_agreement_status(equipment_type=None, db=db, current_user=current_user)
 
 
 @router.post("/agreements", response_model=AgreementResponse, status_code=status.HTTP_201_CREATED)
@@ -864,7 +866,9 @@ async def get_patron_agreement_status(
 # ============================================================================
 
 
-@router.post("/reservations", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/reservations", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_reservation(
     reservation_in: ReservationCreate,
     db: AsyncSession = Depends(get_db),
@@ -950,7 +954,9 @@ async def cancel_reservation(
 @router.get("/reservations/my", response_model=ReservationListResponse)
 async def get_my_reservations(
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -965,27 +971,29 @@ async def get_my_reservations(
     items = []
     for res in reservations:
         equipment = await equipment_service.get_equipment(db, res.equipment_id)
-        items.append(ReservationResponse(
-            id=res.id,
-            equipment_id=res.equipment_id,
-            user_id=res.user_id,
-            status=res.status,
-            start_date=res.start_date,
-            end_date=res.end_date,
-            position=res.position,
-            notified_at=res.notified_at,
-            pickup_deadline=res.pickup_deadline,
-            purpose=res.purpose,
-            notes=res.notes,
-            confirmed_at=res.confirmed_at,
-            cancelled_at=res.cancelled_at,
-            cancellation_reason=res.cancellation_reason,
-            created_at=res.created_at,
-            updated_at=res.updated_at,
-            equipment_name=equipment.name if equipment else None,
-            equipment_type=equipment.equipment_type if equipment else None,
-            equipment_barcode=equipment.barcode if equipment else None,
-        ))
+        items.append(
+            ReservationResponse(
+                id=res.id,
+                equipment_id=res.equipment_id,
+                user_id=res.user_id,
+                status=res.status,
+                start_date=res.start_date,
+                end_date=res.end_date,
+                position=res.position,
+                notified_at=res.notified_at,
+                pickup_deadline=res.pickup_deadline,
+                purpose=res.purpose,
+                notes=res.notes,
+                confirmed_at=res.confirmed_at,
+                cancelled_at=res.cancelled_at,
+                cancellation_reason=res.cancellation_reason,
+                created_at=res.created_at,
+                updated_at=res.updated_at,
+                equipment_name=equipment.name if equipment else None,
+                equipment_type=equipment.equipment_type if equipment else None,
+                equipment_barcode=equipment.barcode if equipment else None,
+            )
+        )
 
     return ReservationListResponse(
         items=items,
@@ -1015,29 +1023,31 @@ async def get_equipment_reservations(
 
     for res in reservations:
         patron = await db.get(User, res.user_id)
-        items.append(ReservationResponse(
-            id=res.id,
-            equipment_id=res.equipment_id,
-            user_id=res.user_id,
-            status=res.status,
-            start_date=res.start_date,
-            end_date=res.end_date,
-            position=res.position,
-            notified_at=res.notified_at,
-            pickup_deadline=res.pickup_deadline,
-            purpose=res.purpose,
-            notes=res.notes,
-            confirmed_at=res.confirmed_at,
-            cancelled_at=res.cancelled_at,
-            cancellation_reason=res.cancellation_reason,
-            created_at=res.created_at,
-            updated_at=res.updated_at,
-            equipment_name=equipment.name if equipment else None,
-            equipment_type=equipment.equipment_type if equipment else None,
-            equipment_barcode=equipment.barcode if equipment else None,
-            patron_name=patron.full_name if patron else None,
-            patron_email=patron.email if patron else None,
-        ))
+        items.append(
+            ReservationResponse(
+                id=res.id,
+                equipment_id=res.equipment_id,
+                user_id=res.user_id,
+                status=res.status,
+                start_date=res.start_date,
+                end_date=res.end_date,
+                position=res.position,
+                notified_at=res.notified_at,
+                pickup_deadline=res.pickup_deadline,
+                purpose=res.purpose,
+                notes=res.notes,
+                confirmed_at=res.confirmed_at,
+                cancelled_at=res.cancelled_at,
+                cancellation_reason=res.cancellation_reason,
+                created_at=res.created_at,
+                updated_at=res.updated_at,
+                equipment_name=equipment.name if equipment else None,
+                equipment_type=equipment.equipment_type if equipment else None,
+                equipment_barcode=equipment.barcode if equipment else None,
+                patron_name=patron.full_name if patron else None,
+                patron_email=patron.email if patron else None,
+            )
+        )
 
     return items
 
@@ -1047,7 +1057,9 @@ async def get_equipment_reservations(
 # ============================================================================
 
 
-@router.post("/maintenance", response_model=MaintenanceResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/maintenance", response_model=MaintenanceResponse, status_code=status.HTTP_201_CREATED
+)
 async def schedule_maintenance(
     maintenance_in: MaintenanceCreate,
     db: AsyncSession = Depends(get_db),
@@ -1193,11 +1205,13 @@ async def complete_maintenance(
     )
 
 
-@router.get("/{equipment_id}/maintenance", response_model=MaintenanceListResponse)
+@router.get("/{equipment_id:int}/maintenance", response_model=MaintenanceListResponse)
 async def get_equipment_maintenance_history(
     equipment_id: int,
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
@@ -1213,33 +1227,35 @@ async def get_equipment_maintenance_history(
     items = []
 
     for m in records:
-        items.append(MaintenanceResponse(
-            id=m.id,
-            equipment_id=m.equipment_id,
-            maintenance_type=m.maintenance_type,
-            status=m.status,
-            description=m.description,
-            issues_found=m.issues_found,
-            work_performed=m.work_performed,
-            scheduled_date=m.scheduled_date,
-            started_at=m.started_at,
-            completed_at=m.completed_at,
-            condition_before=m.condition_before,
-            condition_after=m.condition_after,
-            parts_cost=m.parts_cost,
-            labor_cost=m.labor_cost,
-            total_cost=m.total_cost,
-            external_vendor=m.external_vendor,
-            vendor_invoice=m.vendor_invoice,
-            performed_by_id=m.performed_by_id,
-            requires_followup=m.requires_followup,
-            followup_notes=m.followup_notes,
-            followup_date=m.followup_date,
-            created_at=m.created_at,
-            updated_at=m.updated_at,
-            equipment_name=equipment.name if equipment else None,
-            equipment_barcode=equipment.barcode if equipment else None,
-        ))
+        items.append(
+            MaintenanceResponse(
+                id=m.id,
+                equipment_id=m.equipment_id,
+                maintenance_type=m.maintenance_type,
+                status=m.status,
+                description=m.description,
+                issues_found=m.issues_found,
+                work_performed=m.work_performed,
+                scheduled_date=m.scheduled_date,
+                started_at=m.started_at,
+                completed_at=m.completed_at,
+                condition_before=m.condition_before,
+                condition_after=m.condition_after,
+                parts_cost=m.parts_cost,
+                labor_cost=m.labor_cost,
+                total_cost=m.total_cost,
+                external_vendor=m.external_vendor,
+                vendor_invoice=m.vendor_invoice,
+                performed_by_id=m.performed_by_id,
+                requires_followup=m.requires_followup,
+                followup_notes=m.followup_notes,
+                followup_date=m.followup_date,
+                created_at=m.created_at,
+                updated_at=m.updated_at,
+                equipment_name=equipment.name if equipment else None,
+                equipment_barcode=equipment.barcode if equipment else None,
+            )
+        )
 
     return MaintenanceListResponse(
         items=items,
@@ -1285,31 +1301,37 @@ async def get_active_alerts(
 
     items = []
     for alert in alerts:
-        equipment = await equipment_service.get_equipment(db, alert.equipment_id) if alert.equipment_id else None
+        equipment = (
+            await equipment_service.get_equipment(db, alert.equipment_id)
+            if alert.equipment_id
+            else None
+        )
         patron = await db.get(User, alert.user_id) if alert.user_id else None
 
-        items.append(AlertResponse(
-            id=alert.id,
-            alert_type=alert.alert_type,
-            priority=alert.priority,
-            status=alert.status,
-            equipment_id=alert.equipment_id,
-            checkout_id=alert.checkout_id,
-            reservation_id=alert.reservation_id,
-            user_id=alert.user_id,
-            title=alert.title,
-            message=alert.message,
-            days_overdue=alert.days_overdue,
-            escalation_level=alert.escalation_level,
-            created_at=alert.created_at,
-            acknowledged_at=alert.acknowledged_at,
-            resolved_at=alert.resolved_at,
-            equipment_name=equipment.name if equipment else None,
-            equipment_barcode=equipment.barcode if equipment else None,
-            patron_name=patron.full_name if patron else None,
-            patron_email=patron.email if patron else None,
-            patron_phone=patron.phone if patron else None,
-        ))
+        items.append(
+            AlertResponse(
+                id=alert.id,
+                alert_type=alert.alert_type,
+                priority=alert.priority,
+                status=alert.status,
+                equipment_id=alert.equipment_id,
+                checkout_id=alert.checkout_id,
+                reservation_id=alert.reservation_id,
+                user_id=alert.user_id,
+                title=alert.title,
+                message=alert.message,
+                days_overdue=alert.days_overdue,
+                escalation_level=alert.escalation_level,
+                created_at=alert.created_at,
+                acknowledged_at=alert.acknowledged_at,
+                resolved_at=alert.resolved_at,
+                equipment_name=equipment.name if equipment else None,
+                equipment_barcode=equipment.barcode if equipment else None,
+                patron_name=patron.full_name if patron else None,
+                patron_email=patron.email if patron else None,
+                patron_phone=patron.phone if patron else None,
+            )
+        )
 
     return AlertListResponse(
         items=items,
@@ -1335,7 +1357,11 @@ async def acknowledge_alert(
         notes=ack_in.notes,
     )
 
-    equipment = await equipment_service.get_equipment(db, alert.equipment_id) if alert.equipment_id else None
+    equipment = (
+        await equipment_service.get_equipment(db, alert.equipment_id)
+        if alert.equipment_id
+        else None
+    )
     patron = await db.get(User, alert.user_id) if alert.user_id else None
 
     return AlertResponse(
@@ -1377,7 +1403,11 @@ async def resolve_alert(
         resolution_notes=resolve_in.resolution_notes,
     )
 
-    equipment = await equipment_service.get_equipment(db, alert.equipment_id) if alert.equipment_id else None
+    equipment = (
+        await equipment_service.get_equipment(db, alert.equipment_id)
+        if alert.equipment_id
+        else None
+    )
     patron = await db.get(User, alert.user_id) if alert.user_id else None
 
     return AlertResponse(
@@ -1465,8 +1495,6 @@ async def get_popular_equipment_report(
     return [PopularEquipmentReport(**item) for item in data]
 
 
-
-
 @router.get("/reports/demand-analytics", response_model=list[EquipmentDemandAnalytics])
 async def get_demand_analytics_report(
     lookback_days: int = Query(90, ge=7, le=365),
@@ -1476,6 +1504,7 @@ async def get_demand_analytics_report(
     """Get demand analytics and suggested device expansion quantities. Staff only."""
     data = await reports.get_demand_analytics(db=db, lookback_days=lookback_days)
     return [EquipmentDemandAnalytics(**item) for item in data]
+
 
 @router.get("/reports/condition-trends")
 async def get_condition_trends_report(
@@ -1725,4 +1754,3 @@ async def patron_return_equipment(
         status=returned.status,
         is_overdue=is_overdue,
     )
-

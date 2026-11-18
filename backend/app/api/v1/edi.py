@@ -77,8 +77,6 @@ logger = get_logger(__name__)
 router = APIRouter(prefix="/edi", tags=["edi"])
 
 
-
-
 # ============ Vendor EDI Profile Management ============
 
 
@@ -103,10 +101,7 @@ async def list_edi_profiles(
     result = await db.execute(query)
     profiles = result.scalars().all()
 
-    return [
-        _profile_to_response(profile)
-        for profile in profiles
-    ]
+    return [_profile_to_response(profile) for profile in profiles]
 
 
 @router.get("/profiles/{profile_id}", response_model=VendorEDIProfileResponse)
@@ -153,7 +148,9 @@ async def get_vendor_edi_profile(
     return _profile_to_response(profile)
 
 
-@router.post("/profiles", response_model=VendorEDIProfileResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/profiles", response_model=VendorEDIProfileResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_edi_profile(
     profile_in: VendorEDIProfileCreate,
     db: AsyncSession = Depends(get_db),
@@ -167,13 +164,12 @@ async def create_edi_profile(
 
     # Check if profile already exists
     existing = await db.execute(
-        select(VendorEDIProfile)
-        .where(VendorEDIProfile.vendor_id == profile_in.vendor_id)
+        select(VendorEDIProfile).where(VendorEDIProfile.vendor_id == profile_in.vendor_id)
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="EDI profile already exists for this vendor"
+            detail="EDI profile already exists for this vendor",
         )
 
     # Create profile
@@ -312,8 +308,7 @@ async def test_connection(
     check_admin_access(current_user)
 
     result = await db.execute(
-        select(VendorEDIProfile)
-        .where(VendorEDIProfile.vendor_id == request.vendor_id)
+        select(VendorEDIProfile).where(VendorEDIProfile.vendor_id == request.vendor_id)
     )
     profile = result.scalar_one_or_none()
 
@@ -336,8 +331,10 @@ async def test_connection(
             "host": profile.transport_host,
             "port": profile.transport_port,
             "protocol": str(profile.transport_protocol),
-            "error": test_result.error
-        } if not test_result.success else None
+            "error": test_result.error,
+        }
+        if not test_result.success
+        else None,
     )
 
 
@@ -354,16 +351,14 @@ async def send_edi_order(
     check_staff_access(current_user)
 
     processor = EDIProcessor(db)
-    success, transaction, message = await processor.send_purchase_order(
-        request.purchase_order_id
-    )
+    success, transaction, message = await processor.send_purchase_order(request.purchase_order_id)
 
     return SendEDIOrderResponse(
         success=success,
         transaction_id=transaction.id if transaction else None,
         interchange_control_number=transaction.interchange_control_number if transaction else None,
         message=message,
-        error=message if not success else None
+        error=message if not success else None,
     )
 
 
@@ -378,7 +373,9 @@ async def list_transactions(
     status: EDITransactionStatus | None = Query(None),
     direction: str | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -389,7 +386,7 @@ async def list_transactions(
         select(EDITransaction)
         .options(
             selectinload(EDITransaction.vendor_edi_profile).selectinload(VendorEDIProfile.vendor),
-            selectinload(EDITransaction.purchase_order)
+            selectinload(EDITransaction.purchase_order),
         )
         .order_by(EDITransaction.created_at.desc())
     )
@@ -427,33 +424,35 @@ async def list_transactions(
         if t.vendor_edi_profile and t.vendor_edi_profile.vendor:
             vendor_name = t.vendor_edi_profile.vendor.name
 
-        items.append(EDITransactionResponse(
-            id=t.id,
-            vendor_edi_profile_id=t.vendor_edi_profile_id,
-            purchase_order_id=t.purchase_order_id,
-            message_type=t.message_type,
-            direction=t.direction,
-            interchange_control_number=t.interchange_control_number,
-            message_reference_number=t.message_reference_number,
-            status=t.status,
-            filename=t.filename,
-            retry_count=t.retry_count,
-            next_retry_at=t.next_retry_at,
-            last_error=t.last_error,
-            created_at=t.created_at,
-            sent_at=t.sent_at,
-            received_at=t.received_at,
-            processed_at=t.processed_at,
-            vendor_name=vendor_name,
-            po_number=t.purchase_order.po_number if t.purchase_order else None
-        ))
+        items.append(
+            EDITransactionResponse(
+                id=t.id,
+                vendor_edi_profile_id=t.vendor_edi_profile_id,
+                purchase_order_id=t.purchase_order_id,
+                message_type=t.message_type,
+                direction=t.direction,
+                interchange_control_number=t.interchange_control_number,
+                message_reference_number=t.message_reference_number,
+                status=t.status,
+                filename=t.filename,
+                retry_count=t.retry_count,
+                next_retry_at=t.next_retry_at,
+                last_error=t.last_error,
+                created_at=t.created_at,
+                sent_at=t.sent_at,
+                received_at=t.received_at,
+                processed_at=t.processed_at,
+                vendor_name=vendor_name,
+                po_number=t.purchase_order.po_number if t.purchase_order else None,
+            )
+        )
 
     return EDITransactionListResponse(
         items=items,
         total=total,
         page=page,
         per_page=per_page,
-        pages=(total + per_page - 1) // per_page
+        pages=(total + per_page - 1) // per_page,
     )
 
 
@@ -471,7 +470,7 @@ async def get_transaction(
         .where(EDITransaction.id == transaction_id)
         .options(
             selectinload(EDITransaction.vendor_edi_profile).selectinload(VendorEDIProfile.vendor),
-            selectinload(EDITransaction.purchase_order)
+            selectinload(EDITransaction.purchase_order),
         )
     )
     t = result.scalar_one_or_none()
@@ -513,7 +512,7 @@ async def get_transaction(
         vendor_name=vendor_name,
         po_number=t.purchase_order.po_number if t.purchase_order else None,
         raw_message=t.raw_message,
-        parsed_data=parsed_data
+        parsed_data=parsed_data,
     )
 
 
@@ -530,9 +529,7 @@ async def retry_transaction(
     success, message = await processor.retry_failed_transaction(transaction_id)
 
     # Get updated transaction
-    result = await db.execute(
-        select(EDITransaction).where(EDITransaction.id == transaction_id)
-    )
+    result = await db.execute(select(EDITransaction).where(EDITransaction.id == transaction_id))
     t = result.scalar_one_or_none()
 
     return RetryTransactionResponse(
@@ -540,7 +537,7 @@ async def retry_transaction(
         transaction_id=transaction_id,
         new_status=t.status if t else EDITransactionStatus.FAILED,
         message=message,
-        error=message if not success else None
+        error=message if not success else None,
     )
 
 
@@ -563,7 +560,7 @@ async def process_inbound_messages(
         vendors_processed=results["vendors_processed"],
         files_processed=results["files_processed"],
         transactions_created=results["transactions_created"],
-        errors=results["errors"]
+        errors=results["errors"],
     )
 
 
@@ -576,7 +573,9 @@ async def list_invoices(
     purchase_order_id: int | None = Query(None),
     status: EDIInvoiceStatus | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -588,7 +587,7 @@ async def list_invoices(
         .options(
             selectinload(EDIInvoice.vendor),
             selectinload(EDIInvoice.purchase_order),
-            selectinload(EDIInvoice.approved_by)
+            selectinload(EDIInvoice.approved_by),
         )
         .order_by(EDIInvoice.created_at.desc())
     )
@@ -621,11 +620,11 @@ async def list_invoices(
         total=total,
         page=page,
         per_page=per_page,
-        pages=(total + per_page - 1) // per_page
+        pages=(total + per_page - 1) // per_page,
     )
 
 
-@router.get("/invoices/{invoice_id}", response_model=EDIInvoiceDetail)
+@router.get("/invoices/{invoice_id:int}", response_model=EDIInvoiceDetail)
 async def get_invoice(
     invoice_id: int,
     db: AsyncSession = Depends(get_db),
@@ -640,7 +639,7 @@ async def get_invoice(
         .options(
             selectinload(EDIInvoice.vendor),
             selectinload(EDIInvoice.purchase_order),
-            selectinload(EDIInvoice.approved_by)
+            selectinload(EDIInvoice.approved_by),
         )
     )
     inv = result.scalar_one_or_none()
@@ -674,7 +673,7 @@ async def reconcile_invoice(
         variance_amount=result.variance_amount,
         variance_percent=result.variance_percent,
         discrepancies=result.discrepancies,
-        recommendations=result.recommendations
+        recommendations=result.recommendations,
     )
 
 
@@ -710,10 +709,10 @@ async def batch_reconcile(
                 variance_amount=Decimal(r["variance_amount"]) if r["variance_amount"] else None,
                 variance_percent=None,
                 discrepancies=[],
-                recommendations=[]
+                recommendations=[],
             )
             for r in results["results"]
-        ]
+        ],
     )
 
 
@@ -728,9 +727,7 @@ async def approve_invoice(
     check_admin_access(current_user)
 
     reconciliation = EDIReconciliation(db)
-    success, message = await reconciliation.approve_invoice(
-        invoice_id, current_user, request.notes
-    )
+    success, message = await reconciliation.approve_invoice(invoice_id, current_user, request.notes)
 
     if not success:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=message)
@@ -801,7 +798,7 @@ def _invoice_to_response(inv: EDIInvoice) -> EDIInvoiceResponse:
         updated_at=inv.updated_at,
         vendor_name=inv.vendor.name if inv.vendor else None,
         po_number=inv.purchase_order.po_number if inv.purchase_order else None,
-        approved_by_name=inv.approved_by.full_name if inv.approved_by else None
+        approved_by_name=inv.approved_by.full_name if inv.approved_by else None,
     )
 
 
@@ -813,16 +810,22 @@ def _invoice_to_detail(inv: EDIInvoice) -> EDIInvoiceDetail:
         try:
             items_data = json.loads(inv.line_items)
             for item in items_data:
-                line_items.append(EDIInvoiceLineItem(
-                    line_number=item.get("line_number", 0),
-                    isbn=item.get("isbn"),
-                    title=item.get("title"),
-                    quantity=item.get("quantity", 0),
-                    unit_price=Decimal(str(item.get("unit_price", 0))) if item.get("unit_price") else Decimal("0"),
-                    line_total=Decimal(str(item.get("line_total", 0))) if item.get("line_total") else Decimal("0"),
-                    po_item_id=item.get("po_item_id"),
-                    match_status=item.get("match_status")
-                ))
+                line_items.append(
+                    EDIInvoiceLineItem(
+                        line_number=item.get("line_number", 0),
+                        isbn=item.get("isbn"),
+                        title=item.get("title"),
+                        quantity=item.get("quantity", 0),
+                        unit_price=Decimal(str(item.get("unit_price", 0)))
+                        if item.get("unit_price")
+                        else Decimal("0"),
+                        line_total=Decimal(str(item.get("line_total", 0)))
+                        if item.get("line_total")
+                        else Decimal("0"),
+                        po_item_id=item.get("po_item_id"),
+                        match_status=item.get("match_status"),
+                    )
+                )
         except json.JSONDecodeError:
             logger.warning(
                 "Failed to parse line_items JSON for EDI invoice %s",
@@ -858,7 +861,7 @@ def _invoice_to_detail(inv: EDIInvoice) -> EDIInvoiceDetail:
         vendor_name=inv.vendor.name if inv.vendor else None,
         po_number=inv.purchase_order.po_number if inv.purchase_order else None,
         approved_by_name=inv.approved_by.full_name if inv.approved_by else None,
-        line_items=line_items
+        line_items=line_items,
     )
 
 
@@ -870,7 +873,9 @@ async def list_order_responses(
     vendor_id: int | None = Query(None),
     purchase_order_id: int | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -880,8 +885,7 @@ async def list_order_responses(
     query = (
         select(EDIOrderResponse)
         .options(
-            selectinload(EDIOrderResponse.vendor),
-            selectinload(EDIOrderResponse.purchase_order)
+            selectinload(EDIOrderResponse.vendor), selectinload(EDIOrderResponse.purchase_order)
         )
         .order_by(EDIOrderResponse.created_at.desc())
     )
@@ -924,7 +928,7 @@ async def list_order_responses(
             processed_at=r.processed_at,
             created_at=r.created_at,
             vendor_name=r.vendor.name if r.vendor else None,
-            po_number=r.purchase_order.po_number if r.purchase_order else None
+            po_number=r.purchase_order.po_number if r.purchase_order else None,
         )
         for r in responses
     ]
@@ -934,7 +938,7 @@ async def list_order_responses(
         total=total,
         page=page,
         per_page=per_page,
-        pages=(total + per_page - 1) // per_page
+        pages=(total + per_page - 1) // per_page,
     )
 
 
@@ -946,7 +950,9 @@ async def list_shipment_notices(
     vendor_id: int | None = Query(None),
     purchase_order_id: int | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -956,8 +962,7 @@ async def list_shipment_notices(
     query = (
         select(EDIShipmentNotice)
         .options(
-            selectinload(EDIShipmentNotice.vendor),
-            selectinload(EDIShipmentNotice.purchase_order)
+            selectinload(EDIShipmentNotice.vendor), selectinload(EDIShipmentNotice.purchase_order)
         )
         .order_by(EDIShipmentNotice.created_at.desc())
     )
@@ -1000,7 +1005,7 @@ async def list_shipment_notices(
             processed_at=n.processed_at,
             created_at=n.created_at,
             vendor_name=n.vendor.name if n.vendor else None,
-            po_number=n.purchase_order.po_number if n.purchase_order else None
+            po_number=n.purchase_order.po_number if n.purchase_order else None,
         )
         for n in notices
     ]
@@ -1010,7 +1015,7 @@ async def list_shipment_notices(
         total=total,
         page=page,
         per_page=per_page,
-        pages=(total + per_page - 1) // per_page
+        pages=(total + per_page - 1) // per_page,
     )
 
 
@@ -1038,7 +1043,7 @@ async def get_statistics(
         disputed_invoices=stats["disputed_invoices"],
         total_invoice_amount=Decimal(stats["total_invoice_amount"]),
         last_24h_transactions=stats["last_24h_transactions"],
-        by_message_type=stats["by_message_type"]
+        by_message_type=stats["by_message_type"],
     )
 
 
@@ -1049,7 +1054,3 @@ async def get_invoices_batch_reconcile_status(
 ):
     """Get status of /invoices/batch-reconcile operation."""
     return {"status": "pending", "processed": 0, "total": 0}
-
-
-
-

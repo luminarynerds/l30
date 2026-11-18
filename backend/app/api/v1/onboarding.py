@@ -14,6 +14,7 @@ Provides endpoints for:
 - Feedback collection
 - Probation period tracking
 """
+
 from datetime import date, datetime
 from typing import List, Optional
 
@@ -24,34 +25,63 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...models.user import User, UserRole
 from ...models.onboarding import (
-    StaffOnboarding, OnboardingStatus, PreArrivalChecklistItem,
-    TrainingModule, TrainingModuleAssignment, Policy, PolicyAcknowledgment,
-    SystemAccess, SystemAccessProvisioning, CheckInMeeting,
-    IntroductionAnnouncement, OnboardingFeedback
+    StaffOnboarding,
+    OnboardingStatus,
+    PreArrivalChecklistItem,
+    TrainingModule,
+    TrainingModuleAssignment,
+    Policy,
+    PolicyAcknowledgment,
+    SystemAccess,
+    SystemAccessProvisioning,
+    CheckInMeeting,
+    IntroductionAnnouncement,
+    OnboardingFeedback,
 )
 from ...schemas.onboarding import (
-    StaffOnboardingCreateRequest, StaffOnboardingUpdateRequest,
-    StaffOnboardingProgressResponse, StaffOnboardingBasicResponse,
-    StaffOnboardingListResponse, OnboardingProgressSummary,
-    PreArrivalChecklistItemCreateRequest, PreArrivalChecklistItemUpdateRequest,
-    PreArrivalChecklistItemResponse, OrientationScheduleCreateRequest,
-    OrientationScheduleUpdateRequest, OrientationScheduleResponse,
-    TrainingModuleCreateRequest, TrainingModuleResponse,
-    TrainingModuleAssignmentCreateRequest, TrainingModuleAssignmentUpdateRequest,
-    TrainingModuleAssignmentResponse, PolicyCreateRequest, PolicyResponse,
-    PolicyAcknowledgmentCreateRequest, PolicyAcknowledgmentResponse,
-    SystemAccessCreateRequest, SystemAccessResponse,
-    SystemAccessProvisioningCreateRequest, SystemAccessProvisioningUpdateRequest,
-    SystemAccessProvisioningResponse, CheckInMeetingCreateRequest,
-    CheckInMeetingUpdateRequest, CheckInMeetingResponse,
-    IntroductionAnnouncementCreateRequest, IntroductionAnnouncementUpdateRequest,
-    IntroductionAnnouncementResponse, OnboardingFeedbackCreateRequest,
-    OnboardingFeedbackResponse
+    StaffOnboardingCreateRequest,
+    StaffOnboardingUpdateRequest,
+    StaffOnboardingProgressResponse,
+    StaffOnboardingBasicResponse,
+    StaffOnboardingListResponse,
+    OnboardingProgressSummary,
+    PreArrivalChecklistItemCreateRequest,
+    PreArrivalChecklistItemUpdateRequest,
+    PreArrivalChecklistItemResponse,
+    OrientationScheduleCreateRequest,
+    OrientationScheduleUpdateRequest,
+    OrientationScheduleResponse,
+    TrainingModuleCreateRequest,
+    TrainingModuleResponse,
+    TrainingModuleAssignmentCreateRequest,
+    TrainingModuleAssignmentUpdateRequest,
+    TrainingModuleAssignmentResponse,
+    PolicyCreateRequest,
+    PolicyResponse,
+    PolicyAcknowledgmentCreateRequest,
+    PolicyAcknowledgmentResponse,
+    SystemAccessCreateRequest,
+    SystemAccessResponse,
+    SystemAccessProvisioningCreateRequest,
+    SystemAccessProvisioningUpdateRequest,
+    SystemAccessProvisioningResponse,
+    CheckInMeetingCreateRequest,
+    CheckInMeetingUpdateRequest,
+    CheckInMeetingResponse,
+    IntroductionAnnouncementCreateRequest,
+    IntroductionAnnouncementUpdateRequest,
+    IntroductionAnnouncementResponse,
+    OnboardingFeedbackCreateRequest,
+    OnboardingFeedbackResponse,
 )
 from ...services.onboarding_service import (
-    StaffOnboardingService, PreArrivalChecklistService,
-    OrientationScheduleService, TrainingModuleService, PolicyService,
-    SystemAccessService, CheckInMeetingService,
+    StaffOnboardingService,
+    PreArrivalChecklistService,
+    OrientationScheduleService,
+    TrainingModuleService,
+    PolicyService,
+    SystemAccessService,
+    CheckInMeetingService,
     ProbationService,
     create_feedback as create_onboarding_feedback,
 )
@@ -66,6 +96,7 @@ router = APIRouter(prefix="/onboarding", tags=["onboarding"])
 # ============================================================================
 # Staff Onboarding Endpoints
 # ============================================================================
+
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=StaffOnboardingBasicResponse)
 async def create_onboarding(
@@ -107,25 +138,28 @@ async def get_my_onboarding(
     if not onboarding:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="No onboarding record found for current user"
+            detail="No onboarding record found for current user",
         )
 
-    onboarding = await StaffOnboardingService.get_onboarding(db, onboarding.id, include_details=True)
+    onboarding = await StaffOnboardingService.get_onboarding(
+        db, onboarding.id, include_details=True
+    )
     return onboarding
 
 
-@router.get("/{onboarding_id}", response_model=StaffOnboardingProgressResponse)
+@router.get("/{onboarding_id:int}", response_model=StaffOnboardingProgressResponse)
 async def get_onboarding(
     onboarding_id: int,
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get onboarding record by ID (staff only)."""
-    onboarding = await StaffOnboardingService.get_onboarding(db, onboarding_id, include_details=True)
+    onboarding = await StaffOnboardingService.get_onboarding(
+        db, onboarding_id, include_details=True
+    )
     if not onboarding:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Onboarding record not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Onboarding record not found"
         )
     return onboarding
 
@@ -146,8 +180,7 @@ async def update_onboarding(
     onboarding = await StaffOnboardingService.get_onboarding(db, onboarding_id)
     if not onboarding:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Onboarding record not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Onboarding record not found"
         )
 
     # Update fields
@@ -218,11 +251,14 @@ async def get_progress_summary(
     completed = sum(1 for o in onboardings if o.status == OnboardingStatus.completed)
     pending = sum(1 for o in onboardings if o.status == OnboardingStatus.pending)
     on_hold = sum(1 for o in onboardings if o.status == OnboardingStatus.on_hold)
-    overdue = sum(1 for o in onboardings if o.expected_completion_date < date.today() and o.status != OnboardingStatus.completed)
+    overdue = sum(
+        1
+        for o in onboardings
+        if o.expected_completion_date < date.today() and o.status != OnboardingStatus.completed
+    )
 
     average_progress = (
-        sum(o.progress_percentage for o in onboardings) / len(onboardings)
-        if onboardings else 0
+        sum(o.progress_percentage for o in onboardings) / len(onboardings) if onboardings else 0
     )
 
     return OnboardingProgressSummary(
@@ -241,7 +277,12 @@ async def get_progress_summary(
 # Pre-Arrival Checklist Endpoints
 # ============================================================================
 
-@router.post("/{onboarding_id}/pre-arrival-checklist", status_code=status.HTTP_201_CREATED, response_model=PreArrivalChecklistItemResponse)
+
+@router.post(
+    "/{onboarding_id}/pre-arrival-checklist",
+    status_code=status.HTTP_201_CREATED,
+    response_model=PreArrivalChecklistItemResponse,
+)
 async def create_checklist_item(
     onboarding_id: int,
     request: PreArrivalChecklistItemCreateRequest,
@@ -263,7 +304,10 @@ async def create_checklist_item(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
-@router.patch("/{onboarding_id}/pre-arrival-checklist/{item_id}", response_model=PreArrivalChecklistItemResponse)
+@router.patch(
+    "/{onboarding_id}/pre-arrival-checklist/{item_id}",
+    response_model=PreArrivalChecklistItemResponse,
+)
 async def update_checklist_item(
     onboarding_id: int,
     item_id: int,
@@ -290,7 +334,12 @@ async def update_checklist_item(
 # Orientation Schedule Endpoints
 # ============================================================================
 
-@router.post("/{onboarding_id}/orientation", status_code=status.HTTP_201_CREATED, response_model=OrientationScheduleResponse)
+
+@router.post(
+    "/{onboarding_id}/orientation",
+    status_code=status.HTTP_201_CREATED,
+    response_model=OrientationScheduleResponse,
+)
 async def create_orientation_item(
     onboarding_id: int,
     request: OrientationScheduleCreateRequest,
@@ -340,7 +389,10 @@ async def update_orientation_item(
 # Training Module Endpoints
 # ============================================================================
 
-@router.post("/training-modules", status_code=status.HTTP_201_CREATED, response_model=TrainingModuleResponse)
+
+@router.post(
+    "/training-modules", status_code=status.HTTP_201_CREATED, response_model=TrainingModuleResponse
+)
 async def create_training_module(
     request: TrainingModuleCreateRequest,
     current_user: User = Depends(require_staff),
@@ -365,7 +417,11 @@ async def create_training_module(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
-@router.post("/{onboarding_id}/training-assignments", status_code=status.HTTP_201_CREATED, response_model=TrainingModuleAssignmentResponse)
+@router.post(
+    "/{onboarding_id}/training-assignments",
+    status_code=status.HTTP_201_CREATED,
+    response_model=TrainingModuleAssignmentResponse,
+)
 async def assign_training_module(
     onboarding_id: int,
     request: TrainingModuleAssignmentCreateRequest,
@@ -385,7 +441,10 @@ async def assign_training_module(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
-@router.patch("/{onboarding_id}/training-assignments/{assignment_id}", response_model=TrainingModuleAssignmentResponse)
+@router.patch(
+    "/{onboarding_id}/training-assignments/{assignment_id}",
+    response_model=TrainingModuleAssignmentResponse,
+)
 async def update_training_assignment(
     onboarding_id: int,
     assignment_id: int,
@@ -411,6 +470,7 @@ async def update_training_assignment(
 # ============================================================================
 # Policy Endpoints
 # ============================================================================
+
 
 @router.post("/policies", status_code=status.HTTP_201_CREATED, response_model=PolicyResponse)
 async def create_policy(
@@ -449,7 +509,11 @@ async def list_policies(
     return result.scalars().all()
 
 
-@router.post("/{onboarding_id}/acknowledge-policy", status_code=status.HTTP_201_CREATED, response_model=PolicyAcknowledgmentResponse)
+@router.post(
+    "/{onboarding_id}/acknowledge-policy",
+    status_code=status.HTTP_201_CREATED,
+    response_model=PolicyAcknowledgmentResponse,
+)
 async def acknowledge_policy(
     onboarding_id: int,
     request: PolicyAcknowledgmentCreateRequest,
@@ -477,6 +541,7 @@ async def acknowledge_policy(
 # ============================================================================
 # System Access Endpoints
 # ============================================================================
+
 
 @router.post("/systems", status_code=status.HTTP_201_CREATED, response_model=SystemAccessResponse)
 async def create_system_access(
@@ -513,7 +578,11 @@ async def list_systems(
     return result.scalars().all()
 
 
-@router.post("/{onboarding_id}/request-access", status_code=status.HTTP_201_CREATED, response_model=SystemAccessProvisioningResponse)
+@router.post(
+    "/{onboarding_id}/request-access",
+    status_code=status.HTTP_201_CREATED,
+    response_model=SystemAccessProvisioningResponse,
+)
 async def request_system_access(
     onboarding_id: int,
     request: SystemAccessProvisioningCreateRequest,
@@ -533,7 +602,10 @@ async def request_system_access(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
-@router.patch("/{onboarding_id}/system-access/{provisioning_id}", response_model=SystemAccessProvisioningResponse)
+@router.patch(
+    "/{onboarding_id}/system-access/{provisioning_id}",
+    response_model=SystemAccessProvisioningResponse,
+)
 async def update_system_access(
     onboarding_id: int,
     provisioning_id: int,
@@ -558,7 +630,12 @@ async def update_system_access(
 # Check-in Meeting Endpoints
 # ============================================================================
 
-@router.post("/{onboarding_id}/check-in-meetings", status_code=status.HTTP_201_CREATED, response_model=CheckInMeetingResponse)
+
+@router.post(
+    "/{onboarding_id}/check-in-meetings",
+    status_code=status.HTTP_201_CREATED,
+    response_model=CheckInMeetingResponse,
+)
 async def schedule_check_in_meeting(
     onboarding_id: int,
     request: CheckInMeetingCreateRequest,
@@ -580,7 +657,9 @@ async def schedule_check_in_meeting(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
-@router.patch("/{onboarding_id}/check-in-meetings/{meeting_id}", response_model=CheckInMeetingResponse)
+@router.patch(
+    "/{onboarding_id}/check-in-meetings/{meeting_id}", response_model=CheckInMeetingResponse
+)
 async def complete_check_in_meeting(
     onboarding_id: int,
     meeting_id: int,
@@ -608,7 +687,12 @@ async def complete_check_in_meeting(
 # Introduction Announcement Endpoints
 # ============================================================================
 
-@router.post("/{onboarding_id}/introduction-announcements", status_code=status.HTTP_201_CREATED, response_model=IntroductionAnnouncementResponse)
+
+@router.post(
+    "/{onboarding_id}/introduction-announcements",
+    status_code=status.HTTP_201_CREATED,
+    response_model=IntroductionAnnouncementResponse,
+)
 async def create_introduction_announcement(
     onboarding_id: int,
     request: IntroductionAnnouncementCreateRequest,
@@ -631,7 +715,10 @@ async def create_introduction_announcement(
     return announcement
 
 
-@router.get("/{onboarding_id}/introduction-announcements", response_model=List[IntroductionAnnouncementResponse])
+@router.get(
+    "/{onboarding_id}/introduction-announcements",
+    response_model=List[IntroductionAnnouncementResponse],
+)
 async def list_introduction_announcements(
     onboarding_id: int,
     current_user: User = Depends(require_authenticated),
@@ -646,7 +733,10 @@ async def list_introduction_announcements(
     return result.scalars().all()
 
 
-@router.patch("/{onboarding_id}/introduction-announcements/{announcement_id}", response_model=IntroductionAnnouncementResponse)
+@router.patch(
+    "/{onboarding_id}/introduction-announcements/{announcement_id}",
+    response_model=IntroductionAnnouncementResponse,
+)
 async def update_introduction_announcement(
     onboarding_id: int,
     announcement_id: int,
@@ -660,10 +750,7 @@ async def update_introduction_announcement(
     )
     announcement = result.scalar_one_or_none()
     if not announcement:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Announcement not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Announcement not found")
 
     if request.title:
         announcement.title = request.title
@@ -689,7 +776,12 @@ async def update_introduction_announcement(
 # Feedback Endpoints
 # ============================================================================
 
-@router.post("/{onboarding_id}/feedback", status_code=status.HTTP_201_CREATED, response_model=OnboardingFeedbackResponse)
+
+@router.post(
+    "/{onboarding_id}/feedback",
+    status_code=status.HTTP_201_CREATED,
+    response_model=OnboardingFeedbackResponse,
+)
 async def create_feedback(
     onboarding_id: int,
     request: OnboardingFeedbackCreateRequest,
@@ -718,10 +810,12 @@ async def create_feedback(
 
 from pydantic import BaseModel
 
+
 class CheckInPeriodOption(BaseModel):
     key: str
     label: str
     days_offset: int | None = None
+
 
 class FeedbackTypeOption(BaseModel):
     key: str

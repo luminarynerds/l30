@@ -10,6 +10,7 @@ Provides endpoints for staff to view and manage collection management alerts:
 - Alerts for long hold queues
 - Low inventory alerts by branch
 """
+
 from datetime import datetime
 from typing import List, Optional
 import json
@@ -25,12 +26,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....models.catalog import CatalogItem
 from ....models.collection_alert import (
-    CollectionAlert, AlertType, CollectionAlertStatus, CollectionAlertSeverity
+    CollectionAlert,
+    AlertType,
+    CollectionAlertStatus,
+    CollectionAlertSeverity,
 )
 from ....models.user import User
 from ....services.collection_alert_service import (
-    dismiss_alert, resolve_alert, get_all_active_alerts,
-    get_alert_count_by_type, check_non_circulating_alert
+    dismiss_alert,
+    resolve_alert,
+    get_all_active_alerts,
+    get_alert_count_by_type,
+    check_non_circulating_alert,
 )
 from ..auth import get_current_user
 from ..dependencies import require_staff
@@ -93,10 +100,10 @@ async def get_collection_alerts(
     offset = (page - 1) * per_page
 
     # Build base query
-    query = select(CollectionAlert, CatalogItem).join(
-        CatalogItem, CollectionAlert.catalog_item_id == CatalogItem.id
-    ).where(
-        CollectionAlert.status == CollectionAlertStatus.ACTIVE
+    query = (
+        select(CollectionAlert, CatalogItem)
+        .join(CatalogItem, CollectionAlert.catalog_item_id == CatalogItem.id)
+        .where(CollectionAlert.status == CollectionAlertStatus.ACTIVE)
     )
 
     # Apply filters
@@ -124,10 +131,11 @@ async def get_collection_alerts(
     total = count_result.scalar() or 0
 
     # Execute paginated query
-    query = query.order_by(
-        CollectionAlert.severity.desc(),
-        CollectionAlert.created_at.desc()
-    ).offset(offset).limit(per_page)
+    query = (
+        query.order_by(CollectionAlert.severity.desc(), CollectionAlert.created_at.desc())
+        .offset(offset)
+        .limit(per_page)
+    )
 
     result = await db.execute(query)
     rows = result.all()
@@ -136,12 +144,11 @@ async def get_collection_alerts(
     summary_counts = await get_alert_count_by_type(db)
 
     # Calculate severity counts
-    severity_count_query = select(
-        CollectionAlert.severity,
-        func.count(CollectionAlert.id).label("count")
-    ).where(
-        CollectionAlert.status == CollectionAlertStatus.ACTIVE
-    ).group_by(CollectionAlert.severity)
+    severity_count_query = (
+        select(CollectionAlert.severity, func.count(CollectionAlert.id).label("count"))
+        .where(CollectionAlert.status == CollectionAlertStatus.ACTIVE)
+        .group_by(CollectionAlert.severity)
+    )
 
     severity_result = await db.execute(severity_count_query)
     severity_counts = {row[0]: row[1] for row in severity_result.all()}
@@ -191,7 +198,7 @@ async def get_collection_alerts(
     )
 
 
-@router.get("/collection-alerts/{alert_id}", response_model=CollectionAlertResponse)
+@router.get("/collection-alerts/{alert_id:int}", response_model=CollectionAlertResponse)
 async def get_collection_alert(
     alert_id: int,
     staff_user: User = Depends(require_staff),
@@ -199,9 +206,9 @@ async def get_collection_alert(
 ):
     """Get details of a specific collection alert"""
     result = await db.execute(
-        select(CollectionAlert, CatalogItem).join(
-            CatalogItem, CollectionAlert.catalog_item_id == CatalogItem.id
-        ).where(CollectionAlert.id == alert_id)
+        select(CollectionAlert, CatalogItem)
+        .join(CatalogItem, CollectionAlert.catalog_item_id == CatalogItem.id)
+        .where(CollectionAlert.id == alert_id)
     )
     row = result.one_or_none()
 
@@ -336,12 +343,9 @@ async def get_collection_alerts_summary(
 
     # Severity counts
     severity_result = await db.execute(
-        select(
-            CollectionAlert.severity,
-            func.count(CollectionAlert.id).label("count")
-        ).where(
-            CollectionAlert.status == CollectionAlertStatus.ACTIVE
-        ).group_by(CollectionAlert.severity)
+        select(CollectionAlert.severity, func.count(CollectionAlert.id).label("count"))
+        .where(CollectionAlert.status == CollectionAlertStatus.ACTIVE)
+        .group_by(CollectionAlert.severity)
     )
     severity_counts = {row[0]: row[1] for row in severity_result.all()}
 
