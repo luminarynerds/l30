@@ -19,18 +19,33 @@ from ...core.shortcuts import get_or_404
 from ...core.branding import branding
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus
-from ...models.inventory import (AcquisitionSource, AuditScan, ConditionChange,
-                                 DamageType, InventoryAudit, ItemCondition,
-                                 ItemCopy)
+from ...models.inventory import (
+    AcquisitionSource,
+    AuditScan,
+    ConditionChange,
+    DamageType,
+    InventoryAudit,
+    ItemCondition,
+    ItemCopy,
+)
 from ...models.lifecycle import ItemLifecycleEvent, LifecycleEventType
 from ...models.shelf_reading import ShelfReadingSchedule
 from ...models.user import User, UserRole
-from ...schemas.inventory import (AuditCreate, AuditListResponse, AuditResponse,
-                                  AuditScanCreate, AuditScanResponse,
-                                  ConditionChangeCreate, ConditionChangeResponse,
-                                  ItemCopyCreate, ItemCopyListResponse,
-                                  ItemCopyResponse, ItemCopyUpdate,
-                                  RepairRequest, WithdrawRequest)
+from ...schemas.inventory import (
+    AuditCreate,
+    AuditListResponse,
+    AuditResponse,
+    AuditScanCreate,
+    AuditScanResponse,
+    ConditionChangeCreate,
+    ConditionChangeResponse,
+    ItemCopyCreate,
+    ItemCopyListResponse,
+    ItemCopyResponse,
+    ItemCopyUpdate,
+    RepairRequest,
+    WithdrawRequest,
+)
 from .auth import get_current_user
 from .dependencies import require_staff
 from .lifecycle import create_lifecycle_event
@@ -125,12 +140,16 @@ async def inventory_dashboard(
 ):
     """Inventory dashboard with summary stats."""
     total_copies = (await db.execute(select(func.count(ItemCopy.id)))).scalar() or 0
-    good_condition = (await db.execute(
-        select(func.count(ItemCopy.id)).where(ItemCopy.condition == ItemCondition.GOOD)
-    )).scalar() or 0
-    withdrawn = (await db.execute(
-        select(func.count(ItemCopy.id)).where(ItemCopy.condition == ItemCondition.WITHDRAWN)
-    )).scalar() or 0
+    good_condition = (
+        await db.execute(
+            select(func.count(ItemCopy.id)).where(ItemCopy.condition == ItemCondition.GOOD)
+        )
+    ).scalar() or 0
+    withdrawn = (
+        await db.execute(
+            select(func.count(ItemCopy.id)).where(ItemCopy.condition == ItemCondition.WITHDRAWN)
+        )
+    ).scalar() or 0
     return {
         "total_copies": total_copies,
         "good_condition": good_condition,
@@ -150,19 +169,26 @@ async def collection_intelligence_dashboard(
     """
     # Condition breakdown (excluding withdrawn)
     condition_counts: dict[str, int] = {}
-    for cond in [ItemCondition.NEW, ItemCondition.GOOD, ItemCondition.FAIR,
-                 ItemCondition.POOR, ItemCondition.DAMAGED]:
-        count = (await db.execute(
-            select(func.count(ItemCopy.id)).where(ItemCopy.condition == cond)
-        )).scalar() or 0
+    for cond in [
+        ItemCondition.NEW,
+        ItemCondition.GOOD,
+        ItemCondition.FAIR,
+        ItemCondition.POOR,
+        ItemCondition.DAMAGED,
+    ]:
+        count = (
+            await db.execute(select(func.count(ItemCopy.id)).where(ItemCopy.condition == cond))
+        ).scalar() or 0
         condition_counts[cond.value] = count
 
     total_active = sum(condition_counts.values())
 
     # Items currently checked out
-    in_circulation = (await db.execute(
-        select(func.count(Checkout.id)).where(Checkout.status == CheckoutStatus.active)
-    )).scalar() or 0
+    in_circulation = (
+        await db.execute(
+            select(func.count(Checkout.id)).where(Checkout.status == CheckoutStatus.active)
+        )
+    ).scalar() or 0
 
     circulation_pct = round((in_circulation / total_active * 100), 1) if total_active > 0 else 0
 
@@ -171,12 +197,14 @@ async def collection_intelligence_dashboard(
 
     # Shelf reading schedules overdue
     now = datetime.now(timezone.utc)
-    overdue_reads = (await db.execute(
-        select(func.count(ShelfReadingSchedule.id)).where(
-            ShelfReadingSchedule.is_active == True,  # noqa: E712
-            ShelfReadingSchedule.next_due_at <= now,
+    overdue_reads = (
+        await db.execute(
+            select(func.count(ShelfReadingSchedule.id)).where(
+                ShelfReadingSchedule.is_active == True,  # noqa: E712
+                ShelfReadingSchedule.next_due_at <= now,
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
     # Recent lifecycle events (last 5)
     recent_result = await db.execute(
@@ -262,12 +290,8 @@ async def list_copies(
     items = []
     for copy in copies:
         item_dict = ItemCopyResponse.model_validate(copy).model_dump()
-        item_dict["catalog_title"] = (
-            copy.catalog_item.title if copy.catalog_item else None
-        )
-        item_dict["catalog_author"] = (
-            copy.catalog_item.author if copy.catalog_item else None
-        )
+        item_dict["catalog_title"] = copy.catalog_item.title if copy.catalog_item else None
+        item_dict["catalog_author"] = copy.catalog_item.author if copy.catalog_item else None
         items.append(item_dict)
 
     return ItemCopyListResponse(items=items, total=total, page=page, per_page=per_page)
@@ -283,9 +307,7 @@ async def get_copy(
     await require_staff(current_user)
 
     result = await db.execute(
-        select(ItemCopy)
-        .where(ItemCopy.id == copy_id)
-        .options(selectinload(ItemCopy.catalog_item))
+        select(ItemCopy).where(ItemCopy.id == copy_id).options(selectinload(ItemCopy.catalog_item))
     )
     copy = result.scalar_one_or_none()
     if not copy:
@@ -319,7 +341,9 @@ async def create_copy(
     # Check barcode uniqueness
     existing = await db.execute(select(ItemCopy).where(ItemCopy.barcode == barcode))
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Barcode already exists")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Barcode already exists"
+        )
 
     # Determine copy number - lock existing copies to prevent duplicate copy numbers
     # from concurrent creates. We lock the actual rows, not just query an aggregate.
@@ -384,7 +408,6 @@ async def update_copy(
 
     # Create audit trail if condition changed
     if condition_changed:
-
         # Log the condition change
         change = ConditionChange(
             item_copy_id=copy_id,
@@ -442,9 +465,7 @@ async def withdraw_copy(
         )
 
     # Validate that item can be withdrawn
-    validate_condition_transition(
-        previous_condition, ItemCondition.WITHDRAWN, allow_repair=False
-    )
+    validate_condition_transition(previous_condition, ItemCondition.WITHDRAWN, allow_repair=False)
 
     # Log the condition change
     change = ConditionChange(
@@ -493,9 +514,7 @@ async def repair_copy(
     previous_condition = copy.condition
 
     # Validate this is a valid repair transition
-    validate_condition_transition(
-        previous_condition, request.new_condition, allow_repair=True
-    )
+    validate_condition_transition(previous_condition, request.new_condition, allow_repair=True)
 
     # Ensure this is actually a repair (improvement in condition)
     if request.new_condition not in REPAIR_TRANSITIONS.get(previous_condition, set()):
@@ -543,9 +562,7 @@ async def repair_copy(
 # ============ Condition Changes ============
 
 
-@router.get(
-    "/copies/{copy_id}/condition-history", response_model=list[ConditionChangeResponse]
-)
+@router.get("/copies/{copy_id}/condition-history", response_model=list[ConditionChangeResponse])
 async def get_condition_history(
     copy_id: int,
     db: AsyncSession = Depends(get_db),
@@ -565,14 +582,16 @@ async def get_condition_history(
     items = []
     for change in changes:
         item_dict = ConditionChangeResponse.model_validate(change).model_dump()
-        item_dict["reported_by_name"] = (
-            change.reported_by.full_name if change.reported_by else None
-        )
+        item_dict["reported_by_name"] = change.reported_by.full_name if change.reported_by else None
         items.append(item_dict)
     return items
 
 
-@router.post("/copies/{copy_id}/condition", response_model=ConditionChangeResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/copies/{copy_id}/condition",
+    response_model=ConditionChangeResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def log_condition_change(
     copy_id: int,
     change_in: ConditionChangeCreate,
@@ -588,9 +607,7 @@ async def log_condition_change(
     previous_condition = copy.condition
 
     # Validate the condition transition
-    validate_condition_transition(
-        previous_condition, change_in.new_condition, allow_repair=False
-    )
+    validate_condition_transition(previous_condition, change_in.new_condition, allow_repair=False)
 
     change = ConditionChange(
         item_copy_id=copy_id,
@@ -617,9 +634,7 @@ async def log_condition_change(
         metadata={
             "from": str(previous_condition),
             "to": str(change_in.new_condition),
-            "damage_type": (
-                str(change_in.damage_type) if change_in.damage_type else None
-            ),
+            "damage_type": (str(change_in.damage_type) if change_in.damage_type else None),
             "description": change_in.damage_description,
         },
         performed_by_id=current_user.id,
@@ -658,9 +673,7 @@ async def list_audits(
     total = total_result.scalar() or 0
 
     offset = (page - 1) * per_page
-    query = (
-        query.offset(offset).limit(per_page).order_by(InventoryAudit.started_at.desc())
-    )
+    query = query.offset(offset).limit(per_page).order_by(InventoryAudit.started_at.desc())
 
     result = await db.execute(query)
     audits = result.scalars().all()
@@ -668,9 +681,7 @@ async def list_audits(
     items = []
     for audit in audits:
         item_dict = AuditResponse.model_validate(audit).model_dump()
-        item_dict["created_by_name"] = (
-            audit.created_by.full_name if audit.created_by else None
-        )
+        item_dict["created_by_name"] = audit.created_by.full_name if audit.created_by else None
         items.append(item_dict)
 
     return AuditListResponse(items=items, total=total, page=page, per_page=per_page)
@@ -701,8 +712,10 @@ async def create_audit(
     # Count expected items (exclude withdrawn and currently checked-out copies)
     checked_out_ids = (
         select(Checkout.item_copy_id)
-        .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
-            Checkout.item_copy_id.is_not(None),)
+        .where(
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            Checkout.item_copy_id.is_not(None),
+        )
         .correlate(None)
         .scalar_subquery()
     )
@@ -711,10 +724,10 @@ async def create_audit(
         ItemCopy.id.not_in(checked_out_ids),
     )
     if audit_in.location_filter:
-        safe_loc = audit_in.location_filter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        count_query = count_query.where(
-            ItemCopy.location.ilike(f"%{safe_loc}%")
+        safe_loc = (
+            audit_in.location_filter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         )
+        count_query = count_query.where(ItemCopy.location.ilike(f"%{safe_loc}%"))
 
     count_result = await db.execute(count_query)
     expected = count_result.scalar() or 0
@@ -762,10 +775,7 @@ async def get_scan_status(
     """Get the current scan status for an audit."""
     await require_staff(current_user)
 
-    result = await db.execute(
-        select(InventoryAudit)
-        .where(InventoryAudit.id == audit_id)
-    )
+    result = await db.execute(select(InventoryAudit).where(InventoryAudit.id == audit_id))
     audit = result.scalar_one_or_none()
     if not audit:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit not found")
@@ -780,7 +790,9 @@ async def get_scan_status(
     }
 
 
-@router.post("/audits/{audit_id}/scan", response_model=AuditScanResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/audits/{audit_id}/scan", response_model=AuditScanResponse, status_code=status.HTTP_201_CREATED
+)
 async def scan_item(
     audit_id: int,
     scan_in: AuditScanCreate,
@@ -792,15 +804,15 @@ async def scan_item(
 
     # Verify audit exists and is active - lock to prevent concurrent stat updates
     audit_result = await db.execute(
-        select(InventoryAudit)
-        .where(InventoryAudit.id == audit_id)
-        .with_for_update()
+        select(InventoryAudit).where(InventoryAudit.id == audit_id).with_for_update()
     )
     audit = audit_result.scalar_one_or_none()
     if not audit:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit not found")
     if audit.completed_at:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Audit is already completed")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Audit is already completed"
+        )
 
     # Find item by barcode
     copy_result = await db.execute(
@@ -810,7 +822,9 @@ async def scan_item(
     )
     copy = copy_result.scalar_one_or_none()
     if not copy:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with this barcode")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with this barcode"
+        )
 
     # Check if already scanned - use FOR UPDATE to prevent duplicate scans
     # from concurrent requests scanning the same item
@@ -846,9 +860,7 @@ async def scan_item(
     # Create lifecycle event
     event_description = "Scanned during inventory audit"
     if is_misplaced:
-        event_description += (
-            f" - found at {scan_in.found_at_location} (expected: {copy.location})"
-        )
+        event_description += f" - found at {scan_in.found_at_location} (expected: {copy.location})"
 
     await create_lifecycle_event(
         db=db,
@@ -883,10 +895,7 @@ async def get_completion_status(
     """Check if an audit can be completed."""
     await require_staff(current_user)
 
-    result = await db.execute(
-        select(InventoryAudit)
-        .where(InventoryAudit.id == audit_id)
-    )
+    result = await db.execute(select(InventoryAudit).where(InventoryAudit.id == audit_id))
     audit = result.scalar_one_or_none()
     if not audit:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit not found")
@@ -920,7 +929,9 @@ async def complete_audit(
     if not audit:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit not found")
     if audit.completed_at:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Audit already completed")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Audit already completed"
+        )
 
     audit.completed_at = datetime.now(timezone.utc)
     audit.items_missing = max(0, audit.items_expected - audit.items_found)
@@ -975,9 +986,7 @@ async def get_copies_condition_info(
 
     # Get the copy
     result = await db.execute(
-        select(ItemCopy)
-        .where(ItemCopy.id == copy_id)
-        .options(selectinload(ItemCopy.catalog_item))
+        select(ItemCopy).where(ItemCopy.id == copy_id).options(selectinload(ItemCopy.catalog_item))
     )
     copy = result.scalar_one_or_none()
 
@@ -1017,7 +1026,6 @@ async def get_copies_condition_info(
     }
 
 
-
 @router.get("/copies/{copy_id}/repair")
 async def get_copies_repair_info(
     copy_id: int,
@@ -1033,9 +1041,7 @@ async def get_copies_repair_info(
 
     # Get the copy
     result = await db.execute(
-        select(ItemCopy)
-        .where(ItemCopy.id == copy_id)
-        .options(selectinload(ItemCopy.catalog_item))
+        select(ItemCopy).where(ItemCopy.id == copy_id).options(selectinload(ItemCopy.catalog_item))
     )
     copy = result.scalar_one_or_none()
 
@@ -1087,7 +1093,6 @@ async def get_copies_repair_info(
     }
 
 
-
 # ============ Mobile Scanning Endpoints ============
 
 
@@ -1116,10 +1121,12 @@ async def list_sections(
 
     sections = []
     for row in rows:
-        sections.append({
-            "location": row.location,
-            "item_count": row.item_count,
-        })
+        sections.append(
+            {
+                "location": row.location,
+                "item_count": row.item_count,
+            }
+        )
 
     return {"sections": sections, "total_sections": len(sections)}
 
@@ -1150,16 +1157,20 @@ async def get_section_items(
 
     items = []
     for copy in copies:
-        items.append({
-            "id": copy.id,
-            "barcode": copy.barcode,
-            "copy_number": copy.copy_number,
-            "location": copy.location,
-            "condition": str(copy.condition),
-            "catalog_title": copy.catalog_item.title if copy.catalog_item else None,
-            "catalog_author": copy.catalog_item.author if copy.catalog_item else None,
-            "call_number": getattr(copy.catalog_item, "call_number", None) if copy.catalog_item else None,
-        })
+        items.append(
+            {
+                "id": copy.id,
+                "barcode": copy.barcode,
+                "copy_number": copy.copy_number,
+                "location": copy.location,
+                "condition": str(copy.condition),
+                "catalog_title": copy.catalog_item.title if copy.catalog_item else None,
+                "catalog_author": copy.catalog_item.author if copy.catalog_item else None,
+                "call_number": getattr(copy.catalog_item, "call_number", None)
+                if copy.catalog_item
+                else None,
+            }
+        )
 
     return {"items": items, "total": len(items), "location": location}
 
@@ -1179,15 +1190,15 @@ async def batch_scan_items(
 
     # Verify audit
     audit_result = await db.execute(
-        select(InventoryAudit)
-        .where(InventoryAudit.id == audit_id)
-        .with_for_update()
+        select(InventoryAudit).where(InventoryAudit.id == audit_id).with_for_update()
     )
     audit = audit_result.scalar_one_or_none()
     if not audit:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit not found")
     if audit.completed_at:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Audit is already completed")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Audit is already completed"
+        )
 
     results = []
     for scan_in in scans:
@@ -1199,11 +1210,13 @@ async def batch_scan_items(
         )
         copy = copy_result.scalar_one_or_none()
         if not copy:
-            results.append({
-                "barcode": scan_in.barcode,
-                "status": "not_found",
-                "message": "Item not found",
-            })
+            results.append(
+                {
+                    "barcode": scan_in.barcode,
+                    "status": "not_found",
+                    "message": "Item not found",
+                }
+            )
             continue
 
         # Check if already scanned - use FOR UPDATE to prevent duplicate scans
@@ -1213,12 +1226,14 @@ async def batch_scan_items(
             .with_for_update()
         )
         if existing.scalar_one_or_none():
-            results.append({
-                "barcode": scan_in.barcode,
-                "status": "already_scanned",
-                "title": copy.catalog_item.title if copy.catalog_item else None,
-                "message": "Already scanned",
-            })
+            results.append(
+                {
+                    "barcode": scan_in.barcode,
+                    "status": "already_scanned",
+                    "title": copy.catalog_item.title if copy.catalog_item else None,
+                    "message": "Already scanned",
+                }
+            )
             continue
 
         # Check if misplaced
@@ -1239,14 +1254,16 @@ async def batch_scan_items(
         if is_misplaced:
             audit.items_misplaced += 1
 
-        results.append({
-            "barcode": scan_in.barcode,
-            "status": "found",
-            "title": copy.catalog_item.title if copy.catalog_item else None,
-            "is_misplaced": is_misplaced,
-            "expected_location": copy.location,
-            "message": "Scanned successfully",
-        })
+        results.append(
+            {
+                "barcode": scan_in.barcode,
+                "status": "found",
+                "title": copy.catalog_item.title if copy.catalog_item else None,
+                "is_misplaced": is_misplaced,
+                "expected_location": copy.location,
+                "message": "Scanned successfully",
+            }
+        )
 
     await db.commit()
 
@@ -1282,9 +1299,7 @@ async def get_copies_withdraw_info(
 
     # Get the copy
     result = await db.execute(
-        select(ItemCopy)
-        .where(ItemCopy.id == copy_id)
-        .options(selectinload(ItemCopy.catalog_item))
+        select(ItemCopy).where(ItemCopy.id == copy_id).options(selectinload(ItemCopy.catalog_item))
     )
     copy = result.scalar_one_or_none()
 
@@ -1343,4 +1358,3 @@ async def get_copies_withdraw_info(
             "Part of weeding project",
         ],
     }
-
