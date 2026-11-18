@@ -15,6 +15,7 @@ Comprehensive REST API for collaborative genealogy research:
 - External database references
 - Search across all entities
 """
+
 from datetime import datetime, timezone
 from typing import List, Optional
 
@@ -162,9 +163,7 @@ async def list_my_projects(
     current_user: User = Depends(get_current_user),
 ):
     """List research projects the current user has access to."""
-    return await GenealogyResearchService.list_user_projects(
-        db, current_user.id, skip, limit
-    )
+    return await GenealogyResearchService.list_user_projects(db, current_user.id, skip, limit)
 
 
 @router.get("/projects/public", response_model=List[ResearchProjectSummary])
@@ -249,9 +248,7 @@ async def invite_collaborator(
     await _check_access(db, project_id, current_user.id, ProjectRole.ADMIN)
 
     # Check if user is already a collaborator
-    existing = await GenealogyResearchService.check_project_access(
-        db, project_id, invite.user_id
-    )
+    existing = await GenealogyResearchService.check_project_access(db, project_id, invite.user_id)
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -392,9 +389,7 @@ async def list_persons(
 ):
     """List persons in a research project."""
     await _check_access(db, project_id, current_user.id)
-    return await GenealogyResearchService.list_project_persons(
-        db, project_id, search, skip, limit
-    )
+    return await GenealogyResearchService.list_project_persons(db, project_id, search, skip, limit)
 
 
 @router.get(
@@ -412,9 +407,7 @@ async def get_person(
 
     person = await GenealogyResearchService.get_person(db, person_id)
     if not person or person.project_id != project_id:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Person not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Person not found")
     return person
 
 
@@ -434,9 +427,7 @@ async def update_person(
 
     person = await GenealogyResearchService.get_person(db, person_id)
     if not person or person.project_id != project_id:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Person not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Person not found")
 
     updated = await GenealogyResearchService.update_person(
         db, person_id, **person_data.model_dump(exclude_unset=True)
@@ -459,9 +450,7 @@ async def delete_person(
 
     person = await GenealogyResearchService.get_person(db, person_id)
     if not person or person.project_id != project_id:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Person not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Person not found")
 
     await db.delete(person)
     await db.commit()
@@ -568,9 +557,7 @@ async def get_family_tree(
     """Get the complete family tree for visualization."""
     await _check_access(db, project_id, current_user.id)
 
-    tree_data = await GenealogyResearchService.build_family_tree(
-        db, project_id, root_person_id
-    )
+    tree_data = await GenealogyResearchService.build_family_tree(db, project_id, root_person_id)
 
     # Convert to response format
     nodes = []
@@ -600,10 +587,7 @@ async def get_family_tree(
         project_id=project_id,
         root_person_id=root_person_id,
         nodes=nodes,
-        relationships=[
-            RelationshipResponse.model_validate(r)
-            for r in tree_data["relationships"]
-        ],
+        relationships=[RelationshipResponse.model_validate(r) for r in tree_data["relationships"]],
         generation_count=tree_data["generation_count"],
         person_count=tree_data["person_count"],
     )
@@ -679,9 +663,7 @@ async def get_document(
     )
     doc = result.scalar_one_or_none()
     if not doc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
     return doc
 
 
@@ -709,9 +691,7 @@ async def update_document(
     )
     doc = result.scalar_one_or_none()
     if not doc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
 
     for field, value in update_data.model_dump(exclude_unset=True).items():
         setattr(doc, field, value)
@@ -748,9 +728,7 @@ async def process_document_ocr(
     )
     doc = result.scalar_one_or_none()
     if not doc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
 
     # Mark as processing - actual OCR would be async
     doc.status = "processing"
@@ -827,9 +805,7 @@ async def get_person_timeline(
 
     person = await GenealogyResearchService.get_person(db, person_id)
     if not person or person.project_id != project_id:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Person not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Person not found")
 
     events = await GenealogyResearchService.get_person_timeline(db, person_id)
     return PersonTimelineResponse(
@@ -853,9 +829,7 @@ async def get_family_timeline(
     await _check_access(db, project_id, current_user.id)
 
     ids = [int(pid.strip()) for pid in person_ids.split(",") if pid.strip()]
-    events = await GenealogyResearchService.get_family_timeline(
-        db, project_id, ids
-    )
+    events = await GenealogyResearchService.get_family_timeline(db, project_id, ids)
 
     return FamilyTimelineResponse(
         project_id=project_id,
@@ -1156,9 +1130,7 @@ async def create_dna_match(
     """Record a DNA match between two profiles."""
     await _check_access(db, project_id, current_user.id, ProjectRole.EDITOR)
 
-    return await GenealogyResearchService.create_dna_match(
-        db, **match_data.model_dump()
-    )
+    return await GenealogyResearchService.create_dna_match(db, **match_data.model_dump())
 
 
 @router.get(
@@ -1193,9 +1165,7 @@ async def generate_research_guidance(
     """Generate AI research guidance suggestions for a project."""
     await _check_access(db, project_id, current_user.id, ProjectRole.EDITOR)
 
-    return await GenealogyResearchService.generate_research_suggestions(
-        db, project_id
-    )
+    return await GenealogyResearchService.generate_research_suggestions(db, project_id)
 
 
 @router.get(
@@ -1326,9 +1296,7 @@ async def get_person_external_references(
 ):
     """Get external database references for a person."""
     await _check_access(db, project_id, current_user.id)
-    return await GenealogyResearchService.get_person_external_references(
-        db, person_id
-    )
+    return await GenealogyResearchService.get_person_external_references(db, person_id)
 
 
 # ============================================================================
@@ -1383,18 +1351,12 @@ async def get_project_dashboard(
     await _check_access(db, project_id, current_user.id)
 
     project = await GenealogyResearchService.get_project(db, project_id)
-    dashboard = await GenealogyResearchService.get_project_dashboard(
-        db, project_id
-    )
+    dashboard = await GenealogyResearchService.get_project_dashboard(db, project_id)
 
     return ResearchProjectDashboard(
         project=ResearchProjectResponse.model_validate(project),
-        recent_persons=[
-            PersonSummary.model_validate(p) for p in dashboard["recent_persons"]
-        ],
-        recent_documents=[
-            DocumentSummary.model_validate(d) for d in dashboard["recent_documents"]
-        ],
+        recent_persons=[PersonSummary.model_validate(p) for p in dashboard["recent_persons"]],
+        recent_documents=[DocumentSummary.model_validate(d) for d in dashboard["recent_documents"]],
         pending_record_links=dashboard["pending_record_links"],
         unresolved_notes=dashboard["unresolved_notes"],
         active_guidance=[
