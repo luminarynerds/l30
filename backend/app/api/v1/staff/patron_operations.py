@@ -862,6 +862,7 @@ async def get_patron_statistics(
 
 router.include_router(patron_bulk_router)
 
+
 @router.get("/export", response_model=PatronExportResponse)
 async def export_patrons(
     patron_ids: Optional[str] = Query(
@@ -1934,6 +1935,7 @@ async def delete_patron_photo(
 
 
 router.include_router(patron_circulation_router)
+
 
 @router.get("/{patron_id}/family", response_model=PatronFamilyResponse)
 async def get_patron_family(
