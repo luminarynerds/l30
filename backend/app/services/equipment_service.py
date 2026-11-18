@@ -70,9 +70,7 @@ async def get_equipment(
     db: AsyncSession,
     equipment_id: int,
 ) -> Optional[Equipment]:
-    result = await db.execute(
-        select(Equipment).where(Equipment.id == equipment_id)
-    )
+    result = await db.execute(select(Equipment).where(Equipment.id == equipment_id))
     return result.scalar_one_or_none()
 
 
@@ -80,9 +78,7 @@ async def get_equipment_by_barcode(
     db: AsyncSession,
     barcode: str,
 ) -> Optional[Equipment]:
-    result = await db.execute(
-        select(Equipment).where(Equipment.barcode == barcode)
-    )
+    result = await db.execute(select(Equipment).where(Equipment.barcode == barcode))
     return result.scalar_one_or_none()
 
 
@@ -166,7 +162,7 @@ async def retire_equipment(
     if equipment.status == EquipmentStatus.CHECKED_OUT:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot retire equipment that is currently checked out"
+            detail="Cannot retire equipment that is currently checked out",
         )
 
     equipment.status = EquipmentStatus.RETIRED
@@ -191,10 +187,12 @@ async def get_or_create_agreement(
 ) -> EquipmentAgreement:
     # Check for existing valid agreement
     result = await db.execute(
-        select(EquipmentAgreement).where(
+        select(EquipmentAgreement)
+        .where(
             EquipmentAgreement.user_id == user_id,
             EquipmentAgreement.status.in_([AgreementStatus.PENDING, AgreementStatus.SIGNED]),
-        ).order_by(EquipmentAgreement.created_at.desc())
+        )
+        .order_by(EquipmentAgreement.created_at.desc())
     )
     existing = result.scalar_one_or_none()
 
@@ -238,29 +236,27 @@ async def sign_agreement(
     ip_address: Optional[str] = None,
 ) -> EquipmentAgreement:
     result = await db.execute(
-        select(EquipmentAgreement).where(
+        select(EquipmentAgreement)
+        .where(
             EquipmentAgreement.id == agreement_id,
             EquipmentAgreement.user_id == user_id,
-        ).with_for_update()
+        )
+        .with_for_update()
     )
     agreement = result.scalar_one_or_none()
 
     if not agreement:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Agreement not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agreement not found")
 
     if agreement.status == AgreementStatus.SIGNED:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Agreement already signed"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Agreement already signed"
         )
 
     if agreement.status != AgreementStatus.PENDING:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot sign agreement with status: {agreement.status}"
+            detail=f"Cannot sign agreement with status: {agreement.status}",
         )
 
     agreement.signature = signature
@@ -324,10 +320,7 @@ async def revoke_agreement(
     agreement = result.scalar_one_or_none()
 
     if not agreement:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Agreement not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agreement not found")
 
     agreement.status = AgreementStatus.REVOKED
     agreement.revoked_at = utc_now()
@@ -359,10 +352,7 @@ async def checkout_equipment(
     equipment = result.scalar_one_or_none()
 
     if not equipment:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Equipment not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
 
     # Check equipment availability
     if equipment.status != EquipmentStatus.AVAILABLE:
@@ -371,7 +361,7 @@ async def checkout_equipment(
         if not reservation or reservation.status != EquipmentReservationStatus.READY_FOR_PICKUP:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Equipment not available (status: {equipment.status})"
+                detail=f"Equipment not available (status: {equipment.status})",
             )
 
     # Check patron exists and is active
@@ -381,7 +371,7 @@ async def checkout_equipment(
     if not patron or not patron.is_active:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Patron not found or account is inactive"
+            detail="Patron not found or account is inactive",
         )
 
     # Check if agreement is required
@@ -392,31 +382,34 @@ async def checkout_equipment(
         if not has_agreement:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Equipment requires signed agreement before checkout. Please sign the equipment lending agreement first."
+                detail="Equipment requires signed agreement before checkout. Please sign the equipment lending agreement first.",
             )
     else:
         agreement = None
 
     # Check for existing active checkout
     existing = await db.execute(
-        select(EquipmentCheckout).where(
+        select(EquipmentCheckout)
+        .where(
             EquipmentCheckout.equipment_id == equipment_id,
             EquipmentCheckout.status == "active",
-        ).with_for_update()
+        )
+        .with_for_update()
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Equipment is already checked out"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Equipment is already checked out"
         )
 
     # Check patron's equipment checkout limit (default 3)
     # Lock patron's active checkout rows to prevent concurrent limit bypass
     locked_checkouts = await db.execute(
-        select(EquipmentCheckout).where(
+        select(EquipmentCheckout)
+        .where(
             EquipmentCheckout.user_id == patron_id,
             EquipmentCheckout.status.in_(["active", "overdue"]),
-        ).with_for_update()
+        )
+        .with_for_update()
     )
     active_count = len(locked_checkouts.scalars().all())
     max_equipment_checkouts = 3  # Could be made configurable
@@ -424,14 +417,14 @@ async def checkout_equipment(
     if active_count >= max_equipment_checkouts:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Equipment checkout limit reached ({active_count}/{max_equipment_checkouts})"
+            detail=f"Equipment checkout limit reached ({active_count}/{max_equipment_checkouts})",
         )
 
     # Check if deposit is required but not collected
     if equipment.deposit_required and not deposit_collected:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Deposit of ${equipment.deposit_amount} is required for this equipment. Please collect deposit before checkout."
+            detail=f"Deposit of ${equipment.deposit_amount} is required for this equipment. Please collect deposit before checkout.",
         )
 
     # Create checkout with deposit tracking
@@ -448,7 +441,9 @@ async def checkout_equipment(
         # Deposit tracking
         deposit_amount=equipment.deposit_amount if equipment.deposit_required else Decimal("0.00"),
         deposit_collected=deposit_collected and equipment.deposit_required,
-        deposit_collected_at=utc_now() if (deposit_collected and equipment.deposit_required) else None,
+        deposit_collected_at=utc_now()
+        if (deposit_collected and equipment.deposit_required)
+        else None,
     )
     db.add(checkout)
 
@@ -483,31 +478,23 @@ async def return_equipment(
 ) -> EquipmentCheckout:
     # Lock checkout
     result = await db.execute(
-        select(EquipmentCheckout)
-        .where(EquipmentCheckout.id == checkout_id)
-        .with_for_update()
+        select(EquipmentCheckout).where(EquipmentCheckout.id == checkout_id).with_for_update()
     )
     checkout = result.scalar_one_or_none()
 
     if not checkout:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Checkout not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Checkout not found")
 
     if checkout.status not in ["active", "overdue"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot return checkout with status: {checkout.status}"
+            detail=f"Cannot return checkout with status: {checkout.status}",
         )
 
     # Get equipment
     equipment = await get_equipment(db, checkout.equipment_id)
     if not equipment:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Equipment not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
 
     # Calculate fine if overdue
     now = utc_now()
@@ -556,7 +543,9 @@ async def return_equipment(
         if refund_deposit:
             # Calculate refund amount (full or partial)
             if deposit_deduction_amount and deposit_deduction_amount > Decimal("0"):
-                refund_amount = max(Decimal("0"), checkout.deposit_amount - deposit_deduction_amount)
+                refund_amount = max(
+                    Decimal("0"), checkout.deposit_amount - deposit_deduction_amount
+                )
                 checkout.deposit_deduction_reason = deposit_deduction_reason or "Deduction applied"
                 deposit_audit_event = "deducted"
                 deposit_audit_amount = min(deposit_deduction_amount, checkout.deposit_amount)
@@ -677,10 +666,7 @@ async def return_equipment_by_barcode(
 ) -> EquipmentCheckout:
     equipment = await get_equipment_by_barcode(db, barcode)
     if not equipment:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Equipment not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
 
     # Find active checkout
     result = await db.execute(
@@ -694,12 +680,18 @@ async def return_equipment_by_barcode(
     if not checkout:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No active checkout found for this equipment"
+            detail="No active checkout found for this equipment",
         )
 
     return await return_equipment(
-        db, checkout.id, condition_at_return, staff_id, notes,
-        refund_deposit, deposit_deduction_amount, deposit_deduction_reason
+        db,
+        checkout.id,
+        condition_at_return,
+        staff_id,
+        notes,
+        refund_deposit,
+        deposit_deduction_amount,
+        deposit_deduction_reason,
     )
 
 
@@ -713,9 +705,7 @@ async def report_equipment_lost(
 ) -> EquipmentCheckout:
     # Lock checkout
     result = await db.execute(
-        select(EquipmentCheckout)
-        .where(EquipmentCheckout.id == checkout_id)
-        .with_for_update()
+        select(EquipmentCheckout).where(EquipmentCheckout.id == checkout_id).with_for_update()
     )
     checkout = result.scalar_one_or_none()
 
@@ -743,7 +733,8 @@ async def report_equipment_lost(
     # Update checkout + equipment statuses
     checkout.status = "lost"
     checkout.return_notes = (
-        (checkout.return_notes or "") + f"\nReported LOST: {reason}"
+        (checkout.return_notes or "")
+        + f"\nReported LOST: {reason}"
         + (f"\nNotes: {notes}" if notes else "")
     ).strip()
     equipment.status = EquipmentStatus.LOST
@@ -773,9 +764,7 @@ async def report_equipment_lost(
     # Flush so the fine row gets an id before audit logging
     await db.flush()
 
-    fee_cents = (
-        int(fine.amount * 100) if fine is not None else None
-    )
+    fee_cents = int(fine.amount * 100) if fine is not None else None
 
     # ops_audit (DB-queryable)
     await ops_audit.log_equipment_reported_lost(
@@ -798,9 +787,7 @@ async def report_equipment_lost(
             "equipment_barcode": equipment.barcode,
             "reason": reason,
             "replacement_fee_assessed": fine is not None,
-            "replacement_fee_amount": (
-                str(fine.amount) if fine is not None else None
-            ),
+            "replacement_fee_amount": (str(fine.amount) if fine is not None else None),
             "fine_id": fine.id if fine is not None else None,
             "staff_id": staff_id,
             "notes": notes,
@@ -828,9 +815,7 @@ async def report_equipment_damaged(
 ) -> EquipmentCheckout:
     # Lock checkout
     result = await db.execute(
-        select(EquipmentCheckout)
-        .where(EquipmentCheckout.id == checkout_id)
-        .with_for_update()
+        select(EquipmentCheckout).where(EquipmentCheckout.id == checkout_id).with_for_update()
     )
     checkout = result.scalar_one_or_none()
 
@@ -870,17 +855,14 @@ async def report_equipment_damaged(
 
     # Annotate the checkout
     checkout.return_notes = (
-        (checkout.return_notes or "") + f"\nReported DAMAGED: {damage_description}"
+        (checkout.return_notes or "")
+        + f"\nReported DAMAGED: {damage_description}"
         + (f"\nNotes: {notes}" if notes else "")
     ).strip()
 
     # Optionally create damage fine
     fine: Optional[Fine] = None
-    if (
-        fee_amount is not None
-        and fee_amount > Decimal("0")
-        and checkout.user_id is not None
-    ):
+    if fee_amount is not None and fee_amount > Decimal("0") and checkout.user_id is not None:
         fine = Fine(
             user_id=checkout.user_id,
             checkout_id=None,
@@ -894,9 +876,7 @@ async def report_equipment_damaged(
 
     await db.flush()
 
-    fee_cents = (
-        int(fine.amount * 100) if fine is not None else None
-    )
+    fee_cents = int(fine.amount * 100) if fine is not None else None
 
     await ops_audit.log_equipment_reported_damaged(
         db,
@@ -941,38 +921,33 @@ async def renew_equipment_checkout(
     notes: Optional[str] = None,
 ) -> EquipmentCheckout:
     result = await db.execute(
-        select(EquipmentCheckout).where(
+        select(EquipmentCheckout)
+        .where(
             EquipmentCheckout.id == checkout_id,
             EquipmentCheckout.user_id == patron_id,
-        ).with_for_update()
+        )
+        .with_for_update()
     )
     checkout = result.scalar_one_or_none()
 
     if not checkout:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Checkout not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Checkout not found")
 
     if checkout.status not in ["active", "overdue"]:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot renew this checkout"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot renew this checkout"
         )
 
     # Get equipment
     equipment = await get_equipment(db, checkout.equipment_id)
     if not equipment:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Equipment not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
 
     # Check renewal limit
     if checkout.renewal_count >= equipment.max_renewals:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Renewal limit reached ({checkout.renewal_count}/{equipment.max_renewals})"
+            detail=f"Renewal limit reached ({checkout.renewal_count}/{equipment.max_renewals})",
         )
 
     # Check for pending reservations
@@ -980,7 +955,7 @@ async def renew_equipment_checkout(
     if has_reservations:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot renew: equipment has pending reservations"
+            detail="Cannot renew: equipment has pending reservations",
         )
 
     # Extend due date
@@ -1045,40 +1020,36 @@ async def create_reservation(
     # Validate equipment exists
     equipment = await get_equipment(db, equipment_id)
     if not equipment:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Equipment not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
 
     # Check patron exists
     patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron or not patron.is_active:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Patron not found or inactive"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Patron not found or inactive"
         )
 
     # Check agreement if required
     if equipment.requires_agreement:
-        has_agreement, _ = await check_patron_agreement(
-            db, patron_id, equipment.equipment_type
-        )
+        has_agreement, _ = await check_patron_agreement(db, patron_id, equipment.equipment_type)
         if not has_agreement:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Equipment requires signed agreement before reservation"
+                detail="Equipment requires signed agreement before reservation",
             )
 
     # Check for conflicting reservations
     conflicts = await db.execute(
         select(EquipmentReservation).where(
             EquipmentReservation.equipment_id == equipment_id,
-            EquipmentReservation.status.in_([
-                EquipmentReservationStatus.PENDING,
-                EquipmentReservationStatus.CONFIRMED,
-                EquipmentReservationStatus.READY_FOR_PICKUP,
-            ]),
+            EquipmentReservation.status.in_(
+                [
+                    EquipmentReservationStatus.PENDING,
+                    EquipmentReservationStatus.CONFIRMED,
+                    EquipmentReservationStatus.READY_FOR_PICKUP,
+                ]
+            ),
             or_(
                 and_(
                     EquipmentReservation.start_date <= start_date,
@@ -1102,17 +1073,19 @@ async def create_reservation(
         select(EquipmentReservation).where(
             EquipmentReservation.equipment_id == equipment_id,
             EquipmentReservation.user_id == patron_id,
-            EquipmentReservation.status.in_([
-                EquipmentReservationStatus.PENDING,
-                EquipmentReservationStatus.CONFIRMED,
-                EquipmentReservationStatus.READY_FOR_PICKUP,
-            ]),
+            EquipmentReservation.status.in_(
+                [
+                    EquipmentReservationStatus.PENDING,
+                    EquipmentReservationStatus.CONFIRMED,
+                    EquipmentReservationStatus.READY_FOR_PICKUP,
+                ]
+            ),
         )
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="You already have an active reservation for this equipment"
+            detail="You already have an active reservation for this equipment",
         )
 
     # Calculate position (queue)
@@ -1127,7 +1100,9 @@ async def create_reservation(
         position=position,
         purpose=purpose,
         notes=notes,
-        status=EquipmentReservationStatus.PENDING if conflicting else EquipmentReservationStatus.CONFIRMED,
+        status=EquipmentReservationStatus.PENDING
+        if conflicting
+        else EquipmentReservationStatus.CONFIRMED,
     )
     db.add(reservation)
 
@@ -1144,29 +1119,29 @@ async def cancel_reservation(
     reason: Optional[str] = None,
 ) -> EquipmentReservation:
     result = await db.execute(
-        select(EquipmentReservation).where(
-            EquipmentReservation.id == reservation_id
-        ).with_for_update()
+        select(EquipmentReservation)
+        .where(EquipmentReservation.id == reservation_id)
+        .with_for_update()
     )
     reservation = result.scalar_one_or_none()
 
     if not reservation:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Reservation not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     # Only allow patron to cancel their own or staff to cancel any
     if not is_staff and reservation.user_id != user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Cannot cancel another patron's reservation"
+            detail="Cannot cancel another patron's reservation",
         )
 
-    if reservation.status in [EquipmentReservationStatus.COMPLETED, EquipmentReservationStatus.CANCELLED]:
+    if reservation.status in [
+        EquipmentReservationStatus.COMPLETED,
+        EquipmentReservationStatus.CANCELLED,
+    ]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot cancel reservation with status: {reservation.status}"
+            detail=f"Cannot cancel reservation with status: {reservation.status}",
         )
 
     reservation.status = EquipmentReservationStatus.CANCELLED
@@ -1187,17 +1162,17 @@ async def get_equipment_reservations(
     equipment_id: int,
     include_past: bool = False,
 ) -> list[EquipmentReservation]:
-    query = select(EquipmentReservation).where(
-        EquipmentReservation.equipment_id == equipment_id
-    )
+    query = select(EquipmentReservation).where(EquipmentReservation.equipment_id == equipment_id)
 
     if not include_past:
         query = query.where(
-            EquipmentReservation.status.in_([
-                EquipmentReservationStatus.PENDING,
-                EquipmentReservationStatus.CONFIRMED,
-                EquipmentReservationStatus.READY_FOR_PICKUP,
-            ])
+            EquipmentReservation.status.in_(
+                [
+                    EquipmentReservationStatus.PENDING,
+                    EquipmentReservationStatus.CONFIRMED,
+                    EquipmentReservationStatus.READY_FOR_PICKUP,
+                ]
+            )
         )
 
     query = query.order_by(EquipmentReservation.position)
@@ -1213,11 +1188,13 @@ async def get_patron_reservations(
 ) -> Tuple[list[EquipmentReservation], int]:
     query = select(EquipmentReservation).where(
         EquipmentReservation.user_id == patron_id,
-        EquipmentReservation.status.in_([
-            EquipmentReservationStatus.PENDING,
-            EquipmentReservationStatus.CONFIRMED,
-            EquipmentReservationStatus.READY_FOR_PICKUP,
-        ]),
+        EquipmentReservation.status.in_(
+            [
+                EquipmentReservationStatus.PENDING,
+                EquipmentReservationStatus.CONFIRMED,
+                EquipmentReservationStatus.READY_FOR_PICKUP,
+            ]
+        ),
     )
 
     # Count total
@@ -1249,10 +1226,7 @@ async def schedule_maintenance(
 ) -> EquipmentMaintenance:
     equipment = await get_equipment(db, equipment_id)
     if not equipment:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Equipment not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Equipment not found")
 
     maintenance = EquipmentMaintenance(
         equipment_id=equipment_id,
@@ -1276,22 +1250,21 @@ async def start_maintenance(
     staff_id: int,
 ) -> EquipmentMaintenance:
     result = await db.execute(
-        select(EquipmentMaintenance).where(
-            EquipmentMaintenance.id == maintenance_id
-        ).with_for_update()
+        select(EquipmentMaintenance)
+        .where(EquipmentMaintenance.id == maintenance_id)
+        .with_for_update()
     )
     maintenance = result.scalar_one_or_none()
 
     if not maintenance:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Maintenance record not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Maintenance record not found"
         )
 
     if maintenance.status != EquipmentMaintenanceStatus.SCHEDULED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot start maintenance with status: {maintenance.status}"
+            detail=f"Cannot start maintenance with status: {maintenance.status}",
         )
 
     # Update equipment status
@@ -1324,22 +1297,24 @@ async def complete_maintenance(
     followup_date: Optional[date] = None,
 ) -> EquipmentMaintenance:
     result = await db.execute(
-        select(EquipmentMaintenance).where(
-            EquipmentMaintenance.id == maintenance_id
-        ).with_for_update()
+        select(EquipmentMaintenance)
+        .where(EquipmentMaintenance.id == maintenance_id)
+        .with_for_update()
     )
     maintenance = result.scalar_one_or_none()
 
     if not maintenance:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Maintenance record not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Maintenance record not found"
         )
 
-    if maintenance.status not in [EquipmentMaintenanceStatus.SCHEDULED, EquipmentMaintenanceStatus.IN_PROGRESS]:
+    if maintenance.status not in [
+        EquipmentMaintenanceStatus.SCHEDULED,
+        EquipmentMaintenanceStatus.IN_PROGRESS,
+    ]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot complete maintenance with status: {maintenance.status}"
+            detail=f"Cannot complete maintenance with status: {maintenance.status}",
         )
 
     # Update maintenance
@@ -1401,9 +1376,7 @@ async def get_maintenance_history(
     page: int = 1,
     per_page: int = 20,
 ) -> Tuple[list[EquipmentMaintenance], int]:
-    query = select(EquipmentMaintenance).where(
-        EquipmentMaintenance.equipment_id == equipment_id
-    )
+    query = select(EquipmentMaintenance).where(EquipmentMaintenance.equipment_id == equipment_id)
 
     # Count total
     count_query = select(func.count()).select_from(query.subquery())
@@ -1424,10 +1397,12 @@ async def get_due_maintenance(
 ) -> list[Equipment]:
     today = date.today()
     result = await db.execute(
-        select(Equipment).where(
+        select(Equipment)
+        .where(
             Equipment.status != EquipmentStatus.RETIRED,
             Equipment.next_maintenance_date <= today,
-        ).order_by(Equipment.next_maintenance_date)
+        )
+        .order_by(Equipment.next_maintenance_date)
     )
     return list(result.scalars().all())
 
@@ -1444,9 +1419,7 @@ async def get_active_alerts(
     priority: Optional[str] = None,
     alert_type: Optional[str] = None,
 ) -> Tuple[list[EquipmentAlert], int]:
-    query = select(EquipmentAlert).where(
-        EquipmentAlert.status.in_(["active", "acknowledged"])
-    )
+    query = select(EquipmentAlert).where(EquipmentAlert.status.in_(["active", "acknowledged"]))
 
     if priority:
         query = query.where(EquipmentAlert.priority == priority)
@@ -1459,11 +1432,15 @@ async def get_active_alerts(
 
     # Paginate with priority ordering
     offset = (page - 1) * per_page
-    query = query.order_by(
-        # Urgent first
-        EquipmentAlert.priority.desc(),
-        EquipmentAlert.created_at.desc(),
-    ).offset(offset).limit(per_page)
+    query = (
+        query.order_by(
+            # Urgent first
+            EquipmentAlert.priority.desc(),
+            EquipmentAlert.created_at.desc(),
+        )
+        .offset(offset)
+        .limit(per_page)
+    )
 
     result = await db.execute(query)
     items = result.scalars().all()
@@ -1477,16 +1454,11 @@ async def acknowledge_alert(
     staff_id: int,
     notes: Optional[str] = None,
 ) -> EquipmentAlert:
-    result = await db.execute(
-        select(EquipmentAlert).where(EquipmentAlert.id == alert_id)
-    )
+    result = await db.execute(select(EquipmentAlert).where(EquipmentAlert.id == alert_id))
     alert = result.scalar_one_or_none()
 
     if not alert:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Alert not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alert not found")
 
     alert.status = "acknowledged"
     alert.acknowledged_by_id = staff_id
@@ -1505,16 +1477,11 @@ async def resolve_alert(
     staff_id: int,
     resolution_notes: str,
 ) -> EquipmentAlert:
-    result = await db.execute(
-        select(EquipmentAlert).where(EquipmentAlert.id == alert_id)
-    )
+    result = await db.execute(select(EquipmentAlert).where(EquipmentAlert.id == alert_id))
     alert = result.scalar_one_or_none()
 
     if not alert:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Alert not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alert not found")
 
     alert.status = "resolved"
     alert.resolved_by_id = staff_id
@@ -1616,10 +1583,12 @@ async def _get_active_reservation(
         select(EquipmentReservation).where(
             EquipmentReservation.equipment_id == equipment_id,
             EquipmentReservation.user_id == patron_id,
-            EquipmentReservation.status.in_([
-                EquipmentReservationStatus.CONFIRMED,
-                EquipmentReservationStatus.READY_FOR_PICKUP,
-            ]),
+            EquipmentReservation.status.in_(
+                [
+                    EquipmentReservationStatus.CONFIRMED,
+                    EquipmentReservationStatus.READY_FOR_PICKUP,
+                ]
+            ),
         )
     )
     return result.scalar_one_or_none()
@@ -1630,13 +1599,17 @@ async def _get_next_reservation(
     equipment_id: int,
 ) -> Optional[EquipmentReservation]:
     result = await db.execute(
-        select(EquipmentReservation).where(
+        select(EquipmentReservation)
+        .where(
             EquipmentReservation.equipment_id == equipment_id,
-            EquipmentReservation.status.in_([
-                EquipmentReservationStatus.PENDING,
-                EquipmentReservationStatus.CONFIRMED,
-            ]),
-        ).order_by(EquipmentReservation.position)
+            EquipmentReservation.status.in_(
+                [
+                    EquipmentReservationStatus.PENDING,
+                    EquipmentReservationStatus.CONFIRMED,
+                ]
+            ),
+        )
+        .order_by(EquipmentReservation.position)
     )
     return result.scalar_one_or_none()
 
@@ -1646,13 +1619,17 @@ async def _has_pending_reservations(
     equipment_id: int,
 ) -> bool:
     result = await db.execute(
-        select(func.count()).select_from(EquipmentReservation).where(
+        select(func.count())
+        .select_from(EquipmentReservation)
+        .where(
             EquipmentReservation.equipment_id == equipment_id,
-            EquipmentReservation.status.in_([
-                EquipmentReservationStatus.PENDING,
-                EquipmentReservationStatus.CONFIRMED,
-                EquipmentReservationStatus.READY_FOR_PICKUP,
-            ]),
+            EquipmentReservation.status.in_(
+                [
+                    EquipmentReservationStatus.PENDING,
+                    EquipmentReservationStatus.CONFIRMED,
+                    EquipmentReservationStatus.READY_FOR_PICKUP,
+                ]
+            ),
         )
     )
     count = result.scalar() or 0
@@ -1664,13 +1641,17 @@ async def _promote_reservations(
     equipment_id: int,
 ) -> None:
     result = await db.execute(
-        select(EquipmentReservation).where(
+        select(EquipmentReservation)
+        .where(
             EquipmentReservation.equipment_id == equipment_id,
-            EquipmentReservation.status.in_([
-                EquipmentReservationStatus.PENDING,
-                EquipmentReservationStatus.CONFIRMED,
-            ]),
-        ).order_by(EquipmentReservation.position)
+            EquipmentReservation.status.in_(
+                [
+                    EquipmentReservationStatus.PENDING,
+                    EquipmentReservationStatus.CONFIRMED,
+                ]
+            ),
+        )
+        .order_by(EquipmentReservation.position)
     )
     reservations = result.scalars().all()
 
