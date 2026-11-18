@@ -19,6 +19,7 @@ Strategy mirrors ``test_teacher_card.py``:
 - Helper-level tests cover recipient resolution and the cancel-grace
   window, and prove that a helper failure does NOT 500 the caller.
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
@@ -127,9 +128,7 @@ class TestHelperBehavior:
     @pytest.mark.asyncio
     async def test_cancel_outside_grace_dispatches(self):
         teacher = _user(UserRole.TEACHER)
-        booked = datetime.now(timezone.utc) - timedelta(
-            seconds=NOTIFY_CANCEL_GRACE_SECONDS + 30
-        )
+        booked = datetime.now(timezone.utc) - timedelta(seconds=NOTIFY_CANCEL_GRACE_SECONDS + 30)
         recipients_mock = AsyncMock(return_value=[])
         with patch.object(_notifications, "_resolve_recipients", new=recipients_mock):
             with patch.object(_notifications, "_resolve_school", new=AsyncMock(return_value=None)):
@@ -199,8 +198,14 @@ class TestHelperBehavior:
         db.commit = AsyncMock()
         db.add = MagicMock()
 
-        with patch.object(_notifications, "send_email", create=True, new=AsyncMock(return_value=True)):
-            with patch("app.api.v1.school_reading._notifications.send_email", create=True, new=AsyncMock(return_value=True)):
+        with patch.object(
+            _notifications, "send_email", create=True, new=AsyncMock(return_value=True)
+        ):
+            with patch(
+                "app.api.v1.school_reading._notifications.send_email",
+                create=True,
+                new=AsyncMock(return_value=True),
+            ):
                 # send_email is lazy-imported; patch the import path too
                 with patch("app.core.email.send_email", new=AsyncMock(return_value=True)):
                     await _notify_librarian_of_teacher_action(
@@ -222,8 +227,15 @@ class TestHelperBehavior:
 # ---------------------------------------------------------------------------
 
 
-# Path used to patch the helper *at its import site* in family_engagement.
-HELPER_PATH = "app.api.v1.school_reading.family_engagement._notify_librarian_of_teacher_action"
+# The handlers moved out of family_engagement.py into per-area modules (#1985).
+# Patch names in the module that defines each handler: that is where the
+# handler looks them up.
+_SR = "app.api.v1.school_reading."
+READING_LISTS = _SR + "family_engagement_reading_lists"
+PROFESSIONAL = _SR + "family_engagement_professional"
+VISITS = _SR + "family_engagement_visits"
+CHALLENGES = _SR + "family_engagement_challenges"
+HELPER = "._notify_librarian_of_teacher_action"
 
 
 class TestRouteWiring:
@@ -266,12 +278,12 @@ class TestRouteWiring:
         db.commit = AsyncMock()
 
         with patch(
-            "app.api.v1.school_reading.family_engagement.get_or_404",
+            READING_LISTS + ".get_or_404",
             new=AsyncMock(return_value=MagicMock()),
         ):
-            with patch(HELPER_PATH, new=AsyncMock()) as helper:
+            with patch(READING_LISTS + HELPER, new=AsyncMock()) as helper:
                 with patch(
-                    "app.api.v1.school_reading.family_engagement._serialize_reading_list_request",
+                    READING_LISTS + "._serialize_reading_list_request",
                     return_value={"id": 1001},
                 ):
                     await create_reading_list_request(
@@ -319,13 +331,11 @@ class TestRouteWiring:
         db.refresh = AsyncMock()
 
         with patch(
-            "app.api.v1.school_reading.family_engagement.get_or_404",
+            PROFESSIONAL + ".get_or_404",
             new=AsyncMock(return_value=slot),
         ):
-            with patch(
-                "app.api.v1.school_reading.family_engagement.assert_teacher_access_to_school"
-            ):
-                with patch(HELPER_PATH, new=AsyncMock()) as helper:
+            with patch(PROFESSIONAL + ".assert_teacher_access_to_school"):
+                with patch(PROFESSIONAL + HELPER, new=AsyncMock()) as helper:
                     await register_for_consultation(
                         request=MagicMock(),
                         slot_id=10,
@@ -368,10 +378,10 @@ class TestRouteWiring:
         db.commit = AsyncMock()
 
         with patch(
-            "app.api.v1.school_reading.family_engagement.get_or_404",
+            PROFESSIONAL + ".get_or_404",
             new=AsyncMock(return_value=slot),
         ):
-            with patch(HELPER_PATH, new=AsyncMock()) as helper:
+            with patch(PROFESSIONAL + HELPER, new=AsyncMock()) as helper:
                 await unregister_from_consultation(
                     request=MagicMock(),
                     slot_id=10,
@@ -420,17 +430,15 @@ class TestRouteWiring:
         )
 
         with patch(
-            "app.api.v1.school_reading.family_engagement.get_or_404",
+            VISITS + ".get_or_404",
             new=AsyncMock(return_value=MagicMock()),
         ):
-            with patch(
-                "app.api.v1.school_reading.family_engagement.assert_teacher_access_to_school"
-            ):
+            with patch(VISITS + ".assert_teacher_access_to_school"):
                 with patch(
-                    "app.api.v1.school_reading.family_engagement._serialize_visit",
+                    VISITS + "._serialize_visit",
                     return_value={"id": 501},
                 ):
-                    with patch(HELPER_PATH, new=AsyncMock()) as helper:
+                    with patch(VISITS + HELPER, new=AsyncMock()) as helper:
                         await create_library_visit_request(
                             request=MagicMock(),
                             payload=payload,
@@ -461,10 +469,10 @@ class TestRouteWiring:
         db.commit = AsyncMock()
 
         with patch(
-            "app.api.v1.school_reading.family_engagement.get_or_404",
+            VISITS + ".get_or_404",
             new=AsyncMock(return_value=row),
         ):
-            with patch(HELPER_PATH, new=AsyncMock()) as helper:
+            with patch(VISITS + HELPER, new=AsyncMock()) as helper:
                 await cancel_library_visit_request(
                     request=MagicMock(),
                     request_id=501,
@@ -503,7 +511,7 @@ class TestRouteWiring:
             schoolId=42, familyName="The Smiths", studentAge=8
         )
 
-        with patch(HELPER_PATH, new=AsyncMock()) as helper:
+        with patch(CHALLENGES + HELPER, new=AsyncMock()) as helper:
             await register_family_in_challenge(
                 request=MagicMock(),
                 challenge_id=77,
@@ -549,7 +557,7 @@ class TestRouteWiring:
         db.commit = AsyncMock()
         db.refresh = AsyncMock()
 
-        with patch(HELPER_PATH, new=AsyncMock()) as helper:
+        with patch(PROFESSIONAL + HELPER, new=AsyncMock()) as helper:
             await complete_training_module(
                 request=MagicMock(),
                 module_id=5,
@@ -597,7 +605,7 @@ class TestRouteWiring:
         db.commit = AsyncMock()
         db.refresh = AsyncMock()
 
-        with patch(HELPER_PATH, new=AsyncMock()) as helper:
+        with patch(PROFESSIONAL + HELPER, new=AsyncMock()) as helper:
             await complete_training_module(
                 request=MagicMock(),
                 module_id=5,
@@ -648,9 +656,7 @@ class TestRouteResilience:
         with patch.object(
             _notifications, "_resolve_recipients", new=AsyncMock(return_value=[librarian])
         ):
-            with patch.object(
-                _notifications, "_resolve_school", new=AsyncMock(return_value=None)
-            ):
+            with patch.object(_notifications, "_resolve_school", new=AsyncMock(return_value=None)):
                 with patch(
                     "app.core.email.send_email",
                     new=AsyncMock(side_effect=RuntimeError("Resend down")),
