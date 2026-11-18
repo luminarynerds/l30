@@ -12,7 +12,7 @@ Endpoints for:
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from typing import List, Optional
 from datetime import date
 
@@ -76,7 +76,7 @@ async def register_tutor(
     }
 
 
-@router.get("/{tutor_id}", response_model=TutorResponse)
+@router.get("/{tutor_id:int}", response_model=TutorResponse)
 async def get_tutor(tutor_id: int, db: AsyncSession = Depends(get_db)):
     """Get tutor profile details."""
     tutor = await db.get(TutorProfile, tutor_id)
@@ -269,6 +269,12 @@ async def get_training_history(tutor_id: int, db: AsyncSession = Depends(get_db)
     ]
 
 
+def _contains(term: str) -> str:
+    """LIKE pattern matching `term` anywhere, with LIKE wildcards escaped."""
+    escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
 @router.get("/search")
 async def search_tutors(
     can_teach_ged: bool = Query(False),
@@ -279,13 +285,30 @@ async def search_tutors(
     limit: int = Query(20, le=100),
     offset: int = Query(0),
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """
-    Search for available tutors with optional filtering.
+    Search for available tutors with optional filtering. Staff only.
 
-    Filters by specialization, language, teaching modality, and availability.
+    `languages` is comma-separated and matches tutors who speak any of them;
+    `specialization` matches text in the tutor's specializations. Both are
+    case-insensitive substring matches.
     """
     query = select(TutorProfile).where(TutorProfile.is_active == True)
+
+    if languages:
+        terms = [t.strip() for t in languages.split(",") if t.strip()]
+        if terms:
+            query = query.where(
+                or_(
+                    *(TutorProfile.languages_spoken.ilike(_contains(t), escape="\\") for t in terms)
+                )
+            )
+
+    if specialization and specialization.strip():
+        query = query.where(
+            TutorProfile.specializations.ilike(_contains(specialization.strip()), escape="\\")
+        )
 
     if can_teach_ged:
         query = query.where(TutorProfile.can_teach_ged == True)
