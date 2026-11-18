@@ -27,6 +27,7 @@ async def test_staff_alerts_reaches_alerts_handler(staff_client):
 async def test_agreements_reaches_agreements_handler(staff_client):
     resp = await staff_client.get("/api/v1/equipment/agreements")
     assert resp.status_code == 200, resp.text
+    assert resp.json()["has_valid_agreement"] is False
 
 
 @pytest.mark.asyncio

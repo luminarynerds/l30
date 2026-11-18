@@ -30,6 +30,10 @@ _ALLOWED = {
         "GET",
         "/api/v1/staff/patrons/status-filters",
     ): "fixed in its own change to patron_operations.py",
+    (
+        "GET",
+        "/api/v1/literacy/tutors/search",
+    ): "unauthenticated list of tutor user ids; reachable only after a privacy decision",
 }
 
 
