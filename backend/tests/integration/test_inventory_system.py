@@ -24,20 +24,18 @@ import pytest
 from fastapi import HTTPException
 from sqlalchemy import select
 
-from app.api.v1.inventory import (
-    complete_audit,
-    create_audit,
+from app.api.v1.inventory_audit_routes import complete_audit, create_audit, scan_item
+from app.api.v1.inventory_copy_routes import (
     create_copy,
     get_condition_history,
     get_copy,
     list_copies,
     log_condition_change,
-    lookup_barcode,
     repair_copy,
-    scan_item,
     update_copy,
     withdraw_copy,
 )
+from app.api.v1.inventory_lookup_routes import lookup_barcode
 from app.core.branding import branding
 from app.models.inventory import (
     ConditionChange,
