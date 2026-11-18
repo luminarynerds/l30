@@ -1009,7 +1009,7 @@ async def export_patrons(
     )
 
 
-@router.get("/{patron_id}", response_model=PatronDetailResponse)
+@router.get("/{patron_id:int}", response_model=PatronDetailResponse)
 @pii_filtered
 async def get_patron_detail(
     patron_id: int,

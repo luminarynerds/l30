@@ -26,10 +26,6 @@ _SAMPLE = {
 _ALLOWED = {
     ("GET", "/api/v1/health"): "duplicate registration; health.health_check serves it",
     ("GET", "/uploads/{file_path:path}"): "the /uploads StaticFiles mount serves these files",
-    (
-        "GET",
-        "/api/v1/staff/patrons/status-filters",
-    ): "fixed in its own change to patron_operations.py",
 }
 
 
