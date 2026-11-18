@@ -11,6 +11,7 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SCRIPT_DIR/lib/deploy-freshness.sh"
 . "$SCRIPT_DIR/lib/deploy-lock.sh"
 . "$SCRIPT_DIR/lib/load-guard.sh"
+. "$SCRIPT_DIR/lib/deploy-rollback.sh"
 
 TREE=/opt/l30
 ALLOW_STALE=
@@ -106,12 +107,13 @@ assert_fresh "$TREE" "$ALLOW_STALE"
 
 # 5. snapshot the single rollback tag, then recreate (MUTATIONS, under lock)
 if [ -n "$DRY_RUN" ]; then
-    echo "[dry-run] would: docker tag l30-l30-backend:latest l30-l30-backend:rollback-prev"
+    echo "[dry-run] would: tag the image l30-backend is running as l30-l30-backend:rollback-prev"
     echo "[dry-run] would: $COMPOSE up -d --no-deps l30-backend"
     echo "[dry-run] would: ensure l30-backend on $CRITICAL_NET, ensure l30-nginx up"
 else
-    docker tag l30-l30-backend:latest l30-l30-backend:rollback-prev 2>/dev/null || \
-        echo "deploy-backend: no existing :latest to snapshot (first deploy?)"
+    # snapshot what is LIVE (the container's image), not :latest -- step 2's build already moved :latest
+    snapshot_rollback_image l30-backend l30-l30-backend || \
+        echo "deploy-backend: WARNING -- rollback snapshot failed; l30-l30-backend:rollback-prev is stale" >&2
     $COMPOSE up -d --no-deps l30-backend
     # ensure the one network whose absence 502s the whole site
     if ! docker inspect l30-backend -f '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}' | grep -qw "$CRITICAL_NET"; then
