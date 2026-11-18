@@ -198,7 +198,7 @@ async def get_collection_alerts(
     )
 
 
-@router.get("/collection-alerts/{alert_id}", response_model=CollectionAlertResponse)
+@router.get("/collection-alerts/{alert_id:int}", response_model=CollectionAlertResponse)
 async def get_collection_alert(
     alert_id: int,
     staff_user: User = Depends(require_staff),

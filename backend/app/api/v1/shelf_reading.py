@@ -531,7 +531,7 @@ async def create_schedule(
     return response
 
 
-@router.get("/schedules/{schedule_id}", response_model=ShelfReadingScheduleResponse)
+@router.get("/schedules/{schedule_id:int}", response_model=ShelfReadingScheduleResponse)
 async def get_schedule(
     schedule_id: int,
     db: AsyncSession = Depends(get_db),

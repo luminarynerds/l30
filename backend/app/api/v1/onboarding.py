@@ -147,7 +147,7 @@ async def get_my_onboarding(
     return onboarding
 
 
-@router.get("/{onboarding_id}", response_model=StaffOnboardingProgressResponse)
+@router.get("/{onboarding_id:int}", response_model=StaffOnboardingProgressResponse)
 async def get_onboarding(
     onboarding_id: int,
     current_user: User = Depends(require_staff),

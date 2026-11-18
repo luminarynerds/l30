@@ -20,7 +20,6 @@ from ...core.pagination_config import PaginationDefaults
 from ...core.shortcuts import get_or_404
 from ...models.equipment import (
     Equipment,
-    EquipmentAgreement,
     EquipmentAlert,
     EquipmentCheckout,
     EquipmentCondition,
@@ -141,7 +140,7 @@ async def list_available_equipment(
     return [EquipmentBriefResponse.model_validate(item) for item in items]
 
 
-@router.get("/{equipment_id}", response_model=EquipmentResponse)
+@router.get("/{equipment_id:int}", response_model=EquipmentResponse)
 async def get_equipment(
     equipment_id: int,
     db: AsyncSession = Depends(get_db),
@@ -715,17 +714,8 @@ async def get_my_agreements(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get current user's equipment agreements."""
-    agreements_result = await db.execute(
-        select(EquipmentAgreement).where(EquipmentAgreement.user_id == current_user.id)
-    )
-    agreements = agreements_result.scalars().all()
-    return AgreementStatusResponse(
-        has_agreement=len(agreements) > 0,
-        agreement_count=len(agreements),
-        agreements=[agreement for agreement in agreements],
-        last_agreement=agreements[0] if agreements else None,
-    )
+    """Get current user's equipment agreement status (same as /agreements/my)."""
+    return await get_my_agreement_status(equipment_type=None, db=db, current_user=current_user)
 
 
 @router.post("/agreements", response_model=AgreementResponse, status_code=status.HTTP_201_CREATED)
@@ -1215,7 +1205,7 @@ async def complete_maintenance(
     )
 
 
-@router.get("/{equipment_id}/maintenance", response_model=MaintenanceListResponse)
+@router.get("/{equipment_id:int}/maintenance", response_model=MaintenanceListResponse)
 async def get_equipment_maintenance_history(
     equipment_id: int,
     page: int = Query(1, ge=1),

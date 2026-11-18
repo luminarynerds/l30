@@ -76,7 +76,7 @@ async def register_tutor(
     }
 
 
-@router.get("/{tutor_id}", response_model=TutorResponse)
+@router.get("/{tutor_id:int}", response_model=TutorResponse)
 async def get_tutor(tutor_id: int, db: AsyncSession = Depends(get_db)):
     """Get tutor profile details."""
     tutor = await db.get(TutorProfile, tutor_id)

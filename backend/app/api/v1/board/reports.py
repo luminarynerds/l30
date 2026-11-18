@@ -147,7 +147,7 @@ async def generate_board_report(
         raise InternalServerError(code=ErrorCode.INTERNAL_ERROR) from None
 
 
-@router.get("/{report_id}", response_model=BoardReportResponse)
+@router.get("/{report_id:int}", response_model=BoardReportResponse)
 async def get_board_report(
     report_id: int,
     db: AsyncSession = Depends(get_db),

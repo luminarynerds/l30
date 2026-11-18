@@ -83,7 +83,7 @@ async def list_publishers(
     return publishers
 
 
-@router.get("/{publisher_id}", response_model=PublisherWithImprintsResponse)
+@router.get("/{publisher_id:int}", response_model=PublisherWithImprintsResponse)
 async def get_publisher(publisher_id: int, db: AsyncSession = Depends(get_db)):
     """
     Get publisher with hierarchy and imprints.

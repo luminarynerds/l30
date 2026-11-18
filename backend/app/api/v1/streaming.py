@@ -665,7 +665,7 @@ async def get_patron_dashboard(
 # =============================================================================
 
 
-@router.get("/availability/{catalog_item_id}", response_model=CatalogStreamingAvailability)
+@router.get("/availability/{catalog_item_id:int}", response_model=CatalogStreamingAvailability)
 async def get_streaming_availability(
     catalog_item_id: int,
     current_user: User = Depends(get_current_user),

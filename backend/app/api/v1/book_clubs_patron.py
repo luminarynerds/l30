@@ -130,7 +130,7 @@ async def list_book_club_genres(
     return await BookClubPatronService.list_genres(db=db)
 
 
-@router.get("/{club_id}", response_model=Optional[BookClubDetail])
+@router.get("/{club_id:int}", response_model=Optional[BookClubDetail])
 async def get_book_club(
     club_id: int = Path(...),
     current_user: Optional[User] = Depends(get_optional_user),

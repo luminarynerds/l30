@@ -525,7 +525,7 @@ async def create_user(
     return user
 
 
-@router.get("/{user_id}", response_model=UserResponse)
+@router.get("/{user_id:int}", response_model=UserResponse)
 async def get_user(
     user_id: int,
     admin_user: User = Depends(require_admin),

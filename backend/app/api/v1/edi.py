@@ -624,7 +624,7 @@ async def list_invoices(
     )
 
 
-@router.get("/invoices/{invoice_id}", response_model=EDIInvoiceDetail)
+@router.get("/invoices/{invoice_id:int}", response_model=EDIInvoiceDetail)
 async def get_invoice(
     invoice_id: int,
     db: AsyncSession = Depends(get_db),

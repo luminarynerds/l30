@@ -116,7 +116,7 @@ async def list_consortiums(
     return await service.list_consortiums(active_only=active_only)
 
 
-@router.get("/{consortium_id}", response_model=ConsortiumDetailResponse)
+@router.get("/{consortium_id:int}", response_model=ConsortiumDetailResponse)
 async def get_consortium(
     consortium_id: int,
     current_user: User = Depends(require_staff),
@@ -443,7 +443,7 @@ async def list_billing_records(
     )
 
 
-@router.get("/billing/{billing_id}", response_model=ConsortiumBillingResponse)
+@router.get("/billing/{billing_id:int}", response_model=ConsortiumBillingResponse)
 async def get_billing_record(
     billing_id: int,
     current_user: User = Depends(require_admin),
