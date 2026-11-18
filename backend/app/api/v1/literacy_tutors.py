@@ -18,12 +18,15 @@ from datetime import date
 
 from app.core.database import get_db
 from app.models.literacy_tutor import (
-    TutorProfile, LiteracyTutorQualification, LiteracyTutorTrainingRecord,
-    LiteracyTutorAvailability, TutorStatus, QualificationType, TrainingTopic
+    TutorProfile,
+    LiteracyTutorQualification,
+    LiteracyTutorTrainingRecord,
+    LiteracyTutorAvailability,
+    TutorStatus,
+    QualificationType,
+    TrainingTopic,
 )
-from app.schemas.literacy import (
-    TutorRegistrationRequest, TutorResponse, QualificationRequest
-)
+from app.schemas.literacy import TutorRegistrationRequest, TutorResponse, QualificationRequest
 from .dependencies import require_staff
 from fastapi import Depends
 from ...models.user import User
@@ -59,7 +62,7 @@ async def register_tutor(
         bio=request.bio,
         has_completed_mandatory_training=False,
         background_check_completed=False,
-        confidentiality_agreement_signed=False
+        confidentiality_agreement_signed=False,
     )
     db.add(tutor)
     await db.commit()
@@ -69,15 +72,12 @@ async def register_tutor(
         "id": tutor.id,
         "user_id": tutor.user_id,
         "status": str(tutor.status),
-        "message": "Tutor registered successfully. Please complete mandatory training."
+        "message": "Tutor registered successfully. Please complete mandatory training.",
     }
 
 
 @router.get("/{tutor_id}", response_model=TutorResponse)
-async def get_tutor(
-    tutor_id: int,
-    db: AsyncSession = Depends(get_db)
-):
+async def get_tutor(tutor_id: int, db: AsyncSession = Depends(get_db)):
     """Get tutor profile details."""
     tutor = await db.get(TutorProfile, tutor_id)
     if not tutor:
@@ -99,9 +99,16 @@ async def update_tutor(
         raise HTTPException(status_code=404, detail="Tutor not found")
 
     allowed_fields = {
-        'primary_focus', 'languages_spoken', 'specializations',
-        'can_teach_ged', 'can_teach_esol', 'can_work_with_special_needs',
-        'years_experience', 'preferred_learner_level', 'bio', 'status'
+        "primary_focus",
+        "languages_spoken",
+        "specializations",
+        "can_teach_ged",
+        "can_teach_esol",
+        "can_work_with_special_needs",
+        "years_experience",
+        "preferred_learner_level",
+        "bio",
+        "status",
     }
 
     for field, value in updates.items():
@@ -130,7 +137,7 @@ async def add_qualification(
         issuer=request.issuer,
         issue_date=request.issue_date,
         expiry_date=request.expiry_date,
-        credential_url=request.credential_url
+        credential_url=request.credential_url,
     )
     db.add(qualification)
     await db.commit()
@@ -139,31 +146,34 @@ async def add_qualification(
         "id": qualification.id,
         "qualification_type": request.qualification_type,
         "issue_date": request.issue_date.isoformat(),
-        "expiry_date": request.expiry_date.isoformat() if request.expiry_date else None
+        "expiry_date": request.expiry_date.isoformat() if request.expiry_date else None,
     }
 
 
 @router.get("/{tutor_id}/availability")
-async def get_availability(
-    tutor_id: int,
-    db: AsyncSession = Depends(get_db)
-):
+async def get_availability(tutor_id: int, db: AsyncSession = Depends(get_db)):
     """Get tutor's availability schedule."""
     availability = await db.scalars(
-        select(LiteracyTutorAvailability).where(
-            LiteracyTutorAvailability.tutor_id == tutor_id
-        )
+        select(LiteracyTutorAvailability).where(LiteracyTutorAvailability.tutor_id == tutor_id)
     )
 
     return [
         {
             "id": slot.id,
             "day_of_week": slot.day_of_week,
-            "day_name": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][slot.day_of_week],
+            "day_name": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday",
+            ][slot.day_of_week],
             "start_time": slot.start_time,
             "end_time": slot.end_time,
             "location": slot.location,
-            "is_active": slot.is_active
+            "is_active": slot.is_active,
         }
         for slot in availability
     ]
@@ -183,20 +193,18 @@ async def set_availability(
 
     # Delete existing availability
     await db.execute(
-        select(LiteracyTutorAvailability).where(
-            LiteracyTutorAvailability.tutor_id == tutor_id
-        )
+        select(LiteracyTutorAvailability).where(LiteracyTutorAvailability.tutor_id == tutor_id)
     )
 
     # Add new availability slots
     for slot in availability_slots:
         availability = LiteracyTutorAvailability(
             tutor_id=tutor_id,
-            day_of_week=slot['day_of_week'],
-            start_time=slot['start_time'],
-            end_time=slot['end_time'],
-            location=slot.get('location'),
-            is_active=True
+            day_of_week=slot["day_of_week"],
+            start_time=slot["start_time"],
+            end_time=slot["end_time"],
+            location=slot.get("location"),
+            is_active=True,
         )
         db.add(availability)
 
@@ -218,32 +226,29 @@ async def record_training(
 
     training = LiteracyTutorTrainingRecord(
         tutor_id=tutor_id,
-        trainer_id=training_data.get('trainer_id'),
-        training_topic=training_data['training_topic'],
-        training_date=training_data['training_date'],
-        hours_completed=training_data['hours_completed'],
-        training_type=training_data.get('training_type'),
-        training_provider=training_data.get('training_provider'),
-        materials_url=training_data.get('materials_url'),
-        certificate_url=training_data.get('certificate_url'),
-        is_completed=True
+        trainer_id=training_data.get("trainer_id"),
+        training_topic=training_data["training_topic"],
+        training_date=training_data["training_date"],
+        hours_completed=training_data["hours_completed"],
+        training_type=training_data.get("training_type"),
+        training_provider=training_data.get("training_provider"),
+        materials_url=training_data.get("materials_url"),
+        certificate_url=training_data.get("certificate_url"),
+        is_completed=True,
     )
     db.add(training)
     await db.commit()
 
     return {
         "id": training.id,
-        "training_topic": training_data['training_topic'],
-        "hours_completed": float(training_data['hours_completed']),
-        "training_date": training_data['training_date'].isoformat()
+        "training_topic": training_data["training_topic"],
+        "hours_completed": float(training_data["hours_completed"]),
+        "training_date": training_data["training_date"].isoformat(),
     }
 
 
 @router.get("/{tutor_id}/training-history")
-async def get_training_history(
-    tutor_id: int,
-    db: AsyncSession = Depends(get_db)
-):
+async def get_training_history(tutor_id: int, db: AsyncSession = Depends(get_db)):
     """Get tutor's training and professional development history."""
     training_records = await db.scalars(
         select(LiteracyTutorTrainingRecord)
@@ -258,7 +263,7 @@ async def get_training_history(
             "training_date": record.training_date.isoformat(),
             "hours_completed": float(record.hours_completed),
             "training_provider": record.training_provider,
-            "is_completed": record.is_completed
+            "is_completed": record.is_completed,
         }
         for record in training_records
     ]
@@ -273,7 +278,7 @@ async def search_tutors(
     remote: bool = Query(False),
     limit: int = Query(20, le=100),
     offset: int = Query(0),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """
     Search for available tutors with optional filtering.
@@ -291,9 +296,7 @@ async def search_tutors(
     if remote:
         query = query.where(TutorProfile.can_teach_remote == True)
 
-    tutors = await db.scalars(
-        query.limit(limit).offset(offset)
-    )
+    tutors = await db.scalars(query.limit(limit).offset(offset))
 
     return [
         {
@@ -304,7 +307,9 @@ async def search_tutors(
             "can_teach_ged": tutor.can_teach_ged,
             "can_teach_esol": tutor.can_teach_esol,
             "total_learners_taught": tutor.total_learners_taught,
-            "average_satisfaction": float(tutor.average_learner_satisfaction) if tutor.average_learner_satisfaction else None
+            "average_satisfaction": float(tutor.average_learner_satisfaction)
+            if tutor.average_learner_satisfaction
+            else None,
         }
         for tutor in tutors
     ]

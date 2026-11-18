@@ -23,13 +23,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
-from ....models.board.report import (
-    BoardReport, BoardReportTemplate, BoardReportSchedule
-)
+from ....models.board.report import BoardReport, BoardReportTemplate, BoardReportSchedule
 from ....schemas.board import (
-    BoardReportGenerateRequest, BoardReportResponse,
-    BoardReportTemplateCreate, BoardReportTemplateUpdate, BoardReportTemplateResponse,
-    BoardReportScheduleCreate, BoardReportScheduleUpdate, BoardReportScheduleResponse,
+    BoardReportGenerateRequest,
+    BoardReportResponse,
+    BoardReportTemplateCreate,
+    BoardReportTemplateUpdate,
+    BoardReportTemplateResponse,
+    BoardReportScheduleCreate,
+    BoardReportScheduleUpdate,
+    BoardReportScheduleResponse,
 )
 from ....services.board_report_service import BoardReportService
 from ....services.board_report_generator import BoardReportGenerator
@@ -49,7 +52,7 @@ logger = get_logger(__name__)
 async def generate_board_report(
     request: BoardReportGenerateRequest,
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """
     Generate a new board report for specified date range.
@@ -64,7 +67,12 @@ async def generate_board_report(
     Returns report data with optional PowerPoint/PDF files.
     """
     # Check authorization (must be staff or admin)
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     try:
@@ -92,7 +100,11 @@ async def generate_board_report(
 
         # Generate export files if requested
         if request.export_format in ["powerpoint", "both"]:
-            template = await service.get_template_by_id(request.template_id) if request.template_id else None
+            template = (
+                await service.get_template_by_id(request.template_id)
+                if request.template_id
+                else None
+            )
             template_config = template.branding if template and template.branding else {}
 
             generator = BoardReportGenerator(template_config)
@@ -105,7 +117,11 @@ async def generate_board_report(
             db_report.file_powerpoint = pptx_content
 
         if request.export_format in ["pdf", "both"]:
-            template = await service.get_template_by_id(request.template_id) if request.template_id else None
+            template = (
+                await service.get_template_by_id(request.template_id)
+                if request.template_id
+                else None
+            )
             template_config = template.branding if template and template.branding else {}
 
             generator = BoardReportGenerator(template_config)
@@ -135,10 +151,15 @@ async def generate_board_report(
 async def get_board_report(
     report_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """Retrieve a specific board report."""
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     query = select(BoardReport).where(BoardReport.id == report_id)
@@ -156,15 +177,18 @@ async def list_board_reports(
     skip: int = Query(0, ge=0),
     limit: int = Query(10, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """List archived board reports with pagination."""
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
-    query = select(BoardReport).order_by(
-        BoardReport.created_at.desc()
-    ).offset(skip).limit(limit)
+    query = select(BoardReport).order_by(BoardReport.created_at.desc()).offset(skip).limit(limit)
 
     result = await db.execute(query)
     reports = result.scalars().all()
@@ -176,10 +200,15 @@ async def list_board_reports(
 async def download_powerpoint(
     report_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """Download board report as PowerPoint file."""
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     query = select(BoardReport).where(BoardReport.id == report_id)
@@ -200,10 +229,15 @@ async def download_powerpoint(
 async def download_pdf(
     report_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """Download board report as PDF file."""
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     query = select(BoardReport).where(BoardReport.id == report_id)
@@ -227,10 +261,15 @@ async def download_pdf(
 async def create_template(
     template: BoardReportTemplateCreate,
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """Create a new board report template."""
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     db_template = BoardReportTemplate(
@@ -267,10 +306,15 @@ async def list_templates(
 async def create_schedule(
     schedule: BoardReportScheduleCreate,
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """Create a new report generation schedule."""
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     db_schedule = BoardReportSchedule(
@@ -291,10 +335,15 @@ async def create_schedule(
 async def list_schedules(
     active_only: bool = Query(False),
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """List report generation schedules."""
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     query = select(BoardReportSchedule)
@@ -310,10 +359,15 @@ async def list_schedules(
 async def get_schedule(
     schedule_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """Get a specific report schedule."""
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     query = select(BoardReportSchedule).where(BoardReportSchedule.id == schedule_id)
@@ -331,10 +385,15 @@ async def update_schedule(
     schedule_id: int,
     schedule: BoardReportScheduleUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """Update a report generation schedule."""
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     query = select(BoardReportSchedule).where(BoardReportSchedule.id == schedule_id)
@@ -361,10 +420,15 @@ async def update_schedule(
 async def delete_schedule(
     schedule_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """Delete a report generation schedule."""
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     query = select(BoardReportSchedule).where(BoardReportSchedule.id == schedule_id)
@@ -386,14 +450,19 @@ async def delete_schedule(
 @router.get("/quick/monthly-report")
 async def get_monthly_report(
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
     """
     Generate a quick monthly board report for the current month.
 
     Convenience endpoint for month-end board prep in 10 minutes.
     """
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     today = datetime.now(timezone.utc)
@@ -441,7 +510,12 @@ async def send_report_email(
 
     Attaches PowerPoint and/or PDF files if available.
     """
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     query = select(BoardReport).where(BoardReport.id == report_id)
@@ -478,7 +552,12 @@ async def get_report_stats(
 
     Returns the full stats data used for charts and visualizations.
     """
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         raise HTTPException(status_code=403, detail="Insufficient permissions")
 
     query = select(BoardReport).where(BoardReport.id == report_id)

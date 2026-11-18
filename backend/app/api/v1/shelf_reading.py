@@ -88,9 +88,7 @@ async def list_sessions(
     total = total_result.scalar() or 0
 
     offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(
-        ShelfReadingSession.started_at.desc()
-    )
+    query = query.offset(offset).limit(per_page).order_by(ShelfReadingSession.started_at.desc())
 
     result = await db.execute(query)
     sessions = result.scalars().all()
@@ -98,17 +96,11 @@ async def list_sessions(
     items = []
     for session in sessions:
         item_dict = ShelfReadingSessionResponse.model_validate(session).model_dump()
-        item_dict["created_by_name"] = (
-            session.created_by.full_name if session.created_by else None
-        )
-        item_dict["branch_name"] = (
-            session.branch.name if session.branch else None
-        )
+        item_dict["created_by_name"] = session.created_by.full_name if session.created_by else None
+        item_dict["branch_name"] = session.branch.name if session.branch else None
         items.append(item_dict)
 
-    return ShelfReadingSessionListResponse(
-        items=items, total=total, page=page, per_page=per_page
-    )
+    return ShelfReadingSessionListResponse(items=items, total=total, page=page, per_page=per_page)
 
 
 @router.post(
@@ -125,14 +117,10 @@ async def create_session(
     await require_staff(current_user)
 
     # Verify branch exists
-    branch_result = await db.execute(
-        select(Branch).where(Branch.id == session_in.branch_id)
-    )
+    branch_result = await db.execute(select(Branch).where(Branch.id == session_in.branch_id))
     branch = branch_result.scalar_one_or_none()
     if not branch:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Branch not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Branch not found")
 
     session = await ShelfReadingService.create_session(
         db=db,
@@ -163,21 +151,15 @@ async def get_session(
 
     session = await ShelfReadingService.get_session(db, session_id)
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
 
     response = ShelfReadingSessionResponse.model_validate(session)
-    response.created_by_name = (
-        session.created_by.full_name if session.created_by else None
-    )
+    response.created_by_name = session.created_by.full_name if session.created_by else None
     response.branch_name = session.branch.name if session.branch else None
     return response
 
 
-@router.get(
-    "/sessions/{session_id}/progress", response_model=ShelfReadingProgress
-)
+@router.get("/sessions/{session_id}/progress", response_model=ShelfReadingProgress)
 async def get_session_progress(
     session_id: int,
     db: AsyncSession = Depends(get_db),
@@ -188,9 +170,7 @@ async def get_session_progress(
 
     session = await ShelfReadingService.get_session(db, session_id)
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
 
     # Get last scanned call number
     last_scan_result = await db.execute(
@@ -210,9 +190,7 @@ async def get_session_progress(
         items_out_of_order=session.items_out_of_order,
         items_wrong_shelf=session.items_wrong_shelf,
         accuracy_percentage=session.accuracy_percentage,
-        last_scanned_call_number=(
-            last_scan.scanned_call_number if last_scan else None
-        ),
+        last_scanned_call_number=(last_scan.scanned_call_number if last_scan else None),
         points_earned=session.points_earned,
     )
 
@@ -231,9 +209,7 @@ async def complete_session(
 
     session = await ShelfReadingService.get_session(db, session_id)
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
     if session.status == ShelfReadingStatus.COMPLETED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -254,9 +230,7 @@ async def complete_session(
     await db.refresh(session)
 
     response = ShelfReadingSessionResponse.model_validate(session)
-    response.created_by_name = (
-        session.created_by.full_name if session.created_by else None
-    )
+    response.created_by_name = session.created_by.full_name if session.created_by else None
     response.branch_name = session.branch.name if session.branch else None
     return response
 
@@ -275,9 +249,7 @@ async def pause_session(
 
     session = await ShelfReadingService.get_session(db, session_id)
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
     if session.status != ShelfReadingStatus.IN_PROGRESS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -307,9 +279,7 @@ async def resume_session(
 
     session = await ShelfReadingService.get_session(db, session_id)
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
     if session.status != ShelfReadingStatus.PAUSED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -339,9 +309,7 @@ async def cancel_session(
 
     session = await ShelfReadingService.get_session(db, session_id)
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
     if session.status in (ShelfReadingStatus.COMPLETED, ShelfReadingStatus.CANCELLED):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -390,9 +358,7 @@ async def scan_item(
     )
     session = session_result.scalar_one_or_none()
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
     if session.status != ShelfReadingStatus.IN_PROGRESS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -442,9 +408,7 @@ async def scan_item(
     return response
 
 
-@router.get(
-    "/sessions/{session_id}/scans", response_model=ShelfReadingScanListResponse
-)
+@router.get("/sessions/{session_id}/scans", response_model=ShelfReadingScanListResponse)
 async def list_session_scans(
     session_id: int,
     db: AsyncSession = Depends(get_db),
@@ -459,9 +423,7 @@ async def list_session_scans(
     )
     session = session_result.scalar_one_or_none()
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
 
     scans = await ShelfReadingService.get_session_scans(db, session_id)
 
@@ -516,8 +478,10 @@ async def list_schedules(
     total = total_result.scalar() or 0
 
     offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(
-        ShelfReadingSchedule.next_due_at.asc().nullslast()
+    query = (
+        query.offset(offset)
+        .limit(per_page)
+        .order_by(ShelfReadingSchedule.next_due_at.asc().nullslast())
     )
 
     result = await db.execute(query)
@@ -529,14 +493,10 @@ async def list_schedules(
         item_dict["assigned_to_name"] = (
             schedule.assigned_to.full_name if schedule.assigned_to else None
         )
-        item_dict["branch_name"] = (
-            schedule.branch.name if schedule.branch else None
-        )
+        item_dict["branch_name"] = schedule.branch.name if schedule.branch else None
         items.append(item_dict)
 
-    return ShelfReadingScheduleListResponse(
-        items=items, total=total, page=page, per_page=per_page
-    )
+    return ShelfReadingScheduleListResponse(items=items, total=total, page=page, per_page=per_page)
 
 
 @router.post(
@@ -553,14 +513,10 @@ async def create_schedule(
     await require_staff(current_user)
 
     # Verify branch
-    branch_result = await db.execute(
-        select(Branch).where(Branch.id == schedule_in.branch_id)
-    )
+    branch_result = await db.execute(select(Branch).where(Branch.id == schedule_in.branch_id))
     branch = branch_result.scalar_one_or_none()
     if not branch:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Branch not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Branch not found")
 
     schedule = ShelfReadingSchedule(
         **schedule_in.model_dump(),
@@ -575,9 +531,7 @@ async def create_schedule(
     return response
 
 
-@router.get(
-    "/schedules/{schedule_id}", response_model=ShelfReadingScheduleResponse
-)
+@router.get("/schedules/{schedule_id}", response_model=ShelfReadingScheduleResponse)
 async def get_schedule(
     schedule_id: int,
     db: AsyncSession = Depends(get_db),
@@ -596,21 +550,15 @@ async def get_schedule(
     )
     schedule = result.scalar_one_or_none()
     if not schedule:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Schedule not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Schedule not found")
 
     response = ShelfReadingScheduleResponse.model_validate(schedule)
-    response.assigned_to_name = (
-        schedule.assigned_to.full_name if schedule.assigned_to else None
-    )
+    response.assigned_to_name = schedule.assigned_to.full_name if schedule.assigned_to else None
     response.branch_name = schedule.branch.name if schedule.branch else None
     return response
 
 
-@router.patch(
-    "/schedules/{schedule_id}", response_model=ShelfReadingScheduleResponse
-)
+@router.patch("/schedules/{schedule_id}", response_model=ShelfReadingScheduleResponse)
 async def update_schedule(
     schedule_id: int,
     schedule_in: ShelfReadingScheduleUpdate,
@@ -630,9 +578,7 @@ async def update_schedule(
     )
     schedule = result.scalar_one_or_none()
     if not schedule:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Schedule not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Schedule not found")
 
     update_data = schedule_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -643,9 +589,7 @@ async def update_schedule(
     await db.refresh(schedule)
 
     response = ShelfReadingScheduleResponse.model_validate(schedule)
-    response.assigned_to_name = (
-        schedule.assigned_to.full_name if schedule.assigned_to else None
-    )
+    response.assigned_to_name = schedule.assigned_to.full_name if schedule.assigned_to else None
     response.branch_name = schedule.branch.name if schedule.branch else None
     return response
 
@@ -664,9 +608,7 @@ async def delete_schedule(
     )
     schedule = result.scalar_one_or_none()
     if not schedule:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Schedule not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Schedule not found")
 
     await db.delete(schedule)
     await db.commit()
@@ -708,9 +650,7 @@ async def list_due_schedules(
         item_dict["assigned_to_name"] = (
             schedule.assigned_to.full_name if schedule.assigned_to else None
         )
-        item_dict["branch_name"] = (
-            schedule.branch.name if schedule.branch else None
-        )
+        item_dict["branch_name"] = schedule.branch.name if schedule.branch else None
         items.append(item_dict)
 
     return ShelfReadingScheduleListResponse(
@@ -734,9 +674,7 @@ async def get_accuracy_report(
     period_end = datetime.now(timezone.utc)
     period_start = period_end - timedelta(days=days)
 
-    report = await ShelfReadingService.get_accuracy_report(
-        db, branch_id, period_start, period_end
-    )
+    report = await ShelfReadingService.get_accuracy_report(db, branch_id, period_start, period_end)
     return ShelfAccuracyReport(**report)
 
 
@@ -752,9 +690,7 @@ async def get_branch_summaries(
     return [BranchAccuracySummary(**s) for s in summaries]
 
 
-@router.get(
-    "/reports/history/{branch_id}", response_model=HistoricalAccuracyReport
-)
+@router.get("/reports/history/{branch_id}", response_model=HistoricalAccuracyReport)
 async def get_historical_accuracy(
     branch_id: int,
     months: int = Query(12, ge=1, le=36),
@@ -765,18 +701,12 @@ async def get_historical_accuracy(
     await require_staff(current_user)
 
     # Get branch name
-    branch_result = await db.execute(
-        select(Branch).where(Branch.id == branch_id)
-    )
+    branch_result = await db.execute(select(Branch).where(Branch.id == branch_id))
     branch = branch_result.scalar_one_or_none()
     if not branch:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Branch not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Branch not found")
 
-    data_points = await ShelfReadingService.get_historical_accuracy(
-        db, branch_id, months
-    )
+    data_points = await ShelfReadingService.get_historical_accuracy(db, branch_id, months)
 
     return HistoricalAccuracyReport(
         branch_id=branch_id,
@@ -805,9 +735,7 @@ async def get_leaderboard(
 # ============ Helpers ============
 
 
-async def _update_schedule_on_completion(
-    db: AsyncSession, session: ShelfReadingSession
-) -> None:
+async def _update_schedule_on_completion(db: AsyncSession, session: ShelfReadingSession) -> None:
     # Find matching active schedule
     result = await db.execute(
         select(ShelfReadingSchedule).where(

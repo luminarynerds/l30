@@ -81,14 +81,16 @@ def _build_meetings_ics(club, meetings, base_url: str = "") -> str:
         dtstart = _format_utc(mtg.meeting_date)
         dtend = _format_utc(mtg.meeting_date + timedelta(hours=1))
         summary = _ical_escape(f"{club.name}: {mtg.title}")
-        lines.extend([
-            "BEGIN:VEVENT",
-            f"UID:book-club-meeting-{mtg.id}@example.com",
-            f"DTSTAMP:{now}",
-            f"DTSTART:{dtstart}",
-            f"DTEND:{dtend}",
-            f"SUMMARY:{summary}",
-        ])
+        lines.extend(
+            [
+                "BEGIN:VEVENT",
+                f"UID:book-club-meeting-{mtg.id}@example.com",
+                f"DTSTAMP:{now}",
+                f"DTSTART:{dtstart}",
+                f"DTEND:{dtend}",
+                f"SUMMARY:{summary}",
+            ]
+        )
         if mtg.location:
             lines.append(f"LOCATION:{_ical_escape(mtg.location)}")
         if mtg.description:
@@ -111,8 +113,12 @@ async def list_book_clubs(
     """List public book clubs with optional filtering."""
     user_id = None
     return await BookClubPatronService.list_clubs(
-        genre=genre, search=search, page=page, per_page=per_page,
-        user_id=user_id, db=db,
+        genre=genre,
+        search=search,
+        page=page,
+        per_page=per_page,
+        user_id=user_id,
+        db=db,
     )
 
 
@@ -151,12 +157,11 @@ async def get_book_club_meetings_ics(
     the response from a webcal:// URL.
     """
     result = await BookClubPatronService.get_meetings_for_ics(
-        club_id=club_id, db=db,
+        club_id=club_id,
+        db=db,
     )
     if result is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Book club not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book club not found")
     club, meetings = result
     body = _build_meetings_ics(club, meetings)
     return Response(
@@ -183,7 +188,9 @@ async def join_book_club(
     club not found. Body: ``{"status", "position", "success"}``.
     """
     result = await BookClubPatronService.join_club(
-        club_id=club_id, user_id=current_user.id, db=db,
+        club_id=club_id,
+        user_id=current_user.id,
+        db=db,
     )
     status_value = result.get("status")
     if status_value == "not_found":
@@ -210,7 +217,9 @@ async def leave_book_club(
 ):
     """Leave a book club. Promotes the next waitlisted patron, if any."""
     success = await BookClubPatronService.leave_club(
-        club_id=club_id, user_id=current_user.id, db=db,
+        club_id=club_id,
+        user_id=current_user.id,
+        db=db,
     )
     return {"success": success}
 
@@ -230,7 +239,9 @@ async def join_book_club_waitlist(
     waitlist for uncapped clubs).
     """
     result = await BookClubPatronService.add_to_waitlist(
-        club_id=club_id, user_id=current_user.id, db=db,
+        club_id=club_id,
+        user_id=current_user.id,
+        db=db,
     )
     status_value = result.get("status")
     if status_value == "not_found":
@@ -249,9 +260,7 @@ async def join_book_club_waitlist(
     return {**result, "success": True}
 
 
-@router.delete(
-    "/{club_id}/waitlist", status_code=status.HTTP_204_NO_CONTENT
-)
+@router.delete("/{club_id}/waitlist", status_code=status.HTTP_204_NO_CONTENT)
 async def leave_book_club_waitlist(
     club_id: int = Path(...),
     current_user=Depends(get_current_user),
@@ -262,7 +271,9 @@ async def leave_book_club_waitlist(
     leaving the waitlist does not free a membership seat). 204 on
     success, 404 if not waitlisted."""
     removed = await BookClubPatronService.leave_waitlist(
-        club_id=club_id, user_id=current_user.id, db=db,
+        club_id=club_id,
+        user_id=current_user.id,
+        db=db,
     )
     if not removed:
         raise HTTPException(
@@ -281,7 +292,9 @@ async def list_discussions(
 ):
     """List discussion threads for a meeting."""
     return await BookClubPatronService.list_discussions(
-        club_id=club_id, meeting_id=meeting_id, db=db,
+        club_id=club_id,
+        meeting_id=meeting_id,
+        db=db,
     )
 
 
@@ -385,7 +398,10 @@ async def search_book_club_discussions(
         )
         if membership_row.scalars().first() is None:
             return DiscussionSearchResponse(
-                hits=[], total=0, q=q, include_archived=False,
+                hits=[],
+                total=0,
+                q=q,
+                include_archived=False,
             )
         include_archived = False
 

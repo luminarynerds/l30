@@ -66,8 +66,6 @@ async def require_streaming_enabled():
         )
 
 
-
-
 async def get_streaming_manager(
     db: AsyncSession = Depends(get_db),
 ) -> StreamingServiceManager:
@@ -112,7 +110,9 @@ async def get_service_configs(
     ]
 
 
-@router.post("/config", response_model=StreamingServiceConfigResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/config", response_model=StreamingServiceConfigResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_service_config(
     config_in: StreamingServiceConfigCreate,
     current_user: User = Depends(get_current_user),
@@ -166,7 +166,6 @@ async def update_service_config(
 ):
     """Update a streaming service configuration. Admin only."""
     check_admin_access(current_user)
-
 
     try:
         config = await manager.update_service_config(
@@ -228,7 +227,9 @@ async def get_budgets(
     return budgets
 
 
-@router.post("/budgets", response_model=StreamingBudgetResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/budgets", response_model=StreamingBudgetResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_budget(
     budget_in: StreamingBudgetCreate,
     current_user: User = Depends(get_current_user),
@@ -237,7 +238,6 @@ async def create_budget(
 ):
     """Create a new streaming budget. Admin only."""
     check_admin_access(current_user)
-
 
     try:
         budget = await manager.create_budget(
@@ -315,7 +315,11 @@ async def get_default_limits(
     ]
 
 
-@router.post("/limits/defaults", response_model=DefaultPatronStreamingLimitResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/limits/defaults",
+    response_model=DefaultPatronStreamingLimitResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def set_default_limit(
     limit_in: DefaultPatronStreamingLimitCreate,
     current_user: User = Depends(get_current_user),
@@ -324,7 +328,6 @@ async def set_default_limit(
 ):
     """Set default streaming limit for a user role. Admin only."""
     check_admin_access(current_user)
-
 
     try:
         default = await manager.set_default_patron_limit(
@@ -387,7 +390,9 @@ async def get_patron_limits(
     ]
 
 
-@router.patch("/limits/patron/{user_id}/{service_config_id}", response_model=PatronStreamingLimitResponse)
+@router.patch(
+    "/limits/patron/{user_id}/{service_config_id}", response_model=PatronStreamingLimitResponse
+)
 async def update_patron_limit(
     user_id: int,
     service_config_id: int,
@@ -489,7 +494,9 @@ async def search_streaming(
 
     content_types = [content_type] if content_type else None
     services = [service] if service else None
-    effective_per_page = per_page if per_page is not None else (page_size if page_size is not None else 20)
+    effective_per_page = (
+        per_page if per_page is not None else (page_size if page_size is not None else 20)
+    )
 
     try:
         result = await manager.unified_search(
@@ -515,7 +522,9 @@ async def search_streaming(
 # =============================================================================
 
 
-@router.post("/checkouts", response_model=StreamingCheckoutResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/checkouts", response_model=StreamingCheckoutResponse, status_code=status.HTTP_201_CREATED
+)
 async def checkout_streaming_content(
     checkout_in: StreamingCheckoutCreate,
     current_user: User = Depends(get_current_user),
@@ -574,7 +583,10 @@ async def return_streaming_content(
             checkout_id=checkout_id,
         )
         await db.commit()
-        return {"ok": success, "message": "Content returned successfully" if success else "Return may be pending"}
+        return {
+            "ok": success,
+            "message": "Content returned successfully" if success else "Return may be pending",
+        }
     except StreamingServiceError as e:
         await db.rollback()
         logger.error("Streaming service error: %s", e)
@@ -642,7 +654,9 @@ async def get_patron_dashboard(
     except StreamingServiceError:
         raise
     except Exception:
-        logger.exception("Failed to load patron streaming dashboard", extra={"user_id": current_user.id})
+        logger.exception(
+            "Failed to load patron streaming dashboard", extra={"user_id": current_user.id}
+        )
         return PatronStreamingDashboard(services=[], total_active_checkouts=0, recent_checkouts=[])
 
 
@@ -700,7 +714,9 @@ async def get_bulk_streaming_availability(
     return availability
 
 
-@router.post("/link/{streaming_item_id}/catalog/{catalog_item_id}", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/link/{streaming_item_id}/catalog/{catalog_item_id}", status_code=status.HTTP_201_CREATED
+)
 async def link_streaming_to_catalog(
     streaming_item_id: int,
     catalog_item_id: int,
@@ -710,7 +726,6 @@ async def link_streaming_to_catalog(
 ):
     """Link a streaming item to a catalog item. Staff and above."""
     check_staff_access(current_user)
-
 
     try:
         await manager.link_to_catalog(streaming_item_id, catalog_item_id)
@@ -881,9 +896,3 @@ async def job_reset_monthly_limits(
         "reset_count": len(reset_ids),
         "triggered_by": current_user.email,
     }
-
-
-
-
-
-

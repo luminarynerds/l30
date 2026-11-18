@@ -217,9 +217,7 @@ async def create_magazine(
     await require_staff(current_user)
 
     # Verify publisher exists
-    result = await db.execute(
-        select(Publisher).where(Publisher.id == magazine.publisher_id)
-    )
+    result = await db.execute(select(Publisher).where(Publisher.id == magazine.publisher_id))
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Publisher not found")
 
@@ -351,9 +349,7 @@ async def create_publisher_series(
     await require_staff(current_user)
 
     # Verify publisher exists
-    result = await db.execute(
-        select(Publisher).where(Publisher.id == series.publisher_id)
-    )
+    result = await db.execute(select(Publisher).where(Publisher.id == series.publisher_id))
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Publisher not found")
 
@@ -399,14 +395,10 @@ async def create_manga_metadata(
 
     # Check if metadata already exists
     existing = await db.execute(
-        select(MangaMetadata).where(
-            MangaMetadata.bibframe_work_id == metadata.bibframe_work_id
-        )
+        select(MangaMetadata).where(MangaMetadata.bibframe_work_id == metadata.bibframe_work_id)
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(
-            status_code=400, detail="Metadata already exists for this work"
-        )
+        raise HTTPException(status_code=400, detail="Metadata already exists for this work")
 
     db_metadata = MangaMetadata(
         bibframe_work_id=metadata.bibframe_work_id,
@@ -471,17 +463,13 @@ async def get_collection_development_info(
 
     # Count series
     series_result = await db.execute(
-        select(func.count(PublisherSeries.id)).where(
-            PublisherSeries.publisher_id == publisher_id
-        )
+        select(func.count(PublisherSeries.id)).where(PublisherSeries.publisher_id == publisher_id)
     )
     series_count = series_result.scalar() or 0
 
     # Count total titles linked to publisher
     titles_result = await db.execute(
-        select(func.count(BibframeInstance.id)).where(
-            BibframeInstance.publisher == publisher.name
-        )
+        select(func.count(BibframeInstance.id)).where(BibframeInstance.publisher == publisher.name)
     )
     total_titles = titles_result.scalar() or 0
 
@@ -528,9 +516,7 @@ async def get_publisher_new_releases(
     Shows upcoming releases so librarians can plan acquisitions.
     """
     # Get publisher
-    pub_result = await db.execute(
-        select(Publisher).where(Publisher.id == publisher_id)
-    )
+    pub_result = await db.execute(select(Publisher).where(Publisher.id == publisher_id))
     publisher = pub_result.scalar_one_or_none()
     if not publisher:
         raise HTTPException(status_code=404, detail="Publisher not found")
