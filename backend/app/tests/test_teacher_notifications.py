@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for the librarian-notification wiring on 7 teacher actions.
 
-The 7 routes live in ``backend/app/api/v1/school_reading/family_engagement.py``:
+The 7 routes live in the ``family_engagement_*.py`` modules under
+``backend/app/api/v1/school_reading/``:
 
   1. POST   /schools/{school_id}/reading-lists/{list_id}/request  (reading list request)
   2. POST   /consultation-slots/{slot_id}/register                (consultation book)
@@ -14,7 +15,7 @@ The 7 routes live in ``backend/app/api/v1/school_reading/family_engagement.py``:
 
 Strategy mirrors ``test_teacher_card.py``:
 - Pure unit tests, MagicMock-based, no DB.
-- Patch the notification helper at its import site in ``family_engagement``
+- Patch the notification helper in the module that defines each handler
   and assert each route handler awaits it exactly once on success.
 - Helper-level tests cover recipient resolution and the cancel-grace
   window, and prove that a helper failure does NOT 500 the caller.
