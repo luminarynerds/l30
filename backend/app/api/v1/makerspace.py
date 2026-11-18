@@ -22,38 +22,73 @@ from ...core.pagination_config import PaginationDefaults
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.makerspace import (
-    ResourceType, ResourceStatus, MakerspaceReservationStatus, JobStatus,
-    CertificationStatus, PaymentStatus, MakerspaceWaitlistStatus, WorkshopStatus,
-    MakerspaceRegistrationStatus, MakerspaceWaitlist, MakerspaceWorkshop, WorkshopRegistration,
-    MakerspaceResource, MakerspaceCertificationType, MakerspaceCertification,
-    MakerspaceJob
+    ResourceType,
+    ResourceStatus,
+    MakerspaceReservationStatus,
+    JobStatus,
+    CertificationStatus,
+    PaymentStatus,
+    MakerspaceWaitlistStatus,
+    WorkshopStatus,
+    MakerspaceRegistrationStatus,
+    MakerspaceWaitlist,
+    MakerspaceWorkshop,
+    WorkshopRegistration,
+    MakerspaceResource,
+    MakerspaceCertificationType,
+    MakerspaceCertification,
+    MakerspaceJob,
 )
 from ...models.user import User, UserRole
 from ...schemas.common import PaginationInfo
 from ...schemas.makerspace import (
-    MakerspaceResourceResponse, MakerspaceResourceSummary,
-    CertificationTypeResponse, CertificationResponse, CertificationWithDetails,
-    QuizSubmission, QuizResult,
-    ReservationCreate, ReservationResponse, ReservationWithDetails,
-    AvailabilityResponse, TimeSlot,
-    JobCreate, JobResponse, JobWithDetails,
-    CostEstimate, CostCalculationRequest, ConsumableUsageCreate,
+    MakerspaceResourceResponse,
+    MakerspaceResourceSummary,
+    CertificationTypeResponse,
+    CertificationResponse,
+    CertificationWithDetails,
+    QuizSubmission,
+    QuizResult,
+    ReservationCreate,
+    ReservationResponse,
+    ReservationWithDetails,
+    AvailabilityResponse,
+    TimeSlot,
+    JobCreate,
+    JobResponse,
+    JobWithDetails,
+    CostEstimate,
+    CostCalculationRequest,
+    ConsumableUsageCreate,
     PaginatedMakerspaceResourceSummaryResponse,
     PaginatedReservationWithDetailsResponse,
     PaginatedJobWithDetailsResponse,
-    QueueJobItem, QueueStatusResponse,
+    QueueJobItem,
+    QueueStatusResponse,
     # New schemas for waitlist, workshops, and operating hours
-    ResourceOperatingHours, DynamicAvailabilityResponse, DynamicTimeSlot,
-    WaitlistCreate, WaitlistResponse, WaitlistWithDetails, WaitlistPositionResponse,
-    WorkshopSummary, WorkshopResponse, WorkshopWithDetails,
-    WorkshopRegistrationCreate, WorkshopRegistrationResponse, MyWorkshopRegistration,
+    ResourceOperatingHours,
+    DynamicAvailabilityResponse,
+    DynamicTimeSlot,
+    WaitlistCreate,
+    WaitlistResponse,
+    WaitlistWithDetails,
+    WaitlistPositionResponse,
+    WorkshopSummary,
+    WorkshopResponse,
+    WorkshopWithDetails,
+    WorkshopRegistrationCreate,
+    WorkshopRegistrationResponse,
+    MyWorkshopRegistration,
     PaginatedWorkshopSummaryResponse,
     WorkshopStatus as WorkshopStatusSchema,
     WorkshopLevel,
 )
 from ...services.makerspace_service import (
-    MakerspaceResourceService, CertificationService,
-    ReservationService, JobQueueService, MakerspacePaymentService
+    MakerspaceResourceService,
+    CertificationService,
+    ReservationService,
+    JobQueueService,
+    MakerspacePaymentService,
 )
 from ...services.makerspace.certification_service import QUIZ_MAX_ATTEMPTS
 from .auth import get_current_user, get_current_user_optional
@@ -68,6 +103,7 @@ router = APIRouter(prefix="/makerspace", tags=["makerspace"])
 # Resource Endpoints
 # =============================================================================
 
+
 @router.get("/resources", response_model=PaginatedMakerspaceResourceSummaryResponse)
 @limiter.limit("60/minute")
 async def list_resources(
@@ -75,17 +111,14 @@ async def list_resources(
     resource_type: ResourceType | None = Query(None),
     status: ResourceStatus | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
 ):
     """List all available makerspace resources."""
     resources, total = await MakerspaceResourceService.get_all(
-        db,
-        resource_type=resource_type,
-        status=status,
-        is_active=True,
-        page=page,
-        per_page=per_page
+        db, resource_type=resource_type, status=status, is_active=True, page=page, per_page=per_page
     )
 
     total_pages = (total + per_page - 1) // per_page if per_page > 0 else 0
@@ -97,8 +130,8 @@ async def list_resources(
             total=total,
             total_pages=total_pages,
             has_next=page < total_pages,
-            has_previous=page > 1
-        )
+            has_previous=page > 1,
+        ),
     )
 
 
@@ -139,9 +172,7 @@ async def get_resource_availability(
     )
 
     return AvailabilityResponse(
-        resource_id=resource_id,
-        date=target_date,
-        slots=[TimeSlot(**s) for s in slots]
+        resource_id=resource_id, date=target_date, slots=[TimeSlot(**s) for s in slots]
     )
 
 
@@ -149,15 +180,13 @@ async def get_resource_availability(
 @limiter.limit("60/minute")
 async def list_resource_types(request: Request):
     """Get all available resource types."""
-    return [
-        {"value": t.value, "label": t.name.replace("_", " ").title()}
-        for t in ResourceType
-    ]
+    return [{"value": t.value, "label": t.name.replace("_", " ").title()} for t in ResourceType]
 
 
 # =============================================================================
 # Certification Endpoints
 # =============================================================================
+
 
 @router.get("/certifications/types", response_model=list[CertificationTypeResponse])
 @limiter.limit("60/minute")
@@ -180,7 +209,9 @@ async def get_certification_type(
     """Get details of a certification type."""
     cert_type = await CertificationService.get_certification_type_by_id(db, type_id)
     if not cert_type or not cert_type.is_active:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Certification type not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Certification type not found"
+        )
 
     return CertificationTypeResponse.model_validate(cert_type)
 
@@ -194,9 +225,7 @@ async def get_my_certifications(
     current_user: User = Depends(get_current_user),
 ):
     """Get current user's certifications."""
-    certifications = await CertificationService.get_user_certifications(
-        db, current_user.id, status
-    )
+    certifications = await CertificationService.get_user_certifications(db, current_user.id, status)
 
     results = []
     for cert in certifications:
@@ -210,7 +239,11 @@ async def get_my_certifications(
     return results
 
 
-@router.post("/certifications/enroll/{type_id}", response_model=CertificationResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/certifications/enroll/{type_id}",
+    response_model=CertificationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("10/minute")
 async def enroll_in_certification(
     request: Request,
@@ -221,18 +254,20 @@ async def enroll_in_certification(
     """Enroll in a certification program."""
     cert_type = await CertificationService.get_certification_type_by_id(db, type_id)
     if not cert_type or not cert_type.is_active:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Certification type not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Certification type not found"
+        )
 
     try:
-        certification = await CertificationService.start_certification(
-            db, current_user.id, type_id
-        )
+        certification = await CertificationService.start_certification(db, current_user.id, type_id)
         return CertificationResponse.model_validate(certification)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
-@router.post("/certifications/{certification_id}/complete-training", response_model=CertificationResponse)
+@router.post(
+    "/certifications/{certification_id}/complete-training", response_model=CertificationResponse
+)
 @limiter.limit("10/minute")
 async def complete_training(
     request: Request,
@@ -249,7 +284,9 @@ async def complete_training(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     if certification.status != CertificationStatus.pending:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Certification is not pending")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Certification is not pending"
+        )
 
     certification = await CertificationService.complete_training(db, certification)
     return CertificationResponse.model_validate(certification)
@@ -273,10 +310,14 @@ async def submit_quiz(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     if certification.status != CertificationStatus.pending:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Certification is not pending")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Certification is not pending"
+        )
 
     if not certification.training_completed_at:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Training must be completed first")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Training must be completed first"
+        )
 
     # For demo purposes, calculate a score based on answers
     # In production, this would verify against actual quiz questions
@@ -315,6 +356,7 @@ async def submit_quiz(
 # Reservation Endpoints
 # =============================================================================
 
+
 @router.get("/my/reservations", response_model=PaginatedReservationWithDetailsResponse)
 @limiter.limit("60/minute")
 async def get_my_reservations(
@@ -323,7 +365,9 @@ async def get_my_reservations(
     start_date: date | None = Query(None),
     end_date: date | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -335,7 +379,7 @@ async def get_my_reservations(
         start_date=start_date,
         end_date=end_date,
         page=page,
-        per_page=per_page
+        per_page=per_page,
     )
 
     items = []
@@ -356,12 +400,14 @@ async def get_my_reservations(
             total=total,
             total_pages=total_pages,
             has_next=page < total_pages,
-            has_previous=page > 1
-        )
+            has_previous=page > 1,
+        ),
     )
 
 
-@router.post("/reservations", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/reservations", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED
+)
 @limiter.limit("10/minute")
 async def create_reservation(
     request: Request,
@@ -379,7 +425,7 @@ async def create_reservation(
             end_time=reservation_data.end_time,
             project_name=reservation_data.project_name,
             project_description=reservation_data.project_description,
-            notes=reservation_data.notes
+            notes=reservation_data.notes,
         )
 
         logger.info(f"Reservation created: {reservation.id} by user {current_user.id}")
@@ -387,6 +433,7 @@ async def create_reservation(
         # Send reservation confirmation notification
         try:
             from ...services.makerspace_notification_service import MakerspaceNotificationService
+
             reservation.user = current_user
             await MakerspaceNotificationService.notify_reservation_created(db, reservation)
         except Exception as e:  # noqa: BLE001  # best-effort notification — reservation already created
@@ -419,9 +466,7 @@ async def get_reservation(
     r_dict["user_name"] = reservation.user.full_name if reservation.user else None
     r_dict["user_email"] = reservation.user.email if reservation.user else None
     r_dict["resource_name"] = reservation.resource.name if reservation.resource else None
-    r_dict["resource_type"] = (
-        reservation.resource.resource_type if reservation.resource else None
-    )
+    r_dict["resource_type"] = reservation.resource.resource_type if reservation.resource else None
 
     return ReservationWithDetails(**r_dict)
 
@@ -455,23 +500,22 @@ async def cancel_reservation(
 # Job Queue Endpoints
 # =============================================================================
 
+
 @router.get("/my/jobs", response_model=PaginatedJobWithDetailsResponse)
 @limiter.limit("60/minute")
 async def get_my_jobs(
     request: Request,
     status: JobStatus | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get current user's jobs."""
     jobs, total = await JobQueueService.get_jobs(
-        db,
-        user_id=current_user.id,
-        status=status,
-        page=page,
-        per_page=per_page
+        db, user_id=current_user.id, status=status, page=page, per_page=per_page
     )
 
     items = []
@@ -491,8 +535,8 @@ async def get_my_jobs(
             total=total,
             total_pages=total_pages,
             has_next=page < total_pages,
-            has_previous=page > 1
-        )
+            has_previous=page > 1,
+        ),
     )
 
 
@@ -515,13 +559,11 @@ async def submit_job(
             if not is_certified:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Certification required to use this equipment"
+                    detail="Certification required to use this equipment",
                 )
 
     job = await JobQueueService.submit(
-        db,
-        user_id=current_user.id,
-        data=job_data.model_dump(exclude_unset=True)
+        db, user_id=current_user.id, data=job_data.model_dump(exclude_unset=True)
     )
 
     logger.info(f"Job {job.job_number} submitted by user {current_user.id}")
@@ -529,6 +571,7 @@ async def submit_job(
     # Send job submission notification
     try:
         from ...services.makerspace_notification_service import MakerspaceNotificationService
+
         job.user = current_user
         await MakerspaceNotificationService.notify_job_submitted(db, job)
     except Exception as e:  # noqa: BLE001  # best-effort notification — job already submitted
@@ -555,7 +598,9 @@ async def upload_job_file(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     if job.status != JobStatus.submitted:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot upload file for this job")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot upload file for this job"
+        )
 
     # Validate file type
     allowed_extensions = [".stl", ".obj", ".gcode", ".3mf", ".svg", ".dxf"]
@@ -564,7 +609,7 @@ async def upload_job_file(
     if file_ext not in allowed_extensions:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"File type not allowed. Allowed types: {', '.join(allowed_extensions)}"
+            detail=f"File type not allowed. Allowed types: {', '.join(allowed_extensions)}",
         )
 
     # Read and validate file size
@@ -585,8 +630,9 @@ async def upload_job_file(
     # file.filename is user-controlled and could contain ../../ sequences.
     from pathlib import Path as FilePath
     import os
+
     safe_filename = FilePath(file.filename).name  # strips directory components
-    if not safe_filename or safe_filename.startswith('.'):
+    if not safe_filename or safe_filename.startswith("."):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid filename",
@@ -605,6 +651,7 @@ async def upload_job_file(
         )
 
     import aiofiles
+
     async with aiofiles.open(file_path, "wb") as f:
         await f.write(content)
 
@@ -629,7 +676,7 @@ async def upload_job_file(
     return {
         "message": "File uploaded successfully",
         "file_name": safe_filename,
-        "file_size": len(content)
+        "file_size": len(content),
     }
 
 
@@ -710,6 +757,7 @@ async def cancel_job(
 # Cost Calculation Endpoints
 # =============================================================================
 
+
 @router.post("/calculate-cost", response_model=CostEstimate)
 @limiter.limit("60/minute")
 async def calculate_cost(  # noqa: role-check -- public cost estimator, rate-limited
@@ -727,7 +775,7 @@ async def calculate_cost(  # noqa: role-check -- public cost estimator, rate-lim
             db,
             resource_id=cost_request.resource_id,
             duration_hours=cost_request.duration_hours,
-            consumables=consumables
+            consumables=consumables,
         )
         return CostEstimate(**result)
     except ValueError as e:
@@ -737,6 +785,7 @@ async def calculate_cost(  # noqa: role-check -- public cost estimator, rate-lim
 # =============================================================================
 # Queue Status (Public)
 # =============================================================================
+
 
 @router.get("/queue", response_model=QueueStatusResponse)
 @limiter.limit("60/minute")
@@ -751,24 +800,24 @@ async def get_queue_status(
     # Return limited info for public view
     queue = []
     for i, job in enumerate(jobs):
-        queue.append(QueueJobItem(
-            position=i + 1,
-            job_number=job.job_number,
-            status=job.status.value,
-            estimated_time_minutes=job.estimated_print_time_minutes,
-            resource_name=job.resource.name if job.resource else None,
-            submitted_at=job.created_at.isoformat() if job.created_at else None
-        ))
+        queue.append(
+            QueueJobItem(
+                position=i + 1,
+                job_number=job.job_number,
+                status=job.status.value,
+                estimated_time_minutes=job.estimated_print_time_minutes,
+                resource_name=job.resource.name if job.resource else None,
+                submitted_at=job.created_at.isoformat() if job.created_at else None,
+            )
+        )
 
-    return QueueStatusResponse(
-        queue=queue,
-        total_jobs=len(queue)
-    )
+    return QueueStatusResponse(queue=queue, total_jobs=len(queue))
 
 
 # =============================================================================
 # Operating Hours & Dynamic Availability Endpoints
 # =============================================================================
+
 
 @router.get("/resources/{resource_id}/operating-hours", response_model=ResourceOperatingHours)
 @limiter.limit("120/minute")
@@ -790,11 +839,13 @@ async def get_resource_operating_hours(
         available_days=resource.available_days,
         buffer_minutes=resource.buffer_minutes,
         min_reservation_hours=resource.min_reservation_hours,
-        max_reservation_hours=resource.max_reservation_hours
+        max_reservation_hours=resource.max_reservation_hours,
     )
 
 
-@router.get("/resources/{resource_id}/dynamic-availability", response_model=DynamicAvailabilityResponse)
+@router.get(
+    "/resources/{resource_id}/dynamic-availability", response_model=DynamicAvailabilityResponse
+)
 @limiter.limit("120/minute")
 async def get_dynamic_availability(
     request: Request,
@@ -831,33 +882,40 @@ async def get_dynamic_availability(
                 available_days=resource.available_days,
                 buffer_minutes=resource.buffer_minutes,
                 min_reservation_hours=resource.min_reservation_hours,
-                max_reservation_hours=resource.max_reservation_hours
+                max_reservation_hours=resource.max_reservation_hours,
             ),
             slots=[],
-            waitlist_count=0
+            waitlist_count=0,
         )
 
     # Parse operating hours
     from datetime import timedelta
+
     open_hour, open_minute = map(int, resource.available_from.split(":"))
     close_hour, close_minute = map(int, resource.available_until.split(":"))
 
-    start_dt = datetime.combine(target_date, datetime.min.time().replace(
-        hour=open_hour, minute=open_minute, tzinfo=timezone.utc
-    ))
-    end_dt = datetime.combine(target_date, datetime.min.time().replace(
-        hour=close_hour, minute=close_minute, tzinfo=timezone.utc
-    ))
+    start_dt = datetime.combine(
+        target_date,
+        datetime.min.time().replace(hour=open_hour, minute=open_minute, tzinfo=timezone.utc),
+    )
+    end_dt = datetime.combine(
+        target_date,
+        datetime.min.time().replace(hour=close_hour, minute=close_minute, tzinfo=timezone.utc),
+    )
 
     # Get existing reservations for this date
     result = await db.execute(
         select(MakerspaceReservation)
         .where(MakerspaceReservation.resource_id == resource_id)
-        .where(MakerspaceReservation.status.in_([
-            MakerspaceReservationStatus.pending,
-            MakerspaceReservationStatus.confirmed,
-            MakerspaceReservationStatus.checked_in
-        ]))
+        .where(
+            MakerspaceReservation.status.in_(
+                [
+                    MakerspaceReservationStatus.pending,
+                    MakerspaceReservationStatus.confirmed,
+                    MakerspaceReservationStatus.checked_in,
+                ]
+            )
+        )
         .where(MakerspaceReservation.start_time >= start_dt)
         .where(MakerspaceReservation.end_time <= end_dt)
     )
@@ -890,13 +948,15 @@ async def get_dynamic_availability(
                 reservation_id = res_id
                 break
 
-        slots.append(DynamicTimeSlot(
-            start_time=current_time,
-            end_time=slot_end,
-            is_available=is_available and not is_past,
-            is_past=is_past,
-            reservation_id=reservation_id
-        ))
+        slots.append(
+            DynamicTimeSlot(
+                start_time=current_time,
+                end_time=slot_end,
+                is_available=is_available and not is_past,
+                is_past=is_past,
+                reservation_id=reservation_id,
+            )
+        )
 
         current_time = slot_end + buffer if buffer.total_seconds() > 0 else slot_end
 
@@ -921,16 +981,17 @@ async def get_dynamic_availability(
             available_days=resource.available_days,
             buffer_minutes=resource.buffer_minutes,
             min_reservation_hours=resource.min_reservation_hours,
-            max_reservation_hours=resource.max_reservation_hours
+            max_reservation_hours=resource.max_reservation_hours,
         ),
         slots=slots,
-        waitlist_count=waitlist_count
+        waitlist_count=waitlist_count,
     )
 
 
 # =============================================================================
 # Waitlist Endpoints
 # =============================================================================
+
 
 @router.get("/my/waitlist", response_model=list[WaitlistWithDetails])
 @limiter.limit("60/minute")
@@ -944,9 +1005,11 @@ async def get_my_waitlist_entries(
     from sqlalchemy import select
     from sqlalchemy.orm import selectinload
 
-    query = select(MakerspaceWaitlist).options(
-        selectinload(MakerspaceWaitlist.resource)
-    ).where(MakerspaceWaitlist.user_id == current_user.id)
+    query = (
+        select(MakerspaceWaitlist)
+        .options(selectinload(MakerspaceWaitlist.resource))
+        .where(MakerspaceWaitlist.user_id == current_user.id)
+    )
 
     if status_filter:
         query = query.where(MakerspaceWaitlist.status == status_filter)
@@ -962,7 +1025,7 @@ async def get_my_waitlist_entries(
             user_name=current_user.full_name,
             user_email=current_user.email,
             resource_name=e.resource.name if e.resource else None,
-            resource_type=str(e.resource.resource_type) if e.resource else None
+            resource_type=str(e.resource.resource_type) if e.resource else None,
         )
         for e in entries
     ]
@@ -995,7 +1058,7 @@ async def join_waitlist(
     if existing.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Already on waitlist for this resource and date"
+            detail="Already on waitlist for this resource and date",
         )
 
     # Get current position count
@@ -1020,7 +1083,7 @@ async def join_waitlist(
         contact_phone=waitlist_data.contact_phone,
         notes=waitlist_data.notes,
         position=position,
-        status=MakerspaceWaitlistStatus.waiting
+        status=MakerspaceWaitlistStatus.waiting,
     )
     db.add(entry)
     await db.commit()
@@ -1028,6 +1091,7 @@ async def join_waitlist(
 
     # Send confirmation notification
     from ...services.makerspace_notification_service import MakerspaceNotificationService
+
     entry.user = current_user
     entry.resource = resource
     await MakerspaceNotificationService.notify_waitlist_joined(db, entry)
@@ -1065,7 +1129,9 @@ async def get_waitlist_position(
         waitlist_id=entry.id,
         position=entry.position or 1,
         total_waiting=total,
-        estimated_wait=f"~{entry.position or 1}-{(entry.position or 1) + 2} days" if entry.position else None
+        estimated_wait=f"~{entry.position or 1}-{(entry.position or 1) + 2} days"
+        if entry.position
+        else None,
     )
 
 
@@ -1086,7 +1152,9 @@ async def leave_waitlist(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     if entry.status not in [MakerspaceWaitlistStatus.waiting, MakerspaceWaitlistStatus.notified]:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot cancel this entry")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot cancel this entry"
+        )
 
     entry.status = MakerspaceWaitlistStatus.cancelled
     await db.commit()
@@ -1099,6 +1167,7 @@ async def leave_waitlist(
 # Workshop Endpoints
 # =============================================================================
 
+
 @router.get("/workshops", response_model=PaginatedWorkshopSummaryResponse)
 @limiter.limit("60/minute")
 async def list_workshops(
@@ -1108,34 +1177,38 @@ async def list_workshops(
     start_date: date | None = Query(None),
     end_date: date | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
 ):
     """List upcoming published workshops."""
     from sqlalchemy import select, func
 
-    query = select(MakerspaceWorkshop).where(
-        MakerspaceWorkshop.status == WorkshopStatus.published
-    )
+    query = select(MakerspaceWorkshop).where(MakerspaceWorkshop.status == WorkshopStatus.published)
 
     if skill_level:
         query = query.where(MakerspaceWorkshop.skill_level == skill_level)
 
     if is_certification_training is not None:
-        query = query.where(MakerspaceWorkshop.is_certification_training == is_certification_training)
+        query = query.where(
+            MakerspaceWorkshop.is_certification_training == is_certification_training
+        )
 
     # Default to showing future workshops
     if start_date:
-        query = query.where(MakerspaceWorkshop.start_time >= datetime.combine(
-            start_date, datetime.min.time()
-        ).replace(tzinfo=timezone.utc))
+        query = query.where(
+            MakerspaceWorkshop.start_time
+            >= datetime.combine(start_date, datetime.min.time()).replace(tzinfo=timezone.utc)
+        )
     else:
         query = query.where(MakerspaceWorkshop.start_time >= datetime.now(timezone.utc))
 
     if end_date:
-        query = query.where(MakerspaceWorkshop.start_time <= datetime.combine(
-            end_date, datetime.max.time()
-        ).replace(tzinfo=timezone.utc))
+        query = query.where(
+            MakerspaceWorkshop.start_time
+            <= datetime.combine(end_date, datetime.max.time()).replace(tzinfo=timezone.utc)
+        )
 
     # Get total count
     count_query = select(func.count()).select_from(query.subquery())
@@ -1152,36 +1225,33 @@ async def list_workshops(
     items = []
     for w in workshops:
         spots_remaining = max(0, w.max_participants - w.current_participants)
-        items.append(WorkshopSummary(
-            id=w.id,
-            title=w.title,
-            short_description=w.short_description,
-            start_time=w.start_time,
-            end_time=w.end_time,
-            location=w.location,
-            is_virtual=w.is_virtual,
-            skill_level=w.skill_level,
-            fee=w.fee,
-            max_participants=w.max_participants,
-            current_participants=w.current_participants,
-            spots_remaining=spots_remaining,
-            is_full=spots_remaining == 0,
-            has_waitlist=w.allow_waitlist and w.waitlist_count > 0,
-            waitlist_count=w.waitlist_count,
-            is_certification_training=w.is_certification_training,
-            certification_type_id=w.certification_type_id,
-            instructor_name=w.instructor_name,
-            image_url=w.image_url,
-            tags=w.tags,
-            status=w.status
-        ))
+        items.append(
+            WorkshopSummary(
+                id=w.id,
+                title=w.title,
+                short_description=w.short_description,
+                start_time=w.start_time,
+                end_time=w.end_time,
+                location=w.location,
+                is_virtual=w.is_virtual,
+                skill_level=w.skill_level,
+                fee=w.fee,
+                max_participants=w.max_participants,
+                current_participants=w.current_participants,
+                spots_remaining=spots_remaining,
+                is_full=spots_remaining == 0,
+                has_waitlist=w.allow_waitlist and w.waitlist_count > 0,
+                waitlist_count=w.waitlist_count,
+                is_certification_training=w.is_certification_training,
+                certification_type_id=w.certification_type_id,
+                instructor_name=w.instructor_name,
+                image_url=w.image_url,
+                tags=w.tags,
+                status=w.status,
+            )
+        )
 
-    return PaginatedWorkshopSummaryResponse(
-        items=items,
-        total=total,
-        page=page,
-        per_page=per_page
-    )
+    return PaginatedWorkshopSummaryResponse(items=items, total=total, page=page, per_page=per_page)
 
 
 @router.get("/workshops/{workshop_id}", response_model=WorkshopWithDetails)
@@ -1200,7 +1270,7 @@ async def get_workshop(
         .options(
             selectinload(MakerspaceWorkshop.certification_type),
             selectinload(MakerspaceWorkshop.instructor),
-            selectinload(MakerspaceWorkshop.room)
+            selectinload(MakerspaceWorkshop.room),
         )
         .where(MakerspaceWorkshop.id == workshop_id)
     )
@@ -1218,25 +1288,31 @@ async def get_workshop(
     # Check if registration is open
     now = datetime.now(timezone.utc)
     is_registration_open = (
-        (workshop.registration_opens_at is None or workshop.registration_opens_at <= now) and
-        (workshop.registration_closes_at is None or workshop.registration_closes_at > now) and
-        workshop.start_time > now
+        (workshop.registration_opens_at is None or workshop.registration_opens_at <= now)
+        and (workshop.registration_closes_at is None or workshop.registration_closes_at > now)
+        and workshop.start_time > now
     )
 
     response = WorkshopWithDetails(
         **WorkshopResponse.model_validate(workshop).model_dump(),
-        certification_type_name=workshop.certification_type.name if workshop.certification_type else None,
+        certification_type_name=workshop.certification_type.name
+        if workshop.certification_type
+        else None,
         instructor_user_name=workshop.instructor.full_name if workshop.instructor else None,
         room_name=workshop.room.name if workshop.room else None,
         spots_remaining=spots_remaining,
         is_full=is_full,
-        is_registration_open=is_registration_open
+        is_registration_open=is_registration_open,
     )
 
     return response
 
 
-@router.post("/workshops/{workshop_id}/register", response_model=WorkshopRegistrationResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/workshops/{workshop_id}/register",
+    response_model=WorkshopRegistrationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("10/minute")
 async def register_for_workshop(
     request: Request,
@@ -1252,18 +1328,27 @@ async def register_for_workshop(
     workshop = await get_or_404(db, MakerspaceWorkshop, workshop_id, "Workshop not found")
 
     if workshop.status != WorkshopStatus.published:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Workshop is not accepting registrations")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Workshop is not accepting registrations",
+        )
 
     # Check if registration is open
     now = datetime.now(timezone.utc)
     if workshop.registration_opens_at and workshop.registration_opens_at > now:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration has not opened yet")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Registration has not opened yet"
+        )
 
     if workshop.registration_closes_at and workshop.registration_closes_at < now:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration is closed")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Registration is closed"
+        )
 
     if workshop.start_time < now:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Workshop has already started")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Workshop has already started"
+        )
 
     # Check if already registered
     existing = await db.execute(
@@ -1273,7 +1358,9 @@ async def register_for_workshop(
         .where(WorkshopRegistration.status.notin_([MakerspaceRegistrationStatus.cancelled]))
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already registered for this workshop")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Already registered for this workshop"
+        )
 
     # Check capacity
     is_full = workshop.current_participants >= workshop.max_participants
@@ -1297,12 +1384,14 @@ async def register_for_workshop(
     registration = WorkshopRegistration(
         workshop_id=workshop_id,
         user_id=current_user.id,
-        status=MakerspaceRegistrationStatus.waitlisted if is_waitlisted else MakerspaceRegistrationStatus.registered,
+        status=MakerspaceRegistrationStatus.waitlisted
+        if is_waitlisted
+        else MakerspaceRegistrationStatus.registered,
         waitlist_position=waitlist_position,
         contact_email=registration_data.contact_email or current_user.email,
         contact_phone=registration_data.contact_phone,
         notes=registration_data.notes,
-        payment_status=PaymentStatus.pending if workshop.fee > 0 else PaymentStatus.waived
+        payment_status=PaymentStatus.pending if workshop.fee > 0 else PaymentStatus.waived,
     )
     db.add(registration)
 
@@ -1317,11 +1406,16 @@ async def register_for_workshop(
 
     # Send confirmation notification
     from ...services.makerspace_notification_service import MakerspaceNotificationService
+
     registration.user = current_user
     registration.workshop = workshop
-    await MakerspaceNotificationService.notify_workshop_registration(db, registration, is_waitlisted)
+    await MakerspaceNotificationService.notify_workshop_registration(
+        db, registration, is_waitlisted
+    )
 
-    logger.info(f"User {current_user.id} registered for workshop {workshop_id} (waitlisted: {is_waitlisted})")
+    logger.info(
+        f"User {current_user.id} registered for workshop {workshop_id} (waitlisted: {is_waitlisted})"
+    )
     return WorkshopRegistrationResponse.model_validate(registration)
 
 
@@ -1337,9 +1431,11 @@ async def get_my_workshop_registrations(
     from sqlalchemy import select
     from sqlalchemy.orm import selectinload
 
-    query = select(WorkshopRegistration).options(
-        selectinload(WorkshopRegistration.workshop)
-    ).where(WorkshopRegistration.user_id == current_user.id)
+    query = (
+        select(WorkshopRegistration)
+        .options(selectinload(WorkshopRegistration.workshop))
+        .where(WorkshopRegistration.user_id == current_user.id)
+    )
 
     if not include_past:
         query = query.join(MakerspaceWorkshop).where(
@@ -1365,7 +1461,7 @@ async def get_my_workshop_registrations(
             waitlist_position=r.waitlist_position,
             is_waitlisted=r.status == MakerspaceRegistrationStatus.waitlisted,
             confirmation_sent=r.confirmation_sent_at is not None,
-            reminder_sent=r.reminder_sent_at is not None
+            reminder_sent=r.reminder_sent_at is not None,
         )
         for r in registrations
     ]
@@ -1432,9 +1528,14 @@ async def cancel_workshop_registration(
                     workshop.waitlist_count -= 1
 
                     # Notify the promoted user
-                    from ...services.makerspace_notification_service import MakerspaceNotificationService
+                    from ...services.makerspace_notification_service import (
+                        MakerspaceNotificationService,
+                    )
+
                     next_in_line.workshop = workshop
-                    await MakerspaceNotificationService.notify_workshop_registration(db, next_in_line, False)
+                    await MakerspaceNotificationService.notify_workshop_registration(
+                        db, next_in_line, False
+                    )
 
     await db.commit()
 
