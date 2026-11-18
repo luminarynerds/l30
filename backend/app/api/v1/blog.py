@@ -28,7 +28,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.models.blog import BlogPost, BlogPostStatus, BlogPostTag, BlogPostVersion, BlogPostView, BlogTag
+from app.models.blog import (
+    BlogPost,
+    BlogPostStatus,
+    BlogPostTag,
+    BlogPostVersion,
+    BlogPostView,
+    BlogTag,
+)
 from app.models.user import User, UserRole
 from app.schemas.blog import (
     BlogAuthorSummary,
@@ -73,7 +80,9 @@ def _b64url_decode(token: str) -> bytes:
     return base64.urlsafe_b64decode(token + padding)
 
 
-def _sign_preview_token(post_id: int, ttl_seconds: int = _PREVIEW_TOKEN_TTL_SECONDS) -> tuple[str, datetime]:
+def _sign_preview_token(
+    post_id: int, ttl_seconds: int = _PREVIEW_TOKEN_TTL_SECONDS
+) -> tuple[str, datetime]:
     settings = get_settings()
     expires_at = datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)
     exp_unix = int(expires_at.timestamp())
@@ -175,12 +184,8 @@ async def list_posts(
 
     if q:
         search = f"%{q}%"
-        base_query = base_query.where(
-            BlogPost.title.ilike(search) | BlogPost.body.ilike(search)
-        )
-        count_query = count_query.where(
-            BlogPost.title.ilike(search) | BlogPost.body.ilike(search)
-        )
+        base_query = base_query.where(BlogPost.title.ilike(search) | BlogPost.body.ilike(search))
+        count_query = count_query.where(BlogPost.title.ilike(search) | BlogPost.body.ilike(search))
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
@@ -209,7 +214,14 @@ async def list_tags(db: AsyncSession = Depends(get_db)):
     query = (
         select(BlogTag, func.count(BlogPost.id).label("post_count"))
         .join(BlogPostTag, BlogTag.id == BlogPostTag.tag_id)
-        .join(BlogPost, and_(BlogPostTag.post_id == BlogPost.id, BlogPost.status == BlogPostStatus.published, BlogPost.deleted_at.is_(None)))
+        .join(
+            BlogPost,
+            and_(
+                BlogPostTag.post_id == BlogPost.id,
+                BlogPost.status == BlogPostStatus.published,
+                BlogPost.deleted_at.is_(None),
+            ),
+        )
         .group_by(BlogTag.id)
         .order_by(BlogTag.name)
     )
@@ -262,7 +274,9 @@ async def get_sitemap(db: AsyncSession = Depends(get_db)):
         url = SubElement(urlset, "url")
         SubElement(url, "loc").text = f"{site_url}/blog/{post.slug}"
         if post.updated_at or post.published_at:
-            SubElement(url, "lastmod").text = (post.updated_at or post.published_at).strftime("%Y-%m-%d")
+            SubElement(url, "lastmod").text = (post.updated_at or post.published_at).strftime(
+                "%Y-%m-%d"
+            )
         SubElement(url, "changefreq").text = "monthly"
         SubElement(url, "priority").text = "0.6"
     xml_bytes = tostring(urlset, encoding="unicode", xml_declaration=True)
@@ -312,10 +326,12 @@ async def get_tag_feed(tag_slug: str, request: Request, db: AsyncSession = Depen
     # Auto-publish any scheduled posts whose time has arrived
     now = datetime.now(timezone.utc)
     scheduled_result = await db.execute(
-        select(BlogPost).where(
+        select(BlogPost)
+        .where(
             BlogPost.status == BlogPostStatus.scheduled,
             BlogPost.scheduled_at <= now,
-        ).with_for_update(skip_locked=True)
+        )
+        .with_for_update(skip_locked=True)
     )
     for post in scheduled_result.scalars().all():
         post.status = BlogPostStatus.published
@@ -460,16 +476,12 @@ async def get_analytics(
     published_posts = published_posts_result.scalar() or 0
 
     views_7d_result = await db.execute(
-        select(func.count(BlogPostView.id)).where(
-            BlogPostView.viewed_at > now - timedelta(days=7)
-        )
+        select(func.count(BlogPostView.id)).where(BlogPostView.viewed_at > now - timedelta(days=7))
     )
     views_7d = views_7d_result.scalar() or 0
 
     views_30d_result = await db.execute(
-        select(func.count(BlogPostView.id)).where(
-            BlogPostView.viewed_at > now - timedelta(days=30)
-        )
+        select(func.count(BlogPostView.id)).where(BlogPostView.viewed_at > now - timedelta(days=30))
     )
     views_30d = views_30d_result.scalar() or 0
 
@@ -493,10 +505,7 @@ async def get_analytics(
         .group_by(func.date(BlogPostView.viewed_at))
         .order_by(func.date(BlogPostView.viewed_at))
     )
-    views_by_day = [
-        {"date": str(r.date), "count": r.count}
-        for r in views_by_day_result
-    ]
+    views_by_day = [{"date": str(r.date), "count": r.count} for r in views_by_day_result]
 
     return {
         "total_views": total_views,
@@ -532,10 +541,10 @@ async def list_posts_admin(
         try:
             status_enum = BlogPostStatus(status_filter)
         except ValueError:
-            raise HTTPException(status_code=400, detail=f"Invalid status: {status_filter}") from None
-        base_query = base_query.where(
-            BlogPost.status == status_enum, BlogPost.deleted_at.is_(None)
-        )
+            raise HTTPException(
+                status_code=400, detail=f"Invalid status: {status_filter}"
+            ) from None
+        base_query = base_query.where(BlogPost.status == status_enum, BlogPost.deleted_at.is_(None))
         count_query = count_query.where(
             BlogPost.status == status_enum, BlogPost.deleted_at.is_(None)
         )
@@ -597,9 +606,7 @@ async def get_admin_post(
 ):
     """Get a single post by ID (including drafts) for staff editing."""
     result = await db.execute(
-        select(BlogPost)
-        .options(selectinload(BlogPost.tags))
-        .where(BlogPost.id == post_id)
+        select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.id == post_id)
     )
     post = result.scalar_one_or_none()
     if not post:
@@ -697,7 +704,13 @@ async def get_post(slug: str, request: Request, db: AsyncSession = Depends(get_d
     query = (
         select(BlogPost)
         .options(selectinload(BlogPost.tags))
-        .where(and_(BlogPost.slug == slug, BlogPost.status == BlogPostStatus.published, BlogPost.deleted_at.is_(None)))
+        .where(
+            and_(
+                BlogPost.slug == slug,
+                BlogPost.status == BlogPostStatus.published,
+                BlogPost.deleted_at.is_(None),
+            )
+        )
     )
     result = await db.execute(query)
     post = result.scalars().unique().one_or_none()
@@ -732,7 +745,13 @@ async def get_related_posts(slug: str, db: AsyncSession = Depends(get_db)):
     post_query = (
         select(BlogPost)
         .options(selectinload(BlogPost.tags))
-        .where(and_(BlogPost.slug == slug, BlogPost.status == BlogPostStatus.published, BlogPost.deleted_at.is_(None)))
+        .where(
+            and_(
+                BlogPost.slug == slug,
+                BlogPost.status == BlogPostStatus.published,
+                BlogPost.deleted_at.is_(None),
+            )
+        )
     )
     result = await db.execute(post_query)
     post = result.scalars().unique().one_or_none()
@@ -765,9 +784,7 @@ async def get_related_posts(slug: str, db: AsyncSession = Depends(get_db)):
         return []
     related_ids = [r[0].id for r in rows]
     reload_query = (
-        select(BlogPost)
-        .options(selectinload(BlogPost.tags))
-        .where(BlogPost.id.in_(related_ids))
+        select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.id.in_(related_ids))
     )
     reload_result = await db.execute(reload_query)
     related_posts = reload_result.scalars().unique().all()
@@ -870,9 +887,7 @@ async def update_post(
         raise HTTPException(status_code=404, detail="Post not found")
 
     # Save current state as a version before applying changes
-    version_count = await db.execute(
-        select(func.count()).where(BlogPostVersion.post_id == post_id)
-    )
+    version_count = await db.execute(select(func.count()).where(BlogPostVersion.post_id == post_id))
     next_version = version_count.scalar() + 1
     version = BlogPostVersion(
         post_id=post_id,
@@ -1037,11 +1052,7 @@ async def schedule_post(
     The frontend sends scheduled_at as a query param
     (PUT /posts/{id}/schedule?scheduled_at=...), so accept it that way.
     """
-    query = (
-        select(BlogPost)
-        .options(selectinload(BlogPost.tags))
-        .where(BlogPost.id == post_id)
-    )
+    query = select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.id == post_id)
     result = await db.execute(query)
     post = result.scalars().unique().one_or_none()
     if not post:
@@ -1156,9 +1167,7 @@ async def restore_version(
         raise HTTPException(status_code=404, detail="Version not found")
 
     # Save current state as a new version before restoring
-    version_count = await db.execute(
-        select(func.count()).where(BlogPostVersion.post_id == post_id)
-    )
+    version_count = await db.execute(select(func.count()).where(BlogPostVersion.post_id == post_id))
     next_version = version_count.scalar() + 1
     snapshot = BlogPostVersion(
         post_id=post_id,
@@ -1240,6 +1249,7 @@ async def upload_media(
     # Verify the actual bytes match an allowed image type, not just the
     # client-supplied Content-Type header.
     from app.core.file_validation import validate_file_type
+
     ext = _BLOG_MEDIA_MIME_TO_EXT[mime]
     if validate_file_type(data[:16], f"upload.{ext}") is None:
         raise HTTPException(
@@ -1295,7 +1305,9 @@ async def delete_media(filename: str, current_user=Depends(require_staff)):
 
 
 @router.post("/posts/bulk/publish")
-async def bulk_publish(post_ids: list[int], db: AsyncSession = Depends(get_db), current_user=Depends(require_staff)):
+async def bulk_publish(
+    post_ids: list[int], db: AsyncSession = Depends(get_db), current_user=Depends(require_staff)
+):
     for pid in post_ids:
         result = await db.execute(select(BlogPost).where(BlogPost.id == pid))
         post = result.scalar_one_or_none()
@@ -1308,14 +1320,18 @@ async def bulk_publish(post_ids: list[int], db: AsyncSession = Depends(get_db), 
 
 
 @router.post("/posts/bulk/delete")
-async def bulk_delete(post_ids: list[int], db: AsyncSession = Depends(get_db), current_user=Depends(require_staff)):
+async def bulk_delete(
+    post_ids: list[int], db: AsyncSession = Depends(get_db), current_user=Depends(require_staff)
+):
     """Soft-delete the given post IDs. Returns the actual number of rows that
     transitioned from not-deleted to deleted (silent skips for missing IDs
     or already-deleted rows)."""
     now = datetime.now(timezone.utc)
     deleted = 0
     for pid in post_ids:
-        result = await db.execute(select(BlogPost).where(BlogPost.id == pid, BlogPost.deleted_at.is_(None)))
+        result = await db.execute(
+            select(BlogPost).where(BlogPost.id == pid, BlogPost.deleted_at.is_(None))
+        )
         post = result.scalar_one_or_none()
         if post:
             post.deleted_at = now
@@ -1398,25 +1414,17 @@ def _compute_byline(post: BlogPost) -> str:
     if post.author is not None:
         name = post.author.full_name
         role = post.author.staff_role or (
-            post.author.role.value
-            if hasattr(post.author.role, "value")
-            else post.author.role
+            post.author.role.value if hasattr(post.author.role, "value") else post.author.role
         )
         return f"{name}, {role}" if role else name
     if post.author_name:
-        return (
-            f"{post.author_name}, {post.author_role}"
-            if post.author_role
-            else post.author_name
-        )
+        return f"{post.author_name}, {post.author_role}" if post.author_role else post.author_name
     return ""
 
 
 async def _refetch_post_by_id(db: AsyncSession, post_id: int) -> BlogPost:
     result = await db.execute(
-        select(BlogPost)
-        .options(selectinload(BlogPost.tags))
-        .where(BlogPost.id == post_id)
+        select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.id == post_id)
     )
     return result.scalars().unique().one()
 
@@ -1434,9 +1442,7 @@ def _post_to_response(post: BlogPost) -> BlogPostResponse:
         author_role=post.author_role,
         author_id=post.author_id,
         author=_user_to_author_summary(post.author),
-        co_authors=[
-            _user_to_author_summary(u) for u in (post.co_authors or [])
-        ],
+        co_authors=[_user_to_author_summary(u) for u in (post.co_authors or [])],
         byline=_compute_byline(post),
         status=post.status.value if hasattr(post.status, "value") else post.status,
         published_at=post.published_at,
