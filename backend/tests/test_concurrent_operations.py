@@ -74,7 +74,11 @@ class TestConcurrentFineCalculation:
 
     @pytest.mark.asyncio
     async def test_fine_calculation_not_duplicated_on_concurrent_runs(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem, daily_rate_fine_policy
+        self,
+        test_db: AsyncSession,
+        test_patron: User,
+        test_catalog_item: CatalogItem,
+        daily_rate_fine_policy,
     ):
         """Test that running fine calculation concurrently doesn't duplicate fines"""
         from app.services.schedulers import calculate_daily_overdue_fines
@@ -94,7 +98,7 @@ class TestConcurrentFineCalculation:
         checkout_id = checkout.id
 
         # Run fine calculation 3 times concurrently (simulated)
-        with patch('app.core.email.send_email', new_callable=AsyncMock):
+        with patch("app.core.email.send_email", new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
             await calculate_daily_overdue_fines()
             await calculate_daily_overdue_fines()
@@ -106,7 +110,11 @@ class TestConcurrentFineCalculation:
 
     @pytest.mark.asyncio
     async def test_fine_amount_correct_with_concurrent_recalculation(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem, daily_rate_fine_policy
+        self,
+        test_db: AsyncSession,
+        test_patron: User,
+        test_catalog_item: CatalogItem,
+        daily_rate_fine_policy,
     ):
         """Test that concurrent recalculation doesn't over-accrue fines"""
         from app.services.schedulers import calculate_daily_overdue_fines
@@ -131,7 +139,7 @@ class TestConcurrentFineCalculation:
         # Expected: 8 days (ceil of 7d1h) * $0.25 = $2.00
         expected_amount = Decimal("8") * Decimal("0.25")
 
-        with patch('app.core.email.send_email', new_callable=AsyncMock):
+        with patch("app.core.email.send_email", new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
             await calculate_daily_overdue_fines()
 
@@ -143,7 +151,11 @@ class TestConcurrentFineCalculation:
 
     @pytest.mark.asyncio
     async def test_concurrent_fine_calculation_across_multiple_checkouts(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem, daily_rate_fine_policy
+        self,
+        test_db: AsyncSession,
+        test_patron: User,
+        test_catalog_item: CatalogItem,
+        daily_rate_fine_policy,
     ):
         """Test fine calculation safety with multiple checkouts"""
         from app.services.schedulers import calculate_daily_overdue_fines
@@ -166,7 +178,7 @@ class TestConcurrentFineCalculation:
         await test_db.commit()
 
         # Run concurrently
-        with patch('app.core.email.send_email', new_callable=AsyncMock):
+        with patch("app.core.email.send_email", new_callable=AsyncMock):
             await calculate_daily_overdue_fines()
             await calculate_daily_overdue_fines()
 
@@ -234,9 +246,7 @@ class TestConcurrentHoldOperations:
 
         # Verify queue order
         result = await test_db.execute(
-            select(Hold)
-            .where(Hold.item_id == test_catalog_item.id)
-            .order_by(Hold.position)
+            select(Hold).where(Hold.item_id == test_catalog_item.id).order_by(Hold.position)
         )
         holds = result.scalars().all()
 
@@ -305,7 +315,7 @@ class TestConcurrentHoldOperations:
         _, hold2_id, _ = hold1.id, hold2.id, hold3.id
 
         # Run expiration concurrently (simulated)
-        with patch('app.core.email.send_email', new_callable=AsyncMock):
+        with patch("app.core.email.send_email", new_callable=AsyncMock):
             await expire_old_holds()
             await expire_old_holds()
 
@@ -356,9 +366,7 @@ class TestConcurrentHoldOperations:
 
         # Verify both exist and are consistent
         result_hold = await test_db.execute(select(Hold).where(Hold.id == hold.id))
-        result_checkout = await test_db.execute(
-            select(Checkout).where(Checkout.id == checkout.id)
-        )
+        result_checkout = await test_db.execute(select(Checkout).where(Checkout.id == checkout.id))
 
         hold_after = result_hold.scalar_one()
         checkout_after = result_checkout.scalar_one()
@@ -388,7 +396,10 @@ class TestConcurrentUserDeletion:
         user_id = test_patron.id
 
         # Run deletion twice (simulated concurrent)
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
             await process_scheduled_deletions(test_db)
 
@@ -435,7 +446,10 @@ class TestConcurrentUserDeletion:
         fine.paid_at = now
         await test_db.commit()
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
 
         # Fine should be preserved
@@ -472,7 +486,7 @@ class TestIdempotencyAndDedup:
         hold_id = hold.id
 
         # Run expiration 3 times
-        with patch('app.core.email.send_email', new_callable=AsyncMock):
+        with patch("app.core.email.send_email", new_callable=AsyncMock):
             await expire_old_holds()
             await expire_old_holds()
             await expire_old_holds()
@@ -486,7 +500,11 @@ class TestIdempotencyAndDedup:
 
     @pytest.mark.asyncio
     async def test_fine_calculation_idempotent(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem, daily_rate_fine_policy
+        self,
+        test_db: AsyncSession,
+        test_patron: User,
+        test_catalog_item: CatalogItem,
+        daily_rate_fine_policy,
     ):
         """Test that fine calculation can be safely re-run"""
         from app.services.schedulers import calculate_daily_overdue_fines
@@ -509,7 +527,7 @@ class TestIdempotencyAndDedup:
         expected_amount = Decimal("6") * Decimal("0.25")
 
         # Run 5 times
-        with patch('app.core.email.send_email', new_callable=AsyncMock):
+        with patch("app.core.email.send_email", new_callable=AsyncMock):
             for _ in range(5):
                 await calculate_daily_overdue_fines()
 
@@ -563,9 +581,7 @@ class TestRaceConditionPrevention:
 
         # Verify no position gaps or duplicates
         result = await test_db.execute(
-            select(Hold)
-            .where(Hold.item_id == test_catalog_item.id)
-            .order_by(Hold.position)
+            select(Hold).where(Hold.item_id == test_catalog_item.id).order_by(Hold.position)
         )
         holds = result.scalars().all()
 
