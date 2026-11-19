@@ -4,6 +4,7 @@
  */
 /// <reference types="vitest" />
 import { defineConfig } from "vite"
+import { configDefaults } from "vitest/config"
 import react from "@vitejs/plugin-react"
 import path from "path"
 
@@ -23,6 +24,9 @@ export default defineConfig({
       "src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
       "scripts/**/*.{test,spec}.{js,mjs,cjs,ts,mts}",
     ],
+    // tsc-delta.test.mjs uses node:test and runs under `node --test` (ci.yml);
+    // vitest finds no suite in it and fails the file.
+    exclude: [...configDefaults.exclude, "scripts/tsc-delta.test.mjs"],
     // Performance optimizations
     pool: "threads",
     threads: {
