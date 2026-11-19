@@ -25,9 +25,16 @@ from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.inventory import ItemCopy, InventoryAudit, AuditScan, ItemCondition
 from ..models.rfid import (
-    RFIDReader, RFIDReaderStatus, RFIDReaderType, RFIDProtocol,
-    RFIDTag, RFIDSession, RFIDSessionType, RFIDScan,
-    SecurityAlert, SecurityAlertType,
+    RFIDReader,
+    RFIDReaderStatus,
+    RFIDReaderType,
+    RFIDProtocol,
+    RFIDTag,
+    RFIDSession,
+    RFIDSessionType,
+    RFIDScan,
+    SecurityAlert,
+    SecurityAlertType,
 )
 from ..models.user import User, UserRole
 from .checkout_service import create_checkout, return_checkout, send_pending_hold_notification
@@ -40,7 +47,6 @@ logger = get_logger(__name__)
 
 
 class SIP2Client:
-
     # SIP2 Message codes
     PATRON_STATUS_REQUEST = "23"
     PATRON_STATUS_RESPONSE = "24"
@@ -53,8 +59,14 @@ class SIP2Client:
     SC_STATUS = "99"
     ACS_STATUS = "98"
 
-    def __init__(self, host: str, port: int, institution_id: str = "LSC",
-                 terminal_password: str = "", timeout: float = 5.0):
+    def __init__(
+        self,
+        host: str,
+        port: int,
+        institution_id: str = "LSC",
+        terminal_password: str = "",
+        timeout: float = 5.0,
+    ):
         self.host = host
         self.port = port
         self.institution_id = institution_id
@@ -68,9 +80,7 @@ class SIP2Client:
             loop = asyncio.get_event_loop()
             self._socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             self._socket.settimeout(self.timeout)
-            await loop.run_in_executor(
-                None, self._socket.connect, (self.host, self.port)
-            )
+            await loop.run_in_executor(None, self._socket.connect, (self.host, self.port))
             logger.info(f"SIP2 connected to {self.host}:{self.port}")
             return True
         except (socket.error, ConnectionError, OSError, TimeoutError) as e:
@@ -127,20 +137,17 @@ class SIP2Client:
 
         try:
             loop = asyncio.get_event_loop()
-            await loop.run_in_executor(
-                None, self._socket.sendall, message.encode("utf-8")
-            )
+            await loop.run_in_executor(None, self._socket.sendall, message.encode("utf-8"))
 
-            response = await loop.run_in_executor(
-                None, self._socket.recv, 4096
-            )
+            response = await loop.run_in_executor(None, self._socket.recv, 4096)
             return self._parse_response(response.decode("utf-8"))
         except Exception as e:  # noqa: BLE001 -- protocol boundary: socket/decode errors must not drop SIP2 connection state
             logger.error(f"SIP2 communication error: {e}")
             return None
 
-    async def checkout_item(self, patron_id: str, item_barcode: str,
-                           no_block: bool = False) -> dict:
+    async def checkout_item(
+        self, patron_id: str, item_barcode: str, no_block: bool = False
+    ) -> dict:
         fields = {
             "AO": self.institution_id,
             "AA": patron_id,
@@ -168,8 +175,7 @@ class SIP2Client:
             }
         return {"success": False, "message": "SIP2 communication failed"}
 
-    async def checkin_item(self, item_barcode: str,
-                          return_location: str = "") -> dict:
+    async def checkin_item(self, item_barcode: str, return_location: str = "") -> dict:
         fields = {
             "AO": self.institution_id,
             "AB": item_barcode,
@@ -212,7 +218,9 @@ class SIP2Client:
             return {
                 "found": True,
                 "title": response.get("AJ", ""),
-                "circulation_status": response.get("raw", "")[2:4] if len(response.get("raw", "")) > 3 else "",
+                "circulation_status": response.get("raw", "")[2:4]
+                if len(response.get("raw", "")) > 3
+                else "",
                 "location": response.get("AQ", ""),
             }
         return {"found": False}
@@ -222,7 +230,6 @@ class SIP2Client:
 
 
 class RFIDReaderManager:
-
     _connections: dict[int, SIP2Client] = {}
 
     @classmethod
@@ -265,12 +272,12 @@ class RFIDReaderManager:
 
 
 async def get_reader(db: AsyncSession, reader_id: int) -> RFIDReader:
-    result = await db.execute(
-        select(RFIDReader).where(RFIDReader.id == reader_id)
-    )
+    result = await db.execute(select(RFIDReader).where(RFIDReader.id == reader_id))
     reader = result.scalar_one_or_none()
     if not reader:
-        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="RFID reader not found")
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND, message="RFID reader not found"
+        )
     return reader
 
 
@@ -285,16 +292,16 @@ async def get_tag_by_id(db: AsyncSession, tag_id: str) -> Optional[RFIDTag]:
 
 async def get_tag_by_barcode(db: AsyncSession, barcode: str) -> Optional[RFIDTag]:
     result = await db.execute(
-        select(RFIDTag)
-        .where(RFIDTag.item_barcode == barcode, RFIDTag.is_active == True)
+        select(RFIDTag).where(RFIDTag.item_barcode == barcode, RFIDTag.is_active == True)
     )
     return result.scalar_one_or_none()
 
 
-async def resolve_tag_to_item(db: AsyncSession, tag_id: str) -> Optional[tuple[RFIDTag, ItemCopy, CatalogItem]]:
+async def resolve_tag_to_item(
+    db: AsyncSession, tag_id: str
+) -> Optional[tuple[RFIDTag, ItemCopy, CatalogItem]]:
     result = await db.execute(
-        select(RFIDTag)
-        .where(RFIDTag.tag_id == tag_id.upper(), RFIDTag.is_active == True)
+        select(RFIDTag).where(RFIDTag.tag_id == tag_id.upper(), RFIDTag.is_active == True)
     )
     tag = result.scalar_one_or_none()
     if not tag:
@@ -328,8 +335,7 @@ async def program_tag(
     reader = await get_reader(db, reader_id)
     if reader.status != RFIDReaderStatus.ONLINE:
         raise BusinessLogicError(
-            code=ErrorCode.INVALID_STATE,
-            message=f"Reader is not online (status: {reader.status})"
+            code=ErrorCode.INVALID_STATE, message=f"Reader is not online (status: {reader.status})"
         )
 
     # Verify item exists
@@ -340,14 +346,16 @@ async def program_tag(
     )
     copy = copy_result.scalar_one_or_none()
     if not copy:
-        raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found with this barcode")
+        raise ResourceNotFoundError(
+            code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found with this barcode"
+        )
 
     # Check if tag already exists for this barcode
     existing_tag = await get_tag_by_barcode(db, item_barcode)
     if existing_tag:
         raise ConflictError(
             code=ErrorCode.RESOURCE_ALREADY_EXISTS,
-            message="An active RFID tag already exists for this item"
+            message="An active RFID tag already exists for this item",
         )
 
     # Generate unique tag ID (in production, this comes from the physical tag)
@@ -452,9 +460,7 @@ async def create_session(
 
 
 async def end_session(db: AsyncSession, session_id: int) -> RFIDSession:
-    result = await db.execute(
-        select(RFIDSession).where(RFIDSession.id == session_id)
-    )
+    result = await db.execute(select(RFIDSession).where(RFIDSession.id == session_id))
     session = result.scalar_one_or_none()
     if not session:
         raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Session not found")
@@ -479,9 +485,7 @@ async def record_scan(
 ) -> RFIDScan:
     # Get session
     session_result = await db.execute(
-        select(RFIDSession)
-        .where(RFIDSession.id == session_id)
-        .with_for_update()
+        select(RFIDSession).where(RFIDSession.id == session_id).with_for_update()
     )
     session = session_result.scalar_one_or_none()
     if not session:
@@ -534,9 +538,7 @@ async def batch_checkout(
     progress_callback: Optional[callable] = None,
 ) -> dict:
     # Get patron
-    patron_result = await db.execute(
-        select(User).where(User.id == patron_id)
-    )
+    patron_result = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_result.scalar_one_or_none()
     if not patron:
         raise ResourceNotFoundError(code=ErrorCode.PATRON_NOT_FOUND, message="Patron not found")
@@ -566,8 +568,7 @@ async def batch_checkout(
         # Broadcast progress if callback provided
         if progress_callback:
             await progress_callback(
-                session.id, total, idx + 1, successful, failed,
-                {"tag_id": tag_id, **result}
+                session.id, total, idx + 1, successful, failed, {"tag_id": tag_id, **result}
             )
 
     # Update session stats
@@ -719,8 +720,7 @@ async def batch_checkin(
         # Broadcast progress if callback provided
         if progress_callback:
             await progress_callback(
-                session.id, total, idx + 1, successful, failed,
-                {"tag_id": tag_id, **result}
+                session.id, total, idx + 1, successful, failed, {"tag_id": tag_id, **result}
             )
 
     # Update session stats
@@ -816,9 +816,9 @@ async def _process_single_checkin(
         if was_overdue:
             # Fine may have been created by return_checkout
             from ..models.fine import Fine, FineStatus
+
             fine_result = await db.execute(
-                select(Fine)
-                .where(
+                select(Fine).where(
                     Fine.checkout_id == checkout.id,
                     Fine.status == FineStatus.unpaid,
                 )
@@ -835,6 +835,7 @@ async def _process_single_checkin(
         next_hold_patron = None
         if item and item.status == ItemStatus.on_hold:
             from ..models.circulation import Hold, HoldStatus
+
             hold_result = await db.execute(
                 select(Hold)
                 .where(Hold.item_id == catalog_item.id, Hold.status == HoldStatus.ready)
@@ -937,12 +938,12 @@ async def resolve_security_alert(
     user: User,
     resolution_notes: str,
 ) -> SecurityAlert:
-    result = await db.execute(
-        select(SecurityAlert).where(SecurityAlert.id == alert_id)
-    )
+    result = await db.execute(select(SecurityAlert).where(SecurityAlert.id == alert_id))
     alert = result.scalar_one_or_none()
     if not alert:
-        raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Security alert not found")
+        raise ResourceNotFoundError(
+            code=ErrorCode.RESOURCE_NOT_FOUND, message="Security alert not found"
+        )
 
     if alert.is_resolved:
         raise BusinessLogicError(code=ErrorCode.INVALID_STATE, message="Alert is already resolved")
@@ -998,9 +999,7 @@ async def start_inventory_session(
         )
         if target_location:
             safe_loc = target_location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            count_query = count_query.where(
-                ItemCopy.location.ilike(f"%{safe_loc}%")
-            )
+            count_query = count_query.where(ItemCopy.location.ilike(f"%{safe_loc}%"))
         count_result = await db.execute(count_query)
         audit.items_expected = count_result.scalar() or 0
 
@@ -1029,16 +1028,16 @@ async def process_inventory_scan(
 ) -> dict:
     # Get session
     session_result = await db.execute(
-        select(RFIDSession)
-        .where(RFIDSession.id == session_id)
-        .with_for_update()
+        select(RFIDSession).where(RFIDSession.id == session_id).with_for_update()
     )
     session = session_result.scalar_one_or_none()
     if not session:
         raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Session not found")
 
     if session.session_type != RFIDSessionType.INVENTORY_SCAN:
-        raise ValidationError(code=ErrorCode.INVALID_PARAMETER, message="Session is not an inventory session")
+        raise ValidationError(
+            code=ErrorCode.INVALID_PARAMETER, message="Session is not an inventory session"
+        )
 
     # Record scan
     scan = await record_scan(
@@ -1057,8 +1056,7 @@ async def process_inventory_scan(
 
             # Check if already scanned in this audit
             existing_result = await db.execute(
-                select(AuditScan)
-                .where(
+                select(AuditScan).where(
                     AuditScan.audit_id == session.inventory_audit_id,
                     AuditScan.item_copy_id == copy.id,
                 )
@@ -1148,13 +1146,15 @@ async def get_shelf_read_results(
         if scan.rfid_tag_id is None:
             unknown_tags.append(scan.tag_id)
         elif scan.is_misplaced:
-            misplaced_items.append({
-                "tag_id": scan.tag_id,
-                "barcode": scan.item_barcode,
-                "title": scan.item_title,
-                "expected_location": scan.expected_location,
-                "found_at_location": scan.found_at_location,
-            })
+            misplaced_items.append(
+                {
+                    "tag_id": scan.tag_id,
+                    "barcode": scan.item_barcode,
+                    "title": scan.item_title,
+                    "expected_location": scan.expected_location,
+                    "found_at_location": scan.found_at_location,
+                }
+            )
         else:
             items_in_correct_location += 1
 
@@ -1188,12 +1188,13 @@ async def find_missing_items(
         )
         audit = audit_result.scalar_one_or_none()
         if not audit:
-            raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Audit not found")
+            raise ResourceNotFoundError(
+                code=ErrorCode.RESOURCE_NOT_FOUND, message="Audit not found"
+            )
 
         # Get all scanned item copy IDs
         scanned_result = await db.execute(
-            select(AuditScan.item_copy_id)
-            .where(AuditScan.audit_id == inventory_audit_id)
+            select(AuditScan.item_copy_id).where(AuditScan.audit_id == inventory_audit_id)
         )
         scanned_ids = set(row[0] for row in scanned_result.all())
 
@@ -1204,10 +1205,10 @@ async def find_missing_items(
             .options(selectinload(ItemCopy.catalog_item))
         )
         if audit.location_filter:
-            safe_loc = audit.location_filter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            query = query.where(
-                ItemCopy.location.ilike(f"%{safe_loc}%")
+            safe_loc = (
+                audit.location_filter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             )
+            query = query.where(ItemCopy.location.ilike(f"%{safe_loc}%"))
 
         result = await db.execute(query)
         all_copies = result.scalars().all()
@@ -1243,18 +1244,20 @@ async def find_missing_items(
             for copy in unscanned_copies:
                 tag = tags_by_barcode.get(copy.barcode)
                 checkout = checkouts_by_copy_id.get(copy.id)
-                missing_items.append({
-                    "item_copy_id": copy.id,
-                    "barcode": copy.barcode,
-                    "title": copy.catalog_item.title if copy.catalog_item else "Unknown",
-                    "author": copy.catalog_item.author if copy.catalog_item else None,
-                    "expected_location": copy.location,
-                    "last_seen_at": tag.last_read_at if tag else None,
-                    "last_seen_location": None,  # Would need scan history
-                    "days_missing": None,
-                    "tag_id": tag.tag_id if tag else None,
-                    "checkout_status": str(checkout.status) if checkout else "not_checked_out",
-                })
+                missing_items.append(
+                    {
+                        "item_copy_id": copy.id,
+                        "barcode": copy.barcode,
+                        "title": copy.catalog_item.title if copy.catalog_item else "Unknown",
+                        "author": copy.catalog_item.author if copy.catalog_item else None,
+                        "expected_location": copy.location,
+                        "last_seen_at": tag.last_read_at if tag else None,
+                        "last_seen_location": None,  # Would need scan history
+                        "days_missing": None,
+                        "tag_id": tag.tag_id if tag else None,
+                        "checkout_status": str(checkout.status) if checkout else "not_checked_out",
+                    }
+                )
 
     elif days_since_last_seen:
         # Find items with tags not scanned recently
@@ -1282,18 +1285,20 @@ async def find_missing_items(
                 if tag.last_read_at:
                     days_missing = (now - tag.last_read_at).days
 
-                missing_items.append({
-                    "item_copy_id": copy.id,
-                    "barcode": copy.barcode,
-                    "title": catalog_item.title if catalog_item else "Unknown",
-                    "author": catalog_item.author if catalog_item else None,
-                    "expected_location": copy.location,
-                    "last_seen_at": tag.last_read_at,
-                    "last_seen_location": None,
-                    "days_missing": days_missing,
-                    "tag_id": tag.tag_id,
-                    "checkout_status": None,
-                })
+                missing_items.append(
+                    {
+                        "item_copy_id": copy.id,
+                        "barcode": copy.barcode,
+                        "title": catalog_item.title if catalog_item else "Unknown",
+                        "author": catalog_item.author if catalog_item else None,
+                        "expected_location": copy.location,
+                        "last_seen_at": tag.last_read_at,
+                        "last_seen_location": None,
+                        "days_missing": days_missing,
+                        "tag_id": tag.tag_id,
+                        "checkout_status": None,
+                    }
+                )
 
     else:
         # Just filter by location
@@ -1304,9 +1309,7 @@ async def find_missing_items(
         )
         if location_filter:
             safe_loc = location_filter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            query = query.where(
-                ItemCopy.location.ilike(f"%{safe_loc}%")
-            )
+            query = query.where(ItemCopy.location.ilike(f"%{safe_loc}%"))
 
         # This returns all items - might need pagination for large collections
         query = query.limit(500)
@@ -1330,18 +1333,20 @@ async def find_missing_items(
             tag = tags_by_barcode.get(copy.barcode)
             if not tag:
                 # Item without RFID tag
-                missing_items.append({
-                    "item_copy_id": copy.id,
-                    "barcode": copy.barcode,
-                    "title": copy.catalog_item.title if copy.catalog_item else "Unknown",
-                    "author": copy.catalog_item.author if copy.catalog_item else None,
-                    "expected_location": copy.location,
-                    "last_seen_at": None,
-                    "last_seen_location": None,
-                    "days_missing": None,
-                    "tag_id": None,
-                    "checkout_status": None,
-                })
+                missing_items.append(
+                    {
+                        "item_copy_id": copy.id,
+                        "barcode": copy.barcode,
+                        "title": copy.catalog_item.title if copy.catalog_item else "Unknown",
+                        "author": copy.catalog_item.author if copy.catalog_item else None,
+                        "expected_location": copy.location,
+                        "last_seen_at": None,
+                        "last_seen_location": None,
+                        "days_missing": None,
+                        "tag_id": None,
+                        "checkout_status": None,
+                    }
+                )
 
     return missing_items
 
@@ -1370,11 +1375,16 @@ async def get_rfid_dashboard_stats(db: AsyncSession) -> dict:
     reader_result = await db.execute(
         select(
             func.count(RFIDReader.id).label("total"),
-            func.sum(func.cast(RFIDReader.status == RFIDReaderStatus.ONLINE, Integer)).label("online"),
-            func.sum(func.cast(RFIDReader.status == RFIDReaderStatus.OFFLINE, Integer)).label("offline"),
-            func.sum(func.cast(RFIDReader.status == RFIDReaderStatus.ERROR, Integer)).label("error"),
-        )
-        .where(RFIDReader.is_active == True)
+            func.sum(func.cast(RFIDReader.status == RFIDReaderStatus.ONLINE, Integer)).label(
+                "online"
+            ),
+            func.sum(func.cast(RFIDReader.status == RFIDReaderStatus.OFFLINE, Integer)).label(
+                "offline"
+            ),
+            func.sum(func.cast(RFIDReader.status == RFIDReaderStatus.ERROR, Integer)).label(
+                "error"
+            ),
+        ).where(RFIDReader.is_active == True)
     )
     reader_stats = reader_result.one()
 
@@ -1391,27 +1401,25 @@ async def get_rfid_dashboard_stats(db: AsyncSession) -> dict:
     today_start = utc_now().replace(hour=0, minute=0, second=0, microsecond=0)
 
     session_result = await db.execute(
-        select(func.count(RFIDSession.id))
-        .where(RFIDSession.started_at >= today_start)
+        select(func.count(RFIDSession.id)).where(RFIDSession.started_at >= today_start)
     )
     sessions_today = session_result.scalar() or 0
 
     scan_result = await db.execute(
-        select(func.count(RFIDScan.id))
-        .where(RFIDScan.scanned_at >= today_start, RFIDScan.processed == True)
+        select(func.count(RFIDScan.id)).where(
+            RFIDScan.scanned_at >= today_start, RFIDScan.processed == True
+        )
     )
     items_processed_today = scan_result.scalar() or 0
 
     # Alert stats
     alert_today_result = await db.execute(
-        select(func.count(SecurityAlert.id))
-        .where(SecurityAlert.created_at >= today_start)
+        select(func.count(SecurityAlert.id)).where(SecurityAlert.created_at >= today_start)
     )
     alerts_today = alert_today_result.scalar() or 0
 
     unresolved_result = await db.execute(
-        select(func.count(SecurityAlert.id))
-        .where(SecurityAlert.is_resolved == False)
+        select(func.count(SecurityAlert.id)).where(SecurityAlert.is_resolved == False)
     )
     unresolved_alerts = unresolved_result.scalar() or 0
 
