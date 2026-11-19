@@ -5,11 +5,10 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from sqlalchemy import select
 
-from app.api.v1.inventory import (
-    create_audit,
+from app.api.v1.inventory_audit_routes import create_audit, scan_item
+from app.api.v1.inventory_copy_routes import (
     create_copy,
     log_condition_change,
-    scan_item,
     update_copy,
     withdraw_copy,
 )
