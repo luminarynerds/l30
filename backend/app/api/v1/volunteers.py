@@ -13,6 +13,7 @@ Provides endpoints for:
 - Skill matching to opportunities
 - Volunteer appreciation tracking
 """
+
 from datetime import date, datetime, timezone
 from typing import List, Optional
 
@@ -26,19 +27,33 @@ from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...models.volunteer import (
-    AppreciationRecord, BackgroundCheck,
-    ShiftSignup, SkillMatch,
-    SkillOpportunity, TrainingRecord, TrainingType, Volunteer,
-    VolunteerApplication, VolunteerApplicationStatus,
-    GeneralVolunteerHourLog, HourLogStatus,
-    VolunteerMilestone, VolunteerShift, VolunteerSkill, VolunteerRoleCategory
+    AppreciationRecord,
+    BackgroundCheck,
+    ShiftSignup,
+    SkillMatch,
+    SkillOpportunity,
+    TrainingRecord,
+    TrainingType,
+    Volunteer,
+    VolunteerApplication,
+    VolunteerApplicationStatus,
+    GeneralVolunteerHourLog,
+    HourLogStatus,
+    VolunteerMilestone,
+    VolunteerShift,
+    VolunteerSkill,
+    VolunteerRoleCategory,
 )
 from ...services.volunteer_service import (
-    AppreciationService, BackgroundCheckService,
-    HourLogService, MilestoneService,
-    ShiftService, SkillMatchingService,
-    TrainingService, VolunteerApplicationService,
-    VolunteerProfileService
+    AppreciationService,
+    BackgroundCheckService,
+    HourLogService,
+    MilestoneService,
+    ShiftService,
+    SkillMatchingService,
+    TrainingService,
+    VolunteerApplicationService,
+    VolunteerProfileService,
 )
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_staff
@@ -98,11 +113,12 @@ class VolunteerApplyRequest(BaseModel):
         # a DB enum — translate form labels to canonical slugs, keep valid slugs.
         valid_roles = {category.value for category in VolunteerRoleCategory}
         raw_roles = self.preferred_roles or self.interests
-        mapped_roles = list(dict.fromkeys(
-            role if role in valid_roles
-            else INTEREST_TO_ROLE_CATEGORY.get(role, "other")
-            for role in raw_roles
-        ))
+        mapped_roles = list(
+            dict.fromkeys(
+                role if role in valid_roles else INTEREST_TO_ROLE_CATEGORY.get(role, "other")
+                for role in raw_roles
+            )
+        )
         why = self.why_volunteer.strip()
         extras = []
         if self.skills:
@@ -119,11 +135,8 @@ class VolunteerApplyRequest(BaseModel):
             "why_volunteer": why,
             "background_check_consent": self.background_check_consent,
             "preferred_roles": mapped_roles,
-            "preferred_days": self.preferred_days or [
-                part.strip()
-                for part in (self.availability or "").split(";")
-                if part.strip()
-            ],
+            "preferred_days": self.preferred_days
+            or [part.strip() for part in (self.availability or "").split(";") if part.strip()],
             "availability_hours_per_week": self.availability_hours_per_week,
             "previous_volunteer_experience": self.previous_volunteer_experience,
             "volunteer_start_date": self.volunteer_start_date,
@@ -143,15 +156,13 @@ async def apply_as_volunteer(
     """Submit a volunteer application."""
     try:
         application = await VolunteerApplicationService.submit_application(
-            db=db,
-            user_id=current_user.id,
-            application_data=application_data.to_model_kwargs()
+            db=db, user_id=current_user.id, application_data=application_data.to_model_kwargs()
         )
         return {
             "id": application.id,
             "status": application.status,
             "submitted_at": application.submitted_at,
-            "message": "Application started. Complete and submit when ready."
+            "message": "Application started. Complete and submit when ready.",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -167,22 +178,22 @@ async def submit_application_for_review(
     try:
         # Verify user owns the application
         result = await db.execute(
-            select(VolunteerApplication)
-            .where(VolunteerApplication.id == application_id)
+            select(VolunteerApplication).where(VolunteerApplication.id == application_id)
         )
         application = result.scalar_one_or_none()
         if not application or application.user_id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not your application")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="Not your application"
+            )
 
         application = await VolunteerApplicationService.submit_application_for_review(
-            db=db,
-            application_id=application_id
+            db=db, application_id=application_id
         )
         return {
             "id": application.id,
             "status": application.status,
             "submitted_at": application.submitted_at,
-            "message": "Application submitted for review"
+            "message": "Application submitted for review",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -198,9 +209,7 @@ async def _get_current_volunteer(
     )
     if not volunteer:
         return None
-    result = await db.execute(
-        select(Volunteer).where(Volunteer.id == volunteer.id)
-    )
+    result = await db.execute(select(Volunteer).where(Volunteer.id == volunteer.id))
     return result.scalar_one_or_none()
 
 
@@ -231,6 +240,7 @@ async def get_my_volunteer_profile(
 # ============================================================================
 # /me/* Aliases — current-user shortcuts that delegate to the underlying logic
 # ============================================================================
+
 
 @router.get("/me/milestones")
 async def get_my_milestones(
@@ -302,8 +312,7 @@ async def get_my_hours_summary(
     if not volunteer:
         return {"total_verified_hours": 0, "pending_hours": 0, "total_shifts": 0}
     result = await db.execute(
-        select(GeneralVolunteerHourLog)
-        .where(GeneralVolunteerHourLog.volunteer_id == volunteer.id)
+        select(GeneralVolunteerHourLog).where(GeneralVolunteerHourLog.volunteer_id == volunteer.id)
     )
     logs = result.scalars().all()
     return {
@@ -347,7 +356,9 @@ async def get_my_shifts(
                 "start_time": s.shift.start_time,
                 "end_time": s.shift.end_time,
                 "location": s.shift.location,
-            } if s.shift else None,
+            }
+            if s.shift
+            else None,
         }
         for s in signups
     ]
@@ -391,8 +402,7 @@ async def get_my_skills(
     if not volunteer:
         return []
     result = await db.execute(
-        select(VolunteerSkill)
-        .where(VolunteerSkill.volunteer_id == volunteer.id)
+        select(VolunteerSkill).where(VolunteerSkill.volunteer_id == volunteer.id)
     )
     skills = result.scalars().all()
     return [
@@ -465,6 +475,7 @@ async def get_my_appreciation(
 # Staff-Only: Application Review
 # ============================================================================
 
+
 @router.get("/applications", dependencies=[Depends(require_staff)])
 async def list_volunteer_applications(
     status: Optional[str] = Query(None),
@@ -500,7 +511,7 @@ async def list_volunteer_applications(
                 "submitted_at": app.submitted_at,
                 "preferred_roles": app.preferred_roles,
                 "why_volunteer": app.why_volunteer,
-                "availability_hours_per_week": app.availability_hours_per_week
+                "availability_hours_per_week": app.availability_hours_per_week,
             }
             for app in applications
         ],
@@ -528,14 +539,12 @@ async def review_application(
         review_status = VolunteerApplicationStatus(payload.status)
         if review_status == VolunteerApplicationStatus.approved:
             application, volunteer = await VolunteerApplicationService.approve_and_create_profile(
-                db=db,
-                application_id=app_id,
-                approver_id=current_user.id
+                db=db, application_id=app_id, approver_id=current_user.id
             )
             return {
                 "application_id": application.id,
                 "volunteer_id": volunteer.id,
-                "message": "Application approved and volunteer profile created"
+                "message": "Application approved and volunteer profile created",
             }
         else:
             application = await VolunteerApplicationService.review_application(
@@ -543,12 +552,12 @@ async def review_application(
                 application_id=app_id,
                 reviewer_id=current_user.id,
                 status=review_status,
-                review_notes=payload.review_notes
+                review_notes=payload.review_notes,
             )
             return {
                 "application_id": application.id,
                 "status": application.status,
-                "message": f"Application status updated to {review_status}"
+                "message": f"Application status updated to {review_status}",
             }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -557,6 +566,7 @@ async def review_application(
 # ============================================================================
 # Background Check Endpoints
 # ============================================================================
+
 
 @router.post("/background-checks/{volunteer_id}", dependencies=[Depends(require_staff)])
 async def initiate_background_check(
@@ -569,9 +579,7 @@ async def initiate_background_check(
     """Initiate background check for volunteer."""
     try:
         bg_check = await BackgroundCheckService.create_background_check(
-            db=db,
-            volunteer_id=volunteer_id,
-            check_type=check_type
+            db=db, volunteer_id=volunteer_id, check_type=check_type
         )
 
         if provider_name:
@@ -579,14 +587,14 @@ async def initiate_background_check(
                 db=db,
                 check_id=bg_check.id,
                 provider_name=provider_name,
-                provider_reference_id=f"REF-{bg_check.id}"
+                provider_reference_id=f"REF-{bg_check.id}",
             )
 
         return {
             "id": bg_check.id,
             "volunteer_id": volunteer_id,
             "status": bg_check.status,
-            "message": "Background check initiated"
+            "message": "Background check initiated",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -600,8 +608,7 @@ async def get_background_check(
 ):
     """Get background check status for volunteer."""
     result = await db.execute(
-        select(BackgroundCheck)
-        .where(BackgroundCheck.volunteer_id == volunteer_id)
+        select(BackgroundCheck).where(BackgroundCheck.volunteer_id == volunteer_id)
     )
     bg_check = result.scalar_one_or_none()
 
@@ -614,13 +621,14 @@ async def get_background_check(
         "completed_at": bg_check.completed_at,
         "expires_at": bg_check.expires_at,
         "result_summary": bg_check.result_summary,
-        "issues_found": bg_check.issues_found
+        "issues_found": bg_check.issues_found,
     }
 
 
 # ============================================================================
 # Training Endpoints
 # ============================================================================
+
 
 @router.post("/{volunteer_id}/training/{training_type_id}", dependencies=[Depends(require_staff)])
 async def assign_training(
@@ -632,22 +640,22 @@ async def assign_training(
     """Assign training to volunteer."""
     try:
         training = await TrainingService.assign_training(
-            db=db,
-            volunteer_id=volunteer_id,
-            training_type_id=training_type_id
+            db=db, volunteer_id=volunteer_id, training_type_id=training_type_id
         )
         return {
             "id": training.id,
             "volunteer_id": volunteer_id,
             "training_type_id": training_type_id,
             "status": training.status,
-            "message": "Training assigned"
+            "message": "Training assigned",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
-@router.post("/{volunteer_id}/training/{training_id}/complete", dependencies=[Depends(require_staff)])
+@router.post(
+    "/{volunteer_id}/training/{training_id}/complete", dependencies=[Depends(require_staff)]
+)
 async def mark_training_complete(
     volunteer_id: int,
     training_id: int,
@@ -659,16 +667,13 @@ async def mark_training_complete(
     """Mark training as completed."""
     try:
         training = await TrainingService.complete_training(
-            db=db,
-            training_id=training_id,
-            trainer_id=trainer_id,
-            completion_notes=completion_notes
+            db=db, training_id=training_id, trainer_id=trainer_id, completion_notes=completion_notes
         )
         return {
             "id": training.id,
             "status": training.status,
             "completed_at": training.completed_at,
-            "message": "Training marked complete"
+            "message": "Training marked complete",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -682,8 +687,7 @@ async def get_volunteer_training(
 ):
     """Get volunteer's training records."""
     result = await db.execute(
-        select(TrainingRecord)
-        .where(TrainingRecord.volunteer_id == volunteer_id)
+        select(TrainingRecord).where(TrainingRecord.volunteer_id == volunteer_id)
     )
     records = result.scalars().all()
 
@@ -693,7 +697,7 @@ async def get_volunteer_training(
             "training_type_id": record.training_type_id,
             "status": record.status,
             "completed_at": record.completed_at,
-            "expires_at": record.expires_at
+            "expires_at": record.expires_at,
         }
         for record in records
     ]
@@ -702,6 +706,7 @@ async def get_volunteer_training(
 # ============================================================================
 # Shift Management Endpoints
 # ============================================================================
+
 
 class ShiftCreateRequest(BaseModel):
     title: str = Field(min_length=1, max_length=255)
@@ -726,16 +731,14 @@ async def create_shift(
     try:
         VolunteerRoleCategory(shift_data.role_category)  # 400 on junk, not a DB error
         shift = await ShiftService.create_shift(
-            db=db,
-            shift_data=shift_data.model_dump(),
-            created_by_id=current_user.id
+            db=db, shift_data=shift_data.model_dump(), created_by_id=current_user.id
         )
         return {
             "id": shift.id,
             "title": shift.title,
             "shift_date": shift.shift_date,
             "volunteers_needed": shift.volunteers_needed,
-            "message": "Shift created"
+            "message": "Shift created",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -924,18 +927,18 @@ async def signup_for_shift(
         # Get volunteer profile (by user, NOT by primary key — ids diverge)
         volunteer = await _get_current_volunteer(current_user, db)
         if not volunteer:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer profile not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer profile not found"
+            )
 
         signup = await ShiftService.signup_for_shift(
-            db=db,
-            shift_id=shift_id,
-            volunteer_id=volunteer.id
+            db=db, shift_id=shift_id, volunteer_id=volunteer.id
         )
         return {
             "signup_id": signup.id,
             "shift_id": shift_id,
             "status": signup.status,
-            "message": "Successfully signed up for shift"
+            "message": "Successfully signed up for shift",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -948,15 +951,12 @@ async def confirm_shift_signup(
 ):
     """Confirm a shift signup."""
     try:
-        signup = await ShiftService.confirm_signup(
-            db=db,
-            signup_id=signup_id
-        )
+        signup = await ShiftService.confirm_signup(db=db, signup_id=signup_id)
         return {
             "signup_id": signup.id,
             "status": signup.status,
             "confirmed_at": signup.confirmed_at,
-            "message": "Shift signup confirmed"
+            "message": "Shift signup confirmed",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -965,6 +965,7 @@ async def confirm_shift_signup(
 # ============================================================================
 # Hour Logging Endpoints
 # ============================================================================
+
 
 class HourLogRequest(BaseModel):
     log_date: date
@@ -985,7 +986,9 @@ async def log_volunteer_hours(
     try:
         # Verify permission (volunteer or staff)
         volunteer = await VolunteerProfileService.get_volunteer_profile(db, volunteer_id)
-        if not volunteer or (volunteer.user_id != current_user.id and current_user.role != UserRole.STAFF):
+        if not volunteer or (
+            volunteer.user_id != current_user.id and current_user.role != UserRole.STAFF
+        ):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
         hour_log = await HourLogService.log_hours(
@@ -1002,7 +1005,7 @@ async def log_volunteer_hours(
             "volunteer_id": volunteer_id,
             "hours": hour_log.hours,
             "status": hour_log.status,
-            "message": "Hours logged successfully"
+            "message": "Hours logged successfully",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -1046,7 +1049,8 @@ async def list_hour_logs_queue(
                 "volunteer_id": log.volunteer_id,
                 "volunteer_name": (
                     f"{log.volunteer.user.first_name or ''} {log.volunteer.user.last_name or ''}".strip()
-                    if log.volunteer and log.volunteer.user else None
+                    if log.volunteer and log.volunteer.user
+                    else None
                 ),
                 "log_date": log.log_date,
                 "hours": log.hours,
@@ -1079,13 +1083,13 @@ async def verify_hours(
             db=db,
             log_id=log_id,
             verifier_id=current_user.id,
-            verification_notes=payload.verification_notes if payload else None
+            verification_notes=payload.verification_notes if payload else None,
         )
         return {
             "id": hour_log.id,
             "status": hour_log.status,
             "verified_at": hour_log.verified_at,
-            "message": "Hours verified successfully"
+            "message": "Hours verified successfully",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -1146,18 +1150,19 @@ async def get_volunteer_hours(
                 "date": log.log_date,
                 "hours": log.hours,
                 "activity_type": log.activity_type,
-                "status": log.status
+                "status": log.status,
             }
             for log in logs
         ],
         "total_verified_hours": total_hours,
-        "pending_hours": pending_hours
+        "pending_hours": pending_hours,
     }
 
 
 # ============================================================================
 # Skill Management Endpoints
 # ============================================================================
+
 
 class AddSkillRequest(BaseModel):
     skill_name: str = Field(min_length=1, max_length=255)
@@ -1175,8 +1180,14 @@ async def add_volunteer_skill(
 ):
     """Add skill to volunteer profile."""
     # Non-staff can only update their own skills
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         from ...models.volunteer import Volunteer
+
         result = await db.execute(select(Volunteer).where(Volunteer.id == volunteer_id))
         vol = result.scalar_one_or_none()
         if not vol or vol.user_id != current_user.id:
@@ -1194,7 +1205,7 @@ async def add_volunteer_skill(
             "id": skill.id,
             "skill_name": skill.skill_name,
             "proficiency_level": skill.proficiency_level,
-            "message": "Skill added"
+            "message": "Skill added",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -1208,8 +1219,7 @@ async def get_skill_matches(
 ):
     """Get skill-matched opportunities for volunteer."""
     matches = await SkillMatchingService.match_volunteer_to_opportunities(
-        db=db,
-        volunteer_id=volunteer_id
+        db=db, volunteer_id=volunteer_id
     )
 
     return [
@@ -1218,7 +1228,7 @@ async def get_skill_matches(
             "opportunity_id": match.opportunity_id,
             "match_score": match.match_score,
             "matched_skills": match.matched_skills,
-            "missing_skills": match.missing_skills
+            "missing_skills": match.missing_skills,
         }
         for match in matches
     ]
@@ -1227,6 +1237,7 @@ async def get_skill_matches(
 # ============================================================================
 # Milestones & Recognition Endpoints
 # ============================================================================
+
 
 @router.get("/{volunteer_id}/milestones")
 async def get_volunteer_milestones(
@@ -1247,7 +1258,7 @@ async def get_volunteer_milestones(
             "milestone_type": milestone.milestone_type,
             "achievement_value": milestone.achievement_value,
             "achieved_at": milestone.achieved_at,
-            "celebration_message": milestone.celebration_message
+            "celebration_message": milestone.celebration_message,
         }
         for milestone in milestones
     ]
@@ -1256,6 +1267,7 @@ async def get_volunteer_milestones(
 # ============================================================================
 # Appreciation Tracking Endpoints
 # ============================================================================
+
 
 @router.post("/{volunteer_id}/appreciation", dependencies=[Depends(require_staff)])
 async def record_appreciation(
@@ -1278,14 +1290,14 @@ async def record_appreciation(
             given_by_id=current_user.id,
             reason=reason,
             occasion=occasion,
-            made_public=made_public
+            made_public=made_public,
         )
         return {
             "id": record.id,
             "volunteer_id": volunteer_id,
             "appreciation_type": appreciation_type,
             "given_at": record.given_at,
-            "message": "Appreciation recorded"
+            "message": "Appreciation recorded",
         }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -1311,7 +1323,7 @@ async def get_volunteer_appreciation(
             "description": record.description,
             "reason": record.reason,
             "given_at": record.given_at,
-            "made_public": record.made_public
+            "made_public": record.made_public,
         }
         for record in records
     ]
@@ -1320,6 +1332,7 @@ async def get_volunteer_appreciation(
 # ============================================================================
 # Configuration Endpoints
 # ============================================================================
+
 
 class VolunteerRoleOption(BaseModel):
     key: str
@@ -1349,14 +1362,14 @@ async def get_volunteer_roles(
         "community_outreach": "Engage with the community and promote library services",
         "cataloging": "Help catalog and process new materials",
         "makerspace": "Assist patrons in makerspaces and with creative technology",
-        "other": "Other volunteer opportunities"
+        "other": "Other volunteer opportunities",
     }
 
     return [
         VolunteerRoleOption(
             key=role.value,
             label=role.value.replace("_", " ").title(),
-            description=role_descriptions.get(role.value, "")
+            description=role_descriptions.get(role.value, ""),
         )
         for role in VolunteerRoleCategory
     ]
@@ -1369,24 +1382,20 @@ async def get_skill_levels(
     """Get list of available skill proficiency levels for form population."""
     levels = [
         SkillLevelOption(
-            key="beginner",
-            label="Beginner",
-            description="Just starting out, learning the basics"
+            key="beginner", label="Beginner", description="Just starting out, learning the basics"
         ),
         SkillLevelOption(
             key="intermediate",
             label="Intermediate",
-            description="Comfortable with fundamentals, growing experience"
+            description="Comfortable with fundamentals, growing experience",
         ),
         SkillLevelOption(
             key="advanced",
             label="Advanced",
-            description="Strong proficiency, can work independently"
+            description="Strong proficiency, can work independently",
         ),
         SkillLevelOption(
-            key="expert",
-            label="Expert",
-            description="Mastery level, can mentor others"
+            key="expert", label="Expert", description="Mastery level, can mentor others"
         ),
     ]
 
@@ -1397,31 +1406,40 @@ async def get_skill_levels(
 # Program Overview & Active Volunteers (Staff)
 # ============================================================================
 
+
 @router.get("/program/overview", dependencies=[Depends(require_staff)])
 async def get_volunteer_program_overview(
     db: AsyncSession = Depends(get_db),
 ):
     """Get volunteer program overview stats for staff dashboard."""
-    active_count = (await db.execute(
-        select(func.count()).select_from(
-            select(Volunteer).where(Volunteer.status == "active").subquery()
+    active_count = (
+        await db.execute(
+            select(func.count()).select_from(
+                select(Volunteer).where(Volunteer.status == "active").subquery()
+            )
         )
-    )).scalar_one()
+    ).scalar_one()
 
-    pending_count = (await db.execute(
-        select(func.count()).select_from(
-            select(VolunteerApplication).where(
-                VolunteerApplication.status.in_(["submitted", "under_review"])
-            ).subquery()
+    pending_count = (
+        await db.execute(
+            select(func.count()).select_from(
+                select(VolunteerApplication)
+                .where(VolunteerApplication.status.in_(["submitted", "under_review"]))
+                .subquery()
+            )
         )
-    )).scalar_one()
+    ).scalar_one()
 
-    first_of_month = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    monthly_hours = (await db.execute(
-        select(func.coalesce(func.sum(GeneralVolunteerHourLog.hours), 0)).where(
-            GeneralVolunteerHourLog.log_date >= first_of_month.date()
+    first_of_month = datetime.now(timezone.utc).replace(
+        day=1, hour=0, minute=0, second=0, microsecond=0
+    )
+    monthly_hours = (
+        await db.execute(
+            select(func.coalesce(func.sum(GeneralVolunteerHourLog.hours), 0)).where(
+                GeneralVolunteerHourLog.log_date >= first_of_month.date()
+            )
         )
-    )).scalar_one()
+    ).scalar_one()
 
     return {
         "active_volunteers": active_count,
