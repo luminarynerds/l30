@@ -12,9 +12,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.config import get_settings
 from ..core.email import COLORS, send_email
 from ..core.frontend_routes import routes
-from ..models.room import (RecurrencePattern, ReservationStatus, Room,
-                           RoomEquipment, RoomReservation, RoomType,
-                           RoomUsageStats, RoomWaitlist, RoomWaitlistStatus)
+from ..models.room import (
+    RecurrencePattern,
+    ReservationStatus,
+    Room,
+    RoomEquipment,
+    RoomReservation,
+    RoomType,
+    RoomUsageStats,
+    RoomWaitlist,
+    RoomWaitlistStatus,
+)
 from ..models.user import User
 
 logger = get_logger(__name__)
@@ -23,12 +31,14 @@ settings = get_settings()
 
 async def _get_library_timezone(db: AsyncSession) -> ZoneInfo:
     from ..models.multi_branch import LibrarySystem
+
     result = await db.execute(select(LibrarySystem.timezone).limit(1))
     tz_str = result.scalar_one_or_none()
     try:
         return ZoneInfo(tz_str) if tz_str else ZoneInfo("America/New_York")
     except (ZoneInfoNotFoundError, ValueError):
         return ZoneInfo("America/New_York")
+
 
 # Constants
 NO_SHOW_GRACE_MINUTES = 15  # Minutes after start time before marking as no-show
@@ -70,11 +80,13 @@ async def check_room_availability(
         select(RoomReservation)
         .where(RoomReservation.room_id == room_id)
         .where(
-            RoomReservation.status.in_([
-                ReservationStatus.pending,
-                ReservationStatus.confirmed,
-                ReservationStatus.checked_in,
-            ])
+            RoomReservation.status.in_(
+                [
+                    ReservationStatus.pending,
+                    ReservationStatus.confirmed,
+                    ReservationStatus.checked_in,
+                ]
+            )
         )
         # Check for overlapping time ranges (buffer-expanded if applicable)
         .where(
@@ -116,11 +128,13 @@ async def get_conflicting_reservations(
         select(RoomReservation)
         .where(RoomReservation.room_id == room_id)
         .where(
-            RoomReservation.status.in_([
-                ReservationStatus.pending,
-                ReservationStatus.confirmed,
-                ReservationStatus.checked_in,
-            ])
+            RoomReservation.status.in_(
+                [
+                    ReservationStatus.pending,
+                    ReservationStatus.confirmed,
+                    ReservationStatus.checked_in,
+                ]
+            )
         )
         .where(
             and_(
@@ -149,11 +163,15 @@ async def count_patron_room_bookings_last_30_days(
         .where(RoomReservation.patron_id == patron_id)
         .where(RoomReservation.room_id == room_id)
         .where(RoomReservation.start_time >= cutoff)
-        .where(RoomReservation.status.in_([
-            ReservationStatus.pending,
-            ReservationStatus.confirmed,
-            ReservationStatus.checked_in,
-        ]))
+        .where(
+            RoomReservation.status.in_(
+                [
+                    ReservationStatus.pending,
+                    ReservationStatus.confirmed,
+                    ReservationStatus.checked_in,
+                ]
+            )
+        )
     )
     return int(result.scalar() or 0)
 
@@ -183,13 +201,9 @@ async def validate_reservation_rules(
     # Check duration
     duration_minutes = (end_time - start_time).total_seconds() / 60
     if duration_minutes < room.min_duration_minutes:
-        errors.append(
-            f"Minimum reservation duration is {room.min_duration_minutes} minutes"
-        )
+        errors.append(f"Minimum reservation duration is {room.min_duration_minutes} minutes")
     if duration_minutes > room.max_duration_minutes:
-        errors.append(
-            f"Maximum reservation duration is {room.max_duration_minutes} minutes"
-        )
+        errors.append(f"Maximum reservation duration is {room.max_duration_minutes} minutes")
 
     # Check advance booking time
     if start_time < now:
@@ -203,9 +217,7 @@ async def validate_reservation_rules(
 
         days_until = (start_time.date() - now.date()).days
         if days_until > room.advance_booking_days:
-            errors.append(
-                f"Cannot book more than {room.advance_booking_days} days in advance"
-            )
+            errors.append(f"Cannot book more than {room.advance_booking_days} days in advance")
 
     # Check operating hours if defined
     if room.operating_hours:
@@ -234,11 +246,15 @@ async def validate_reservation_rules(
         same_day_query = (
             select(RoomReservation)
             .where(RoomReservation.patron_id == user.id)
-            .where(RoomReservation.status.in_([
-                ReservationStatus.pending,
-                ReservationStatus.confirmed,
-                ReservationStatus.checked_in,
-            ]))
+            .where(
+                RoomReservation.status.in_(
+                    [
+                        ReservationStatus.pending,
+                        ReservationStatus.confirmed,
+                        ReservationStatus.checked_in,
+                    ]
+                )
+            )
             .where(func.date(RoomReservation.start_time) == start_time.date())
         )
 
@@ -249,7 +265,9 @@ async def validate_reservation_rules(
         existing_today = result.scalar_one_or_none()
 
         if existing_today:
-            errors.append("You already have a reservation for this day. Maximum 1 reservation per day per patron.")
+            errors.append(
+                "You already have a reservation for this day. Maximum 1 reservation per day per patron."
+            )
 
     return errors
 
@@ -293,7 +311,8 @@ async def create_reservation(
         purpose=purpose,
         attendee_count=attendee_count,
         equipment_requested=equipment_requested or [],
-        contact_name=contact_name or (f"{patron.first_name} {patron.last_name}" if patron else None),
+        contact_name=contact_name
+        or (f"{patron.first_name} {patron.last_name}" if patron else None),
         contact_email=contact_email or (patron.email if patron else None),
         contact_phone=contact_phone,
         is_recurring=is_recurring or False,
@@ -349,9 +368,7 @@ async def create_recurring_reservations(
         child_end = current_date + duration
 
         # Check availability for this occurrence
-        is_available = await check_room_availability(
-            db, room.id, child_start, child_end
-        )
+        is_available = await check_room_availability(db, room.id, child_start, child_end)
 
         if is_available:
             child = RoomReservation(
@@ -402,7 +419,7 @@ async def approve_reservation(
                 "approver": approver.id,
                 "approved_at": datetime.now(timezone.utc),
                 "parent_id": reservation.id,
-            }
+            },
         )
 
     return reservation
@@ -417,6 +434,7 @@ async def reject_reservation(
     rejection_reason_code: str | None = None,
 ) -> RoomReservation:
     from ..models.room import RejectionReason
+
     reservation.status = ReservationStatus.rejected
     reservation.approved_by = approver.id
     reservation.approved_at = datetime.now(timezone.utc)
@@ -441,7 +459,7 @@ async def reject_reservation(
                 "approved_at": datetime.now(timezone.utc),
                 "reason": reason,
                 "parent_id": reservation.id,
-            }
+            },
         )
 
     return reservation
@@ -478,21 +496,15 @@ async def cancel_reservation(
                 "reason": reason,
                 "parent_id": reservation.parent_reservation_id,
                 "now": now,
-            }
+            },
         )
 
     # Notify waitlisted patrons of the freed time slot
-    room_result = await db.execute(
-        select(Room).where(Room.id == reservation.room_id)
-    )
+    room_result = await db.execute(select(Room).where(Room.id == reservation.room_id))
     room = room_result.scalar_one_or_none()
 
     if room:
-        await notify_waitlist_if_available(
-            db, room,
-            reservation.start_time,
-            reservation.end_time
-        )
+        await notify_waitlist_if_available(db, room, reservation.start_time, reservation.end_time)
 
     return reservation
 
@@ -509,7 +521,9 @@ async def check_in_reservation(
     # Allow check-in up to 15 minutes early
     earliest_checkin = reservation.start_time - timedelta(minutes=15)
     if now < earliest_checkin:
-        raise ValueError("Check-in is not yet available. Please return closer to your reservation time.")
+        raise ValueError(
+            "Check-in is not yet available. Please return closer to your reservation time."
+        )
 
     # Check if reservation has already passed the no-show window
     no_show_cutoff = reservation.start_time + timedelta(minutes=NO_SHOW_GRACE_MINUTES)
@@ -582,9 +596,10 @@ async def notify_waitlist_if_available(
     for entry in waitlist:
         # Check if the released slot matches the patron's desired time
         # Allow flexibility: released slot overlaps with desired window
-        if (released_start_time < entry.desired_end_time and
-            released_end_time > entry.desired_start_time):
-
+        if (
+            released_start_time < entry.desired_end_time
+            and released_end_time > entry.desired_start_time
+        ):
             # Check if slot is still available
             is_available = await check_room_availability(
                 db, room.id, released_start_time, released_end_time
@@ -595,15 +610,12 @@ async def notify_waitlist_if_available(
                 entry.notified_at = datetime.now(timezone.utc)
 
                 # Send notification email
-                patron_result = await db.execute(
-                    select(User).where(User.id == entry.patron_id)
-                )
+                patron_result = await db.execute(select(User).where(User.id == entry.patron_id))
                 patron = patron_result.scalar_one_or_none()
 
                 if patron:
                     await send_waitlist_notification(
-                        entry, room, patron,
-                        released_start_time, released_end_time
+                        entry, room, patron, released_start_time, released_end_time
                     )
                     notified_count += 1
 
@@ -648,25 +660,26 @@ async def process_no_shows(db: AsyncSession) -> int:
             await db.execute(
                 update(User)
                 .where(User.id == reservation.patron_id)
-                .values(room_reservation_no_show_count=func.coalesce(User.room_reservation_no_show_count, 0) + 1)
+                .values(
+                    room_reservation_no_show_count=func.coalesce(
+                        User.room_reservation_no_show_count, 0
+                    )
+                    + 1
+                )
             )
 
         # Notify waitlist when a slot becomes available - room becomes available for walk-ins
-        room_result = await db.execute(
-            select(Room).where(Room.id == reservation.room_id)
-        )
+        room_result = await db.execute(select(Room).where(Room.id == reservation.room_id))
         room = room_result.scalar_one_or_none()
 
         if room:
             await notify_waitlist_if_available(
-                db, room,
-                reservation.start_time,
-                reservation.end_time
+                db, room, reservation.start_time, reservation.end_time
             )
 
         logger.info(
             f"Marked reservation {reservation.id} as no-show",
-            extra={"room_id": reservation.room_id, "patron_id": reservation.patron_id}
+            extra={"room_id": reservation.room_id, "patron_id": reservation.patron_id},
         )
 
     return len(no_shows)
@@ -736,11 +749,13 @@ async def get_room_availability_slots(
         select(RoomReservation)
         .where(RoomReservation.room_id == room.id)
         .where(
-            RoomReservation.status.in_([
-                ReservationStatus.pending,
-                ReservationStatus.confirmed,
-                ReservationStatus.checked_in,
-            ])
+            RoomReservation.status.in_(
+                [
+                    ReservationStatus.pending,
+                    ReservationStatus.confirmed,
+                    ReservationStatus.checked_in,
+                ]
+            )
         )
         .where(RoomReservation.start_time < day_end)
         .where(RoomReservation.end_time > day_start)
@@ -769,12 +784,14 @@ async def get_room_availability_slots(
         while slot_start + slot_delta <= gap_end:
             slot_end = slot_start + slot_delta
             remaining = int((gap_end - slot_start).total_seconds() / 60)
-            available_slots.append({
-                "start_time": slot_start,
-                "end_time": slot_end,
-                "duration_minutes": slot_duration_minutes,
-                "max_available_minutes": remaining,
-            })
+            available_slots.append(
+                {
+                    "start_time": slot_start,
+                    "end_time": slot_end,
+                    "duration_minutes": slot_duration_minutes,
+                    "max_available_minutes": remaining,
+                }
+            )
             slot_start += slot_delta
 
     return available_slots
@@ -826,7 +843,9 @@ async def get_room_utilization_stats(
     # Calculate rates
     if stats["total_reservations"] > 0:
         stats["no_show_rate"] = (stats["no_show_count"] / stats["total_reservations"]) * 100
-        stats["cancellation_rate"] = (stats["cancelled_reservations"] / stats["total_reservations"]) * 100
+        stats["cancellation_rate"] = (
+            stats["cancelled_reservations"] / stats["total_reservations"]
+        ) * 100
     else:
         stats["no_show_rate"] = 0
         stats["cancellation_rate"] = 0
@@ -834,7 +853,11 @@ async def get_room_utilization_stats(
     # Calculate utilization (assuming 12-hour days)
     total_days = (end_date - start_date).days or 1
     total_available_hours = total_days * 12  # Assuming 12-hour operating day
-    stats["utilization_rate"] = (stats["total_hours_booked"] / total_available_hours) * 100 if total_available_hours > 0 else 0
+    stats["utilization_rate"] = (
+        (stats["total_hours_booked"] / total_available_hours) * 100
+        if total_available_hours > 0
+        else 0
+    )
 
     return stats
 
@@ -850,11 +873,13 @@ async def get_popular_times(
         func.extract("hour", RoomReservation.start_time).label("hour"),
         func.count(RoomReservation.id),
     ).where(
-        RoomReservation.status.in_([
-            ReservationStatus.completed,
-            ReservationStatus.checked_in,
-            ReservationStatus.confirmed,
-        ])
+        RoomReservation.status.in_(
+            [
+                ReservationStatus.completed,
+                ReservationStatus.checked_in,
+                ReservationStatus.confirmed,
+            ]
+        )
     )
 
     if room_id:
@@ -892,6 +917,7 @@ async def get_popular_times(
 # Email Functions
 # ============================================================================
 
+
 async def send_waitlist_notification(
     waitlist_entry: RoomWaitlist,
     room: Room,
@@ -908,7 +934,7 @@ async def send_waitlist_notification(
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Great News! A Room Became Available</h2>
+        <h2 style="color: {COLORS["heading"]};">Great News! A Room Became Available</h2>
         <p>Hi {name},</p>
         <p>The {room.name} has become available during a time you're interested in!</p>
 
@@ -926,20 +952,20 @@ async def send_waitlist_notification(
             </table>
         </div>
 
-        <p style="color: {COLORS['body']};">
+        <p style="color: {COLORS["body"]};">
             This slot will only be held for a short time, so book quickly to secure it!
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
             <a href="{routes.url(settings.frontend_url, routes.room_book, id=room.id)}?start={available_start_time.isoformat()}&end={available_end_time.isoformat()}"
-               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+               style="background-color: {COLORS["button"]}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 Book This Time Slot
             </a>
         </p>
 
-        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+        <hr style="border: none; border-top: 1px solid {COLORS["divider"]}; margin: 30px 0;">
+        <p style="color: {COLORS["text_light"]}; font-size: 12px;">
             {settings.app_name}<br>
             This is an automated notification. Please do not reply to this email.
         </p>
@@ -967,8 +993,8 @@ async def send_reservation_confirmation(
         equipment_list = ", ".join(reservation.equipment_requested)
         equipment_section = f"""
         <tr>
-            <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Equipment:</td>
-            <td style="padding: 10px 0; color: {COLORS['body']};">{equipment_list}</td>
+            <td style="padding: 10px 0; font-weight: bold; color: {COLORS["heading"]};">Equipment:</td>
+            <td style="padding: 10px 0; color: {COLORS["body"]};">{equipment_list}</td>
         </tr>"""
 
     status_message = ""
@@ -987,48 +1013,60 @@ async def send_reservation_confirmation(
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Room Reservation {
-            'Request Received' if reservation.status == ReservationStatus.pending else 'Confirmed'
-        }</h2>
+        <h2 style="color: {COLORS["heading"]};">Room Reservation {
+        "Request Received" if reservation.status == ReservationStatus.pending else "Confirmed"
+    }</h2>
         <p>Hi {name},</p>
         <p>Thank you for your room reservation at {settings.app_name}.</p>
 
         {status_message}
 
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{room.name}</h3>
+            <h3 style="color: {COLORS["heading"]}; margin-top: 0;">{room.name}</h3>
             <table style="width: 100%;">
                 <tr>
-                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Date & Time:</td>
-                    <td style="padding: 10px 0; color: {COLORS['body']};">{start_formatted} - {end_formatted}</td>
+                    <td style="padding: 10px 0; font-weight: bold; color: {
+        COLORS["heading"]
+    };">Date & Time:</td>
+                    <td style="padding: 10px 0; color: {COLORS["body"]};">{start_formatted} - {
+        end_formatted
+    }</td>
                 </tr>
                 <tr>
-                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Room:</td>
-                    <td style="padding: 10px 0; color: {COLORS['body']};">{room.name} (Capacity: {room.capacity})</td>
+                    <td style="padding: 10px 0; font-weight: bold; color: {
+        COLORS["heading"]
+    };">Room:</td>
+                    <td style="padding: 10px 0; color: {COLORS["body"]};">{room.name} (Capacity: {
+        room.capacity
+    })</td>
                 </tr>
                 {equipment_section}
                 <tr>
-                    <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">Attendees:</td>
-                    <td style="padding: 10px 0; color: {COLORS['body']};">{reservation.attendee_count}</td>
+                    <td style="padding: 10px 0; font-weight: bold; color: {
+        COLORS["heading"]
+    };">Attendees:</td>
+                    <td style="padding: 10px 0; color: {COLORS["body"]};">{
+        reservation.attendee_count
+    }</td>
                 </tr>
             </table>
         </div>
 
-        <p style="color: {COLORS['body']};">
+        <p style="color: {COLORS["body"]};">
             <strong>Important:</strong> Please check in at the front desk or kiosk within 15 minutes
             of your reservation start time. Reservations not checked in may be released to other patrons.
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
             <a href="{routes.url(settings.frontend_url, routes.rooms_my_reservations)}"
-               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+               style="background-color: {COLORS["button"]}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View My Reservations
             </a>
         </p>
 
-        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+        <hr style="border: none; border-top: 1px solid {COLORS["divider"]}; margin: 30px 0;">
+        <p style="color: {COLORS["text_light"]}; font-size: 12px;">
             {settings.app_name}<br>
             This is an automated notification. Please do not reply to this email.
         </p>
@@ -1053,32 +1091,32 @@ async def send_reservation_reminder(
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Reservation Reminder</h2>
+        <h2 style="color: {COLORS["heading"]};">Reservation Reminder</h2>
         <p>Hi {name},</p>
         <p>This is a friendly reminder about your upcoming room reservation.</p>
 
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{room.name}</h3>
-            <p style="font-size: 18px; color: {COLORS['body']};">
+            <h3 style="color: {COLORS["heading"]}; margin-top: 0;">{room.name}</h3>
+            <p style="font-size: 18px; color: {COLORS["body"]};">
                 <strong>{start_formatted}</strong>
             </p>
         </div>
 
-        <p style="color: {COLORS['body']};">
+        <p style="color: {COLORS["body"]};">
             <strong>Remember:</strong> Please check in at the front desk or kiosk within 15 minutes
             of your reservation start time to avoid your reservation being released.
         </p>
 
         <p style="text-align: center; margin: 30px 0;">
             <a href="{routes.url(settings.frontend_url, routes.rooms_my_reservations)}"
-               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+               style="background-color: {COLORS["button"]}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 View Reservation
             </a>
         </p>
 
-        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+        <hr style="border: none; border-top: 1px solid {COLORS["divider"]}; margin: 30px 0;">
+        <p style="color: {COLORS["text_light"]}; font-size: 12px;">
             {settings.app_name}<br>
             Need to cancel? Visit your reservations page or contact us.
         </p>
@@ -1125,28 +1163,28 @@ async def send_approval_notification(
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Room Reservation Update</h2>
+        <h2 style="color: {COLORS["heading"]};">Room Reservation Update</h2>
         <p>Hi {name},</p>
 
         {status_section}
 
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{room.name}</h3>
-            <p style="color: {COLORS['body']};">
+            <h3 style="color: {COLORS["heading"]}; margin-top: 0;">{room.name}</h3>
+            <p style="color: {COLORS["body"]};">
                 <strong>{start_formatted}</strong>
             </p>
         </div>
 
         <p style="text-align: center; margin: 30px 0;">
             <a href="{routes.url(settings.frontend_url, routes.rooms)}"
-               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+               style="background-color: {COLORS["button"]}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 Browse Rooms
             </a>
         </p>
 
-        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+        <hr style="border: none; border-top: 1px solid {COLORS["divider"]}; margin: 30px 0;">
+        <p style="color: {COLORS["text_light"]}; font-size: 12px;">
             {settings.app_name}<br>
             Questions? Contact us for assistance.
         </p>
@@ -1179,28 +1217,28 @@ async def send_cancellation_notification(
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Reservation Cancelled</h2>
+        <h2 style="color: {COLORS["heading"]};">Reservation Cancelled</h2>
         <p>Hi {name},</p>
         <p>{intro}</p>
         {reason_section}
 
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{room.name}</h3>
-            <p style="color: {COLORS['body']};">
+            <h3 style="color: {COLORS["heading"]}; margin-top: 0;">{room.name}</h3>
+            <p style="color: {COLORS["body"]};">
                 <strong>{start_formatted}</strong>
             </p>
         </div>
 
         <p style="text-align: center; margin: 30px 0;">
             <a href="{routes.url(settings.frontend_url, routes.rooms)}"
-               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+               style="background-color: {COLORS["button"]}; color: white; padding: 12px 30px;
                       text-decoration: none; border-radius: 5px; display: inline-block;">
                 Book Another Room
             </a>
         </p>
 
-        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+        <hr style="border: none; border-top: 1px solid {COLORS["divider"]}; margin: 30px 0;">
+        <p style="color: {COLORS["text_light"]}; font-size: 12px;">
             {settings.app_name}
         </p>
     </div>
