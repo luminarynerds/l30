@@ -11,12 +11,13 @@ H5 — update_goal must only update fields whitelisted in GoalUpdate schema
      (was: mass-assignment that made id, created_at, and FK columns
      writable via the API).
 """
+
 import pytest
 from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from app.models.strategic import GoalStatus, StrategicGoal
-from app.services.strategic_service import (
+from app.services.strategic_goal_service import (
     update_goal,
     update_goal_status,
     _UPDATABLE_GOAL_FIELDS,
@@ -48,13 +49,14 @@ def _db_with_goal(goal):
 # H4 — update_goal_status enum coercion
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.asyncio
 async def test_update_goal_status_coerces_string_to_enum():
     """Passing a raw string "on_track" must be stored as GoalStatus.ON_TRACK."""
     goal = _goal()
     db = _db_with_goal(goal)
 
-    with patch("app.services.strategic_service.get_goal_by_id", return_value=goal):
+    with patch("app.services.strategic_goal_service.get_goal_by_id", return_value=goal):
         await update_goal_status(goal_id=1, status="on_track", db=db)
 
     assert goal.status is GoalStatus.ON_TRACK, (
@@ -69,7 +71,7 @@ async def test_update_goal_status_rejects_invalid_string():
     goal = _goal()
     db = _db_with_goal(goal)
 
-    with patch("app.services.strategic_service.get_goal_by_id", return_value=goal):
+    with patch("app.services.strategic_goal_service.get_goal_by_id", return_value=goal):
         with pytest.raises(ValueError):
             await update_goal_status(goal_id=1, status="GoalStatus.NOT_STARTED", db=db)
 
@@ -80,7 +82,7 @@ async def test_update_goal_status_accepts_enum_value():
     goal = _goal()
     db = _db_with_goal(goal)
 
-    with patch("app.services.strategic_service.get_goal_by_id", return_value=goal):
+    with patch("app.services.strategic_goal_service.get_goal_by_id", return_value=goal):
         await update_goal_status(goal_id=1, status=GoalStatus.COMPLETED, db=db)
 
     assert goal.status is GoalStatus.COMPLETED
@@ -90,13 +92,12 @@ async def test_update_goal_status_accepts_enum_value():
 # H5 — update_goal field whitelist
 # ---------------------------------------------------------------------------
 
+
 def test_updatable_goal_fields_excludes_id_and_fks():
     """Whitelist must not include write-dangerous fields."""
     dangerous = {"id", "created_at", "plan_id"}
     overlap = dangerous & _UPDATABLE_GOAL_FIELDS
-    assert not overlap, (
-        f"_UPDATABLE_GOAL_FIELDS includes dangerous fields: {overlap}"
-    )
+    assert not overlap, f"_UPDATABLE_GOAL_FIELDS includes dangerous fields: {overlap}"
 
 
 @pytest.mark.asyncio
@@ -105,7 +106,7 @@ async def test_update_goal_ignores_id_in_payload():
     goal = _goal()
     db = _db_with_goal(goal)
 
-    with patch("app.services.strategic_service.get_goal_by_id", return_value=goal):
+    with patch("app.services.strategic_goal_service.get_goal_by_id", return_value=goal):
         await update_goal(
             goal_id=1,
             goal_data={"id": 999, "title": "New Title"},
@@ -121,7 +122,7 @@ async def test_update_goal_applies_whitelisted_fields():
     goal = _goal()
     db = _db_with_goal(goal)
 
-    with patch("app.services.strategic_service.get_goal_by_id", return_value=goal):
+    with patch("app.services.strategic_goal_service.get_goal_by_id", return_value=goal):
         await update_goal(
             goal_id=1,
             goal_data={"title": "Updated Title", "progress": 50},
@@ -140,7 +141,7 @@ async def test_update_goal_ignores_created_at_in_payload():
     goal.created_at = original_created_at
     db = _db_with_goal(goal)
 
-    with patch("app.services.strategic_service.get_goal_by_id", return_value=goal):
+    with patch("app.services.strategic_goal_service.get_goal_by_id", return_value=goal):
         await update_goal(
             goal_id=1,
             goal_data={"created_at": "2020-01-01T00:00:00", "title": "Fine"},
