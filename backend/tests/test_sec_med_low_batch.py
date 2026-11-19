@@ -22,9 +22,11 @@ def _src(rel: str) -> str:
 
 # ---- #9 Turnstile fail-closed in production ----
 
+
 @pytest.mark.asyncio
 async def test_turnstile_fails_closed_in_production_when_secret_unset():
     from app.core.turnstile import verify_turnstile
+
     fake = SimpleNamespace(turnstile_secret_key="", environment="production")
     with patch("app.core.turnstile.get_settings", return_value=fake):
         assert await verify_turnstile("token", None) is False
@@ -33,6 +35,7 @@ async def test_turnstile_fails_closed_in_production_when_secret_unset():
 @pytest.mark.asyncio
 async def test_turnstile_fails_open_in_development():
     from app.core.turnstile import verify_turnstile
+
     fake = SimpleNamespace(turnstile_secret_key="", environment="development")
     with patch("app.core.turnstile.get_settings", return_value=fake):
         assert await verify_turnstile("token", None) is True
@@ -40,13 +43,16 @@ async def test_turnstile_fails_open_in_development():
 
 # ---- #11 vendor/PO email escaping ----
 
+
 def test_email_env_autoescapes():
     from app.services.email_templates import _env
+
     assert _env.from_string("{{ x }}").render(x="<script>") == "&lt;script&gt;"
 
 
 def test_render_vendor_email_escapes_vendor_name():
     from app.services.email_templates import render_vendor_email
+
     po = SimpleNamespace(
         vendor=SimpleNamespace(name="<script>alert(1)</script>"),
         po_number="PO-1",
@@ -59,8 +65,10 @@ def test_render_vendor_email_escapes_vendor_name():
 
 # ---- #12 MARCXML XXE / entity-expansion guard ----
 
+
 def test_reject_xml_bombs_blocks_doctype_and_entity():
     from app.services.catalog_import import _reject_xml_bombs
+
     with pytest.raises(ValueError):
         _reject_xml_bombs(b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "b">]><c/>')
     with pytest.raises(ValueError):
@@ -69,16 +77,19 @@ def test_reject_xml_bombs_blocks_doctype_and_entity():
 
 def test_reject_xml_bombs_blocks_oversize():
     from app.services.catalog_import import _reject_xml_bombs, _MAX_MARCXML_BYTES
+
     with pytest.raises(ValueError):
         _reject_xml_bombs(b"x" * (_MAX_MARCXML_BYTES + 1))
 
 
 def test_reject_xml_bombs_allows_clean_marcxml():
     from app.services.catalog_import import _reject_xml_bombs
+
     _reject_xml_bombs(b'<?xml version="1.0"?><collection><record/></collection>')
 
 
 # ---- source guards for the endpoint/flow changes ----
+
 
 def test_login_uses_lowercase_lockout_attr():
     s = _src("app/api/v1/auth/login.py")
@@ -110,7 +121,7 @@ def test_encryption_pii_decrypt_failure_warns():
 
 
 def test_blog_upload_validates_magic_bytes():
-    assert "validate_file_type(data[:16]" in _src("app/api/v1/blog.py")
+    assert "validate_file_type(data[:16]" in _src("app/api/v1/blog_media_routes.py")
 
 
 def test_covers_revalidates_host_across_redirects():
