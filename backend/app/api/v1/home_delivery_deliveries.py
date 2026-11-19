@@ -11,6 +11,7 @@ Provides endpoints for:
 - Patron feedback
 - Circulation integration (checkouts)
 """
+
 from datetime import date, datetime, timezone
 from typing import Optional
 
@@ -23,23 +24,45 @@ from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.catalog import CatalogItem
 from ...models.home_delivery import (
-    Delivery, DeliveryFeedback, DeliveryItem, DeliveryItemStatus,
-    DeliveryRoute, DeliveryStatus, DeliveryVolunteer, HomeDeliveryEnrollment,
-    HomeDeliveryEnrollmentStatus, RouteStatus
+    Delivery,
+    DeliveryFeedback,
+    DeliveryItem,
+    DeliveryItemStatus,
+    DeliveryRoute,
+    DeliveryStatus,
+    DeliveryVolunteer,
+    HomeDeliveryEnrollment,
+    HomeDeliveryEnrollmentStatus,
+    RouteStatus,
 )
 from ...models.inventory import ItemCopy
 from ...models.user import User, name_search_clause
 from ...schemas.home_delivery import (
-    DeliveryCreate, DeliveryDetailResponse, DeliveryFeedbackCreate,
-    DeliveryFeedbackFollowUp, DeliveryFeedbackResponse, DeliveryItemAdd,
-    DeliveryItemResponse, DeliveryItemUpdate, DeliveryListResponse,
-    DeliveryResponse, DeliveryRouteCreate, DeliveryRouteDetailResponse,
-    DeliveryRouteListResponse, DeliveryRouteOptimizeRequest,
-    DeliveryRouteReorderRequest, DeliveryRouteResponse, DeliveryRouteStatusUpdate, DeliveryRouteUpdate,
-    DeliveryStatusUpdate, DeliveryUpdate
+    DeliveryCreate,
+    DeliveryDetailResponse,
+    DeliveryFeedbackCreate,
+    DeliveryFeedbackFollowUp,
+    DeliveryFeedbackResponse,
+    DeliveryItemAdd,
+    DeliveryItemResponse,
+    DeliveryItemUpdate,
+    DeliveryListResponse,
+    DeliveryResponse,
+    DeliveryRouteCreate,
+    DeliveryRouteDetailResponse,
+    DeliveryRouteListResponse,
+    DeliveryRouteOptimizeRequest,
+    DeliveryRouteReorderRequest,
+    DeliveryRouteResponse,
+    DeliveryRouteStatusUpdate,
+    DeliveryRouteUpdate,
+    DeliveryStatusUpdate,
+    DeliveryUpdate,
 )
 from ...services.home_delivery_service import (
-    DeliveryRouteService, DeliveryService, HomeDeliveryFeedbackService
+    DeliveryRouteService,
+    DeliveryService,
+    HomeDeliveryFeedbackService,
 )
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_staff
@@ -51,7 +74,10 @@ router = APIRouter(prefix="/home-delivery", tags=["home-delivery-deliveries"])
 # Delivery Management (Staff)
 # ============================================================================
 
-@router.post("/staff/deliveries", response_model=DeliveryResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/staff/deliveries", response_model=DeliveryResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_delivery(
     data: DeliveryCreate,
     staff_user: User = Depends(require_staff),
@@ -66,7 +92,7 @@ async def create_delivery(
             scheduled_time_start=data.scheduled_time_start,
             scheduled_time_end=data.scheduled_time_end,
             route_id=data.route_id,
-            staff_notes=data.staff_notes
+            staff_notes=data.staff_notes,
         )
 
         # Reload with relationships
@@ -74,7 +100,7 @@ async def create_delivery(
             select(Delivery)
             .options(
                 joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
-                joinedload(Delivery.route)
+                joinedload(Delivery.route),
             )
             .where(Delivery.id == delivery.id)
         )
@@ -101,13 +127,10 @@ async def list_deliveries(
     db: AsyncSession = Depends(get_db),
 ):
     """List all deliveries with filtering options."""
-    query = (
-        select(Delivery)
-        .options(
-            joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
-            joinedload(Delivery.route),
-            selectinload(Delivery.feedback)
-        )
+    query = select(Delivery).options(
+        joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
+        joinedload(Delivery.route),
+        selectinload(Delivery.feedback),
     )
     count_query = select(func.count(Delivery.id))
 
@@ -147,17 +170,27 @@ async def list_deliveries(
             .where(
                 or_(
                     User.library_card.ilike(f"%{safe_search}%"),
-                    *([name_search_clause(search)] if name_search_clause(search) is not None else []),
+                    *(
+                        [name_search_clause(search)]
+                        if name_search_clause(search) is not None
+                        else []
+                    ),
                 )
             )
         )
         count_query = (
-            count_query.join(HomeDeliveryEnrollment, Delivery.enrollment_id == HomeDeliveryEnrollment.id)
+            count_query.join(
+                HomeDeliveryEnrollment, Delivery.enrollment_id == HomeDeliveryEnrollment.id
+            )
             .join(User, HomeDeliveryEnrollment.patron_id == User.id)
             .where(
                 or_(
                     User.library_card.ilike(f"%{safe_search}%"),
-                    *([name_search_clause(search)] if name_search_clause(search) is not None else []),
+                    *(
+                        [name_search_clause(search)]
+                        if name_search_clause(search) is not None
+                        else []
+                    ),
                 )
             )
         )
@@ -173,7 +206,7 @@ async def list_deliveries(
         deliveries=[_build_delivery_response(d) for d in deliveries],
         total=total,
         limit=limit,
-        offset=offset
+        offset=offset,
     )
 
 
@@ -190,7 +223,7 @@ async def get_delivery(
             joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
             joinedload(Delivery.route),
             selectinload(Delivery.items),
-            selectinload(Delivery.feedback)
+            selectinload(Delivery.feedback),
         )
         .where(Delivery.id == delivery_id)
     )
@@ -223,7 +256,7 @@ async def update_delivery(
         select(Delivery)
         .options(
             joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
-            joinedload(Delivery.route)
+            joinedload(Delivery.route),
         )
         .where(Delivery.id == delivery_id)
     )
@@ -250,7 +283,7 @@ async def update_delivery_status(
             delivery_signature=data.delivery_signature,
             delivery_photo=data.delivery_photo,
             failure_reason=data.failure_reason,
-            reschedule_date=data.reschedule_date
+            reschedule_date=data.reschedule_date,
         )
 
         # If delivered, trigger checkout
@@ -262,7 +295,7 @@ async def update_delivery_status(
             select(Delivery)
             .options(
                 joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
-                joinedload(Delivery.route)
+                joinedload(Delivery.route),
             )
             .where(Delivery.id == delivery.id)
         )
@@ -277,7 +310,12 @@ async def update_delivery_status(
 # Item Selection for Deliveries
 # ============================================================================
 
-@router.post("/staff/deliveries/{delivery_id}/items", response_model=DeliveryItemResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/staff/deliveries/{delivery_id}/items",
+    response_model=DeliveryItemResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def add_item_to_delivery(
     delivery_id: int,
     data: DeliveryItemAdd,
@@ -293,7 +331,7 @@ async def add_item_to_delivery(
             item_copy_id=data.item_copy_id,
             selected_by_id=staff_user.id,
             selection_reason=data.selection_reason,
-            patron_requested=data.patron_requested
+            patron_requested=data.patron_requested,
         )
 
         return DeliveryItemResponse.model_validate(item)
@@ -318,7 +356,9 @@ async def get_delivery_items(
     return [DeliveryItemResponse.model_validate(item) for item in items]
 
 
-@router.patch("/staff/deliveries/{delivery_id}/items/{item_id}", response_model=DeliveryItemResponse)
+@router.patch(
+    "/staff/deliveries/{delivery_id}/items/{item_id}", response_model=DeliveryItemResponse
+)
 async def update_delivery_item(
     delivery_id: int,
     item_id: int,
@@ -328,10 +368,8 @@ async def update_delivery_item(
 ):
     """Update a delivery item status."""
     result = await db.execute(
-        select(DeliveryItem)
-        .where(
-            DeliveryItem.id == item_id,
-            DeliveryItem.delivery_id == delivery_id
+        select(DeliveryItem).where(
+            DeliveryItem.id == item_id, DeliveryItem.delivery_id == delivery_id
         )
     )
     item = result.scalar_one_or_none()
@@ -352,7 +390,9 @@ async def update_delivery_item(
     return DeliveryItemResponse.model_validate(item)
 
 
-@router.delete("/staff/deliveries/{delivery_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/staff/deliveries/{delivery_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT
+)
 async def remove_item_from_delivery(
     delivery_id: int,
     item_id: int,
@@ -361,10 +401,8 @@ async def remove_item_from_delivery(
 ):
     """Remove an item from a delivery."""
     result = await db.execute(
-        select(DeliveryItem)
-        .where(
-            DeliveryItem.id == item_id,
-            DeliveryItem.delivery_id == delivery_id
+        select(DeliveryItem).where(
+            DeliveryItem.id == item_id, DeliveryItem.delivery_id == delivery_id
         )
     )
     item = result.scalar_one_or_none()
@@ -373,12 +411,12 @@ async def remove_item_from_delivery(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery item not found")
 
     if item.status not in [DeliveryItemStatus.pending, DeliveryItemStatus.selected]:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot remove item in current status")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot remove item in current status"
+        )
 
     # Update delivery count
-    delivery_result = await db.execute(
-        select(Delivery).where(Delivery.id == delivery_id)
-    )
+    delivery_result = await db.execute(select(Delivery).where(Delivery.id == delivery_id))
     delivery = delivery_result.scalar_one()
     delivery.items_count = max(0, (delivery.items_count or 0) - 1)
 
@@ -392,7 +430,10 @@ async def remove_item_from_delivery(
 # Route Management
 # ============================================================================
 
-@router.post("/staff/routes", response_model=DeliveryRouteResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/staff/routes", response_model=DeliveryRouteResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_route(
     data: DeliveryRouteCreate,
     staff_user: User = Depends(require_staff),
@@ -407,7 +448,7 @@ async def create_route(
         volunteer_id=data.volunteer_id,
         planned_start_time=data.planned_start_time,
         planned_end_time=data.planned_end_time,
-        notes=data.notes
+        notes=data.notes,
     )
 
     return _build_route_response(route)
@@ -425,9 +466,8 @@ async def list_routes(
     db: AsyncSession = Depends(get_db),
 ):
     """List all delivery routes."""
-    query = (
-        select(DeliveryRoute)
-        .options(joinedload(DeliveryRoute.volunteer).joinedload(DeliveryVolunteer.user))
+    query = select(DeliveryRoute).options(
+        joinedload(DeliveryRoute.volunteer).joinedload(DeliveryVolunteer.user)
     )
     count_query = select(func.count(DeliveryRoute.id))
 
@@ -455,10 +495,7 @@ async def list_routes(
     routes = result.unique().scalars().all()
 
     return DeliveryRouteListResponse(
-        routes=[_build_route_response(r) for r in routes],
-        total=total,
-        limit=limit,
-        offset=offset
+        routes=[_build_route_response(r) for r in routes], total=total, limit=limit, offset=offset
     )
 
 
@@ -473,7 +510,9 @@ async def get_route(
         select(DeliveryRoute)
         .options(
             joinedload(DeliveryRoute.volunteer).joinedload(DeliveryVolunteer.user),
-            selectinload(DeliveryRoute.deliveries).joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron)
+            selectinload(DeliveryRoute.deliveries)
+            .joinedload(Delivery.enrollment)
+            .joinedload(HomeDeliveryEnrollment.patron),
         )
         .where(DeliveryRoute.id == route_id)
     )
@@ -579,9 +618,7 @@ async def assign_deliveries_to_route(
     """Assign deliveries to a route."""
     try:
         route = await DeliveryRouteService.assign_deliveries_to_route(
-            db=db,
-            route_id=route_id,
-            delivery_ids=delivery_ids
+            db=db, route_id=route_id, delivery_ids=delivery_ids
         )
 
         # Reload with volunteer
@@ -607,9 +644,7 @@ async def optimize_route(
     """Optimize delivery order for a route."""
     try:
         route = await DeliveryRouteService.optimize_route(
-            db=db,
-            route_id=route_id,
-            start_location=data.start_location if data else None
+            db=db, route_id=route_id, start_location=data.start_location if data else None
         )
 
         # Reload with volunteer
@@ -638,17 +673,13 @@ async def update_route_status(
             route = await DeliveryRouteService.start_route(db=db, route_id=route_id)
         elif data.status == RouteStatus.completed:
             # Get route to find volunteer
-            result = await db.execute(
-                select(DeliveryRoute).where(DeliveryRoute.id == route_id)
-            )
+            result = await db.execute(select(DeliveryRoute).where(DeliveryRoute.id == route_id))
             route = result.scalar_one_or_none()
             if not route:
                 raise ValueError("Route not found")
 
             route = await DeliveryRouteService.complete_route(
-                db=db,
-                route_id=route_id,
-                volunteer_id=route.volunteer_id or staff_user.id
+                db=db, route_id=route_id, volunteer_id=route.volunteer_id or staff_user.id
             )
         else:
             route = await get_or_404(db, DeliveryRoute, route_id, "Route not found")
@@ -678,6 +709,7 @@ async def update_route_status(
 # Patron-Facing Delivery Tracking
 # ============================================================================
 
+
 @router.get("/deliveries/my", response_model=DeliveryListResponse)
 async def get_my_deliveries(
     status: Optional[DeliveryStatus] = Query(None),
@@ -689,8 +721,7 @@ async def get_my_deliveries(
     """Get current user's deliveries."""
     # Get patron's enrollment
     enrollment_result = await db.execute(
-        select(HomeDeliveryEnrollment)
-        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment).where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -702,9 +733,7 @@ async def get_my_deliveries(
         .options(selectinload(Delivery.feedback))
         .where(Delivery.enrollment_id == enrollment.id)
     )
-    count_query = select(func.count(Delivery.id)).where(
-        Delivery.enrollment_id == enrollment.id
-    )
+    count_query = select(func.count(Delivery.id)).where(Delivery.enrollment_id == enrollment.id)
 
     if status:
         query = query.where(Delivery.status == status)
@@ -745,13 +774,13 @@ async def get_my_deliveries(
                 items_picked_up=d.items_picked_up,
                 patron_notes=d.patron_notes,
                 has_feedback=d.feedback is not None,
-                created_at=d.created_at
+                created_at=d.created_at,
             )
             for d in deliveries
         ],
         total=total,
         limit=limit,
-        offset=offset
+        offset=offset,
     )
 
 
@@ -763,8 +792,7 @@ async def get_my_upcoming_deliveries(
     """Get upcoming deliveries for mobile dashboard."""
     # Get patron's enrollment
     enrollment_result = await db.execute(
-        select(HomeDeliveryEnrollment)
-        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment).where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -773,6 +801,7 @@ async def get_my_upcoming_deliveries(
 
     # Get upcoming deliveries (scheduled in the future)
     from datetime import date as date_type
+
     today = date_type.today()
 
     result = await db.execute(
@@ -781,12 +810,14 @@ async def get_my_upcoming_deliveries(
         .where(
             Delivery.enrollment_id == enrollment.id,
             Delivery.scheduled_date >= today,
-            Delivery.status.in_([
-                DeliveryStatus.scheduled,
-                DeliveryStatus.items_selected,
-                DeliveryStatus.packed,
-                DeliveryStatus.out_for_delivery
-            ])
+            Delivery.status.in_(
+                [
+                    DeliveryStatus.scheduled,
+                    DeliveryStatus.items_selected,
+                    DeliveryStatus.packed,
+                    DeliveryStatus.out_for_delivery,
+                ]
+            ),
         )
         .order_by(Delivery.scheduled_date.asc())
         .limit(5)
@@ -799,20 +830,22 @@ async def get_my_upcoming_deliveries(
         if d.scheduled_time_start and d.scheduled_time_end:
             time_window = f"{d.scheduled_time_start} - {d.scheduled_time_end}"
 
-        upcoming.append({
-            "id": d.id,
-            "scheduled_date": d.scheduled_date,
-            "time_window": time_window,
-            "status": d.status,
-            "items_count": d.items_count or 0,
-            "is_out_for_delivery": d.status == DeliveryStatus.out_for_delivery
-        })
+        upcoming.append(
+            {
+                "id": d.id,
+                "scheduled_date": d.scheduled_date,
+                "time_window": time_window,
+                "status": d.status,
+                "items_count": d.items_count or 0,
+                "is_out_for_delivery": d.status == DeliveryStatus.out_for_delivery,
+            }
+        )
 
     return {
         "upcoming": upcoming,
         "next_delivery": upcoming[0] if upcoming else None,
         "enrollment_status": enrollment.status,
-        "total_deliveries": enrollment.total_deliveries
+        "total_deliveries": enrollment.total_deliveries,
     }
 
 
@@ -825,8 +858,7 @@ async def get_my_delivery(
     """Get a specific delivery (patron-facing)."""
     # Get patron's enrollment
     enrollment_result = await db.execute(
-        select(HomeDeliveryEnrollment)
-        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment).where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -835,14 +867,8 @@ async def get_my_delivery(
 
     result = await db.execute(
         select(Delivery)
-        .options(
-            selectinload(Delivery.items),
-            selectinload(Delivery.feedback)
-        )
-        .where(
-            Delivery.id == delivery_id,
-            Delivery.enrollment_id == enrollment.id
-        )
+        .options(selectinload(Delivery.items), selectinload(Delivery.feedback))
+        .where(Delivery.id == delivery_id, Delivery.enrollment_id == enrollment.id)
     )
     delivery = result.scalar_one_or_none()
 
@@ -878,13 +904,16 @@ async def get_my_delivery(
         has_feedback=delivery.feedback is not None,
         created_at=delivery.created_at,
         items=[DeliveryItemResponse.model_validate(item) for item in delivery.items],
-        feedback=DeliveryFeedbackResponse.model_validate(delivery.feedback) if delivery.feedback else None
+        feedback=DeliveryFeedbackResponse.model_validate(delivery.feedback)
+        if delivery.feedback
+        else None,
     )
 
 
 # ============================================================================
 # Patron Self-Service Delivery Management
 # ============================================================================
+
 
 @router.post("/deliveries/my/{delivery_id}/reschedule", response_model=DeliveryResponse)
 async def reschedule_my_delivery(
@@ -897,8 +926,7 @@ async def reschedule_my_delivery(
     """Request to reschedule a delivery (patron-facing)."""
     # Get patron's enrollment
     enrollment_result = await db.execute(
-        select(HomeDeliveryEnrollment)
-        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment).where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -907,11 +935,7 @@ async def reschedule_my_delivery(
 
     # Get delivery
     result = await db.execute(
-        select(Delivery)
-        .where(
-            Delivery.id == delivery_id,
-            Delivery.enrollment_id == enrollment.id
-        )
+        select(Delivery).where(Delivery.id == delivery_id, Delivery.enrollment_id == enrollment.id)
     )
     delivery = result.scalar_one_or_none()
 
@@ -922,15 +946,15 @@ async def reschedule_my_delivery(
     if delivery.status not in [DeliveryStatus.scheduled, DeliveryStatus.items_selected]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot reschedule delivery in {delivery.status} status"
+            detail=f"Cannot reschedule delivery in {delivery.status} status",
         )
 
     # Validate new date is in the future
     from datetime import date as date_type
+
     if new_date <= date_type.today():
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="New date must be in the future"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="New date must be in the future"
         )
 
     # Update delivery
@@ -945,7 +969,7 @@ async def reschedule_my_delivery(
         select(Delivery)
         .options(
             joinedload(Delivery.enrollment).joinedload(HomeDeliveryEnrollment.patron),
-            joinedload(Delivery.route)
+            joinedload(Delivery.route),
         )
         .where(Delivery.id == delivery.id)
     )
@@ -963,8 +987,7 @@ async def track_my_delivery(
     """Get mobile-friendly tracking info for a delivery."""
     # Get patron's enrollment
     enrollment_result = await db.execute(
-        select(HomeDeliveryEnrollment)
-        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment).where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -975,13 +998,12 @@ async def track_my_delivery(
     result = await db.execute(
         select(Delivery)
         .options(
-            joinedload(Delivery.route).joinedload(DeliveryRoute.volunteer).joinedload(DeliveryVolunteer.user),
-            selectinload(Delivery.items)
+            joinedload(Delivery.route)
+            .joinedload(DeliveryRoute.volunteer)
+            .joinedload(DeliveryVolunteer.user),
+            selectinload(Delivery.items),
         )
-        .where(
-            Delivery.id == delivery_id,
-            Delivery.enrollment_id == enrollment.id
-        )
+        .where(Delivery.id == delivery_id, Delivery.enrollment_id == enrollment.id)
     )
     delivery = result.unique().scalar_one_or_none()
 
@@ -1014,7 +1036,7 @@ async def track_my_delivery(
         DeliveryStatus.delivered: "Delivered",
         DeliveryStatus.delivery_failed: "Delivery Unsuccessful",
         DeliveryStatus.picked_up: "Items Picked Up",
-        DeliveryStatus.cancelled: "Cancelled"
+        DeliveryStatus.cancelled: "Cancelled",
     }
 
     return {
@@ -1028,8 +1050,9 @@ async def track_my_delivery(
         "estimated_arrival": time_window,  # Could be enhanced with real-time tracking
         "volunteer_name": volunteer_name,
         "is_out_for_delivery": delivery.status == DeliveryStatus.out_for_delivery,
-        "can_reschedule": delivery.status in [DeliveryStatus.scheduled, DeliveryStatus.items_selected],
-        "timeline": timeline
+        "can_reschedule": delivery.status
+        in [DeliveryStatus.scheduled, DeliveryStatus.items_selected],
+        "timeline": timeline,
     }
 
 
@@ -1037,60 +1060,74 @@ def _build_delivery_timeline(delivery: Delivery) -> list[dict]:
     timeline = []
 
     # Scheduled
-    timeline.append({
-        "event": "scheduled",
-        "timestamp": delivery.created_at,
-        "description": f"Delivery scheduled for {delivery.scheduled_date}",
-        "completed": True
-    })
+    timeline.append(
+        {
+            "event": "scheduled",
+            "timestamp": delivery.created_at,
+            "description": f"Delivery scheduled for {delivery.scheduled_date}",
+            "completed": True,
+        }
+    )
 
     # Items selected
     if delivery.status != DeliveryStatus.scheduled:
-        timeline.append({
-            "event": "items_selected",
-            "timestamp": None,
-            "description": f"{delivery.items_count or 0} items selected",
-            "completed": delivery.status not in [DeliveryStatus.scheduled]
-        })
+        timeline.append(
+            {
+                "event": "items_selected",
+                "timestamp": None,
+                "description": f"{delivery.items_count or 0} items selected",
+                "completed": delivery.status not in [DeliveryStatus.scheduled],
+            }
+        )
 
     # Packed
-    timeline.append({
-        "event": "packed",
-        "timestamp": delivery.packed_at,
-        "description": "Items packed and ready",
-        "completed": delivery.packed_at is not None
-    })
+    timeline.append(
+        {
+            "event": "packed",
+            "timestamp": delivery.packed_at,
+            "description": "Items packed and ready",
+            "completed": delivery.packed_at is not None,
+        }
+    )
 
     # Out for delivery
-    timeline.append({
-        "event": "out_for_delivery",
-        "timestamp": delivery.out_for_delivery_at,
-        "description": "Out for delivery",
-        "completed": delivery.out_for_delivery_at is not None
-    })
+    timeline.append(
+        {
+            "event": "out_for_delivery",
+            "timestamp": delivery.out_for_delivery_at,
+            "description": "Out for delivery",
+            "completed": delivery.out_for_delivery_at is not None,
+        }
+    )
 
     # Delivered or failed
     if delivery.status == DeliveryStatus.delivered:
-        timeline.append({
-            "event": "delivered",
-            "timestamp": delivery.delivered_at,
-            "description": "Delivered successfully",
-            "completed": True
-        })
+        timeline.append(
+            {
+                "event": "delivered",
+                "timestamp": delivery.delivered_at,
+                "description": "Delivered successfully",
+                "completed": True,
+            }
+        )
     elif delivery.status == DeliveryStatus.delivery_failed:
-        timeline.append({
-            "event": "delivery_failed",
-            "timestamp": delivery.delivery_failed_at,
-            "description": f"Delivery unsuccessful: {delivery.failure_reason or 'Unknown reason'}",
-            "completed": True
-        })
+        timeline.append(
+            {
+                "event": "delivery_failed",
+                "timestamp": delivery.delivery_failed_at,
+                "description": f"Delivery unsuccessful: {delivery.failure_reason or 'Unknown reason'}",
+                "completed": True,
+            }
+        )
     else:
-        timeline.append({
-            "event": "delivered",
-            "timestamp": None,
-            "description": "Awaiting delivery",
-            "completed": False
-        })
+        timeline.append(
+            {
+                "event": "delivered",
+                "timestamp": None,
+                "description": "Awaiting delivery",
+                "completed": False,
+            }
+        )
 
     return timeline
 
@@ -1099,7 +1136,12 @@ def _build_delivery_timeline(delivery: Delivery) -> list[dict]:
 # Patron Feedback
 # ============================================================================
 
-@router.post("/deliveries/{delivery_id}/feedback", response_model=DeliveryFeedbackResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/deliveries/{delivery_id}/feedback",
+    response_model=DeliveryFeedbackResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def submit_feedback(
     delivery_id: int,
     data: DeliveryFeedbackCreate,
@@ -1109,8 +1151,7 @@ async def submit_feedback(
     """Submit feedback for a delivery (patron-facing)."""
     # Verify patron owns this delivery
     enrollment_result = await db.execute(
-        select(HomeDeliveryEnrollment)
-        .where(HomeDeliveryEnrollment.patron_id == current_user.id)
+        select(HomeDeliveryEnrollment).where(HomeDeliveryEnrollment.patron_id == current_user.id)
     )
     enrollment = enrollment_result.scalar_one_or_none()
 
@@ -1118,20 +1159,14 @@ async def submit_feedback(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery not found")
 
     delivery_result = await db.execute(
-        select(Delivery)
-        .where(
-            Delivery.id == delivery_id,
-            Delivery.enrollment_id == enrollment.id
-        )
+        select(Delivery).where(Delivery.id == delivery_id, Delivery.enrollment_id == enrollment.id)
     )
     if not delivery_result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Delivery not found")
 
     try:
         feedback = await HomeDeliveryFeedbackService.submit_feedback(
-            db=db,
-            delivery_id=delivery_id,
-            data=data.model_dump()
+            db=db, delivery_id=delivery_id, data=data.model_dump()
         )
 
         return DeliveryFeedbackResponse.model_validate(feedback)
@@ -1150,7 +1185,7 @@ async def get_feedback_requiring_followup(
         .options(joinedload(DeliveryFeedback.follow_up_by))
         .where(
             DeliveryFeedback.requires_follow_up == True,
-            DeliveryFeedback.follow_up_completed == False
+            DeliveryFeedback.follow_up_completed == False,
         )
         .order_by(DeliveryFeedback.submitted_at.asc())
     )
@@ -1159,7 +1194,7 @@ async def get_feedback_requiring_followup(
     return [
         DeliveryFeedbackResponse(
             **{k: v for k, v in f.__dict__.items() if not k.startswith("_")},
-            follow_up_by_name=f.follow_up_by.full_name if f.follow_up_by else None
+            follow_up_by_name=f.follow_up_by.full_name if f.follow_up_by else None,
         )
         for f in feedbacks
     ]
@@ -1175,15 +1210,12 @@ async def complete_feedback_followup(
     """Complete follow-up for feedback."""
     try:
         feedback = await HomeDeliveryFeedbackService.complete_follow_up(
-            db=db,
-            feedback_id=feedback_id,
-            staff_id=staff_user.id,
-            notes=data.follow_up_notes
+            db=db, feedback_id=feedback_id, staff_id=staff_user.id, notes=data.follow_up_notes
         )
 
         return DeliveryFeedbackResponse(
             **{k: v for k, v in feedback.__dict__.items() if not k.startswith("_")},
-            follow_up_by_name=staff_user.full_name
+            follow_up_by_name=staff_user.full_name,
         )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
@@ -1193,15 +1225,17 @@ async def complete_feedback_followup(
 # Helper Functions
 # ============================================================================
 
+
 def _build_delivery_response(delivery: Delivery) -> DeliveryResponse:
     from sqlalchemy import inspect as sa_inspect
+
     patron = delivery.enrollment.patron if delivery.enrollment else None
     route = delivery.route
 
     # Check if feedback is loaded without triggering lazy load
     insp = sa_inspect(delivery)
     has_feedback = False
-    if 'feedback' in insp.dict:
+    if "feedback" in insp.dict:
         has_feedback = delivery.feedback is not None
 
     return DeliveryResponse(
@@ -1234,23 +1268,23 @@ def _build_delivery_response(delivery: Delivery) -> DeliveryResponse:
         patron_notes=delivery.patron_notes,
         volunteer_notes=delivery.volunteer_notes,
         has_feedback=has_feedback,
-        created_at=delivery.created_at
+        created_at=delivery.created_at,
     )
 
 
 def _build_delivery_detail_response(delivery: Delivery) -> DeliveryDetailResponse:
     base = _build_delivery_response(delivery)
 
-    items = [DeliveryItemResponse.model_validate(item) for item in delivery.items] if delivery.items else []
+    items = (
+        [DeliveryItemResponse.model_validate(item) for item in delivery.items]
+        if delivery.items
+        else []
+    )
     feedback = None
     if delivery.feedback:
         feedback = DeliveryFeedbackResponse.model_validate(delivery.feedback)
 
-    return DeliveryDetailResponse(
-        **base.model_dump(),
-        items=items,
-        feedback=feedback
-    )
+    return DeliveryDetailResponse(**base.model_dump(), items=items, feedback=feedback)
 
 
 def _build_route_response(route: DeliveryRoute) -> DeliveryRouteResponse:
@@ -1277,7 +1311,7 @@ def _build_route_response(route: DeliveryRoute) -> DeliveryRouteResponse:
         total_items=route.total_items,
         notes=route.notes,
         created_by_id=route.created_by_id,
-        created_at=route.created_at
+        created_at=route.created_at,
     )
 
 
@@ -1289,10 +1323,4 @@ def _build_route_detail_response(route: DeliveryRoute) -> DeliveryRouteDetailRes
         for d in sorted(route.deliveries, key=lambda x: x.route_order or 0):
             deliveries.append(_build_delivery_response(d))
 
-    return DeliveryRouteDetailResponse(
-        **base.model_dump(),
-        deliveries=deliveries
-    )
-
-
-
+    return DeliveryRouteDetailResponse(**base.model_dump(), deliveries=deliveries)
