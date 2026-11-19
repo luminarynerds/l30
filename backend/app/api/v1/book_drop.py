@@ -29,25 +29,50 @@ from ...core.branch_resolver import label_to_branch_id
 from ...core.shortcuts import get_or_404
 from ...core.exceptions import APIError
 from ...models.book_drop import (
-    BookDrop, BookDropStatus, CheckInSession, CheckInSessionStatus,
-    CheckInResult, CheckInResultStatus, CheckInStatistic,
-    CheckInException, ExceptionType, SIP2Device, SortDestination
+    BookDrop,
+    BookDropStatus,
+    CheckInSession,
+    CheckInSessionStatus,
+    CheckInResult,
+    CheckInResultStatus,
+    CheckInStatistic,
+    CheckInException,
+    ExceptionType,
+    SIP2Device,
+    SortDestination,
 )
 from ...models.user import User
 from ...models.catalog import CatalogItem
 from ...models.inventory import ItemCopy
 from ...schemas.book_drop import (
-    BookDropCreate, BookDropUpdate, BookDropResponse,
-    SIP2DeviceCreate, SIP2DeviceUpdate, SIP2DeviceResponse,
-    CheckInSessionCreate, CheckInSessionResponse, CheckInSessionSummary,
-    BatchCheckInItem, BatchCheckInRequest, SingleCheckInRequest,
-    CheckInResultResponse, BatchCheckInResponse,
-    BookDropCheckInRequest, BookDropCheckInResponse,
-    CheckInExceptionResponse, ResolveExceptionRequest,
-    CheckInStatisticResponse, StatisticsQuery, StatisticsSummary,
-    ConditionCheckRequest, ConditionCheckResponse,
-    FastProcessingScanRequest, FastProcessingResponse, DestinationSummary,
-    ClaimsReturnedResolution, DamageCheckRequirement
+    BookDropCreate,
+    BookDropUpdate,
+    BookDropResponse,
+    SIP2DeviceCreate,
+    SIP2DeviceUpdate,
+    SIP2DeviceResponse,
+    CheckInSessionCreate,
+    CheckInSessionResponse,
+    CheckInSessionSummary,
+    BatchCheckInItem,
+    BatchCheckInRequest,
+    SingleCheckInRequest,
+    CheckInResultResponse,
+    BatchCheckInResponse,
+    BookDropCheckInRequest,
+    BookDropCheckInResponse,
+    CheckInExceptionResponse,
+    ResolveExceptionRequest,
+    CheckInStatisticResponse,
+    StatisticsQuery,
+    StatisticsSummary,
+    ConditionCheckRequest,
+    ConditionCheckResponse,
+    FastProcessingScanRequest,
+    FastProcessingResponse,
+    DestinationSummary,
+    ClaimsReturnedResolution,
+    DamageCheckRequirement,
 )
 from ...services.book_drop_service import BookDropService
 from ...services.batch_checkin_service import BatchCheckInService
@@ -63,6 +88,7 @@ router = APIRouter(prefix="/book-drop", tags=["book-drop"])
 # =============================================================================
 # Book Drop Management
 # =============================================================================
+
 
 @router.post("/locations", response_model=BookDropResponse, status_code=status.HTTP_201_CREATED)
 async def create_book_drop(
@@ -111,8 +137,7 @@ async def create_book_drop(
     except Exception as e:
         logger.error(f"Failed to create book drop: {e}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to create book drop"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create book drop"
         ) from e
 
 
@@ -133,10 +158,7 @@ async def list_book_drops(
     """
     service = BookDropService(db)
     book_drops, total = await service.list_book_drops(
-        branch_location=branch_location,
-        status_filter=status_filter,
-        limit=limit,
-        offset=offset
+        branch_location=branch_location, status_filter=status_filter, limit=limit, offset=offset
     )
     return book_drops
 
@@ -152,10 +174,7 @@ async def get_book_drop(
     book_drop = await service.get_book_drop(book_drop_id)
 
     if not book_drop:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Book drop not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book drop not found")
 
     return book_drop
 
@@ -176,8 +195,7 @@ async def update_book_drop(
 
     try:
         book_drop = await service.update_book_drop(
-            book_drop_id,
-            **data.model_dump(exclude_unset=True)
+            book_drop_id, **data.model_dump(exclude_unset=True)
         )
         await db.commit()
 
@@ -189,8 +207,7 @@ async def update_book_drop(
     except Exception as e:
         logger.error(f"Failed to update book drop: {e}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to update book drop"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to update book drop"
         ) from e
 
 
@@ -209,22 +226,19 @@ async def delete_book_drop(
     book_drop = await service.get_book_drop(book_drop_id)
 
     if not book_drop:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Book drop not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book drop not found")
 
     # Check for active sessions
     result = await db.execute(
         select(CheckInSession).where(
             CheckInSession.book_drop_id == book_drop_id,
-            CheckInSession.status == CheckInSessionStatus.ACTIVE
+            CheckInSession.status == CheckInSessionStatus.ACTIVE,
         )
     )
     if result.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot delete book drop with active sessions"
+            detail="Cannot delete book drop with active sessions",
         )
 
     await db.delete(book_drop)
@@ -237,7 +251,10 @@ async def delete_book_drop(
 # Check-in Sessions
 # =============================================================================
 
-@router.post("/sessions", response_model=CheckInSessionResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/sessions", response_model=CheckInSessionResponse, status_code=status.HTTP_201_CREATED
+)
 async def start_checkin_session(
     data: CheckInSessionCreate,
     staff_user: User = Depends(require_staff),
@@ -256,7 +273,7 @@ async def start_checkin_session(
             staff=staff_user,
             branch_location=data.branch_location,
             book_drop_id=data.book_drop_id,
-            workstation_id=data.workstation_id
+            workstation_id=data.workstation_id,
         )
 
         # Handle manual backdating override
@@ -266,10 +283,7 @@ async def start_checkin_session(
 
         await db.commit()
 
-        logger.info(
-            f"Check-in session started: {session.session_code} "
-            f"by user {staff_user.id}"
-        )
+        logger.info(f"Check-in session started: {session.session_code} by user {staff_user.id}")
 
         return session
 
@@ -277,7 +291,7 @@ async def start_checkin_session(
         logger.error(f"Failed to start session: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to start check-in session"
+            detail="Failed to start check-in session",
         ) from e
 
 
@@ -310,17 +324,19 @@ async def list_sessions(
         if session.staff:
             staff_name = f"{session.staff.first_name} {session.staff.last_name}"
 
-        results.append(CheckInSessionSummary(
-            id=session.id,
-            session_code=session.session_code,
-            branch_id=session.branch_id,
-            branch_location=session.branch_location,
-            status=session.status,
-            started_at=session.started_at,
-            ended_at=session.ended_at,
-            total_items=session.total_items,
-            staff_name=staff_name
-        ))
+        results.append(
+            CheckInSessionSummary(
+                id=session.id,
+                session_code=session.session_code,
+                branch_id=session.branch_id,
+                branch_location=session.branch_location,
+                status=session.status,
+                started_at=session.started_at,
+                ended_at=session.ended_at,
+                total_items=session.total_items,
+                staff_name=staff_name,
+            )
+        )
 
     return results
 
@@ -357,10 +373,7 @@ async def get_session(
     session = await service.get_session(session_id)
 
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
 
     # Calculate success rate
     success_rate = None
@@ -384,7 +397,7 @@ async def get_session(
         holds_trapped=session.holds_trapped,
         transits_created=session.transits_created,
         exceptions_count=session.exceptions_count,
-        success_rate=success_rate
+        success_rate=success_rate,
     )
 
 
@@ -401,10 +414,7 @@ async def get_session_summary(
         summary = await batch_service.get_session_summary(session_id)
         return summary
     except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e)
-        ) from e
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 @router.post("/sessions/{session_id}/end", response_model=CheckInSessionResponse)
@@ -428,14 +438,14 @@ async def end_session(
     except Exception as e:
         logger.error(f"Failed to end session: {e}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to end session"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to end session"
         ) from e
 
 
 # =============================================================================
 # Check-in Operations
 # =============================================================================
+
 
 @router.post("/sessions/{session_id}/checkin", response_model=CheckInResultResponse)
 async def checkin_single_item(
@@ -454,16 +464,10 @@ async def checkin_single_item(
     # Get session
     session = await service.get_session(session_id)
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
 
     if session.status != CheckInSessionStatus.ACTIVE:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Session is not active"
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Session is not active")
 
     try:
         result = await service.process_checkin(
@@ -472,7 +476,7 @@ async def checkin_single_item(
             staff=staff_user,
             condition_status=data.condition_status,
             condition_notes=data.condition_notes,
-            override_backdate=data.override_backdate
+            override_backdate=data.override_backdate,
         )
         await db.commit()
 
@@ -523,14 +527,13 @@ async def checkin_single_item(
             condition_checked=result.condition_checked,
             condition_status=result.condition_status,
             exception_type=result.exception_type,
-            exception_message=result.exception_message
+            exception_message=result.exception_message,
         )
 
     except Exception as e:
         logger.error(f"Check-in failed for {data.barcode}: {e}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Check-in failed"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Check-in failed"
         ) from e
 
 
@@ -553,16 +556,10 @@ async def checkin_batch(
     # Get session
     session = await book_drop_service.get_session(session_id)
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
 
     if session.status != CheckInSessionStatus.ACTIVE:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Session is not active"
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Session is not active")
 
     try:
         result = await batch_service.process_batch(
@@ -570,34 +567,36 @@ async def checkin_batch(
             items=data.items,
             staff=staff_user,
             skip_condition_check=data.skip_condition_check,
-            override_backdate=data.override_backdate
+            override_backdate=data.override_backdate,
         )
 
         # Build response
         all_results = []
         for r in result.results:
-            all_results.append(CheckInResultResponse(
-                id=r.id,
-                barcode=r.barcode,
-                status=r.status,
-                item_copy_id=r.item_copy_id,
-                checkout_id=r.checkout_id,
-                sort_destination=r.sort_destination,
-                sort_bin=r.sort_bin,
-                hold_id=r.hold_id,
-                destination_branch_id=r.destination_branch_id,
-                destination_branch=r.destination_branch,
-                checked_in_at=r.checked_in_at,
-                effective_checkin_time=r.effective_checkin_time,
-                was_overdue=r.was_overdue,
-                overdue_days=r.overdue_days,
-                fine_amount=r.fine_amount or Decimal(0),
-                fine_waived_by_backdate=r.fine_waived_by_backdate,
-                condition_checked=r.condition_checked,
-                condition_status=r.condition_status,
-                exception_type=r.exception_type,
-                exception_message=r.exception_message
-            ))
+            all_results.append(
+                CheckInResultResponse(
+                    id=r.id,
+                    barcode=r.barcode,
+                    status=r.status,
+                    item_copy_id=r.item_copy_id,
+                    checkout_id=r.checkout_id,
+                    sort_destination=r.sort_destination,
+                    sort_bin=r.sort_bin,
+                    hold_id=r.hold_id,
+                    destination_branch_id=r.destination_branch_id,
+                    destination_branch=r.destination_branch,
+                    checked_in_at=r.checked_in_at,
+                    effective_checkin_time=r.effective_checkin_time,
+                    was_overdue=r.was_overdue,
+                    overdue_days=r.overdue_days,
+                    fine_amount=r.fine_amount or Decimal(0),
+                    fine_waived_by_backdate=r.fine_waived_by_backdate,
+                    condition_checked=r.condition_checked,
+                    condition_status=r.condition_status,
+                    exception_type=r.exception_type,
+                    exception_message=r.exception_message,
+                )
+            )
 
         # Categorize results for UI
         items_with_holds = [r for r in all_results if r.hold_id]
@@ -614,14 +613,13 @@ async def checkin_batch(
             results=all_results,
             items_with_holds=items_with_holds,
             items_for_transit=items_for_transit,
-            items_with_exceptions=items_with_exceptions
+            items_with_exceptions=items_with_exceptions,
         )
 
     except Exception as e:
         logger.error(f"Batch check-in failed: {e}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Batch check-in failed"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Batch check-in failed"
         ) from e
 
 
@@ -643,10 +641,7 @@ async def process_book_drop(
     # Get book drop
     book_drop = await book_drop_service.get_book_drop(data.book_drop_id)
     if not book_drop:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Book drop not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book drop not found")
 
     try:
         result = await batch_service.process_book_drop(
@@ -654,7 +649,7 @@ async def process_book_drop(
             items=data.items,
             staff=staff_user,
             apply_backdating=data.apply_backdating,
-            calculate_backdate_from=data.calculate_backdate_from
+            calculate_backdate_from=data.calculate_backdate_from,
         )
 
         # Build response
@@ -667,7 +662,81 @@ async def process_book_drop(
                 fines_waived_count += 1
                 fines_waived_amount += r.fine_amount or Decimal(0)
 
-            all_results.append(CheckInResultResponse(
+            all_results.append(
+                CheckInResultResponse(
+                    id=r.id,
+                    barcode=r.barcode,
+                    status=r.status,
+                    item_copy_id=r.item_copy_id,
+                    checkout_id=r.checkout_id,
+                    sort_destination=r.sort_destination,
+                    sort_bin=r.sort_bin,
+                    hold_id=r.hold_id,
+                    destination_branch_id=r.destination_branch_id,
+                    destination_branch=r.destination_branch,
+                    checked_in_at=r.checked_in_at,
+                    effective_checkin_time=r.effective_checkin_time,
+                    was_overdue=r.was_overdue,
+                    overdue_days=r.overdue_days,
+                    fine_amount=r.fine_amount or Decimal(0),
+                    fine_waived_by_backdate=r.fine_waived_by_backdate,
+                    condition_checked=r.condition_checked,
+                    condition_status=r.condition_status,
+                    exception_type=r.exception_type,
+                    exception_message=r.exception_message,
+                )
+            )
+
+        # Get session info
+        session = await book_drop_service.get_session(result.session_id)
+
+        return BookDropCheckInResponse(
+            book_drop_id=book_drop.id,
+            book_drop_name=book_drop.name,
+            session_id=result.session_id,
+            backdated_to=session.backdate_to if session else None,
+            fines_waived_count=fines_waived_count,
+            fines_waived_amount=fines_waived_amount,
+            processed_count=result.processed_count,
+            successful_count=result.successful_count,
+            holds_trapped=result.holds_trapped,
+            transits_created=result.transits_created,
+            exceptions_count=result.exceptions_count,
+            results=all_results,
+        )
+
+    except Exception as e:
+        logger.error(f"Book drop processing failed: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Book drop processing failed"
+        ) from e
+
+
+# =============================================================================
+# Session Results
+# =============================================================================
+
+
+@router.get("/sessions/{session_id}/results", response_model=list[CheckInResultResponse])
+async def get_session_results(
+    session_id: int,
+    status_filter: Optional[CheckInResultStatus] = Query(None, alias="status"),
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get check-in results for a session."""
+    service = BookDropService(db)
+    results = await service.get_session_results(
+        session_id=session_id, status_filter=status_filter, limit=limit, offset=offset
+    )
+
+    # Build response
+    response = []
+    for r in results:
+        response.append(
+            CheckInResultResponse(
                 id=r.id,
                 barcode=r.barcode,
                 status=r.status,
@@ -687,82 +756,9 @@ async def process_book_drop(
                 condition_checked=r.condition_checked,
                 condition_status=r.condition_status,
                 exception_type=r.exception_type,
-                exception_message=r.exception_message
-            ))
-
-        # Get session info
-        session = await book_drop_service.get_session(result.session_id)
-
-        return BookDropCheckInResponse(
-            book_drop_id=book_drop.id,
-            book_drop_name=book_drop.name,
-            session_id=result.session_id,
-            backdated_to=session.backdate_to if session else None,
-            fines_waived_count=fines_waived_count,
-            fines_waived_amount=fines_waived_amount,
-            processed_count=result.processed_count,
-            successful_count=result.successful_count,
-            holds_trapped=result.holds_trapped,
-            transits_created=result.transits_created,
-            exceptions_count=result.exceptions_count,
-            results=all_results
+                exception_message=r.exception_message,
+            )
         )
-
-    except Exception as e:
-        logger.error(f"Book drop processing failed: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Book drop processing failed"
-        ) from e
-
-
-# =============================================================================
-# Session Results
-# =============================================================================
-
-@router.get("/sessions/{session_id}/results", response_model=list[CheckInResultResponse])
-async def get_session_results(
-    session_id: int,
-    status_filter: Optional[CheckInResultStatus] = Query(None, alias="status"),
-    limit: int = Query(100, ge=1, le=500),
-    offset: int = Query(0, ge=0),
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get check-in results for a session."""
-    service = BookDropService(db)
-    results = await service.get_session_results(
-        session_id=session_id,
-        status_filter=status_filter,
-        limit=limit,
-        offset=offset
-    )
-
-    # Build response
-    response = []
-    for r in results:
-        response.append(CheckInResultResponse(
-            id=r.id,
-            barcode=r.barcode,
-            status=r.status,
-            item_copy_id=r.item_copy_id,
-            checkout_id=r.checkout_id,
-            sort_destination=r.sort_destination,
-            sort_bin=r.sort_bin,
-            hold_id=r.hold_id,
-            destination_branch_id=r.destination_branch_id,
-            destination_branch=r.destination_branch,
-            checked_in_at=r.checked_in_at,
-            effective_checkin_time=r.effective_checkin_time,
-            was_overdue=r.was_overdue,
-            overdue_days=r.overdue_days,
-            fine_amount=r.fine_amount or Decimal(0),
-            fine_waived_by_backdate=r.fine_waived_by_backdate,
-            condition_checked=r.condition_checked,
-            condition_status=r.condition_status,
-            exception_type=r.exception_type,
-            exception_message=r.exception_message
-        ))
 
     return response
 
@@ -770,6 +766,7 @@ async def get_session_results(
 # =============================================================================
 # Exceptions
 # =============================================================================
+
 
 @router.get("/exceptions", response_model=list[CheckInExceptionResponse])
 async def list_exceptions(
@@ -784,10 +781,7 @@ async def list_exceptions(
     """List check-in exceptions requiring attention."""
     batch_service = BatchCheckInService(db)
     exceptions, total = await batch_service.get_pending_exceptions(
-        branch_location=branch_location,
-        exception_type=exception_type,
-        limit=limit,
-        offset=offset
+        branch_location=branch_location, exception_type=exception_type, limit=limit, offset=offset
     )
     return exceptions
 
@@ -804,28 +798,23 @@ async def resolve_exception(
 
     try:
         exception = await batch_service.resolve_exception(
-            exception_id=exception_id,
-            staff=staff_user,
-            action_taken=data.action_taken
+            exception_id=exception_id, staff=staff_user, action_taken=data.action_taken
         )
         return exception
 
     except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e)
-        ) from e
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
     except Exception as e:
         logger.error(f"Failed to resolve exception: {e}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to resolve exception"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to resolve exception"
         ) from e
 
 
 # =============================================================================
 # Statistics
 # =============================================================================
+
 
 @router.get("/statistics", response_model=list[CheckInStatisticResponse])
 async def get_statistics(
@@ -842,7 +831,7 @@ async def get_statistics(
         start_date=start_date,
         end_date=end_date,
         branch_location=branch_location,
-        book_drop_id=book_drop_id
+        book_drop_id=book_drop_id,
     )
     return stats
 
@@ -858,9 +847,7 @@ async def get_statistics_summary(
     """Get summary statistics for a date range."""
     service = BookDropService(db)
     summary = await service.get_statistics_summary(
-        start_date=start_date,
-        end_date=end_date,
-        branch_location=branch_location
+        start_date=start_date, end_date=end_date, branch_location=branch_location
     )
 
     return StatisticsSummary(
@@ -878,7 +865,7 @@ async def get_statistics_summary(
         total_fines_waived=Decimal(str(summary.get("total_fines_waived", 0))),
         staff_checkins_pct=summary.get("staff_checkins_pct", 0),
         book_drop_checkins_pct=summary.get("book_drop_checkins_pct", 0),
-        self_service_checkins_pct=summary.get("self_service_checkins_pct", 0)
+        self_service_checkins_pct=summary.get("self_service_checkins_pct", 0),
     )
 
 
@@ -886,7 +873,10 @@ async def get_statistics_summary(
 # SIP2 Devices
 # =============================================================================
 
-@router.post("/sip2-devices", response_model=SIP2DeviceResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/sip2-devices", response_model=SIP2DeviceResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_sip2_device(
     data: SIP2DeviceCreate,
     staff_user: User = Depends(require_admin),
@@ -899,13 +889,11 @@ async def create_sip2_device(
     automated materials handling (AMH) systems.
     """
     # Check for duplicate device_id
-    existing = await db.execute(
-        select(SIP2Device).where(SIP2Device.device_id == data.device_id)
-    )
+    existing = await db.execute(select(SIP2Device).where(SIP2Device.device_id == data.device_id))
     if existing.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Device with ID '{data.device_id}' already exists"
+            detail=f"Device with ID '{data.device_id}' already exists",
         )
 
     device = SIP2Device(**data.model_dump())
@@ -939,10 +927,7 @@ async def get_sip2_device(
     device = await sip2_service.get_device(device_id)
 
     if not device:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Device not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Device not found")
 
     return device
 
@@ -959,10 +944,7 @@ async def update_sip2_device(
     device = await sip2_service.get_device(device_id)
 
     if not device:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Device not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Device not found")
 
     for key, value in data.model_dump(exclude_unset=True).items():
         setattr(device, key, value)
@@ -989,10 +971,7 @@ async def test_sip2_device(
     device = await sip2_service.get_device(device_id)
 
     if not device:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Device not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Device not found")
 
     try:
         online = await sip2_service.check_device_status(device)
@@ -1003,21 +982,18 @@ async def test_sip2_device(
             "online": online,
             "status": str(device.status),
             "last_communication": device.last_communication,
-            "error_message": device.error_message
+            "error_message": device.error_message,
         }
 
     except Exception as e:
         logger.error(f"SIP2 device test failed: {e}", exc_info=True)
-        return {
-            "device_id": device.device_id,
-            "online": False,
-            "error": str(e)
-        }
+        return {"device_id": device.device_id, "online": False, "error": str(e)}
 
 
 # =============================================================================
 # Fast Processing Endpoints
 # =============================================================================
+
 
 @router.post("/sessions/{session_id}/fast-scan", response_model=FastProcessingResponse)
 async def fast_processing_scan(
@@ -1042,16 +1018,10 @@ async def fast_processing_scan(
     # Get session
     session = await service.get_session(session_id)
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
 
     if session.status != CheckInSessionStatus.ACTIVE:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Session is not active"
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Session is not active")
 
     try:
         # Process check-in
@@ -1059,7 +1029,7 @@ async def fast_processing_scan(
             session=session,
             barcode=data.barcode,
             staff=staff_user,
-            condition_status=data.damage_status if data.check_damage else None
+            condition_status=data.damage_status if data.check_damage else None,
         )
         await db.commit()
 
@@ -1103,7 +1073,10 @@ async def fast_processing_scan(
         elif result.sort_destination == SortDestination.TRANSIT:
             sort_color = "blue"
             sort_sound = "transit"
-        elif result.sort_destination in [SortDestination.EXCEPTION, SortDestination.CONDITION_CHECK]:
+        elif result.sort_destination in [
+            SortDestination.EXCEPTION,
+            SortDestination.CONDITION_CHECK,
+        ]:
             sort_color = "red"
             sort_sound = "exception"
 
@@ -1112,10 +1085,11 @@ async def fast_processing_scan(
         summary = DestinationSummary(**summary_data)
 
         # Check if damage check is required
-        exceptions = await service._check_for_exceptions(
-            result.checkout,
-            result.item_copy
-        ) if result.checkout and result.item_copy else []
+        exceptions = (
+            await service._check_for_exceptions(result.checkout, result.item_copy)
+            if result.checkout and result.item_copy
+            else []
+        )
         requires_damage_check = service.should_prompt_damage_check(result, exceptions)
 
         return FastProcessingResponse(
@@ -1133,14 +1107,13 @@ async def fast_processing_scan(
             destination_summary=summary,
             patron_id=patron_id,
             patron_name=patron_name,
-            patron_holds_count=patron_holds_count
+            patron_holds_count=patron_holds_count,
         )
 
     except Exception as e:
         logger.error(f"Fast scan failed for {data.barcode}: {e}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Fast scan processing failed"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Fast scan processing failed"
         ) from e
 
 
@@ -1159,10 +1132,7 @@ async def get_destination_summary(
     session = await service.get_session(session_id)
 
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Session not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
 
     try:
         summary_data = await service.get_destination_summary(session_id)
@@ -1172,7 +1142,7 @@ async def get_destination_summary(
         logger.error(f"Failed to get destination summary: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to get destination summary"
+            detail="Failed to get destination summary",
         ) from e
 
 
@@ -1195,9 +1165,7 @@ async def resolve_claims_returned(
         result = await get_or_404(db, CheckInResult, result_id, "Check-in result not found")
 
         # Mark as resolved
-        await service.mark_claims_returned_resolved(
-            result, data.resolution_notes, staff_user
-        )
+        await service.mark_claims_returned_resolved(result, data.resolution_notes, staff_user)
         await db.commit()
 
         logger.info(f"Claims returned resolved for result {result_id}")
@@ -1210,11 +1178,13 @@ async def resolve_claims_returned(
         logger.error(f"Failed to resolve claims returned: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to resolve claims returned"
+            detail="Failed to resolve claims returned",
         ) from e
 
 
-@router.get("/check-in-results/{result_id}/damage-check-required", response_model=DamageCheckRequirement)
+@router.get(
+    "/check-in-results/{result_id}/damage-check-required", response_model=DamageCheckRequirement
+)
 async def get_damage_check_requirement(
     result_id: int,
     staff_user: User = Depends(require_staff),
@@ -1235,8 +1205,7 @@ async def get_damage_check_requirement(
 
         if not result:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Check-in result not found"
+                status_code=status.HTTP_404_NOT_FOUND, detail="Check-in result not found"
             )
 
         # Determine if damage check is needed
@@ -1249,7 +1218,10 @@ async def get_damage_check_requirement(
 
         # Check exceptions
         if result.exception_type:
-            if result.exception_type in [ExceptionType.DAMAGED_ITEM, ExceptionType.LOST_ITEM_RETURNED]:
+            if result.exception_type in [
+                ExceptionType.DAMAGED_ITEM,
+                ExceptionType.LOST_ITEM_RETURNED,
+            ]:
                 requires_check = True
                 reason = f"Item has {str(result.exception_type)} exception"
 
@@ -1258,7 +1230,7 @@ async def get_damage_check_requirement(
             barcode=result.barcode,
             requires_check=requires_check,
             reason=reason,
-            item_title=item_title
+            item_title=item_title,
         )
 
     except HTTPException:
@@ -1267,8 +1239,5 @@ async def get_damage_check_requirement(
         logger.error(f"Failed to check damage requirement: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to check damage requirement"
+            detail="Failed to check damage requirement",
         ) from e
-
-
-
