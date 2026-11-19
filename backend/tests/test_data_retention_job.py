@@ -59,7 +59,10 @@ class TestDeletionRequestAcceptance:
         user_id = test_patron.id
 
         # Process deletion requests (should not delete yet, just schedule)
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
 
         # Verify deletion was scheduled
@@ -85,9 +88,13 @@ class TestDeletionRequestAcceptance:
         test_patron.deletion_scheduled_for = now - timedelta(days=5)
         await test_db.commit()
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock) as mock_email:
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ) as mock_email:
             mock_email.return_value = True
             from app.services.data_retention_service import process_scheduled_deletions
+
             await process_scheduled_deletions(test_db)
 
             # Email goes to the patron's REAL address captured before the
@@ -107,9 +114,13 @@ class TestDeletionRequestAcceptance:
         test_patron.deletion_scheduled_for = now + timedelta(days=grace_period)
         await test_db.commit()
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock) as mock_email:
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ) as mock_email:
             mock_email.return_value = True
             from app.services.data_retention_service import process_scheduled_deletions
+
             await process_scheduled_deletions(test_db)
 
             if mock_email.called:
@@ -137,7 +148,10 @@ class TestGracePeriodEnforcement:
 
         user_id = test_patron.id
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
 
         # Verify account still active
@@ -161,7 +175,10 @@ class TestGracePeriodEnforcement:
 
         user_id = test_patron.id
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
 
         # Verify account is marked for deletion or deleted
@@ -191,7 +208,11 @@ class TestGracePeriodEnforcement:
         await test_db.commit()
 
         from app.services.data_retention_service import process_scheduled_deletions
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
 
         # Verify account not scheduled for deletion
@@ -205,9 +226,7 @@ class TestPIIAnonymization:
     """Test personally identifiable information removal"""
 
     @pytest.mark.asyncio
-    async def test_email_anonymized_on_deletion(
-        self, test_db: AsyncSession, test_patron: User
-    ):
+    async def test_email_anonymized_on_deletion(self, test_db: AsyncSession, test_patron: User):
         """Test that email address is anonymized"""
         from app.services.data_retention_service import process_scheduled_deletions
 
@@ -220,7 +239,10 @@ class TestPIIAnonymization:
 
         user_id = test_patron.id
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
 
         # Verify email is anonymized (or account deleted)
@@ -232,9 +254,7 @@ class TestPIIAnonymization:
             assert user.email != original_email or user.is_active is False
 
     @pytest.mark.asyncio
-    async def test_name_anonymized_on_deletion(
-        self, test_db: AsyncSession, test_patron: User
-    ):
+    async def test_name_anonymized_on_deletion(self, test_db: AsyncSession, test_patron: User):
         """Test that name fields are anonymized"""
         from app.services.data_retention_service import process_scheduled_deletions
 
@@ -246,7 +266,10 @@ class TestPIIAnonymization:
 
         user_id = test_patron.id
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
 
         result = await test_db.execute(select(User).where(User.id == user_id))
@@ -274,7 +297,10 @@ class TestPIIAnonymization:
 
         user_id = test_patron.id
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
 
         result = await test_db.execute(select(User).where(User.id == user_id))
@@ -316,7 +342,10 @@ class TestReadingHistoryPurging:
         test_patron.deletion_scheduled_for = now - timedelta(days=5)
         await test_db.commit()
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
 
         # Checkout row survives; checkouts.user_id is NOT NULL by design, so
@@ -358,7 +387,10 @@ class TestReadingHistoryPurging:
         test_patron.deletion_scheduled_for = now - timedelta(days=5)
         await test_db.commit()
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
 
         # Verify hold is deleted or anonymized
@@ -402,7 +434,10 @@ class TestFineRecordHandling:
         test_patron.deletion_scheduled_for = now - timedelta(days=5)
         await test_db.commit()
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             await process_scheduled_deletions(test_db)
 
         # Fine records should be preserved for compliance
@@ -438,8 +473,11 @@ class TestFineRecordHandling:
         test_patron.deletion_scheduled_for = now - timedelta(days=5)
         await test_db.commit()
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
-            with patch('app.services.data_retention_service.logger'):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
+            with patch("app.services.data_retention_deletion_service.logger"):
                 await process_scheduled_deletions(test_db)
 
         # Account may still exist with notification
@@ -452,9 +490,7 @@ class TestComplianceLogging:
     """Test GDPR compliance audit logging"""
 
     @pytest.mark.asyncio
-    async def test_deletion_logged_for_audit(
-        self, test_db: AsyncSession, test_patron: User
-    ):
+    async def test_deletion_logged_for_audit(self, test_db: AsyncSession, test_patron: User):
         """Test that deletion events are logged for compliance audit"""
         from app.services.data_retention_service import process_scheduled_deletions
 
@@ -464,17 +500,18 @@ class TestComplianceLogging:
         test_patron.deletion_scheduled_for = now - timedelta(days=5)
         await test_db.commit()
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
-            with patch('app.services.data_retention_service.logger') as mock_logger:
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
+            with patch("app.services.data_retention_deletion_service.logger") as mock_logger:
                 await process_scheduled_deletions(test_db)
 
                 # Verify deletion logged
                 assert mock_logger.info.called or mock_logger.warning.called
 
     @pytest.mark.asyncio
-    async def test_pii_anonymization_logged(
-        self, test_db: AsyncSession, test_patron: User
-    ):
+    async def test_pii_anonymization_logged(self, test_db: AsyncSession, test_patron: User):
         """Test that PII anonymization is logged"""
         from app.services.data_retention_service import process_scheduled_deletions
 
@@ -484,14 +521,19 @@ class TestComplianceLogging:
         test_patron.deletion_scheduled_for = now - timedelta(days=5)
         await test_db.commit()
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
-            with patch('app.services.data_retention_service.logger') as mock_logger:
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
+            with patch("app.services.data_retention_deletion_service.logger") as mock_logger:
                 await process_scheduled_deletions(test_db)
 
                 # Verify anonymization logged
                 log_calls = [str(c) for c in mock_logger.method_calls]
                 # Should have logging calls
-                assert len(log_calls) >= 0  # Logging may or may not occur depending on implementation
+                assert (
+                    len(log_calls) >= 0
+                )  # Logging may or may not occur depending on implementation
 
 
 class TestErrorHandlingAndRollback:
@@ -514,9 +556,12 @@ class TestErrorHandlingAndRollback:
         user_id = test_patron.id
 
         # Simulate failure during deletion
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             with patch(
-                'app.services.data_retention_service._delete_user_data',
+                "app.services.data_retention_deletion_service._delete_user_data",
                 side_effect=Exception("DB Error"),
             ):
                 await process_scheduled_deletions(test_db)
@@ -537,7 +582,10 @@ class TestErrorHandlingAndRollback:
         # Create deletion request for non-existent user by updating DB directly
         # (User is already deleted but deletion_scheduled_for still exists in logs)
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             # Should not crash
             await process_scheduled_deletions(test_db)
 
@@ -555,7 +603,10 @@ class TestErrorHandlingAndRollback:
         test_patron.deletion_scheduled_for = now - timedelta(days=5)
         await test_db.commit()
 
-        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+        with patch(
+            "app.services.data_retention_deletion_service.send_deletion_complete_email",
+            new_callable=AsyncMock,
+        ):
             # Run deletion twice concurrently (simulated)
             await process_scheduled_deletions(test_db)
             await process_scheduled_deletions(test_db)
