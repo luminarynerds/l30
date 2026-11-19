@@ -13,15 +13,29 @@ from ...core.content_i18n import translated
 from ...core.database import get_db
 from ...core.pagination_config import PaginationDefaults
 from ...core.rate_limit import limiter
-from ...models.room import (ReservationStatus, Room, RoomEquipment,
-                            RoomReservation, RoomType, RoomWaitlist)
+from ...models.room import (
+    ReservationStatus,
+    Room,
+    RoomEquipment,
+    RoomReservation,
+    RoomType,
+    RoomWaitlist,
+)
 from ...models.user import User, UserRole
-from ...schemas.room import (EquipmentResponse, ReservationBriefResponse,
-                             ReservationCreate, ReservationListResponse,
-                             ReservationResponse, RoomAvailabilityResponse,
-                             RoomAvailabilitySlot, RoomListResponse,
-                             RoomResponse, WaitlistCreate, WaitlistResponse,
-                             WaitlistListResponse)
+from ...schemas.room import (
+    EquipmentResponse,
+    ReservationBriefResponse,
+    ReservationCreate,
+    ReservationListResponse,
+    ReservationResponse,
+    RoomAvailabilityResponse,
+    RoomAvailabilitySlot,
+    RoomListResponse,
+    RoomResponse,
+    WaitlistCreate,
+    WaitlistResponse,
+    WaitlistListResponse,
+)
 from ...services import room_service
 from .auth import get_current_user, get_current_user_optional
 
@@ -33,6 +47,7 @@ router = APIRouter(prefix="/rooms", tags=["rooms"])
 # ============================================================================
 # Public Room Browsing
 # ============================================================================
+
 
 def _room_response(room: Room, lang: str | None = None) -> RoomResponse:
     resp = RoomResponse.model_validate(room)
@@ -52,7 +67,9 @@ async def list_rooms(
     amenity: str | None = Query(None, description="Required amenity"),
     lang: str | None = Query(None, max_length=10),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -71,7 +88,7 @@ async def list_rooms(
         except ValueError:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid room_type. Valid values: {[t.value for t in RoomType]}"
+                detail=f"Invalid room_type. Valid values: {[t.value for t in RoomType]}",
             ) from None
 
     if branch_id:
@@ -145,9 +162,7 @@ async def list_equipment(
 ):
     """Get all available equipment add-ons."""
     result = await db.execute(
-        select(RoomEquipment)
-        .where(RoomEquipment.is_active == True)
-        .order_by(RoomEquipment.name)
+        select(RoomEquipment).where(RoomEquipment.is_active == True).order_by(RoomEquipment.name)
     )
     equipment = result.scalars().all()
     return [EquipmentResponse.model_validate(e) for e in equipment]
@@ -189,22 +204,28 @@ async def get_multi_room_availability(
         start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD") from None
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD"
+        ) from None
 
     if end <= start:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="end_date must be after start_date")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="end_date must be after start_date"
+        )
 
     # Parse room IDs
     try:
         room_id_list = [int(rid.strip()) for rid in room_ids.split(",")]
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid room IDs format") from None
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid room IDs format"
+        ) from None
 
     # Validate limit on number of rooms
     if len(room_id_list) > 20:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot check availability for more than 20 rooms at once"
+            detail="Cannot check availability for more than 20 rooms at once",
         )
 
     # Validate date range (max 30 days for multi-room queries)
@@ -212,20 +233,21 @@ async def get_multi_room_availability(
     if date_diff > 30:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Date range cannot exceed 30 days for multi-room queries"
+            detail="Date range cannot exceed 30 days for multi-room queries",
         )
 
     today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
 
     # Validate dates
     if start < today:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot check availability for past dates")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot check availability for past dates",
+        )
 
     # Get all rooms
     rooms_result = await db.execute(
-        select(Room)
-        .where(Room.id.in_(room_id_list))
-        .where(Room.is_active == True)
+        select(Room).where(Room.id.in_(room_id_list)).where(Room.is_active == True)
     )
     rooms = {r.id: r for r in rooms_result.scalars().all()}
 
@@ -234,7 +256,7 @@ async def get_multi_room_availability(
     if missing_rooms:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Rooms not found: {', '.join(map(str, missing_rooms))}"
+            detail=f"Rooms not found: {', '.join(map(str, missing_rooms))}",
         )
 
     result_data = {}
@@ -269,11 +291,13 @@ async def get_multi_room_availability(
                 select(RoomReservation)
                 .where(RoomReservation.room_id == room_id)
                 .where(
-                    RoomReservation.status.in_([
-                        ReservationStatus.pending,
-                        ReservationStatus.confirmed,
-                        ReservationStatus.checked_in,
-                    ])
+                    RoomReservation.status.in_(
+                        [
+                            ReservationStatus.pending,
+                            ReservationStatus.confirmed,
+                            ReservationStatus.checked_in,
+                        ]
+                    )
                 )
                 .where(RoomReservation.start_time >= day_start)
                 .where(RoomReservation.start_time < day_end)
@@ -318,6 +342,7 @@ async def get_multi_room_availability(
 # Patron Reservation Management
 # ============================================================================
 
+
 @router.get("/my/reservations", response_model=ReservationListResponse)
 @limiter.limit("60/minute")
 async def get_my_reservations(
@@ -325,18 +350,16 @@ async def get_my_reservations(
     status_filter: str | None = Query(None, description="Filter by status"),
     upcoming_only: bool = Query(True, description="Only show upcoming reservations"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Get the current user's room reservations."""
-    query = (
-        select(RoomReservation)
-        .where(RoomReservation.patron_id == current_user.id)
-    )
-    count_query = (
-        select(func.count(RoomReservation.id))
-        .where(RoomReservation.patron_id == current_user.id)
+    query = select(RoomReservation).where(RoomReservation.patron_id == current_user.id)
+    count_query = select(func.count(RoomReservation.id)).where(
+        RoomReservation.patron_id == current_user.id
     )
 
     if status_filter:
@@ -347,7 +370,7 @@ async def get_my_reservations(
         except ValueError:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid status. Valid values: {[s.value for s in ReservationStatus]}"
+                detail=f"Invalid status. Valid values: {[s.value for s in ReservationStatus]}",
             ) from None
 
     if upcoming_only:
@@ -368,19 +391,19 @@ async def get_my_reservations(
 
     # Get room names
     room_ids = {r.room_id for r in reservations}
-    rooms_result = await db.execute(
-        select(Room).where(Room.id.in_(room_ids))
-    )
+    rooms_result = await db.execute(select(Room).where(Room.id.in_(room_ids)))
     rooms_map = {r.id: r for r in rooms_result.scalars().all()}
 
     items = []
     for r in reservations:
         room = rooms_map.get(r.room_id)
-        items.append(ReservationResponse(
-            **{k: v for k, v in r.__dict__.items() if not k.startswith("_")},
-            room_name=room.name if room else None,
-            patron_name=f"{current_user.first_name} {current_user.last_name}",
-        ))
+        items.append(
+            ReservationResponse(
+                **{k: v for k, v in r.__dict__.items() if not k.startswith("_")},
+                room_name=room.name if room else None,
+                patron_name=f"{current_user.first_name} {current_user.last_name}",
+            )
+        )
 
     return ReservationListResponse(
         items=items,
@@ -409,9 +432,7 @@ async def get_my_reservation(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     # Get room
-    room_result = await db.execute(
-        select(Room).where(Room.id == reservation.room_id)
-    )
+    room_result = await db.execute(select(Room).where(Room.id == reservation.room_id))
     room = room_result.scalar_one_or_none()
 
     return ReservationResponse(
@@ -449,7 +470,7 @@ async def update_my_reservation(
     if reservation.status not in [ReservationStatus.pending, ReservationStatus.confirmed]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Only pending or confirmed reservations can be modified"
+            detail="Only pending or confirmed reservations can be modified",
         )
 
     # Get room
@@ -469,7 +490,9 @@ async def update_my_reservation(
             db, room, new_start, new_end, current_user
         )
         if validation_errors:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="; ".join(validation_errors))
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="; ".join(validation_errors)
+            )
 
         # Check availability (excluding current reservation)
         is_available = await room_service.check_room_availability(
@@ -478,7 +501,7 @@ async def update_my_reservation(
         if not is_available:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="Room is not available for the requested time"
+                detail="Room is not available for the requested time",
             )
 
         reservation.start_time = new_start
@@ -497,7 +520,7 @@ async def update_my_reservation(
         if update_data.attendee_count > room.capacity:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Attendee count exceeds room capacity ({room.capacity})"
+                detail=f"Attendee count exceeds room capacity ({room.capacity})",
             )
         reservation.attendee_count = update_data.attendee_count
     if update_data.equipment_requested is not None:
@@ -514,7 +537,7 @@ async def update_my_reservation(
 
     logger.info(
         "Reservation updated by patron",
-        extra={"reservation_id": reservation_id, "patron_id": current_user.id}
+        extra={"reservation_id": reservation_id, "patron_id": current_user.id},
     )
 
     return ReservationResponse(
@@ -530,7 +553,9 @@ async def cancel_my_reservation(
     request: Request,
     reservation_id: int,
     reason: str | None = Query(None, max_length=500),
-    cancel_future: bool = Query(False, description="Cancel future occurrences of recurring reservation"),
+    cancel_future: bool = Query(
+        False, description="Cancel future occurrences of recurring reservation"
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -552,13 +577,11 @@ async def cancel_my_reservation(
     if reservation.status not in (ReservationStatus.pending, ReservationStatus.confirmed):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Only pending or confirmed reservations can be cancelled (current status: '{reservation.status}')"
+            detail=f"Only pending or confirmed reservations can be cancelled (current status: '{reservation.status}')",
         )
 
     # Get room for email
-    room_result = await db.execute(
-        select(Room).where(Room.id == reservation.room_id)
-    )
+    room_result = await db.execute(select(Room).where(Room.id == reservation.room_id))
     room = room_result.scalar_one_or_none()
 
     # Cancel the reservation
@@ -579,7 +602,7 @@ async def cancel_my_reservation(
 
     logger.info(
         "Reservation cancelled by patron",
-        extra={"reservation_id": reservation_id, "patron_id": current_user.id}
+        extra={"reservation_id": reservation_id, "patron_id": current_user.id},
     )
 
     return None
@@ -618,14 +641,12 @@ async def check_in_to_reservation(
     await db.refresh(reservation)
 
     # Get room
-    room_result = await db.execute(
-        select(Room).where(Room.id == reservation.room_id)
-    )
+    room_result = await db.execute(select(Room).where(Room.id == reservation.room_id))
     room = room_result.scalar_one_or_none()
 
     logger.info(
         "Patron checked in to reservation",
-        extra={"reservation_id": reservation_id, "patron_id": current_user.id}
+        extra={"reservation_id": reservation_id, "patron_id": current_user.id},
     )
 
     return ReservationResponse(
@@ -638,6 +659,7 @@ async def check_in_to_reservation(
 # ============================================================================
 # Waitlist Management
 # ============================================================================
+
 
 @router.post("/waitlist", response_model=WaitlistResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
@@ -654,7 +676,9 @@ async def join_waitlist(
     )
     room = room_result.scalar_one_or_none()
     if not room:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found or inactive")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Room not found or inactive"
+        )
 
     # Validate time range
     if waitlist_data.desired_end_time <= waitlist_data.desired_start_time:
@@ -665,14 +689,19 @@ async def join_waitlist(
         select(RoomReservation)
         .where(RoomReservation.room_id == waitlist_data.room_id)
         .where(RoomReservation.patron_id == current_user.id)
-        .where(RoomReservation.status.in_([ReservationStatus.confirmed, ReservationStatus.checked_in]))
+        .where(
+            RoomReservation.status.in_([ReservationStatus.confirmed, ReservationStatus.checked_in])
+        )
         .where(
             RoomReservation.start_time < waitlist_data.desired_end_time,
             RoomReservation.end_time > waitlist_data.desired_start_time,
         )
     )
     if conflict_result.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You already have a confirmed reservation at this time")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You already have a confirmed reservation at this time",
+        )
 
     # Create waitlist entry
     waitlist_entry = await room_service.add_to_waitlist(
@@ -691,7 +720,7 @@ async def join_waitlist(
 
     logger.info(
         "Patron added to waitlist",
-        extra={"room_id": room.id, "patron_id": current_user.id, "position": position}
+        extra={"room_id": room.id, "patron_id": current_user.id, "position": position},
     )
 
     response_data = WaitlistResponse.model_validate(waitlist_entry)
@@ -704,7 +733,9 @@ async def join_waitlist(
 async def get_my_waitlist(
     request: Request,
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -718,8 +749,8 @@ async def get_my_waitlist(
     total = count_result.scalar() or 0
 
     # Get paginated results (only pending and notified)
-    query = (query
-        .where(RoomWaitlist.status.in_(["pending", "notified"]))
+    query = (
+        query.where(RoomWaitlist.status.in_(["pending", "notified"]))
         .order_by(RoomWaitlist.created_at.desc())
         .limit(per_page)
         .offset((page - 1) * per_page)
@@ -761,20 +792,23 @@ async def remove_from_waitlist(
     )
     waitlist_entry = result.scalar_one_or_none()
     if not waitlist_entry:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Waitlist entry not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Waitlist entry not found"
+        )
 
     await db.delete(waitlist_entry)
     await db.commit()
 
     logger.info(
         "Patron removed from waitlist",
-        extra={"room_id": waitlist_entry.room_id, "patron_id": current_user.id}
+        extra={"room_id": waitlist_entry.room_id, "patron_id": current_user.id},
     )
 
 
 # ============================================================================
 # Room-specific routes (/{room_id} must come after all literal paths)
 # ============================================================================
+
 
 @router.get("/{room_id}", response_model=RoomResponse)
 @limiter.limit("120/minute")
@@ -785,9 +819,7 @@ async def get_room(
     db: AsyncSession = Depends(get_db),
 ):
     """Get details for a specific room."""
-    result = await db.execute(
-        select(Room).where(Room.id == room_id).where(Room.is_active == True)
-    )
+    result = await db.execute(select(Room).where(Room.id == room_id).where(Room.is_active == True))
     room = result.scalar_one_or_none()
     if not room:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
@@ -812,17 +844,20 @@ async def get_room_availability(
     try:
         check_date = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD") from None
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD"
+        ) from None
 
     # Check date is not in the past
     today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     if check_date < today:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot check availability for past dates")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot check availability for past dates",
+        )
 
     # Get room
-    result = await db.execute(
-        select(Room).where(Room.id == room_id).where(Room.is_active == True)
-    )
+    result = await db.execute(select(Room).where(Room.id == room_id).where(Room.is_active == True))
     room = result.scalar_one_or_none()
     if not room:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
@@ -832,7 +867,7 @@ async def get_room_availability(
     if check_date > max_date:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot check availability more than {room.advance_booking_days} days in advance"
+            detail=f"Cannot check availability more than {room.advance_booking_days} days in advance",
         )
 
     # Get available slots
@@ -846,11 +881,13 @@ async def get_room_availability(
         select(RoomReservation)
         .where(RoomReservation.room_id == room_id)
         .where(
-            RoomReservation.status.in_([
-                ReservationStatus.pending,
-                ReservationStatus.confirmed,
-                ReservationStatus.checked_in,
-            ])
+            RoomReservation.status.in_(
+                [
+                    ReservationStatus.pending,
+                    ReservationStatus.confirmed,
+                    ReservationStatus.checked_in,
+                ]
+            )
         )
         .where(RoomReservation.start_time >= day_start)
         .where(RoomReservation.start_time < day_end)
@@ -897,15 +934,15 @@ async def get_room_availability_week(
     try:
         check_date = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD") from None
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD"
+        ) from None
 
     today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     if check_date < today:
         check_date = today
 
-    result = await db.execute(
-        select(Room).where(Room.id == room_id).where(Room.is_active == True)
-    )
+    result = await db.execute(select(Room).where(Room.id == room_id).where(Room.is_active == True))
     room = result.scalar_one_or_none()
     if not room:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
@@ -928,11 +965,13 @@ async def get_room_availability_week(
             select(RoomReservation)
             .where(RoomReservation.room_id == room_id)
             .where(
-                RoomReservation.status.in_([
-                    ReservationStatus.pending,
-                    ReservationStatus.confirmed,
-                    ReservationStatus.checked_in,
-                ])
+                RoomReservation.status.in_(
+                    [
+                        ReservationStatus.pending,
+                        ReservationStatus.confirmed,
+                        ReservationStatus.checked_in,
+                    ]
+                )
             )
             .where(RoomReservation.start_time >= day_start)
             .where(RoomReservation.start_time < day_end)
@@ -968,12 +1007,16 @@ async def get_room_availability_week(
     return availability_list
 
 
-
 # ============================================================================
 # Reservation Booking (Authenticated)
 # ============================================================================
 
-@router.post("/{room_id}/reservations", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
+
+@router.post(
+    "/{room_id}/reservations",
+    response_model=ReservationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("10/minute")
 async def create_reservation(
     request: Request,
@@ -995,10 +1038,7 @@ async def create_reservation(
 
     # Get room with lock to prevent race conditions
     result = await db.execute(
-        select(Room)
-        .where(Room.id == room_id)
-        .where(Room.is_active == True)
-        .with_for_update()
+        select(Room).where(Room.id == room_id).where(Room.is_active == True).with_for_update()
     )
     room = result.scalar_one_or_none()
     if not room:
@@ -1009,13 +1049,15 @@ async def create_reservation(
         db, room, reservation_in.start_time, reservation_in.end_time, current_user
     )
     if validation_errors:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="; ".join(validation_errors))
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="; ".join(validation_errors)
+        )
 
     # Check attendee count
     if reservation_in.attendee_count > room.capacity:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Attendee count ({reservation_in.attendee_count}) exceeds room capacity ({room.capacity})"
+            detail=f"Attendee count ({reservation_in.attendee_count}) exceeds room capacity ({room.capacity})",
         )
 
     # Require meeting-room policy acknowledgement when room is approval-gated
@@ -1051,7 +1093,7 @@ async def create_reservation(
         )
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"Room is not available for the requested time. {len(conflicts)} conflicting reservation(s) found."
+            detail=f"Room is not available for the requested time. {len(conflicts)} conflicting reservation(s) found.",
         )
 
     # Create reservation
@@ -1097,7 +1139,7 @@ async def create_reservation(
             "room_id": room_id,
             "patron_id": current_user.id,
             "status": str(reservation.status),
-        }
+        },
     )
 
     return ReservationResponse(
@@ -1105,6 +1147,7 @@ async def create_reservation(
         room_name=room.name,
         patron_name=f"{current_user.first_name} {current_user.last_name}",
     )
+
 
 @router.get("/{room_id}/availability/range", response_model=list[RoomAvailabilityResponse])
 @limiter.limit("30/minute")
@@ -1124,38 +1167,42 @@ async def get_room_availability_range(
         start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD") from None
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD"
+        ) from None
 
     if end <= start:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="end_date must be after start_date")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="end_date must be after start_date"
+        )
 
     # Validate date range is not too large (max 90 days)
     date_diff = (end - start).days
     if date_diff > 90:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Date range cannot exceed 90 days"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Date range cannot exceed 90 days"
         )
 
     today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
 
     # Get room
-    result = await db.execute(
-        select(Room).where(Room.id == room_id).where(Room.is_active == True)
-    )
+    result = await db.execute(select(Room).where(Room.id == room_id).where(Room.is_active == True))
     room = result.scalar_one_or_none()
     if not room:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
 
     # Validate dates are within advance booking limit
     if start < today:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot check availability for past dates")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot check availability for past dates",
+        )
 
     max_date = today + timedelta(days=room.advance_booking_days)
     if start > max_date:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot check availability more than {room.advance_booking_days} days in advance"
+            detail=f"Cannot check availability more than {room.advance_booking_days} days in advance",
         )
 
     availability_list = []
@@ -1178,11 +1225,13 @@ async def get_room_availability_range(
             select(RoomReservation)
             .where(RoomReservation.room_id == room_id)
             .where(
-                RoomReservation.status.in_([
-                    ReservationStatus.pending,
-                    ReservationStatus.confirmed,
-                    ReservationStatus.checked_in,
-                ])
+                RoomReservation.status.in_(
+                    [
+                        ReservationStatus.pending,
+                        ReservationStatus.confirmed,
+                        ReservationStatus.checked_in,
+                    ]
+                )
             )
             .where(RoomReservation.start_time >= day_start)
             .where(RoomReservation.start_time < day_end)
@@ -1218,5 +1267,3 @@ async def get_room_availability_range(
         current_date += timedelta(days=1)
 
     return availability_list
-
-
