@@ -14,6 +14,7 @@ rather than a runtime test: app/tests/conftest.py uses
 ``Base.metadata.create_all`` (not alembic), so there is no migration-test
 harness in this tree. The migration itself is exercised on deploy.
 """
+
 from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock
@@ -34,7 +35,9 @@ from app.models.user import User, UserRole
 # ---------------------------------------------------------------------------
 
 
-def _user(role: UserRole, *, school_id: int | None = None, custom_fields: str | None = None) -> User:
+def _user(
+    role: UserRole, *, school_id: int | None = None, custom_fields: str | None = None
+) -> User:
     u = MagicMock(spec=User)
     u.id = 1
     u.role = role
@@ -193,13 +196,13 @@ async def test_require_dep_patron_denied():
 # PATCH /staff/patrons/{patron_id}/teacher-card
 # ---------------------------------------------------------------------------
 #
-# The endpoint is registered on staff/patron_operations.py. We test its core logic by
-# importing it directly and providing mocked dependencies.
+# The endpoint lives in staff/patron_ops_profile_routes.py (included by staff/patron_operations.py).
+# We test its core logic by importing it directly and providing mocked dependencies.
 
 
 @pytest.mark.asyncio
 async def test_teacher_card_grant_sets_role_and_school():
-    from app.api.v1.staff.patron_operations import update_teacher_card, TeacherCardUpdate
+    from app.api.v1.staff.patron_ops_profile_routes import update_teacher_card, TeacherCardUpdate
     from app.models.outreach import OutreachPartner
 
     patron = MagicMock(spec=User)
@@ -220,7 +223,7 @@ async def test_teacher_card_grant_sets_role_and_school():
     db.add = MagicMock()
 
     # get_or_404 is imported into the module's namespace; patch there.
-    import app.api.v1.staff.patron_operations as staff_main
+    import app.api.v1.staff.patron_ops_profile_routes as staff_main
 
     original_get_or_404 = staff_main.get_or_404
     staff_main.get_or_404 = AsyncMock(return_value=patron)
@@ -246,7 +249,7 @@ async def test_teacher_card_grant_sets_role_and_school():
 
 @pytest.mark.asyncio
 async def test_teacher_card_revoke_returns_user_to_patron():
-    from app.api.v1.staff.patron_operations import update_teacher_card, TeacherCardUpdate
+    from app.api.v1.staff.patron_ops_profile_routes import update_teacher_card, TeacherCardUpdate
 
     patron = MagicMock(spec=User)
     patron.id = 42
@@ -262,7 +265,7 @@ async def test_teacher_card_revoke_returns_user_to_patron():
     db.refresh = AsyncMock()
     db.add = MagicMock()
 
-    import app.api.v1.staff.patron_operations as staff_main
+    import app.api.v1.staff.patron_ops_profile_routes as staff_main
 
     original_get_or_404 = staff_main.get_or_404
     staff_main.get_or_404 = AsyncMock(return_value=patron)
@@ -285,7 +288,7 @@ async def test_teacher_card_revoke_returns_user_to_patron():
 
 @pytest.mark.asyncio
 async def test_teacher_card_grant_unknown_school_404():
-    from app.api.v1.staff.patron_operations import update_teacher_card, TeacherCardUpdate
+    from app.api.v1.staff.patron_ops_profile_routes import update_teacher_card, TeacherCardUpdate
 
     patron = MagicMock(spec=User)
     patron.id = 42
@@ -301,7 +304,7 @@ async def test_teacher_card_grant_unknown_school_404():
     db.refresh = AsyncMock()
     db.add = MagicMock()
 
-    import app.api.v1.staff.patron_operations as staff_main
+    import app.api.v1.staff.patron_ops_profile_routes as staff_main
 
     original_get_or_404 = staff_main.get_or_404
     staff_main.get_or_404 = AsyncMock(return_value=patron)
@@ -358,7 +361,9 @@ async def test_teacher_gets_100_checkout_limit_when_no_age_override():
     original_features_method = feat_mod.OrganizationFeaturesService.get_or_create_features
 
     age_mod.get_age_group_checkout_limit = lambda u, f: None
-    feat_mod.OrganizationFeaturesService.get_or_create_features = AsyncMock(return_value=MagicMock())
+    feat_mod.OrganizationFeaturesService.get_or_create_features = AsyncMock(
+        return_value=MagicMock()
+    )
     auth_mod.get_user_role_settings = AsyncMock(return_value=role_settings)
 
     try:
