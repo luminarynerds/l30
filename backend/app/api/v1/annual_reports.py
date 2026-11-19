@@ -49,7 +49,7 @@ router = APIRouter(prefix="/annual-reports", tags=["annual-reports"])
 
 
 def _status_str(s) -> str:
-    return s.value if hasattr(s, 'value') else str(s) if s else "draft"
+    return s.value if hasattr(s, "value") else str(s) if s else "draft"
 
 
 def _money(value) -> float:
@@ -66,8 +66,8 @@ def _money(value) -> float:
 # Schema Classes
 # ==========================================
 
-class AnnualReportBase(BaseModel):
 
+class AnnualReportBase(BaseModel):
     fiscal_year: int = Field(..., ge=2000, le=2099)
     state_code: str = Field(..., min_length=2, max_length=2)
     library_name: str = Field(..., min_length=1)
@@ -78,9 +78,7 @@ class AnnualReportCreate(AnnualReportBase):
     pass
 
 
-
 class AnnualReportResponse(AnnualReportBase):
-
     id: int
     status: str
     is_validated: bool
@@ -92,7 +90,6 @@ class AnnualReportResponse(AnnualReportBase):
 
 
 class ReportListItem(BaseModel):
-
     id: int
     fiscal_year: int
     state_code: str
@@ -104,7 +101,6 @@ class ReportListItem(BaseModel):
 
 
 class ReportListResponse(BaseModel):
-
     reports: List[ReportListItem]
     count: int
 
@@ -112,6 +108,7 @@ class ReportListResponse(BaseModel):
 # ==========================================
 # REPORT GENERATION
 # ==========================================
+
 
 @router.post(
     "/generate",
@@ -124,7 +121,9 @@ class ReportListResponse(BaseModel):
 async def generate_annual_report(
     request: Request,
     fiscal_year: int = Query(..., ge=2000, le=2099, description="Fiscal year (e.g., 2025)"),
-    state_code: str = Query(..., min_length=2, max_length=2, description="State code (e.g., CA, TX)"),
+    state_code: str = Query(
+        ..., min_length=2, max_length=2, description="State code (e.g., CA, TX)"
+    ),
     library_name: str = Query(..., min_length=1, description="Library name"),
     library_id: Optional[str] = Query(None, description="Optional state library ID"),
     db: AsyncSession = Depends(get_db),
@@ -188,6 +187,7 @@ async def generate_annual_report(
 # REPORT RETRIEVAL
 # ==========================================
 
+
 @router.get(
     "/{report_id}",
     summary="Get Annual Report",
@@ -237,7 +237,9 @@ async def get_annual_report(
             "checkouts_by_item_type": report.checkouts_by_item_type,
             "total_holds_placed": report.total_holds_placed,
             "total_holds_filled": report.total_holds_filled,
-            "collection_turnover_rate": float(report.collection_turnover_rate) if report.collection_turnover_rate else None,
+            "collection_turnover_rate": float(report.collection_turnover_rate)
+            if report.collection_turnover_rate
+            else None,
             # Patron
             "total_registered_patrons": report.total_registered_patrons,
             "active_patrons": report.active_patrons,
@@ -252,11 +254,15 @@ async def get_annual_report(
             "items_added_during_year": report.items_added_during_year,
             "items_withdrawn_during_year": report.items_withdrawn_during_year,
             "electronic_titles": report.electronic_titles,
-            "total_collection_value": float(report.total_collection_value) if report.total_collection_value else None,
+            "total_collection_value": float(report.total_collection_value)
+            if report.total_collection_value
+            else None,
             # Programs
             "total_programs_offered": report.total_programs_offered,
             "total_program_attendance": report.total_program_attendance,
-            "avg_attendance_per_program": float(report.avg_attendance_per_program) if report.avg_attendance_per_program else None,
+            "avg_attendance_per_program": float(report.avg_attendance_per_program)
+            if report.avg_attendance_per_program
+            else None,
             # Facility
             "total_hours_open_per_year": report.total_hours_open_per_year,
             "days_open_per_week": report.days_open_per_week,
@@ -266,23 +272,39 @@ async def get_annual_report(
             "public_computer_stations": report.public_computer_stations,
             "wifi_enabled": report.wifi_enabled,
             # Financial
-            "total_operating_revenue": float(report.total_operating_revenue) if report.total_operating_revenue else None,
-            "total_operating_expenditure": float(report.total_operating_expenditure) if report.total_operating_expenditure else None,
-            "personnel_expenditure": float(report.personnel_expenditure) if report.personnel_expenditure else None,
+            "total_operating_revenue": float(report.total_operating_revenue)
+            if report.total_operating_revenue
+            else None,
+            "total_operating_expenditure": float(report.total_operating_expenditure)
+            if report.total_operating_expenditure
+            else None,
+            "personnel_expenditure": float(report.personnel_expenditure)
+            if report.personnel_expenditure
+            else None,
             # Staff
             "total_staff_fte": float(report.total_staff_fte) if report.total_staff_fte else None,
             # Visitor
             "total_library_visits": report.total_library_visits,
             "reference_questions_answered": report.reference_questions_answered,
             # Year-over-year
-            "checkout_growth_percent": float(report.checkout_growth_percent) if report.checkout_growth_percent else None,
-            "patron_growth_percent": float(report.patron_growth_percent) if report.patron_growth_percent else None,
-            "visit_growth_percent": float(report.visit_growth_percent) if report.visit_growth_percent else None,
+            "checkout_growth_percent": float(report.checkout_growth_percent)
+            if report.checkout_growth_percent
+            else None,
+            "patron_growth_percent": float(report.patron_growth_percent)
+            if report.patron_growth_percent
+            else None,
+            "visit_growth_percent": float(report.visit_growth_percent)
+            if report.visit_growth_percent
+            else None,
             # Website traffic (Umami)
             "website_traffic": (report.additional_metrics or {}).get("website_traffic"),
             "generated_at": report.generated_at.isoformat(),
-            "last_modified_at": report.last_modified_at.isoformat() if report.last_modified_at else None,
-            "submitted_to_state_at": report.submitted_to_state_at.isoformat() if report.submitted_to_state_at else None,
+            "last_modified_at": report.last_modified_at.isoformat()
+            if report.last_modified_at
+            else None,
+            "submitted_to_state_at": report.submitted_to_state_at.isoformat()
+            if report.submitted_to_state_at
+            else None,
             "submission_status": report.submission_status,
         }
 
@@ -299,6 +321,7 @@ async def get_annual_report(
 # ==========================================
 # REPORT LISTING
 # ==========================================
+
 
 @router.get(
     "",
@@ -340,7 +363,9 @@ async def list_annual_reports(
                     "status": _status_str(r.status),
                     "is_validated": r.is_validated,
                     "generated_at": r.generated_at.isoformat(),
-                    "submitted_to_state_at": r.submitted_to_state_at.isoformat() if r.submitted_to_state_at else None,
+                    "submitted_to_state_at": r.submitted_to_state_at.isoformat()
+                    if r.submitted_to_state_at
+                    else None,
                 }
                 for r in reports
             ],
@@ -360,6 +385,7 @@ async def list_annual_reports(
 # ==========================================
 # VALIDATION
 # ==========================================
+
 
 @router.post(
     "/{report_id}/validate",
@@ -404,6 +430,7 @@ async def validate_annual_report(
 # ==========================================
 # DIRECTOR FINANCE ENTRY
 # ==========================================
+
 
 @router.patch(
     "/{report_id}/finance",
@@ -580,8 +607,7 @@ async def enter_annual_report_electronic_circulation(
 
         await db.flush()
         logger.info(
-            f"Third-party e-circ entered for annual report {report_id} "
-            f"by user {current_user.id}"
+            f"Third-party e-circ entered for annual report {report_id} by user {current_user.id}"
         )
 
         return ElectronicCirculationResponse(
@@ -608,6 +634,7 @@ async def enter_annual_report_electronic_circulation(
 # ==========================================
 # CERTIFICATION
 # ==========================================
+
 
 @router.post(
     "/{report_id}/certify",
@@ -764,6 +791,7 @@ async def reconcile_annual_report(
 # EXPORT
 # ==========================================
 
+
 @router.get(
     "/{report_id}/export/excel",
     summary="Export as Excel",
@@ -804,83 +832,97 @@ async def export_annual_report_excel(
         section_fill = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
         section_font = Font(bold=True, size=11)
         border = Border(
-            left=Side(style='thin'), right=Side(style='thin'),
-            top=Side(style='thin'), bottom=Side(style='thin')
+            left=Side(style="thin"),
+            right=Side(style="thin"),
+            top=Side(style="thin"),
+            bottom=Side(style="thin"),
         )
 
         # Title section
-        ws.merge_cells('A1:B1')
-        title_cell = ws['A1']
+        ws.merge_cells("A1:B1")
+        title_cell = ws["A1"]
         title_cell.value = f"Annual Report - {report.library_name}"
         title_cell.font = Font(bold=True, size=14)
         title_cell.fill = header_fill
         title_cell.font = header_font
-        title_cell.alignment = Alignment(horizontal='center')
+        title_cell.alignment = Alignment(horizontal="center")
 
-        ws.merge_cells('A2:B2')
-        subtitle_cell = ws['A2']
+        ws.merge_cells("A2:B2")
+        subtitle_cell = ws["A2"]
         subtitle_cell.value = f"Fiscal Year {report.fiscal_year} - {report.state_code}"
         subtitle_cell.font = Font(bold=True, size=11)
-        subtitle_cell.alignment = Alignment(horizontal='center')
+        subtitle_cell.alignment = Alignment(horizontal="center")
 
         row = 4
 
         # Helper function to add section
         def add_section(title, data_dict):
             nonlocal row
-            ws.merge_cells(f'A{row}:B{row}')
-            section_cell = ws[f'A{row}']
+            ws.merge_cells(f"A{row}:B{row}")
+            section_cell = ws[f"A{row}"]
             section_cell.value = title
             section_cell.font = section_font
             section_cell.fill = section_fill
             row += 1
 
             for label, value in data_dict.items():
-                ws[f'A{row}'] = label
-                ws[f'B{row}'] = value if value is not None else 0
-                ws[f'A{row}'].border = border
-                ws[f'B{row}'].border = border
+                ws[f"A{row}"] = label
+                ws[f"B{row}"] = value if value is not None else 0
+                ws[f"A{row}"].border = border
+                ws[f"B{row}"].border = border
                 row += 1
             row += 1
 
         # Add all sections
-        add_section("Circulation Statistics", {
-            "Total Checkouts": report.total_checkouts,
-            "Total Renewals": report.total_renewals,
-            "Total Returns": report.total_returns,
-            "Total Holds Placed": report.total_holds_placed,
-            "Total Holds Filled": report.total_holds_filled,
-            "Items Loaned to Other Libraries": report.items_loaned_to_other_libraries,
-            "Items Borrowed from Other Libraries": report.items_borrowed_from_other_libraries,
-        })
+        add_section(
+            "Circulation Statistics",
+            {
+                "Total Checkouts": report.total_checkouts,
+                "Total Renewals": report.total_renewals,
+                "Total Returns": report.total_returns,
+                "Total Holds Placed": report.total_holds_placed,
+                "Total Holds Filled": report.total_holds_filled,
+                "Items Loaned to Other Libraries": report.items_loaned_to_other_libraries,
+                "Items Borrowed from Other Libraries": report.items_borrowed_from_other_libraries,
+            },
+        )
 
-        add_section("Patron Statistics", {
-            "Total Registered Patrons": report.total_registered_patrons,
-            "Active Patrons": report.active_patrons,
-            "New Patrons Registered": report.new_patrons_registered,
-            "Resident Patrons": report.resident_patrons,
-            "Non-Resident Patrons": report.non_resident_patrons,
-        })
+        add_section(
+            "Patron Statistics",
+            {
+                "Total Registered Patrons": report.total_registered_patrons,
+                "Active Patrons": report.active_patrons,
+                "New Patrons Registered": report.new_patrons_registered,
+                "Resident Patrons": report.resident_patrons,
+                "Non-Resident Patrons": report.non_resident_patrons,
+            },
+        )
 
-        add_section("Collection Statistics", {
-            "Total Items Owned": report.total_items_owned,
-            "Total Titles Owned": report.total_titles_owned,
-            "Items Added During Year": report.items_added_during_year,
-            "Items Withdrawn During Year": report.items_withdrawn_during_year,
-        })
+        add_section(
+            "Collection Statistics",
+            {
+                "Total Items Owned": report.total_items_owned,
+                "Total Titles Owned": report.total_titles_owned,
+                "Items Added During Year": report.items_added_during_year,
+                "Items Withdrawn During Year": report.items_withdrawn_during_year,
+            },
+        )
 
         cap_rev = report.capital_revenue or {}
-        add_section("Financial Statistics", {
-            "Capital Outlay": report.capital_outlay,
-            "Capital Revenue - Local": cap_rev.get("local"),
-            "Capital Revenue - State": cap_rev.get("state"),
-            "Capital Revenue - Federal": cap_rev.get("federal"),
-            "Capital Revenue - Other": cap_rev.get("other"),
-        })
+        add_section(
+            "Financial Statistics",
+            {
+                "Capital Outlay": report.capital_outlay,
+                "Capital Revenue - Local": cap_rev.get("local"),
+                "Capital Revenue - State": cap_rev.get("state"),
+                "Capital Revenue - Federal": cap_rev.get("federal"),
+                "Capital Revenue - Other": cap_rev.get("other"),
+            },
+        )
 
         # Column widths
-        ws.column_dimensions['A'].width = 40
-        ws.column_dimensions['B'].width = 20
+        ws.column_dimensions["A"].width = 40
+        ws.column_dimensions["B"].width = 20
 
         # Create in-memory file
         excel_file = io.BytesIO()
@@ -892,7 +934,7 @@ async def export_annual_report_excel(
         return Response(
             content=excel_file.getvalue(),
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": f"attachment; filename={filename}"}
+            headers={"Content-Disposition": f"attachment; filename={filename}"},
         )
 
     except HTTPException:
@@ -942,33 +984,37 @@ async def export_annual_report_pdf(
 
         # Create PDF in memory
         pdf_buffer = io.BytesIO()
-        doc = SimpleDocTemplate(pdf_buffer, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch)
+        doc = SimpleDocTemplate(
+            pdf_buffer, pagesize=letter, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+        )
         elements = []
         styles = getSampleStyleSheet()
 
         # Custom styles
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=18,
-            textColor=colors.HexColor('#366092'),
+            textColor=colors.HexColor("#366092"),
             spaceAfter=12,
-            alignment=1  # Center
+            alignment=1,  # Center
         )
 
         section_style = ParagraphStyle(
-            'SectionHeader',
-            parent=styles['Heading2'],
+            "SectionHeader",
+            parent=styles["Heading2"],
             fontSize=14,
-            textColor=colors.HexColor('#366092'),
+            textColor=colors.HexColor("#366092"),
             spaceBefore=12,
-            spaceAfter=6
+            spaceAfter=6,
         )
 
         # Title
         elements.append(Paragraph(f"Annual Report - {report.library_name}", title_style))
-        elements.append(Paragraph(f"Fiscal Year {report.fiscal_year} - {report.state_code}", styles['Normal']))
-        elements.append(Spacer(1, 0.3*inch))
+        elements.append(
+            Paragraph(f"Fiscal Year {report.fiscal_year} - {report.state_code}", styles["Normal"])
+        )
+        elements.append(Spacer(1, 0.3 * inch))
 
         # Helper function to add section
         def add_section(title, data):
@@ -976,56 +1022,77 @@ async def export_annual_report_pdf(
 
             table_data = [[k, str(v if v is not None else 0)] for k, v in data.items()]
 
-            t = Table(table_data, colWidths=[4*inch, 1.5*inch])
-            t.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, -1), colors.white),
-                ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-                ('ALIGN', (0, 0), (0, -1), 'LEFT'),
-                ('ALIGN', (1, 0), (1, -1), 'RIGHT'),
-                ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-                ('FONTSIZE', (0, 0), (-1, -1), 10),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-                ('ROWBACKGROUNDS', (0, 0), (-1, -1), [colors.white, colors.HexColor('#F2F2F2')]),
-            ]))
+            t = Table(table_data, colWidths=[4 * inch, 1.5 * inch])
+            t.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, -1), colors.white),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (0, -1), "LEFT"),
+                        ("ALIGN", (1, 0), (1, -1), "RIGHT"),
+                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 10),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        (
+                            "ROWBACKGROUNDS",
+                            (0, 0),
+                            (-1, -1),
+                            [colors.white, colors.HexColor("#F2F2F2")],
+                        ),
+                    ]
+                )
+            )
             elements.append(t)
-            elements.append(Spacer(1, 0.2*inch))
+            elements.append(Spacer(1, 0.2 * inch))
 
         # Add sections
-        add_section("Circulation Statistics", {
-            "Total Checkouts": report.total_checkouts,
-            "Total Renewals": report.total_renewals,
-            "Total Returns": report.total_returns,
-            "Total Holds Placed": report.total_holds_placed,
-            "Total Holds Filled": report.total_holds_filled,
-            "Items Loaned to Other Libraries": report.items_loaned_to_other_libraries,
-            "Items Borrowed from Other Libraries": report.items_borrowed_from_other_libraries,
-            "In-House Use Count": report.in_house_use_count,
-        })
+        add_section(
+            "Circulation Statistics",
+            {
+                "Total Checkouts": report.total_checkouts,
+                "Total Renewals": report.total_renewals,
+                "Total Returns": report.total_returns,
+                "Total Holds Placed": report.total_holds_placed,
+                "Total Holds Filled": report.total_holds_filled,
+                "Items Loaned to Other Libraries": report.items_loaned_to_other_libraries,
+                "Items Borrowed from Other Libraries": report.items_borrowed_from_other_libraries,
+                "In-House Use Count": report.in_house_use_count,
+            },
+        )
 
-        add_section("Patron Statistics", {
-            "Total Registered Patrons": report.total_registered_patrons,
-            "Active Patrons": report.active_patrons,
-            "New Patrons Registered": report.new_patrons_registered,
-            "Patrons Renewed Library Cards": report.patrons_renewed_library_cards,
-            "Resident Patrons": report.resident_patrons,
-            "Non-Resident Patrons": report.non_resident_patrons,
-        })
+        add_section(
+            "Patron Statistics",
+            {
+                "Total Registered Patrons": report.total_registered_patrons,
+                "Active Patrons": report.active_patrons,
+                "New Patrons Registered": report.new_patrons_registered,
+                "Patrons Renewed Library Cards": report.patrons_renewed_library_cards,
+                "Resident Patrons": report.resident_patrons,
+                "Non-Resident Patrons": report.non_resident_patrons,
+            },
+        )
 
-        add_section("Collection Statistics", {
-            "Total Items Owned": report.total_items_owned,
-            "Total Titles Owned": report.total_titles_owned,
-            "Items Added During Year": report.items_added_during_year,
-            "Items Withdrawn During Year": report.items_withdrawn_during_year,
-        })
+        add_section(
+            "Collection Statistics",
+            {
+                "Total Items Owned": report.total_items_owned,
+                "Total Titles Owned": report.total_titles_owned,
+                "Items Added During Year": report.items_added_during_year,
+                "Items Withdrawn During Year": report.items_withdrawn_during_year,
+            },
+        )
 
         cap_rev = report.capital_revenue or {}
-        add_section("Financial Statistics", {
-            "Capital Outlay": report.capital_outlay,
-            "Capital Revenue - Local": cap_rev.get("local"),
-            "Capital Revenue - State": cap_rev.get("state"),
-            "Capital Revenue - Federal": cap_rev.get("federal"),
-            "Capital Revenue - Other": cap_rev.get("other"),
-        })
+        add_section(
+            "Financial Statistics",
+            {
+                "Capital Outlay": report.capital_outlay,
+                "Capital Revenue - Local": cap_rev.get("local"),
+                "Capital Revenue - State": cap_rev.get("state"),
+                "Capital Revenue - Federal": cap_rev.get("federal"),
+                "Capital Revenue - Other": cap_rev.get("other"),
+            },
+        )
 
         # Build PDF
         doc.build(elements)
@@ -1036,7 +1103,7 @@ async def export_annual_report_pdf(
         return Response(
             content=pdf_buffer.getvalue(),
             media_type="application/pdf",
-            headers={"Content-Disposition": f"attachment; filename={filename}"}
+            headers={"Content-Disposition": f"attachment; filename={filename}"},
         )
 
     except HTTPException:
@@ -1098,16 +1165,24 @@ async def export_annual_report_xml(
         ET.SubElement(circulation, "TotalHoldsPlaced").text = str(report.total_holds_placed or 0)
         ET.SubElement(circulation, "TotalHoldsFilled").text = str(report.total_holds_filled or 0)
         ET.SubElement(circulation, "AvgHoldWaitDays").text = str(report.avg_hold_wait_days or 0)
-        ET.SubElement(circulation, "ItemsLoanedToOtherLibraries").text = str(report.items_loaned_to_other_libraries or 0)
-        ET.SubElement(circulation, "ItemsBorrowedFromOtherLibraries").text = str(report.items_borrowed_from_other_libraries or 0)
+        ET.SubElement(circulation, "ItemsLoanedToOtherLibraries").text = str(
+            report.items_loaned_to_other_libraries or 0
+        )
+        ET.SubElement(circulation, "ItemsBorrowedFromOtherLibraries").text = str(
+            report.items_borrowed_from_other_libraries or 0
+        )
         ET.SubElement(circulation, "InHouseUseCount").text = str(report.in_house_use_count or 0)
 
         # Patron statistics
         patron = ET.SubElement(root, "PatronStatistics")
-        ET.SubElement(patron, "TotalRegisteredPatrons").text = str(report.total_registered_patrons or 0)
+        ET.SubElement(patron, "TotalRegisteredPatrons").text = str(
+            report.total_registered_patrons or 0
+        )
         ET.SubElement(patron, "ActivePatrons").text = str(report.active_patrons or 0)
         ET.SubElement(patron, "NewPatronsRegistered").text = str(report.new_patrons_registered or 0)
-        ET.SubElement(patron, "PatronsRenewedLibraryCards").text = str(report.patrons_renewed_library_cards or 0)
+        ET.SubElement(patron, "PatronsRenewedLibraryCards").text = str(
+            report.patrons_renewed_library_cards or 0
+        )
         ET.SubElement(patron, "ResidentPatrons").text = str(report.resident_patrons or 0)
         ET.SubElement(patron, "NonResidentPatrons").text = str(report.non_resident_patrons or 0)
 
@@ -1115,8 +1190,12 @@ async def export_annual_report_xml(
         collection = ET.SubElement(root, "CollectionStatistics")
         ET.SubElement(collection, "TotalItemsOwned").text = str(report.total_items_owned or 0)
         ET.SubElement(collection, "TotalTitlesOwned").text = str(report.total_titles_owned or 0)
-        ET.SubElement(collection, "ItemsAddedDuringYear").text = str(report.items_added_during_year or 0)
-        ET.SubElement(collection, "ItemsWithdrawnDuringYear").text = str(report.items_withdrawn_during_year or 0)
+        ET.SubElement(collection, "ItemsAddedDuringYear").text = str(
+            report.items_added_during_year or 0
+        )
+        ET.SubElement(collection, "ItemsWithdrawnDuringYear").text = str(
+            report.items_withdrawn_during_year or 0
+        )
 
         # Financial statistics
         cap_rev = report.capital_revenue or {}
@@ -1136,7 +1215,7 @@ async def export_annual_report_xml(
         return Response(
             content=xml_string,
             media_type="application/xml",
-            headers={"Content-Disposition": f"attachment; filename={filename}"}
+            headers={"Content-Disposition": f"attachment; filename={filename}"},
         )
 
     except HTTPException:
@@ -1152,6 +1231,7 @@ async def export_annual_report_xml(
 # ==========================================
 # COMPARISON
 # ==========================================
+
 
 @router.get(
     "/{report_id}/comparison",
@@ -1189,20 +1269,32 @@ async def get_yoy_comparison(
                 "total_patrons": report.total_registered_patrons,
                 "total_visits": report.total_library_visits,
                 "total_programs": report.total_programs_offered,
-                "total_expenditure": float(report.total_operating_expenditure) if report.total_operating_expenditure else None,
+                "total_expenditure": float(report.total_operating_expenditure)
+                if report.total_operating_expenditure
+                else None,
             },
             "prior_year": {
                 "total_checkouts": report.prior_year_total_checkouts,
                 "total_patrons": report.prior_year_total_patrons,
                 "total_visits": report.prior_year_total_visits,
                 "total_programs": report.prior_year_total_programs,
-                "total_expenditure": float(report.prior_year_total_expenditure) if report.prior_year_total_expenditure else None,
+                "total_expenditure": float(report.prior_year_total_expenditure)
+                if report.prior_year_total_expenditure
+                else None,
             },
             "growth_percent": {
-                "checkouts": float(report.checkout_growth_percent) if report.checkout_growth_percent else None,
-                "patrons": float(report.patron_growth_percent) if report.patron_growth_percent else None,
-                "visits": float(report.visit_growth_percent) if report.visit_growth_percent else None,
-                "programs": float(report.program_growth_percent) if report.program_growth_percent else None,
+                "checkouts": float(report.checkout_growth_percent)
+                if report.checkout_growth_percent
+                else None,
+                "patrons": float(report.patron_growth_percent)
+                if report.patron_growth_percent
+                else None,
+                "visits": float(report.visit_growth_percent)
+                if report.visit_growth_percent
+                else None,
+                "programs": float(report.program_growth_percent)
+                if report.program_growth_percent
+                else None,
             },
         }
 
