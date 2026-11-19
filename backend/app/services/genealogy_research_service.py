@@ -34,7 +34,6 @@ from ..models.user import User
 
 
 class GenealogyResearchService:
-
     # ========================================================================
     # PROJECT MANAGEMENT
     # ========================================================================
@@ -74,13 +73,9 @@ class GenealogyResearchService:
         return project
 
     @staticmethod
-    async def get_project(
-        db: AsyncSession, project_id: int
-    ) -> Optional[GenealogyResearchProject]:
+    async def get_project(db: AsyncSession, project_id: int) -> Optional[GenealogyResearchProject]:
         result = await db.execute(
-            select(GenealogyResearchProject).where(
-                GenealogyResearchProject.id == project_id
-            )
+            select(GenealogyResearchProject).where(GenealogyResearchProject.id == project_id)
         )
         return result.scalar_one_or_none()
 
@@ -131,9 +126,7 @@ class GenealogyResearchService:
                 ProjectRole.ADMIN: 2,
                 ProjectRole.OWNER: 3,
             }
-            if role_hierarchy.get(collaborator.role, 0) < role_hierarchy.get(
-                required_role, 0
-            ):
+            if role_hierarchy.get(collaborator.role, 0) < role_hierarchy.get(required_role, 0):
                 return None
 
         return collaborator
@@ -186,9 +179,7 @@ class GenealogyResearchService:
         created_by: int,
         **person_data: Any,
     ) -> GenealogyPerson:
-        person = GenealogyPerson(
-            project_id=project_id, created_by=created_by, **person_data
-        )
+        person = GenealogyPerson(project_id=project_id, created_by=created_by, **person_data)
         db.add(person)
 
         # Update project person count
@@ -203,12 +194,8 @@ class GenealogyResearchService:
         return person
 
     @staticmethod
-    async def get_person(
-        db: AsyncSession, person_id: int
-    ) -> Optional[GenealogyPerson]:
-        result = await db.execute(
-            select(GenealogyPerson).where(GenealogyPerson.id == person_id)
-        )
+    async def get_person(db: AsyncSession, person_id: int) -> Optional[GenealogyPerson]:
+        result = await db.execute(select(GenealogyPerson).where(GenealogyPerson.id == person_id))
         return result.scalar_one_or_none()
 
     @staticmethod
@@ -219,9 +206,7 @@ class GenealogyResearchService:
         skip: int = 0,
         limit: int = 100,
     ) -> List[GenealogyPerson]:
-        query = select(GenealogyPerson).where(
-            GenealogyPerson.project_id == project_id
-        )
+        query = select(GenealogyPerson).where(GenealogyPerson.project_id == project_id)
 
         if search:
             search_pattern = f"%{search}%"
@@ -234,9 +219,11 @@ class GenealogyResearchService:
                 )
             )
 
-        query = query.order_by(
-            GenealogyPerson.surname, GenealogyPerson.given_names
-        ).offset(skip).limit(limit)
+        query = (
+            query.order_by(GenealogyPerson.surname, GenealogyPerson.given_names)
+            .offset(skip)
+            .limit(limit)
+        )
 
         result = await db.execute(query)
         return list(result.scalars().all())
@@ -245,9 +232,7 @@ class GenealogyResearchService:
     async def update_person(
         db: AsyncSession, person_id: int, **update_data: Any
     ) -> Optional[GenealogyPerson]:
-        result = await db.execute(
-            select(GenealogyPerson).where(GenealogyPerson.id == person_id)
-        )
+        result = await db.execute(select(GenealogyPerson).where(GenealogyPerson.id == person_id))
         person = result.scalar_one_or_none()
         if not person:
             return None
@@ -271,9 +256,7 @@ class GenealogyResearchService:
         created_by: int,
         **rel_data: Any,
     ) -> FamilyRelationship:
-        relationship = FamilyRelationship(
-            project_id=project_id, created_by=created_by, **rel_data
-        )
+        relationship = FamilyRelationship(project_id=project_id, created_by=created_by, **rel_data)
         db.add(relationship)
         await db.commit()
         await db.refresh(relationship)
@@ -299,17 +282,13 @@ class GenealogyResearchService:
     ) -> Dict[str, Any]:
         # Get all persons in the project
         persons_result = await db.execute(
-            select(GenealogyPerson).where(
-                GenealogyPerson.project_id == project_id
-            )
+            select(GenealogyPerson).where(GenealogyPerson.project_id == project_id)
         )
         persons = list(persons_result.scalars().all())
 
         # Get all relationships
         rels_result = await db.execute(
-            select(FamilyRelationship).where(
-                FamilyRelationship.project_id == project_id
-            )
+            select(FamilyRelationship).where(FamilyRelationship.project_id == project_id)
         )
         relationships = list(rels_result.scalars().all())
 
@@ -345,9 +324,7 @@ class GenealogyResearchService:
                     nodes[p2]["siblings"].append(p1)
 
         # Calculate generation count
-        generation_count = GenealogyResearchService._calculate_generations(
-            nodes, root_person_id
-        )
+        generation_count = GenealogyResearchService._calculate_generations(nodes, root_person_id)
 
         return {
             "project_id": project_id,
@@ -359,9 +336,7 @@ class GenealogyResearchService:
         }
 
     @staticmethod
-    def _calculate_generations(
-        nodes: Dict[int, Dict], root_id: Optional[int]
-    ) -> int:
+    def _calculate_generations(nodes: Dict[int, Dict], root_id: Optional[int]) -> int:
         if not nodes or not root_id or root_id not in nodes:
             return 0
 
@@ -403,9 +378,7 @@ class GenealogyResearchService:
         uploaded_by: int,
         **doc_data: Any,
     ) -> GenealogyDocument:
-        document = GenealogyDocument(
-            project_id=project_id, uploaded_by=uploaded_by, **doc_data
-        )
+        document = GenealogyDocument(project_id=project_id, uploaded_by=uploaded_by, **doc_data)
         db.add(document)
 
         await db.execute(
@@ -427,9 +400,7 @@ class GenealogyResearchService:
         skip: int = 0,
         limit: int = 50,
     ) -> List[GenealogyDocument]:
-        query = select(GenealogyDocument).where(
-            GenealogyDocument.project_id == project_id
-        )
+        query = select(GenealogyDocument).where(GenealogyDocument.project_id == project_id)
 
         if document_type:
             query = query.where(GenealogyDocument.document_type == document_type)
@@ -509,18 +480,14 @@ class GenealogyResearchService:
         created_by: int,
         **event_data: Any,
     ) -> TimelineEvent:
-        event = TimelineEvent(
-            project_id=project_id, created_by=created_by, **event_data
-        )
+        event = TimelineEvent(project_id=project_id, created_by=created_by, **event_data)
         db.add(event)
         await db.commit()
         await db.refresh(event)
         return event
 
     @staticmethod
-    async def get_person_timeline(
-        db: AsyncSession, person_id: int
-    ) -> List[TimelineEvent]:
+    async def get_person_timeline(db: AsyncSession, person_id: int) -> List[TimelineEvent]:
         result = await db.execute(
             select(TimelineEvent)
             .where(TimelineEvent.person_id == person_id)
@@ -555,9 +522,7 @@ class GenealogyResearchService:
         author_id: int,
         **note_data: Any,
     ) -> ResearchNote:
-        note = ResearchNote(
-            project_id=project_id, author_id=author_id, **note_data
-        )
+        note = ResearchNote(project_id=project_id, author_id=author_id, **note_data)
         db.add(note)
         await db.commit()
         await db.refresh(note)
@@ -582,11 +547,15 @@ class GenealogyResearchService:
         if unresolved_only:
             query = query.where(ResearchNote.is_resolved == False)
 
-        query = query.order_by(
-            desc(ResearchNote.is_pinned),
-            desc(ResearchNote.priority),
-            desc(ResearchNote.created_at),
-        ).offset(skip).limit(limit)
+        query = (
+            query.order_by(
+                desc(ResearchNote.is_pinned),
+                desc(ResearchNote.priority),
+                desc(ResearchNote.created_at),
+            )
+            .offset(skip)
+            .limit(limit)
+        )
 
         result = await db.execute(query)
         return list(result.scalars().all())
@@ -601,9 +570,7 @@ class GenealogyResearchService:
     ) -> List[RecordLink]:
         # Get all persons
         persons_result = await db.execute(
-            select(GenealogyPerson).where(
-                GenealogyPerson.project_id == project_id
-            )
+            select(GenealogyPerson).where(GenealogyPerson.project_id == project_id)
         )
         persons = list(persons_result.scalars().all())
 
@@ -634,15 +601,12 @@ class GenealogyResearchService:
 
         # Match persons to documents
         for person in persons:
-
             for doc in documents:
                 if (person.id, doc.id) in existing_links:
                     continue
 
                 score, reasons, fields = (
-                    GenealogyResearchService._calculate_person_document_similarity(
-                        person, doc
-                    )
+                    GenealogyResearchService._calculate_person_document_similarity(person, doc)
                 )
 
                 if score >= threshold:
@@ -665,8 +629,8 @@ class GenealogyResearchService:
                 if key_fwd in existing_links:
                     continue
 
-                score, reasons, fields = (
-                    GenealogyResearchService._calculate_person_similarity(p1, p2)
+                score, reasons, fields = GenealogyResearchService._calculate_person_similarity(
+                    p1, p2
                 )
 
                 if score >= threshold:
@@ -766,9 +730,7 @@ class GenealogyResearchService:
 
         # Birth place matching
         if p1.birth_place and p2.birth_place:
-            place_score = fuzz.ratio(
-                p1.birth_place.lower(), p2.birth_place.lower()
-            ) / 100.0
+            place_score = fuzz.ratio(p1.birth_place.lower(), p2.birth_place.lower()) / 100.0
             if place_score > 0.7:
                 reasons.append("similar_birth_place")
                 fields["birth_place"] = round(place_score, 2)
@@ -809,9 +771,7 @@ class GenealogyResearchService:
         reviewed_by: int,
         notes: Optional[str] = None,
     ) -> Optional[RecordLink]:
-        result = await db.execute(
-            select(RecordLink).where(RecordLink.id == link_id)
-        )
+        result = await db.execute(select(RecordLink).where(RecordLink.id == link_id))
         link = result.scalar_one_or_none()
         if not link:
             return None
@@ -858,9 +818,7 @@ class GenealogyResearchService:
     ) -> List[ResearchGuidanceSuggestion]:
         # Get all persons
         persons_result = await db.execute(
-            select(GenealogyPerson).where(
-                GenealogyPerson.project_id == project_id
-            )
+            select(GenealogyPerson).where(GenealogyPerson.project_id == project_id)
         )
         persons = list(persons_result.scalars().all())
 
@@ -894,9 +852,7 @@ class GenealogyResearchService:
                         rationale="Birth dates are fundamental anchoring data for genealogy research.",
                         suggested_database=ExternalDatabaseSource.FAMILYSEARCH,
                         suggested_record_type="vital_records",
-                        suggested_search_terms=json.dumps(
-                            [full_name, person.surname or ""]
-                        ),
+                        suggested_search_terms=json.dumps([full_name, person.surname or ""]),
                         priority=2,
                     )
                     db.add(suggestion)
@@ -907,8 +863,7 @@ class GenealogyResearchService:
                 select(FamilyRelationship).where(
                     and_(
                         FamilyRelationship.person2_id == person.id,
-                        FamilyRelationship.relationship_type
-                        == RelationshipType.PARENT_CHILD,
+                        FamilyRelationship.relationship_type == RelationshipType.PARENT_CHILD,
                     )
                 )
             )
@@ -950,9 +905,7 @@ class GenealogyResearchService:
                         title=title,
                         description=f"The surname '{person.surname}' may have alternate historical spellings. Search with phonetic variations, Soundex equivalents, and common misspellings.",
                         rationale="Historical records often contain spelling variations that can hide relevant results.",
-                        suggested_search_terms=json.dumps(
-                            [person.surname, full_name]
-                        ),
+                        suggested_search_terms=json.dumps([person.surname, full_name]),
                         priority=0,
                     )
                     db.add(suggestion)
@@ -999,14 +952,16 @@ class GenealogyResearchService:
         )
 
         if person_id:
-            query = query.where(
-                ResearchGuidanceSuggestion.person_id == person_id
-            )
+            query = query.where(ResearchGuidanceSuggestion.person_id == person_id)
 
-        query = query.order_by(
-            desc(ResearchGuidanceSuggestion.priority),
-            desc(ResearchGuidanceSuggestion.created_at),
-        ).offset(skip).limit(limit)
+        query = (
+            query.order_by(
+                desc(ResearchGuidanceSuggestion.priority),
+                desc(ResearchGuidanceSuggestion.created_at),
+            )
+            .offset(skip)
+            .limit(limit)
+        )
 
         result = await db.execute(query)
         return list(result.scalars().all())
@@ -1022,18 +977,14 @@ class GenealogyResearchService:
         created_by: int,
         **profile_data: Any,
     ) -> DNAProfile:
-        profile = DNAProfile(
-            project_id=project_id, created_by=created_by, **profile_data
-        )
+        profile = DNAProfile(project_id=project_id, created_by=created_by, **profile_data)
         db.add(profile)
         await db.commit()
         await db.refresh(profile)
         return profile
 
     @staticmethod
-    async def create_dna_match(
-        db: AsyncSession, **match_data: Any
-    ) -> DNAMatch:
+    async def create_dna_match(db: AsyncSession, **match_data: Any) -> DNAMatch:
         match = DNAMatch(**match_data)
         db.add(match)
         await db.commit()
@@ -1041,9 +992,7 @@ class GenealogyResearchService:
         return match
 
     @staticmethod
-    async def get_dna_matches(
-        db: AsyncSession, profile_id: int
-    ) -> List[DNAMatch]:
+    async def get_dna_matches(db: AsyncSession, profile_id: int) -> List[DNAMatch]:
         result = await db.execute(
             select(DNAMatch)
             .where(
@@ -1067,9 +1016,7 @@ class GenealogyResearchService:
         created_by: int,
         **ref_data: Any,
     ) -> ExternalRecordReference:
-        ref = ExternalRecordReference(
-            project_id=project_id, created_by=created_by, **ref_data
-        )
+        ref = ExternalRecordReference(project_id=project_id, created_by=created_by, **ref_data)
         db.add(ref)
         await db.commit()
         await db.refresh(ref)
@@ -1080,9 +1027,7 @@ class GenealogyResearchService:
         db: AsyncSession, person_id: int
     ) -> List[ExternalRecordReference]:
         result = await db.execute(
-            select(ExternalRecordReference).where(
-                ExternalRecordReference.person_id == person_id
-            )
+            select(ExternalRecordReference).where(ExternalRecordReference.person_id == person_id)
         )
         return list(result.scalars().all())
 
@@ -1194,9 +1139,7 @@ class GenealogyResearchService:
     # ========================================================================
 
     @staticmethod
-    async def get_project_dashboard(
-        db: AsyncSession, project_id: int
-    ) -> Dict[str, Any]:
+    async def get_project_dashboard(db: AsyncSession, project_id: int) -> Dict[str, Any]:
         # Recent persons
         persons_result = await db.execute(
             select(GenealogyPerson)
