@@ -106,12 +106,8 @@ async def create_plan(plan_data: dict, db: AsyncSession) -> StrategicPlan:
     return result.scalar_one()
 
 
-async def update_plan(
-    plan_id: int, plan_data: dict, db: AsyncSession
-) -> StrategicPlan:
-    result = await db.execute(
-        select(StrategicPlan).where(StrategicPlan.id == plan_id)
-    )
+async def update_plan(plan_id: int, plan_data: dict, db: AsyncSession) -> StrategicPlan:
+    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     db_plan = result.scalar_one_or_none()
     if not db_plan:
         raise ResourceNotFoundError(
@@ -143,9 +139,7 @@ async def activate_plan(plan_id: int, db: AsyncSession) -> str:
         active_plan.status = PlanStatus.ARCHIVED
 
     # Activate the requested plan
-    result = await db.execute(
-        select(StrategicPlan).where(StrategicPlan.id == plan_id)
-    )
+    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     plan = result.scalar_one_or_none()
     if not plan:
         raise ResourceNotFoundError(
@@ -160,9 +154,7 @@ async def activate_plan(plan_id: int, db: AsyncSession) -> str:
 
 
 async def delete_plan(plan_id: int, db: AsyncSession) -> None:
-    result = await db.execute(
-        select(StrategicPlan).where(StrategicPlan.id == plan_id)
-    )
+    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     plan = result.scalar_one_or_none()
     if not plan:
         raise ResourceNotFoundError(
@@ -240,9 +232,7 @@ async def export_plan(plan_id: int, db: AsyncSession) -> dict:
     }
 
 
-async def import_plan(
-    plan_data: dict, user_id: int, db: AsyncSession
-) -> Dict[str, Any]:
+async def import_plan(plan_data: dict, user_id: int, db: AsyncSession) -> Dict[str, Any]:
     from dateutil.parser import parse as parse_date
 
     plan = StrategicPlan(
@@ -272,9 +262,7 @@ async def import_plan(
             category=goal_data.get("category"),
             department=goal_data.get("department"),
             target_date=(
-                parse_date(goal_data["target_date"])
-                if goal_data.get("target_date")
-                else None
+                parse_date(goal_data["target_date"]) if goal_data.get("target_date") else None
             ),
             progress=goal_data.get("progress", 0),
             status=goal_data.get("status", "not_started"),
@@ -346,12 +334,8 @@ async def get_import_info() -> dict:
 # ---------------------------------------------------------------------------
 
 
-async def create_goal(
-    goal_data: dict, plan_id: int, db: AsyncSession
-) -> StrategicGoal:
-    plan_result = await db.execute(
-        select(StrategicPlan).where(StrategicPlan.id == plan_id)
-    )
+async def create_goal(goal_data: dict, plan_id: int, db: AsyncSession) -> StrategicGoal:
+    plan_result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not plan_result.scalar_one_or_none():
         raise ResourceNotFoundError(
             code=ErrorCode.RESOURCE_NOT_FOUND,
@@ -374,9 +358,7 @@ async def list_goals(
     goal_status: Optional[str] = None,
     category: Optional[str] = None,
 ) -> Dict[str, Any]:
-    plan_result = await db.execute(
-        select(StrategicPlan).where(StrategicPlan.id == plan_id)
-    )
+    plan_result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not plan_result.scalar_one_or_none():
         raise ResourceNotFoundError(
             code=ErrorCode.RESOURCE_NOT_FOUND,
@@ -384,9 +366,7 @@ async def list_goals(
         )
 
     query = select(StrategicGoal).where(StrategicGoal.plan_id == plan_id)
-    count_query = select(func.count(StrategicGoal.id)).where(
-        StrategicGoal.plan_id == plan_id
-    )
+    count_query = select(func.count(StrategicGoal.id)).where(StrategicGoal.plan_id == plan_id)
 
     if goal_status:
         query = query.where(StrategicGoal.status == goal_status)
@@ -411,9 +391,7 @@ async def list_goals(
 
 
 async def get_goal_by_id(db: AsyncSession, goal_id: int) -> StrategicGoal:
-    result = await db.execute(
-        select(StrategicGoal).where(StrategicGoal.id == goal_id)
-    )
+    result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     goal = result.scalar_one_or_none()
     if not goal:
         raise ResourceNotFoundError(
@@ -423,12 +401,20 @@ async def get_goal_by_id(db: AsyncSession, goal_id: int) -> StrategicGoal:
     return goal
 
 
-_UPDATABLE_GOAL_FIELDS = {"title", "description", "category", "target_date", "progress", "status", "metrics", "owner", "priority"}
+_UPDATABLE_GOAL_FIELDS = {
+    "title",
+    "description",
+    "category",
+    "target_date",
+    "progress",
+    "status",
+    "metrics",
+    "owner",
+    "priority",
+}
 
 
-async def update_goal(
-    goal_id: int, goal_data: dict, db: AsyncSession
-) -> StrategicGoal:
+async def update_goal(goal_id: int, goal_data: dict, db: AsyncSession) -> StrategicGoal:
     goal = await get_goal_by_id(db, goal_id)
 
     new_status = goal_data.get("status")
@@ -483,9 +469,7 @@ async def record_goal_progress(
     return goal
 
 
-async def get_goal_progress(
-    goal_id: int, db: AsyncSession
-) -> dict:
+async def get_goal_progress(goal_id: int, db: AsyncSession) -> dict:
     goal = await get_goal_by_id(db, goal_id)
 
     milestones_result = await db.execute(
@@ -498,9 +482,7 @@ async def get_goal_progress(
     achieved_milestones = sum(1 for m in milestones if m.achieved_date is not None)
     total_milestones = len(milestones)
     milestone_progress = (
-        (achieved_milestones / total_milestones * 100)
-        if total_milestones > 0
-        else 0
+        (achieved_milestones / total_milestones * 100) if total_milestones > 0 else 0
     )
 
     return {
@@ -526,13 +508,9 @@ async def delete_goal(goal_id: int, db: AsyncSession) -> None:
     await db.commit()
 
 
-async def reorder_goals(
-    plan_id: int, goal_ids: List[int], db: AsyncSession
-) -> None:
+async def reorder_goals(plan_id: int, goal_ids: List[int], db: AsyncSession) -> None:
     # Verify plan exists
-    result = await db.execute(
-        select(StrategicPlan).where(StrategicPlan.id == plan_id)
-    )
+    result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not result.scalar_one_or_none():
         raise ResourceNotFoundError(
             code=ErrorCode.RESOURCE_NOT_FOUND,
@@ -541,9 +519,7 @@ async def reorder_goals(
 
     for index, gid in enumerate(goal_ids):
         result = await db.execute(
-            select(StrategicGoal).where(
-                StrategicGoal.id == gid, StrategicGoal.plan_id == plan_id
-            )
+            select(StrategicGoal).where(StrategicGoal.id == gid, StrategicGoal.plan_id == plan_id)
         )
         goal = result.scalar_one_or_none()
         if goal:
@@ -590,9 +566,7 @@ async def get_staff_goals(db: AsyncSession) -> dict:
     }
 
 
-async def update_goal_progress(
-    goal_id: int, progress: int, db: AsyncSession
-) -> StrategicGoal:
+async def update_goal_progress(goal_id: int, progress: int, db: AsyncSession) -> StrategicGoal:
     if not (0 <= progress <= 100):
         raise ValidationError(
             code=ErrorCode.INVALID_PARAMETER,
@@ -612,9 +586,7 @@ async def update_goal_progress(
     return goal
 
 
-async def update_goal_status(
-    goal_id: int, status: str, db: AsyncSession
-) -> StrategicGoal:
+async def update_goal_status(goal_id: int, status: str, db: AsyncSession) -> StrategicGoal:
     goal = await get_goal_by_id(db, goal_id)
     if isinstance(status, str):
         status = GoalStatus(status)
@@ -676,18 +648,14 @@ async def create_milestone(
     user_id: int,
     db: AsyncSession,
 ) -> StrategicMilestone:
-    plan_result = await db.execute(
-        select(StrategicPlan).where(StrategicPlan.id == plan_id)
-    )
+    plan_result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not plan_result.scalar_one_or_none():
         raise ResourceNotFoundError(
             code=ErrorCode.RESOURCE_NOT_FOUND,
             message="Plan not found",
         )
 
-    milestone = StrategicMilestone(
-        plan_id=plan_id, created_by_id=user_id, **milestone_data
-    )
+    milestone = StrategicMilestone(plan_id=plan_id, created_by_id=user_id, **milestone_data)
     db.add(milestone)
     await db.commit()
     await db.refresh(milestone)
@@ -745,13 +713,9 @@ async def list_templates(
     return list(result.scalars().all())
 
 
-async def get_template_by_id(
-    db: AsyncSession, template_id: int
-) -> StrategicGoalTemplate:
+async def get_template_by_id(db: AsyncSession, template_id: int) -> StrategicGoalTemplate:
     result = await db.execute(
-        select(StrategicGoalTemplate).where(
-            StrategicGoalTemplate.id == template_id
-        )
+        select(StrategicGoalTemplate).where(StrategicGoalTemplate.id == template_id)
     )
     template = result.scalar_one_or_none()
     if not template:
@@ -762,9 +726,7 @@ async def get_template_by_id(
     return template
 
 
-async def create_template(
-    template_data: dict, db: AsyncSession
-) -> StrategicGoalTemplate:
+async def create_template(template_data: dict, db: AsyncSession) -> StrategicGoalTemplate:
     template = StrategicGoalTemplate(**template_data)
     db.add(template)
     await db.commit()
@@ -847,7 +809,11 @@ async def seed_default_templates(db: AsyncSession) -> dict:
             "default_metrics": [
                 {"name": "Training hours per staff", "unit": "hours", "target_placeholder": "40"},
                 {"name": "Staff completing program", "unit": "%", "target_placeholder": "100"},
-                {"name": "New certifications earned", "unit": "certifications", "target_placeholder": "15"},
+                {
+                    "name": "New certifications earned",
+                    "unit": "certifications",
+                    "target_placeholder": "15",
+                },
             ],
             "is_system_template": True,
         },
@@ -856,9 +822,7 @@ async def seed_default_templates(db: AsyncSession) -> dict:
     created_count = 0
     for tpl_data in default_templates:
         result = await db.execute(
-            select(StrategicGoalTemplate).where(
-                StrategicGoalTemplate.name == tpl_data["name"]
-            )
+            select(StrategicGoalTemplate).where(StrategicGoalTemplate.name == tpl_data["name"])
         )
         if not result.scalar_one_or_none():
             db.add(StrategicGoalTemplate(**tpl_data))
@@ -912,13 +876,9 @@ async def create_comment(
     return comment
 
 
-async def list_comments(
-    goal_id: int, db: AsyncSession
-) -> List[Dict[str, Any]]:
+async def list_comments(goal_id: int, db: AsyncSession) -> List[Dict[str, Any]]:
     # Verify goal exists
-    goal_result = await db.execute(
-        select(StrategicGoal).where(StrategicGoal.id == goal_id)
-    )
+    goal_result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     if not goal_result.scalar_one_or_none():
         raise ResourceNotFoundError(
             code=ErrorCode.RESOURCE_NOT_FOUND,
@@ -1010,12 +970,8 @@ async def update_comment(
     return comment
 
 
-async def delete_comment(
-    comment_id: int, user_id: int, is_admin: bool, db: AsyncSession
-) -> None:
-    result = await db.execute(
-        select(StrategicComment).where(StrategicComment.id == comment_id)
-    )
+async def delete_comment(comment_id: int, user_id: int, is_admin: bool, db: AsyncSession) -> None:
+    result = await db.execute(select(StrategicComment).where(StrategicComment.id == comment_id))
     comment = result.scalar_one_or_none()
     if not comment:
         raise ResourceNotFoundError(
@@ -1046,25 +1002,17 @@ async def list_notifications(
     per_page: int = 20,
     unread_only: bool = False,
 ) -> List[StrategicNotification]:
-    query = select(StrategicNotification).where(
-        StrategicNotification.user_id == user_id
-    )
+    query = select(StrategicNotification).where(StrategicNotification.user_id == user_id)
     if unread_only:
         query = query.where(StrategicNotification.is_read == False)  # noqa: E712
 
     offset = (page - 1) * per_page
-    query = (
-        query.order_by(StrategicNotification.created_at.desc())
-        .offset(offset)
-        .limit(per_page)
-    )
+    query = query.order_by(StrategicNotification.created_at.desc()).offset(offset).limit(per_page)
     result = await db.execute(query)
     return list(result.scalars().all())
 
 
-async def mark_notification_read(
-    notification_id: int, user_id: int, db: AsyncSession
-) -> None:
+async def mark_notification_read(notification_id: int, user_id: int, db: AsyncSession) -> None:
     result = await db.execute(
         select(StrategicNotification).where(
             StrategicNotification.id == notification_id,
@@ -1081,9 +1029,7 @@ async def mark_notification_read(
     await db.commit()
 
 
-async def mark_all_notifications_read(
-    user_id: int, db: AsyncSession
-) -> int:
+async def mark_all_notifications_read(user_id: int, db: AsyncSession) -> int:
     result = await db.execute(
         select(StrategicNotification).where(
             StrategicNotification.user_id == user_id,
@@ -1099,9 +1045,7 @@ async def mark_all_notifications_read(
     return count
 
 
-async def get_unread_notification_count(
-    user_id: int, db: AsyncSession
-) -> int:
+async def get_unread_notification_count(user_id: int, db: AsyncSession) -> int:
     result = await db.execute(
         select(func.count(StrategicNotification.id)).where(
             StrategicNotification.user_id == user_id,
@@ -1125,9 +1069,7 @@ async def upload_attachment(
     db: AsyncSession,
 ) -> StrategicAttachment:
     # Verify goal exists
-    goal_result = await db.execute(
-        select(StrategicGoal).where(StrategicGoal.id == goal_id)
-    )
+    goal_result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     if not goal_result.scalar_one_or_none():
         raise ResourceNotFoundError(
             code=ErrorCode.RESOURCE_NOT_FOUND,
@@ -1163,12 +1105,8 @@ async def upload_attachment(
     return attachment
 
 
-async def list_attachments(
-    goal_id: int, db: AsyncSession
-) -> List[StrategicAttachment]:
-    goal_result = await db.execute(
-        select(StrategicGoal).where(StrategicGoal.id == goal_id)
-    )
+async def list_attachments(goal_id: int, db: AsyncSession) -> List[StrategicAttachment]:
+    goal_result = await db.execute(select(StrategicGoal).where(StrategicGoal.id == goal_id))
     if not goal_result.scalar_one_or_none():
         raise ResourceNotFoundError(
             code=ErrorCode.RESOURCE_NOT_FOUND,
@@ -1183,13 +1121,9 @@ async def list_attachments(
     return list(result.scalars().all())
 
 
-async def get_attachment_by_id(
-    attachment_id: int, db: AsyncSession
-) -> StrategicAttachment:
+async def get_attachment_by_id(attachment_id: int, db: AsyncSession) -> StrategicAttachment:
     result = await db.execute(
-        select(StrategicAttachment).where(
-            StrategicAttachment.id == attachment_id
-        )
+        select(StrategicAttachment).where(StrategicAttachment.id == attachment_id)
     )
     attachment = result.scalar_one_or_none()
     if not attachment:
@@ -1269,25 +1203,47 @@ def _compute_at_risk_goals(goals, now) -> List[Dict[str, Any]]:
     at_risk: List[Dict[str, Any]] = []
     for g in goals:
         if g.status == GoalStatus.AT_RISK:
-            at_risk.append({
-                "id": g.id, "title": g.title, "status": g.status.value,
-                "progress": g.progress, "target_date": g.target_date,
-                "reason": "Marked as at-risk",
-            })
+            at_risk.append(
+                {
+                    "id": g.id,
+                    "title": g.title,
+                    "status": g.status.value,
+                    "progress": g.progress,
+                    "target_date": g.target_date,
+                    "reason": "Marked as at-risk",
+                }
+            )
         elif g.status == GoalStatus.DELAYED:
-            at_risk.append({
-                "id": g.id, "title": g.title, "status": g.status.value,
-                "progress": g.progress, "target_date": g.target_date,
-                "reason": "Goal is delayed",
-            })
+            at_risk.append(
+                {
+                    "id": g.id,
+                    "title": g.title,
+                    "status": g.status.value,
+                    "progress": g.progress,
+                    "target_date": g.target_date,
+                    "reason": "Goal is delayed",
+                }
+            )
         elif g.target_date and g.status != GoalStatus.COMPLETED:
-            days_remaining = ((g.target_date if g.target_date.tzinfo else g.target_date.replace(tzinfo=timezone.utc)) - now).days
+            days_remaining = (
+                (
+                    g.target_date
+                    if g.target_date.tzinfo
+                    else g.target_date.replace(tzinfo=timezone.utc)
+                )
+                - now
+            ).days
             if days_remaining < 0:
-                at_risk.append({
-                    "id": g.id, "title": g.title, "status": g.status.value,
-                    "progress": g.progress, "target_date": g.target_date,
-                    "reason": f"Overdue by {abs(days_remaining)} days",
-                })
+                at_risk.append(
+                    {
+                        "id": g.id,
+                        "title": g.title,
+                        "status": g.status.value,
+                        "progress": g.progress,
+                        "target_date": g.target_date,
+                        "reason": f"Overdue by {abs(days_remaining)} days",
+                    }
+                )
     return at_risk
 
 
@@ -1310,9 +1266,7 @@ async def get_dashboard(db: AsyncSession) -> dict:
     on_track = sum(1 for g in goals if g.status == GoalStatus.ON_TRACK)
     at_risk = sum(1 for g in goals if g.status == GoalStatus.AT_RISK)
     delayed = sum(1 for g in goals if g.status == GoalStatus.DELAYED)
-    overall_progress = (
-        sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
-    )
+    overall_progress = sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
 
     categories: Dict[str, Dict[str, int]] = {}
     for g in goals:
@@ -1322,9 +1276,7 @@ async def get_dashboard(db: AsyncSession) -> dict:
         categories[cat]["count"] += 1
         categories[cat]["progress"] += g.progress
     for cat in categories:
-        categories[cat]["progress"] = (
-            categories[cat]["progress"] // categories[cat]["count"]
-        )
+        categories[cat]["progress"] = categories[cat]["progress"] // categories[cat]["count"]
 
     return {
         "has_active_plan": True,
@@ -1395,12 +1347,14 @@ async def get_our_story(db: AsyncSession) -> dict:
     history = []
     if plan.history_timeline:
         for event in plan.history_timeline:
-            history.append({
-                "year": event.get("year", 0),
-                "title": event.get("title", ""),
-                "description": event.get("description"),
-                "image_url": event.get("image_url"),
-            })
+            history.append(
+                {
+                    "year": event.get("year", 0),
+                    "title": event.get("title", ""),
+                    "description": event.get("description"),
+                    "image_url": event.get("image_url"),
+                }
+            )
 
     return {
         "has_plan": True,
@@ -1428,7 +1382,13 @@ async def get_analytics(db: AsyncSession) -> dict:
     if not plan:
         return {
             "overall_progress": 0,
-            "goals_by_status": {"not_started": 0, "on_track": 0, "at_risk": 0, "delayed": 0, "completed": 0},
+            "goals_by_status": {
+                "not_started": 0,
+                "on_track": 0,
+                "at_risk": 0,
+                "delayed": 0,
+                "completed": 0,
+            },
             "goals_by_department": [],
             "goals_by_category": [],
             "recent_progress_updates": [],
@@ -1440,9 +1400,7 @@ async def get_analytics(db: AsyncSession) -> dict:
 
     goals = plan.goals
     total_goals = len(goals)
-    overall_progress = (
-        sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
-    )
+    overall_progress = sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
 
     status_breakdown = _compute_status_breakdown(goals)
     goals_by_department = _compute_goals_by_department(goals)
@@ -1453,14 +1411,16 @@ async def get_analytics(db: AsyncSession) -> dict:
     for g in goals:
         if g.updates:
             for update in g.updates[-3:]:
-                recent_updates.append({
-                    "goal_id": g.id,
-                    "goal_title": g.title,
-                    "progress": update.get("progress", 0),
-                    "note": update.get("note"),
-                    "updated_at": update.get("date", ""),
-                    "updated_by": update.get("updated_by"),
-                })
+                recent_updates.append(
+                    {
+                        "goal_id": g.id,
+                        "goal_title": g.title,
+                        "progress": update.get("progress", 0),
+                        "note": update.get("note"),
+                        "updated_at": update.get("date", ""),
+                        "updated_by": update.get("updated_by"),
+                    }
+                )
     recent_updates.sort(key=lambda x: x["updated_at"], reverse=True)
     recent_updates = recent_updates[:10]
 
@@ -1469,16 +1429,25 @@ async def get_analytics(db: AsyncSession) -> dict:
     upcoming_deadlines = []
     for g in goals:
         if g.target_date and g.status != GoalStatus.COMPLETED:
-            days_remaining = ((g.target_date if g.target_date.tzinfo else g.target_date.replace(tzinfo=timezone.utc)) - now).days
+            days_remaining = (
+                (
+                    g.target_date
+                    if g.target_date.tzinfo
+                    else g.target_date.replace(tzinfo=timezone.utc)
+                )
+                - now
+            ).days
             if 0 <= days_remaining <= 30:
-                upcoming_deadlines.append({
-                    "goal_id": g.id,
-                    "title": g.title,
-                    "target_date": g.target_date,
-                    "progress": g.progress,
-                    "status": str(g.status),
-                    "days_remaining": days_remaining,
-                })
+                upcoming_deadlines.append(
+                    {
+                        "goal_id": g.id,
+                        "title": g.title,
+                        "target_date": g.target_date,
+                        "progress": g.progress,
+                        "status": str(g.status),
+                        "days_remaining": days_remaining,
+                    }
+                )
     upcoming_deadlines.sort(key=lambda x: x["days_remaining"])
 
     at_risk_goals = _compute_at_risk_goals(goals, now)
@@ -1514,9 +1483,7 @@ async def get_board_report(plan_id: int, db: AsyncSession) -> dict:
 
     goals = plan.goals
     total_goals = len(goals)
-    overall_progress = (
-        sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
-    )
+    overall_progress = sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
 
     status_summary = _compute_status_breakdown(goals)
 
@@ -1580,7 +1547,14 @@ async def get_board_report(plan_id: int, db: AsyncSession) -> dict:
         elif g.status == GoalStatus.DELAYED:
             areas_of_concern.append(f"Delayed: {g.title} - {g.progress}% complete")
         elif g.target_date and g.status != GoalStatus.COMPLETED:
-            days_remaining = ((g.target_date if g.target_date.tzinfo else g.target_date.replace(tzinfo=timezone.utc)) - now).days
+            days_remaining = (
+                (
+                    g.target_date
+                    if g.target_date.tzinfo
+                    else g.target_date.replace(tzinfo=timezone.utc)
+                )
+                - now
+            ).days
             if days_remaining < 0:
                 areas_of_concern.append(
                     f"Overdue: {g.title} - {g.progress}% complete, {abs(days_remaining)} days overdue"
