@@ -8,6 +8,7 @@ This module provides endpoints for:
 - Patron group management (CRUD, member management)
 - Group operations (statistics, messaging, export)
 """
+
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional
@@ -24,7 +25,12 @@ from ...core.rate_limit import limiter
 from ...models.circulation import Checkout, CheckoutStatus
 from ...models.fine import Fine, FineStatus
 from ...models.patron_segmentation import (
-    SYSTEM_TAGS, PatronGroup, PatronGroupMember, PatronTag, Tag, TagColor
+    SYSTEM_TAGS,
+    PatronGroup,
+    PatronGroupMember,
+    PatronTag,
+    Tag,
+    TagColor,
 )
 from ...models.user import User, UserRole
 from .dependencies import is_admin, require_admin, require_staff
@@ -191,7 +197,10 @@ class GroupExportResponse(BaseModel):
 
 class BulkMemberAddResponse(BaseModel):
     added: int = Field(..., description="Number of patrons successfully added to the group")
-    skipped: int = Field(..., description="Number of patrons skipped (not found, already member, or capacity reached)")
+    skipped: int = Field(
+        ...,
+        description="Number of patrons skipped (not found, already member, or capacity reached)",
+    )
     total_requested: int = Field(..., description="Total number of patron IDs in the request")
 
 
@@ -199,7 +208,9 @@ class GroupMessageResponse(BaseModel):
     status: str = Field(..., description="Status of the message operation")
     group_id: int = Field(..., description="ID of the group")
     group_name: str = Field(..., description="Name of the group")
-    recipient_count: int = Field(..., description="Number of recipients the message will be sent to")
+    recipient_count: int = Field(
+        ..., description="Number of recipients the message will be sent to"
+    )
     subject: str = Field(..., description="Subject of the message")
     message_preview: str = Field(..., description="Preview of the message content")
 
@@ -237,31 +248,34 @@ async def list_tags(
     total = total_result.scalar() or 0
 
     # Get tags with patron counts in a single query via LEFT JOIN + GROUP BY
-    tags_with_counts_query = (
-        select(Tag, func.count(PatronTag.id).label("patron_count"))
-        .outerjoin(PatronTag, PatronTag.tag_id == Tag.id)
+    tags_with_counts_query = select(Tag, func.count(PatronTag.id).label("patron_count")).outerjoin(
+        PatronTag, PatronTag.tag_id == Tag.id
     )
     if not include_inactive:
         tags_with_counts_query = tags_with_counts_query.where(Tag.is_active == True)
     if search:
         safe_search_q = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         tags_with_counts_query = tags_with_counts_query.where(Tag.name.ilike(f"%{safe_search_q}%"))
-    tags_with_counts_query = tags_with_counts_query.group_by(Tag.id).order_by(Tag.name).offset(offset).limit(limit)
+    tags_with_counts_query = (
+        tags_with_counts_query.group_by(Tag.id).order_by(Tag.name).offset(offset).limit(limit)
+    )
 
     result = await db.execute(tags_with_counts_query)
     rows = result.all()
 
     tag_responses = []
     for tag, patron_count in rows:
-        tag_responses.append(TagResponse(
-            id=tag.id,
-            name=tag.name,
-            color=tag.color,
-            description=tag.description,
-            is_custom=tag.is_custom,
-            is_active=tag.is_active,
-            patron_count=patron_count,
-        ))
+        tag_responses.append(
+            TagResponse(
+                id=tag.id,
+                name=tag.name,
+                color=tag.color,
+                description=tag.description,
+                is_custom=tag.is_custom,
+                is_active=tag.is_active,
+                patron_count=patron_count,
+            )
+        )
 
     return TagListResponse(tags=tag_responses, total=total)
 
@@ -407,15 +421,17 @@ async def seed_system_tags(
             select(func.count(PatronTag.id)).where(PatronTag.tag_id == tag.id)
         )
         patron_count = count_result.scalar() or 0
-        tag_responses.append(TagResponse(
-            id=tag.id,
-            name=tag.name,
-            color=tag.color,
-            description=tag.description,
-            is_custom=tag.is_custom,
-            is_active=tag.is_active,
-            patron_count=patron_count,
-        ))
+        tag_responses.append(
+            TagResponse(
+                id=tag.id,
+                name=tag.name,
+                color=tag.color,
+                description=tag.description,
+                is_custom=tag.is_custom,
+                is_active=tag.is_active,
+                patron_count=patron_count,
+            )
+        )
 
     return TagListResponse(tags=tag_responses, total=len(tag_responses))
 
@@ -457,7 +473,11 @@ async def get_patron_tags(
     ]
 
 
-@router.post("/patrons/{patron_id}/tags", response_model=PatronTagResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/patrons/{patron_id}/tags",
+    response_model=PatronTagResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("60/minute")
 async def assign_tag_to_patron(
     request: Request,
@@ -473,7 +493,9 @@ async def assign_tag_to_patron(
         raise HTTPException(status_code=404, detail="Patron not found")
 
     # Verify tag exists and is active
-    tag_result = await db.execute(select(Tag).where(Tag.id == assignment.tag_id, Tag.is_active == True))
+    tag_result = await db.execute(
+        select(Tag).where(Tag.id == assignment.tag_id, Tag.is_active == True)
+    )
     tag = tag_result.scalar_one_or_none()
     if not tag:
         raise HTTPException(status_code=404, detail="Tag not found or inactive")
@@ -548,7 +570,9 @@ async def bulk_assign_tag(
 ):
     """Assign a tag to multiple patrons at once."""
     # Verify tag exists and is active
-    tag_result = await db.execute(select(Tag).where(Tag.id == assignment.tag_id, Tag.is_active == True))
+    tag_result = await db.execute(
+        select(Tag).where(Tag.id == assignment.tag_id, Tag.is_active == True)
+    )
     tag = tag_result.scalar_one_or_none()
     if not tag:
         raise HTTPException(status_code=404, detail="Tag not found or inactive")
@@ -573,12 +597,14 @@ async def bulk_assign_tag(
 
     # Bulk insert new assignments
     for patron_id in to_assign_ids:
-        db.add(PatronTag(
-            patron_id=patron_id,
-            tag_id=assignment.tag_id,
-            assigned_by_id=staff_user.id,
-            notes=assignment.notes,
-        ))
+        db.add(
+            PatronTag(
+                patron_id=patron_id,
+                tag_id=assignment.tag_id,
+                assigned_by_id=staff_user.id,
+                notes=assignment.notes,
+            )
+        )
 
     assigned_count = len(to_assign_ids)
     skipped_count = len(assignment.patron_ids) - assigned_count
@@ -624,18 +650,18 @@ async def list_groups(
     total = total_result.scalar() or 0
 
     # Get groups with member counts in a single query via LEFT JOIN + GROUP BY
-    groups_with_counts_query = (
-        select(PatronGroup, func.count(PatronGroupMember.id).label("member_count"))
-        .outerjoin(PatronGroupMember, PatronGroupMember.group_id == PatronGroup.id)
-    )
+    groups_with_counts_query = select(
+        PatronGroup, func.count(PatronGroupMember.id).label("member_count")
+    ).outerjoin(PatronGroupMember, PatronGroupMember.group_id == PatronGroup.id)
     if not include_inactive:
         groups_with_counts_query = groups_with_counts_query.where(PatronGroup.is_active == True)
     if search:
         safe_search_g = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        groups_with_counts_query = groups_with_counts_query.where(PatronGroup.name.ilike(f"%{safe_search_g}%"))
+        groups_with_counts_query = groups_with_counts_query.where(
+            PatronGroup.name.ilike(f"%{safe_search_g}%")
+        )
     groups_with_counts_query = (
-        groups_with_counts_query
-        .options(selectinload(PatronGroup.created_by))
+        groups_with_counts_query.options(selectinload(PatronGroup.created_by))
         .group_by(PatronGroup.id)
         .order_by(PatronGroup.name)
         .offset(offset)
@@ -647,17 +673,21 @@ async def list_groups(
 
     group_responses = []
     for group, member_count in rows:
-        group_responses.append(GroupResponse(
-            id=group.id,
-            name=group.name,
-            description=group.description,
-            is_active=group.is_active,
-            allow_self_join=group.allow_self_join,
-            max_members=group.max_members,
-            member_count=member_count,
-            created_at=getattr(group, "created_at", None),
-            created_by_name=f"{group.created_by.first_name} {group.created_by.last_name}" if group.created_by else None,
-        ))
+        group_responses.append(
+            GroupResponse(
+                id=group.id,
+                name=group.name,
+                description=group.description,
+                is_active=group.is_active,
+                allow_self_join=group.allow_self_join,
+                max_members=group.max_members,
+                member_count=member_count,
+                created_at=getattr(group, "created_at", None),
+                created_by_name=f"{group.created_by.first_name} {group.created_by.last_name}"
+                if group.created_by
+                else None,
+            )
+        )
 
     return GroupListResponse(groups=group_responses, total=total)
 
@@ -742,7 +772,9 @@ async def get_group_detail(
         max_members=group.max_members,
         member_count=len(members),
         created_at=getattr(group, "created_at", None),
-        created_by_name=f"{group.created_by.first_name} {group.created_by.last_name}" if group.created_by else None,
+        created_by_name=f"{group.created_by.first_name} {group.created_by.last_name}"
+        if group.created_by
+        else None,
         members=members,
     )
 
@@ -805,8 +837,16 @@ async def delete_group(
 # =============================================================================
 
 
-@router.post("/patron-groups/{group_id}/members", response_model=GroupMemberResponse, status_code=status.HTTP_201_CREATED)
-@router.get("/patron-groups/{group_id}/members", response_model=GroupMemberResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/patron-groups/{group_id}/members",
+    response_model=GroupMemberResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+@router.get(
+    "/patron-groups/{group_id}/members",
+    response_model=GroupMemberResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 @limiter.limit("60/minute")
 async def add_group_member(
     request: Request,
@@ -817,7 +857,9 @@ async def add_group_member(
 ):
     """Add a patron to a group."""
     # Verify group exists and is active
-    group_result = await db.execute(select(PatronGroup).where(PatronGroup.id == group_id, PatronGroup.is_active == True))
+    group_result = await db.execute(
+        select(PatronGroup).where(PatronGroup.id == group_id, PatronGroup.is_active == True)
+    )
     group = group_result.scalar_one_or_none()
     if not group:
         raise HTTPException(status_code=404, detail="Group not found or inactive")
@@ -884,7 +926,9 @@ async def bulk_add_group_members(
 ):
     """Add multiple patrons to a group at once."""
     # Verify group exists and is active
-    group_result = await db.execute(select(PatronGroup).where(PatronGroup.id == group_id, PatronGroup.is_active == True))
+    group_result = await db.execute(
+        select(PatronGroup).where(PatronGroup.id == group_id, PatronGroup.is_active == True)
+    )
     group = group_result.scalar_one_or_none()
     if not group:
         raise HTTPException(status_code=404, detail="Group not found or inactive")
@@ -924,12 +968,14 @@ async def bulk_add_group_members(
             skipped_count += len(to_add_ids) - added_count
             break
 
-        db.add(PatronGroupMember(
-            group_id=group_id,
-            patron_id=patron_id,
-            added_by_id=staff_user.id,
-            role=member_data.role,
-        ))
+        db.add(
+            PatronGroupMember(
+                group_id=group_id,
+                patron_id=patron_id,
+                added_by_id=staff_user.id,
+                role=member_data.role,
+            )
+        )
         added_count += 1
 
     # Count patrons that were invalid or already members
@@ -944,7 +990,9 @@ async def bulk_add_group_members(
     )
 
 
-@router.delete("/patron-groups/{group_id}/members/{patron_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/patron-groups/{group_id}/members/{patron_id}", status_code=status.HTTP_204_NO_CONTENT
+)
 @router.get("/patron-groups/{group_id}/members/{patron_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("60/minute")
 async def remove_group_member(
@@ -1071,7 +1119,9 @@ async def send_group_message(
         group_name=group.name,
         recipient_count=len(emails),
         subject=message_data.subject,
-        message_preview=message_data.message[:100] + "..." if len(message_data.message) > 100 else message_data.message,
+        message_preview=message_data.message[:100] + "..."
+        if len(message_data.message) > 100
+        else message_data.message,
     )
 
 
@@ -1095,16 +1145,18 @@ async def export_group_members(
 
     members = []
     for member, patron in members_result.all():
-        members.append({
-            "id": patron.id,
-            "first_name": patron.first_name,
-            "last_name": patron.last_name,
-            "email": patron.email,
-            "phone": patron.phone,
-            "library_card": patron.library_card,
-            "joined_group_at": member.joined_at.isoformat() if member.joined_at else None,
-            "role": member.role,
-        })
+        members.append(
+            {
+                "id": patron.id,
+                "first_name": patron.first_name,
+                "last_name": patron.last_name,
+                "email": patron.email,
+                "phone": patron.phone,
+                "library_card": patron.library_card,
+                "joined_group_at": member.joined_at.isoformat() if member.joined_at else None,
+                "role": member.role,
+            }
+        )
 
     return GroupExportResponse(
         group_name=group.name,
