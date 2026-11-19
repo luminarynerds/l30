@@ -17,6 +17,7 @@ a *known* one is fixed (so the ledger stays honest -- delete the line).
 To regenerate the current finding set for the ledger:
     python tests/contract/test_schema_persistence_contract.py
 """
+
 from __future__ import annotations
 
 import ast
@@ -46,31 +47,21 @@ _STAFF_DIR = Path(
 KNOWN_SILENT_DROPS: dict[str, str] = {
     # REAL -- staff set per-patron limits; endpoint returns 200, persists
     # neither; GET hands back hardcoded 25/10. (Audit 2026-05-19)
-    "patrons_account.py::update_patron_account_settings::AccountSettingsUpdate.checkout_limit":
-        "REAL: limit accepted+validated, never persisted",
-    "patrons_account.py::update_patron_account_settings::AccountSettingsUpdate.hold_limit":
-        "REAL: limit accepted+validated, never persisted",
+    "patrons_account_card_routes.py::update_patron_account_settings::AccountSettingsUpdate.checkout_limit": "REAL: limit accepted+validated, never persisted",
+    "patrons_account_card_routes.py::update_patron_account_settings::AccountSettingsUpdate.hold_limit": "REAL: limit accepted+validated, never persisted",
     # REAL -- docstring says "templated message"; template_id is ignored.
-    "patron_messages.py::bulk_send_patron_message::BulkMessageRequest.template_id":
-        "REAL: templated bulk-send never reads the template id",
+    "patron_messages.py::bulk_send_patron_message::BulkMessageRequest.template_id": "REAL: templated bulk-send never reads the template id",
     # REAL -- merge honours checkouts/holds/fines/reading_lists but not history.
-    "patrons_account.py::merge_patron_records::MergeRequest.merge_history":
-        "REAL: merge_history toggle silently ignored by the merge",
+    "patrons_account_merge_routes.py::merge_patron_records::MergeRequest.merge_history": "REAL: merge_history toggle silently ignored by the merge",
     # KNOWN -- preview is an unconditional dry-run: it counts every category
     # regardless of the per-category toggles. Low severity (no write), but the
     # preview does not reflect the scope the staffer selected.
-    "patrons_account.py::preview_patron_merge::MergeRequest.merge_checkouts":
-        "KNOWN: preview counts are unconditional, toggles not reflected",
-    "patrons_account.py::preview_patron_merge::MergeRequest.merge_holds":
-        "KNOWN: preview counts are unconditional, toggles not reflected",
-    "patrons_account.py::preview_patron_merge::MergeRequest.merge_fines":
-        "KNOWN: preview counts are unconditional, toggles not reflected",
-    "patrons_account.py::preview_patron_merge::MergeRequest.merge_history":
-        "KNOWN: preview counts are unconditional, toggles not reflected",
-    "patrons_account.py::preview_patron_merge::MergeRequest.merge_reading_lists":
-        "KNOWN: preview counts are unconditional, toggles not reflected",
-    "patrons_account.py::preview_patron_merge::MergeRequest.merge_favorites":
-        "KNOWN: preview counts are unconditional, toggles not reflected",
+    "patrons_account_duplicate_routes.py::preview_patron_merge::MergeRequest.merge_checkouts": "KNOWN: preview counts are unconditional, toggles not reflected",
+    "patrons_account_duplicate_routes.py::preview_patron_merge::MergeRequest.merge_holds": "KNOWN: preview counts are unconditional, toggles not reflected",
+    "patrons_account_duplicate_routes.py::preview_patron_merge::MergeRequest.merge_fines": "KNOWN: preview counts are unconditional, toggles not reflected",
+    "patrons_account_duplicate_routes.py::preview_patron_merge::MergeRequest.merge_history": "KNOWN: preview counts are unconditional, toggles not reflected",
+    "patrons_account_duplicate_routes.py::preview_patron_merge::MergeRequest.merge_reading_lists": "KNOWN: preview counts are unconditional, toggles not reflected",
+    "patrons_account_duplicate_routes.py::preview_patron_merge::MergeRequest.merge_favorites": "KNOWN: preview counts are unconditional, toggles not reflected",
     # FIXED 2026-05-19 (branch fix/error-recovery-audit-reason): the four
     # destructive-reversal endpoints (undo_accidental_checkout,
     # reverse_mistaken_return, undo_fine_waiver_endpoint,
@@ -78,14 +69,11 @@ KNOWN_SILENT_DROPS: dict[str, str] = {
     # AuditLog.details["reason"]; guarded by test_reversal_audit_reason.py.
     # Entries removed per the ratchet rule (delete when fixed).
     # REAL -- emergency resolution notes are accepted but not persisted.
-    "medical_emergency_alerts.py::resolve_emergency::ResolveEmergencyRequest.notes":
-        "REAL: emergency resolution notes never persisted",
+    "medical_emergency_alerts.py::resolve_emergency::ResolveEmergencyRequest.notes": "REAL: emergency resolution notes never persisted",
     # KNOWN -- redundant schema fields; the handler sources the value elsewhere
     # (path param / action_type) so the body field carries no lost data.
-    "medical_emergency_alerts.py::call_911_for_emergency::CallEmergencyServicesRequest.alert_id":
-        "KNOWN: alert_id taken from {alert_id} path param; body field redundant",
-    "error_recovery.py::confirm_destructive_action::DestructiveActionConfirmation.resource_type":
-        "KNOWN: read-only pre-check; resource_type redundant with action_type",
+    "medical_emergency_alerts.py::call_911_for_emergency::CallEmergencyServicesRequest.alert_id": "KNOWN: alert_id taken from {alert_id} path param; body field redundant",
+    "error_recovery.py::confirm_destructive_action::DestructiveActionConfirmation.resource_type": "KNOWN: read-only pre-check; resource_type redundant with action_type",
 }
 
 
@@ -146,9 +134,7 @@ def _collect_schemas(files: list[Path]) -> dict[str, dict]:
         if name in seen or name not in raw:
             return False
         seen.add(name)
-        return any(
-            b == "BaseModel" or is_schema(b, seen) for b in raw[name]["bases"]
-        )
+        return any(b == "BaseModel" or is_schema(b, seen) for b in raw[name]["bases"])
 
     schemas = {n: i for n, i in raw.items() if is_schema(n, set())}
     for info in schemas.values():
@@ -166,7 +152,7 @@ def _arg_defaults(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> dict[str, ast.e
     """Map arg name -> its default expr (positional tail + keyword-only)."""
     out: dict[str, ast.expr] = {}
     pos = fn.args.posonlyargs + fn.args.args
-    for a, d in zip(pos[len(pos) - len(fn.args.defaults):], fn.args.defaults):
+    for a, d in zip(pos[len(pos) - len(fn.args.defaults) :], fn.args.defaults):
         out[a.arg] = d
     for a, d in zip(fn.args.kwonlyargs, fn.args.kw_defaults):
         if d is not None:
@@ -187,9 +173,7 @@ def find_silent_drops(staff_dir: Path) -> dict[str, str]:
     referenced in its handler. identifier = file::handler::Schema.field."""
     # Skip dot-prefixed files (e.g. macOS AppleDouble "._x.py" companions,
     # which are binary metadata, not source).
-    files = sorted(
-        f for f in staff_dir.glob("*.py") if not f.name.startswith(".")
-    )
+    files = sorted(f for f in staff_dir.glob("*.py") if not f.name.startswith("."))
     schemas = _collect_schemas(files)
     found: dict[str, str] = {}
 
@@ -257,14 +241,12 @@ def test_no_unaccounted_silent_drops() -> None:
         msg.append(
             "NEW silent-drop(s): a request field is accepted but never "
             "referenced in its handler. Wire it up, or -- if intentional -- "
-            "add it to KNOWN_SILENT_DROPS with a reason:\n  "
-            + "\n  ".join(new)
+            "add it to KNOWN_SILENT_DROPS with a reason:\n  " + "\n  ".join(new)
         )
     if fixed:
         msg.append(
             "FIXED silent-drop(s) still in the ledger. Delete these lines "
-            "from KNOWN_SILENT_DROPS so it stays honest:\n  "
-            + "\n  ".join(fixed)
+            "from KNOWN_SILENT_DROPS so it stays honest:\n  " + "\n  ".join(fixed)
         )
     assert not msg, "\n\n".join(msg)
 
