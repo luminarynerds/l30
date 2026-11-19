@@ -11,14 +11,15 @@ This module provides endpoints for:
 - Patron statistics (dashboard)
 """
 
+import contextlib
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from difflib import SequenceMatcher
 from enum import StrEnum
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -30,10 +31,13 @@ from ....models.fine import Fine, FineStatus
 from ....models.user import (
     User,
     UserRole,
+    PatronStatus,
     name_blind_hash,
+    email_blind_hash,
 )
 from ....schemas.user import UserResponse
 from ..dependencies import require_staff
+from ....services.reports.cache_invalidator import invalidate_patron_reports
 
 
 from typing import List  # noqa: F401  (added by staff-main split)
@@ -719,6 +723,167 @@ async def get_patron_statistics(
             )
             for patron, last_activity in inactive_patrons_rows
         ],
+    )
+
+
+# =============================================================================
+# Staff: Register New Patron (in-person walk-in registration)
+# =============================================================================
+
+
+class StaffCreatePatronRequest(BaseModel):
+    first_name: str = Field(..., min_length=1, max_length=100)
+    last_name: str = Field(..., min_length=1, max_length=100)
+    email: Optional[str] = Field(None, max_length=255)
+    phone: Optional[str] = Field(None, max_length=50)
+    address: Optional[str] = Field(None, max_length=500)
+
+
+class StaffCreatePatronResponse(BaseModel):
+    id: int
+    first_name: str
+    last_name: str
+    email: str
+    library_card: str
+    temporary_password: str
+
+
+def _generate_temp_credential() -> str:
+    import secrets
+
+    words = (
+        "Heron",
+        "Maple",
+        "River",
+        "Cedar",
+        "Willow",
+        "Robin",
+        "Sparrow",
+        "Birch",
+        "Otter",
+        "Falcon",
+        "Aspen",
+        "Pine",
+        "Lark",
+        "Ember",
+        "Hazel",
+        "Quill",
+        "Sage",
+        "Coral",
+        "Dune",
+        "Fern",
+    )
+    w1 = secrets.choice(words)
+    w2 = secrets.choice(words)
+    digits = "".join(str(secrets.randbelow(10)) for _ in range(4))
+    return f"{w1}-{digits}-{w2}"
+
+
+async def _generate_unique_library_card(db: AsyncSession) -> str:
+    from ....core.security import generate_library_card
+
+    for _ in range(8):
+        candidate = generate_library_card()
+        existing = await db.execute(select(User.id).where(User.library_card == candidate))
+        if existing.scalar_one_or_none() is None:
+            return candidate
+    raise HTTPException(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        detail="Could not allocate a unique library card. Try again.",
+    )
+
+
+@router.post(
+    "",
+    response_model=StaffCreatePatronResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def staff_create_patron(
+    payload: StaffCreatePatronRequest,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff endpoint: register a new patron in person.
+
+    Generates a library card and a one-time temporary credential that is
+    returned in the response only (never stored in plaintext). Staff hand
+    the credential to the patron physically. No email verification or
+    welcome email is sent automatically.
+    """
+    from ....core.security import hash_password_async
+    from ....models.audit_log import AuditAction, AuditLog
+
+    submitted_email = payload.email.strip().lower() if payload.email else None
+    if submitted_email == "":
+        submitted_email = None
+
+    if submitted_email:
+        existing = await db.execute(
+            select(User.id).where(User.email_hash == email_blind_hash(submitted_email))
+        )
+        if existing.scalar_one_or_none() is not None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="A patron with that email already exists.",
+            )
+        email_for_record = submitted_email
+        email_verified = False
+    else:
+        import secrets as _secrets
+
+        email_for_record = f"walkin+{_secrets.token_hex(6)}@no-email.local"
+        email_verified = False
+
+    library_card = await _generate_unique_library_card(db)
+    temp_credential = _generate_temp_credential()
+
+    patron = User(
+        email=email_for_record,
+        password_hash=await hash_password_async(temp_credential),
+        first_name=payload.first_name.strip(),
+        last_name=payload.last_name.strip(),
+        role=UserRole.PATRON,
+        patron_status=PatronStatus.ACTIVE,
+        is_active=True,
+        library_card=library_card,
+        card_type="full",
+        email_verified=email_verified,
+    )
+    if payload.address and payload.address.strip():
+        patron.address = payload.address.strip()
+    if payload.phone and payload.phone.strip():
+        patron.set_phone(payload.phone.strip())
+
+    db.add(patron)
+    await db.flush()
+
+    db.add(
+        AuditLog(
+            admin_id=staff_user.id,
+            target_user_id=patron.id,
+            action=AuditAction.CREATE_USER,
+            details={
+                "method": "staff_walkin_registration",
+                "library_card": library_card,
+                "email_provided": submitted_email is not None,
+                "created_by": staff_user.email,
+            },
+        )
+    )
+
+    await db.commit()
+    await db.refresh(patron)
+
+    with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort cache invalidation
+        await invalidate_patron_reports()
+
+    return StaffCreatePatronResponse(
+        id=patron.id,
+        first_name=patron.first_name,
+        last_name=patron.last_name,
+        email=patron.email,
+        library_card=library_card,
+        temporary_password=temp_credential,
     )
 
 
