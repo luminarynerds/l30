@@ -42,7 +42,7 @@ export function CommunityValueScene() {
             <FileText className="w-4 h-4 text-rose-700" />
             Value Breakdown by Service
           </h4>
-          <span className="text-xs text-earth-600 bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded">FY 2025-2026</span>
+          <span className="text-xs text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded">FY 2025-2026</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
