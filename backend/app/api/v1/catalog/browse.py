@@ -256,7 +256,9 @@ async def list_materials(
 @limiter.limit("60/minute")
 async def search_catalog(
     request: Request,
-    q: str | None = Query(None, description="Search query - searches title, author, description, subjects"),
+    q: str | None = Query(
+        None, description="Search query - searches title, author, description, subjects"
+    ),
     title: str | None = Query(None, description="Filter by title (partial match)"),
     author: str | None = Query(None, description="Filter by author (partial match)"),
     subject: str | None = Query(None, description="Filter by subject (partial match, legacy)"),
@@ -287,9 +289,19 @@ async def search_catalog(
     year_max: int | None = Query(None, description="Maximum publication year"),
     min_lexile: int | None = Query(None, ge=-400, le=2000, description="Min Lexile (inclusive)"),
     max_lexile: int | None = Query(None, ge=-400, le=2000, description="Max Lexile (inclusive)"),
+    min_pages: int | None = Query(
+        None, ge=1, le=100000, description="Min page count (inclusive); items with no page count are excluded"
+    ),
+    max_pages: int | None = Query(
+        None, ge=1, le=100000, description="Max page count (inclusive); items with no page count are excluded"
+    ),
     location: str | None = Query(None, description="Filter by location"),
-    cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status"),
-    sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level"),
+    cataloging_status: CatalogingStatus | None = Query(
+        None, description="Filter by cataloging status"
+    ),
+    sensitivity_level: SensitivityLevel | None = Query(
+        None, description="Filter by sensitivity level"
+    ),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     is_large_print: bool | None = Query(None, description="Filter by large print editions"),
     available_for_hold: bool | None = Query(
@@ -301,11 +313,16 @@ async def search_catalog(
             "only items in those non-holdable statuses. Omit to return all."
         ),
     ),
-    language: list[str] = Query(default=[], description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select. Max 20."),
+    language: list[str] = Query(
+        default=[],
+        description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select. Max 20.",
+    ),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     rerank: bool = Query(
         False,
@@ -353,6 +370,7 @@ async def search_catalog(
         item_types=item_types or None, status=status,
         year_min=year_min, year_max=year_max, location=location,
         min_lexile=min_lexile, max_lexile=max_lexile,
+        min_pages=min_pages, max_pages=max_pages,
         cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
         is_new=is_new, is_large_print=is_large_print,
         available_for_hold=available_for_hold,

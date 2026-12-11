@@ -72,9 +72,13 @@ export function getSemanticFilterInput(filters: CatalogFilters) {
   const topic = TOPIC_FILTERS.find((item) => item.value === filters.topic)
   const shortGentle = filters.access === 'short_gentle'
   const visualGraphic = filters.access === 'visual_graphic'
+  const pageCaps = [
+    shortGentle ? 199 : undefined,
+    reading && 'maxPages' in reading ? reading.maxPages - 1 : undefined,
+  ].filter((cap): cap is number => cap !== undefined)
   return {
     min_pages: reading && 'minPages' in reading ? reading.minPages : undefined,
-    max_pages: shortGentle ? 200 : reading && 'maxPages' in reading ? reading.maxPages - 1 : undefined,
+    max_pages: pageCaps.length ? Math.min(...pageCaps) : undefined,
     subject_facets: topic?.match ?? (visualGraphic ? ['Graphic Novels'] : undefined),
   }
 }
@@ -197,7 +201,9 @@ export function useCatalogSearch() {
       }
 
       const siblingBools = readSiblingBoolsFromStorage(prefs)
-      setShowNewArrivals(siblingBools.showNewArrivals)
+      // New arrivals is not restored from storage: it narrows to the last
+      // 30 days, and silently re-applying it on a later visit makes most of
+      // the collection look missing. Links like ?is_new=true still set it.
       setShowLargePrintOnly(siblingBools.showLargePrintOnly)
       if (typeof prefs.simplifiedView === 'boolean') setSimplifiedView(prefs.simplifiedView)
       if (typeof prefs.sortBy === 'string' && CATALOG_SORT_VALUES.includes(prefs.sortBy)) {
@@ -404,6 +410,7 @@ export function useCatalogSearch() {
         max_lexile: debouncedFilters.max_lexile ?? undefined,
         language: debouncedFilters.language ? [debouncedFilters.language] : undefined,
         is_large_print: showLargePrintOnly ? true : undefined,
+        is_new: showNewArrivals ? true : undefined,
         publisher: debouncedFilters.publisher || undefined,
         location: debouncedFilters.location || undefined,
         min_pages: semanticFilters.min_pages,
@@ -743,6 +750,13 @@ export function useCatalogSearch() {
     opt => opt.sortBy === sortBy && opt.sortDirection === sortDirection,
   )?.value || 'relevance'
 
+  // New arrivals narrows results; restart at page 1 so a deep offset doesn't
+  // return an empty page that reads as "no new arrivals".
+  const setShowNewArrivalsFromPageOne: typeof setShowNewArrivals = useCallback((value) => {
+    setShowNewArrivals(value)
+    setCurrentPage(1)
+  }, [])
+
   return {
     // Accessibility settings
     focusMode,
@@ -772,7 +786,7 @@ export function useCatalogSearch() {
     // Filter state
     filters,
     showNewArrivals,
-    setShowNewArrivals,
+    setShowNewArrivals: setShowNewArrivalsFromPageOne,
     showLargePrintOnly,
     setShowLargePrintOnly,
     hasActiveFilters,

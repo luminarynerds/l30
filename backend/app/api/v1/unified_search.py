@@ -117,6 +117,21 @@ async def unified_search(
     year_max: int | None = Query(None, description="Maximum publication year"),
     min_lexile: int | None = Query(None, ge=-400, le=2000, description="Minimum Lexile measure"),
     max_lexile: int | None = Query(None, ge=-400, le=2000, description="Maximum Lexile measure"),
+    min_pages: int | None = Query(
+        None,
+        ge=1,
+        le=100000,
+        description="Minimum page count (inclusive); items with no page count are excluded.",
+    ),
+    max_pages: int | None = Query(
+        None,
+        ge=1,
+        le=100000,
+        description="Maximum page count (inclusive); items with no page count are excluded.",
+    ),
+    is_new: bool = Query(
+        False, description="Only new arrivals (added or imported in the last 30 days)."
+    ),
     language: list[str] = Query(
         default=[],
         description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select, OR within group. Max 20.",
@@ -223,6 +238,9 @@ async def unified_search(
         year_max=year_max,
         min_lexile=min_lexile,
         max_lexile=max_lexile,
+        min_pages=min_pages,
+        max_pages=max_pages,
+        is_new=is_new,
         language=language or None,
         sort_by=sort_by,
         sort_direction=sort_direction,
@@ -239,8 +257,10 @@ async def unified_search(
     # latency is unaffected; record_signal_detached opens its own
     # AsyncSession (this request-scoped one closes the moment we
     # return). Service swallows its own errors -- this hook must never
-    # break search.
-    if result.total_results == 0 and q.strip():
+    # break search. Zero results caused by the page-count or new-arrivals
+    # filters are a narrowing choice, not unmet demand, so they are skipped.
+    narrowed_by_browse_filter = min_pages is not None or max_pages is not None or is_new
+    if result.total_results == 0 and q.strip() and not narrowed_by_browse_filter:
         asyncio.create_task(
             record_signal_detached(
                 signal_type="failed_search",

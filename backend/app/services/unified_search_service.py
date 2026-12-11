@@ -5,6 +5,7 @@ import contextlib
 import hashlib
 from app.core.logging import get_logger
 from dataclasses import dataclass, field
+from datetime import timedelta
 from enum import StrEnum
 from typing import Any
 
@@ -258,6 +259,9 @@ class UnifiedSearchService:
         subject_facets: list[str] | None = None,
         author_facets: list[str] | None = None,
         series_facets: list[str] | None = None,
+        min_pages: int | None = None,
+        max_pages: int | None = None,
+        is_new: bool = False,
     ) -> UnifiedSearchResponse:
         with tracer.start_as_current_span("unified_search.search"):
             add_span_attributes(
@@ -276,6 +280,8 @@ class UnifiedSearchService:
             #  - language: MetisLib uses ISO 639-1 codes (e.g. "en"); the API
             #    contract + local BIBFRAME use ISO 639-2/B (e.g. "eng"), so
             #    indie cannot satisfy the documented language filter.
+            # Page count and new arrivals are filtered on indie's own
+            # page_count / imported_at columns instead of dropping it.
             indie_cannot_filter = (
                 bool(is_large_print)
                 or bool(publisher)
@@ -295,9 +301,16 @@ class UnifiedSearchService:
             if ContentSource.LOCAL in sources:
                 search_tasks.append(
                     self._search_local_catalog(
-                        query, formats, limit + offset,
-                        year_min=year_min, year_max=year_max,
-                        min_lexile=min_lexile, max_lexile=max_lexile,
+                        query,
+                        formats,
+                        limit + offset,
+                        year_min=year_min,
+                        year_max=year_max,
+                        min_lexile=min_lexile,
+                        max_lexile=max_lexile,
+                        min_pages=min_pages,
+                        max_pages=max_pages,
+                        is_new=is_new,
                         language=language,
                         available_only=available_only,
                         sort_by=sort_by,
@@ -314,9 +327,15 @@ class UnifiedSearchService:
             if ContentSource.INDIE in sources:
                 search_tasks.append(
                     self._search_indie_ebooks(
-                        query, formats, limit + offset,
-                        year_min=year_min, year_max=year_max,
+                        query,
+                        formats,
+                        limit + offset,
+                        year_min=year_min,
+                        year_max=year_max,
                         language=language,
+                        min_pages=min_pages,
+                        max_pages=max_pages,
+                        is_new=is_new,
                     )
                 )
 
@@ -412,6 +431,9 @@ class UnifiedSearchService:
         subject_facets: list[str] | None = None,
         author_facets: list[str] | None = None,
         series_facets: list[str] | None = None,
+        min_pages: int | None = None,
+        max_pages: int | None = None,
+        is_new: bool = False,
     ) -> tuple[list[UnifiedSearchResult], int]:
         try:
             # Imported inside the method to avoid a circular import (catalog.helpers imports back into services).
@@ -436,6 +458,9 @@ class UnifiedSearchService:
                 year_max=year_max,
                 min_lexile=min_lexile,
                 max_lexile=max_lexile,
+                min_pages=min_pages,
+                max_pages=max_pages,
+                is_new=is_new,
                 language=language,
                 status=ItemStatus.available if available_only else None,
                 publisher=publisher,
@@ -447,7 +472,9 @@ class UnifiedSearchService:
                 sort_direction=sort_direction,
                 is_large_print=is_large_print,
                 page=1,
-                per_page=min(limit, MAX_MERGE_WINDOW),  # cap; cross-source pagination drift is a documented known limitation
+                per_page=min(
+                    limit, MAX_MERGE_WINDOW
+                ),  # cap; cross-source pagination drift is a documented known limitation
                 current_user=None,  # anonymous: PUBLIC + CATALOGED only
             )
             items = result.get("items", [])
@@ -522,6 +549,9 @@ class UnifiedSearchService:
         year_min: int | None = None,
         year_max: int | None = None,
         language: list[str] | None = None,
+        min_pages: int | None = None,
+        max_pages: int | None = None,
+        is_new: bool = False,
     ) -> tuple[list[UnifiedSearchResult], int]:
         """Read owned indie_ebooks table. MetisLib client call removed (Tier-3 cutover)."""
         if formats and ContentFormat.EBOOK not in formats:
@@ -544,6 +574,13 @@ class UnifiedSearchService:
                         IndieEbook.description.ilike(pattern),
                     )
                 )
+            if min_pages is not None:
+                stmt = stmt.where(IndieEbook.page_count >= min_pages)
+            if max_pages is not None:
+                stmt = stmt.where(IndieEbook.page_count <= max_pages)
+            if is_new:
+                # Same 30-day window as the local catalog's is_new filter.
+                stmt = stmt.where(IndieEbook.imported_at >= utc_now() - timedelta(days=30))
 
             count_stmt = select(func.count()).select_from(stmt.subquery())
             total = int((await self.db.execute(count_stmt)).scalar() or 0)

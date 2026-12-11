@@ -56,7 +56,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const searchChips = [
     { key: 'new', label: t('libraryExperience.browseNew', 'New arrivals'), href: '/catalog?is_new=true' },
     { key: 'largeprint', label: t('libraryExperience.browseLargePrint', 'Large print'), href: '/catalog?is_large_print=true' },
-    { key: 'audio', label: t('libraryExperience.browseAudio', 'Audiobooks'), href: '/catalog?type=audiobook' },
+    { key: 'audio', label: t('libraryExperience.browseAudio', 'Audiobooks'), href: '/catalog?item_type=audiobook' },
   ]
 
   return (

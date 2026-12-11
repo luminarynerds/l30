@@ -14,6 +14,15 @@ describe('unifiedSearch fallback behavior', () => {
     expect(fetchApi.mock.calls[0]![0]).toContain('/search/unified')
   })
 
+  it('sends the new-arrivals and page-count filters to /search/unified', async () => {
+    fetchApi.mockResolvedValueOnce({ query: '*', total_results: 0, results: [], sources_searched: ['local'], source_counts: {}, search_time_ms: 1, has_more: false })
+    await unifiedSearch({ query: '*', is_new: true, max_pages: 149 })
+    const url = new URL(fetchApi.mock.calls[0]![0] as string, 'http://x')
+    expect(url.pathname).toBe('/search/unified')
+    expect(url.searchParams.get('is_new')).toBe('true')
+    expect(url.searchParams.get('max_pages')).toBe('149')
+  })
+
   it('returns zero-result unified response without re-querying /catalog/search', async () => {
     fetchApi.mockResolvedValueOnce({ query: 'x', total_results: 0, results: [], sources_searched: ['local'], source_counts: {}, search_time_ms: 1, has_more: false })
     const res = await unifiedSearch({ query: 'x' })
