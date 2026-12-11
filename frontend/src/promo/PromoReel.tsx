@@ -92,7 +92,7 @@ function SceneBeat({ index, Component, seconds }: { index: number; Component: Re
   const scene = SCENES[index]!
   return (
     <div className="h-full flex flex-col px-16 py-10 gap-6 animate-[promo-fade_600ms_ease-out]">
-      <div className={`rounded-2xl bg-gradient-to-r ${scene.bgGradient} px-8 py-5 flex items-center gap-5 shrink-0`}>
+      <div className={`rounded-xl bg-gradient-to-r ${scene.bgGradient} px-8 py-5 flex items-center gap-5 shrink-0`}>
         <div className="p-3 rounded-xl bg-lsc-white/80 dark:bg-earth-800/80 shadow-sm">
           <scene.icon className={`w-9 h-9 ${scene.color}`} />
         </div>
