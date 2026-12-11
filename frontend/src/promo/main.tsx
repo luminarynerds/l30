@@ -16,7 +16,10 @@ import { loadLanguage } from '@/i18n/translations'
 import { PromoReel } from './PromoReel'
 
 const params = new URLSearchParams(window.location.search)
-document.documentElement.classList.toggle('dark', params.get('theme') === 'dark')
+const theme = params.get('theme') === 'dark' ? 'dark' : 'light'
+// The accessibility provider owns the theme class; seed its saved setting.
+localStorage.setItem('accessibility-settings', JSON.stringify({ theme }))
+document.documentElement.classList.toggle('dark', theme === 'dark')
 
 void loadLanguage('en').finally(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(
