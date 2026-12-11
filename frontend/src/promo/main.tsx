@@ -16,7 +16,7 @@ import { loadLanguage } from '@/i18n/translations'
 import { PromoReel } from './PromoReel'
 
 const params = new URLSearchParams(window.location.search)
-const theme = params.get('theme') === 'dark' ? 'dark' : 'light'
+const theme = params.get('theme') === 'light' ? 'light' : 'dark'
 // The accessibility provider owns the theme class; seed its saved setting.
 localStorage.setItem('accessibility-settings', JSON.stringify({ theme }))
 document.documentElement.classList.toggle('dark', theme === 'dark')

@@ -5,7 +5,7 @@
  *
  * Records the board-demo promo reel (promo.html) to an MP4.
  *
- *   node scripts/record-promo.mjs [--out promo.mp4] [--theme light|dark]
+ *   node scripts/record-promo.mjs [--out promo.mp4] [--theme dark|light]
  *
  * Starts a Vite dev server, plays src/promo/PromoReel.tsx in headless
  * Chromium, captures frames over the DevTools screencast, and encodes a
@@ -22,7 +22,7 @@ const args = Object.fromEntries(
   process.argv.slice(2).join(' ').split('--').filter(Boolean).map((a) => a.trim().split(/\s+/)),
 )
 const out = path.resolve(args.out ?? 'promo.mp4')
-const theme = args.theme ?? 'light'
+const theme = args.theme ?? 'dark'
 const port = 5199
 const url = `http://localhost:${port}/promo.html?theme=${theme}`
 
@@ -42,8 +42,8 @@ try {
   browser = await chromium.launch(
     process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
   )
-  // 1280x720 CSS px at 1.5x -> 1920x1080 frames, laid out like a laptop screen.
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 })
+  // 1024x576 CSS px at 1.875x -> 1920x1080 frames; the small layout keeps text large.
+  const page = await browser.newPage({ viewport: { width: 1024, height: 576 }, deviceScaleFactor: 1.875 })
   await page.route('**/api/**', (route) => {
     const p = new URL(route.request().url()).pathname
     if (p.endsWith('/branding')) {
