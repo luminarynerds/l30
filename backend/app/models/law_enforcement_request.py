@@ -172,8 +172,8 @@ class LawEnforcementRequest(Base):
     audit_logs = relationship(
         "LawEnforcementAuditLog",
         back_populates="request",
-        cascade="all, delete-orphan",
         order_by="LawEnforcementAuditLog.created_at",
+        passive_deletes="all",
     )
     checklist_items = relationship(
         "LawEnforcementChecklist", back_populates="request", cascade="all, delete-orphan"
@@ -196,9 +196,15 @@ class LawEnforcementAuditLog(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    # Link to the request
+    # Link to the request. RESTRICT: audit logs are legally mandated records
+    # (see policy docs); deleting a law-enforcement request while its audit
+    # trail exists is explicitly disallowed. Hard delete requires archival
+    # + tombstone, not cascade.
     request_id = Column(
-        Integer, ForeignKey("law_enforcement_requests.id", ondelete="CASCADE"), nullable=False
+        Integer,
+        ForeignKey("law_enforcement_requests.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
     )
 
     # What action was taken

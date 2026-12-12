@@ -66,7 +66,12 @@ class BlogPost(Base):
         index=True,
     )
     status = Column(
-        SQLEnum(BlogPostStatus, name="blog_post_status_enum", native_enum=False),
+        SQLEnum(
+            BlogPostStatus,
+            name="blog_post_status_enum",
+            native_enum=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=BlogPostStatus.draft,
         nullable=False,
         index=True,
