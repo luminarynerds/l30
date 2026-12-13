@@ -18,6 +18,7 @@
   --rule:rgba(28,25,21,.16); --rule-strong:#1C1915;
   --link:#2743C9; --link-hover:#16288A;
   --field:#FBF8F2;
+  --photo-filter:none;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -26,6 +27,7 @@
     --rule:rgba(236,229,216,.16); --rule-strong:#ECE5D8;
     --link:#9DAEFF; --link-hover:#C3CDFF;
     --field:#23201C;
+    --photo-filter:brightness(.86) contrast(1.04);
   }
 }
 :root[data-theme="dark"]{
@@ -34,6 +36,7 @@
   --rule:rgba(236,229,216,.16); --rule-strong:#ECE5D8;
   --link:#9DAEFF; --link-hover:#C3CDFF;
   --field:#23201C;
+  --photo-filter:brightness(.86) contrast(1.04);
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -51,6 +54,11 @@ a:hover{color:var(--link)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wrap{max-width:1080px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)}
 .small{font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.5}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;background:var(--paper-2);filter:var(--photo-filter)}
+figcaption{margin-top:8px}
+figcaption a,.credits a{color:inherit;border-bottom:1px solid var(--rule)}
+figcaption a:hover,.credits a:hover{color:var(--link);border-color:var(--link)}
 .label{font-size:.84rem;font-weight:600;color:var(--muted);letter-spacing:.01em}
 
 .site-head{border-bottom:1px solid var(--rule-strong)}
@@ -90,6 +98,8 @@ a:hover{color:var(--link)}
   padding:clamp(32px,5vw,56px) 0;border-bottom:1px solid var(--rule)}
 @media (max-width:820px){.lead{grid-template-columns:1fr}}
 .lead h1{font-size:clamp(2.1rem,4.4vw,3.25rem);max-width:17ch;margin-top:10px;letter-spacing:-.022em;line-height:1.08}
+.lead-photo{margin-bottom:22px}
+.lead-photo img{aspect-ratio:16/9;object-fit:cover}
 .lead .dek{margin-top:16px;font-size:1.14rem;color:var(--ink-2);max-width:54ch;line-height:1.55}
 .lead .by{margin-top:16px}
 .also{border-left:1px solid var(--rule);padding-left:clamp(20px,3vw,32px)}
@@ -108,7 +118,14 @@ a:hover{color:var(--link)}
 .posts h3{font-size:1.3rem;line-height:1.25}
 .posts .dek{color:var(--ink-2);margin-top:6px;max-width:62ch;font-size:1rem}
 .posts .small{margin-top:8px}
-@media (max-width:600px){.posts li{grid-template-columns:1fr}}
+.posts li.has-thumb{grid-template-columns:6.5rem minmax(0,1fr) 168px}
+.thumb{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--paper-2);filter:var(--photo-filter);margin-top:4px}
+@media (max-width:600px){
+  .posts li{grid-template-columns:1fr}
+  .posts li.has-thumb{grid-template-columns:minmax(0,1fr) 96px;column-gap:16px}
+  .posts li.has-thumb time,.posts li.has-thumb > div{grid-column:1}
+  .posts li.has-thumb .thumb{grid-column:2;grid-row:1 / span 2;align-self:start}
+}
 .more-link{display:inline-block;margin-top:18px;color:var(--link);border-bottom:1px solid currentColor}
 
 .front-sub{margin-top:clamp(40px,6vw,64px)}
@@ -139,6 +156,10 @@ a:hover{color:var(--link)}
 <main id="main" class="wrap">
   <section class="lead" aria-label="This week">
     <article id="lead">
+      <figure class="lead-photo">
+        <img src="images/rotterdam.webp" width="1280" height="720" alt="The Willemsbrug, a red cable-stayed bridge, crossing the river in Rotterdam, with a barge passing in front of the city skyline.">
+        <figcaption class="small">The Willemsbrug, Rotterdam. Photograph: Michielverbeek, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption>
+      </figure>
       <p class="small">Issue 118 · Wednesday 18 August 2027</p>
       <h1><a href="post.html">Six months inside a company that runs on agents</a></h1>
       <p class="dek">Reservoir Systems is a 41-person company in Rotterdam that builds claims software for insurers. Most of its engineering is now done by AI agents. I spent six months there, on and off, trying to work out what that looks like day to day.</p>
@@ -178,13 +199,14 @@ a:hover{color:var(--link)}
           <p class="small">Marta Kessel · 5 min</p>
         </div>
       </li>
-      <li>
+      <li class="has-thumb">
         <time datetime="2027-08-04">4 Aug</time>
         <div>
           <h3><a href="#earlier">A week in central Ohio, where the data centres are going</a></h3>
           <p class="dek">Part two of three. This one is mostly about water.</p>
           <p class="small">Dan Whitcombe · 14 min</p>
         </div>
+        <img class="thumb" src="images/cabling.webp" width="400" height="300" alt="" loading="lazy">
       </li>
       <li>
         <time datetime="2027-08-01">1 Aug</time>
@@ -194,13 +216,14 @@ a:hover{color:var(--link)}
           <p class="small">Marta Kessel · 17 min · Correction appended</p>
         </div>
       </li>
-      <li>
+      <li class="has-thumb">
         <time datetime="2027-07-28">28 Jul</time>
         <div>
           <h3><a href="#earlier">The models on your phone got good</a></h3>
           <p class="dek">There was no launch event.</p>
           <p class="small">Dan Whitcombe · 8 min</p>
         </div>
+        <img class="thumb" src="images/phone.webp" width="400" height="300" alt="" loading="lazy">
       </li>
       <li>
         <time datetime="2027-07-21">21 Jul</time>
@@ -247,6 +270,7 @@ a:hover{color:var(--link)}
 <footer class="site-foot" id="about">
   <div class="wrap">
     <p>The Overhang is written by Marta Kessel in Lisbon and Dan Whitcombe in Seattle. It started in 2025 as an email to about forty friends.</p>
+    <p class="small credits">Photographs via Wikimedia Commons: Rotterdam by Michielverbeek (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), data-centre cabling in Tampa by Midom (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>), phone by Dennis Cortés (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).</p>
     <p class="small"><a href="index.html#about">About</a> · <a href="index.html#about">Corrections</a> · <a href="index.html#about">RSS</a> · <a href="index.html#about">Contact</a> · © 2027</p>
   </div>
 </footer>

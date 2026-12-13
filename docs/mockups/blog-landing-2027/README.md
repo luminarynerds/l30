@@ -19,10 +19,13 @@ the sample article and its figures are all invented for the mockup.
 - **One typeface.** Source Serif 4 throughout, using its optical sizes for
   headlines and body. Labels are small sentence-case text, not small caps
   or monospace.
-- **Text first, no stock imagery.** The front page is a lead story and a
-  dated list. Abstract placeholder illustrations were removed because they
-  read as filler; real photography or commissioned art should go in only
-  when a story has it.
+- **Real photographs, used sparingly.** The lead story and the article
+  open on a photo of Rotterdam, the article has one inline photo, and two
+  items in the list carry thumbnails; the rest stay text-only. Every photo
+  is a real, openly licensed picture from Wikimedia Commons, captioned with
+  what it actually shows and credited on the page. See
+  [images/CREDITS.md](images/CREDITS.md). Abstract placeholder
+  illustrations were removed earlier because they read as filler.
 - **Structure from rules.** Hairlines separate items; there are no cards,
   shadows, or entrance animations.
 - **Written by people.** Every piece has a byline, and the copy avoids

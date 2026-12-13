@@ -18,6 +18,7 @@
   --rule:rgba(28,25,21,.16); --rule-strong:#1C1915;
   --link:#2743C9; --link-hover:#16288A;
   --field:#FBF8F2;
+  --photo-filter:none;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -26,6 +27,7 @@
     --rule:rgba(236,229,216,.16); --rule-strong:#ECE5D8;
     --link:#9DAEFF; --link-hover:#C3CDFF;
     --field:#23201C;
+    --photo-filter:brightness(.86) contrast(1.04);
   }
 }
 :root[data-theme="dark"]{
@@ -34,6 +36,7 @@
   --rule:rgba(236,229,216,.16); --rule-strong:#ECE5D8;
   --link:#9DAEFF; --link-hover:#C3CDFF;
   --field:#23201C;
+  --photo-filter:brightness(.86) contrast(1.04);
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -51,6 +54,11 @@ a:hover{color:var(--link)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wrap{max-width:1080px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)}
 .small{font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.5}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;background:var(--paper-2);filter:var(--photo-filter)}
+figcaption{margin-top:8px}
+figcaption a,.credits a{color:inherit;border-bottom:1px solid var(--rule)}
+figcaption a:hover,.credits a:hover{color:var(--link);border-color:var(--link)}
 .label{font-size:.84rem;font-weight:600;color:var(--muted);letter-spacing:.01em}
 
 .site-head{border-bottom:1px solid var(--rule-strong)}
@@ -90,6 +98,8 @@ a:hover{color:var(--link)}
 .article h1{font-size:clamp(2.1rem,5vw,3.05rem);margin-top:10px;letter-spacing:-.022em;line-height:1.08}
 .standfirst{margin-top:16px;font-size:1.18rem;color:var(--ink-2);line-height:1.5}
 .byline{margin-top:18px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
+.photo-wide{width:min(1000px,calc(100vw - 36px));margin:28px 0 0 50%;translate:-50% 0}
+.photo{margin:6px 0}
 .prose{margin-top:30px;display:flex;flex-direction:column;gap:22px;font-size:19px;line-height:1.65}
 .prose h2{font-size:1.38rem;margin-top:18px}
 .quote{margin:6px 0;padding-left:20px;border-left:3px solid var(--ink)}
@@ -146,6 +156,11 @@ th{color:var(--muted);font-weight:600}
     <p class="standfirst">Reservoir Systems is a 41-person company in Rotterdam that builds claims software for insurers. Most of its engineering is now done by AI agents. I spent six months there, on and off, trying to work out what that looks like day to day.</p>
     <p class="small byline">By Marta Kessel, in Rotterdam · 24 min read</p>
 
+    <figure class="photo-wide">
+      <img src="images/rotterdam.webp" width="1280" height="720" alt="The Willemsbrug, a red cable-stayed bridge, crossing the river in Rotterdam, with a barge passing in front of the city skyline.">
+      <figcaption class="small">The Willemsbrug and the Nieuwe Maas in central Rotterdam. Photograph: Michielverbeek / Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption>
+    </figure>
+
     <div class="prose">
       <p>The Monday stand-up at Reservoir takes about four minutes. There’s a TV on the meeting-room wall, a cheap one with a Post-it on the bezel that says DO NOT UPDATE, showing how many jobs are queued, how many have stopped to ask a person something, and how many went out over the weekend without anyone touching them. People read the middle number, split up the questions, and leave. The first time I sat in, I assumed I’d missed the real meeting. I hadn’t.</p>
 
@@ -181,6 +196,11 @@ th{color:var(--muted);font-weight:600}
       </blockquote>
 
       <p>The test setup is the interesting thing at Reservoir. The company has eleven years of insurance claims that real adjusters already decided, about forty thousand of them, and every change gets replayed against that history in a copy of the system. If a change would alter the outcome of any claim where they already know the right answer, it stops and waits for a person. That’s more or less the whole trick, and it’s why I’m unsure how much of Reservoir’s experience carries over anywhere else. Most companies don’t have eleven years of marked homework lying around.</p>
+
+      <figure class="photo">
+        <img src="images/archive.webp" width="1280" height="854" loading="lazy" alt="A narrow archive aisle lined floor to ceiling with paper files in brown wrappers, on a blue and white chequered floor.">
+        <figcaption class="small">Paper files in the St Helena Archives, Jamestown. Reservoir keeps its eleven years of claims digitally. Photograph: Luke McKernan / Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></figcaption>
+      </figure>
 
       <h2>What actually went wrong</h2>
 
