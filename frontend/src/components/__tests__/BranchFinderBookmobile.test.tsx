@@ -26,6 +26,8 @@ vi.mock('@/api/branch-api', async (importOriginal) => ({
   getBranchHours: vi.fn(),
 }))
 vi.mock('@/api/bookmobile-api')
+const captureException = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/sentry-lazy', () => ({ captureException }))
 
 const branch = (over: Record<string, unknown>) =>
   ({
@@ -89,6 +91,24 @@ describe('BranchFinder bookmobile card', () => {
     expect(screen.queryByRole('link', { name: 'Directions to Bookmobile' })).not.toBeInTheDocument()
     const card = screen.getByRole('heading', { name: 'Bookmobile' }).closest('.p-4') as HTMLElement
     expect(within(card).queryByText(/Open now|Closed|Today/i)).not.toBeInTheDocument()
+  })
+
+  it('labels the bookmobile button See details and keeps the hours label on regular branches', async () => {
+    render(<BranchFinder onSelectBranch={() => {}} />)
+
+    expect(await screen.findByRole('button', { name: 'See details for Bookmobile' })).toHaveTextContent('See details')
+    expect(screen.getByRole('button', { name: 'See hours and details for Main Library' })).toHaveTextContent(
+      'See hours & details',
+    )
+  })
+
+  it('reports a failed bookmobile request and still shows the schedule link', async () => {
+    const err = new Error('network down')
+    vi.mocked(bookmobileApi.getBookmobiles).mockRejectedValue(err)
+    render(<BranchFinder />)
+
+    expect(await screen.findByRole('link', { name: 'See full schedule' })).toBeInTheDocument()
+    expect(captureException).toHaveBeenCalledWith(err)
   })
 
   it('keeps hours and Directions on regular branches', async () => {

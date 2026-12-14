@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from datetime import date, time
+from datetime import date, datetime, time
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -43,9 +43,15 @@ SCHEDULE_KEYS = {"start", "end", "visits"}
 @pytest.fixture(autouse=True)
 def fixed_library_today():
     """Pin library-local "today" so the seeded 2027 dates never go stale."""
-    with patch(
-        "app.services.bookmobile_service.library_today",
-        AsyncMock(return_value=LIBRARY_TODAY),
+    with (
+        patch(
+            "app.services.bookmobile_service.library_today",
+            AsyncMock(return_value=LIBRARY_TODAY),
+        ),
+        patch(
+            "app.services.bookmobile_service.library_now",
+            AsyncMock(return_value=datetime.combine(LIBRARY_TODAY, time(0, 0))),
+        ),
     ):
         yield
 

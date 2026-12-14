@@ -20,6 +20,7 @@ from app.services.bookmobile_service import (
     BUILDING_CLOSURE_FALLBACK,
     closure_reason,
     get_schedule,
+    library_now,
     library_today,
     list_bookmobiles,
 )
@@ -390,3 +391,33 @@ STOP_KEYS = {
 )
 def test_public_key_sets_exact(model, keys):
     assert set(model.model_fields) == keys
+
+
+async def test_next_visit_skips_visit_that_already_ended_today(test_db, bookmobile_branch, stop):
+    today = date(2027, 1, 5)
+    now = datetime(2027, 1, 5, 12, 0)
+    await _add(
+        test_db,
+        _visit(stop, today, start=time(9), end=time(11)),
+        _visit(stop, date(2027, 1, 12)),
+    )
+    (bookmobile,) = await list_bookmobiles(test_db, today, now)
+    assert bookmobile.stops[0].next_visit.visit_date == date(2027, 1, 12)
+
+
+async def test_next_visit_keeps_visit_still_running_today(test_db, bookmobile_branch, stop):
+    today = date(2027, 1, 5)
+    now = datetime(2027, 1, 5, 10, 0)
+    await _add(
+        test_db,
+        _visit(stop, today, start=time(9), end=time(11)),
+        _visit(stop, date(2027, 1, 12)),
+    )
+    (bookmobile,) = await list_bookmobiles(test_db, today, now)
+    assert bookmobile.stops[0].next_visit.visit_date == today
+
+
+async def test_library_now_uses_library_timezone(test_db, bookmobile_branch):
+    now = datetime(2026, 12, 16, 3, 0, tzinfo=UTC)
+    local = await library_now(test_db, now)
+    assert (local.date(), local.hour) == (date(2026, 12, 15), 22)

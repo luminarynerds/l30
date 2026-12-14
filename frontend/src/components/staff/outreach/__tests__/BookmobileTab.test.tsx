@@ -7,6 +7,8 @@ import userEvent from '@testing-library/user-event'
 import { render, screen, waitFor, within } from '../../../../__tests__/utils/test-utils'
 import { BookmobileTab } from '../BookmobileTab'
 import { canManageBookmobile } from '../outreach-types'
+import { apiErrorText } from '../bookmobile-errors'
+import { ApiError } from '@/lib/api-client'
 import * as api from '@/api/bookmobile-api'
 
 vi.mock('@/api/bookmobile-api')
@@ -173,6 +175,98 @@ describe('BookmobileTab', () => {
     await waitFor(() => expect(api.updateBookmobileStop).toHaveBeenCalledWith(7, { latitude: 40.1, longitude: -111.2 }))
   })
 
+  const NEEDS_POINT =
+    "We couldn't find this address on the map. Enter the latitude and longitude, or click the map to set them."
+
+  it('keeps the form open on the saved stop when a created stop has no map point', async () => {
+    const user = userEvent.setup()
+    setup([])
+    vi.mocked(api.createBookmobileStop).mockResolvedValue(
+      stop({ id: 9, name: 'New Stop', latitude: null, longitude: null, needs_map_point: true })
+    )
+    render(<BookmobileTab />)
+    await user.click(await screen.findByRole('button', { name: 'Add stop' }))
+    await user.type(screen.getByLabelText('Stop name'), 'New Stop')
+    await user.click(screen.getByRole('button', { name: 'Save stop' }))
+    expect(await screen.findByText(NEEDS_POINT)).toBeInTheDocument()
+    expect(screen.getByLabelText('Latitude')).toBeInTheDocument()
+    expect(screen.getByLabelText('Longitude')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Edit stop' })).toBeInTheDocument()
+  })
+
+  it('keeps the form open on the saved stop when an updated stop has no map point', async () => {
+    const user = userEvent.setup()
+    setup([stop()])
+    vi.mocked(api.updateBookmobileStop).mockResolvedValue(
+      stop({ name: 'Moved', latitude: null, longitude: null, needs_map_point: true })
+    )
+    render(<BookmobileTab />)
+    await user.click(await screen.findByRole('button', { name: 'Edit Riverside Senior Center' }))
+    await user.type(screen.getByLabelText('Stop name'), ' 2')
+    await user.click(screen.getByRole('button', { name: 'Save stop' }))
+    expect(await screen.findByText(NEEDS_POINT)).toBeInTheDocument()
+    expect(screen.getByLabelText('Latitude')).toBeInTheDocument()
+  })
+
+  it('closes the form after saving a stop that has a map point', async () => {
+    const user = userEvent.setup()
+    setup([stop()])
+    render(<BookmobileTab />)
+    await user.click(await screen.findByRole('button', { name: 'Edit Riverside Senior Center' }))
+    await user.type(screen.getByLabelText('Stop name'), ' 2')
+    await user.click(screen.getByRole('button', { name: 'Save stop' }))
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Edit stop' })).not.toBeInTheDocument())
+  })
+
+  it('shows an alert with Retry instead of "No stops yet" when the stops fail to load', async () => {
+    const user = userEvent.setup()
+    setup([])
+    vi.mocked(api.listBookmobileStops).mockRejectedValueOnce(new Error('boom'))
+    render(<BookmobileTab />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not load the bookmobile stops. Try again.')
+    expect(screen.queryByText('No stops yet.')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(await screen.findByText('No stops yet.')).toBeInTheDocument()
+  })
+
+  it('shows an alert when the bookmobile list fails to load', async () => {
+    setup([stop()])
+    vi.mocked(api.getBookmobiles).mockRejectedValue(new Error('boom'))
+    render(<BookmobileTab />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not load the bookmobile stops. Try again.')
+  })
+
+  it('shows an alert when a stop visits list fails to load', async () => {
+    const user = userEvent.setup()
+    setup([stop()])
+    vi.mocked(api.listBookmobileStopVisits).mockRejectedValue(new Error('boom'))
+    render(<BookmobileTab />)
+    await selectVisits(user)
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not load the bookmobile stops. Try again.')
+    expect(screen.queryByText('No upcoming visits for this stop.')).not.toBeInTheDocument()
+  })
+
+  it('blocks a state that is not two letters without calling the API', async () => {
+    const user = userEvent.setup()
+    setup([])
+    render(<BookmobileTab />)
+    await user.click(await screen.findByRole('button', { name: 'Add stop' }))
+    await user.type(screen.getByLabelText('Stop name'), 'New Stop')
+    await user.type(screen.getByLabelText('State'), 'Utah')
+    await user.click(screen.getByRole('button', { name: 'Save stop' }))
+    expect(await screen.findByText('Enter the state as a two-letter code, such as OH.')).toBeInTheDocument()
+    expect(api.createBookmobileStop).not.toHaveBeenCalled()
+  })
+
+  it('names the map and explains the keyboard alternative', async () => {
+    const user = userEvent.setup()
+    setup([stop({ latitude: null, longitude: null, needs_map_point: true })])
+    render(<BookmobileTab />)
+    await user.click(await screen.findByRole('button', { name: 'Edit Riverside Senior Center' }))
+    expect(screen.getByRole('region', { name: "Map for setting the stop's location" })).toBeInTheDocument()
+    expect(screen.getByText(/type the latitude and longitude in the fields above/)).toBeInTheDocument()
+  })
+
   it('rejects latitude without longitude', async () => {
     const user = userEvent.setup()
     setup([stop({ latitude: null, longitude: null, needs_map_point: true })])
@@ -254,5 +348,23 @@ describe('canManageBookmobile', () => {
     for (const role of ['bookmobile', 'patron', 'teacher', 'child', 'homebond', 'library_admin', undefined]) {
       expect(canManageBookmobile(role)).toBe(false)
     }
+  })
+})
+
+describe('apiErrorText', () => {
+  it('appends field messages from a validation error body', () => {
+    const err = new ApiError('Request validation failed', 422, 'Request validation failed', undefined, {
+      error: {
+        message: 'Request validation failed',
+        details: [{ field: 'body.state', message: 'String should have at most 2 characters' }],
+      },
+    })
+    expect(apiErrorText(err, 'fallback')).toBe(
+      'Request validation failed: state: String should have at most 2 characters'
+    )
+  })
+
+  it('falls back for a plain error without a message', () => {
+    expect(apiErrorText(new Error(''), 'fallback')).toBe('fallback')
   })
 })

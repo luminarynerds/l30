@@ -13,6 +13,7 @@ import {
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useLanguage, useTranslation } from '@/i18n'
 import { formatVisitDate, formatVisitTime } from '@/utils/bookmobile-dates'
+import { apiErrorText } from './bookmobile-errors'
 import { parseDate } from '@/utils/format-utils'
 import { FIELD_CLASS } from './outreach-types'
 
@@ -49,7 +50,7 @@ export function BookmobileVisitsPanel({ stop }: { stop: StaffStop }): React.Reac
 
   const from = todayIso()
   const visitsKey = ['bookmobile', 'staff', 'visits', stop.id]
-  const { data: visits = [], isLoading } = useQuery({
+  const { data: visits = [], isLoading, isError, refetch } = useQuery({
     queryKey: visitsKey,
     queryFn: () => listBookmobileStopVisits(stop.id, from),
   })
@@ -59,7 +60,7 @@ export function BookmobileVisitsPanel({ stop }: { stop: StaffStop }): React.Reac
     qc.invalidateQueries({ queryKey: ['bookmobile', 'staff', 'stops'] })
   }
   const failed = (err: unknown) =>
-    toast.error(err instanceof Error && err.message ? err.message : t('staffOutreach.bookmobile.actionFailed', 'That did not work. Try again.'))
+    toast.error(apiErrorText(err, t('staffOutreach.bookmobile.actionFailed', 'That did not work. Try again.')))
   const useAction = <A,>(fn: (a: A) => Promise<unknown>, done: (r: unknown) => void) =>
     useMutation({ mutationFn: fn, onSuccess: (r) => { refresh(); done(r) }, onError: failed })
 
@@ -255,7 +256,14 @@ export function BookmobileVisitsPanel({ stop }: { stop: StaffStop }): React.Reac
         </form>
       )}
 
-      {isLoading ? (
+      {isError ? (
+        <div role="alert" className="space-y-2">
+          <p>{t('staffOutreach.bookmobile.loadError', 'We could not load the bookmobile stops. Try again.')}</p>
+          <button type="button" className="px-2 py-1 text-sm border border-lsc-border dark:border-earth-700 rounded-lg" onClick={() => void refetch()}>
+            {t('staffOutreach.bookmobile.retry', 'Retry')}
+          </button>
+        </div>
+      ) : isLoading ? (
         <p>{t('staffOutreach.bookmobile.loading', 'Loading...')}</p>
       ) : visits.length === 0 ? (
         <p>{t('staffOutreach.bookmobile.noVisits', 'No upcoming visits for this stop.')}</p>

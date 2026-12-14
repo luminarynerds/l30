@@ -36,8 +36,10 @@ DEFAULT_SCHEDULE_DAYS = 28
 
 @router.get("", response_model=BookmobileListResponse)
 async def list_bookmobiles(db: AsyncSession = Depends(get_db)):
-    today = await bookmobile_service.library_today(db)
-    return BookmobileListResponse(bookmobiles=await bookmobile_service.list_bookmobiles(db, today))
+    now = await bookmobile_service.library_now(db)
+    return BookmobileListResponse(
+        bookmobiles=await bookmobile_service.list_bookmobiles(db, now.date(), now)
+    )
 
 
 @router.get("/schedule", response_model=ScheduleResponse)
@@ -68,8 +70,8 @@ async def get_schedule(
 async def list_stops(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(require_staff)
 ):
-    today = await bookmobile_service.library_today(db)
-    return await bookmobile_service.list_stops_staff(db, today)
+    now = await bookmobile_service.library_now(db)
+    return await bookmobile_service.list_stops_staff(db, now.date(), now)
 
 
 @router.post("/stops", response_model=StaffStop, status_code=status.HTTP_201_CREATED)

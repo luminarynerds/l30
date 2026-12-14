@@ -12,6 +12,7 @@ import {
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useLanguage, useTranslation } from '@/i18n'
 import { formatVisitDate, formatVisitTime } from '@/utils/bookmobile-dates'
+import { apiErrorText } from './bookmobile-errors'
 import { BookmobileStopForm } from './BookmobileStopForm'
 import { BookmobileVisitsPanel } from './BookmobileVisitsPanel'
 
@@ -25,21 +26,41 @@ export function BookmobileTab(): React.ReactElement {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [deleting, setDeleting] = useState<StaffStop | null>(null)
 
-  const { data: stops = [], isLoading } = useQuery({ queryKey: STOPS_KEY, queryFn: listBookmobileStops })
-  const { data: bookmobiles = [] } = useQuery({ queryKey: ['bookmobile', 'list'], queryFn: getBookmobiles })
+  const stopsQuery = useQuery({ queryKey: STOPS_KEY, queryFn: listBookmobileStops })
+  const bookmobilesQuery = useQuery({ queryKey: ['bookmobile', 'list'], queryFn: getBookmobiles })
+  const stops = stopsQuery.data ?? []
+  const bookmobiles = bookmobilesQuery.data ?? []
+  const loadFailed = stopsQuery.isError || bookmobilesQuery.isError
+  const retry = () => {
+    if (stopsQuery.isError) void stopsQuery.refetch()
+    if (bookmobilesQuery.isError) void bookmobilesQuery.refetch()
+  }
 
   const failed = (err: unknown) =>
-    toast.error(err instanceof Error && err.message ? err.message : t('staffOutreach.bookmobile.actionFailed', 'That did not work. Try again.'))
+    toast.error(apiErrorText(err, t('staffOutreach.bookmobile.actionFailed', 'That did not work. Try again.')))
   const refresh = () => qc.invalidateQueries({ queryKey: STOPS_KEY })
+
+  // A saved stop with no map point stays open so staff see the prompt and the map.
+  const saved = (stop: StaffStop) => {
+    refresh()
+    const saveText = t('staffOutreach.bookmobile.stopSaved', 'Stop saved')
+    if (stop.needs_map_point) {
+      setEditing(stop)
+      toast.success(`${saveText}. ${t('staffOutreach.bookmobile.needsPoint', "We couldn't find this address on the map. Enter the latitude and longitude, or click the map to set them.")}`)
+    } else {
+      setEditing(null)
+      toast.success(saveText)
+    }
+  }
 
   const createMut = useMutation({
     mutationFn: createBookmobileStop,
-    onSuccess: () => { refresh(); setEditing(null); toast.success(t('staffOutreach.bookmobile.stopSaved', 'Stop saved')) },
+    onSuccess: saved,
     onError: failed,
   })
   const updateMut = useMutation({
     mutationFn: (v: { id: number; data: Parameters<typeof updateBookmobileStop>[1] }) => updateBookmobileStop(v.id, v.data),
-    onSuccess: () => { refresh(); setEditing(null); toast.success(t('staffOutreach.bookmobile.stopSaved', 'Stop saved')) },
+    onSuccess: saved,
     onError: failed,
   })
   const toggleMut = useMutation({
@@ -92,7 +113,14 @@ export function BookmobileTab(): React.ReactElement {
         />
       )}
 
-      {isLoading ? (
+      {loadFailed ? (
+        <div role="alert" className="space-y-2">
+          <p>{t('staffOutreach.bookmobile.loadError', 'We could not load the bookmobile stops. Try again.')}</p>
+          <button type="button" className={btn} onClick={retry}>
+            {t('staffOutreach.bookmobile.retry', 'Retry')}
+          </button>
+        </div>
+      ) : stopsQuery.isLoading ? (
         <p>{t('staffOutreach.bookmobile.loading', 'Loading...')}</p>
       ) : stops.length === 0 ? (
         <p>{t('staffOutreach.bookmobile.noStops', 'No stops yet.')}</p>

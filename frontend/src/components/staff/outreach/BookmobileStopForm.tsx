@@ -55,6 +55,12 @@ function initialState(stop: StaffStop | null, branchId: number): FormState {
 
 const TEXT_FIELDS = ['name', 'address_line1', 'city', 'state', 'zip_code', 'location_notes'] as const
 
+// Mirrors backend/app/schemas/bookmobile.py. State has no maxLength: the field would
+// silently cut "Utah" to "Ut"; submit checks it and says what is wrong.
+const MAX_LENGTH: Partial<Record<(typeof TEXT_FIELDS)[number], number>> = {
+  name: 200, address_line1: 255, city: 100, zip_code: 10, location_notes: 255,
+}
+
 interface Props {
   stop: StaffStop | null
   bookmobiles: PublicBookmobile[]
@@ -99,6 +105,9 @@ export function BookmobileStopForm({
       return setError(t('staffOutreach.bookmobile.pointRange', 'Latitude must be between -90 and 90, and longitude between -180 and 180.'))
     }
     if (!form.name.trim()) return setError(t('staffOutreach.bookmobile.nameRequired', 'Enter a stop name.'))
+    if (form.state.trim() !== '' && form.state.trim().length !== 2) {
+      return setError(t('staffOutreach.bookmobile.stateInvalid', 'Enter the state as a two-letter code, such as OH.'))
+    }
     setError('')
 
     const text = (key: (typeof TEXT_FIELDS)[number]) => form[key].trim() || null
@@ -171,6 +180,7 @@ export function BookmobileStopForm({
               type="text"
               className={FIELD_CLASS}
               value={form[key]}
+              maxLength={MAX_LENGTH[key]}
               onChange={(e) => set(key, e.target.value)}
             />
           </div>
@@ -205,7 +215,13 @@ export function BookmobileStopForm({
       </div>
 
       {stop?.needs_map_point && (
-        <div className="rounded-lg overflow-hidden border border-lsc-border dark:border-earth-700">
+        <p className="text-sm">
+          {t('staffOutreach.bookmobile.mapHelp', 'To set the location without the map, type the latitude and longitude in the fields above. They work with the keyboard and with the map.')}
+        </p>
+      )}
+
+      {stop?.needs_map_point && (
+        <div role="region" aria-label={t('staffOutreach.bookmobile.mapLabel', "Map for setting the stop's location")} className="rounded-lg overflow-hidden border border-lsc-border dark:border-earth-700">
           <MapContainer
             center={marker ?? US_CENTER}
             zoom={marker ? 13 : 4}

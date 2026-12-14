@@ -95,6 +95,7 @@ describe('BookmobilePage', () => {
     render(<BookmobilePage />)
     expect(await screen.findByText('Canceled')).toBeInTheDocument()
     expect(screen.getByText('Bookmobile in the shop')).toBeInTheDocument()
+    expect(screen.getByText(/10:00 AM – 11:00 AM/)).toBeInTheDocument()
   })
 
   it('all stops list shows next visit', async () => {

@@ -49,10 +49,14 @@ def _active_bookmobile_branches():
     )
 
 
-async def library_today(db: AsyncSession, now_utc: datetime | None = None) -> date:
+async def library_now(db: AsyncSession, now_utc: datetime | None = None) -> datetime:
     row = (await db.execute(_active_bookmobile_branches().order_by(Branch.id).limit(1))).first()
     tz = (row[1] if row else None) or DEFAULT_TIMEZONE
-    return utc_to_local(now_utc or datetime.now(UTC), tz).date()
+    return utc_to_local(now_utc or datetime.now(UTC), tz)
+
+
+async def library_today(db: AsyncSession, now_utc: datetime | None = None) -> date:
+    return (await library_now(db, now_utc)).date()
 
 
 def closure_reason(
@@ -210,9 +214,16 @@ async def get_schedule(db: AsyncSession, start: date, end: date) -> list[PublicV
 
 
 async def _next_visits(
-    db: AsyncSession, today: date, *, include_hidden_stops: bool = False
+    db: AsyncSession,
+    today: date,
+    now: datetime | None = None,
+    *,
+    include_hidden_stops: bool = False,
 ) -> dict[int, PublicNextVisit]:
-    """Each stop's first scheduled visit from `today` that no closure cancels."""
+    """Each stop's first scheduled visit from `today` that no closure cancels.
+
+    With `now` (library-local), a visit today that has already ended is skipped.
+    """
     rows = (
         await db.execute(
             _visit_query(
@@ -230,6 +241,8 @@ async def _next_visits(
         for visit, stop, branch, tz in rows:
             if stop.id in next_by_stop:
                 continue
+            if now is not None and visit.visit_date == today and visit.end_time <= now.time():
+                continue
             if (
                 _effective_reason(
                     visit, branch.id, tz or DEFAULT_TIMEZONE, branch_closures, building_closures
@@ -244,7 +257,9 @@ async def _next_visits(
     return next_by_stop
 
 
-async def list_bookmobiles(db: AsyncSession, today: date) -> list[PublicBookmobile]:
+async def list_bookmobiles(
+    db: AsyncSession, today: date, now: datetime | None = None
+) -> list[PublicBookmobile]:
     branches = (await db.execute(_active_bookmobile_branches().order_by(Branch.id))).all()
     stops = (
         await db.scalars(
@@ -253,7 +268,7 @@ async def list_bookmobiles(db: AsyncSession, today: date) -> list[PublicBookmobi
             .order_by(BookmobileStop.display_order, BookmobileStop.id)
         )
     ).all()
-    next_by_stop = await _next_visits(db, today)
+    next_by_stop = await _next_visits(db, today, now)
 
     return [
         PublicBookmobile(
@@ -309,13 +324,15 @@ async def _geocode(stop: BookmobileStop) -> tuple[float | None, float | None]:
     return point if point else (None, None)
 
 
-async def list_stops_staff(db: AsyncSession, today: date) -> list[StaffStop]:
+async def list_stops_staff(
+    db: AsyncSession, today: date, now: datetime | None = None
+) -> list[StaffStop]:
     stops = (
         await db.scalars(
             select(BookmobileStop).order_by(BookmobileStop.display_order, BookmobileStop.id)
         )
     ).all()
-    next_by_stop = await _next_visits(db, today, include_hidden_stops=True)
+    next_by_stop = await _next_visits(db, today, now, include_hidden_stops=True)
     return [_staff_stop(stop, next_by_stop.get(stop.id)) for stop in stops]
 
 

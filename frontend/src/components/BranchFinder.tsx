@@ -17,6 +17,7 @@ import {
   BranchType,
 } from '@/api/branch-api'
 import { Link } from 'react-router-dom'
+import * as Sentry from '@/lib/sentry-lazy'
 import { useTranslation, useLanguage } from '@/i18n'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { getBookmobiles, type PublicBookmobile } from '@/api/bookmobile-api'
@@ -122,8 +123,9 @@ export function BranchFinder({
       .then((data) => {
         if (!cancelled) setBookmobiles(data)
       })
-      .catch(() => {
+      .catch((err) => {
         // The card still links to the full schedule without a next stop.
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
         if (!cancelled) setBookmobiles([])
       })
     return () => {
@@ -507,10 +509,16 @@ export function BranchFinder({
                   {onSelectBranch && (
                     <button
                       onClick={() => onSelectBranch(branch)}
-                      aria-label={t('branches.seeHoursDetailsAria', { branch: branch.name })}
+                      aria-label={
+                        branch.branch_type === 'bookmobile'
+                          ? t('branches.seeDetailsAria', { branch: branch.name })
+                          : t('branches.seeHoursDetailsAria', { branch: branch.name })
+                      }
                       className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 min-w-[44px] min-h-[44px]"
                     >
-                      {t('branches.seeHoursDetails', 'See hours & details')}
+                      {branch.branch_type === 'bookmobile'
+                        ? t('branches.seeDetails', 'See details')
+                        : t('branches.seeHoursDetails', 'See hours & details')}
                     </button>
                   )}
                 </div>

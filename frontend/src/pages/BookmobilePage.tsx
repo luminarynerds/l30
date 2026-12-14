@@ -98,11 +98,9 @@ export default function BookmobilePage(): React.ReactElement {
                             className="rounded-lg border border-lsc-border dark:border-earth-700 p-3"
                           >
                             <p className="font-medium">
-                              {cancelled ? (
-                                <span className="font-bold">{t('bookmobile.canceled')}</span>
-                              ) : (
-                                `${formatVisitTime(v.start_time, language)} – ${formatVisitTime(v.end_time, language)}`
-                              )}
+                              {cancelled && <span className="font-bold">{t('bookmobile.canceled')}</span>}
+                              {cancelled && ' · '}
+                              {`${formatVisitTime(v.start_time, language)} – ${formatVisitTime(v.end_time, language)}`}
                               {' · '}
                               {v.stop.name}
                             </p>
