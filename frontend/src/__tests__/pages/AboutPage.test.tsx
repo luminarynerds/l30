@@ -9,6 +9,18 @@ import * as bookChallengesApi from '@/api/book-challenges-api'
 import * as branchApi from '@/api/branch-api'
 import * as communityApi from '@/api/domains/services/community-api'
 
+const flags = vi.hoisted(() => ({ outreach: false }))
+
+vi.mock('@/contexts/OrganizationFeaturesContext', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/contexts/OrganizationFeaturesContext')>()
+  return {
+    ...actual,
+    useOrganizationFeatures: () => ({
+      ...actual.useOrganizationFeatures(),
+      isFeatureEnabled: (name: string) => (name === 'outreach_enabled' ? flags.outreach : false),
+    }),
+  }
+})
 vi.mock('@/api/book-challenges-api')
 vi.mock('@/api/branch-api')
 vi.mock('@/api/domains/services/community-api', async () => {
@@ -202,6 +214,36 @@ describe('AboutPage', () => {
       expect(screen.getByText('Main Library')).toBeInTheDocument()
     })
     expect(screen.getByText('Eastside Branch')).toBeInTheDocument()
+  })
+
+  describe('bookmobile card link', () => {
+    const bookmobile = {
+      id: 10,
+      name: 'Bookmobile',
+      code: 'BM',
+      branch_type: 'bookmobile',
+      is_active: true,
+    } as unknown as branchApi.Branch
+
+    beforeEach(() => {
+      vi.mocked(branchApi.listBranches).mockResolvedValue([...mockBranches, bookmobile])
+    })
+
+    it('links to /bookmobile when outreach is enabled', async () => {
+      flags.outreach = true
+      render(<AboutPage />)
+
+      const link = await screen.findByRole('link', { name: /see schedule/i })
+      expect(link).toHaveAttribute('href', '/bookmobile')
+    })
+
+    it('stays on /locations when outreach is disabled', async () => {
+      flags.outreach = false
+      render(<AboutPage />)
+
+      const link = await screen.findByRole('link', { name: /see schedule/i })
+      expect(link).toHaveAttribute('href', '/locations')
+    })
   })
 
   it('should display roadmap/timeline years', async () => {

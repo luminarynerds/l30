@@ -16,7 +16,11 @@ import {
   BranchWithDistance,
   BranchType,
 } from '@/api/branch-api'
-import { useTranslation} from '@/i18n'
+import { Link } from 'react-router-dom'
+import { useTranslation, useLanguage } from '@/i18n'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { getBookmobiles, type PublicBookmobile } from '@/api/bookmobile-api'
+import { formatVisitDate, formatVisitTime } from '@/utils/bookmobile-dates'
 
 interface BranchFinderProps {
   /** Filter to specific branch types */
@@ -25,17 +29,18 @@ interface BranchFinderProps {
   activeOnly?: boolean
   /** Callback when a branch is selected */
   onSelectBranch?: (branch: Branch) => void
-  /** Show bookmobile-specific features */
-  showBookmobileFeatures?: boolean
 }
 
 export function BranchFinder({
   branchTypes,
   activeOnly = true,
   onSelectBranch,
-  showBookmobileFeatures = false,
 }: BranchFinderProps) {
   const { t } = useTranslation()
+  const { language } = useLanguage()
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const outreachEnabled = isFeatureEnabled('outreach_enabled')
+  const [bookmobiles, setBookmobiles] = useState<PublicBookmobile[]>([])
   const [branches, setBranches] = useState<BranchWithDistance[]>([])
   const [filteredBranches, setFilteredBranches] = useState<BranchWithDistance[]>([])
   const [loading, setLoading] = useState(true)
@@ -84,8 +89,9 @@ export function BranchFinder({
     }
 
     async function loadAllHours() {
+      // Bookmobiles have no building hours; their schedule lives on /bookmobile.
       const entries = await Promise.all(
-        branches.map(async (b) => {
+        branches.filter((b) => b.branch_type !== 'bookmobile').map(async (b) => {
           try {
             const hours = await getBranchHours(b.id)
             return [b.id, hours] as const
@@ -103,6 +109,42 @@ export function BranchFinder({
       cancelled = true
     }
   }, [branches])
+
+  // Next stop for bookmobile cards. One request, only when the list has a bookmobile.
+  const hasBookmobile = branches.some((b) => b.branch_type === 'bookmobile')
+  useEffect(() => {
+    if (!outreachEnabled || !hasBookmobile) {
+      setBookmobiles([])
+      return
+    }
+    let cancelled = false
+    getBookmobiles()
+      .then((data) => {
+        if (!cancelled) setBookmobiles(data)
+      })
+      .catch(() => {
+        // The card still links to the full schedule without a next stop.
+        if (!cancelled) setBookmobiles([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [outreachEnabled, hasBookmobile])
+
+  // The stop whose next visit comes first, for the bookmobile on this branch.
+  const getNextStop = (branchId: number) => {
+    const bookmobile = bookmobiles.find((b) => b.id === branchId)
+    if (!bookmobile) return null
+    let best: { name: string; date: string; time: string } | null = null
+    for (const stop of bookmobile.stops) {
+      const v = stop.next_visit
+      if (!v) continue
+      if (!best || `${v.visit_date} ${v.start_time}` < `${best.date} ${best.time}`) {
+        best = { name: stop.name, date: v.visit_date, time: v.start_time }
+      }
+    }
+    return best
+  }
 
   // Apply filters
   const applyFilters = useCallback(
@@ -363,8 +405,8 @@ export function BranchFinder({
 
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{formatBranchAddress(branch)}</p>
 
-                  {/* Today's hours + open/closed status */}
-                  {(() => {
+                  {/* Today's hours + open/closed status (not for bookmobiles) */}
+                  {branch.branch_type !== 'bookmobile' && (() => {
                     const hours = branchHours[branch.id]
                     if (!hours) return null
                     const open = isBranchOpen(hours)
@@ -420,18 +462,32 @@ export function BranchFinder({
                     )}
                   </div>
 
-                  {/* Bookmobile-specific info */}
-                  {showBookmobileFeatures && branch.branch_type === 'bookmobile' && (
-                    <div className="mt-2 p-2 bg-category-50 dark:bg-category-900/20 rounded text-sm text-category-800 dark:text-category-300">
-                      {t('branches.viewScheduleForStops', 'View schedule for stops and times')}
-                    </div>
-                  )}
+                  {/* Bookmobile: next stop and link to the full schedule */}
+                  {branch.branch_type === 'bookmobile' && outreachEnabled && (() => {
+                    const next = getNextStop(branch.id)
+                    return (
+                      <div className="mt-2 p-2 bg-category-50 dark:bg-category-900/20 rounded text-sm text-category-800 dark:text-category-300">
+                        {next && (
+                          <p>
+                            {t('branches.nextStop', {
+                              stop: next.name,
+                              when: `${formatVisitDate(next.date, language)}, ${formatVisitTime(next.time, language)}`,
+                            })}
+                          </p>
+                        )}
+                        <Link to="/bookmobile" className="font-medium underline hover:no-underline">
+                          {t('branches.seeFullSchedule', 'See full schedule')}
+                        </Link>
+                      </div>
+                    )
+                  })()}
                 </div>
 
                 <div className="flex sm:flex-col gap-2">
+                  {branch.branch_type !== 'bookmobile' && (
                   <a
                     href={getDirectionsUrl(branch)}
-                    aria-label={t('branches.directionsToAria', 'Directions to {{branch}}').replace('{{branch}}', branch.name)}
+                    aria-label={t('branches.directionsToAria', { branch: branch.name })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 min-w-[44px] min-h-[44px]"
@@ -446,11 +502,12 @@ export function BranchFinder({
                     </svg>
                     <span>{t('contact.directions', 'Directions')}</span>
                   </a>
+                  )}
 
                   {onSelectBranch && (
                     <button
                       onClick={() => onSelectBranch(branch)}
-                      aria-label={t('branches.seeHoursDetailsAria', 'See hours and details for {{branch}}').replace('{{branch}}', branch.name)}
+                      aria-label={t('branches.seeHoursDetailsAria', { branch: branch.name })}
                       className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 min-w-[44px] min-h-[44px]"
                     >
                       {t('branches.seeHoursDetails', 'See hours & details')}
