@@ -69,6 +69,30 @@ def test_branch_closure_applies():
     assert closure_reason(D, 2, [_branch_closure(1)], [], TORONTO) is None
 
 
+def _partial_closure():
+    closure = _branch_closure(reason="Water main")
+    closure.start_time = time(9, 0)
+    closure.end_time = time(12, 0)
+    return closure
+
+
+def test_partial_day_branch_closure_overlapping_visit():
+    reason = closure_reason(D, 1, [_partial_closure()], [], TORONTO, time(10, 0), time(11, 30))
+    assert reason == "Water main"
+
+
+def test_partial_day_branch_closure_not_overlapping_visit():
+    assert (
+        closure_reason(D, 1, [_partial_closure()], [], TORONTO, time(13, 0), time(14, 30)) is None
+    )
+    # Touching at the boundary is not an overlap.
+    assert closure_reason(D, 1, [_partial_closure()], [], TORONTO, time(12, 0), time(13, 0)) is None
+
+
+def test_partial_day_closure_without_visit_times_is_whole_day():
+    assert closure_reason(D, 1, [_partial_closure()], [], TORONTO) == "Water main"
+
+
 def test_system_wide_branch_closure_applies():
     closure = _branch_closure(branch_id=99, system_wide=True, reason="Holiday")
     assert closure_reason(D, 1, [closure], [], TORONTO) == "Holiday"
@@ -201,6 +225,26 @@ async def test_db_branch_closure_marks_visit(test_db, bookmobile_branch, stop):
         ("cancelled", "Snow day"),
         ("scheduled", None),
     ]
+
+
+async def test_db_partial_day_closure_only_cancels_overlapping_visit(
+    test_db, bookmobile_branch, stop
+):
+    await _add(
+        test_db,
+        _visit(stop, date(2027, 1, 6), time(10, 0), time(11, 30)),
+        _visit(stop, date(2027, 1, 6), time(13, 0), time(14, 30)),
+        BranchClosure(
+            branch_id=bookmobile_branch.id,
+            start_date=date(2027, 1, 6),
+            end_date=date(2027, 1, 6),
+            start_time=time(9, 0),
+            end_time=time(12, 0),
+            reason="Water main",
+        ),
+    )
+    visits = await get_schedule(test_db, date(2027, 1, 1), date(2027, 1, 31))
+    assert [(v.start_time.hour, v.status) for v in visits] == [(10, "cancelled"), (13, "scheduled")]
 
 
 async def test_db_branch_closure_starting_before_range_applies(test_db, bookmobile_branch, stop):

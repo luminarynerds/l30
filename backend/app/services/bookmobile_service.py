@@ -3,7 +3,7 @@
 """Read side of the bookmobile schedule: what the public sees, closures applied."""
 
 from collections.abc import Sequence
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -51,12 +51,27 @@ def closure_reason(
     branch_closures: Sequence[BranchClosure],
     building_closures: Sequence[BuildingClosure],
     tz: str,
+    visit_start: time | None = None,
+    visit_end: time | None = None,
 ) -> str | None:
-    """Public reason a closure cancels a visit on this date, or None."""
+    """Public reason a closure cancels a visit on this date, or None.
+
+    A branch closure with both start_time and end_time is partial-day: it only
+    counts when the visit's [visit_start, visit_end) overlaps that window. With
+    no visit times given, it is treated as a whole-day closure.
+    """
     for closure in branch_closures:
         if closure.start_date <= visit_date <= closure.end_date and (
             closure.branch_id == branch_id or closure.is_system_wide
         ):
+            partial = closure.start_time and closure.end_time
+            if (
+                partial
+                and visit_start is not None
+                and visit_end is not None
+                and not (visit_start < closure.end_time and closure.start_time < visit_end)
+            ):
+                continue
             return closure.reason
 
     for closure in building_closures:
@@ -141,7 +156,15 @@ def _effective_reason(visit, branch_id, tz, branch_closures, building_closures) 
     """Why this visit shows as canceled, or None if it is running."""
     if visit.status == BookmobileVisitStatus.CANCELLED.value:
         return visit.cancellation_reason
-    return closure_reason(visit.visit_date, branch_id, branch_closures, building_closures, tz)
+    return closure_reason(
+        visit.visit_date,
+        branch_id,
+        branch_closures,
+        building_closures,
+        tz,
+        visit.start_time,
+        visit.end_time,
+    )
 
 
 async def get_schedule(db: AsyncSession, start: date, end: date) -> list[PublicVisit]:
