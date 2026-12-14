@@ -1543,6 +1543,7 @@ from .royalty_transaction import RoyaltyTransaction, RoyaltyTransactionStatus  #
 from .carbon_metrics import CarbonMetric  # noqa: F401
 
 from .offline_sync import OfflineSyncSession, ProcessedOfflineOp  # noqa: F401
+from .bookmobile import BookmobileStop, BookmobileVisit, BookmobileVisitStatus  # noqa: F401
 
 from .report_audit import ReportGenerationLog  # noqa: F401
 
