@@ -3,6 +3,7 @@
 """Bookmobile API: public schedule reads and staff stop/visit management."""
 
 from datetime import date, timedelta
+from typing import cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -129,7 +130,7 @@ async def add_visit(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    return await bookmobile_service.add_visit(db, stop_id, data, current_user.id)
+    return await bookmobile_service.add_visit(db, stop_id, data, cast(int, current_user.id))
 
 
 @router.post(
@@ -143,7 +144,7 @@ async def repeat_visits(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    return await bookmobile_service.repeat_visits(db, stop_id, data, current_user.id)
+    return await bookmobile_service.repeat_visits(db, stop_id, data, cast(int, current_user.id))
 
 
 @router.delete("/stops/{stop_id}/visits")
@@ -186,7 +187,9 @@ async def cancel_visit(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    return await bookmobile_service.cancel_visit(db, visit_id, data.reason, current_user.id)
+    return await bookmobile_service.cancel_visit(
+        db, visit_id, data.reason, cast(int, current_user.id)
+    )
 
 
 @router.post("/visits/{visit_id}/restore", response_model=StaffVisit)

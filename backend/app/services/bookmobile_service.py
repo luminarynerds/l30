@@ -4,8 +4,10 @@
 
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, time, timedelta
+from typing import Any, cast
 
 from sqlalchemy import delete, func, or_, select
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ConflictError, ResourceNotFoundError, ValidationError
@@ -86,19 +88,19 @@ def closure_reason(
                 and not (visit_start < closure.end_time and closure.start_time < visit_end)
             ):
                 continue
-            return closure.reason
+            return cast(str, closure.reason)
 
-    for closure in building_closures:
-        if not closure.is_active:
+    for building in building_closures:
+        if not building.is_active:
             continue
-        if closure.branches_affected is not None and branch_id not in closure.branches_affected:
+        if building.branches_affected is not None and branch_id not in building.branches_affected:
             continue
-        if utc_to_local(closure.closure_start, tz).date() > visit_date:
+        if utc_to_local(cast(datetime, building.closure_start), tz).date() > visit_date:
             continue
-        reopening = closure.actual_reopening or closure.estimated_reopening
+        reopening = cast(datetime | None, building.actual_reopening or building.estimated_reopening)
         if reopening is not None and utc_to_local(reopening, tz).date() < visit_date:
             continue
-        return closure.public_message or BUILDING_CLOSURE_FALLBACK
+        return cast(str | None, building.public_message) or BUILDING_CLOSURE_FALLBACK
     return None
 
 
@@ -526,10 +528,13 @@ async def delete_visit(db: AsyncSession, visit_id: int) -> None:
 
 async def clear_future_visits(db: AsyncSession, stop_id: int, from_date: date) -> int:
     await _get_stop(db, stop_id)
-    result = await db.execute(
-        delete(BookmobileVisit).where(
-            BookmobileVisit.stop_id == stop_id, BookmobileVisit.visit_date >= from_date
-        )
+    result = cast(
+        CursorResult[Any],
+        await db.execute(
+            delete(BookmobileVisit).where(
+                BookmobileVisit.stop_id == stop_id, BookmobileVisit.visit_date >= from_date
+            )
+        ),
     )
     await db.commit()
     return result.rowcount
