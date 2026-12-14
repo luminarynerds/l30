@@ -85,7 +85,6 @@ export function BranchesPage() {
         <BranchFinder
           {...(selectedFilter === 'bookmobile' ? { branchTypes: ['bookmobile'] as const } : {})}
           onSelectBranch={handleSelectBranch}
-          showBookmobileFeatures={selectedFilter === 'bookmobile'}
         />
       </div>
 
@@ -101,7 +100,7 @@ export function BranchesPage() {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
                 <h3 className="font-medium text-category-900 dark:text-category-200">{t('branches.checkoutReturns', 'Checkout & Returns')}</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  {t('branches.checkoutReturnsBlurb', 'Borrow and return items at any bookmobile stop. Works even when offline!')}
+                  {t('branches.checkoutReturnsBlurb', 'Borrow and return items at any bookmobile stop.')}
                 </p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">

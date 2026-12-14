@@ -46,6 +46,7 @@ import { useTranslation, getCurrentLocale } from '@/i18n'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { OverviewTab } from '@/components/staff/outreach/OverviewTab'
 import { PartnersTab } from '@/components/staff/outreach/PartnersTab'
+import { BookmobileTab } from '@/components/staff/outreach/BookmobileTab'
 import { CheckoutsTab } from '@/components/staff/outreach/CheckoutsTab'
 import { DepositsTab } from '@/components/staff/outreach/DepositsTab'
 import { TemplatesTab } from '@/components/staff/outreach/TemplatesTab'
@@ -55,6 +56,7 @@ import { TemplateModal } from '@/components/staff/outreach/TemplateModal'
 import { ExportModal } from '@/components/staff/outreach/ExportModal'
 import { ReportModal } from '@/components/staff/outreach/ReportModal'
 import type { TabId, BulkActionType, TemplateFormState } from '@/components/staff/outreach/outreach-types'
+import { bookmobileTabEntries } from '@/components/staff/outreach/outreach-types'
 
 const DEFAULT_TEMPLATE_FORM: TemplateFormState = {
   name: "",
@@ -324,6 +326,7 @@ export default function StaffOutreachPage(): React.ReactElement {
     { id: "overview", label: "Overview", icon: <BarChart3 className="w-4 h-4" /> },
     { id: "partners", label: "Partners", icon: <Building2 className="w-4 h-4" /> },
     { id: "visits", label: "Visits", icon: <Calendar className="w-4 h-4" /> },
+    ...bookmobileTabEntries(user, t('staffOutreach.tabs.bookmobile', 'Bookmobile')),
     { id: "checkouts", label: "Bulk Checkouts", icon: <ClipboardList className="w-4 h-4" />, ...(overdueSummary?.total_overdue_checkouts && { badge: overdueSummary.total_overdue_checkouts }) },
     { id: "deposits", label: "Deposits", icon: <DollarSign className="w-4 h-4" /> },
     { id: "cards", label: "Inst. Cards", icon: <CreditCard className="w-4 h-4" /> },
@@ -478,6 +481,8 @@ export default function StaffOutreachPage(): React.ReactElement {
           onSetDefault={(id) => setDefaultTemplateMutation.mutate(id)}
         />
       )}
+
+      {activeTab === "bookmobile" && <BookmobileTab />}
 
       {activeTab === "reports" && (
         <ReportsTab

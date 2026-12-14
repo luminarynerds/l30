@@ -1314,9 +1314,11 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(series_management.router, prefix="/api/v1")
     app.include_router(postgres_search.router, prefix="/api/v1")
 
-    # Bookmobile (stub)
+    # Bookmobile
     bookmobile = _lazy_import("app.api.v1.bookmobile")
-    app.include_router(bookmobile.router, prefix="/api/v1")
+    app.include_router(
+        bookmobile.router, prefix="/api/v1", dependencies=[Depends(require_outreach_enabled)]
+    )
 
     # Reading history
     reading_history = _lazy_import("app.api.v1.reading_history")

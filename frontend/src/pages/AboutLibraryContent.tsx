@@ -57,6 +57,8 @@ function BranchLocationCard({
   fallbackHours,
 }: BranchLocationCardProps) {
   const { summary, isLoading, isError } = useBranchHoursSummary(branch.id, !isBookmobile)
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const outreachEnabled = isFeatureEnabled('outreach_enabled')
   const hours = isBookmobile
     ? 'Routes vary — see schedule'
     : isError || !summary
@@ -73,7 +75,7 @@ function BranchLocationCard({
       accessibility={accessibility}
       slug={slug}
       isBookmobile={isBookmobile}
-      bookmobileHref="/locations"
+      bookmobileHref={outreachEnabled ? '/bookmobile' : '/locations'}
       isPlaceholder
     />
   )

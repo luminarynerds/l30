@@ -7,7 +7,9 @@ import { useId, useState, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { X, MapPin, Phone, Mail, Globe, Clock, Navigation2, Accessibility, Users, Wrench, Truck, Zap } from 'lucide-react'
 import { Branch, getBranchHours, getBranchTypeLabel, formatBranchAddress, isBranchOpen } from '@/api/branch-api'
-import { useTranslation} from '@/i18n'
+import { Link } from 'react-router-dom'
+import { useTranslation } from '@/i18n'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
 interface BranchDetailModalProps {
   branch: Branch
@@ -17,6 +19,8 @@ interface BranchDetailModalProps {
 
 export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModalProps) {
   const { t } = useTranslation()
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const isBookmobile = branch.branch_type === 'bookmobile'
   const modalId = useId()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [hours, setHours] = useState<any[] | null>(null)
@@ -24,7 +28,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
   const [isCurrentlyOpen, setIsCurrentlyOpen] = useState(false)
 
   useEffect(() => {
-    if (!isOpen) {
+    if (!isOpen || isBookmobile) {
       setHours(null)
       return
     }
@@ -44,7 +48,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
     }
 
     loadHours()
-  }, [isOpen, branch.id])
+  }, [isOpen, branch.id, isBookmobile])
 
   if (!isOpen) return null
 
@@ -185,7 +189,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
               </div>
 
               {/* Hours */}
-              {hours && hours.length > 0 && (
+              {!isBookmobile && hours && hours.length > 0 && (
                 <div>
                   <div className="flex items-center gap-2 mb-3">
                     <Clock aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
@@ -216,6 +220,14 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
                       ))}
                     </div>
                   )}
+                </div>
+              )}
+
+              {isBookmobile && isFeatureEnabled('outreach_enabled') && (
+                <div>
+                  <Link to="/bookmobile" className="text-lsc-rose dark:text-lsc-rose-light font-medium underline hover:no-underline">
+                    {t('branches.seeFullSchedule', 'See full schedule')}
+                  </Link>
                 </div>
               )}
 
@@ -293,6 +305,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
 
             {/* Footer */}
             <div className="px-6 py-4 border-t border-lsc-border dark:border-earth-700 flex gap-3 flex-wrap">
+              {!isBookmobile && (
               <a
                 href={getDirectionsUrl()}
                 target="_blank"
@@ -302,6 +315,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
                 <Navigation2 aria-hidden="true" className="w-4 h-4" />
                 <span>{t('branches.getDirections', 'Get Directions')}</span>
               </a>
+              )}
               <button
                 onClick={onClose}
                 className="flex items-center justify-center px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors min-h-[44px] min-w-[44px]"
