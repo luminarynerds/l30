@@ -25,7 +25,7 @@ sys.path.insert(0, str(backend_path))
 from sqlalchemy import delete, func, select  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
-from app.models.bookmobile import BookmobileStop  # noqa: E402
+from app.models.bookmobile import BookmobileStop, BookmobileVisit  # noqa: E402
 from app.models.multi_branch import Branch, BranchHours, BranchStatus, BranchType  # noqa: E402
 from app.models.user import User, UserRole  # noqa: E402
 from app.schemas.bookmobile import VisitRepeatCreate  # noqa: E402
@@ -72,6 +72,14 @@ async def _anchor_point(db: AsyncSession, branch: Branch) -> tuple[float | None,
     return (main.latitude, main.longitude) if main else (None, None)
 
 
+async def _remove_stops(db: AsyncSession, stop_ids: list[int]) -> None:
+    if not stop_ids:
+        return
+    await db.execute(delete(BookmobileVisit).where(BookmobileVisit.stop_id.in_(stop_ids)))
+    await db.execute(delete(BookmobileStop).where(BookmobileStop.id.in_(stop_ids)))
+    await db.commit()
+
+
 async def seed_demo_stops(db: AsyncSession) -> dict[str, int]:
     """Give each active bookmobile branch without stops 5 stops and a year of visits."""
     counts = {"branches_seeded": 0, "branches_skipped": 0, "stops": 0, "visits": 0}
@@ -99,36 +107,45 @@ async def seed_demo_stops(db: AsyncSession) -> dict[str, int]:
             continue
 
         lat, lon = await _anchor_point(db, branch)
-        for order, (name, address, notes, offset, weeks, start, end) in enumerate(DEMO_STOPS):
-            stop = BookmobileStop(
-                branch_id=branch.id,
-                name=name,
-                address_line1=address,
-                location_notes=notes,
-                latitude=None if lat is None else lat + offset[0],
-                longitude=None if lon is None else lon + offset[1],
-                display_order=order,
-            )
-            db.add(stop)
-            await db.commit()
-            await db.refresh(stop)
-            counts["stops"] += 1
+        created_ids: list[int] = []
+        try:
+            for order, (name, address, notes, offset, weeks, start, end) in enumerate(DEMO_STOPS):
+                stop = BookmobileStop(
+                    branch_id=branch.id,
+                    name=name,
+                    address_line1=address,
+                    location_notes=notes,
+                    latitude=None if lat is None else lat + offset[0],
+                    longitude=None if lon is None else lon + offset[1],
+                    display_order=order,
+                )
+                db.add(stop)
+                await db.commit()
+                await db.refresh(stop)
+                created_ids.append(stop.id)
+                counts["stops"] += 1
 
-            # One weekday per stop (Mon-Fri) so the bookmobile is never at two stops on a day.
-            first = _first_weekday_on_or_after(today, order % 5)
-            result = await repeat_visits(
-                db,
-                stop.id,
-                VisitRepeatCreate(
-                    first_date=first,
-                    last_date=today + timedelta(days=VISIT_DAYS),
-                    every_n_weeks=weeks,
-                    start_time=start,
-                    end_time=end,
-                ),
-                user_id=None,
-            )
-            counts["visits"] += result.created
+                # One weekday per stop (Mon-Fri) so the bookmobile is never at two stops on a day.
+                first = _first_weekday_on_or_after(today, order % 5)
+                result = await repeat_visits(
+                    db,
+                    stop.id,
+                    VisitRepeatCreate(
+                        first_date=first,
+                        last_date=today + timedelta(days=VISIT_DAYS),
+                        every_n_weeks=weeks,
+                        start_time=start,
+                        end_time=end,
+                    ),
+                    user_id=None,
+                )
+                counts["visits"] += result.created
+        except BaseException:
+            # repeat_visits commits on its own, so undo this branch by hand; a half-seeded
+            # branch would otherwise be skipped as "already had stops" on the next run.
+            await db.rollback()
+            await _remove_stops(db, created_ids)
+            raise
         counts["branches_seeded"] += 1
     return counts
 

@@ -12,6 +12,7 @@ from app.models.multi_branch import BranchHours, DayOfWeek
 from app.models.user import User, UserRole
 from app.seeds.bootstrap_library_system import LibrarySystemBootstrap
 from app.services.bookmobile_service import get_schedule, library_today
+import scripts.seed_bookmobile_demo as seed_module
 from scripts.seed_bookmobile_demo import (
     delete_bookmobile_hours,
     reopen_closure,
@@ -186,3 +187,27 @@ async def test_reopen_closure_unknown_id_errors(test_db):
     await _super_admin(test_db)
     with pytest.raises(ValueError, match="not found"):
         await reopen_closure(test_db, 999999)
+
+
+async def test_seed_failure_leaves_nothing_and_rerun_seeds_all(test_db, bookmobile_branch):
+    real = seed_module.repeat_visits
+    calls = 0
+
+    async def flaky(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise RuntimeError("boom")
+        return await real(*args, **kwargs)
+
+    with patch.object(seed_module, "repeat_visits", flaky):
+        with pytest.raises(RuntimeError, match="boom"):
+            await seed_demo_stops(test_db)
+
+    assert await _count(test_db, BookmobileStop) == 0
+    assert await _count(test_db, BookmobileVisit) == 0
+
+    counts = await seed_demo_stops(test_db)
+    assert counts["stops"] == 5
+    assert counts["branches_seeded"] == 1
+    assert await _count(test_db, BookmobileStop) == 5
