@@ -193,6 +193,41 @@ describe('BookmobileTab', () => {
     expect(screen.queryByRole('button', { name: /Restore/ })).not.toBeInTheDocument()
   })
 
+  it('shows both reasons and Restore when staff canceled a closed visit', async () => {
+    const user = userEvent.setup()
+    setup(
+      [stop()],
+      [visit({ status: 'cancelled', cancellation_reason: 'Bus in the shop', closure_reason: 'The library is closed' })]
+    )
+    render(<BookmobileTab />)
+    await selectVisits(user)
+    expect(await screen.findByText('Canceled: Bus in the shop')).toBeInTheDocument()
+    expect(screen.getByText('Closed: The library is closed')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Restore visit on / })).toBeInTheDocument()
+  })
+
+  it('requires a date and both times before calling the API', async () => {
+    const user = userEvent.setup()
+    setup([stop()])
+    render(<BookmobileTab />)
+    await selectVisits(user)
+    await user.click(await screen.findByRole('button', { name: 'Add visit' }))
+    await user.type(screen.getByLabelText('Start time'), '10:00')
+    await user.type(screen.getByLabelText('End time'), '11:00')
+    await user.click(screen.getAllByRole('button', { name: 'Add visit' })[1]!)
+    expect(await screen.findByText('Enter a date and both times.')).toBeInTheDocument()
+    expect(api.addBookmobileVisit).not.toHaveBeenCalled()
+  })
+
+  it('requires dates and times for a repeat', async () => {
+    const user = userEvent.setup()
+    await openRepeat(user)
+    const form = screen.getByRole('group', { name: 'Repeat visits' })
+    await user.click(within(form).getByRole('button', { name: 'Add repeating visits' }))
+    expect(await screen.findByText('Enter a date and both times.')).toBeInTheDocument()
+    expect(api.repeatBookmobileVisits).not.toHaveBeenCalled()
+  })
+
   it('shows restore only for a staff-canceled visit', async () => {
     const user = userEvent.setup()
     setup([stop()], [visit({ status: 'cancelled', cancellation_reason: 'Bus in the shop' })])

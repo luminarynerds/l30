@@ -111,9 +111,14 @@ export function BookmobileVisitsPanel({ stop }: { stop: StaffStop }): React.Reac
   const timesError = (): string =>
     end <= start ? t('staffOutreach.bookmobile.endAfterStart', 'End time must be after start time.') : ''
 
+  const requiredError = (dates: string[]): string =>
+    dates.some((d) => !d) || !start || !end
+      ? t('staffOutreach.bookmobile.required', 'Enter a date and both times.')
+      : ''
+
   const submitSingle = (e: React.FormEvent) => {
     e.preventDefault()
-    const msg = timesError()
+    const msg = requiredError([date]) || timesError()
     setError(msg)
     if (msg) return
     if (typeof mode === 'object' && mode !== null) {
@@ -127,8 +132,8 @@ export function BookmobileVisitsPanel({ stop }: { stop: StaffStop }): React.Reac
     e.preventDefault()
     const first = parseDate(date)
     const last = parseDate(lastDate)
-    let msg = ''
-    if (first && last) {
+    let msg = requiredError([date, lastDate])
+    if (!msg && first && last) {
       const days = Math.round((last.getTime() - first.getTime()) / MS_PER_DAY)
       if (days < 0) msg = t('staffOutreach.bookmobile.lastBeforeFirst', 'Last date must be on or after the first date.')
       else if (days > MAX_RANGE_DAYS) msg = t('staffOutreach.bookmobile.rangeTooLong', 'Last date must be within a year of the first date.')
@@ -261,11 +266,12 @@ export function BookmobileVisitsPanel({ stop }: { stop: StaffStop }): React.Reac
               <div>
                 <p className="font-medium">{label(v)}</p>
                 <p className="text-sm">{range(v)}</p>
-                {v.closure_reason ? (
-                  <p className="text-sm">{t('staffOutreach.bookmobile.closed', { reason: v.closure_reason })}</p>
-                ) : v.status === 'cancelled' ? (
+                {v.status === 'cancelled' && (
                   <p className="text-sm">{t('staffOutreach.bookmobile.canceledReason', { reason: v.cancellation_reason ?? '' })}</p>
-                ) : null}
+                )}
+                {v.closure_reason && (
+                  <p className="text-sm">{t('staffOutreach.bookmobile.closed', { reason: v.closure_reason })}</p>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={btn} onClick={() => openMove(v)} aria-label={t('staffOutreach.bookmobile.moveOn', { date: label(v) })}>
