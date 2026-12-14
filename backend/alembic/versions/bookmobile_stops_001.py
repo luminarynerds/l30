@@ -16,6 +16,7 @@ auto-creates tables from SQLAlchemy model metadata at container startup,
 before alembic runs. Index names match the model's (ix_<table>_<column>) so
 prod doesn't end up with duplicates next to the ones init_db creates.
 """
+
 from alembic import op
 
 revision = "bookmobile_stops_001"
@@ -45,8 +46,7 @@ def upgrade() -> None:
     )
     op.execute("CREATE INDEX IF NOT EXISTS ix_bookmobile_stops_id ON bookmobile_stops (id)")
     op.execute(
-        "CREATE INDEX IF NOT EXISTS ix_bookmobile_stops_branch_id "
-        "ON bookmobile_stops (branch_id)"
+        "CREATE INDEX IF NOT EXISTS ix_bookmobile_stops_branch_id ON bookmobile_stops (branch_id)"
     )
     op.execute(
         "CREATE TABLE IF NOT EXISTS bookmobile_visits ("
