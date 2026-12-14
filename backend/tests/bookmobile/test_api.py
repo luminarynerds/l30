@@ -10,6 +10,7 @@ from app.models.organization_features import OrganizationFeatures
 from app.services.organization_features_service import OrganizationFeaturesService
 
 BASE = "/api/v1/bookmobile"
+LIBRARY_TODAY = date(2027, 1, 1)
 
 BOOKMOBILE_KEYS = {"id", "name", "phone", "stops"}
 STOP_KEYS = {
@@ -37,6 +38,16 @@ VISIT_KEYS = {
 }
 LIST_KEYS = {"bookmobiles"}
 SCHEDULE_KEYS = {"start", "end", "visits"}
+
+
+@pytest.fixture(autouse=True)
+def fixed_library_today():
+    """Pin library-local "today" so the seeded 2027 dates never go stale."""
+    with patch(
+        "app.services.bookmobile_service.library_today",
+        AsyncMock(return_value=LIBRARY_TODAY),
+    ):
+        yield
 
 
 async def _visits(test_db, stop):
