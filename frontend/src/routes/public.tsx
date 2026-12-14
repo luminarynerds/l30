@@ -70,6 +70,7 @@ const RubricsPage = lazyWithRetry(() => import('../pages/RubricsPage'), 'rubrics
 const RubricDetailPage = lazyWithRetry(() => import('../pages/RubricDetailPage'), 'rubric-detail-page')
 const RubricAssessPage = lazyWithRetry(() => import('../pages/RubricAssessPage'), 'rubric-assess-page')
 const BranchesPage = lazyWithRetry(() => import('../pages/BranchesPage'), 'branches-page')
+const BookmobilePage = lazyWithRetry(() => import('../pages/BookmobilePage'), 'bookmobile-page')
 const DatabasesPage = lazyWithRetry(() => import('../pages/DatabasesPage'), 'databases-page')
 // SelfServiceTechSupportHub merged into TechSupportPage - redirect below
 const WirelessPrintingGuide = lazyWithRetry(() => import('../pages/guides/WirelessPrintingGuide'), 'wireless-printing-guide')
@@ -235,6 +236,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="rooms" element={withFeature('meeting_rooms_enabled', <RoomBookingPage />)} />
       <Route path="computers" element={withFeature('tech_services_enabled', withAuth(<ComputersPage />))} />
       <Route path="branches" element={<BranchesPage />} />
+      <Route path="bookmobile" element={withFeature('outreach_enabled', <BookmobilePage />)} />
       <Route path="locations" element={<BranchesPage />} />
       <Route path="contact" element={<ContactPage />} />
       <Route path="feedback" element={<BetaFeedbackPage />} />

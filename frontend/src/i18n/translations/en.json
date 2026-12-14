@@ -18712,5 +18712,18 @@
       "description": "Description",
       "schedule": "Schedule"
     }
+  },
+  "bookmobile": {
+    "title": "Bookmobile schedule",
+    "upcoming": "Upcoming visits",
+    "nextFourWeeks": "Next 4 weeks",
+    "allStops": "All stops",
+    "nextVisit": "Next visit",
+    "noUpcoming": "No visits scheduled",
+    "canceled": "Canceled",
+    "empty": "The bookmobile schedule hasn't been posted yet.",
+    "emptyCall": "Call {{number}} for stop times.",
+    "mapLabel": "Map of bookmobile stops",
+    "loadError": "The bookmobile schedule could not be loaded. Please try again later."
   }
 }

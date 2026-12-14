@@ -18713,5 +18713,18 @@
       "description": "Descripción",
       "schedule": "Horario"
     }
+  },
+  "bookmobile": {
+    "title": "Horario del bibliobús",
+    "upcoming": "Próximas visitas",
+    "nextFourWeeks": "Próximas 4 semanas",
+    "allStops": "Todas las paradas",
+    "nextVisit": "Próxima visita",
+    "noUpcoming": "No hay visitas programadas",
+    "canceled": "Cancelada",
+    "empty": "El horario del bibliobús aún no se ha publicado.",
+    "emptyCall": "Llame al {{number}} para conocer los horarios.",
+    "mapLabel": "Mapa de las paradas del bibliobús",
+    "loadError": "No se pudo cargar el horario del bibliobús. Inténtelo de nuevo más tarde."
   }
 }
