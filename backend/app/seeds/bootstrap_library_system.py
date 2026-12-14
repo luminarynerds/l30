@@ -391,6 +391,10 @@ class LibrarySystemBootstrap:
         return branches
 
     async def _create_branch_hours(self, branch: Branch, hours: dict) -> None:
+        # Bookmobiles run on dated stops, not building hours.
+        if branch.branch_type == BranchType.BOOKMOBILE:
+            return
+
         day_mapping = {
             "monday": DayOfWeek.MONDAY,
             "tuesday": DayOfWeek.TUESDAY,
