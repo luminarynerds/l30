@@ -6399,10 +6399,10 @@ export interface paths {
             cookie?: never;
         };
         /** Unsubscribe Via Token */
-        get: operations["unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_post"];
+        get: operations["unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_get"];
         put?: never;
         /** Unsubscribe Via Token */
-        post: operations["unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_post"];
+        post: operations["unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_get"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11231,11 +11231,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Bookmobile Routes
-         * @description List bookmobile routes and schedules.
-         */
-        get: operations["list_bookmobile_routes_api_v1_bookmobile_get"];
+        /** List Bookmobiles */
+        get: operations["list_bookmobiles_api_v1_bookmobile_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11251,11 +11248,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Bookmobile Schedule
-         * @description Get bookmobile schedule.
-         */
-        get: operations["get_bookmobile_schedule_api_v1_bookmobile_schedule_get"];
+        /** Get Schedule */
+        get: operations["get_schedule_api_v1_bookmobile_schedule_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11271,13 +11265,117 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Bookmobile Stops
-         * @description List bookmobile stops.
-         */
-        get: operations["list_bookmobile_stops_api_v1_bookmobile_stops_get"];
+        /** List Stops */
+        get: operations["list_stops_api_v1_bookmobile_stops_get"];
+        put?: never;
+        /** Create Stop */
+        post: operations["create_stop_api_v1_bookmobile_stops_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookmobile/stops/{stop_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
         put?: never;
         post?: never;
+        /** Delete Stop */
+        delete: operations["delete_stop_api_v1_bookmobile_stops__stop_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Stop */
+        patch: operations["update_stop_api_v1_bookmobile_stops__stop_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/bookmobile/stops/{stop_id}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Stop Visits */
+        get: operations["list_stop_visits_api_v1_bookmobile_stops__stop_id__visits_get"];
+        put?: never;
+        /** Add Visit */
+        post: operations["add_visit_api_v1_bookmobile_stops__stop_id__visits_post"];
+        /** Clear Future Visits */
+        delete: operations["clear_future_visits_api_v1_bookmobile_stops__stop_id__visits_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookmobile/stops/{stop_id}/visits/repeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Repeat Visits */
+        post: operations["repeat_visits_api_v1_bookmobile_stops__stop_id__visits_repeat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookmobile/visits/{visit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Visit */
+        delete: operations["delete_visit_api_v1_bookmobile_visits__visit_id__delete"];
+        options?: never;
+        head?: never;
+        /** Move Visit */
+        patch: operations["move_visit_api_v1_bookmobile_visits__visit_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/bookmobile/visits/{visit_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Visit */
+        post: operations["cancel_visit_api_v1_bookmobile_visits__visit_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookmobile/visits/{visit_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Visit */
+        post: operations["restore_visit_api_v1_bookmobile_visits__visit_id__restore_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -16347,7 +16445,7 @@ export interface paths {
         put?: never;
         /**
          * Create Guest Pass
-         * @description Create a guest pass for non-cardholders (staff only).
+         * @description Create a guest pass for a non-cardholder.
          */
         post: operations["create_guest_pass_api_v1_computers_guest_passes_post"];
         delete?: never;
@@ -16365,9 +16463,7 @@ export interface paths {
         };
         /**
          * Validate Guest Pass
-         * @description Validate a guest pass code (public, no auth required).
-         *
-         *     Returns only non-sensitive fields. Staff endpoints return full details.
+         * @description Validate a guest pass without exposing sensitive fields.
          */
         get: operations["validate_guest_pass_api_v1_computers_guest_passes__pass_code__get"];
         put?: never;
@@ -16911,7 +17007,7 @@ export interface paths {
         put?: never;
         /**
          * Join Waitlist
-         * @description Add to the waitlist for a computer.
+         * @description Add a patron or guest to a computer's waitlist.
          */
         post: operations["join_waitlist_api_v1_computers_waitlist_post"];
         delete?: never;
@@ -16949,7 +17045,7 @@ export interface paths {
         };
         /**
          * Get Waitlist Position
-         * @description Get current patron's waitlist position.
+         * @description Get the current patron's waitlist position.
          */
         get: operations["get_waitlist_position_api_v1_computers_waitlist_position_get"];
         put?: never;
@@ -20740,7 +20836,7 @@ export interface paths {
         };
         /**
          * Get My Agreements
-         * @description Get current user's equipment agreements.
+         * @description Get current user's equipment agreement status (same as /agreements/my).
          */
         get: operations["get_my_agreements_api_v1_equipment_agreements_get"];
         put?: never;
@@ -22705,20 +22801,12 @@ export interface paths {
         put?: never;
         /**
          * Join Waitlist
-         * @description Public waitlist join. Mirrors /register's auth model: email + Turnstile.
-         *
-         *     Returns 409 with {"error": "event_has_spots", "register_url": ...} when
-         *     the event still has confirmed seats free, so patrons don't accidentally
-         *     waitlist for an event they could register for outright.
+         * @description Join the waitlist for a full, published event.
          */
         post: operations["join_waitlist_api_v1_events__event_id__waitlist_post"];
         /**
          * Leave Waitlist
-         * @description Public waitlist removal via per-entry cancel_token.
-         *
-         *     No precedent existed on /register (which is auth'd via get_current_user);
-         *     we use the marketing double-optin-style per-row token pattern instead.
-         *     Documented in PR body.
+         * @description Remove a waitlist entry using its per-entry cancellation token.
          */
         delete: operations["leave_waitlist_api_v1_events__event_id__waitlist_delete"];
         options?: never;
@@ -22737,8 +22825,7 @@ export interface paths {
         put?: never;
         /**
          * Claim Waitlist Spot
-         * @description Magic-link claim. Promotes a notified waitlist entry to a real
-         *     EventRegistration (CONFIRMED). 410 if the token is expired.
+         * @description Promote a notified waitlist entry to a confirmed registration.
          */
         post: operations["claim_waitlist_spot_api_v1_events__event_id__waitlist_claim_post"];
         delete?: never;
@@ -22756,10 +22843,7 @@ export interface paths {
         };
         /**
          * Get Waitlist Position
-         * @description Return the patron's 1-indexed position on the event's waitlist.
-         *
-         *     Public read; only returns information that the patron supplied themselves
-         *     (their own email). 404 if no active row exists.
+         * @description Return a patron's 1-indexed position on an event waitlist.
          */
         get: operations["get_waitlist_position_api_v1_events__event_id__waitlist_position_get"];
         put?: never;
@@ -32625,35 +32709,7 @@ export interface paths {
         put?: never;
         /**
          * Assign Course To Report
-         * @description Manager assigns a course to one of their direct reports (Wave 4).
-         *
-         *     Authorization rules:
-         *       - `require_staff` rejects patrons up front (403).
-         *       - The target `user_id` MUST be a direct report of the caller per
-         *         `learning_team_service.is_report_of` (same StaffOnboarding.manager_id
-         *         link as the team-progress endpoint). Manager assigning to a
-         *         non-report → 403. A manager cannot assign to themselves via this
-         *         route (use the regular self-enroll endpoint instead).
-         *
-         *     Idempotency:
-         *       - If the target already has an enrollment for this course, we update
-         *         its `is_required`, `due_at`, and `assigned_by_id` rather than
-         *         inserting a duplicate. This means re-assigning to "bump" a
-         *         recommendation up to required is a single POST.
-         *
-         *     Due date fallback:
-         *       - If `due_at` is supplied, use it verbatim.
-         *       - Otherwise fall back to `now + course.duration_days`.
-         *       - If the course has no `duration_days`, the deadline stays NULL
-         *         (no deadline) — same behaviour as the self-enroll endpoint.
-         *
-         *     Audit:
-         *       - Writes a `training_assigned` event to `ops_audit` so we can answer
-         *         "who assigned what to whom" later. Best-effort: failures here do
-         *         not break the assign.
-         *
-         *     Transaction:
-         *       - `flush()` only — `get_db()` controls commit lifecycle (CLAUDE.md).
+         * @description Assign or update a course enrollment for one of the caller's reports.
          */
         post: operations["assign_course_to_report_api_v1_learning_enrollments_assign_post"];
         delete?: never;
@@ -33429,18 +33485,7 @@ export interface paths {
         };
         /**
          * Get Team Progress Endpoint
-         * @description Aggregated training progress for the caller's direct reports.
-         *
-         *     Direct reports come from `StaffOnboarding.manager_id == current_user.id`
-         *     (we deliberately reuse this link rather than adding `users.manager_id`).
-         *
-         *     Authorization:
-         *       - Patrons: 403 (enforced by `require_staff`).
-         *       - Staff/Admin: only their own reports — `manager_id` is **never** taken
-         *         from a query param. If the caller has no reports, returns `[]` and
-         *         the frontend hides the Team tab.
-         *
-         *     Read-only: no audit write needed (auth events are covered upstream).
+         * @description Return aggregate training progress for the caller's direct reports.
          */
         get: operations["get_team_progress_endpoint_api_v1_learning_team_progress_get"];
         put?: never;
@@ -35819,13 +35864,13 @@ export interface paths {
             cookie?: never;
         };
         /** Check Is Open */
-        get: operations["check_is_open_api_v1_library_hours_is_open_head"];
+        get: operations["check_is_open_api_v1_library_hours_is_open_get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         /** Check Is Open */
-        head: operations["check_is_open_api_v1_library_hours_is_open_head"];
+        head: operations["check_is_open_api_v1_library_hours_is_open_get"];
         patch?: never;
         trace?: never;
     };
@@ -37461,9 +37506,11 @@ export interface paths {
         };
         /**
          * Search Tutors
-         * @description Search for available tutors with optional filtering.
+         * @description Search for available tutors with optional filtering. Staff only.
          *
-         *     Filters by specialization, language, teaching modality, and availability.
+         *     `languages` is comma-separated and matches tutors who speak any of them;
+         *     `specialization` matches text in the tutor's specializations. Both are
+         *     case-insensitive substring matches.
          */
         get: operations["search_tutors_api_v1_literacy_tutors_search_get"];
         put?: never;
@@ -83049,6 +83096,11 @@ export interface components {
         BookmarkStatusResponse: {
             /** Bookmarked */
             bookmarked: boolean;
+        };
+        /** BookmobileListResponse */
+        BookmobileListResponse: {
+            /** Bookmobiles */
+            bookmobiles: components["schemas"]["PublicBookmobile"][];
         };
         /** BorrowRequest */
         BorrowRequest: {
@@ -132627,6 +132679,17 @@ export interface components {
             /** Turnstile Token */
             turnstile_token: string;
         };
+        /** PublicBookmobile */
+        PublicBookmobile: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone?: string | null;
+            /** Stops */
+            stops: components["schemas"]["PublicStopWithNext"][];
+        };
         /** PublicCategoryResponse */
         PublicCategoryResponse: {
             /** Category */
@@ -132935,6 +132998,24 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** PublicNextVisit */
+        PublicNextVisit: {
+            /**
+             * End Time
+             * Format: time
+             */
+            end_time: string;
+            /**
+             * Start Time
+             * Format: time
+             */
+            start_time: string;
+            /**
+             * Visit Date
+             * Format: date
+             */
+            visit_date: string;
+        };
         /** PublicReconsiderationRequest */
         PublicReconsiderationRequest: {
             /**
@@ -133062,6 +133143,81 @@ export interface components {
          * @enum {string}
          */
         PublicRecordsRequestType: "foia_federal" | "state_open_records" | "municipal_records" | "media_inquiry" | "research_request" | "internal_audit";
+        /** PublicStop */
+        PublicStop: {
+            /** Address Line1 */
+            address_line1?: string | null;
+            /** City */
+            city?: string | null;
+            /** Id */
+            id: number;
+            /** Latitude */
+            latitude?: number | null;
+            /** Location Notes */
+            location_notes?: string | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Name */
+            name: string;
+            /** State */
+            state?: string | null;
+            /** Zip Code */
+            zip_code?: string | null;
+        };
+        /** PublicStopWithNext */
+        PublicStopWithNext: {
+            /** Address Line1 */
+            address_line1?: string | null;
+            /** City */
+            city?: string | null;
+            /** Id */
+            id: number;
+            /** Latitude */
+            latitude?: number | null;
+            /** Location Notes */
+            location_notes?: string | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Name */
+            name: string;
+            next_visit?: components["schemas"]["PublicNextVisit"] | null;
+            /** State */
+            state?: string | null;
+            /** Zip Code */
+            zip_code?: string | null;
+        };
+        /** PublicVisit */
+        PublicVisit: {
+            /** Bookmobile Id */
+            bookmobile_id: number;
+            /** Bookmobile Name */
+            bookmobile_name: string;
+            /** Cancellation Reason */
+            cancellation_reason?: string | null;
+            /**
+             * End Time
+             * Format: time
+             */
+            end_time: string;
+            /** Id */
+            id: number;
+            /**
+             * Start Time
+             * Format: time
+             */
+            start_time: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "scheduled" | "cancelled";
+            stop: components["schemas"]["PublicStop"];
+            /**
+             * Visit Date
+             * Format: date
+             */
+            visit_date: string;
+        };
         /** PublicVoteTally */
         PublicVoteTally: {
             /**
@@ -140676,6 +140832,21 @@ export interface components {
              */
             reopening_announcement: string;
         };
+        /** ScheduleResponse */
+        ScheduleResponse: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Visits */
+            visits: components["schemas"]["PublicVisit"][];
+        };
         /** SchoolBadgeCreate */
         SchoolBadgeCreate: {
             /** Badge Description */
@@ -146683,6 +146854,36 @@ export interface components {
             /** Total Results */
             total_results: number;
         };
+        /** StaffStop */
+        StaffStop: {
+            /** Address Line1 */
+            address_line1?: string | null;
+            /** Branch Id */
+            branch_id: number;
+            /** City */
+            city?: string | null;
+            /** Display Order */
+            display_order: number;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Latitude */
+            latitude?: number | null;
+            /** Location Notes */
+            location_notes?: string | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Name */
+            name: string;
+            /** Needs Map Point */
+            needs_map_point: boolean;
+            next_visit?: components["schemas"]["PublicNextVisit"] | null;
+            /** State */
+            state?: string | null;
+            /** Zip Code */
+            zip_code?: string | null;
+        };
         /** StaffSupportResourceResponse */
         StaffSupportResourceResponse: {
             /** Description */
@@ -146709,6 +146910,34 @@ export interface components {
             text_number: string | null;
             /** Website */
             website: string | null;
+        };
+        /** StaffVisit */
+        StaffVisit: {
+            /** Cancellation Reason */
+            cancellation_reason?: string | null;
+            /** Closure Reason */
+            closure_reason?: string | null;
+            /**
+             * End Time
+             * Format: time
+             */
+            end_time: string;
+            /** Id */
+            id: number;
+            /**
+             * Start Time
+             * Format: time
+             */
+            start_time: string;
+            /** Status */
+            status: string;
+            /** Stop Id */
+            stop_id: number;
+            /**
+             * Visit Date
+             * Format: date
+             */
+            visit_date: string;
         };
         /** StanzaImportRequest */
         StanzaImportRequest: {
@@ -147107,6 +147336,60 @@ export interface components {
              * @default
              */
             notes: string;
+        };
+        /** StopCreate */
+        StopCreate: {
+            /** Address Line1 */
+            address_line1?: string | null;
+            /** Branch Id */
+            branch_id: number;
+            /** City */
+            city?: string | null;
+            /**
+             * Display Order
+             * @default 0
+             */
+            display_order: number;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /** Latitude */
+            latitude?: number | null;
+            /** Location Notes */
+            location_notes?: string | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Name */
+            name: string;
+            /** State */
+            state?: string | null;
+            /** Zip Code */
+            zip_code?: string | null;
+        };
+        /** StopUpdate */
+        StopUpdate: {
+            /** Address Line1 */
+            address_line1?: string | null;
+            /** City */
+            city?: string | null;
+            /** Display Order */
+            display_order?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Location Notes */
+            location_notes?: string | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Name */
+            name?: string | null;
+            /** State */
+            state?: string | null;
+            /** Zip Code */
+            zip_code?: string | null;
         };
         /** StorageLocationCreateRequest */
         StorageLocationCreateRequest: {
@@ -154916,6 +155199,11 @@ export interface components {
             /** Status */
             status?: string | null;
         };
+        /** VisitCancel */
+        VisitCancel: {
+            /** Reason */
+            reason: string;
+        };
         /** VisitCountCreate */
         VisitCountCreate: {
             /** Adjustment Factor */
@@ -154986,6 +155274,56 @@ export interface components {
             /** Weather Notes */
             weather_notes?: string | null;
         };
+        /** VisitCreate */
+        VisitCreate: {
+            /**
+             * End Time
+             * Format: time
+             */
+            end_time: string;
+            /**
+             * Start Time
+             * Format: time
+             */
+            start_time: string;
+            /**
+             * Visit Date
+             * Format: date
+             */
+            visit_date: string;
+        };
+        /** VisitRepeatCreate */
+        VisitRepeatCreate: {
+            /**
+             * End Time
+             * Format: time
+             */
+            end_time: string;
+            /** Every N Weeks */
+            every_n_weeks: number;
+            /**
+             * First Date
+             * Format: date
+             */
+            first_date: string;
+            /**
+             * Last Date
+             * Format: date
+             */
+            last_date: string;
+            /**
+             * Start Time
+             * Format: time
+             */
+            start_time: string;
+        };
+        /** VisitRepeatResult */
+        VisitRepeatResult: {
+            /** Created */
+            created: number;
+            /** Skipped */
+            skipped: number;
+        };
         /** VisitStatisticsSummary */
         VisitStatisticsSummary: {
             /** Avg Daily Visits */
@@ -155010,6 +155348,15 @@ export interface components {
          * @enum {string}
          */
         VisitType: "storytime" | "library_tour" | "book_delivery" | "card_signup" | "classroom_visit" | "presentation" | "workshop" | "collection_delivery" | "collection_pickup" | "assessment" | "home_visit" | "other";
+        /** VisitUpdate */
+        VisitUpdate: {
+            /** End Time */
+            end_time?: string | null;
+            /** Start Time */
+            start_time?: string | null;
+            /** Visit Date */
+            visit_date?: string | null;
+        };
         /** VolunteerAnalytics */
         VolunteerAnalytics: {
             /** Average Deliveries Per Volunteer */
@@ -170369,7 +170716,7 @@ export interface operations {
             };
         };
     };
-    unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_post: {
+    unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_get: {
         parameters: {
             query: {
                 token: string;
@@ -170400,7 +170747,7 @@ export interface operations {
             };
         };
     };
-    unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_post: {
+    unsubscribe_via_token_api_v1_ban_tracker_unsubscribe_get: {
         parameters: {
             query: {
                 token: string;
@@ -179497,11 +179844,252 @@ export interface operations {
             };
         };
     };
-    list_bookmobile_routes_api_v1_bookmobile_get: {
+    list_bookmobiles_api_v1_bookmobile_get: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookmobileListResponse"];
+                };
+            };
+        };
+    };
+    get_schedule_api_v1_bookmobile_schedule_get: {
+        parameters: {
+            query?: {
+                start?: string | null;
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_stops_api_v1_bookmobile_stops_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffStop"][];
+                };
+            };
+        };
+    };
+    create_stop_api_v1_bookmobile_stops_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffStop"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_stop_api_v1_bookmobile_stops__stop_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stop_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_stop_api_v1_bookmobile_stops__stop_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stop_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffStop"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_stop_visits_api_v1_bookmobile_stops__stop_id__visits_get: {
+        parameters: {
+            query?: {
+                from_date?: string | null;
+            };
+            header?: never;
+            path: {
+                stop_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffVisit"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_visit_api_v1_bookmobile_stops__stop_id__visits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stop_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffVisit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_future_visits_api_v1_bookmobile_stops__stop_id__visits_delete: {
+        parameters: {
+            query: {
+                from_date: string;
+            };
+            header?: never;
+            path: {
+                stop_id: number;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -179515,33 +180103,158 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-        };
-    };
-    get_bookmobile_schedule_api_v1_bookmobile_schedule_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
+            /** @description Validation Error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    list_bookmobile_stops_api_v1_bookmobile_stops_get: {
+    repeat_visits_api_v1_bookmobile_stops__stop_id__visits_repeat_post: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                stop_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitRepeatCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitRepeatResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_visit_api_v1_bookmobile_visits__visit_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visit_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_visit_api_v1_bookmobile_visits__visit_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visit_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffVisit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_visit_api_v1_bookmobile_visits__visit_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visit_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitCancel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffVisit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_visit_api_v1_bookmobile_visits__visit_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visit_id: number;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -179552,7 +180265,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["StaffVisit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -223453,7 +224175,7 @@ export interface operations {
             };
         };
     };
-    check_is_open_api_v1_library_hours_is_open_head: {
+    check_is_open_api_v1_library_hours_is_open_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -223473,7 +224195,7 @@ export interface operations {
             };
         };
     };
-    check_is_open_api_v1_library_hours_is_open_head: {
+    check_is_open_api_v1_library_hours_is_open_get: {
         parameters: {
             query?: never;
             header?: never;
