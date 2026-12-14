@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, cast
 
 from sqlalchemy import delete, func, or_, select
+from sqlalchemy import ColumnElement
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -111,7 +112,8 @@ async def _load_closures(
     branch_closures = (
         await db.scalars(
             select(BranchClosure).where(
-                BranchClosure.start_date <= end, BranchClosure.end_date >= start
+                cast(ColumnElement[bool], BranchClosure.start_date <= end),
+                cast(ColumnElement[bool], BranchClosure.end_date >= start),
             )
         )
     ).all()
@@ -120,12 +122,14 @@ async def _load_closures(
     range_end = (
         datetime.combine(end, datetime.min.time(), tzinfo=UTC) + timedelta(days=1) + _UTC_SLACK
     )
-    reopening = func.coalesce(BuildingClosure.actual_reopening, BuildingClosure.estimated_reopening)
+    reopening: ColumnElement[datetime | None] = func.coalesce(
+        BuildingClosure.actual_reopening, BuildingClosure.estimated_reopening
+    )
     building_closures = (
         await db.scalars(
             select(BuildingClosure).where(
                 BuildingClosure.is_active.is_(True),
-                BuildingClosure.closure_start <= range_end,
+                cast(ColumnElement[bool], BuildingClosure.closure_start <= range_end),
                 or_(reopening.is_(None), reopening >= range_start),
             )
         )
@@ -378,14 +382,18 @@ async def _staff_visits(db: AsyncSession, visits: Sequence[BookmobileVisit]) -> 
     if not visits:
         return []
     stop_ids = {visit.stop_id for visit in visits}
-    rows = (
-        await db.execute(
-            select(BookmobileStop.id, Branch.id, LibrarySystem.timezone)
-            .join(Branch, Branch.id == BookmobileStop.branch_id)
-            .join(LibrarySystem, LibrarySystem.id == Branch.library_system_id, isouter=True)
-            .where(BookmobileStop.id.in_(stop_ids))
+    rows: Sequence[tuple[int, int, str | None]] = (
+        (
+            await db.execute(
+                select(BookmobileStop.id, Branch.id, LibrarySystem.timezone)
+                .join(Branch, Branch.id == BookmobileStop.branch_id)
+                .join(LibrarySystem, LibrarySystem.id == Branch.library_system_id, isouter=True)
+                .where(BookmobileStop.id.in_(stop_ids))
+            )
         )
-    ).all()
+        .tuples()
+        .all()
+    )
     context = {stop_id: (branch_id, tz or DEFAULT_TIMEZONE) for stop_id, branch_id, tz in rows}
     branch_closures, building_closures = await _load_closures(
         db, min(v.visit_date for v in visits), max(v.visit_date for v in visits)
