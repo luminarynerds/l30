@@ -305,6 +305,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
 
             {/* Footer */}
             <div className="px-6 py-4 border-t border-lsc-border dark:border-earth-700 flex gap-3 flex-wrap">
+              {!isBookmobile && (
               <a
                 href={getDirectionsUrl()}
                 target="_blank"
@@ -314,6 +315,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
                 <Navigation2 aria-hidden="true" className="w-4 h-4" />
                 <span>{t('branches.getDirections', 'Get Directions')}</span>
               </a>
+              )}
               <button
                 onClick={onClose}
                 className="flex items-center justify-center px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors min-h-[44px] min-w-[44px]"

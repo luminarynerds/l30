@@ -55,6 +55,7 @@ describe('BranchDetailModal bookmobile', () => {
 
     expect(await screen.findByRole('link', { name: 'See full schedule' })).toHaveAttribute('href', '/bookmobile')
     expect(screen.queryByText('Hours')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Get Directions/i })).not.toBeInTheDocument()
     expect(branchApi.getBranchHours).not.toHaveBeenCalled()
   })
 
@@ -85,6 +86,7 @@ describe('BranchDetailModal bookmobile', () => {
 
     expect(await screen.findByText('Hours')).toBeInTheDocument()
     expect(branchApi.getBranchHours).toHaveBeenCalledWith(1)
+    expect(screen.getByRole('link', { name: /Get Directions/i })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'See full schedule' })).not.toBeInTheDocument()
   })
 })
