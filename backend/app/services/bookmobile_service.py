@@ -5,9 +5,10 @@
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, time, timedelta
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import ConflictError, ResourceNotFoundError, ValidationError
 from app.core.timezone_utils import utc_to_local
 from app.models.bookmobile import BookmobileStop, BookmobileVisit, BookmobileVisitStatus
 from app.models.emergency_operations import BuildingClosure
@@ -18,7 +19,16 @@ from app.schemas.bookmobile import (
     PublicStop,
     PublicStopWithNext,
     PublicVisit,
+    StaffStop,
+    StaffVisit,
+    StopCreate,
+    StopUpdate,
+    VisitCreate,
+    VisitRepeatCreate,
+    VisitRepeatResult,
+    VisitUpdate,
 )
+from app.services.geocoding_service import GeocodingService
 
 BUILDING_CLOSURE_FALLBACK = "The library is closed"
 DEFAULT_TIMEZONE = "UTC"
@@ -131,14 +141,15 @@ def _public_stop(stop: BookmobileStop) -> PublicStop:
     )
 
 
-def _visit_query(*conditions):
+def _visit_query(*conditions, include_hidden_stops: bool = False):
+    stop_visible = () if include_hidden_stops else (BookmobileStop.is_active.is_(True),)
     return (
         select(BookmobileVisit, BookmobileStop, Branch, LibrarySystem.timezone)
         .join(BookmobileStop, BookmobileStop.id == BookmobileVisit.stop_id)
         .join(Branch, Branch.id == BookmobileStop.branch_id)
         .join(LibrarySystem, LibrarySystem.id == Branch.library_system_id, isouter=True)
         .where(
-            BookmobileStop.is_active.is_(True),
+            *stop_visible,
             Branch.branch_type == BranchType.BOOKMOBILE.value,
             Branch.status == BranchStatus.ACTIVE.value,
             *conditions,
@@ -198,21 +209,16 @@ async def get_schedule(db: AsyncSession, start: date, end: date) -> list[PublicV
     return visits
 
 
-async def list_bookmobiles(db: AsyncSession, today: date) -> list[PublicBookmobile]:
-    branches = (await db.execute(_active_bookmobile_branches().order_by(Branch.id))).all()
-    stops = (
-        await db.scalars(
-            select(BookmobileStop)
-            .where(BookmobileStop.is_active.is_(True))
-            .order_by(BookmobileStop.display_order, BookmobileStop.id)
-        )
-    ).all()
-
+async def _next_visits(
+    db: AsyncSession, today: date, *, include_hidden_stops: bool = False
+) -> dict[int, PublicNextVisit]:
+    """Each stop's first scheduled visit from `today` that no closure cancels."""
     rows = (
         await db.execute(
             _visit_query(
                 BookmobileVisit.visit_date >= today,
                 BookmobileVisit.status == BookmobileVisitStatus.SCHEDULED.value,
+                include_hidden_stops=include_hidden_stops,
             )
         )
     ).all()
@@ -235,6 +241,19 @@ async def list_bookmobiles(db: AsyncSession, today: date) -> list[PublicBookmobi
                     start_time=visit.start_time,
                     end_time=visit.end_time,
                 )
+    return next_by_stop
+
+
+async def list_bookmobiles(db: AsyncSession, today: date) -> list[PublicBookmobile]:
+    branches = (await db.execute(_active_bookmobile_branches().order_by(Branch.id))).all()
+    stops = (
+        await db.scalars(
+            select(BookmobileStop)
+            .where(BookmobileStop.is_active.is_(True))
+            .order_by(BookmobileStop.display_order, BookmobileStop.id)
+        )
+    ).all()
+    next_by_stop = await _next_visits(db, today)
 
     return [
         PublicBookmobile(
@@ -251,3 +270,275 @@ async def list_bookmobiles(db: AsyncSession, today: date) -> list[PublicBookmobi
         )
         for branch, _tz in branches
     ]
+
+
+# ---- Staff writes ----
+
+_ADDRESS_FIELDS = ("address_line1", "city", "state", "zip_code")
+
+
+def _staff_stop(stop: BookmobileStop, next_visit: PublicNextVisit | None = None) -> StaffStop:
+    return StaffStop(
+        **_public_stop(stop).model_dump(),
+        next_visit=next_visit,
+        branch_id=stop.branch_id,
+        is_active=stop.is_active,
+        display_order=stop.display_order or 0,
+        needs_map_point=stop.latitude is None or stop.longitude is None,
+    )
+
+
+async def _get_stop(db: AsyncSession, stop_id: int) -> BookmobileStop:
+    stop = await db.get(BookmobileStop, stop_id)
+    if stop is None:
+        raise ResourceNotFoundError(message="Stop not found")
+    return stop
+
+
+async def _get_visit(db: AsyncSession, visit_id: int) -> BookmobileVisit:
+    visit = await db.get(BookmobileVisit, visit_id)
+    if visit is None:
+        raise ResourceNotFoundError(message="Visit not found")
+    return visit
+
+
+async def _geocode(stop: BookmobileStop) -> tuple[float | None, float | None]:
+    parts = [getattr(stop, field) for field in _ADDRESS_FIELDS]
+    address = ", ".join(part for part in parts if part)
+    point = await GeocodingService.geocode_address(address) if address else None
+    return point if point else (None, None)
+
+
+async def list_stops_staff(db: AsyncSession, today: date) -> list[StaffStop]:
+    stops = (
+        await db.scalars(
+            select(BookmobileStop).order_by(BookmobileStop.display_order, BookmobileStop.id)
+        )
+    ).all()
+    next_by_stop = await _next_visits(db, today, include_hidden_stops=True)
+    return [_staff_stop(stop, next_by_stop.get(stop.id)) for stop in stops]
+
+
+async def create_stop(db: AsyncSession, data: StopCreate) -> StaffStop:
+    branch = await db.get(Branch, data.branch_id)
+    if branch is None or branch.branch_type != BranchType.BOOKMOBILE.value:
+        raise ValidationError(message="Stops can only be added to a bookmobile branch")
+    stop = BookmobileStop(**data.model_dump())
+    if stop.latitude is None:
+        stop.latitude, stop.longitude = await _geocode(stop)
+    db.add(stop)
+    await db.commit()
+    await db.refresh(stop)
+    return _staff_stop(stop)
+
+
+async def update_stop(db: AsyncSession, stop_id: int, data: StopUpdate) -> StaffStop:
+    stop = await _get_stop(db, stop_id)
+    changes = data.model_dump(exclude_unset=True)
+    address_changed = any(
+        field in changes and changes[field] != getattr(stop, field) for field in _ADDRESS_FIELDS
+    )
+    for field, value in changes.items():
+        setattr(stop, field, value)
+    if address_changed and data.latitude is None:
+        stop.latitude, stop.longitude = await _geocode(stop)
+    await db.commit()
+    await db.refresh(stop)
+    return _staff_stop(stop)
+
+
+async def delete_stop(db: AsyncSession, stop_id: int) -> None:
+    stop = await _get_stop(db, stop_id)
+    await db.execute(delete(BookmobileVisit).where(BookmobileVisit.stop_id == stop.id))
+    await db.delete(stop)
+    await db.commit()
+
+
+async def _staff_visits(db: AsyncSession, visits: Sequence[BookmobileVisit]) -> list[StaffVisit]:
+    """Staff view of visits. closure_reason is independent of the visit's own status."""
+    if not visits:
+        return []
+    stop_ids = {visit.stop_id for visit in visits}
+    rows = (
+        await db.execute(
+            select(BookmobileStop.id, Branch.id, LibrarySystem.timezone)
+            .join(Branch, Branch.id == BookmobileStop.branch_id)
+            .join(LibrarySystem, LibrarySystem.id == Branch.library_system_id, isouter=True)
+            .where(BookmobileStop.id.in_(stop_ids))
+        )
+    ).all()
+    context = {stop_id: (branch_id, tz or DEFAULT_TIMEZONE) for stop_id, branch_id, tz in rows}
+    branch_closures, building_closures = await _load_closures(
+        db, min(v.visit_date for v in visits), max(v.visit_date for v in visits)
+    )
+    result = []
+    for visit in visits:
+        branch_id, tz = context[visit.stop_id]
+        result.append(
+            StaffVisit(
+                id=visit.id,
+                stop_id=visit.stop_id,
+                visit_date=visit.visit_date,
+                start_time=visit.start_time,
+                end_time=visit.end_time,
+                status=visit.status,
+                cancellation_reason=visit.cancellation_reason,
+                closure_reason=closure_reason(
+                    visit.visit_date,
+                    branch_id,
+                    branch_closures,
+                    building_closures,
+                    tz,
+                    visit.start_time,
+                    visit.end_time,
+                ),
+            )
+        )
+    return result
+
+
+async def _staff_visit(db: AsyncSession, visit: BookmobileVisit) -> StaffVisit:
+    return (await _staff_visits(db, [visit]))[0]
+
+
+async def _slot_taken(
+    db: AsyncSession,
+    stop_id: int,
+    visit_date: date,
+    start_time: time,
+    exclude_id: int | None = None,
+) -> bool:
+    query = select(BookmobileVisit.id).where(
+        BookmobileVisit.stop_id == stop_id,
+        BookmobileVisit.visit_date == visit_date,
+        BookmobileVisit.start_time == start_time,
+    )
+    if exclude_id is not None:
+        query = query.where(BookmobileVisit.id != exclude_id)
+    return (await db.scalar(query.limit(1))) is not None
+
+
+async def list_stop_visits(db: AsyncSession, stop_id: int, from_date: date) -> list[StaffVisit]:
+    await _get_stop(db, stop_id)
+    visits = (
+        await db.scalars(
+            select(BookmobileVisit)
+            .where(BookmobileVisit.stop_id == stop_id, BookmobileVisit.visit_date >= from_date)
+            .order_by(BookmobileVisit.visit_date, BookmobileVisit.start_time)
+        )
+    ).all()
+    return await _staff_visits(db, visits)
+
+
+async def add_visit(
+    db: AsyncSession, stop_id: int, data: VisitCreate, user_id: int | None
+) -> StaffVisit:
+    await _get_stop(db, stop_id)
+    if await _slot_taken(db, stop_id, data.visit_date, data.start_time):
+        raise ConflictError(message="A visit already exists at that date and time")
+    visit = BookmobileVisit(
+        stop_id=stop_id,
+        visit_date=data.visit_date,
+        start_time=data.start_time,
+        end_time=data.end_time,
+        created_by_id=user_id,
+    )
+    db.add(visit)
+    await db.commit()
+    await db.refresh(visit)
+    return await _staff_visit(db, visit)
+
+
+def repeat_dates(first: date, last: date, every_n_weeks: int) -> list[date]:
+    dates = []
+    current = first
+    while current <= last:
+        dates.append(current)
+        current += timedelta(weeks=every_n_weeks)
+    return dates
+
+
+async def repeat_visits(
+    db: AsyncSession, stop_id: int, data: VisitRepeatCreate, user_id: int | None
+) -> VisitRepeatResult:
+    await _get_stop(db, stop_id)
+    dates = repeat_dates(data.first_date, data.last_date, data.every_n_weeks)
+    taken = set(
+        await db.scalars(
+            select(BookmobileVisit.visit_date).where(
+                BookmobileVisit.stop_id == stop_id,
+                BookmobileVisit.start_time == data.start_time,
+                BookmobileVisit.visit_date.in_(dates),
+            )
+        )
+    )
+    new_dates = [d for d in dates if d not in taken]
+    db.add_all(
+        BookmobileVisit(
+            stop_id=stop_id,
+            visit_date=d,
+            start_time=data.start_time,
+            end_time=data.end_time,
+            created_by_id=user_id,
+        )
+        for d in new_dates
+    )
+    await db.commit()
+    return VisitRepeatResult(created=len(new_dates), skipped=len(dates) - len(new_dates))
+
+
+async def move_visit(db: AsyncSession, visit_id: int, data: VisitUpdate) -> StaffVisit:
+    visit = await _get_visit(db, visit_id)
+    visit_date = data.visit_date or visit.visit_date
+    start_time = data.start_time or visit.start_time
+    end_time = data.end_time or visit.end_time
+    if end_time <= start_time:
+        raise ValidationError(message="end_time must be after start_time")
+    if await _slot_taken(db, visit.stop_id, visit_date, start_time, exclude_id=visit.id):
+        raise ConflictError(message="A visit already exists at that date and time")
+    visit.visit_date, visit.start_time, visit.end_time = visit_date, start_time, end_time
+    await db.commit()
+    await db.refresh(visit)
+    return await _staff_visit(db, visit)
+
+
+async def delete_visit(db: AsyncSession, visit_id: int) -> None:
+    await db.delete(await _get_visit(db, visit_id))
+    await db.commit()
+
+
+async def clear_future_visits(db: AsyncSession, stop_id: int, from_date: date) -> int:
+    await _get_stop(db, stop_id)
+    result = await db.execute(
+        delete(BookmobileVisit).where(
+            BookmobileVisit.stop_id == stop_id, BookmobileVisit.visit_date >= from_date
+        )
+    )
+    await db.commit()
+    return result.rowcount
+
+
+async def cancel_visit(db: AsyncSession, visit_id: int, reason: str, user_id: int) -> StaffVisit:
+    visit = await _get_visit(db, visit_id)
+    if visit.status == BookmobileVisitStatus.CANCELLED.value:
+        raise ConflictError(message="Visit is already canceled")
+    visit.status = BookmobileVisitStatus.CANCELLED.value
+    visit.cancellation_reason = reason
+    visit.cancelled_by_id = user_id
+    visit.cancelled_at = datetime.now(UTC)
+    await db.commit()
+    await db.refresh(visit)
+    return await _staff_visit(db, visit)
+
+
+async def restore_visit(db: AsyncSession, visit_id: int) -> StaffVisit:
+    visit = await _get_visit(db, visit_id)
+    if visit.status != BookmobileVisitStatus.CANCELLED.value:
+        raise ConflictError(message="Only a canceled visit can be restored")
+    visit.status = BookmobileVisitStatus.SCHEDULED.value
+    visit.cancellation_reason = None
+    visit.cancelled_by_id = None
+    visit.cancelled_at = None
+    await db.commit()
+    await db.refresh(visit)
+    return await _staff_visit(db, visit)
