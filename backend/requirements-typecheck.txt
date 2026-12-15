@@ -9,7 +9,7 @@ aiosignal==1.4.0
 alembic==1.20.1
 annotated-doc==0.0.5
 annotated-types==0.8.0
-anyio==4.15.1
+anyio==4.16.0
 apscheduler==3.11.3
 ast-serialize==0.13.1
 asyncpg==0.32.0
