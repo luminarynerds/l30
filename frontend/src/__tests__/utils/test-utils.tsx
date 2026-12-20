@@ -429,7 +429,6 @@ function customRender(ui: ReactElement, options?: CustomRenderOptions) {
   const wrapWithRouter = ({ children }: { children: ReactNode }) => (
     <MemoryRouter
       {...routerProps}
-      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
     >
       <AllProviders>{children}</AllProviders>
     </MemoryRouter>

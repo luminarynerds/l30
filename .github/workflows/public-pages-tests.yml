@@ -139,14 +139,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         run: |
           cd frontend
-          npm ci
+          npm ci --legacy-peer-deps
 
       - name: Build frontend
         run: |
@@ -156,7 +156,7 @@ jobs:
       - name: Run Lighthouse CI
         run: |
           cd frontend
-          npx @lhci/cli autorun --config=lighthouserc.js || true
+          npx @lhci/cli autorun --config=lighthouserc.cjs || true
 
       - name: Upload Lighthouse report
         uses: actions/upload-artifact@v7

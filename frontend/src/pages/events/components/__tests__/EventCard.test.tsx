@@ -86,7 +86,7 @@ import EventCard from '../EventCard'
 
 function renderCard(event: Event, overrides: Partial<Parameters<typeof EventCard>[0]> = {}) {
   return render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <EventCard
         event={event}
         onRegister={vi.fn()}

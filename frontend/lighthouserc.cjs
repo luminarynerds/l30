@@ -34,7 +34,7 @@ module.exports = {
       // Number of runs per URL for more stable results
       numberOfRuns: 3,
       // Start the dev server before testing
-      startServerCommand: "npm run preview",
+      startServerCommand: "npm run preview -- --port 5173 --strictPort",
       startServerReadyPattern: "Local:",
       startServerReadyTimeout: 30000,
       settings: {
@@ -85,7 +85,8 @@ module.exports = {
     },
     upload: {
       // Store results locally (can be changed to Lighthouse CI server)
-      target: "temporary-public-storage",
+      target: "filesystem",
+      outputDir: ".lighthouseci/reports",
     },
   },
 }

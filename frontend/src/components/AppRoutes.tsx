@@ -75,7 +75,7 @@ function RouteLoadingFallback() {
 export default function AppRoutes(): React.ReactElement {
   return (
     <ErrorBoundary>
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <NudgeProvider>
         <ScrollToTop />
         <RouteAnnouncer />

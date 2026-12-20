@@ -183,7 +183,7 @@ function renderPage(PageComponent: React.ComponentType, initialRoute = "/") {
               <AccessibilityProvider>
                 <UnifiedAccessibilityProvider>
                   <PreferencesProvider>
-                    <MemoryRouter initialEntries={[initialRoute]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                    <MemoryRouter initialEntries={[initialRoute]}>
                       <Routes>
                         <Route path="*" element={<PageComponent />} />
                       </Routes>

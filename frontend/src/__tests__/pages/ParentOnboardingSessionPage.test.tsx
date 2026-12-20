@@ -100,7 +100,6 @@ function renderPage(id = '42') {
     <QueryClientProvider client={client}>
       <MemoryRouter
         initialEntries={[`/staff/parent-onboarding/sessions/${id}`]}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
         <Routes>
           <Route

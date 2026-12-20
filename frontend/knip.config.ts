@@ -9,7 +9,7 @@ const config: KnipConfig = {
     'vitest.config.ts',
     'playwright.config.ts',
     'playwright.ci.config.ts',
-    'lighthouserc.js',
+    'lighthouserc.cjs',
     'lighthouserc.mobile.cjs',
     'linkinator.config.json',
     'postcss.config.js',

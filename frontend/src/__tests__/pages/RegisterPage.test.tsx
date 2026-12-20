@@ -85,7 +85,7 @@ describe('RegisterPage', () => {
 
   const renderRegisterPage = () => {
     return render(
-      <MemoryRouter initialEntries={['/register']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter initialEntries={['/register']}>
         <Routes>
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/account" element={<div>Account Page</div>} />

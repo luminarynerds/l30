@@ -21,7 +21,7 @@ charset-normalizer==3.5.2
 click==8.5.0
 cryptography==50.0.2
 deprecated==3.0.0
-dnspython==2.9.0
+dnspython==2.9.2
 email-validator==2.3.0
 et-xmlfile==2.0.0
 fastapi==0.162.0

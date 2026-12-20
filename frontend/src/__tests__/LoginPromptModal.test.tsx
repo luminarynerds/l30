@@ -24,7 +24,7 @@ function renderModal(onClose = vi.fn()) {
   return {
     onClose,
     ...render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <LoginPromptModal onClose={onClose} />
       </MemoryRouter>
     ),

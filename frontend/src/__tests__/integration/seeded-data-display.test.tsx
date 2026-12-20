@@ -229,7 +229,7 @@ describe('Seeded Data Display Integration', () => {
       })
 
       render(
-        <MemoryRouter initialEntries={['/catalog']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter initialEntries={['/catalog']}>
           <Routes>
             <Route path="/catalog" element={<MockCatalogPage />} />
           </Routes>
@@ -257,7 +257,7 @@ describe('Seeded Data Display Integration', () => {
       })
 
       render(
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter>
           <Routes>
             <Route path="/" element={<MockCatalogPage />} />
           </Routes>
@@ -285,7 +285,7 @@ describe('Seeded Data Display Integration', () => {
       })
 
       render(
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter>
           <Routes>
             <Route path="/" element={<MockCatalogPage />} />
           </Routes>
@@ -329,7 +329,7 @@ describe('Seeded Data Display Integration', () => {
       })
 
       render(
-        <MemoryRouter initialEntries={['/events']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter initialEntries={['/events']}>
           <Routes>
             <Route path="/events" element={<MockEventsPage />} />
           </Routes>
@@ -385,7 +385,7 @@ describe('Seeded Data Display Integration', () => {
       })
 
       render(
-        <MemoryRouter initialEntries={['/reading-programs']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter initialEntries={['/reading-programs']}>
           <Routes>
             <Route path="/reading-programs" element={<MockReadingProgramsPage />} />
           </Routes>
@@ -440,7 +440,7 @@ describe('Seeded Data Display Integration', () => {
       })
 
       render(
-        <MemoryRouter initialEntries={['/rooms']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter initialEntries={['/rooms']}>
           <Routes>
             <Route path="/rooms" element={<MockRoomsPage />} />
           </Routes>
@@ -523,7 +523,7 @@ describe('Seeded Data Display Integration', () => {
       })
 
       render(
-        <MemoryRouter initialEntries={['/staff']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter initialEntries={['/staff']}>
           <Routes>
             <Route path="/staff" element={<MockStaffPage />} />
           </Routes>
@@ -565,7 +565,7 @@ describe('Seeded Data Display Integration', () => {
       mockGetCatalog.mockRejectedValue(new Error('Failed to load catalog'))
 
       render(
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter>
           <Routes>
             <Route path="/" element={<MockCatalogPage />} />
           </Routes>

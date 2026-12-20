@@ -50,7 +50,6 @@ describe('Authentication Flow Integration (smoke)', () => {
       render(
         <MemoryRouter
           initialEntries={['/register']}
-          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
         >
           <Routes>
             <Route path="/register" element={<RegisterPage />} />
@@ -75,7 +74,6 @@ describe('Authentication Flow Integration (smoke)', () => {
       render(
         <MemoryRouter
           initialEntries={['/login']}
-          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
         >
           <Routes>
             <Route path="/login" element={<LoginPage />} />
@@ -93,7 +91,6 @@ describe('Authentication Flow Integration (smoke)', () => {
       render(
         <MemoryRouter
           initialEntries={['/login']}
-          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
         >
           <Routes>
             <Route path="/login" element={<LoginPage />} />

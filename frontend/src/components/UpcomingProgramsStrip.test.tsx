@@ -63,7 +63,7 @@ function makeEvent(overrides: Partial<Event> = {}): Event {
 
 function renderStrip(events: Event[]) {
   return render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <UpcomingProgramsStrip events={events} />
     </MemoryRouter>,
   )
