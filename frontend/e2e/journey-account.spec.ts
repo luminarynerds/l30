@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { test, expect } from '@playwright/test'
+import { journeyLogin } from './fixtures/journey-login'
 import AxeBuilder from '@axe-core/playwright'
 
 /**
@@ -25,41 +26,31 @@ const testViewports = [
   { name: 'tablet', width: 768, height: 1024 },
 ]
 
-const accountTabs = ['overview', 'checkouts', 'holds', 'settings']
+test.beforeEach(async ({ page }) => {
+  await journeyLogin(page, 'patron')
+})
 
 test.describe('Patron Journey: Account', () => {
   for (const viewport of testViewports) {
     test.describe(`Account Navigation (${viewport.name})`, () => {
-      test.beforeEach(({ page }) => {
-        page.setViewportSize({
+      test.beforeEach(async ({ page }) => {
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
       })
 
       test(`should load account page on ${viewport.name}`, async ({ page }) => {
-        const response = await page.goto('/account')
-
-        // Should load account or redirect to login
-        const url = page.url()
-        expect(url.includes('/account') || url.includes('/login')).toBeTruthy()
-
-        await expect(page.locator('body')).toBeVisible()
+        await page.goto('/account')
+        await expect(page.getByRole('heading', { name: 'My Account', level: 1 })).toBeVisible()
       })
 
       test(`should display account navigation tabs on ${viewport.name}`, async ({ page }) => {
         await page.goto('/account')
         await page.waitForLoadState('networkidle')
 
-        // Look for tabs or navigation
-        const tabs = page.locator(
-          '[role="tab"], [role="tablist"], button[class*="tab"], nav'
-        )
-
-        // Tabs should exist or navigation should be available
-        if (await tabs.count() > 0) {
-          await expect(tabs.first()).toBeVisible()
-        }
+        await expect(page.getByRole('button', { name: /^Checkouts/ })).toBeVisible()
+        await expect(page.getByRole('button', { name: /^Holds/ })).toBeVisible()
       })
 
       test(`should display account overview on ${viewport.name}`, async ({ page }) => {
@@ -80,42 +71,17 @@ test.describe('Patron Journey: Account', () => {
         await page.goto('/account')
         await page.waitForLoadState('networkidle')
 
-        // Find checkout tab/section
-        const checkoutTab = page.locator(
-          'button:has-text("Checkouts"), [role="tab"]:has-text("Checkouts"), [aria-label*="checkout" i]'
-        )
-
-        // Find holds tab/section
-        const holdsTab = page.locator(
-          'button:has-text("Holds"), [role="tab"]:has-text("Holds"), [aria-label*="holds" i]'
-        )
-
-        // At least one should be visible
-        const hasCheckout = await checkoutTab.count() > 0
-        const hasHolds = await holdsTab.count() > 0
-
-        expect.soft(hasCheckout || hasHolds).toBeTruthy() // soft: requires auth fixture for real validation
-
-        // If tabs exist, try clicking them
-        if (hasCheckout && await checkoutTab.isVisible()) {
-          await checkoutTab.first().click()
-          await page.waitForTimeout(500)
-        }
+        await page.getByRole('button', { name: /^Checkouts/ }).click()
+        await expect(page.getByRole('heading', { name: 'My Checkouts' })).toBeVisible()
+        await page.getByRole('button', { name: /^Holds/ }).click()
+        await expect(page.getByRole('heading', { name: 'My Holds' })).toBeVisible()
       })
 
       test(`should display account settings on ${viewport.name}`, async ({ page }) => {
         await page.goto('/account')
         await page.waitForLoadState('networkidle')
 
-        // Look for settings tab or link
-        const settingsTab = page.locator(
-          'button:has-text("Settings"), [role="tab"]:has-text("Settings"), a:has-text("Settings"), [aria-label*="settings" i]'
-        )
-
-        if (await settingsTab.count() > 0) {
-          // Settings button exists
-          await expect(settingsTab.first()).toBeVisible()
-        }
+        await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible()
       })
 
       test(`should handle accessibility on account page (${viewport.name})`, async ({ page }) => {
@@ -139,24 +105,11 @@ test.describe('Patron Journey: Account', () => {
         await page.waitForLoadState('networkidle')
 
         // Look for tab elements
-        const tabs = page.locator('[role="tab"]')
-
-        if (await tabs.count() > 0) {
-          // Focus on first tab
-          await tabs.first().focus()
-
-          // Verify it has focus
-          const isFocused = await tabs.first().evaluate((el) => el === document.activeElement)
-          expect(isFocused).toBeTruthy()
-
-          // Try arrow key navigation
-          await page.keyboard.press('ArrowRight')
-          await page.waitForTimeout(300)
-
-          // Check if focus moved to next tab
-          const currentElement = await page.evaluate(() => document.activeElement?.getAttribute('role'))
-          expect(['tab', null]).toContain(currentElement)
-        }
+        const checkouts = page.getByRole('button', { name: /^Checkouts/ })
+        await checkouts.focus()
+        await expect(checkouts).toBeFocused()
+        await page.keyboard.press('Enter')
+        await expect(page.getByRole('heading', { name: 'My Checkouts' })).toBeVisible()
       })
 
       test(`should display fines or billing info on ${viewport.name}`, async ({ page }) => {
@@ -184,7 +137,7 @@ test.describe('Patron Journey: Account', () => {
         if (await liveRegions.count() > 0) {
           // Live regions should be present for dynamic updates
           const ariaLive = await liveRegions.first().getAttribute('aria-live')
-          expect(['polite', 'assertive', 'rude']).toContain(ariaLive)
+          expect(['polite', 'assertive', 'off']).toContain(ariaLive)
         }
       })
     })
@@ -208,11 +161,8 @@ test.describe('Patron Journey: Account', () => {
       // Measure time to click a tab and see results
       const startTime = Date.now()
 
-      const tabs = page.locator('[role="tab"]')
-      if (await tabs.count() > 1) {
-        await tabs.nth(1).click()
-        await page.waitForLoadState('networkidle')
-      }
+      await page.getByRole('button', { name: /^Checkouts/ }).click()
+      await expect(page.getByRole('heading', { name: 'My Checkouts' })).toBeVisible()
 
       const clickTime = Date.now() - startTime
 

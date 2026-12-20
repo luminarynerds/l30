@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { test, expect } from '@playwright/test'
+import { journeyLogin } from './fixtures/journey-login'
 import AxeBuilder from '@axe-core/playwright'
 
 /**
@@ -25,90 +26,44 @@ const testViewports = [
   { name: 'tablet', width: 768, height: 1024 },
 ]
 
+test.beforeEach(async ({ page }) => {
+  await journeyLogin(page, 'staff')
+})
+
 test.describe('Patron Journey: Check-in', () => {
   for (const viewport of testViewports) {
     test.describe(`Check-in Flow (${viewport.name})`, () => {
-      test.beforeEach(({ page }) => {
-        page.setViewportSize({
+      test.beforeEach(async ({ page }) => {
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
       })
 
       test(`should navigate to check-in interface on ${viewport.name}`, async ({ page }) => {
-        // Try common check-in routes
-        const checkInRoutes = ['/check-in', '/checkin', '/staff/check-in', '/desk/check-in', '/circulation/check-in']
-
-        let foundRoute = false
-        let lastResponse = null
-
-        for (const route of checkInRoutes) {
-          const response = await page.goto(route).catch(() => null)
-          if (response && response.status() < 400) {
-            foundRoute = true
-            lastResponse = response
-            break
-          }
-        }
-
-        // If no specific check-in route found, try circulation-related pages
-        if (!foundRoute) {
-          const response = await page.goto('/staff')
-          expect(response?.status()).toBeLessThan(400)
-        } else {
-          expect(lastResponse?.status()).toBeLessThan(400)
-        }
-
+        const response = await page.goto('/staff/circulation')
+        expect(response?.ok()).toBeTruthy()
+        await expect(page).toHaveURL(/\/staff\/circulation/)
         await expect(page.locator('body')).toBeVisible()
       })
 
       test(`should display check-in form or interface on ${viewport.name}`, async ({ page }) => {
-        // Navigate to a page that might have check-in
-        await page.goto('/check-in').catch(() => page.goto('/staff'))
-        await page.waitForLoadState('networkidle')
-
-        // Look for barcode input or check-in form
-        const barcodeInput = page.locator(
-          'input[type="text"], input[placeholder*="barcode" i], input[placeholder*="item" i], input[aria-label*="barcode" i]'
-        )
-
-        // Look for check-in button
-        const checkInButton = page.locator(
-          'button:has-text("Check In"), button:has-text("Check in"), [data-testid*="checkin"]'
-        )
-
-        // At least form structure should exist
-        const formElement = page.locator('form, [role="form"], [data-testid*="form"]')
-
-        if (await formElement.count() > 0) {
-          await expect(formElement.first()).toBeVisible()
-        }
+        await page.goto('/staff/circulation')
+        await expect(page.getByPlaceholder('Scan or enter item barcode')).toBeVisible()
       })
 
       test(`should handle barcode input on ${viewport.name}`, async ({ page }) => {
-        await page.goto('/check-in').catch(() => page.goto('/staff'))
+        await page.goto('/staff/circulation')
+        const barcode = page.getByPlaceholder('Scan or enter item barcode')
         await page.waitForLoadState('networkidle')
-
-        // Look for barcode input
-        const barcodeInput = page.locator(
-          'input[type="text"], input[placeholder*="barcode" i], input[placeholder*="item" i]'
-        )
-
-        if (await barcodeInput.count() > 0) {
-          // Input should be focusable
-          await barcodeInput.first().focus()
-          const isFocused = await barcodeInput.first().evaluate((el) => el === document.activeElement)
-          expect(isFocused).toBeTruthy()
-
-          // Should be able to type in it
-          await barcodeInput.first().fill('TEST123456')
-          const value = await barcodeInput.first().inputValue()
-          expect(value).toBe('TEST123456')
-        }
+        await barcode.click()
+        await expect(barcode).toBeFocused()
+        await barcode.fill('TEST123456')
+        await expect(barcode).toHaveValue('TEST123456')
       })
 
       test(`should verify check-in modal accessibility on ${viewport.name}`, async ({ page }) => {
-        await page.goto('/check-in').catch(() => page.goto('/staff'))
+        await page.goto('/staff/circulation')
         await page.waitForLoadState('networkidle')
 
         // Run accessibility scan on check-in interface
@@ -124,7 +79,7 @@ test.describe('Patron Journey: Check-in', () => {
       })
 
       test(`should handle modal dialog if check-in shows holds interrupt on ${viewport.name}`, async ({ page }) => {
-        await page.goto('/check-in').catch(() => page.goto('/staff'))
+        await page.goto('/staff/circulation')
         await page.waitForLoadState('networkidle')
 
         // Look for modal/dialog elements
@@ -146,7 +101,7 @@ test.describe('Patron Journey: Check-in', () => {
       })
 
       test(`should verify focus management in check-in flow on ${viewport.name}`, async ({ page }) => {
-        await page.goto('/check-in').catch(() => page.goto('/staff'))
+        await page.goto('/staff/circulation')
         await page.waitForLoadState('networkidle')
 
         // Tab to first interactive element
@@ -162,7 +117,7 @@ test.describe('Patron Journey: Check-in', () => {
       })
 
       test(`should display confirmation message on successful check-in on ${viewport.name}`, async ({ page }) => {
-        await page.goto('/check-in').catch(() => page.goto('/staff'))
+        await page.goto('/staff/circulation')
         await page.waitForLoadState('networkidle')
 
         // Look for success message area
@@ -180,7 +135,7 @@ test.describe('Patron Journey: Check-in', () => {
       })
 
       test(`should verify live region for check-in updates on ${viewport.name}`, async ({ page }) => {
-        await page.goto('/check-in').catch(() => page.goto('/staff'))
+        await page.goto('/staff/circulation')
         await page.waitForLoadState('networkidle')
 
         // Look for aria-live regions
@@ -189,7 +144,7 @@ test.describe('Patron Journey: Check-in', () => {
         if (await liveRegions.count() > 0) {
           // Live regions should exist for dynamic updates
           const ariaLive = await liveRegions.first().getAttribute('aria-live')
-          expect(['polite', 'assertive', 'rude']).toContain(ariaLive)
+          expect(['polite', 'assertive', 'off']).toContain(ariaLive)
         }
       })
     })
@@ -198,7 +153,7 @@ test.describe('Patron Journey: Check-in', () => {
   test.describe('Performance', () => {
     test('check-in interface should load within performance budget', async ({ page }) => {
       const startTime = Date.now()
-      await page.goto('/check-in').catch(() => page.goto('/staff'))
+      await page.goto('/staff/circulation')
       await page.waitForLoadState('networkidle')
       const loadTime = Date.now() - startTime
 
@@ -207,21 +162,14 @@ test.describe('Patron Journey: Check-in', () => {
     })
 
     test('check-in interactions should be fast', async ({ page }) => {
-      await page.goto('/check-in').catch(() => page.goto('/staff'))
+      await page.goto('/staff/circulation')
       await page.waitForLoadState('networkidle')
 
-      const barcodeInput = page.locator(
-        'input[type="text"], input[placeholder*="barcode" i]'
-      )
-
-      if (await barcodeInput.count() > 0) {
-        const startTime = Date.now()
-        await barcodeInput.first().fill('TEST123456')
-        const fillTime = Date.now() - startTime
-
-        // Input response should be under 500ms
-        expect(fillTime).toBeLessThan(500)
-      }
+      const barcode = page.getByPlaceholder('Scan or enter item barcode')
+      await expect(barcode).toBeVisible()
+      const startTime = Date.now()
+      await barcode.fill('TEST123456')
+      expect(Date.now() - startTime).toBeLessThan(500)
     })
   })
 })

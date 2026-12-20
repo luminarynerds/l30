@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Disposable loopback stack only. Each browser context signs in from one IP.
+services:
+  l30-backend:
+    environment:
+      RATE_LIMIT_ENABLED: "false"
+      WORKERS: "1"
+    # The distribution normally omits optional tables. The home and staff
+    # pages query several of them, including system_status_logs and panic_alerts.
+    configs:
+      - source: journey_tables
+        target: /app/scripts/deferred_tables.txt
+configs:
+  journey_tables:
+    content: "# Create all model tables in the journey database."

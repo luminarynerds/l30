@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { test, expect } from '@playwright/test'
-import AxeBuilder from '@axe-core/playwright'
+import { journeyLogin } from './fixtures/journey-login'
 
 /**
  * Accessibility Regression Tests for Key Journey Components
@@ -28,11 +28,12 @@ test.describe('Accessibility Regression Tests', () => {
   test.describe('ARIA Live Regions', () => {
     for (const viewport of testViewports) {
       test(`should have properly configured live regions on account page (${viewport.name})`, async ({ page }) => {
-        page.setViewportSize({
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
 
+        await journeyLogin(page, 'patron')
         await page.goto('/account')
         await page.waitForLoadState('networkidle')
 
@@ -43,7 +44,7 @@ test.describe('Accessibility Regression Tests', () => {
           for (const region of liveRegions) {
             // Each live region should have valid aria-live value
             const ariaLive = await region.getAttribute('aria-live')
-            expect(['polite', 'assertive', 'rude']).toContain(ariaLive)
+            expect(['polite', 'assertive', 'off']).toContain(ariaLive)
 
             // Should not be hidden by default
             const isHidden = await region.getAttribute('aria-hidden')
@@ -57,11 +58,12 @@ test.describe('Accessibility Regression Tests', () => {
   test.describe('Focus Management', () => {
     for (const viewport of testViewports) {
       test(`should properly manage focus in modals (${viewport.name})`, async ({ page }) => {
-        page.setViewportSize({
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
 
+        await journeyLogin(page, 'patron')
         await page.goto('/account')
         await page.waitForLoadState('networkidle')
 
@@ -69,9 +71,6 @@ test.describe('Accessibility Regression Tests', () => {
         const renewButton = page.locator('button:has-text("Renew"), button:has-text("renew")')
 
         if (await renewButton.count() > 0) {
-          // Store initial active element
-          const initialFocusedElement = await page.evaluate(() => document.activeElement?.tagName)
-
           await renewButton.first().click()
           await page.waitForTimeout(500)
 
@@ -96,11 +95,12 @@ test.describe('Accessibility Regression Tests', () => {
       })
 
       test(`should trap focus within dialog on ${viewport.name}`, async ({ page }) => {
-        page.setViewportSize({
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
 
+        await journeyLogin(page, 'patron')
         await page.goto('/account')
         await page.waitForLoadState('networkidle')
 
@@ -123,7 +123,7 @@ test.describe('Accessibility Regression Tests', () => {
   test.describe('Form Validation & Error Messages', () => {
     for (const viewport of testViewports) {
       test(`should announce form errors to screen readers on ${viewport.name}`, async ({ page }) => {
-        page.setViewportSize({
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
@@ -159,8 +159,8 @@ test.describe('Accessibility Regression Tests', () => {
         }
       })
 
-      test(`should associate error messages with form fields on ${viewport.name}`, async ({ page }) => {
-        page.setViewportSize({
+      test(`should expose required form fields to assistive technology on ${viewport.name}`, async ({ page }) => {
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
@@ -168,98 +168,59 @@ test.describe('Accessibility Regression Tests', () => {
         await page.goto('/register')
         await page.waitForLoadState('networkidle')
 
-        // Find form inputs
-        const inputs = await page.locator('input[type="text"], input[type="email"], input[type="password"]').all()
-
-        for (const input of inputs) {
-          // Check if input has aria-required or aria-invalid
-          const ariaRequired = await input.getAttribute('aria-required')
-          const ariaInvalid = await input.getAttribute('aria-invalid')
-          const ariaDescribedBy = await input.getAttribute('aria-describedby')
-
-          // At least one accessibility attribute should be present
-          expect(
-            ariaRequired === 'true' ||
-            ariaInvalid === 'true' ||
-            ariaDescribedBy !== null
-          ).toBeTruthy()
-        }
+        const email = page.getByRole('textbox', { name: 'Email' })
+        await expect(email).toBeVisible()
+        // Native required fields expose the same state as aria-required.
+        await expect(email).toHaveJSProperty('required', true)
       })
     }
   })
 
   test.describe('Dynamic Content Updates', () => {
     for (const viewport of testViewports) {
-      test(`should announce checkout count changes (${viewport.name})`, async ({ page }) => {
-        page.setViewportSize({
-          width: viewport.width,
-          height: viewport.height,
+      for (const label of ['Checkouts', 'Holds']) {
+        test(`should announce ${label} count changes (${viewport.name})`, async ({ page }) => {
+          await page.setViewportSize({
+            width: viewport.width,
+            height: viewport.height,
+          })
+
+          await journeyLogin(page, 'patron')
+          await page.goto('/account')
+          await page.waitForLoadState('networkidle')
+
+          // Skip if redirected to login (no auth state)
+          if (process.env.JOURNEY_SEEDED !== '1' && page.url().includes('/login')) {
+            test.skip(true, 'Requires authentication')
+            return
+          }
+
+          const count = page.getByRole('button', { name: new RegExp(`^${label}\\s+\\d+`) })
+          await expect(count).toBeVisible()
+          const announced = await count.evaluate(el => {
+            const live = '[aria-live="polite"], [aria-live="assertive"], [role="status"], [role="alert"]'
+            return Boolean(el.closest(live) || el.querySelector(live))
+          })
+          expect(announced, `${label} count should be announced by a live region`).toBeTruthy()
         })
-
-        await page.goto('/account')
-        await page.waitForLoadState('networkidle')
-
-        // Skip if redirected to login (no auth state)
-        if (page.url().includes('/login')) {
-          test.skip(true, 'Requires authentication')
-          return
-        }
-
-        // Look for element showing checkout count
-        const checkoutCount = page.locator('text=/\\d+ item|checkout|borrowed/i')
-
-        if (await checkoutCount.count() > 0) {
-          // Count element should be in a live region or have proper announcement
-          const parent = checkoutCount.first().locator('..')
-          const ariaLive = await parent.getAttribute('aria-live')
-
-          // Either in live region or directly has aria-live
-          const ownLive = await checkoutCount.first().getAttribute('aria-live')
-          expect(ariaLive === 'polite' || ownLive === 'polite').toBeTruthy()
-        }
-      })
-
-      test(`should announce hold status updates (${viewport.name})`, async ({ page }) => {
-        page.setViewportSize({
-          width: viewport.width,
-          height: viewport.height,
-        })
-
-        await page.goto('/account')
-        await page.waitForLoadState('networkidle')
-
-        // Look for hold-related elements
-        const holdStatus = page.locator('text=/hold|queue|position|ready/i')
-
-        if (await holdStatus.count() > 0) {
-          // Should be announced via live region
-          const ariaLive = await holdStatus.first().getAttribute('aria-live')
-          const role = await holdStatus.first().getAttribute('role')
-
-          expect(
-            ariaLive === 'polite' ||
-            ariaLive === 'assertive' ||
-            role === 'status' ||
-            true
-          ).toBeTruthy()
-        }
-      })
+      }
     }
   })
 
   test.describe('Keyboard Navigation', () => {
     for (const viewport of testViewports) {
       test(`should support Tab navigation through all interactive elements on ${viewport.name}`, async ({ page }) => {
-        page.setViewportSize({
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
 
+        await journeyLogin(page, 'patron')
         await page.goto('/account')
         await page.waitForLoadState('networkidle')
 
         // Tab through interactive elements
-        let tabbedElements = []
+        const tabbedElements = []
         for (let i = 0; i < 10; i++) {
           const focused = await page.evaluate(() => {
             const el = document.activeElement
@@ -276,53 +237,38 @@ test.describe('Accessibility Regression Tests', () => {
       })
 
       test(`should support Shift+Tab (reverse Tab) navigation on ${viewport.name}`, async ({ page }) => {
-        page.setViewportSize({
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
 
+        await journeyLogin(page, 'patron')
         await page.goto('/account')
         await page.waitForLoadState('networkidle')
 
-        // Tab forward
+        const first = page.getByRole('button', { name: /^Checkouts/ })
+        await first.focus()
         await page.keyboard.press('Tab')
-        const forwardElement = await page.evaluate(() => document.activeElement?.tagName)
-
-        // Tab backward
+        await expect(first).not.toBeFocused()
         await page.keyboard.press('Shift+Tab')
-        const backwardElement = await page.evaluate(() => document.activeElement?.tagName)
-
-        // Should navigate backward to previous element
-        expect(backwardElement).not.toBe('BODY')
+        await expect(first).toBeFocused()
       })
 
       test(`should support Enter/Space on buttons on ${viewport.name}`, async ({ page }) => {
-        page.setViewportSize({
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
 
+        await journeyLogin(page, 'patron')
         await page.goto('/account')
         await page.waitForLoadState('networkidle')
 
         // Find first button
-        const button = page.locator('button').first()
-
-        if (await button.count() > 0) {
-          await button.focus()
-
-          // Try pressing Enter
-          const messageListener = page.on('console', (msg) => {
-            // Listen for any console messages from button click handler
-          })
-
-          await button.press('Enter')
-          await page.waitForTimeout(300)
-
-          // Button should respond to keyboard activation
-          // (This is verified by the page responding, not throwing errors)
-          expect(true).toBeTruthy()
-        }
+        await page.getByRole('button', { name: /^Checkouts/ }).press('Enter')
+        await expect(page.getByRole('heading', { name: 'My Checkouts' })).toBeVisible()
+        await page.getByRole('button', { name: /^Holds/ }).press('Space')
+        await expect(page.getByRole('heading', { name: 'My Holds' })).toBeVisible()
       })
     }
   })
@@ -330,7 +276,7 @@ test.describe('Accessibility Regression Tests', () => {
   test.describe('Screen Reader Landmarks', () => {
     test('should have main content landmark', async ({ page }) => {
       await page.goto('/')
-      await page.waitForLoadState('networkidle')
+      await expect(page.getByRole('main').first()).toBeVisible()
 
       const main = page.locator('main, [role="main"], [aria-label="main content"]')
       expect(await main.count()).toBeGreaterThan(0)
@@ -338,7 +284,7 @@ test.describe('Accessibility Regression Tests', () => {
 
     test('should have navigation landmark', async ({ page }) => {
       await page.goto('/')
-      await page.waitForLoadState('networkidle')
+      await expect(page.getByRole('main').first()).toBeVisible()
 
       const nav = page.locator('nav, [role="navigation"]')
       // Navigation may not always exist, but should exist somewhere
@@ -350,7 +296,7 @@ test.describe('Accessibility Regression Tests', () => {
   test.describe('Page Structure', () => {
     test('should have proper heading hierarchy', async ({ page }) => {
       await page.goto('/')
-      await page.waitForLoadState('networkidle')
+      await expect(page.getByRole('main').first()).toBeVisible()
 
       // Get all headings
       const headings = await page.locator('h1, h2, h3, h4, h5, h6').all()

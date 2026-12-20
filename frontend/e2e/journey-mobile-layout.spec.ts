@@ -73,6 +73,16 @@ async function assertNoElementOverflowsRightEdge(page: Page, viewportWidth: numb
       const rect = el.getBoundingClientRect()
       if (rect.width === 0 || rect.height === 0) continue
       if (rect.right > width + 1) {
+        // A contained horizontal scroller (such as the events week strip)
+        // lets users reach these elements without scrolling the document.
+        let parent = el.parentElement
+        while (parent && parent !== document.body) {
+          if (['auto', 'scroll'].includes(getComputedStyle(parent).overflowX)
+            && parent.scrollWidth > parent.clientWidth
+            && parent.getBoundingClientRect().right <= width + 1) break
+          parent = parent.parentElement
+        }
+        if (parent && parent !== document.body) continue
         results.push({
           tag: el.tagName.toLowerCase(),
           selector: el.id ? `#${el.id}` : el.className.toString().slice(0, 60),
@@ -121,12 +131,7 @@ test.describe('Mobile layout integrity', () => {
       for (const { path, label } of MAIN_PAGES) {
         test(`${label} fits ${viewport.name} without horizontal overflow`, async ({ page }) => {
           const response = await page.goto(path, { waitUntil: 'domcontentloaded' })
-          // A page that redirects or 4xxs still runs the assertions on the
-          // landing page, which is what we want -- broken redirects are their
-          // own test, not this one.
-          if (response && response.status() >= 500) {
-            test.skip(true, `Skipping ${path} — server returned ${response.status()}`)
-          }
+          expect(response?.ok(), path).toBeTruthy()
           // Let async data-fetching finish rendering (blog cards, catalog items,
           // etc.) so overflow checks measure the real DOM, not a skeleton.
           await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {

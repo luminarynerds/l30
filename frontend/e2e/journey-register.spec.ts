@@ -5,20 +5,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-/**
- * Patron Journey: Register
- *
- * Tests the complete patron registration workflow:
- * 1. Navigate to registration page
- * 2. Fill registration form
- * 3. Handle form validation
- * 4. Submit registration
- * 5. Verify successful registration or error handling
- *
- * Viewport variations: Desktop (1280x720), Mobile (375x812), Tablet (768x1024)
- * Accessibility: Focus management, form labels, error messages
- */
-
+// Self-service registration is invite-only. The public form joins the waiting list.
 const testViewports = [
   { name: 'desktop', width: 1280, height: 720 },
   { name: 'mobile', width: 375, height: 812 },
@@ -28,8 +15,8 @@ const testViewports = [
 test.describe('Patron Journey: Register', () => {
   for (const viewport of testViewports) {
     test.describe(`Registration (${viewport.name})`, () => {
-      test.beforeEach(({ page }) => {
-        page.setViewportSize({
+      test.beforeEach(async ({ page }) => {
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
@@ -47,99 +34,32 @@ test.describe('Patron Journey: Register', () => {
         await expect(heading.first()).toBeVisible()
       })
 
-      test(`should display all form fields on ${viewport.name}`, async ({ page }) => {
+      test(`should display the required email field on ${viewport.name}`, async ({ page }) => {
         await page.goto('/register')
-        await page.waitForLoadState('networkidle')
-
-        // Check for common registration fields
-        const expectedFields = [
-          'first name',
-          'last name',
-          'email',
-          'password',
-        ]
-
-        for (const fieldLabel of expectedFields) {
-          const field = page.locator(
-            `label:has-text("${fieldLabel}"), input[aria-label*="${fieldLabel}" i], input[placeholder*="${fieldLabel}" i]`
-          )
-          // Field should either exist or form should be dynamic
-          const exists = await field.count() > 0
-          expect(exists).toBeTruthy()
-        }
+        const email = page.getByRole('textbox', { name: 'Email' })
+        await expect(email).toBeVisible()
+        await expect(email).toHaveAttribute('type', 'email')
+        await expect(email).toHaveJSProperty('required', true)
       })
 
       test(`should validate required fields on ${viewport.name}`, async ({ page }) => {
         await page.goto('/register')
-        await page.waitForLoadState('networkidle')
-
-        // Try to submit empty form
-        const submitButton = page.locator(
-          'button[type="submit"], button:has-text("Register"), button:has-text("Sign Up"), button:has-text("Create Account")'
-        )
-
-        if (await submitButton.count() > 0) {
-          await submitButton.first().click()
-
-          // Wait briefly for validation
-          await page.waitForTimeout(500)
-
-          // Should either show error or remain on register page
-          const currentUrl = page.url()
-          expect(currentUrl.includes('register') || currentUrl.includes('login')).toBeTruthy()
-        }
+        await page.getByRole('button', { name: 'Join the waiting list' }).click()
+        await expect(page.getByRole('alert')).toBeVisible()
+        await expect(page).toHaveURL(/\/register$/)
       })
 
       test(`should handle form submission flow on ${viewport.name}`, async ({ page }) => {
         await page.goto('/register')
-        await page.waitForLoadState('networkidle')
-
-        const email = `test-${Date.now()}@example.com`
-        const password = 'TestPass123!'
-
-        // Fill in form fields if they exist
-        const firstNameInput = page.locator(
-          'input[name="firstName"], input[placeholder*="first" i], input[aria-label*="first" i]'
-        )
-        const lastNameInput = page.locator(
-          'input[name="lastName"], input[placeholder*="last" i], input[aria-label*="last" i]'
-        )
-        const emailInput = page.locator(
-          'input[type="email"], input[name="email"], input[placeholder*="email" i]'
-        )
-        const passwordInput = page.locator(
-          'input[type="password"], input[name="password"], input[placeholder*="password" i]'
-        )
-
-        // Fill fields that exist
-        if (await firstNameInput.count() > 0) {
-          await firstNameInput.first().fill('John')
-        }
-        if (await lastNameInput.count() > 0) {
-          await lastNameInput.first().fill('Doe')
-        }
-        if (await emailInput.count() > 0) {
-          await emailInput.first().fill(email)
-        }
-        if (await passwordInput.count() > 0) {
-          await passwordInput.first().fill(password)
-        }
-
-        // Handle confirm password if it exists
-        const confirmPasswordInput = page.locator(
-          'input[name="confirmPassword"], input[placeholder*="confirm" i]'
-        )
-        if (await confirmPasswordInput.count() > 0) {
-          await confirmPasswordInput.first().fill(password)
-        }
-
-        // Submit form
-        const submitButton = page.locator(
-          'button[type="submit"], button:has-text("Register"), button:has-text("Sign Up"), button:has-text("Create Account")'
-        )
-        if (await submitButton.count() > 0) {
-          await submitButton.first().click()
-          await page.waitForTimeout(1000)
+        const email = `journey-${viewport.name}-${Date.now()}@example.org`
+        await page.getByRole('textbox', { name: 'Email' }).fill(email)
+        const submit = page.getByRole('button', { name: 'Join the waiting list' })
+        await expect(submit).toBeEnabled()
+        // Only submit synthetic addresses on the isolated journey stack.
+        if (process.env.JOURNEY_SEEDED === '1') {
+          expect(new URL(page.url()).hostname).toBe('localhost')
+          await submit.click()
+          await expect(page.getByRole('status').filter({ hasText: /on the list/i })).toContainText(email)
         }
       })
 

@@ -26,15 +26,15 @@ const testViewports = [
 
 const testItems = [
   { query: 'fiction', expectedMinResults: 1 },
-  { query: 'technology', expectedMinResults: 1 },
+  { query: 'history', expectedMinResults: 1 },
   { query: 'mystery', expectedMinResults: 1 },
 ]
 
 test.describe('Patron Journey: Search → Hold', () => {
   for (const viewport of testViewports) {
     test.describe(`Search & Hold (${viewport.name})`, () => {
-      test.beforeEach(({ page }) => {
-        page.setViewportSize({
+      test.beforeEach(async ({ page }) => {
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
@@ -47,41 +47,17 @@ test.describe('Patron Journey: Search → Hold', () => {
         // Verify page structure
         await expect(page.locator('body')).toBeVisible()
 
-        // Look for search input
-        const searchInput = page.locator('input[type="search"], input[placeholder*="search" i], input[aria-label*="search" i]')
-        if (await searchInput.count() > 0) {
-          await expect(searchInput.first()).toBeVisible()
-        }
+        await expect(page.getByRole('combobox', { name: /search for books/i })).toBeVisible()
       })
 
       for (const item of testItems) {
         test(`should search for "${item.query}" and display results on ${viewport.name}`, async ({ page }) => {
           await page.goto('/catalog')
-          await page.waitForLoadState('networkidle')
-
-          // Find and fill search input
-          const searchInput = page.locator(
-            'input[type="search"], input[placeholder*="search" i], input[aria-label*="search" i]'
-          )
-
-          if (await searchInput.count() > 0) {
-            await searchInput.first().fill(item.query)
-
-            // Submit search (either via Enter or Search button)
-            const searchButton = page.locator('button[type="submit"], button:has-text("Search")')
-            if (await searchButton.count() > 0) {
-              await searchButton.first().click()
-            } else {
-              await searchInput.first().press('Enter')
-            }
-
-            // Wait for results
-            await page.waitForLoadState('networkidle')
-
-            // Verify results exist
-            const results = page.locator('#results-top li')
-            await expect(results.first()).toBeVisible({ timeout: 5000 })
-          }
+          const search = page.getByRole('combobox', { name: /search for books/i })
+          await search.fill(item.query)
+          await search.press('Enter')
+          await expect(page).toHaveURL(new RegExp(item.query))
+          await expect(page.locator('#results-top li').first()).toBeVisible()
         })
       }
 
@@ -94,7 +70,7 @@ test.describe('Patron Journey: Search → Hold', () => {
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
           .analyze()
 
-        expect(accessibilityScanResults.violations.length).toBe(0)
+        expect(accessibilityScanResults.violations).toEqual([])
       })
 
       test(`should verify keyboard navigation on search (${viewport.name})`, async ({ page }) => {

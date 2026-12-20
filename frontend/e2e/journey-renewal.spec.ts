@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { test, expect } from '@playwright/test'
+import { journeyLogin } from './fixtures/journey-login'
 import AxeBuilder from '@axe-core/playwright'
 
 /**
@@ -25,11 +26,15 @@ const testViewports = [
   { name: 'tablet', width: 768, height: 1024 },
 ]
 
+test.beforeEach(async ({ page }) => {
+  await journeyLogin(page, 'patron')
+})
+
 test.describe('Patron Journey: Renewal', () => {
   for (const viewport of testViewports) {
     test.describe(`Renewal Flow (${viewport.name})`, () => {
-      test.beforeEach(({ page }) => {
-        page.setViewportSize({
+      test.beforeEach(async ({ page }) => {
+        await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
         })
@@ -37,83 +42,38 @@ test.describe('Patron Journey: Renewal', () => {
 
       test(`should navigate to account/checkouts on ${viewport.name}`, async ({ page }) => {
         // Try to access account page (may require login redirect)
-        const response = await page.goto('/account')
+        await page.goto('/account?tab=checkouts')
 
-        // Should either load account or redirect to login
-        const url = page.url()
-        const isAccountOrLogin = url.includes('/account') || url.includes('/login')
-        expect(isAccountOrLogin).toBeTruthy()
-
-        await expect(page.locator('body')).toBeVisible()
+        await expect(page.getByRole('heading', { name: 'My Account', level: 1 })).toBeVisible()
       })
 
       test(`should display checkouts section on ${viewport.name}`, async ({ page }) => {
-        // Navigate to account or login first
-        await page.goto('/account')
-        await page.waitForLoadState('networkidle')
-
-        // Look for checkouts section or tab
-        const checkoutsSection = page.locator(
-          '[data-testid*="checkout"], button:has-text("Checkouts"), [role="tab"]:has-text("Checkouts"), [aria-label*="checkout" i]'
-        )
-
-        if (await checkoutsSection.count() > 0) {
-          await expect(checkoutsSection.first()).toBeVisible()
-        }
-
-        // Verify page structure
-        const content = page.locator('[role="main"], main, .content')
-        await expect(content.first()).toBeVisible({ timeout: 3000 })
+        await page.goto('/account?tab=checkouts')
+        await expect(page.getByRole('heading', { name: 'My Checkouts' })).toBeVisible()
       })
 
       test(`should display renewal button on ${viewport.name}`, async ({ page }) => {
-        await page.goto('/account')
+        await page.goto('/account?tab=checkouts')
         await page.waitForLoadState('networkidle')
 
-        // Look for renewal/renew button
-        const renewButton = page.locator(
-          'button:has-text("Renew"), button:has-text("renew"), [data-testid*="renew"]'
-        )
-
-        // Button may not exist if no checkouts, which is fine
-        if (await renewButton.count() > 0) {
-          await expect(renewButton.first()).toBeVisible()
-        }
+        await expect(page.getByRole('button', { name: 'Renew', exact: true }).first()).toBeVisible()
       })
 
       test(`should handle renewal interaction on ${viewport.name}`, async ({ page }) => {
-        await page.goto('/account')
-        await page.waitForLoadState('networkidle')
-
-        // Look for renewal button
-        const renewButton = page.locator(
-          'button:has-text("Renew"), button:has-text("renew"), [data-testid*="renew"]'
-        )
-
-        if (await renewButton.count() > 0) {
-          const initialButtonText = await renewButton.first().textContent()
-
-          // Click renew
-          await renewButton.first().click()
-          await page.waitForTimeout(500)
-
-          // Check for success message or modal
-          const successMessage = page.locator(
-            '[role="alert"], [role="status"], .success, .toast, [data-testid*="success"]'
-          )
-
-          const modal = page.locator('[role="dialog"], .modal, [data-testid*="modal"]')
-
-          // Either success message or modal should appear
-          const hasSuccess = await successMessage.count() > 0
-          const hasModal = await modal.count() > 0
-
-          expect.soft(hasSuccess || hasModal).toBeTruthy() // soft: requires auth fixture for real validation
+        await page.goto('/account?tab=checkouts')
+        const renew = page.getByRole('button', { name: 'Renew', exact: true }).first()
+        await expect(renew).toBeVisible()
+        if (await renew.isDisabled()) {
+          await expect(renew).toHaveAttribute('title', 'No renewals left')
+          await expect(page.getByText('No renewals left', { exact: true }).first()).toBeVisible()
+          return
         }
+        await renew.click()
+        await expect(page.locator('[role="alert"]:visible, [role="status"]:visible, [role="dialog"]:visible').first()).toBeVisible()
       })
 
       test(`should verify accessibility on renewal flow (${viewport.name})`, async ({ page }) => {
-        await page.goto('/account')
+        await page.goto('/account?tab=checkouts')
         await page.waitForLoadState('networkidle')
 
         // Run accessibility scan on account page
@@ -129,7 +89,7 @@ test.describe('Patron Journey: Renewal', () => {
       })
 
       test(`should handle modal accessibility (${viewport.name})`, async ({ page }) => {
-        await page.goto('/account')
+        await page.goto('/account?tab=checkouts')
         await page.waitForLoadState('networkidle')
 
         // Look for renewal button
@@ -137,7 +97,7 @@ test.describe('Patron Journey: Renewal', () => {
           'button:has-text("Renew"), button:has-text("renew")'
         )
 
-        if (await renewButton.count() > 0) {
+        if (await renewButton.first().isEnabled()) {
           await renewButton.first().click()
           await page.waitForTimeout(500)
 
@@ -160,19 +120,12 @@ test.describe('Patron Journey: Renewal', () => {
         }
       })
 
-      test(`should verify renewal confirmation text (${viewport.name})`, async ({ page }) => {
-        await page.goto('/account')
+      test(`should show due date and renewal allowance (${viewport.name})`, async ({ page }) => {
+        await page.goto('/account?tab=checkouts')
         await page.waitForLoadState('networkidle')
 
-        // Look for text indicating renewal details (due date, renewal count)
-        const dueDateText = page.locator('text=/due date|due on|renewed until/i')
-        const renewalCountText = page.locator('text=/renewal|renewals remaining|times renewed/i')
-
-        // These may not always be visible, which is acceptable
-        const hasDateInfo = await dueDateText.count() > 0
-        const hasCountInfo = await renewalCountText.count() > 0
-
-        expect.soft(hasDateInfo || hasCountInfo).toBeTruthy() // soft: requires auth fixture for real validation
+        await expect(page.getByText(/^Due:/).first()).toBeVisible()
+        await expect(page.getByText(/renewals? left/i).first()).toBeVisible()
       })
     })
   }
@@ -180,7 +133,7 @@ test.describe('Patron Journey: Renewal', () => {
   test.describe('Performance', () => {
     test('account/renewal page should load within performance budget', async ({ page }) => {
       const startTime = Date.now()
-      await page.goto('/account')
+      await page.goto('/account?tab=checkouts')
       await page.waitForLoadState('networkidle')
       const loadTime = Date.now() - startTime
 
