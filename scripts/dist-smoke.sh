@@ -360,9 +360,11 @@ info "Step 8: backend + scheduler log cleanliness"
 BACKEND_LOG="$(mktemp "${TMPDIR:-/tmp}/l30-dist-smoke-backend.XXXXXX")"
 "${COMPOSE[@]}" logs l30-backend >"$BACKEND_LOG" 2>&1 || true
 
-if grep -qiE "relation \"[a-z0-9_]+\" does not exist" "$BACKEND_LOG"; then
+# JSON logs escape the quotes around relation names.
+missing_relation='relation \\?"[a-z0-9_]+\\?" does not exist'
+if grep -qiE "$missing_relation" "$BACKEND_LOG"; then
     fail "Backend log contains 'relation ... does not exist' -- undefined table at boot"
-    grep -iE "relation \"[a-z0-9_]+\" does not exist" "$BACKEND_LOG" | head -10
+    grep -ioE "$missing_relation" "$BACKEND_LOG" | head -10
 else
     pass "No 'relation ... does not exist' errors in backend log"
 fi
