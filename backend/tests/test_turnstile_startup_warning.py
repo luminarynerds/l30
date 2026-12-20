@@ -56,13 +56,15 @@ def production_env(monkeypatch):
     _clear_settings_cache()
 
 
-def _capture_app_logs(caplog):
+def _capture_app_logs(caplog, monkeypatch):
     """app.main logs through the "app" logger, which is configured with
     propagate=False (backend/app/core/logging.py) -- caplog's default
     root-attached handler never sees it. Attach directly instead."""
     logger = logging.getLogger("app.main")
     logger.addHandler(caplog.handler)
-    logger.setLevel(logging.WARNING)
+    # One handler sees each warning even when another test enabled propagation.
+    monkeypatch.setattr(logger, "propagate", False)
+    caplog.set_level(logging.WARNING, logger=logger.name)
     return logger
 
 
@@ -75,13 +77,13 @@ def test_warns_when_turnstile_disabled_in_production(production_env, monkeypatch
     monkeypatch.delenv("CF_TURNSTILE_SECRET", raising=False)
     _clear_settings_cache()
 
-    logger = _capture_app_logs(caplog)
+    logger = _capture_app_logs(caplog, monkeypatch)
     try:
         _validate_turnstile_startup()
     finally:
         logger.removeHandler(caplog.handler)
 
-    warnings = [r for r in caplog.records if r.levelno >= logging.WARNING]
+    warnings = [r for r in caplog.records if r.name == "app.main" and r.levelno >= logging.WARNING]
     assert len(warnings) == 1
     message = warnings[0].message
     assert "TURNSTILE_DISABLED" in message
@@ -100,13 +102,13 @@ def test_no_warning_when_turnstile_flag_false(production_env, monkeypatch, caplo
     monkeypatch.setenv("CF_TURNSTILE_SECRET", "real-secret-value")
     _clear_settings_cache()
 
-    logger = _capture_app_logs(caplog)
+    logger = _capture_app_logs(caplog, monkeypatch)
     try:
         _validate_turnstile_startup()
     finally:
         logger.removeHandler(caplog.handler)
 
-    assert not any(r.levelno >= logging.WARNING for r in caplog.records)
+    assert not any(r.name == "app.main" and r.levelno >= logging.WARNING for r in caplog.records)
 
 
 def test_no_warning_when_not_production(monkeypatch, caplog):
@@ -119,12 +121,12 @@ def test_no_warning_when_not_production(monkeypatch, caplog):
     monkeypatch.delenv("CF_TURNSTILE_SECRET", raising=False)
     _clear_settings_cache()
 
-    logger = _capture_app_logs(caplog)
+    logger = _capture_app_logs(caplog, monkeypatch)
     try:
         _validate_turnstile_startup()
     finally:
         logger.removeHandler(caplog.handler)
 
-    assert not any(r.levelno >= logging.WARNING for r in caplog.records)
+    assert not any(r.name == "app.main" and r.levelno >= logging.WARNING for r in caplog.records)
 
     _clear_settings_cache()

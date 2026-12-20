@@ -397,12 +397,10 @@ class TestEdgeCasesAndErrors:
             checked_out_at=now - timedelta(days=20),
             due_date=now - timedelta(days=5),
         )
+        await test_db.execute(text("SET LOCAL session_replication_role = replica"))
         test_db.add(checkout)
-        await test_db.execute(text("SET session_replication_role = replica"))
         await test_db.flush()
         checkout_id = checkout.id  # capture before commit expires attributes
-        await test_db.commit()
-        await test_db.execute(text("SET session_replication_role = DEFAULT"))
         await test_db.commit()
 
         # Should not raise exception
@@ -437,12 +435,10 @@ class TestEdgeCasesAndErrors:
             checked_out_at=now - timedelta(days=20),
             due_date=now - timedelta(days=5),
         )
+        await test_db.execute(text("SET LOCAL session_replication_role = replica"))
         test_db.add(checkout)
-        await test_db.execute(text("SET session_replication_role = replica"))
         await test_db.flush()
         checkout_id = checkout.id  # capture before commit expires attributes
-        await test_db.commit()
-        await test_db.execute(text("SET session_replication_role = DEFAULT"))
         await test_db.commit()
 
         with patch('app.core.email.send_email', new_callable=AsyncMock):
@@ -508,12 +504,10 @@ class TestEdgeCasesAndErrors:
             checked_out_at=now - timedelta(days=20),
             due_date=now - timedelta(days=5),
         )
+        await test_db.execute(text("SET LOCAL session_replication_role = replica"))
         test_db.add_all([checkout1, checkout2])
-        await test_db.execute(text("SET session_replication_role = replica"))
         await test_db.flush()
         checkout1_id = checkout1.id  # capture before commit expires attributes
-        await test_db.commit()
-        await test_db.execute(text("SET session_replication_role = DEFAULT"))
         await test_db.commit()
 
         with patch('app.core.email.send_email', new_callable=AsyncMock):

@@ -10,6 +10,7 @@ Tests the three core features:
 """
 
 import pytest
+from tests.route_helpers import registered_routes
 from datetime import datetime, timedelta, timezone, date
 from decimal import Decimal
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -715,7 +716,7 @@ class TestAPIEndpointStructure:
         """Verify public makerspace endpoints are defined."""
         from app.api.v1.makerspace import router
 
-        routes = [r.path for r in router.routes]
+        routes = [r.path for r in registered_routes(router)]
 
         # Resource endpoints
         assert "/resources" in routes or any("/resources" in r for r in routes)
@@ -733,7 +734,7 @@ class TestAPIEndpointStructure:
         """Verify staff makerspace endpoints are defined."""
         from app.api.v1.staff_makerspace import router
 
-        routes = [r.path for r in router.routes]
+        routes = [r.path for r in registered_routes(router)]
 
         # Staff resource management
         assert any("resource" in r.lower() for r in routes)
@@ -754,7 +755,7 @@ class TestAPIEndpointStructure:
         """Verify staff lost/damaged endpoints are defined."""
         from app.api.v1.staff_lost_damaged import router
 
-        routes = [r.path for r in router.routes]
+        routes = [r.path for r in registered_routes(router)]
 
         # Lost item endpoints
         assert any("lost" in r.lower() for r in routes)

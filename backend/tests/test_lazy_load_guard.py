@@ -67,7 +67,7 @@ async def test_lazy_load_raises_actionable_error(session):
     parent = (await session.execute(select(_Parent))).scalar_one()
     session.expire(parent, ["children"])
     with pytest.raises(AsyncLazyLoadInResponseError) as excinfo:
-        _ = await parent.awaitable_attrs.children
+        _ = parent.children
     msg = str(excinfo.value)
     assert "_Parent" in msg
     assert "children" in msg
@@ -82,3 +82,16 @@ async def test_selectinload_does_not_raise(session):
     # Already loaded — no implicit lazy-load.
     children = list(parent.children)
     assert len(children) == 2
+
+
+@pytest.mark.asyncio
+async def test_explicit_refresh_and_delete_can_load_children(session):
+    parent = (await session.execute(select(_Parent))).scalar_one()
+    session.expire(parent, ["children"])
+    assert len(await parent.awaitable_attrs.children) == 2
+    session.expire(parent, ["children"])
+    await session.refresh(parent, ["children"])
+    assert len(parent.children) == 2
+    session.expire(parent, ["children"])
+    await session.delete(parent)
+    await session.flush()

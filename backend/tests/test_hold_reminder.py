@@ -324,10 +324,8 @@ class TestEdgeCasesAndErrors:
             notified_at=now - timedelta(days=5),
             expires_at=now + timedelta(days=1),
         )
+        await test_db.execute(text("SET LOCAL session_replication_role = replica"))
         test_db.add(hold)
-        await test_db.execute(text("SET session_replication_role = replica"))
-        await test_db.commit()
-        await test_db.execute(text("SET session_replication_role = DEFAULT"))
         await test_db.commit()
 
         # Should not raise exception
@@ -357,10 +355,8 @@ class TestEdgeCasesAndErrors:
             notified_at=now - timedelta(days=5),
             expires_at=now + timedelta(days=1),
         )
+        await test_db.execute(text("SET LOCAL session_replication_role = replica"))
         test_db.add(hold)
-        await test_db.execute(text("SET session_replication_role = replica"))
-        await test_db.commit()
-        await test_db.execute(text("SET session_replication_role = DEFAULT"))
         await test_db.commit()
 
         with patch('app.services.schedulers.notification_jobs.send_email', new_callable=AsyncMock) as mock_email:

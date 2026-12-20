@@ -73,9 +73,9 @@ class LibraryAgent(Base):
 
     # Minor / age gating (see CLAUDE.md). When block_for_minors is true the tool
     # implicitly requires auth so the user's age can be evaluated.
-    block_for_minors = Column(Boolean, default=False, nullable=False)
-    requires_parental_consent = Column(Boolean, default=False, nullable=False)
-    block_for_patron_types = Column(JSONB, default=list, nullable=False)
+    block_for_minors = Column(Boolean, default=False, server_default=text("false"), nullable=False)
+    requires_parental_consent = Column(Boolean, default=False, server_default=text("false"), nullable=False)
+    block_for_patron_types = Column(JSONB, default=list, server_default=text("'[]'"), nullable=False)
 
     # Metadata
     email = Column(String(255))

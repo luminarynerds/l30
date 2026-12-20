@@ -177,9 +177,9 @@ class TestBookClubMeetingsIcs:
         assert "BEGIN:VEVENT" not in body
         # Calendar metadata still present
         assert "VERSION:2.0\r\n" in body
-        from app.core.config import get_settings
+        from app.core.branding import branding
 
-        library_name = get_settings().library_name
+        library_name = branding.library_name
         assert f"PRODID:-//{library_name}//Book Club Meetings//EN\r\n" in body
         assert "X-WR-CALNAME:Empty Club Meetings\r\n" in body
 

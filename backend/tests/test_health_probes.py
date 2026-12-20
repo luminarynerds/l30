@@ -189,7 +189,9 @@ class TestSchedulerCheck:
         """
         from app.api.v1.health import _check_scheduler
 
-        with patch("app.services.schedulers.main.get_scheduler", return_value=None):
+        with patch("app.services.schedulers.main.get_scheduler", return_value=None), patch(
+            "app.api.v1.health._probe_scheduler_lock", return_value="no_lock_file"
+        ):
             result = await _check_scheduler()
             assert result["status"] == "unhealthy"
 
@@ -270,63 +272,21 @@ class TestHealthTrustedHostExempt:
     container stuck in `starting` state.
     """
 
-    @pytest.fixture(autouse=True)
-    def _restore_app_main(self):
-        """Undo the process-global mutation _isolated_app() performs.
-
-        _isolated_app() sets os.environ["TRUSTED_HOSTS"] to a narrow
-        production-style list, clears get_settings's lru_cache, and
-        importlib.reloads app.main IN PLACE to rebuild the middleware
-        stack. Every other test's `client` fixture does a fresh
-        `from app.main import app` inside the fixture body, so without
-        restoring this afterward, every test that runs later in the same
-        pytest process gets the narrowed TRUSTED_HOSTS (missing "test"/
-        "testserver") and fails with 400 "Invalid host header" -- this was
-        cascading into unrelated files depending on collection order.
-        """
-        import os
-
-        original_trusted_hosts = os.environ.get("TRUSTED_HOSTS")
-        try:
-            yield
-        finally:
-            import importlib
-
-            from app.core import config as _config
-
-            if original_trusted_hosts is None:
-                os.environ.pop("TRUSTED_HOSTS", None)
-            else:
-                os.environ["TRUSTED_HOSTS"] = original_trusted_hosts
-            _config.get_settings.cache_clear()
-            import app.main as _main
-
-            importlib.reload(_main)
-
     def _isolated_app(self, trusted_hosts: str = "l30.org,localhost,l30-nginx"):
-        """Spin up an app with realistic TRUSTED_HOSTS.
-
-        Uses monkeypatched settings so we don't depend on the test env's
-        TRUSTED_HOSTS being narrow.
-        """
-        # Force the production-style TRUSTED_HOSTS list into settings before
-        # importing main, then reload to rebuild the middleware stack.
-        import importlib
-        import os
-
-        os.environ["TRUSTED_HOSTS"] = trusted_hosts
-        # Bust the lru_cache on get_settings so the new env is picked up
-        from app.core import config as _config
-
-        _config.get_settings.cache_clear()
-
-        import app.main as _main
-
-        importlib.reload(_main)
-
+        """Build a separate middleware stack without replacing the shared app."""
+        from copy import copy
         from fastapi.testclient import TestClient
+        from starlette.middleware import Middleware
+        from app.main import app, _HealthExemptTrustedHost
 
-        return TestClient(_main.app)
+        isolated = copy(app)
+        isolated.middleware_stack = None
+        isolated.user_middleware = [
+            Middleware(_HealthExemptTrustedHost, allowed_hosts=trusted_hosts.split(","))
+            if layer.cls is _HealthExemptTrustedHost else layer
+            for layer in app.user_middleware
+        ]
+        return TestClient(isolated)
 
     async def test_health_accepts_compose_service_host(self):
         """Host: backend:8000 (the compose service name) must return 200.

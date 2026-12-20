@@ -42,6 +42,25 @@ pytestmark = pytest.mark.skipif(
 )
 
 
+@pytest.fixture(autouse=True)
+async def install_archive_search(test_db):
+    """ORM create_all omits the PostgreSQL search column and its trigger."""
+    from pathlib import Path
+    from runpy import run_path
+    from alembic.migration import MigrationContext
+    from alembic.operations import Operations
+
+    migration = Path(__file__).resolve().parents[2] / "alembic/versions/20260519_bc_archive_001_book_club_discussion_archive.py"
+
+    def upgrade(connection):
+        with Operations.context(MigrationContext.configure(connection)):
+            run_path(str(migration))["upgrade"]()
+
+    connection = await test_db.connection()
+    await connection.run_sync(upgrade)
+    await test_db.commit()
+
+
 async def _enable_history_flag(test_db):
     """Ensure the singleton OrganizationFeatures row has the flag on."""
     result = await test_db.execute(select(OrganizationFeatures).limit(1))

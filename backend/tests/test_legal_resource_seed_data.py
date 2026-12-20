@@ -578,36 +578,44 @@ class TestFrontendApiCompatibility:
         BACKEND_PATH.parent / "frontend" / "src" / "api" / "domains" / "reference" / "legal-api.ts"
     )
 
+    def _exported_source(self):
+        """Follow the domain barrel so only re-exported modules count."""
+        import re
+
+        barrel = self.LEGAL_API_DOMAIN_TS
+        modules = re.findall(r"""export \* from ['"]\./([\w-]+)['"]""", barrel.read_text())
+        return "\n".join((barrel.parent / f"{name}.ts").read_text() for name in modules)
+
     def test_legal_api_service_exists(self):
         assert self.LEGAL_API_TS.exists(), "legal-api.ts service file not found"
         assert self.LEGAL_API_DOMAIN_TS.exists(), "domains/reference/legal-api.ts service file not found"
 
     def test_api_has_glossary_support(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._exported_source()
         assert "LegalGlossaryTerm" in content
 
     def test_api_has_clinic_support(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._exported_source()
         assert "LegalClinic" in content
         assert "getUpcomingLegalClinics" in content
 
     def test_api_has_registration_support(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._exported_source()
         assert "registerForClinic" in content
         assert "LegalClinicRegistration" in content
 
     def test_api_has_provider_support(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._exported_source()
         assert "getLegalProviders" in content
         assert "LegalProvider" in content
 
     def test_api_has_form_search(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._exported_source()
         assert "getLegalForms" in content
         assert "searchLegalForms" in content
 
     def test_api_has_guide_support(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._exported_source()
         assert "getLegalGuides" in content
         assert "LegalGuide" in content
 

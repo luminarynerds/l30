@@ -10,6 +10,11 @@ from app.models.subject import CatalogItemSubject, Subject
 from app.services.catalog_import import run_import, save_upload
 
 
+@pytest.fixture(autouse=True)
+def isolate_uploads(tmp_path, monkeypatch):
+    monkeypatch.setattr("app.services.catalog_import.IMPORT_DIR", tmp_path)
+
+
 @pytest.mark.asyncio
 async def test_import_normalizes_comma_delimited_subjects(db_session):
     csv_text = (

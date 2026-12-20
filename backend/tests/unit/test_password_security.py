@@ -182,13 +182,17 @@ class TestPasswordHashing:
             assert verify_password(pwd, hashed)
 
     def test_hash_password_very_long_password(self):
-        """Test hashing very long passwords."""
-        # Bcrypt has a maximum input length of 72 bytes (after encoding)
-        # But bcrypt handles this correctly
-        long_password = "a" * 1000 + "1"
-        hashed = hash_password(long_password)
-        # Should successfully hash without truncation issues (bcrypt handles this)
-        assert isinstance(hashed, str)
+        """Exercise bcrypt's 72-byte boundary across the supported versions."""
+        import bcrypt
+
+        password = "a" * 72
+        assert verify_password(password, hash_password(password))
+        # bcrypt 5 rejects oversized inputs. Older releases accepted them.
+        if int(bcrypt.__version__.split(".")[0]) >= 5:
+            with pytest.raises(PasswordValidationError):
+                hash_password(password + "1")
+        else:
+            assert verify_password(password + "1", hash_password(password + "1"))
 
 
 @pytest.mark.unit

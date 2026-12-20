@@ -6,6 +6,7 @@ from app.core.logging import get_logger
 
 from sqlalchemy import event
 from sqlalchemy.orm import Session
+from sqlalchemy.util.concurrency import in_greenlet
 
 logger = get_logger(__name__)
 
@@ -42,6 +43,11 @@ def install_lazy_load_guard() -> bool:
         # Eager loads (selectinload/joinedload) also fire here; only block
         # implicit lazy-loads, which set lazy_loaded_from on the state.
         if execute_state.lazy_loaded_from is None:
+            return
+        # AsyncSession runs awaited operations (including refresh, delete
+        # cascades and flush) inside SQLAlchemy's greenlet. Only attribute
+        # access outside that context would raise MissingGreenlet.
+        if in_greenlet():
             return
         # loader_strategy_path describes the relationship being loaded.
         path = execute_state.loader_strategy_path

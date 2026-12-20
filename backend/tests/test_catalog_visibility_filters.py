@@ -25,6 +25,17 @@ from app.core.security import create_access_token
 from app.models.user import User, UserRole
 
 
+@pytest.fixture(autouse=True)
+def isolate_catalog_cache(monkeypatch):
+    """Keep real role-specific cache hits within a test, isolated from prior catalogs."""
+    from uuid import uuid4
+    from app.api.v1.catalog import helpers
+
+    make_key = helpers.make_cache_key
+    namespace = uuid4().hex
+    monkeypatch.setattr(helpers, "make_cache_key", lambda *a, **kw: f"{namespace}:{make_key(*a, **kw)}")
+
+
 @pytest.fixture
 async def test_catalog_items_with_visibility(test_db: AsyncSession):
     """Create test catalog items with various visibility settings."""
