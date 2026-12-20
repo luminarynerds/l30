@@ -271,6 +271,31 @@ else
 fi
 
 # =============================================================================
+# Check inserts and edits against the installed schema without changing demo data.
+if "${COMPOSE[@]}" exec -T database sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+BEGIN;
+DO $$
+DECLARE sample_id integer;
+BEGIN
+    SELECT min(id) INTO sample_id FROM catalog_items;
+    IF sample_id IS NULL OR EXISTS (SELECT FROM catalog_items WHERE search_tsv IS NULL)
+       OR to_regclass('public.ix_catalog_items_search_tsv') IS NULL THEN
+        RAISE EXCEPTION 'Missing catalog search data or index';
+    END IF;
+    UPDATE catalog_items SET title = 'Librarystarprobe' WHERE id = sample_id;
+    IF NOT EXISTS (SELECT FROM catalog_items WHERE id = sample_id
+                   AND search_tsv @@ plainto_tsquery('english', 'Librarystarprobe')) THEN
+        RAISE EXCEPTION 'Edited title was not indexed';
+    END IF;
+END $$;
+ROLLBACK;
+SQL
+then
+    pass "Catalog search data populated and updated on edit"
+else
+    fail "Catalog search indexing failed"
+fi
+
 # Step 7: One real checkout -- pick an available item + a zero-checkout patron
 # =============================================================================
 echo ""

@@ -170,6 +170,31 @@ async def ensure_vector_extension(conn) -> None:
     await conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
 
 
+async def install_catalog_search(conn):
+    """Match schema_sync_007 for a newly created, empty catalog only."""
+    await conn.execute("""
+        CREATE EXTENSION IF NOT EXISTS pg_trgm;
+        CREATE OR REPLACE FUNCTION public.catalog_items_search_tsv_update()
+        RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            NEW.search_tsv :=
+                setweight(to_tsvector('english', coalesce(NEW.title, '')), 'A') ||
+                setweight(to_tsvector('english', coalesce(NEW.author, '')), 'B') ||
+                setweight(to_tsvector('english', coalesce(NEW.subjects, '')), 'C') ||
+                setweight(to_tsvector('english', coalesce(NEW.description, '')), 'D');
+            RETURN NEW;
+        END;
+        $$;
+        CREATE TRIGGER catalog_items_search_tsv_trigger
+            BEFORE INSERT OR UPDATE OF title, author, subjects, description
+            ON public.catalog_items FOR EACH ROW
+            EXECUTE FUNCTION public.catalog_items_search_tsv_update();
+        CREATE INDEX ix_catalog_items_search_tsv ON public.catalog_items USING gin (search_tsv);
+        CREATE INDEX ix_catalog_items_title_trgm ON public.catalog_items USING gin (title gin_trgm_ops);
+        CREATE INDEX ix_catalog_items_author_trgm ON public.catalog_items USING gin (author gin_trgm_ops);
+    """)
+
+
 async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=None):
     """Execute DDL incrementally — only creates what's missing."""
     import asyncpg
@@ -219,12 +244,19 @@ async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=No
         still_remaining = []
         for name, sql in remaining:
             try:
-                await conn.execute(sql)
+                if name == "catalog_items":
+                    # Commit the table and its search support together. A retry
+                    # must never see a half-installed catalog as complete.
+                    async with conn.transaction():
+                        await conn.execute(sql)
+                        await install_catalog_search(conn)
+                else:
+                    await conn.execute(sql)
                 created += 1
                 unresolved_errors.pop(name, None)
             except Exception as e:
                 err = str(e)
-                if "already exists" in err:
+                if "already exists" in err and name != "catalog_items":
                     created += 1
                     unresolved_errors.pop(name, None)
                 else:
@@ -267,6 +299,8 @@ async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=No
             print(f"   ❌ {tbl}: {err}")
 
     # Success if no failures, or some tables were created, or DB already has most tables
+    if "catalog_items" in unresolved_errors:
+        return False
     return failed == 0 or created > 0 or final_count > 50
 
 
