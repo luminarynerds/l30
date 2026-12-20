@@ -523,10 +523,11 @@ def test_funds_intelligence_route_not_shadowed_by_fund_id():
     to coerce "intelligence" -> int. Auth-independent: inspects the route table.
     """
     from app.main import app
+    from tests.route_helpers import registered_routes
 
     path = "/api/v1/acquisition/funds/intelligence"
     matched = None
-    for route in app.routes:
+    for route in registered_routes(app):
         methods = getattr(route, "methods", None) or set()
         regex = getattr(route, "path_regex", None)
         if "GET" in methods and regex is not None and regex.match(path):

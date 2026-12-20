@@ -18,6 +18,7 @@ request, so an AsyncClient + sqlite test would fail on a setup issue instead
 of on the assertion this test is meant to make.
 """
 from app.main import app
+from tests.route_helpers import registered_routes
 
 
 _DEPRECATED_PATH = "/api/v1/parent-onboarding/connection-groups/{group_id}/join"
@@ -25,7 +26,7 @@ _DEPRECATED_PATH = "/api/v1/parent-onboarding/connection-groups/{group_id}/join"
 
 def test_deprecated_join_route_not_registered():
     """The deprecated /join route must not be on the FastAPI app."""
-    paths = {getattr(r, "path", None) for r in app.routes}
+    paths = {getattr(r, "path", None) for r in registered_routes(app)}
     assert _DEPRECATED_PATH not in paths, (
         f"Confidentiality-bypass route still registered: {_DEPRECATED_PATH}. "
         "Use /enroll (staff-mediated) or /request (patron-initiated, approval-gated)."
@@ -37,7 +38,7 @@ def test_replacement_routes_present():
     above check doesn't silently pass after a sweeping refactor that yanks
     everything in the file.
     """
-    paths = {getattr(r, "path", None) for r in app.routes}
+    paths = {getattr(r, "path", None) for r in registered_routes(app)}
     assert (
         "/api/v1/parent-onboarding/connection-groups/{group_id}/enroll" in paths
     ), "Replacement /enroll route missing"

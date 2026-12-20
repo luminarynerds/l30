@@ -20,6 +20,7 @@ import pytest
 
 from app.api.v1.auth import get_current_user
 from app.main import app
+from tests.route_helpers import registered_routes
 from app.models.organization_features import OrganizationFeatures
 from app.services.organization_features_service import OrganizationFeaturesService
 
@@ -30,7 +31,7 @@ def test_preferences_routes_are_not_behind_learning_guard():
     """GET and PUT /api/v1/learning/preferences must carry no learning-platform
     guard dependency (they are global per-user settings, auth-only)."""
     by_method = {}
-    for route in app.routes:
+    for route in registered_routes(app):
         if getattr(route, "path", "") != PREFERENCES_PATH:
             continue
         dep_names = [
