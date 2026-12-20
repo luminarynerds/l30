@@ -302,9 +302,16 @@ async def main():
         busy = select(Checkout.user_id).where(
             Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
         )
+        # Retention creates an inactive patron for anonymized records before
+        # demo data loads. Only a login-eligible patron can exercise checkout.
         result = await db.execute(
             select(User.email)
-            .where(User.role == UserRole.PATRON, User.id.notin_(busy))
+            .where(
+                User.role == UserRole.PATRON,
+                User.is_active.is_(True),
+                User.email_verified.is_(True),
+                User.id.notin_(busy),
+            )
             .order_by(User.id)
             .limit(1)
         )
