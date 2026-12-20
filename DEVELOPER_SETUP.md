@@ -10,18 +10,18 @@ the Compose files use fixed container and volume names.
 
 ## Prerequisites
 
-- Git, Docker, and Docker Compose v2
+- Git, OpenSSL, Docker, and Docker Compose v2
 - Python 3.12 and Node.js 20+ for tests outside Docker
 
 ## Start an evaluation instance
 
 ```bash
-git clone https://github.com/luminarynerds/l30-library.git
-cd l30-library
+git clone https://github.com/luminarynerds/l30.git
+cd l30
 ./setup.sh --domain yourlibrary.example --email admin@yourlibrary.example --name "Example Library"
 docker compose -f docker-compose.dist.yml up -d --build
 docker compose -f docker-compose.dist.yml ps
-curl -f http://127.0.0.1:8081/health
+curl -f http://127.0.0.1:8081/api/v1/health
 ```
 
 Open `http://localhost:8081` and create an administrator through the setup
@@ -63,13 +63,14 @@ GitHub Actions workflow.
 
 ## Contributor tests
 
-Frontend tests run from source, rather than inside the nginx runtime image:
+Run frontend tests from source. The install command matches the Docker build
+because the current Storybook packages require different peer versions.
 
 ```bash
 cd frontend
-npm ci
+npm ci --legacy-peer-deps
 npm run typecheck
-npm test
+npm test -- --run
 ```
 
 Backend tests need a Python test environment and an isolated PostgreSQL
@@ -87,6 +88,6 @@ with the distribution Compose file used above.
 
 ## Repository and contributions
 
-The release repository is [luminarynerds/l30-library](https://github.com/luminarynerds/l30-library).
+Fork [luminarynerds/l30](https://github.com/luminarynerds/l30/fork) to contribute to this codebase.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for pull-request conventions and
 [SECURITY.md](SECURITY.md) for vulnerability reports.

@@ -4,7 +4,13 @@ L30 is an open-source Integrated Library System (ILS) for small and medium
 libraries. Patron accounts, circulation, catalog, events, reading programs,
 and more -- packaged as Docker containers that any library can run.
 
-Licensed under AGPL-3.0. Try the [demo](https://demo.l30.org).
+Licensed under AGPL-3.0.
+
+[Try the public catalog](https://demo.l30.org/catalog) · [Fork L30](https://github.com/luminarynerds/l30/fork) · [Developer setup](DEVELOPER_SETUP.md)
+
+To explore the demo without an account, search for `mystery` and open a title
+to see its availability. To test staff workflows with sample records, run the
+[install smoke test](DEVELOPER_SETUP.md#run-the-install-smoke-test) on an isolated Docker host.
 
 This repository is a source release for evaluation and contribution. It is
 not a claim that every feature or deployment configuration has passed a
@@ -28,12 +34,13 @@ Clone the complete repository. The Docker build needs the backend, frontend,
 nginx configuration, and initialization scripts; downloading only the
 Compose and environment files is not sufficient.
 
-Prerequisites: Git, Docker, and Docker Compose v2. For a public server, also
+Use an isolated Docker host with Git, OpenSSL, Docker Compose v2 and port 8081 free.
+The distribution uses fixed container names. For a public server, also
 arrange a domain and HTTPS reverse proxy as described in [INSTALL.md](INSTALL.md).
 
 ```bash
-git clone https://github.com/luminarynerds/l30-library.git
-cd l30-library
+git clone https://github.com/luminarynerds/l30.git
+cd l30
 ./setup.sh --domain yourlibrary.example --email admin@yourlibrary.example --name "Your Library"
 docker compose -f docker-compose.dist.yml up -d --build
 ```
@@ -44,7 +51,7 @@ Do not use an existing library's database or volumes for an evaluation.
 
 ```bash
 docker compose -f docker-compose.dist.yml ps
-curl -f http://127.0.0.1:8081/health
+curl -f http://127.0.0.1:8081/api/v1/health
 ```
 
 Open `http://localhost:8081` for the setup wizard and create your first
@@ -55,25 +62,28 @@ See [INSTALL.md](INSTALL.md) for the full server setup,
 [SELF_HOSTING.md](SELF_HOSTING.md) for operator configuration, and
 [DEVELOPER_SETUP.md](DEVELOPER_SETUP.md) for contributor setup and tests.
 
-## Local developer workflow (without Docker)
+## Run the API and frontend from source
+
+These commands assume a configured backend environment with PostgreSQL and Redis.
+For a first installation, use the Docker steps above.
 
 ### Backend
 
 ```bash
 cd backend
 pip install -e .
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 ### Frontend
 
 ```bash
 cd frontend
-npm install
-npm run dev
+npm ci --legacy-peer-deps
+npm run dev -- --host 127.0.0.1
 ```
 
-Vite default URL is `http://localhost:5173`.
+Open the loopback URL Vite prints, usually `http://127.0.0.1:5173`.
 
 ## Status
 

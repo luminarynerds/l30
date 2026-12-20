@@ -76,7 +76,7 @@ internet regardless.
 
 ```
 cd /opt
-git clone https://github.com/luminarynerds/l30-library.git l30
+git clone https://github.com/luminarynerds/l30.git l30
 cd l30
 ```
 

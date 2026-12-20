@@ -12,8 +12,8 @@ For local-dev setup (Docker, env vars, ports), see [DEVELOPER_SETUP.md](DEVELOPE
 
 ```sh
 # Fork on GitHub, then:
-git clone git@github.com:YOUR_USER/l30-library.git
-cd l30-library
+git clone git@github.com:YOUR_USER/l30.git
+cd l30
 git checkout -b feat/your-feature-name
 
 # Make changes, run tests, then:
