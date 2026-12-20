@@ -20,7 +20,7 @@ advocacy_letter_templates
 aed_locations
 ## agenda_items  # un-deferred 2026-07-06: board module activation (public /board pages query BoardMeeting.agenda_items unconditionally)
 agent_analytics
-agent_conversations
+## agent_conversations  # Queried by the daily retention job on fresh installs.
 agent_knowledge_base
 agreement_amendments
 ai_configurations
@@ -28,7 +28,7 @@ ai_guardrails
 ai_model_allowlist
 ai_tools
 ai_usage_limits
-ai_usage_logs
+## ai_usage_logs  # Queried by the daily retention job on fresh installs.
 alarm_system_integrations
 alert_thresholds
 allclear_announcements
@@ -40,7 +40,7 @@ annual_report_validation_rules
 annual_reports
 anonymous_incident_patterns
 article_bookmarks
-attendance_check_ins
+## attendance_check_ins  # Queried by the daily retention job on fresh installs.
 ## attendance_sessions  # un-deferred 2026-07-05: POST /events/{id}/registrations/{id}/check-in queries this table unconditionally, no try/except -- core event check-in flow (Task 4b static sweep)
 attendance_trends
 audit_readiness_checklists
@@ -83,7 +83,7 @@ board_decision_links
 ## board_votes  # un-deferred 2026-07-06: board module activation
 ## board_votes_cast  # un-deferred 2026-07-06: board module activation
 book_challenge_notes
-book_challenges
+## book_challenges  # Queried by the daily retention job on fresh installs.
 book_club_kits
 book_drops
 boundary_escalations
@@ -204,7 +204,7 @@ data_correction_logs
 ## data_retention_policies  # un-deferred 2026-07-05: _get_legal_holds() queries this table unconditionally, before run_all_retention_jobs()'s per-job try/except -- missing table aborts the entire daily retention job (refresh tokens, password history, consent tokens, minor-patron anonymization, litigation holds) (Task 4, dist-install-characterization.md §4/§5)
 data_sharing_logs
 data_sync_queue
-database_access_logs
+## database_access_logs  # Queried by the daily retention job on fresh installs.
 ## database_renewal_notifications  # un-deferred 2026-07-05: send_database_renewal_notifications scheduler (daily cron) queries this table unconditionally, no try/except (Task 4b static sweep)
 ## database_subscriptions  # un-deferred 2026-07-05: scheduler job queries this table unconditionally (Task 4, dist-install-characterization.md §4/§5)
 database_usage_stats
@@ -213,7 +213,7 @@ deadline_calculations
 deadline_rules
 decline_reason_templates
 default_patron_streaming_limits
-deleted_emails
+## deleted_emails  # Queried by the daily retention job on fresh installs.
 deliveries
 delivery_feedback
 delivery_items
@@ -407,7 +407,7 @@ kpi_values
 lab_completions
 law_enforcement_audit_logs
 law_enforcement_checklists
-law_enforcement_requests
+## law_enforcement_requests  # Daily retention checks litigation holds before processing any records.
 law_enforcement_response_templates
 leaderboard_entries
 leaderboard_history

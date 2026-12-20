@@ -81,7 +81,7 @@ FK_STRIP_TABLES = {
 }
 assert len(FK_STRIP_TABLES) == 22
 
-# §4/§5: minimal un-defer set (6 feature tables + 8 scheduler-stability tables,
+# §4/§5: minimal un-defer set (6 feature tables + 15 scheduler-stability tables,
 # the latter including data_retention_policies -- queried unguarded by
 # _get_legal_holds() ahead of run_all_retention_jobs()'s per-job try/except,
 # so a missing table aborts the entire daily retention job).
@@ -100,8 +100,15 @@ UNDEFERRED_TABLES = {
     "role_settings",
     "transit_requests",
     "data_retention_policies",
+    "agent_conversations",
+    "ai_usage_logs",
+    "attendance_check_ins",
+    "book_challenges",
+    "database_access_logs",
+    "deleted_emails",
+    "law_enforcement_requests",  # Litigation holds are checked on every retention run.
 }
-assert len(UNDEFERRED_TABLES) == 14
+assert len(UNDEFERRED_TABLES) == 21
 
 
 def _build_db_url(conn_kwargs: dict, database: str) -> str:
@@ -203,7 +210,7 @@ async def test_fk_strip_tables_created(fresh_schema_conn, monkeypatch, capsys):
 
 
 async def test_undeferred_tables_created(fresh_schema_conn, monkeypatch, capsys):
-    """§4/§5: the 14 feature/scheduler tables are attempted and created."""
+    """§4/§5: the required feature/scheduler tables are attempted and created."""
     model_names, success, created = await _run_init(fresh_schema_conn, monkeypatch)
     log = capsys.readouterr().out
 
