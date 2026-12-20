@@ -21,9 +21,11 @@ jobs:
     - name: Install dependencies
       run: |
         cd frontend
-        npm ci
+        npm ci --legacy-peer-deps
 
     - name: Type check
+      env:
+        NODE_OPTIONS: --max-old-space-size=6144
       run: |
         cd frontend
         npm run typecheck
@@ -42,7 +44,7 @@ jobs:
     - name: Test
       run: |
         cd frontend
-        npm test -- --run || true
+        npm test -- --run
 
     - name: Upload build artifacts
       uses: actions/upload-artifact@v7
