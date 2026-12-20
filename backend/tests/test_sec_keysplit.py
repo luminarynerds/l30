@@ -321,3 +321,31 @@ def test_setup_sh_missing_flag_non_tty_errors_clearly(tmp_path):
     combined = result.stdout + result.stderr
     assert "email" in combined.lower()
     assert not (tmp_path / ".env").exists()
+
+
+def test_setup_generates_urlsafe_fernet_key(tmp_path, monkeypatch):
+    """Force both non-URL-safe base64 characters, independent of random draws."""
+    import base64
+
+    raw = bytes([251, 255]) * 16
+    encoded = base64.b64encode(raw).decode()
+    openssl = tmp_path / "openssl"
+    openssl.write_text(
+        "#!/bin/sh\n"
+        'if [ "$*" = "rand -base64 32" ]; then\n'
+        f"  echo '{encoded}'\n"
+        "else\n"
+        f'  exec "{shutil.which("openssl")}" "$@"\n'
+        "fi\n"
+    )
+    openssl.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    env = run_setup_sh(tmp_path)
+    key = env["PII_ENCRYPTION_KEY"].encode()
+    assert key == base64.urlsafe_b64encode(raw)
+    Fernet(key)
+
+
+def test_setup_generates_distinct_signing_keys(tmp_path):
+    env = run_setup_sh(tmp_path)
+    assert env["SECRET_KEY"] != env["JWT_SECRET_KEY"]
