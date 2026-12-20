@@ -54,10 +54,20 @@ test.describe('Patron Journey: Search → Hold', () => {
         test(`should search for "${item.query}" and display results on ${viewport.name}`, async ({ page }) => {
           await page.goto('/catalog')
           const search = page.getByRole('combobox', { name: /search for books/i })
+          // The unfiltered list can remain visible while the search is pending.
+          const matchingResponse = page.waitForResponse(response => {
+            const url = new URL(response.url())
+            return url.pathname === '/api/v1/search/unified' && url.searchParams.get('q') === item.query
+          })
           await search.fill(item.query)
           await search.press('Enter')
           await expect(page).toHaveURL(new RegExp(item.query))
-          await expect(page.locator('#results-top li').first()).toBeVisible()
+          const response = await matchingResponse
+          expect(response.ok()).toBeTruthy()
+          const { results } = await response.json()
+          expect(results.length, item.query + ' result count').toBeGreaterThanOrEqual(item.expectedMinResults)
+          const match = page.locator('#results-top li').filter({ hasText: results[0].title })
+          await expect(match.first()).toBeVisible()
         })
       }
 
