@@ -95,6 +95,25 @@ async def browse_public_reading_lists(
     - User ratings
     """
     try:
+        # Keep visibility, search and creator filters identical for rows and totals.
+        filters = [ReadingList.is_public.is_(True)]
+        if search:
+            search_term = f"%{search.lower()}%"
+            # Name match via blind index (encrypted); list name/description stay substring.
+            _name_clause = name_search_clause(search)
+            _name_filters = [_name_clause] if _name_clause is not None else []
+            filters.append(
+                or_(
+                    func.lower(ReadingList.name).like(search_term),
+                    func.lower(ReadingList.description).like(search_term),
+                    *_name_filters,
+                )
+            )
+
+        # Apply creator filter
+        if creator_id:
+            filters.append(ReadingList.user_id == creator_id)
+
         # Build base query for public reading lists
         query = (
             select(
@@ -109,27 +128,9 @@ async def browse_public_reading_lists(
             .select_from(ReadingList)
             .join(User, ReadingList.user_id == User.id)
             .outerjoin(ListItem, ReadingList.id == ListItem.list_id)
-            .where(ReadingList.is_public == True)  # Only public lists
+            .where(*filters)
             .group_by(ReadingList.id, User.id)
         )
-
-        # Apply search filters
-        if search:
-            search_term = f"%{search.lower()}%"
-            # Name match via blind index (encrypted); list name/description stay substring.
-            _name_clause = name_search_clause(search)
-            _name_filters = [_name_clause] if _name_clause is not None else []
-            query = query.where(
-                or_(
-                    func.lower(ReadingList.name).like(search_term),
-                    func.lower(ReadingList.description).like(search_term),
-                    *_name_filters,
-                )
-            )
-
-        # Apply creator filter
-        if creator_id:
-            query = query.where(ReadingList.user_id == creator_id)
 
         # Apply sorting
         if sort == SortBy.newest:
@@ -141,28 +142,13 @@ async def browse_public_reading_lists(
         elif sort == SortBy.most_shared:
             query = query.order_by(ReadingList.share_count.desc())
 
-        # Get total count before pagination
-        count_query = select(func.count()).select_from(
-            select(ReadingList.id)
+        # Count lists before the item join so each list contributes once.
+        count_query = (
+            select(func.count(ReadingList.id))
             .select_from(ReadingList)
             .join(User, ReadingList.user_id == User.id)
-            .where(ReadingList.is_public == True)
+            .where(*filters)
         )
-
-        if search:
-            _cname_clause = name_search_clause(search)
-            _cname_filters = [_cname_clause] if _cname_clause is not None else []
-            count_query = count_query.where(
-                or_(
-                    func.lower(ReadingList.name).like(f"%{search.lower()}%"),
-                    func.lower(ReadingList.description).like(f"%{search.lower()}%"),
-                    *_cname_filters,
-                )
-            )
-
-        if creator_id:
-            count_query = count_query.where(ReadingList.user_id == creator_id)
-
         total_count_result = await db.execute(count_query)
         total_count = total_count_result.scalar() or 0
 
