@@ -419,7 +419,7 @@ export default function NotificationsPage(): React.ReactElement {
             </div>
 
             <div className="flex items-center gap-2">
-              <div ref={viewToggleRef} className="flex items-center bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
+              <div ref={viewToggleRef} className="flex items-center gap-2 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
                 <Button variant="secondary"
                   onClick={() => setViewMode('list')}
                   aria-pressed={viewMode === 'list'}
