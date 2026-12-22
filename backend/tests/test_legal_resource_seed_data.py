@@ -35,8 +35,7 @@ class TestSeedScriptImports:
     def test_seed_script_importable(self):
         """Verify seed_legal_resources.py can be imported without errors."""
         spec = importlib.util.spec_from_file_location(
-            "seed_legal_resources",
-            BACKEND_PATH / "scripts" / "seed_legal_resources.py"
+            "seed_legal_resources", BACKEND_PATH / "scripts" / "seed_legal_resources.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -45,8 +44,7 @@ class TestSeedScriptImports:
     def test_seed_script_has_required_functions(self):
         """Verify all seed functions are defined."""
         spec = importlib.util.spec_from_file_location(
-            "seed_legal_resources",
-            BACKEND_PATH / "scripts" / "seed_legal_resources.py"
+            "seed_legal_resources", BACKEND_PATH / "scripts" / "seed_legal_resources.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -62,16 +60,13 @@ class TestSeedScriptImports:
             "main",
         ]
         for func_name in required_functions:
-            assert hasattr(module, func_name), \
-                f"Missing function: {func_name}"
-            assert callable(getattr(module, func_name)), \
-                f"{func_name} is not callable"
+            assert hasattr(module, func_name), f"Missing function: {func_name}"
+            assert callable(getattr(module, func_name)), f"{func_name} is not callable"
 
     def test_seed_functions_are_async(self):
         """Verify all seed functions are async."""
         spec = importlib.util.spec_from_file_location(
-            "seed_legal_resources",
-            BACKEND_PATH / "scripts" / "seed_legal_resources.py"
+            "seed_legal_resources", BACKEND_PATH / "scripts" / "seed_legal_resources.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -88,8 +83,7 @@ class TestSeedScriptImports:
         ]
         for func_name in async_functions:
             func = getattr(module, func_name)
-            assert inspect.iscoroutinefunction(func), \
-                f"{func_name} should be an async function"
+            assert inspect.iscoroutinefunction(func), f"{func_name} should be an async function"
 
     def test_main_calls_all_seed_functions(self):
         """Verify main() calls all seed functions in correct order."""
@@ -112,8 +106,7 @@ class TestSeedScriptImports:
             "seed_clinic_registrations",
         ]
         for call in expected_calls:
-            assert call in main_body, \
-                f"main() should call {call}"
+            assert call in main_body, f"main() should call {call}"
 
 
 # ==================== Seed Data Content Verification ====================
@@ -495,36 +488,44 @@ class TestDisplayReadiness:
 
     def test_forms_have_display_fields(self, seed_source):
         """Forms need: title, form_number, difficulty_level, filing_fee, languages."""
-        form_fields = ['"title":', '"form_number":', '"difficulty_level":',
-                      '"filing_fee":', '"languages_available":']
+        form_fields = [
+            '"title":',
+            '"form_number":',
+            '"difficulty_level":',
+            '"filing_fee":',
+            '"languages_available":',
+        ]
         for field in form_fields:
             assert field in seed_source, f"Forms missing display field: {field}"
 
     def test_guides_have_display_fields(self, seed_source):
         """Guides need: title, slug, summary, reading_level, content."""
-        guide_fields = ['"title":', '"slug":', '"summary":', '"content":',
-                       '"reading_level":']
+        guide_fields = ['"title":', '"slug":', '"summary":', '"content":', '"reading_level":']
         for field in guide_fields:
             assert field in seed_source, f"Guides missing display field: {field}"
 
     def test_clinics_have_display_fields(self, seed_source):
         """Clinics need: title, date, start_time, end_time, capacity, is_virtual."""
-        clinic_fields = ['"title":', '"date":', '"start_time":', '"end_time":',
-                        '"capacity":', '"is_virtual":']
+        clinic_fields = [
+            '"title":',
+            '"date":',
+            '"start_time":',
+            '"end_time":',
+            '"capacity":',
+            '"is_virtual":',
+        ]
         for field in clinic_fields:
             assert field in seed_source, f"Clinics missing display field: {field}"
 
     def test_providers_have_display_fields(self, seed_source):
         """Providers need: name, phone, city, state, virtual_services."""
-        provider_fields = ['"name":', '"phone":', '"city":', '"state":',
-                          '"virtual_services":']
+        provider_fields = ['"name":', '"phone":', '"city":', '"state":', '"virtual_services":']
         for field in provider_fields:
             assert field in seed_source, f"Providers missing display field: {field}"
 
     def test_glossary_has_display_fields(self, seed_source):
         """Glossary needs: term, slug, definition_simple, definition_standard."""
-        glossary_fields = ['"term":', '"slug":', '"definition_simple":',
-                          '"definition_standard":']
+        glossary_fields = ['"term":', '"slug":', '"definition_simple":', '"definition_standard":']
         for field in glossary_fields:
             assert field in seed_source, f"Glossary missing display field: {field}"
 
@@ -540,8 +541,16 @@ class TestSearchSupport:
         return (BACKEND_PATH / "scripts" / "seed_legal_resources.py").read_text()
 
     def test_topics_have_searchable_keywords(self, seed_source):
-        keywords = ["divorce", "custody", "eviction", "tenant", "employment",
-                    "debt", "immigration", "small claims"]
+        keywords = [
+            "divorce",
+            "custody",
+            "eviction",
+            "tenant",
+            "employment",
+            "debt",
+            "immigration",
+            "small claims",
+        ]
         for kw in keywords:
             assert f'"{kw}"' in seed_source, f"Missing searchable keyword: {kw}"
 
@@ -571,43 +580,51 @@ class TestFrontendApiCompatibility:
     """
 
     # api/legal-api.ts is now a barrel re-export
-    # (export * from "./domains/reference/legal-api"); the real content
-    # lives in the domain file below.
+    # (export * from "./domains/reference/legal-api"). That domain file is
+    # itself a barrel since #2020 split it into eight legal-*.ts modules,
+    # so the checks below read every legal*.ts file in that folder.
     LEGAL_API_TS = BACKEND_PATH.parent / "frontend" / "src" / "api" / "legal-api.ts"
     LEGAL_API_DOMAIN_TS = (
         BACKEND_PATH.parent / "frontend" / "src" / "api" / "domains" / "reference" / "legal-api.ts"
     )
 
+    def _domain_content(self) -> str:
+        return "".join(
+            p.read_text() for p in sorted(self.LEGAL_API_DOMAIN_TS.parent.glob("legal*.ts"))
+        )
+
     def test_legal_api_service_exists(self):
         assert self.LEGAL_API_TS.exists(), "legal-api.ts service file not found"
-        assert self.LEGAL_API_DOMAIN_TS.exists(), "domains/reference/legal-api.ts service file not found"
+        assert self.LEGAL_API_DOMAIN_TS.exists(), (
+            "domains/reference/legal-api.ts service file not found"
+        )
 
     def test_api_has_glossary_support(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._domain_content()
         assert "LegalGlossaryTerm" in content
 
     def test_api_has_clinic_support(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._domain_content()
         assert "LegalClinic" in content
         assert "getUpcomingLegalClinics" in content
 
     def test_api_has_registration_support(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._domain_content()
         assert "registerForClinic" in content
         assert "LegalClinicRegistration" in content
 
     def test_api_has_provider_support(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._domain_content()
         assert "getLegalProviders" in content
         assert "LegalProvider" in content
 
     def test_api_has_form_search(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._domain_content()
         assert "getLegalForms" in content
         assert "searchLegalForms" in content
 
     def test_api_has_guide_support(self):
-        content = self.LEGAL_API_DOMAIN_TS.read_text()
+        content = self._domain_content()
         assert "getLegalGuides" in content
         assert "LegalGuide" in content
 
@@ -628,9 +645,7 @@ class TestBackendApiEndpoints:
 
     @classmethod
     def _combined_source(cls) -> str:
-        return "\n".join(
-            p.read_text() for p in sorted(cls.LEGAL_PKG_DIR.glob("*.py"))
-        )
+        return "\n".join(p.read_text() for p in sorted(cls.LEGAL_PKG_DIR.glob("*.py")))
 
     def test_legal_api_router_exists(self):
         assert self.LEGAL_PKG_DIR.is_dir(), "legal/ API package not found"
@@ -675,16 +690,31 @@ class TestDataCompleteness:
 
     def test_minimum_topic_count(self, seed_source):
         """Verify at least 7 topics are seeded."""
-        topic_slugs = ['"slug": "family"', '"slug": "housing"', '"slug": "employment"',
-                      '"slug": "consumer"', '"slug": "immigration"', '"slug": "name-change"',
-                      '"slug": "small-claims"']
+        topic_slugs = [
+            '"slug": "family"',
+            '"slug": "housing"',
+            '"slug": "employment"',
+            '"slug": "consumer"',
+            '"slug": "immigration"',
+            '"slug": "name-change"',
+            '"slug": "small-claims"',
+        ]
         found = sum(1 for s in topic_slugs if s in seed_source)
         assert found == 7, f"Expected 7 topics, found {found}"
 
     def test_minimum_form_count(self, seed_source):
         """Verify at least 9 forms are seeded."""
-        form_numbers = ["FL-100", "FL-120", "DV-100", "UD-100", "UD-105",
-                       "SC-100", "SC-120", "NC-100", "FW-001"]
+        form_numbers = [
+            "FL-100",
+            "FL-120",
+            "DV-100",
+            "UD-100",
+            "UD-105",
+            "SC-100",
+            "SC-120",
+            "NC-100",
+            "FW-001",
+        ]
         found = sum(1 for f in form_numbers if f'"{f}"' in seed_source)
         assert found == 9, f"Expected 9 forms, found {found}"
 
@@ -722,7 +752,6 @@ class TestDataCompleteness:
 
     def test_minimum_registration_count(self, seed_source):
         """Verify at least 5 registrations are seeded."""
-        names = ["Ana Rodriguez", "David Chen", "Maria Santos",
-                "Jennifer Park", "Carlos Mendez"]
+        names = ["Ana Rodriguez", "David Chen", "Maria Santos", "Jennifer Park", "Carlos Mendez"]
         found = sum(1 for n in names if n in seed_source)
         assert found == 5, f"Expected 5 registrations, found {found}"
