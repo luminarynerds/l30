@@ -4,7 +4,7 @@
 name = "l30-library"
 version = "0.1.0"
 description = "L30 Library"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 # Security floors are maintained with the dependency review in
 # docs/dependency-security-2026-10-25.md.
 dependencies = [
@@ -205,6 +205,16 @@ dev = [
 #    - app/services/patron_recovery_service.py
 #
 # ============================================================================
+# torch comes from PyTorch's CPU-only index: the PyPI wheel pulls ~2GB of CUDA
+# packages on Linux. Dockerfile.prod and the deploy gate install what uv.lock pins.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.ruff]
 target-version = "py312"
 line-length = 100

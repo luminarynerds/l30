@@ -170,4 +170,6 @@ branding.json
 
 # virtualenvs (incl. worktree symlinks to the shared venv)
 .venv
+# deploy-backend.sh pytest gate venv, built from backend/uv.lock
+/.gate-venv/
 .dist-smoke.override.yml

@@ -18,7 +18,7 @@ CHUNK_TIMEOUT=${CHUNK_TIMEOUT:-1800}
 # gets its own single-file chunk with a longer ceiling.
 HEAVY_FILES="tests/contract/test_off_button_matrix.py"
 HEAVY_TIMEOUT=1800
-PYTEST=/opt/l30/backend/.venv/bin/pytest
+PYTEST=${L30_PYTEST:-/opt/l30/backend/.venv/bin/pytest}
 RESULTS_DIR=$(mktemp -d /tmp/l30-deploy-pytest.XXXXXX)
 FAILED=0
 
