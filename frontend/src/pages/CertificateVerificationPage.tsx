@@ -108,6 +108,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
                 value={certificateNumber}
                 onChange={(e) => setCertificateNumber(e.target.value)}
                 placeholder={t('certificateVerification.enterCertificateNumberEG')}
+                aria-label="Certificate number"
                 className="w-full pl-10 pr-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
@@ -138,7 +139,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-serif text-xl font-bold text-status-success-800 dark:text-status-success-200">Verified</h3>
+                      <h2 className="font-serif text-xl font-bold text-status-success-800 dark:text-status-success-200">Verified</h2>
                       <span aria-label="Verified" className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-status-success-100 dark:bg-status-success-900/40 text-status-success-800 dark:text-status-success-200">
                         <CheckCircle className="w-3.5 h-3.5" /> Verified
                       </span>
@@ -189,7 +190,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
                     <XCircle className="w-8 h-8 text-status-danger-600 dark:text-status-danger-400" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-xl font-bold text-status-danger-800 dark:text-status-danger-200 mb-2">Certificate Not Found</h3>
+                    <h2 className="font-serif text-xl font-bold text-status-danger-800 dark:text-status-danger-200 mb-2">Certificate Not Found</h2>
                     <p className="text-status-danger-700 dark:text-status-danger-300">
                       No certificate found with this number. Please check the number and try again.
                     </p>
@@ -251,7 +252,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
 
         {/* Info Box */}
         <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-lsc-border dark:border-earth-700 p-4">
-          <h4 className="font-medium text-earth-800 dark:text-lsc-rose-light/80 mb-2">About Certificate Verification</h4>
+          <h2 className="font-medium text-earth-800 dark:text-lsc-rose-light/80 mb-2">About Certificate Verification</h2>
           <p className="text-sm text-lsc-rose dark:text-lsc-rose-light">
             Each certificate issued by {branding.library_name} has a unique certificate number.
             Employers, institutions, or other parties can use this page to verify the authenticity

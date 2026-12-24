@@ -255,6 +255,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 <select
                   value={categoryFilter}
                   onChange={(e) => { setCategoryFilter(e.target.value); setPage(1) }}
+                  aria-label={t('aria.knowledgeBase.filterByCategory')}
                   className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="">{t('knowledgeBase.allCategories')}</option>
@@ -265,6 +266,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 <select
                   value={typeFilter}
                   onChange={(e) => { setTypeFilter(e.target.value); setPage(1) }}
+                  aria-label={t('aria.knowledgeBase.filterByType')}
                   className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="">{t('knowledgeBase.allTypes')}</option>
@@ -305,7 +307,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                       </span>
                       <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{CATEGORY_LABEL_KEYS[entry.category] ? t(CATEGORY_LABEL_KEYS[entry.category]!) : entry.category}</span>
                     </div>
-                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-2" title={entry.title}>{entry.title}</h3>
+                    <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-2" title={entry.title}>{entry.title}</h2>
                     {entry.summary && (
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={entry.summary}>{entry.summary}</p>
                     )}
@@ -395,6 +397,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
+                  aria-label={t('aria.knowledgeBase.filterByCategory')}
                   className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="">{t('knowledgeBase.allCategories')}</option>
@@ -492,7 +495,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
         {activeTab === 'read-alikes' && (
           <div role="tabpanel">
             <div className="max-w-xl mx-auto mb-8 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('knowledgeBase.findSimilarBooks')}</h3>
+              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('knowledgeBase.findSimilarBooks')}</h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
                 {t('knowledgeBase.lovedABook')}
               </p>
@@ -555,7 +558,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                             {rec.then_try}
                           </Link>
                         ) : (
-                          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{rec.then_try}</h4>
+                          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{rec.then_try}</h3>
                         )}
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('knowledgeBase.byAuthor', { author: rec.then_try_author })}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{rec.reason}</p>

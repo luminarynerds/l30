@@ -65,7 +65,8 @@
   position: absolute;
   box-sizing: border-box;
   border-radius: 0.25rem;
-  background-color: rgb(var(--accent-rose-rgb, 200 128 128) / 0.15);
+  /* Solid in light mode: the light label text on a 15% tint measured 1.32:1. */
+  background-color: rgb(var(--accent-rose-rgb, 139 94 94));
   color: rgb(240 236 240);
   font-size: 0.75rem;
   font-weight: 600;
@@ -84,6 +85,15 @@
 
 .shelf .book:hover:not(.not-found),
 .shelf .book:focus-visible:not(.not-found) {
+  background-color: rgb(42 37 48);
+}
+
+.dark .shelf .book:not(.not-found) {
+  background-color: rgb(var(--accent-rose-rgb, 200 128 128) / 0.15);
+}
+
+.dark .shelf .book:hover:not(.not-found),
+.dark .shelf .book:focus-visible:not(.not-found) {
   background-color: rgb(var(--accent-rose-rgb, 200 128 128) / 0.3);
 }
 

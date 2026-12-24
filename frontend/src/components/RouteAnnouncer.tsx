@@ -14,6 +14,7 @@ export default function RouteAnnouncer(): React.ReactElement {
   // Title this component last wrote, so a stale auto-title from the previous
   // route is never mistaken for a page-owned title on the next one.
   const lastAutoTitle = useRef<string | null>(null)
+  const lastAutoPage = useRef<string | null>(null)
 
   useEffect(() => {
     const isInitialLoad = isFirstRender.current
@@ -60,11 +61,13 @@ export default function RouteAnnouncer(): React.ReactElement {
           }
         }
         // WCAG 2.4.2: every route gets a descriptive title. Pages that manage
-        // their own title are left alone; everything else gets "<Page> - <Site>".
+        // their own title are left alone; everything else gets "<Page> | <Site>",
+        // the same format usePageTitle and usePageMeta write.
         const autoTitle =
-          pageTitle === 'Home' ? siteName : `${pageTitle} - ${siteName}`
+          pageTitle === 'Home' ? siteName : `${pageTitle} | ${siteName}`
         document.title = autoTitle
         lastAutoTitle.current = autoTitle
+        lastAutoPage.current = pageTitle
       }
 
       // Skip announcing the initial page load — screen readers already
@@ -75,10 +78,23 @@ export default function RouteAnnouncer(): React.ReactElement {
     }, 100)
 
     return () => clearTimeout(timeoutId)
-    // branding.library_name intentionally omitted: re-running on a late
-    // branding fetch would re-title mid-visit; the next navigation picks it up.
+    // branding.library_name intentionally omitted: re-running this effect on a
+    // late branding fetch would move focus and re-announce. The effect below
+    // fixes the title alone.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname])
+
+  // On a fresh visit branding loads after the first route is titled, so that
+  // title carries the fallback name ("Library"). Rewrite it once the real name
+  // arrives, unless the page has since set its own title.
+  useEffect(() => {
+    if (lastAutoTitle.current === null || document.title !== lastAutoTitle.current) return
+    const siteName = branding.library_name?.trim() || 'Library'
+    const autoTitle =
+      lastAutoPage.current === 'Home' ? siteName : `${lastAutoPage.current} | ${siteName}`
+    document.title = autoTitle
+    lastAutoTitle.current = autoTitle
+  }, [branding.library_name])
 
   return (
     <div

@@ -13,6 +13,7 @@ import { useTranslation, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
 import { useBranding } from '@/contexts/BrandingContext'
 import { siteOrigin } from '@/utils/siteOrigin'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { downloadBoardPacketPdf, BoardPacketDownloadError } from '@/api/domains/admin/board-api'
 
 interface BoardMeeting {
@@ -72,6 +73,7 @@ export default function MeetingDetailPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [downloadingPacket, setDownloadingPacket] = useState(false);
   const [packetError, setPacketError] = useState<string | null>(null);
+  usePageTitle(meeting?.title ?? '');
 
   // Signed-in users only: the packet is for staff and current board members.
   const downloadPacket = async () => {
@@ -251,7 +253,7 @@ export default function MeetingDetailPage() {
 
       {/* Print-only packet header */}
       <div className="hidden print:block print:mb-6 print:border-b print:border-lsc-border print:pb-4">
-        <h1 className="text-2xl font-serif font-bold">Meeting Packet</h1>
+        <p className="text-2xl font-serif font-bold">Meeting Packet</p>
         <p className="text-sm text-lsc-dark/70 mt-1">
           {meeting.title} &mdash; {formatDate(meeting.scheduled_date)}
           {meeting.start_time && " at " + formatTime(meeting.start_time)}

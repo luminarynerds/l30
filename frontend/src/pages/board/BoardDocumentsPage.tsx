@@ -24,7 +24,7 @@ export default function BoardDocumentsPage() {
           Back to Board
         </Link>
 
-        <DocumentsSection token={token} userRole={userRole} />
+        <DocumentsSection token={token} userRole={userRole} titleLevel="h1" />
       </PageContainer>
     </div>
   </>

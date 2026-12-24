@@ -9,8 +9,9 @@ import { useEffect } from 'react'
 import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import RouteAnnouncer from '../RouteAnnouncer'
 
+const branding = vi.hoisted(() => ({ library_name: 'Little Schitt Creek Library' }))
 vi.mock('@/contexts/BrandingContext', () => ({
-  useBranding: () => ({ library_name: 'Little Schitt Creek Library' }),
+  useBranding: () => branding,
 }))
 
 function Nav() {
@@ -82,6 +83,27 @@ describe('RouteAnnouncer main-content focus', () => {
 describe('RouteAnnouncer document.title', () => {
   beforeEach(() => {
     document.title = 'Library'
+    branding.library_name = 'Little Schitt Creek Library'
+  })
+
+  it('retitles with the library name once branding loads', async () => {
+    branding.library_name = 'Library'
+    const { rerender } = render(
+      <MemoryRouter initialEntries={['/second']}>
+        <Harness />
+      </MemoryRouter>,
+    )
+    await waitFor(() => expect(document.title).toBe('Second | Library'))
+
+    branding.library_name = 'Little Schitt Creek Library'
+    rerender(
+      <MemoryRouter initialEntries={['/second']}>
+        <Harness />
+      </MemoryRouter>,
+    )
+    await waitFor(() =>
+      expect(document.title).toBe('Second | Little Schitt Creek Library'),
+    )
   })
 
   it('sets a descriptive title on the initial route without announcing', async () => {
@@ -105,7 +127,7 @@ describe('RouteAnnouncer document.title', () => {
     const user = userEvent.setup()
     await user.click(getByText('go'))
     await waitFor(() =>
-      expect(document.title).toBe('Second - Little Schitt Creek Library'),
+      expect(document.title).toBe('Second | Little Schitt Creek Library'),
     )
   })
 
@@ -132,7 +154,7 @@ describe('RouteAnnouncer document.title', () => {
       </MemoryRouter>,
     )
     await waitFor(() =>
-      expect(document.title).toBe('Second - Little Schitt Creek Library'),
+      expect(document.title).toBe('Second | Little Schitt Creek Library'),
     )
     const user = userEvent.setup()
     await user.click(getByText('back-home'))

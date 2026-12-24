@@ -7872,6 +7872,7 @@
     "crossLinkAiToolsLink": "Explore nuestras herramientas de IA",
     "faqHeading": "Las preguntas que nadie hace",
     "faqSubheading": "Las respondemos de todos modos",
+    "faqSearchLabel": "Buscar preguntas",
     "faqSearchPlaceholder": "Buscar preguntas...",
     "faqNoResults": "No se encontraron preguntas coincidentes. Pruebe con otro término de búsqueda.",
     "faqGroupGettingStarted": "Primeros pasos",
@@ -15329,6 +15330,8 @@
       "searchQuestions": "Buscar questions"
     },
     "knowledgeBase": {
+      "filterByCategory": "Filtrar por categoría",
+      "filterByType": "Filtrar por tipo",
       "loadingArticles": "Cargando artículos"
     },
     "languageSwitcher": {
@@ -15483,6 +15486,7 @@
       "refreshReports": "Actualizar informes"
     },
     "rubrics": {
+      "filterByCategory": "Filtrar por categoría",
       "searchRubrics": "Buscar rubrics"
     },
     "selectorDashboard": {

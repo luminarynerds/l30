@@ -127,6 +127,7 @@ export default function BoardCommittees() {
   return (
     <>
     <PageContainer className="py-8">
+      <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">Board Committees</h1>
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <div className="flex items-center gap-2">
@@ -134,6 +135,7 @@ export default function BoardCommittees() {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
+            aria-label="Filter by committee type"
             className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-lg text-sm bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           >
             <option value="">All Types</option>

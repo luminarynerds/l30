@@ -106,6 +106,7 @@ export default function RubricsPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
+              aria-label={t('aria.rubrics.filterByCategory')}
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-rose focus:border-transparent dark:bg-earth-700 dark:text-lsc-cream"
             >
               <option value="">All Categories</option>
@@ -164,9 +165,9 @@ export default function RubricsPage() {
       {!loading && !error && rubrics.length === 0 && (
         <div className="text-center py-12">
           <Scale className="h-16 w-16 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <h2 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             No rubrics found
-          </h3>
+          </h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {search || selectedCategory
               ? 'Try adjusting your filters'
