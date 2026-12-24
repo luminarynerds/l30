@@ -30,37 +30,217 @@ logger = get_logger(__name__)
 # feature_flag is None for always-on pages.
 # Add new pages here when new public routes are created.
 _STATIC_PAGES: list[tuple[str, str, str, list[str], str | None]] = [
-    ("Events", "/events", "Library events, workshops, classes, and programs", ["calendar", "classes", "workshops", "programs", "activities", "things to do"], "events_enabled"),
-    ("Catalog", "/catalog", "Search and browse books, DVDs, and other library materials", ["books", "search", "browse", "borrow", "checkout", "holds", "dvd", "music"], None),
-    ("Digital Resources", "/digital", "Online databases, ebooks, and digital library resources", ["online", "databases", "digital", "resources", "remote access"], None),
-    ("eBooks", "/digital", "Borrow digital books and ebooks", ["ebooks", "kindle", "palace project", "digital books", "download"], None),
-    ("Streaming", "/streaming", "Stream movies, music, and video content", ["movies", "video", "music", "stream", "palace project"], "streaming_enabled"),
-    ("AI Tools", "/ai", "Artificial intelligence tools and resources for library patrons", ["ai", "artificial intelligence", "chatgpt", "chatbot"], "ai_tools_enabled"),
-    ("FAQ", "/faq", "Frequently asked questions about library services", ["faq", "questions", "help", "how to", "information"], None),
-    ("About", "/about/library", f"About {branding.library_name}", ["about", "library", "history", "mission", "hours", "location"], None),
-    ("Contact", "/contact", "Contact the library, hours, and location", ["contact", "address", "phone", "email", "hours", "location", "directions"], None),
-    ("Programs", "/programs", "Reading programs and challenges", ["reading programs", "summer reading", "challenges", "reading logs"], "reading_programs_enabled"),
-    ("Room Booking", "/rooms", "Reserve a meeting room or study room", ["room", "meeting room", "study room", "reserve", "book a room", "conference"], "meeting_rooms_enabled"),
-    ("Makerspace", "/makerspace", "3D printing, equipment, and makerspace workshops", ["makerspace", "3d printing", "laser", "equipment", "workshop", "make"], "makerspace_enabled"),
-    ("WiFi", "/wifi", "Library WiFi access and hotspot information", ["wifi", "internet", "wireless", "hotspot", "network"], None),
-    ("Tech Support", "/tech", "Technology help and support for library patrons", ["tech", "technology", "computer", "help", "support", "printing", "wifi"], None),
-    ("Donate", "/donate", "Donate to the library", ["donate", "donation", "support", "give", "fundraise"], None),
-    ("Get a Library Card", "/card-application", "Apply for a library card", ["library card", "card", "apply", "sign up", "register", "membership"], None),
-    ("Announcements", "/announcements", "Library news and announcements", ["announcements", "news", "updates", "notices"], None),
-    ("Youth Services", "/youth", "Programs and resources for children and teens", ["youth", "kids", "children", "teen", "homework", "after school"], "community_features_enabled"),
-    ("Book Clubs", "/book-clubs", "Library book clubs and reading groups", ["book club", "reading group", "discussion", "group"], "book_clubs_enabled"),
-    ("Interlibrary Loan", "/interlibrary-loan", "Request books from other libraries", ["interlibrary loan", "ill", "request", "borrow from other library"], "ill_enabled"),
-    ("Careers", "/careers", "Job openings at the library", ["careers", "jobs", "employment", "hiring", "work"], None),
-    ("Guides", "/guides", "How-to guides for library services", ["guides", "how to", "tutorial", "instructions", "help"], None),
-    ("Indie Authors", "/indie", "Local and independent author ebooks and audiobooks", ["indie", "independent", "local authors", "self-published"], "indie_platform_enabled"),
-    ("Genealogy", "/genealogy", "Genealogy resources and research help", ["genealogy", "family history", "ancestry", "records", "family tree"], "genealogy_enabled"),
-    ("Business Resources", "/business", "Resources for local businesses and entrepreneurs", ["business", "entrepreneur", "small business", "research", "economic"], None),
-    ("Community Resources", "/community", "Community programs and social services", ["community", "social services", "resources", "nonprofit", "assistance"], "community_features_enabled"),
-    ("Ask a Librarian", "/ask-librarian", "Get help from a librarian", ["ask", "librarian", "reference", "help", "question", "research help"], None),
+    (
+        "Events",
+        "/events",
+        "Library events, workshops, classes, and programs",
+        ["calendar", "classes", "workshops", "programs", "activities", "things to do"],
+        "events_enabled",
+    ),
+    (
+        "Catalog",
+        "/catalog",
+        "Search and browse books, DVDs, and other library materials",
+        ["books", "search", "browse", "borrow", "checkout", "holds", "dvd", "music"],
+        None,
+    ),
+    (
+        "Digital Resources",
+        "/digital",
+        "Online databases, ebooks, and digital library resources",
+        ["online", "databases", "digital", "resources", "remote access"],
+        None,
+    ),
+    (
+        "eBooks",
+        "/digital",
+        "Borrow digital books and ebooks",
+        ["ebooks", "kindle", "palace project", "digital books", "download"],
+        None,
+    ),
+    (
+        "Streaming",
+        "/streaming",
+        "Stream movies, music, and video content",
+        ["movies", "video", "music", "stream", "palace project"],
+        "streaming_enabled",
+    ),
+    (
+        "AI Tools",
+        "/ai",
+        "Artificial intelligence tools and resources for library patrons",
+        ["ai", "artificial intelligence", "chatgpt", "chatbot"],
+        "ai_tools_enabled",
+    ),
+    (
+        "FAQ",
+        "/faq",
+        "Frequently asked questions about library services",
+        ["faq", "questions", "help", "how to", "information"],
+        None,
+    ),
+    (
+        "About",
+        "/about/library",
+        f"About {branding.library_name}",
+        ["about", "library", "history", "mission", "hours", "location"],
+        None,
+    ),
+    (
+        "Contact",
+        "/contact",
+        "Contact the library, hours, and location",
+        ["contact", "address", "phone", "email", "hours", "location", "directions"],
+        None,
+    ),
+    (
+        "Programs",
+        "/programs",
+        "Reading programs and challenges",
+        ["reading programs", "summer reading", "challenges", "reading logs"],
+        "reading_programs_enabled",
+    ),
+    (
+        "Room Booking",
+        "/rooms",
+        "Reserve a meeting room or study room",
+        ["room", "meeting room", "study room", "reserve", "book a room", "conference"],
+        "meeting_rooms_enabled",
+    ),
+    (
+        "Makerspace",
+        "/makerspace",
+        "3D printing, equipment, and makerspace workshops",
+        ["makerspace", "3d printing", "laser", "equipment", "workshop", "make"],
+        "makerspace_enabled",
+    ),
+    (
+        "WiFi",
+        "/wifi",
+        "Library WiFi access and hotspot information",
+        ["wifi", "internet", "wireless", "hotspot", "network"],
+        None,
+    ),
+    (
+        "Tech Support",
+        "/tech",
+        "Technology help and support for library patrons",
+        ["tech", "technology", "computer", "help", "support", "printing", "wifi"],
+        None,
+    ),
+    (
+        "Donate",
+        "/donate",
+        "Donate to the library",
+        ["donate", "donation", "support", "give", "fundraise"],
+        None,
+    ),
+    (
+        "Get a Library Card",
+        "/card-application",
+        "Apply for a library card",
+        ["library card", "card", "apply", "sign up", "register", "membership"],
+        None,
+    ),
+    (
+        "Announcements",
+        "/announcements",
+        "Library news and announcements",
+        ["announcements", "news", "updates", "notices"],
+        None,
+    ),
+    (
+        "Youth Services",
+        "/youth",
+        "Programs and resources for children and teens",
+        ["youth", "kids", "children", "teen", "homework", "after school"],
+        "community_features_enabled",
+    ),
+    (
+        "Book Clubs",
+        "/book-clubs",
+        "Library book clubs and reading groups",
+        ["book club", "reading group", "discussion", "group"],
+        "book_clubs_enabled",
+    ),
+    (
+        "Interlibrary Loan",
+        "/interlibrary-loan",
+        "Request books from other libraries",
+        ["interlibrary loan", "ill", "request", "borrow from other library"],
+        "ill_enabled",
+    ),
+    (
+        "Careers",
+        "/careers",
+        "Job openings at the library",
+        ["careers", "jobs", "employment", "hiring", "work"],
+        None,
+    ),
+    (
+        "Guides",
+        "/guides",
+        "How-to guides for library services",
+        ["guides", "how to", "tutorial", "instructions", "help"],
+        None,
+    ),
+    (
+        "Indie Authors",
+        "/indie",
+        "Local and independent author ebooks and audiobooks",
+        ["indie", "independent", "local authors", "self-published"],
+        "indie_platform_enabled",
+    ),
+    (
+        "Genealogy",
+        "/genealogy",
+        "Genealogy resources and research help",
+        ["genealogy", "family history", "ancestry", "records", "family tree"],
+        "genealogy_enabled",
+    ),
+    (
+        "Business Resources",
+        "/business",
+        "Resources for local businesses and entrepreneurs",
+        ["business", "entrepreneur", "small business", "research", "economic"],
+        None,
+    ),
+    (
+        "Community Resources",
+        "/community",
+        "Community programs and social services",
+        ["community", "social services", "resources", "nonprofit", "assistance"],
+        "community_features_enabled",
+    ),
+    (
+        "Ask a Librarian",
+        "/ask-librarian",
+        "Get help from a librarian",
+        ["ask", "librarian", "reference", "help", "question", "research help"],
+        None,
+    ),
     ("Privacy Policy", "/privacy", "Library privacy policy", ["privacy", "data", "policy"], None),
-    ("Strategic Plan", "/strategic-plan", "Library strategic plan and goals", ["strategic plan", "goals", "mission", "future"], "strategic_planning_enabled"),
-    ("Reading Challenge", "/reading-challenge", "Reading challenges and gamification", ["reading challenge", "gamification", "badges", "achievements"], "gamification_enabled"),
-    ("Learning Paths", "/learning-paths", "Structured learning paths and courses", ["learning", "courses", "education", "training", "skills"], "learning_platform_enabled"),
+    (
+        "Strategic Plan",
+        "/strategic-plan",
+        "Library strategic plan and goals",
+        ["strategic plan", "goals", "mission", "future"],
+        "strategic_planning_enabled",
+    ),
+    (
+        "Reading Challenge",
+        "/reading-challenge",
+        "Reading challenges and gamification",
+        ["reading challenge", "gamification", "badges", "achievements"],
+        "gamification_enabled",
+    ),
+    (
+        "Learning Paths",
+        "/learning-paths",
+        "Structured learning paths and courses",
+        ["learning", "courses", "education", "training", "skills"],
+        "learning_platform_enabled",
+    ),
 ]
 
 # Caps the popularity contribution to score so a popular item can't drown out
@@ -71,7 +251,6 @@ _POPULARITY_CAP = 0.4
 
 @dataclass
 class SiteSearchResult:
-
     id: str
     entity_type: str
     title: str
@@ -94,7 +273,6 @@ class SiteSearchResult:
 
 @dataclass
 class SiteSearchResponse:
-
     query: str
     total_results: int
     results: list[SiteSearchResult]
@@ -132,14 +310,24 @@ def _decode_cursor(cursor: str | None) -> tuple[float, str] | None:
         raw = base64.urlsafe_b64decode((cursor + padding).encode()).decode()
         data = json.loads(raw)
         return float(data["s"]), str(data["id"])
-    except (binascii.Error, json.JSONDecodeError, UnicodeDecodeError, ValueError, TypeError, KeyError) as exc:
+    except (
+        binascii.Error,
+        json.JSONDecodeError,
+        UnicodeDecodeError,
+        ValueError,
+        TypeError,
+        KeyError,
+    ) as exc:
         fingerprint = f"len={len(cursor)} prefix={cursor[:8]!r}"
-        logger.warning("Malformed site-search cursor (%s): %s; falling back to page 1", type(exc).__name__, fingerprint)
+        logger.warning(
+            "Malformed site-search cursor (%s): %s; falling back to page 1",
+            type(exc).__name__,
+            fingerprint,
+        )
         return None
 
 
 class SiteSearchService:
-
     def __init__(self, db: AsyncSession):
         self.db = db
         # Default False when the engine is not bound yet: the FTS branch issues
@@ -237,9 +425,7 @@ class SiteSearchService:
             if paginated:
                 last = paginated[-1]
                 # has_more if any item ranks strictly after the last returned item
-                has_more = any(
-                    (-i.score, i.id) > (-last.score, last.id) for i in deduped
-                )
+                has_more = any((-i.score, i.id) > (-last.score, last.id) for i in deduped)
             next_cursor = (
                 _encode_cursor(paginated[-1].score, paginated[-1].id)
                 if paginated and has_more
@@ -248,7 +434,7 @@ class SiteSearchService:
             response_page = page
         else:
             offset = (page - 1) * per_page
-            paginated = deduped[offset: offset + per_page]
+            paginated = deduped[offset : offset + per_page]
             has_more = total > (offset + per_page)
             next_cursor = (
                 _encode_cursor(paginated[-1].score, paginated[-1].id)
@@ -264,9 +450,7 @@ class SiteSearchService:
             if suggestion and suggestion == analytics.normalize_query(query):
                 suggestion = None
 
-        await analytics.log_query(
-            self.db, query=query, result_count=total, user_id=user_id
-        )
+        await analytics.log_query(self.db, query=query, result_count=total, user_id=user_id)
 
         return SiteSearchResponse(
             query=query,
@@ -284,29 +468,31 @@ class SiteSearchService:
         q = query.lower()
         results = []
         for title, url, description, keywords, feature_flag in _STATIC_PAGES:
-            if feature_flag and not await OrganizationFeaturesService.is_feature_enabled(self.db, feature_flag):
+            if feature_flag and not await OrganizationFeaturesService.is_feature_enabled(
+                self.db, feature_flag
+            ):
                 continue
             title_lower = title.lower()
             desc_lower = description.lower()
-            matched = (
-                q in title_lower
-                or q in desc_lower
-                or any(q in kw for kw in keywords)
-            )
+            matched = q in title_lower or q in desc_lower or any(q in kw for kw in keywords)
             if matched:
                 score = 1.0 if q == title_lower else 0.9
-                results.append(SiteSearchResult(
-                    id=f"page:{url}",
-                    entity_type="page",
-                    title=title,
-                    snippet=description,
-                    url=url,
-                    score=score,
-                    source="pages",
-                ))
+                results.append(
+                    SiteSearchResult(
+                        id=f"page:{url}",
+                        entity_type="page",
+                        title=title,
+                        snippet=description,
+                        url=url,
+                        score=score,
+                        source="pages",
+                    )
+                )
         return results
 
-    async def _search_catalog(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
+    async def _search_catalog(
+        self, search_term: str, query: str, *, limit: int
+    ) -> list[SiteSearchResult]:
         if self._is_postgres:
             try:
                 results = await self._search_catalog_fts(query, limit=limit)
@@ -361,7 +547,9 @@ class SiteSearchService:
 
         return results
 
-    async def _search_catalog_ilike(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
+    async def _search_catalog_ilike(
+        self, search_term: str, query: str, *, limit: int
+    ) -> list[SiteSearchResult]:
         stmt = (
             select(
                 CatalogItem.id,
@@ -414,6 +602,7 @@ class SiteSearchService:
             return []
         try:
             from .metislib_client import get_metislib_client
+
             client = get_metislib_client()
             data = await client.search_catalog(query=query, per_page=limit)
             items = data.get("items", [])
@@ -440,16 +629,12 @@ class SiteSearchService:
             )
         return results
 
-    async def _search_events(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
+    async def _search_events(
+        self, search_term: str, query: str, *, limit: int
+    ) -> list[SiteSearchResult]:
         now = datetime.now(timezone.utc)
         stmt = (
-            select(
-                Event.id,
-                Event.title,
-                Event.description,
-                Event.location,
-                Event.start_time
-            )
+            select(Event.id, Event.title, Event.description, Event.location, Event.start_time)
             .where(
                 and_(
                     Event.is_published.is_(True),
@@ -485,14 +670,12 @@ class SiteSearchService:
             )
         return results
 
-    async def _search_announcements(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
+    async def _search_announcements(
+        self, search_term: str, query: str, *, limit: int
+    ) -> list[SiteSearchResult]:
         now = datetime.now(timezone.utc)
         stmt = (
-            select(
-                Announcement.id,
-                Announcement.title,
-                Announcement.content
-            )
+            select(Announcement.id, Announcement.title, Announcement.content)
             .where(
                 and_(
                     Announcement.active.is_(True),

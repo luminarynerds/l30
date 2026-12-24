@@ -45,8 +45,13 @@ def _make_result(
     source: str = "test",
 ) -> SiteSearchResult:
     return SiteSearchResult(
-        id=id, entity_type=entity_type, title=title, snippet=None,
-        url=url, score=score, source=source,
+        id=id,
+        entity_type=entity_type,
+        title=title,
+        snippet=None,
+        url=url,
+        score=score,
+        source=source,
     )
 
 
@@ -54,8 +59,11 @@ def _patch_subs(service, **overrides):
     """Patch every _search_* method. Returns an ExitStack context manager.
     Pass keyword overrides to provide non-empty results for specific subs."""
     defaults = {
-        "_search_catalog": [], "_search_ebooks": [], "_search_events": [],
-        "_search_announcements": [], "_search_pages": [],
+        "_search_catalog": [],
+        "_search_ebooks": [],
+        "_search_events": [],
+        "_search_announcements": [],
+        "_search_pages": [],
     }
     defaults.update(overrides)
     stack = ExitStack()
@@ -68,18 +76,23 @@ def _patch_subs(service, **overrides):
 def patched_analytics():
     """Stub analytics + feature flags: no CTR boosts, no did-you-mean,
     all feature flags ON, log_query is a no-op."""
-    with patch(
-        "app.services.site_search_service.analytics.ctr_boosts_for_query",
-        AsyncMock(return_value={}),
-    ), patch(
-        "app.services.site_search_service.analytics.did_you_mean",
-        AsyncMock(return_value=None),
-    ), patch(
-        "app.services.site_search_service.analytics.log_query",
-        AsyncMock(return_value=None),
-    ), patch(
-        "app.services.site_search_service.OrganizationFeaturesService.is_feature_enabled",
-        AsyncMock(return_value=True),
+    with (
+        patch(
+            "app.services.site_search_service.analytics.ctr_boosts_for_query",
+            AsyncMock(return_value={}),
+        ),
+        patch(
+            "app.services.site_search_service.analytics.did_you_mean",
+            AsyncMock(return_value=None),
+        ),
+        patch(
+            "app.services.site_search_service.analytics.log_query",
+            AsyncMock(return_value=None),
+        ),
+        patch(
+            "app.services.site_search_service.OrganizationFeaturesService.is_feature_enabled",
+            AsyncMock(return_value=True),
+        ),
     ):
         yield
 
@@ -131,9 +144,7 @@ class TestEbookDedup:
         assert titles == {"Alpha Book", "Beta Book"}
 
     @pytest.mark.asyncio
-    async def test_non_ebook_results_not_deduped_by_title(
-        self, service, patched_analytics
-    ):
+    async def test_non_ebook_results_not_deduped_by_title(self, service, patched_analytics):
         """Catalog dedup is intentionally NOT in this pipeline. Two catalog
         items with the same title must both survive."""
         a = _make_result("catalog:1", "catalog", "Same Title", 0.85)
@@ -143,15 +154,11 @@ class TestEbookDedup:
         assert len([r for r in response.results if r.entity_type == "catalog"]) == 2
 
     @pytest.mark.asyncio
-    async def test_catalog_and_ebook_same_title_both_kept(
-        self, service, patched_analytics
-    ):
+    async def test_catalog_and_ebook_same_title_both_kept(self, service, patched_analytics):
         """Different entity_types with the same title are NOT cross-deduped."""
         cat = _make_result("catalog:1", "catalog", "The Garden", 0.85)
         ebk = _make_result("ebook:99", "ebook", "The Garden", 0.90)
-        with _patch_subs(
-            service, _search_catalog=[cat], _search_ebooks=[ebk]
-        ):
+        with _patch_subs(service, _search_catalog=[cat], _search_ebooks=[ebk]):
             response = await service.search("garden")
         assert sorted(r.entity_type for r in response.results) == ["catalog", "ebook"]
 
@@ -176,8 +183,11 @@ class TestSearchCatalogIlike:
     @pytest.mark.asyncio
     async def test_returns_cataloged_item_with_expected_shape(self, service, mock_db):
         row = _row(
-            id=42, title="The Hobbit", author="J.R.R. Tolkien",
-            description="There and back again.", total_checkouts=100,
+            id=42,
+            title="The Hobbit",
+            author="J.R.R. Tolkien",
+            description="There and back again.",
+            total_checkouts=100,
         )
         mock_db.execute = _execute_returning([row])
 
@@ -202,18 +212,27 @@ class TestSearchEbooks:
     @pytest.mark.asyncio
     async def test_returns_metislib_items_when_enabled(self, service):
         fake_client = MagicMock()
-        fake_client.search_catalog = AsyncMock(return_value={
-            "items": [{
-                "id": 7, "title": "Indie Book",
-                "author_name": "Author Name", "description": "An indie ebook.",
-            }]
-        })
-        with patch(
-            "app.services.site_search_service.get_settings",
-            return_value=MagicMock(metislib_enabled=True),
-        ), patch(
-            "app.services.metislib_client.get_metislib_client",
-            return_value=fake_client,
+        fake_client.search_catalog = AsyncMock(
+            return_value={
+                "items": [
+                    {
+                        "id": 7,
+                        "title": "Indie Book",
+                        "author_name": "Author Name",
+                        "description": "An indie ebook.",
+                    }
+                ]
+            }
+        )
+        with (
+            patch(
+                "app.services.site_search_service.get_settings",
+                return_value=MagicMock(metislib_enabled=True),
+            ),
+            patch(
+                "app.services.metislib_client.get_metislib_client",
+                return_value=fake_client,
+            ),
         ):
             results = await service._search_ebooks("indie", limit=10)
 
@@ -237,12 +256,15 @@ class TestSearchEbooks:
     async def test_returns_empty_when_metislib_client_errors(self, service):
         fake_client = MagicMock()
         fake_client.search_catalog = AsyncMock(side_effect=RuntimeError("boom"))
-        with patch(
-            "app.services.site_search_service.get_settings",
-            return_value=MagicMock(metislib_enabled=True),
-        ), patch(
-            "app.services.metislib_client.get_metislib_client",
-            return_value=fake_client,
+        with (
+            patch(
+                "app.services.site_search_service.get_settings",
+                return_value=MagicMock(metislib_enabled=True),
+            ),
+            patch(
+                "app.services.metislib_client.get_metislib_client",
+                return_value=fake_client,
+            ),
         ):
             assert await service._search_ebooks("anything", limit=10) == []
 
@@ -251,8 +273,11 @@ class TestSearchEvents:
     @pytest.mark.asyncio
     async def test_returns_published_future_event(self, service, mock_db):
         row = _row(
-            id=11, title="Book Club", description="Monthly book club.",
-            location="Main Branch", start_time=None,
+            id=11,
+            title="Book Club",
+            description="Monthly book club.",
+            location="Main Branch",
+            start_time=None,
         )
         mock_db.execute = _execute_returning([row])
 
@@ -296,8 +321,10 @@ class TestSearchPages:
     @pytest.mark.asyncio
     async def test_flagged_page_hidden_when_feature_disabled(self, service):
         """events_enabled=False must hide the /events page."""
+
         async def feature(_db, name):
             return name != "events_enabled"
+
         with patch(
             "app.services.site_search_service.OrganizationFeaturesService.is_feature_enabled",
             side_effect=feature,
@@ -321,9 +348,7 @@ class TestSearchOrchestrator:
         assert response.has_more is False
 
     @pytest.mark.asyncio
-    async def test_results_ranked_by_score_descending(
-        self, service, patched_analytics
-    ):
+    async def test_results_ranked_by_score_descending(self, service, patched_analytics):
         low = _make_result("announcement:1", "announcement", "Low", 0.55)
         mid = _make_result("event:1", "event", "Mid", 0.70)
         high = _make_result("catalog:1", "catalog", "High", 0.95)
@@ -341,10 +366,7 @@ class TestSearchOrchestrator:
 
     @pytest.mark.asyncio
     async def test_per_page_caps_results(self, service, patched_analytics):
-        many = [
-            _make_result(f"catalog:{i}", "catalog", f"T{i}", 0.9 - i * 0.01)
-            for i in range(10)
-        ]
+        many = [_make_result(f"catalog:{i}", "catalog", f"T{i}", 0.9 - i * 0.01) for i in range(10)]
         with _patch_subs(service, _search_catalog=many):
             response = await service.search("t", per_page=3)
         assert len(response.results) == 3
@@ -366,9 +388,7 @@ class TestSearchOrchestrator:
         assert response.facets.get("event") == 1
 
     @pytest.mark.asyncio
-    async def test_entity_type_filter_narrows_results(
-        self, service, patched_analytics
-    ):
+    async def test_entity_type_filter_narrows_results(self, service, patched_analytics):
         """entity_types filter drops other types but facets are computed
         BEFORE filtering so dropped buckets still report counts."""
         with _patch_subs(
@@ -389,23 +409,29 @@ class TestFeatureFlagGating:
     async def test_events_skipped_when_flag_disabled(self, service):
         """events_enabled=False: orchestrator must NOT call _search_events."""
         events_mock = AsyncMock(return_value=[])
-        with patch(
-            "app.services.site_search_service.OrganizationFeaturesService.is_feature_enabled",
-            AsyncMock(return_value=False),
-        ), patch(
-            "app.services.site_search_service.analytics.ctr_boosts_for_query",
-            AsyncMock(return_value={}),
-        ), patch(
-            "app.services.site_search_service.analytics.did_you_mean",
-            AsyncMock(return_value=None),
-        ), patch(
-            "app.services.site_search_service.analytics.log_query",
-            AsyncMock(return_value=None),
-        ), patch.object(service, "_search_catalog", AsyncMock(return_value=[])
-        ), patch.object(service, "_search_ebooks", AsyncMock(return_value=[])
-        ), patch.object(service, "_search_events", events_mock
-        ), patch.object(service, "_search_announcements", AsyncMock(return_value=[])
-        ), patch.object(service, "_search_pages", AsyncMock(return_value=[])):
+        with (
+            patch(
+                "app.services.site_search_service.OrganizationFeaturesService.is_feature_enabled",
+                AsyncMock(return_value=False),
+            ),
+            patch(
+                "app.services.site_search_service.analytics.ctr_boosts_for_query",
+                AsyncMock(return_value={}),
+            ),
+            patch(
+                "app.services.site_search_service.analytics.did_you_mean",
+                AsyncMock(return_value=None),
+            ),
+            patch(
+                "app.services.site_search_service.analytics.log_query",
+                AsyncMock(return_value=None),
+            ),
+            patch.object(service, "_search_catalog", AsyncMock(return_value=[])),
+            patch.object(service, "_search_ebooks", AsyncMock(return_value=[])),
+            patch.object(service, "_search_events", events_mock),
+            patch.object(service, "_search_announcements", AsyncMock(return_value=[])),
+            patch.object(service, "_search_pages", AsyncMock(return_value=[])),
+        ):
             await service.search("anything")
         events_mock.assert_not_called()
 
@@ -442,8 +468,7 @@ class TestDecodeCursor:
 
         assert result is None
         assert any(
-            r.levelno == logging.WARNING and "cursor" in r.message.lower()
-            for r in caplog.records
+            r.levelno == logging.WARNING and "cursor" in r.message.lower() for r in caplog.records
         ), f"expected a warning mentioning cursor, got: {[r.message for r in caplog.records]}"
 
     def test_valid_base64_invalid_json_returns_none_and_logs(self, caplog):
@@ -466,14 +491,18 @@ class TestDecodeCursor:
         import logging
         from app.services.site_search_service import _decode_cursor
 
-        wrong_shape = base64.urlsafe_b64encode(
-            json.dumps({"unrelated": "field"}).encode()
-        ).decode().rstrip("=")
+        wrong_shape = (
+            base64.urlsafe_b64encode(json.dumps({"unrelated": "field"}).encode())
+            .decode()
+            .rstrip("=")
+        )
 
         with caplog.at_level(logging.WARNING, logger="app.services.site_search_service"):
             result = _decode_cursor(wrong_shape)
 
         assert result is None
+
+
 # ---- Body-length-aware scoring ----
 
 
@@ -499,8 +528,7 @@ class TestScoreText:
         long_score = _score_text(query, title="Unrelated", body=long_body)
 
         assert short_score > long_score, (
-            f"short body ({short_score}) must outscore long body "
-            f"({long_score}) on substring hit"
+            f"short body ({short_score}) must outscore long body ({long_score}) on substring hit"
         )
 
     def test_title_match_still_dominates_any_body_match(self):
@@ -509,9 +537,7 @@ class TestScoreText:
         query = "garden"
         title_substring = _score_text(query, title="The Garden Path", body=None)
         body_short = _score_text(query, title="Unrelated", body="A garden here.")
-        body_huge = _score_text(
-            query, title="Unrelated", body="garden " + ("x " * 10_000)
-        )
+        body_huge = _score_text(query, title="Unrelated", body="garden " + ("x " * 10_000))
 
         assert title_substring >= 0.7
         assert title_substring > body_short
@@ -528,7 +554,6 @@ class TestScoreText:
         no_match_score = _score_text(query, title="Unrelated", body=no_match_body)
 
         assert hit_score > no_match_score
-
 
 
 # ---- _is_postgres dialect detection ----
