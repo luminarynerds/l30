@@ -231,7 +231,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
             </Link>
             <a
               href="https://metislib.org/author/register"
-              className="px-6 py-3 border-2 border-lsc-rose text-lsc-rose rounded-xl font-medium hover:bg-lsc-rose/10 flex items-center gap-2"
+              className="px-6 py-3 border-2 border-lsc-rose text-lsc-rose rounded-xl font-medium hover:bg-lsc-rose/10 hover:text-lsc-rose-dark dark:hover:text-lsc-rose flex items-center gap-2"
             >
               <User className="w-5 h-5" aria-hidden="true" />
               Become an Author on MetisLib
