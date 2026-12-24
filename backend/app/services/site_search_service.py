@@ -108,13 +108,6 @@ _STATIC_PAGES: list[tuple[str, str, str, list[str], str | None]] = [
         "meeting_rooms_enabled",
     ),
     (
-        "Makerspace",
-        "/makerspace",
-        "3D printing, equipment, and makerspace workshops",
-        ["makerspace", "3d printing", "laser", "equipment", "workshop", "make"],
-        "makerspace_enabled",
-    ),
-    (
         "WiFi",
         "/wifi",
         "Library WiFi access and hotspot information",

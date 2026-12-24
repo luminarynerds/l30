@@ -586,3 +586,11 @@ class TestIsPostgres:
         db.bind.dialect.name = "sqlite"
         service = SiteSearchService(db)
         assert service._is_postgres is False
+
+
+def test_static_pages_skip_the_removed_public_makerspace_page():
+    # The patron /makerspace page was removed on 2026-06-10; the route renders
+    # Page not found, so search must not offer it.
+    from app.services.site_search_service import _STATIC_PAGES
+
+    assert "/makerspace" not in {url for _, url, _, _, _ in _STATIC_PAGES}
