@@ -19,6 +19,7 @@ DRY_RUN=
 SKIP_TESTS=
 ENV_FILE=/opt/l30/.env
 CRITICAL_NET=l30_l30_network
+UV=${UV:-/root/.local/bin/uv}
 while [ $# -gt 0 ]; do
     case "$1" in
         --tree) TREE="$2"; shift 2 ;;
@@ -52,7 +53,7 @@ if [ -n "$DRY_RUN" ]; then
     if [ -n "$SKIP_TESTS" ]; then
         echo "[dry-run] would: SKIP pytest gate (--skip-tests)"
     else
-        echo "[dry-run] would: full pytest suite in $TREE/backend (host venv, l30_test, serial)"
+        echo "[dry-run] would: uv sync --frozen into $TREE/.gate-venv, then full pytest suite in $TREE/backend (l30_test, serial)"
     fi
 elif [ -n "$SKIP_TESTS" ]; then
     echo "deploy-backend: WARNING -- pytest gate SKIPPED (--skip-tests)" >&2
@@ -76,6 +77,18 @@ else
         echo "Verify the suite another way, then use --skip-tests if genuinely necessary." >&2
         exit 1
     fi
+    # Test with the package versions the image installs (backend/uv.lock), not
+    # the long-lived host venv, which had drifted months behind the image when
+    # the image pulled sentry-sdk 3.x that the gate never saw (2026-12-24).
+    # The venv sits at the tree root, outside the backend/ build context, and
+    # is not named .venv (worktrees symlink .venv to the shared host venv).
+    # The rerank extra (torch) is left out, as it was in the host venv.
+    GATE_VENV="$TREE/.gate-venv"
+    if ! UV_PROJECT_ENVIRONMENT="$GATE_VENV" "$UV" sync --frozen --quiet \
+            --project "$TREE/backend" --python 3.12; then
+        echo "deploy-backend: could not build the gate venv from backend/uv.lock; refusing to deploy ungated." >&2
+        exit 1
+    fi
     # PYTHONPATH pins `app` to the tree under deploy (matters for --tree
     # worktree deploys); PII_ENCRYPTION_ENABLED=false lets a worktree without
     # .env import Settings. Chunked (not one big invocation): a single
@@ -88,6 +101,7 @@ else
     ( cd "$TREE/backend" && \
       flock -w 7200 /tmp/l30_test_db.lock \
       env PYTHONPATH="$TREE/backend" PII_ENCRYPTION_ENABLED=false \
+          L30_PYTEST="$GATE_VENV/bin/pytest" \
           DATABASE_URL="postgresql+asyncpg://l30:${_PGPW}@127.0.0.1:5435/l30_library" \
           REDIS_URL="redis://:${_ENC}@127.0.0.1:${_RPORT}/1" \
           sh "$SCRIPT_DIR/lib/run-pytest-chunked.sh" \

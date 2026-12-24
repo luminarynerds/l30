@@ -13,18 +13,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy ALL source files BEFORE pip install (critical for editable installs)
 # If we only copy pyproject.toml, pip will build from an empty directory
 # and won't include the actual package source code
-COPY pyproject.toml .
+COPY pyproject.toml uv.lock ./
 COPY app/ ./app/
 
-# Build wheels for faster installation
-# Install hatchling for the build backend specified in pyproject.toml
-# The CPU PyTorch index keeps torch's footprint to ~200MB instead of the
-# default 2GB+ CUDA wheel. The [rerank] extra pulls torch + sentence-
-# transformers in for the catalog cross-encoder reranker.
+# Install exactly the versions pinned in uv.lock, with their hashes, then the
+# project itself without dependencies. Resolving pyproject's open ranges at
+# build time pulled sentry-sdk 3.x on 2026-12-23 and crash-looped prod.
+# torch comes from the CPU PyTorch index (set in pyproject's [tool.uv]), which
+# keeps it to ~200MB instead of the 2GB+ CUDA wheel. The [rerank] extra pulls
+# torch + sentence-transformers in for the catalog cross-encoder reranker.
 RUN pip install --user --no-cache-dir --upgrade pip setuptools wheel hatchling && \
-    pip install --user --no-cache-dir \
+    pip install --no-cache-dir uv==0.10.10 && \
+    uv export --frozen --no-dev --extra rerank --no-emit-project -o /tmp/requirements.lock.txt && \
+    pip install --user --no-cache-dir --require-hashes \
         --extra-index-url https://download.pytorch.org/whl/cpu \
-        ".[rerank]"
+        -r /tmp/requirements.lock.txt && \
+    pip install --user --no-cache-dir --no-deps .
 
 # Reranker weights are NOT baked into the image. They live in the
 # l30-models named volume (mounted at /app/models by docker-compose) so
