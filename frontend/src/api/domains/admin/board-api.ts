@@ -4,6 +4,7 @@
  */
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../../../utils/tokenStore'
+import { API_BASE } from '@/api/types'
 
 import type {
   BoardMember,
@@ -760,4 +761,24 @@ export async function removePostingLocation(
     }
     throw error
   }
+}
+
+/** Thrown by downloadBoardPacketPdf with the HTTP status the server sent. */
+export class BoardPacketDownloadError extends Error {
+  constructor(public status: number) {
+    super(`Board packet download failed (${status})`)
+  }
+}
+
+/**
+ * Board packet PDF. The endpoint takes a Bearer token (staff or a current
+ * board member), so it has to be fetched; a plain link always gets 401.
+ */
+export async function downloadBoardPacketPdf(meetingId: number | string): Promise<Blob> {
+  const token = getAccessToken()
+  const res = await fetch(`${API_BASE}/board/meetings/${meetingId}/packet/pdf`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!res.ok) throw new BoardPacketDownloadError(res.status)
+  return res.blob()
 }

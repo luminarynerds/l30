@@ -12,6 +12,8 @@ import { API_BASE } from '@/api/types'
 import { useTranslation, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
 import { useBranding } from '@/contexts/BrandingContext'
+import { siteOrigin } from '@/utils/siteOrigin'
+import { downloadBoardPacketPdf, BoardPacketDownloadError } from '@/api/domains/admin/board-api'
 
 interface BoardMeeting {
   id: number;
@@ -68,6 +70,32 @@ export default function MeetingDetailPage() {
   const [generatingBrief, setGeneratingBrief] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [downloadingPacket, setDownloadingPacket] = useState(false);
+  const [packetError, setPacketError] = useState<string | null>(null);
+
+  // Signed-in users only: the packet is for staff and current board members.
+  const downloadPacket = async () => {
+    if (!meetingId) return;
+    setPacketError(null);
+    setDownloadingPacket(true);
+    try {
+      const url = URL.createObjectURL(await downloadBoardPacketPdf(meetingId));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `board-packet-meeting-${meetingId}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      const status = err instanceof BoardPacketDownloadError ? err.status : 0;
+      setPacketError(
+        status === 401 ? "Your session has ended. Sign in again to download the board packet."
+          : status === 403 ? "Board packets are available to board members and library staff."
+            : "The board packet could not be downloaded. Please try again.",
+      );
+    } finally {
+      setDownloadingPacket(false);
+    }
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -144,7 +172,7 @@ export default function MeetingDetailPage() {
       organizer: {
         "@type": "GovernmentOrganization",
         name: branding.library_name,
-        url: branding.domain || window.location.origin,
+        url: siteOrigin(branding.domain),
       },
     };
     if (location) jsonLd.location = location;
@@ -434,15 +462,24 @@ export default function MeetingDetailPage() {
           <nav aria-label="Meeting resources" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
             <div className="space-y-3">
-              <a
-                href={`${API_BASE}/board/meetings/${meetingId}/packet/pdf`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2.5 bg-lsc-rose text-white rounded-xl text-sm font-semibold hover:bg-lsc-rose/90 transition-colors"
-              >
-                <Download className="w-4 h-4" />
-                Download Board Packet
-              </a>
+              {isAuthenticated && (
+                <>
+                  <button
+                    type="button"
+                    onClick={downloadPacket}
+                    disabled={downloadingPacket}
+                    className="w-full flex items-center gap-2 px-4 py-2.5 bg-lsc-rose text-white rounded-xl text-sm font-semibold hover:bg-lsc-rose/90 transition-colors disabled:opacity-70"
+                  >
+                    {downloadingPacket
+                      ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
+                      : <Download className="w-4 h-4" aria-hidden="true" />}
+                    {downloadingPacket ? "Preparing Board Packet..." : "Download Board Packet"}
+                  </button>
+                  {packetError && (
+                    <p role="alert" className="text-sm text-status-danger-700 dark:text-status-danger-300">{packetError}</p>
+                  )}
+                </>
+              )}
               <Link to="/board/documents" className="block text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline">
                 View Meeting Documents
               </Link>

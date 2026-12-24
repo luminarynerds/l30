@@ -31,7 +31,6 @@ export const STATIC_SITE_SEARCH_INDEX: StaticSiteSearchEntry[] = [
   { id: 'ai-how-it-works', title: 'How AI works at L30', snippet: 'Policy, the eight-criteria rubric, hardware, system prompts, and the wrongness log.', url: '/ai/how-it-works', keywords: ['ai', 'policy', 'rubric', 'transparency', 'receipts', 'hardware', 'philosophy', 'wrongness'] },
   { id: 'databases', title: 'Research Databases', snippet: 'Academic and research database access.', url: '/databases', keywords: ['databases', 'research', 'journals'] },
   { id: 'genealogy', title: 'Genealogy', snippet: 'Family history and genealogy research resources.', url: '/genealogy', keywords: ['genealogy', 'family history', 'archives'] },
-  { id: 'makerspace', title: 'Makerspace', snippet: 'Create, build, and learn with makerspace tools.', url: '/makerspace', keywords: ['makerspace', '3d printing', 'creation'] },
   { id: 'branches', title: 'Branches & Locations', snippet: 'Find library branches, hours, and directions.', url: '/branches', keywords: ['branches', 'locations', 'hours', 'directions'] },
   { id: 'rooms', title: 'Room Booking', snippet: 'Reserve meeting and study rooms.', url: '/rooms', keywords: ['rooms', 'booking', 'study rooms'] },
   { id: 'contact', title: 'Contact', snippet: 'Contact the library team.', url: '/contact', keywords: ['contact', 'phone', 'email'] },
