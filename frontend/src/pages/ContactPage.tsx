@@ -25,6 +25,8 @@ import QuickContactCard from '@/components/QuickContactCard'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
+import { useLibraryContact } from '@/hooks/useLibraryContact'
+import { useLibraryHoursSummary } from '@/components/about/useBranchHoursSummary'
 import { submitContactMessage, type SupportTicketResponse } from '@/api/support-api'
 import { TurnstileWidget } from '@/components/TurnstileWidget'
 
@@ -68,6 +70,7 @@ interface FieldErrors {
 
 export default function ContactPage(): React.ReactElement {
   const branding = useBranding()
+  const contact = useLibraryContact()
   const { t } = useTranslation()
   usePageTitle(t('contact.pageTitle'))
 
@@ -220,7 +223,7 @@ export default function ContactPage(): React.ReactElement {
       setErrorMessage(
         err instanceof Error
           ? err.message
-          : t('contact.errorMessage', { phone: branding.phone || '' })
+          : t('contact.errorMessage', { phone: contact.phone || '' })
       )
       setSubmitStatus('error')
     } finally {
@@ -278,7 +281,7 @@ export default function ContactPage(): React.ReactElement {
             <p className="text-sm text-lsc-dark dark:text-lsc-cream flex items-start gap-2">
               <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <span>
-                {t('contact.ticketUrgentCallout', { phone: branding.phone || '' })}
+                {t('contact.ticketUrgentCallout', { phone: contact.phone || '' })}
               </span>
             </p>
           </div>
@@ -351,26 +354,22 @@ export default function ContactPage(): React.ReactElement {
             <Phone aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.phone')}</h2>
-          {branding.phone && (
+          {contact.phone && (
             <a
-              href={`tel:${branding.phone.replace(/\D/g, '')}`}
+              href={`tel:${contact.phone.replace(/\D/g, '')}`}
               className="text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:hover:text-brand-300 font-medium"
             >
-              {branding.phone}
+              {contact.phone}
             </a>
           )}
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-            {t('contact.phoneHoursMonThu')}<br />
-            {t('contact.phoneHoursFriSat')}<br />
-            {t('contact.phoneHoursSun')}
-          </p>
+          <PhoneHours />
           <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('contact.relay711Heading')}</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              {t('contact.relay711Body', { phone: branding.phone || '' })}
+              {t('contact.relay711Body', { phone: contact.phone || '' })}
             </p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              {t('contact.relayVrsBody', { phone: branding.phone || '' })}
+              {t('contact.relayVrsBody', { phone: contact.phone || '' })}
             </p>
           </div>
         </div>
@@ -500,7 +499,7 @@ export default function ContactPage(): React.ReactElement {
               </div>
               <div>
                 <label htmlFor="contact-message" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                  {t('contact.kidPathMessageLabel')} <span className="text-status-danger-500"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span>
+                  {t('contact.kidPathMessageLabel')} <span className="text-status-danger-700 dark:text-status-danger-400"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span>
                 </label>
                 <textarea
                   id="contact-message"
@@ -524,7 +523,7 @@ export default function ContactPage(): React.ReactElement {
               {/* Two-step topic picker (group -> specific) */}
               <fieldset id="contact-group-fieldset">
                 <legend className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                  {t('contact.subjectGroupLegend')} <span className="text-status-danger-500"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span>
+                  {t('contact.subjectGroupLegend')} <span className="text-status-danger-700 dark:text-status-danger-400"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span>
                 </legend>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('contact.subjectGroupHelp')}</p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -554,7 +553,7 @@ export default function ContactPage(): React.ReactElement {
               {selectedGroup && (
                 <div>
                   <label htmlFor="contact-category" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                    {t('contact.subjectLabel')} <span className="text-status-danger-500"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span>
+                    {t('contact.subjectLabel')} <span className="text-status-danger-700 dark:text-status-danger-400"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span>
                   </label>
                   <select
                     id="contact-category"
@@ -656,7 +655,7 @@ export default function ContactPage(): React.ReactElement {
                   <div>
                     <label htmlFor="contact-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                       {t('contact.nameLabel')}{formData.contactMethod !== 'none' && formData.contactMethod !== 'visit' && (
-                        <> <span className="text-status-danger-500"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span></>
+                        <> <span className="text-status-danger-700 dark:text-status-danger-400"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span></>
                       )}
                     </label>
                     <input
@@ -679,7 +678,7 @@ export default function ContactPage(): React.ReactElement {
                     <label htmlFor="contact-email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                       {t('contact.emailLabel')}
                       {formData.contactMethod === 'email' && (
-                        <> <span className="text-status-danger-500"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span></>
+                        <> <span className="text-status-danger-700 dark:text-status-danger-400"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span></>
                       )}
                     </label>
                     <input
@@ -701,7 +700,7 @@ export default function ContactPage(): React.ReactElement {
                   {(formData.contactMethod === 'phone' || formData.contactMethod === 'text') && (
                     <div className="md:col-span-2">
                       <label htmlFor="contact-phone" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                        {t('contact.phoneLabel')} <span className="text-status-danger-500"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span>
+                        {t('contact.phoneLabel')} <span className="text-status-danger-700 dark:text-status-danger-400"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span>
                       </label>
                       <input
                         type="tel"
@@ -726,7 +725,7 @@ export default function ContactPage(): React.ReactElement {
               {/* Message */}
               <div>
                 <label htmlFor="contact-message" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                  {t('contact.messageLabel')} <span className="text-status-danger-500"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span>
+                  {t('contact.messageLabel')} <span className="text-status-danger-700 dark:text-status-danger-400"><span className="sr-only">{t('contact.requiredSrLabel')}</span>*</span>
                 </label>
                 <textarea
                   id="contact-message"
@@ -763,7 +762,7 @@ export default function ContactPage(): React.ReactElement {
               className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl"
             >
               <p className="text-status-danger-700 dark:text-status-danger-400 font-medium">
-                {errorMessage || t('contact.errorMessage', { phone: branding.phone || '' })}
+                {errorMessage || t('contact.errorMessage', { phone: contact.phone || '' })}
               </p>
             </div>
           )}
@@ -851,12 +850,24 @@ export default function ContactPage(): React.ReactElement {
 
 // -- Helpers --
 
+function PhoneHours(): React.ReactElement | null {
+  const hoursSummary = useLibraryHoursSummary()
+  if (!hoursSummary) return null
+  return (
+    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+      {hoursSummary.split(', ').map((group) => (
+        <span key={group} className="block">{group}</span>
+      ))}
+    </p>
+  )
+}
+
 function AddressCard(): React.ReactElement {
-  const branding = useBranding()
+  const contact = useLibraryContact()
   const { t } = useTranslation()
-  const hasAddress = Boolean(branding.address_line1)
-  const cityLine = [branding.city, branding.state, branding.zip_code].filter(Boolean).join(' ')
-  const fullAddress = [branding.address_line1, branding.address_line2, cityLine].filter(Boolean).join(', ')
+  const hasAddress = Boolean(contact.address_line1)
+  const cityLine = [contact.city, contact.state, contact.zip_code].filter(Boolean).join(' ')
+  const fullAddress = [contact.address_line1, contact.address_line2, cityLine].filter(Boolean).join(', ')
   const mapsUrl = hasAddress
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`
     : null
@@ -870,8 +881,8 @@ function AddressCard(): React.ReactElement {
       {hasAddress ? (
         <>
           <address className="not-italic text-lsc-dark/80 dark:text-lsc-cream/80 text-sm leading-relaxed">
-            {branding.address_line1}<br />
-            {branding.address_line2 && <>{branding.address_line2}<br /></>}
+            {contact.address_line1}<br />
+            {contact.address_line2 && <>{contact.address_line2}<br /></>}
             {cityLine && <>{cityLine}</>}
           </address>
           {mapsUrl && (

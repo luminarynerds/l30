@@ -7,13 +7,23 @@ import { listBranches } from '@/api/branch-api'
 import { useBranding } from '@/contexts/BrandingContext'
 import { resolveLibraryContact } from '@/utils/libraryContact'
 
-/** One cached operational contact profile for the homepage and footer. */
-export function useLibraryContact() {
-  const branding = useBranding()
-  const { data: branches } = useQuery({
+function useActiveBranches() {
+  const { data } = useQuery({
     queryKey: ['branches-main'],
     queryFn: () => listBranches({ active_only: true }),
     staleTime: 300_000,
   })
-  return resolveLibraryContact(branding, branches)
+  return data
+}
+
+/** The branch that stands for the library: the main branch, else the first. */
+export function useMainBranch() {
+  const branches = useActiveBranches()
+  return branches?.find((item) => item.branch_type === 'main') ?? branches?.[0]
+}
+
+/** One cached operational contact profile for the homepage, footer and contact page. */
+export function useLibraryContact() {
+  const branding = useBranding()
+  return resolveLibraryContact(branding, useActiveBranches())
 }

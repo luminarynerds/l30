@@ -4,6 +4,7 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { getBranchHours, type BranchHours } from '@/api/branch-api'
+import { useMainBranch } from '@/hooks/useLibraryContact'
 
 // The API sends lowercase day names ("monday").
 const DAY_ORDER = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const
@@ -76,4 +77,10 @@ export function useBranchHoursSummary(branchId: number, enabled = true): {
     isLoading,
     isError,
   }
+}
+
+/** Opening hours of the branch that stands for the library (see useMainBranch). */
+export function useLibraryHoursSummary(): string | null {
+  const mainBranch = useMainBranch()
+  return useBranchHoursSummary(mainBranch?.id ?? 0, Boolean(mainBranch)).summary
 }
