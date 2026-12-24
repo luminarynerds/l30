@@ -190,6 +190,32 @@ class TestSentryIntegration:
             assert call_kwargs["dsn"] == "https://test@sentry.io/123"
             assert call_kwargs["environment"] == "production"
 
+    @patch("sentry_sdk.init")
+    async def test_sentry_init_options_known_to_installed_sdk(self, mock_sentry_init):
+        """Every option setup_sentry passes must exist in the installed sentry-sdk.
+
+        sentry-sdk 3.x removed profiles_sample_rate; a build that pulled 3.1.0
+        crash-looped the backend on startup (2026-12-24). The tests above mock
+        init, so they never checked option names against the SDK.
+        """
+        from sentry_sdk.consts import DEFAULT_OPTIONS
+
+        from app.core.monitoring import setup_sentry
+
+        with patch("app.core.monitoring.get_settings") as mock_settings:
+            settings = MagicMock()
+            settings.sentry_dsn = "https://test@sentry.io/123"
+            settings.sentry_environment = "production"
+            settings.sentry_traces_sample_rate = 0.1
+            settings.app_version = "1.0.0"
+            settings.environment = "production"
+            mock_settings.return_value = settings
+
+            setup_sentry()
+
+        unknown = set(mock_sentry_init.call_args.kwargs) - set(DEFAULT_OPTIONS)
+        assert not unknown, f"sentry_sdk.init options the installed SDK rejects: {sorted(unknown)}"
+
     async def test_sentry_ignores_http_exceptions(self):
         """Verify Sentry ignores HTTPException to reduce noise."""
         from app.core.monitoring import setup_sentry  # noqa: F401
