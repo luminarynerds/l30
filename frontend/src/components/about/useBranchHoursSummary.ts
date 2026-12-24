@@ -5,15 +5,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { getBranchHours, type BranchHours } from '@/api/branch-api'
 
-const DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const
+// The API sends lowercase day names ("monday").
+const DAY_ORDER = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const
 const SHORT_DAY: Record<string, string> = {
-  Monday: 'Mon',
-  Tuesday: 'Tue',
-  Wednesday: 'Wed',
-  Thursday: 'Thu',
-  Friday: 'Fri',
-  Saturday: 'Sat',
-  Sunday: 'Sun',
+  monday: 'Mon',
+  tuesday: 'Tue',
+  wednesday: 'Wed',
+  thursday: 'Thu',
+  friday: 'Fri',
+  saturday: 'Sat',
+  sunday: 'Sun',
 }
 
 function formatTime(time: string): string {
@@ -34,7 +35,7 @@ export function formatHoursSummary(hours: BranchHours[]): string {
   if (!hours || hours.length === 0) return 'Hours not available'
 
   const byDay = new Map<string, BranchHours>()
-  for (const h of hours) byDay.set(h.day_of_week, h)
+  for (const h of hours) byDay.set(h.day_of_week.toLowerCase(), h)
 
   const ordered = DAY_ORDER.map((d) => byDay.get(d)).filter((h): h is BranchHours => Boolean(h))
   if (ordered.length === 0) return 'Hours not available'
@@ -44,9 +45,9 @@ export function formatHoursSummary(hours: BranchHours[]): string {
     const key = dayKey(h)
     const last = groups[groups.length - 1]
     if (last && last.key === key) {
-      last.end = h.day_of_week
+      last.end = h.day_of_week.toLowerCase()
     } else {
-      groups.push({ start: h.day_of_week, end: h.day_of_week, key })
+      groups.push({ start: h.day_of_week.toLowerCase(), end: h.day_of_week.toLowerCase(), key })
     }
   }
 

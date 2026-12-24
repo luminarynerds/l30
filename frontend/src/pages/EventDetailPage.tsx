@@ -29,6 +29,8 @@ import { fetchApi } from '@/lib/api-client'
 import { getRelatedEvents, type Event } from '@/api/api'
 import { getCategoryColorClasses, getCategoryHeaderGradient, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import { getCapacityUrgency as getCapacityUrgencyShared } from '@/pages/events/utils/eventsPageUtils'
+// Library wall-clock time, same as /events; never the viewer's zone.
+import { formatFullDate as formatDate, formatTime, LIBRARY_TIMEZONE } from '@/pages/events/utils/formatters'
 import { useTranslation } from '@/i18n/I18nContext'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
@@ -43,22 +45,6 @@ import PageContainer from '@/components/layout/PageContainer'
 
 async function getEventById(eventId: number): Promise<Event> {
   return fetchApi<Event>(`/events/${eventId}`)
-}
-
-function formatDate(dateStr: string, locale = 'en'): string {
-  return new Date(dateStr).toLocaleDateString(locale, {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
-
-function formatTime(dateStr: string, locale = 'en'): string {
-  return new Date(dateStr).toLocaleTimeString(locale, {
-    hour: 'numeric',
-    minute: '2-digit',
-  })
 }
 
 function truncateDescription(text: string | null, maxLen = 160, fallback = 'Event at this library'): string {
@@ -119,10 +105,10 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
           >
             <div className="w-12 h-12 flex-shrink-0 bg-lsc-white dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
               <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium leading-none">
-                {new Date(relatedEvent.start_time).toLocaleDateString(language, { month: 'short' })}
+                {new Date(relatedEvent.start_time).toLocaleDateString(language, { month: 'short', timeZone: LIBRARY_TIMEZONE })}
               </span>
               <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream leading-none">
-                {new Date(relatedEvent.start_time).getDate()}
+                {new Date(relatedEvent.start_time).toLocaleDateString(language, { day: 'numeric', timeZone: LIBRARY_TIMEZONE })}
               </span>
             </div>
             <div className="flex-1 min-w-0">
@@ -702,7 +688,7 @@ export default function EventDetailPage() {
                 resourceId={event.id}
                 title={event.title}
                 {...(event.description ? { description: event.description } : {})}
-                date={new Date(event.start_time).toLocaleDateString(language, { month: 'short', day: 'numeric', year: 'numeric' })}
+                date={new Date(event.start_time).toLocaleDateString(language, { month: 'short', day: 'numeric', year: 'numeric', timeZone: LIBRARY_TIMEZONE })}
                 {...(event.image_url ? { imageUrl: event.image_url } : {})}
                 customUrl={eventDetailUrl}
                 variant="default"
