@@ -4,6 +4,7 @@
  */
 import { useLibraryContact } from '@/hooks/useLibraryContact'
 import { useBranding } from '@/contexts/BrandingContext'
+import { siteOrigin } from '@/utils/siteOrigin'
 
 export function JsonLdLibrary() {
   const branding = useBranding()
@@ -16,7 +17,7 @@ export function JsonLdLibrary() {
       '@context': 'https://schema.org',
       '@type': 'Library',
       name: branding.library_name,
-      ...(branding.domain ? { url: branding.domain } : {}),
+      ...(branding.domain ? { url: siteOrigin(branding.domain) } : {}),
       ...(contact.phone ? { telephone: contact.phone } : {}),
       ...(branding.contact_email ? { email: branding.contact_email } : {}),
       ...(hasAddress

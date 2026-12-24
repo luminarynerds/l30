@@ -4,6 +4,7 @@
  */
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { setCanonicalHref } from '@/utils/headLinks'
 
 export default function ScrollToTop(): null {
   const { pathname } = useLocation()
@@ -15,15 +16,13 @@ export default function ScrollToTop(): null {
     if (main) main.scrollTop = 0
 
     // Keep <link rel="canonical"> and og:url synced to the current route. The
-    // static shell ships canonical="https://l30.org/" on every page; crawlers
-    // on the nginx bot allowlist get a server-injected canonical, but every
-    // other client (and unlisted bots) would otherwise see each route declare
-    // itself a duplicate of the homepage. Pages that set a more specific
+    // static shell ships no canonical (a fixed one made every route claim to be
+    // the homepage); crawlers on the nginx bot allowlist get a server-injected
+    // canonical, and everyone else gets this one. Pages that set a more specific
     // canonical via usePageMeta run their effect after this one, so their
     // value wins for the page's lifetime.
     const href = window.location.origin + (pathname === '/' ? '/' : pathname.replace(/\/+$/, ''))
-    const canonical = document.querySelector('link[rel="canonical"]')
-    if (canonical) canonical.setAttribute('href', href)
+    setCanonicalHref(href)
     const ogUrl = document.querySelector('meta[property="og:url"]')
     if (ogUrl) ogUrl.setAttribute('content', href)
   }, [pathname])

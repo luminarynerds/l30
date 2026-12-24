@@ -6,12 +6,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Home, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from '@/i18n'
+import { useNoIndex } from '@/hooks/useNoIndex'
 import './NotFoundPage.css'
 
 export default function NotFoundPage(): React.ReactElement {
   const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const navigate = useNavigate()
+  useNoIndex()
 
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault()

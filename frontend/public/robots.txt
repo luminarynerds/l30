@@ -35,6 +35,16 @@ Disallow: /admin/*
 Disallow: /staff/
 Disallow: /staff/*
 
+# Sitemaps and public feeds live under /api/v1; the longer, more specific
+# Allow rules win over the /api/ Disallow below.
+Allow: /api/v1/blog/sitemap.xml
+Allow: /api/v1/events/sitemap-events.xml
+Allow: /api/v1/seo/learn/sitemap.xml
+Allow: /api/v1/blog/feed
+Allow: /api/v1/events/calendar.ics
+Allow: /api/v1/board/meetings/calendar.ics
+Allow: /api/v1/board/meetings/feed.xml
+
 # Disallow API endpoints
 Disallow: /api/
 Disallow: /api/*
