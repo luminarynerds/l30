@@ -7872,6 +7872,7 @@
     "crossLinkAiToolsLink": "Explore our AI Tools",
     "faqHeading": "Common Questions",
     "faqSubheading": "Honest answers about our digital services",
+    "faqSearchLabel": "Search questions",
     "faqSearchPlaceholder": "Search questions...",
     "faqNoResults": "No matching questions found. Try a different search term.",
     "faqGroupGettingStarted": "Getting Started",
@@ -15328,6 +15329,8 @@
       "searchQuestions": "Search questions"
     },
     "knowledgeBase": {
+      "filterByCategory": "Filter by category",
+      "filterByType": "Filter by type",
       "loadingArticles": "Loading articles"
     },
     "languageSwitcher": {
@@ -15482,6 +15485,7 @@
       "refreshReports": "Refresh reports"
     },
     "rubrics": {
+      "filterByCategory": "Filter by category",
       "searchRubrics": "Search rubrics"
     },
     "selectorDashboard": {

@@ -9,7 +9,6 @@ import {
   PenTool,
   Calendar,
   GraduationCap,
-  Wrench,
   CloudSun,
   Laugh,
   Heart,
@@ -22,7 +21,7 @@ import {
 // Shelf configuration for landing page
 // ---------------------------------------------------------------------------
 
-const EXPLORE_ICONS = { Smartphone, Trophy, PenTool, Calendar, GraduationCap, Wrench } as const
+const EXPLORE_ICONS = { Smartphone, Trophy, PenTool, Calendar, GraduationCap } as const
 
 export function ExploreIcon({ name }: { name: string }) {
   const Icon = EXPLORE_ICONS[name as keyof typeof EXPLORE_ICONS]
@@ -36,7 +35,6 @@ export const EXPLORE_CARDS = [
   { titleKey: 'catalog.landing.localAuthors', descKey: 'catalog.landing.localAuthorsDesc', link: '/indie/author/browse', icon: 'PenTool' },
   { titleKey: 'catalog.landing.eventsAndPrograms', descKey: 'catalog.landing.eventsDesc', link: '/events', icon: 'Calendar' },
   { titleKey: 'catalog.landing.learningAndClasses', descKey: 'catalog.landing.learningDesc', link: '/learn', icon: 'GraduationCap' },
-  { titleKey: 'catalog.landing.makerspace', descKey: 'catalog.landing.makerspaceDesc', link: '/makerspace', icon: 'Wrench' },
 ] as const
 
 // ---------------------------------------------------------------------------

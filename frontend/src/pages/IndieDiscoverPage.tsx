@@ -24,6 +24,7 @@ import {
   BookMarked,
   User,
   Tag,
+  ExternalLink,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
@@ -228,13 +229,14 @@ export default function IndieDiscoverPage(): React.ReactElement {
               <BookOpen className="w-5 h-5" aria-hidden="true" />
               Browse All Books
             </Link>
-            <Link
-              to="/indie/author/register"
-              className="px-6 py-3 border-2 border-lsc-rose text-lsc-rose rounded-xl font-medium hover:bg-lsc-rose/10 flex items-center gap-2"
+            <a
+              href="https://metislib.org/author/register"
+              className="px-6 py-3 border-2 border-lsc-rose text-lsc-rose rounded-xl font-medium hover:bg-lsc-rose/10 hover:text-lsc-rose-dark dark:hover:text-lsc-rose flex items-center gap-2"
             >
               <User className="w-5 h-5" aria-hidden="true" />
-              Become an Author
-            </Link>
+              Become an Author on MetisLib
+              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            </a>
           </div>
         </div>
 

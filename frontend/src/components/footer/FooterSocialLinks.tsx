@@ -42,7 +42,7 @@ export function FooterSocialLinks() {
             key={href}
             href={href}
             className="p-2 text-earth-300 hover:text-white transition-colors min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
-            aria-label={label}
+            aria-label={isMail ? label : `${label} (${t('footer.opensInNewTab')})`}
             target={isMail ? undefined : '_blank'}
             rel={isMail ? undefined : (verify ? 'me noopener noreferrer' : 'noopener noreferrer')}
           >

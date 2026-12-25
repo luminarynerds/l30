@@ -8,11 +8,12 @@ import { usePageMeta } from '../usePageMeta'
 
 // Mock the branding context so the hook resolves a deterministic origin/name
 // without dragging in the real provider, which fetches /branding at boot.
+const mockBranding = vi.hoisted(() => ({ domain: 'https://l30.org' }))
 vi.mock('@/contexts/BrandingContext', () => ({
   useBranding: () => ({
     library_name: 'L30 Library',
     library_short_name: 'L30',
-    domain: 'https://l30.org',
+    domain: mockBranding.domain,
   }),
 }))
 
@@ -34,6 +35,17 @@ describe('usePageMeta', () => {
   beforeEach(() => {
     setupHead()
     document.title = 'L30 - Community Library'
+    mockBranding.domain = 'https://l30.org'
+  })
+
+  it('writes an absolute canonical when branding stores a bare domain', () => {
+    // Prod branding stores "l30.org" without a scheme. Written as-is, the href
+    // is relative and resolves to https://l30.org/l30.org/blog.
+    mockBranding.domain = 'l30.org'
+    renderHook(() => usePageMeta({ title: 'Blog', canonicalPath: '/blog' }))
+
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://l30.org/blog')
+    expect(document.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe('https://l30.org/blog')
   })
 
   it('updates canonical link to match canonicalPath against the branding origin', () => {

@@ -174,7 +174,7 @@ export default function ThisWeekStrip({ events, isLoading, scrollTargetRef, embe
                     type="button"
                     onClick={scrollToFilters}
                     aria-label={t('events.thisWeek.noEventsBrowse', 'No events. Browse all events.')}
-                    className="w-full text-left text-xs text-lsc-dark/60 dark:text-lsc-cream/60 italic rounded px-1 py-0.5 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                    className="w-full min-h-6 text-left text-xs text-lsc-dark/60 dark:text-lsc-cream/60 italic rounded px-1 py-0.5 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   >
                     {t('events.thisWeek.noEvents', 'No events')}
                   </button>

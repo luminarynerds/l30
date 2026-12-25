@@ -381,7 +381,7 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                         <button
                           key={tag}
                           onClick={(e) => { e.stopPropagation(); onTagClick?.(tag) }}
-                          className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-forest-800 dark:bg-forest-700 text-white border border-forest-700 dark:border-forest-600 hover:bg-forest-900 dark:hover:bg-forest-600 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 min-h-6 text-xs px-2 py-0.5 rounded-full bg-forest-800 dark:bg-forest-700 text-white border border-forest-700 dark:border-forest-600 hover:bg-forest-900 dark:hover:bg-forest-600 transition-colors cursor-pointer"
                         >
                           <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                           {tag}

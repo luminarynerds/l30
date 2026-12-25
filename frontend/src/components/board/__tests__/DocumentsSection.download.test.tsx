@@ -61,3 +61,32 @@ describe('DocumentsSection download', () => {
     expect(toast.error).not.toHaveBeenCalled()
   })
 })
+
+describe('DocumentsSection for visitors who are not signed in', () => {
+  afterEach(() => vi.clearAllMocks())
+
+  it('lists the public documents', async () => {
+    vi.mocked(api.get).mockResolvedValue([doc('/files/budget.pdf')])
+
+    render(
+      <UnifiedAccessibilityProvider>
+        <DocumentsSection token={null} userRole="patron" />
+      </UnifiedAccessibilityProvider>,
+    )
+
+    expect(await screen.findByRole('button', { name: 'Download Budget Packet' })).toBeInTheDocument()
+    expect(api.get).toHaveBeenCalledWith(expect.stringMatching(/\/board\/documents$/))
+  })
+
+  it('uses an h1 title when it is the whole page', async () => {
+    vi.mocked(api.get).mockResolvedValue([])
+
+    render(
+      <UnifiedAccessibilityProvider>
+        <DocumentsSection token={null} userRole="patron" titleLevel="h1" />
+      </UnifiedAccessibilityProvider>,
+    )
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Board Documents' })).toBeInTheDocument()
+  })
+})

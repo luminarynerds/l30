@@ -84,7 +84,7 @@ export default function SeriesEventGroup({
                 <button
                   type="button"
                   onClick={() => onEventClick(event)}
-                  className="w-full text-left line-clamp-1 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
+                  className="w-full min-h-6 text-left line-clamp-1 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
                 >
                   {event.title}
                 </button>

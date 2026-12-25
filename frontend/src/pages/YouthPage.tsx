@@ -4,7 +4,7 @@
  */
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Baby, BookOpen, Calendar, Code2, Cpu, MapPin, Users, Archive, Trophy, Clock, UserPlus, ShieldCheck, Mail, CreditCard, GraduationCap } from 'lucide-react'
+import { ArrowRight, Baby, BookOpen, Calendar, Code2, MapPin, Users, Archive, Trophy, Clock, UserPlus, ShieldCheck, Mail, CreditCard, GraduationCap } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useAuth } from '@/contexts/AuthContext'
@@ -418,13 +418,6 @@ export default function YouthPage(): React.ReactElement {
       href: '/youth/homework-help',
       icon: <BookOpen aria-hidden="true" className="h-5 w-5" />,
       ageGroup: t('youth.programs.homeworkHelp.ageGroup'),
-    },
-    {
-      title: 'Youth Makerspace',
-      description: t('youth.designBuildAndPrototypeWith'),
-      href: '/youth/makerspace',
-      icon: <Cpu aria-hidden="true" className="h-5 w-5" />,
-      ageGroup: t('youth.programs.makerspace.ageGroup'),
     },
   ], [t])
 

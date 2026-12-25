@@ -59,6 +59,8 @@ export interface DocumentFormData {
 interface DocumentsSectionProps {
   token: string | null
   userRole: string
+  /** h1 when the section is the whole page (/board/documents). */
+  titleLevel?: 'h1' | 'h2'
 }
 
 const DOCUMENT_TYPES = [
@@ -84,7 +86,9 @@ const DOCUMENT_TYPE_LABELS: Record<string, string> = {
 export default function DocumentsSection({
   token,
   userRole,
+  titleLevel = 'h2',
 }: DocumentsSectionProps): React.ReactElement {
+  const Title = titleLevel
   const [documents, setDocuments] = useState<BoardDocument[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -102,9 +106,9 @@ export default function DocumentsSection({
   const isAdmin = ['admin', 'super_admin'].includes(userRole)
   const canCreate = ['staff', 'admin', 'super_admin'].includes(userRole)
 
+  // The list endpoint returns the same published, public documents to everyone,
+  // so it loads for visitors who are not signed in too.
   const fetchDocuments = useCallback(async () => {
-    if (!token) return
-
     try {
       setLoading(true)
       setError(null)
@@ -123,7 +127,7 @@ export default function DocumentsSection({
     } finally {
       setLoading(false)
     }
-  }, [token])
+  }, [])
 
   useEffect(() => {
     fetchDocuments()
@@ -255,9 +259,9 @@ export default function DocumentsSection({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <Title className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
             Board Documents
-          </h2>
+          </Title>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {documents.length} documents on file
           </p>

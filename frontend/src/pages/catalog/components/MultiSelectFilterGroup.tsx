@@ -15,7 +15,7 @@
  * - Native checkbox semantics; arrow keys do not override tab order.
  * - prefers-reduced-motion removes the Show-more reveal transition.
  */
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import { clsx } from '@/utils/helpers'
 
 export interface FacetValue {
@@ -34,9 +34,6 @@ export interface MultiSelectFilterGroupProps {
   announceToScreenReader?: (message: string) => void
 }
 
-const slugify = (s: string) =>
-  s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-
 export function MultiSelectFilterGroup({
   label,
   facets,
@@ -47,7 +44,9 @@ export function MultiSelectFilterGroup({
   showMoreLimit = 50,
   announceToScreenReader,
 }: MultiSelectFilterGroupProps) {
-  const headingId = `msfg-${slugify(label)}-label`
+  // The catalog renders each group twice (desktop and mobile panels), so the id
+  // must be unique per instance, not per label.
+  const headingId = useId()
   const [userExpanded, setUserExpanded] = useState(false)
   const expanded = userExpanded || facets.length <= showMoreThreshold
   const lastAnnounceRef = useRef(0)

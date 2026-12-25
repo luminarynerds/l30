@@ -18,6 +18,22 @@ vi.mock('@/api/support-api', async () => {
 
 const mockedSubmit = vi.mocked(supportApi.submitContactMessage)
 
+vi.mock('@/api/branch-api', async () => {
+  const actual = await vi.importActual<typeof import('@/api/branch-api')>('@/api/branch-api')
+  return {
+    ...actual,
+    listBranches: vi.fn().mockResolvedValue([
+      { id: 7, name: 'Main Library', branch_type: 'main', phone: '(555) 123-4567', address_line1: '123 Main St', city: 'Somewhere Up North', state: 'ON', zip_code: 'L1R 1R3' },
+    ]),
+    getBranchHours: vi.fn().mockResolvedValue([
+      ...['monday', 'tuesday', 'thursday', 'friday'].map((day_of_week) => ({ day_of_week, open_time: '09:00:00', close_time: '18:00:00', is_closed: false })),
+      { day_of_week: 'wednesday', open_time: '09:00:00', close_time: '20:00:00', is_closed: false },
+      { day_of_week: 'saturday', open_time: '10:00:00', close_time: '16:00:00', is_closed: false },
+      { day_of_week: 'sunday', open_time: '12:00:00', close_time: '16:00:00', is_closed: false },
+    ]),
+  }
+})
+
 // Preload English translations before any rendering — vitest setup.ts
 // does not preload i18n, and ContactPage's queries-by-label only work when
 // the English copy is loaded into the module-level cache.
@@ -192,5 +208,16 @@ describe('ContactPage', () => {
         phone: undefined,
       })
     )
+  })
+})
+
+describe('ContactPage contact details', () => {
+  it('shows the main branch phone and its hours from the database', async () => {
+    render(<ContactPage />)
+
+    expect(await screen.findByRole('link', { name: '(555) 123-4567' })).toBeInTheDocument()
+    expect(await screen.findByText('Wed 9am-8pm')).toBeInTheDocument()
+    expect(screen.getByText('Sun 12pm-4pm')).toBeInTheDocument()
+    expect(screen.queryByText(/Mon-Thu: 9 AM - 8 PM/)).not.toBeInTheDocument()
   })
 })

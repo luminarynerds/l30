@@ -6,6 +6,7 @@
  * Tests for LinkFamilyAccountForm component
  */
 
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { LinkFamilyAccountForm } from '../LinkFamilyAccountForm';
@@ -190,5 +191,9 @@ describe('LinkFamilyAccountForm', () => {
     expect(screen.getByText(/Sending/i)).toBeInTheDocument();
     expect(emailInput).toBeDisabled();
     expect(messageInput).toBeDisabled();
+
+    // Let the delayed request settle before the test ends; otherwise its
+    // finally-block setState can fire after jsdom teardown in a shared worker.
+    await waitFor(() => expect(screen.queryByText(/Sending/i)).not.toBeInTheDocument());
   });
 });

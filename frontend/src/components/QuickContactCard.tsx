@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Phone } from 'lucide-react'
-import { useBranding } from '@/contexts/BrandingContext'
 import { useTranslation } from '@/i18n'
+import { useLibraryContact } from '@/hooks/useLibraryContact'
+import { useLibraryHoursSummary } from '@/components/about/useBranchHoursSummary'
 
 interface QuickContactCardProps {
   variant?: 'full' | 'compact'
@@ -17,14 +18,15 @@ const CRISIS_NUMBERS = [
 ]
 
 export default function QuickContactCard({ variant = 'full' }: QuickContactCardProps) {
-  const branding = useBranding()
+  const { phone } = useLibraryContact()
+  const hoursSummary = useLibraryHoursSummary()
   const { t } = useTranslation()
-  const phoneTel = branding.phone.replace(/\D/g, '')
+  const phoneTel = phone.replace(/\D/g, '')
   const PHONE_NUMBERS = [
-    { label: 'Main Line', number: branding.phone, tel: phoneTel },
-    { label: 'Tech Help', number: `${branding.phone} ext. 5`, tel: `${phoneTel},5` },
-    { label: "Children's", number: `${branding.phone} ext. 3`, tel: `${phoneTel},3` },
-    { label: 'Reference', number: `${branding.phone} ext. 2`, tel: `${phoneTel},2` },
+    { label: 'Main Line', number: phone, tel: phoneTel },
+    { label: 'Tech Help', number: `${phone} ext. 5`, tel: `${phoneTel},5` },
+    { label: "Children's", number: `${phone} ext. 3`, tel: `${phoneTel},3` },
+    { label: 'Reference', number: `${phone} ext. 2`, tel: `${phoneTel},2` },
   ]
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
@@ -47,16 +49,16 @@ export default function QuickContactCard({ variant = 'full' }: QuickContactCardP
       </div>
 
       {/* 711 / Ohio Relay -- replaces the hardcoded fake TTY number. */}
-      {branding.phone && (
+      {phone && (
         <div className="border-t border-lsc-border dark:border-earth-700 pt-3 mt-3 bg-earth-50 dark:bg-earth-800/30 rounded-lg -mx-2 px-3 py-2">
           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
             {t('contact.relay711Heading')}
           </p>
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-            {t('contact.relay711Body', { phone: branding.phone })}
+            {t('contact.relay711Body', { phone: phone })}
           </p>
           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-            {t('contact.relayVrsBody', { phone: branding.phone })}
+            {t('contact.relayVrsBody', { phone: phone })}
           </p>
         </div>
       )}
@@ -79,10 +81,10 @@ export default function QuickContactCard({ variant = 'full' }: QuickContactCardP
         </div>
       )}
 
-      {variant === 'full' && (
+      {variant === 'full' && hoursSummary && (
         <div className="border-t border-lsc-border dark:border-earth-700 pt-3 mt-3">
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            Mon-Thu: 9 AM - 8 PM &middot; Fri-Sat: 10 AM - 6 PM &middot; Sun: 9 AM - 8 PM
+            {hoursSummary.split(', ').join(' · ')}
           </p>
         </div>
       )}

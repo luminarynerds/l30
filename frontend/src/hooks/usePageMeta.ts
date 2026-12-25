@@ -4,6 +4,8 @@
  */
 import { useEffect } from 'react'
 import { useBranding } from '@/contexts/BrandingContext'
+import { siteOrigin } from '@/utils/siteOrigin'
+import { setCanonicalHref } from '@/utils/headLinks'
 
 interface PageMeta {
   title?: string
@@ -23,7 +25,7 @@ function setMetaTag(selector: string, content: string): void {
 export function usePageMeta(meta: PageMeta): void {
   const branding = useBranding()
   const siteName = branding.library_name || 'Library'
-  const baseUrl = branding.domain || ''
+  const baseUrl = siteOrigin(branding.domain)
   const defaultDescription = `${siteName} - Search the catalog, reserve a room, check your holds, find events.`
   const defaultOgImage = `${baseUrl}/og-image.png`
 
@@ -38,8 +40,7 @@ export function usePageMeta(meta: PageMeta): void {
 
     // Canonical URL
     if (meta.canonicalPath) {
-      const canonical = document.querySelector('link[rel="canonical"]')
-      if (canonical) canonical.setAttribute('href', `${baseUrl}${meta.canonicalPath}`)
+      setCanonicalHref(`${baseUrl}${meta.canonicalPath}`)
     }
 
     // OG tags

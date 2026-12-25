@@ -4,6 +4,7 @@
  */
 import { fetchApi } from '@/lib/api-client'
 import type { components } from '@/api/generated/schema'
+import { LIBRARY_TIMEZONE } from '@/pages/events/utils/formatters'
 
 // ==================== Branch Types ====================
 
@@ -190,18 +191,32 @@ export function getBranchTypeLabel(type: BranchType, t?: (key: string, fallback?
   return t(keys[type], label)
 }
 
-export function isBranchOpen(hours: BranchHours[]): boolean {
-  const now = new Date()
-  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-  const todayName = dayNames[now.getDay()]
+/** Weekday ("wednesday") and 24h "HH:MM" on the library's clock, whatever the viewer's zone. */
+function libraryNow(now: Date): { day: string; time: string } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: LIBRARY_TIMEZONE,
+    weekday: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+  const part = (type: string): string => parts.find((p) => p.type === type)?.value ?? ''
+  return { day: part('weekday').toLowerCase(), time: `${part('hour')}:${part('minute')}` }
+}
 
-  const todayHours = hours.find((h) => h.day_of_week === todayName)
-  if (!todayHours || todayHours.is_closed || !todayHours.open_time || !todayHours.close_time) {
+/** Today's row. The API sends lowercase day names ("monday"). */
+export function todaysHours(hours: BranchHours[], now: Date = new Date()): BranchHours | undefined {
+  const { day } = libraryNow(now)
+  return hours.find((h) => h.day_of_week.toLowerCase() === day)
+}
+
+export function isBranchOpen(hours: BranchHours[], now: Date = new Date()): boolean {
+  const today = todaysHours(hours, now)
+  if (!today || today.is_closed || !today.open_time || !today.close_time) {
     return false
   }
-
-  const currentTime = now.toTimeString().slice(0, 5)
-  return currentTime >= todayHours.open_time && currentTime <= todayHours.close_time
+  const { time } = libraryNow(now)
+  return time >= today.open_time.slice(0, 5) && time < today.close_time.slice(0, 5)
 }
 
 // ==================== Library System Types ====================

@@ -277,7 +277,7 @@ export default function ReadToReducePage(): React.ReactElement {
   }
 
   if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
-  if (!isAuthenticated) return <div className="text-center py-12"><p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('readToReduce.pleaseLogInToUse')}</p></div>
+  if (!isAuthenticated) return <div className="text-center py-12"><h1 className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('readToReduce.pleaseLogInToUse')}</h1></div>
   if (balance && balance.minutes_owed === 0) return (
     <PageContainer className="py-8">
       <div className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-sage-900/20 dark:to-earth-800 rounded-xl p-8 text-center shadow-lg border border-earth-100 dark:border-lsc-dark">

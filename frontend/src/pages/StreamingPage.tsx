@@ -80,7 +80,7 @@ export default function StreamingPage() {
       <div className="min-h-screen bg-lsc-cream dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
           <Play className="w-16 h-16 mx-auto mb-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('streaming.signInToAccessStreaming')}</h2>
+          <h1 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('streaming.signInToAccessStreaming')}</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Log in to your library account to browse and check out streaming content.
           </p>

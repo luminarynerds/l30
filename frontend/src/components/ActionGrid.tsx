@@ -4,7 +4,7 @@
  */
 import React, { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Monitor, Wrench, BookOpen, Users, Scale, Package } from 'lucide-react'
+import { Monitor, BookOpen, Users, Scale, Package } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 
@@ -22,7 +22,6 @@ const ActionGrid: React.FC = () => {
 
   const actions = useMemo(() => {
     const all: ActionItem[] = [
-      { icon: Wrench, titleKey: 'home.actionGrid.makerspace', link: '/makerspace', featureFlag: 'makerspace_enabled' },
       { icon: BookOpen, titleKey: 'home.actionGrid.kidsTeens', link: '/youth', featureFlag: 'community_features_enabled' },
       { icon: Users, titleKey: 'home.actionGrid.bookClubs', link: '/book-clubs', featureFlag: 'book_clubs_enabled' },
       { icon: Scale, titleKey: 'home.actionGrid.legalAid', link: '/legal', featureFlag: 'legal_services_enabled' },

@@ -16,6 +16,7 @@ import { usePageMeta } from "@/hooks/usePageMeta"
 import { useBranding } from '@/contexts/BrandingContext'
 import { useTranslation } from '@/i18n/I18nContext'
 import { getCurrentLocale } from '@/i18n'
+import { siteOrigin } from '@/utils/siteOrigin'
 
 function slugify(text: string): string {
   return text
@@ -72,7 +73,7 @@ export default function BlogDetailPage(): React.ReactElement {
     : 0
 
   // SEO meta
-  const ogImage = absoluteImageUrl(post?.featured_image, branding.domain)
+  const ogImage = absoluteImageUrl(post?.featured_image, siteOrigin(branding.domain))
   usePageMeta({
     title: post?.title,
     description: post?.meta_description || post?.tldr || undefined,
@@ -224,9 +225,10 @@ export default function BlogDetailPage(): React.ReactElement {
   })
 
   // JSON-LD structured data for Article + breadcrumb trail.
-  const canonicalUrl = `${branding.domain}/blog/${post.slug}`
-  const articleImage = absoluteImageUrl(post.featured_image, branding.domain)
-  const logoUrl = absoluteImageUrl("/og-image.png", branding.domain)
+  const origin = siteOrigin(branding.domain)
+  const canonicalUrl = `${origin}/blog/${post.slug}`
+  const articleImage = absoluteImageUrl(post.featured_image, origin)
+  const logoUrl = absoluteImageUrl("/og-image.png", origin)
 
   const articleLd: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -268,13 +270,13 @@ export default function BlogDetailPage(): React.ReactElement {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: `${branding.domain}/`,
+        item: `${origin}/`,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Blog",
-        item: `${branding.domain}/blog`,
+        item: `${origin}/blog`,
       },
       {
         "@type": "ListItem",

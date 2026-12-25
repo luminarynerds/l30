@@ -249,6 +249,7 @@ export default function LibraryPulse({
                   className="group inline-flex items-center gap-1.5 mt-2 text-sm font-bold text-sage-700 dark:text-lsc-rose hover:text-sage-800 transition-colors focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:outline-none rounded"
                 >
                   {t('home.visitUs.getDirections')}
+                  <span className="sr-only"> ({t('footer.opensInNewTab')})</span>
                   <ArrowRight className="w-4 h-4 motion-safe:group-hover:translate-x-1 motion-safe:transition-transform" aria-hidden="true" />
                 </a>
               </div>

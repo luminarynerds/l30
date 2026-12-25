@@ -327,16 +327,6 @@ export default function GutenbergPage(): React.ReactElement {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-            {isFeatureEnabled('makerspace_enabled') && (
-              <Link
-                to="/makerspace"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose"
-              >
-                <Hammer className="w-4 h-4" aria-hidden="true" />
-                {t('gutenberg.exploreMakerspace30', 'Explore MakerSpace 3.0')}
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            )}
             <Link
               to="/digital"
               className="inline-flex items-center gap-2 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
@@ -714,15 +704,6 @@ export default function GutenbergPage(): React.ReactElement {
                     <span>{t('gutenberg.workshopsAndTraining', 'Workshops and training')}</span>
                   </li>
                 </ul>
-                {isFeatureEnabled('makerspace_enabled') && (
-                  <Link
-                    to="/makerspace"
-                    className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
-                  >
-                    {t('gutenberg.exploreMakerspace30', 'Explore MakerSpace 3.0')}
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </Link>
-                )}
               </div>
             </div>
           </div>

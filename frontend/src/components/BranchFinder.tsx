@@ -11,6 +11,7 @@ import {
   getBranchTypeLabel,
   getBranchHours,
   isBranchOpen,
+  todaysHours,
   Branch,
   BranchHours,
   BranchWithDistance,
@@ -246,12 +247,10 @@ export function BranchFinder({
     return min === 0 ? `${h12} ${period}` : `${h12}:${String(min).padStart(2, '0')} ${period}`
   }
 
-  // Today's hours label for a branch, using the same capitalized day names as isBranchOpen
-  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+  // Today's hours label for a branch, on the same library clock as isBranchOpen
   const getTodayHoursLabel = (hours: BranchHours[] | undefined) => {
     if (!hours || hours.length === 0) return null
-    const todayName = dayNames[new Date().getDay()]
-    const today = hours.find((h) => h.day_of_week === todayName)
+    const today = todaysHours(hours)
     if (!today || today.is_closed) return t('home.hours.closed')
     if (!today.open_time || !today.close_time) return null
     return `${formatTime(today.open_time)} - ${formatTime(today.close_time)}`
