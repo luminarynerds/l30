@@ -933,10 +933,15 @@ class TestAuditLogCapture:
     @pytest.mark.asyncio
     async def test_audit_log_timestamp_accuracy(self, test_db: AsyncSession, test_staff):
         """Test that audit logs have accurate timestamps."""
+        staff_id = test_staff.id
+        # created_at is Postgres now(), the start of the current transaction.
+        # The test_staff fixture's refresh() left a transaction open; end it so
+        # the insert below starts a new one after `before` is taken.
+        await test_db.commit()
         before = datetime.now(timezone.utc).replace(microsecond=0)
 
         audit_log = AuditLog(
-            admin_id=test_staff.id,
+            admin_id=staff_id,
             action=AuditAction.CONTENT_MODERATED,
             details={"test": "data"},
             ip_address="127.0.0.1",
