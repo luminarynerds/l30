@@ -54,6 +54,7 @@ import LearnCatalogPage from "../../pages/LearnCatalogPage"
 import LearningPathsPage from "../../pages/LearningPathsPage"
 import LabsPage from "../../pages/LabsPage"
 import StrategicPlanPage from "../../pages/StrategicPlanPage"
+import WhatGivesPage from "../../pages/WhatGivesPage"
 import NotFoundPage from "../../pages/NotFoundPage"
 
 // Auth pages (no layout)
@@ -322,6 +323,14 @@ describe("Public Pages Accessibility", () => {
       const { container } = renderPage(StatusPage, "/status")
       await waitFor(() => {
         expect(container.querySelector("main, [role='main'], h1")).toBeInTheDocument()
+      }, { timeout: 3000 })
+      await testAccessibility(container)
+    })
+
+    it("WhatGivesPage should have no accessibility violations", async () => {
+      const { container } = renderPage(WhatGivesPage, "/tools/what-gives")
+      await waitFor(() => {
+        expect(container.querySelector("h1")).toBeInTheDocument()
       }, { timeout: 3000 })
       await testAccessibility(container)
     })

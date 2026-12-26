@@ -18159,6 +18159,7 @@
     }
   },
   "breadcrumbs": {
+    "whatGives": "What gives?",
     "indie": "Indie eBooks",
     "staff": "Staff Portal",
     "admin": "Admin Panel",
@@ -18824,5 +18825,203 @@
     "emptyCall": "Call {{number}} for stop times.",
     "mapLabel": "Map of bookmobile stops",
     "loadError": "The bookmobile schedule could not be loaded. Please try again later."
+  },
+  "whatGives": {
+    "title": "If we take this on, what gives?",
+    "subtitle": "Work out how many staff hours a new requirement takes, which services those hours come from, and what it would cost to fund.",
+    "metaDescription": "A free worksheet for library directors: how many staff hours a new requirement takes, which services those hours come from, and what it would cost to fund.",
+    "intro": "Fill in what you know. Estimates are fine, and each number says where it came from. At the end you get a page to print for your board, city or county.",
+    "privacy": "Your numbers stay in this browser. They aren't sent to us or anyone else.",
+    "englishOnly": "This page is only in English for now.",
+    "notSaving": "This browser isn't saving your work. Print the page before you leave.",
+    "print": "Print",
+    "startOver": "Start over",
+    "startOverTitle": "Start over?",
+    "startOverBody": "This clears everything you typed on this page. You can't get it back.",
+    "remove": "Remove",
+    "basisLabel": "Based on",
+    "basisFor": "Based on: {figure}",
+    "numberError": "Enter a number, like 2.5.",
+    "percentError": "Enter a percent from 0 to 100.",
+    "basis": {
+      "estimate": "Our estimate",
+      "records": "From our records",
+      "ruleText": "From the rule's text",
+      "assumption": "Assumption"
+    },
+    "status": {
+      "inEffect": "In effect",
+      "passed": "Passed, not yet in effect",
+      "proposed": "Proposed"
+    },
+    "startingServices": {
+      "frontDesk": "Front desk and patron help",
+      "collection": "Collection work (ordering, processing, weeding)",
+      "programs": "Programs",
+      "outreach": "Outreach",
+      "administration": "Administration and reporting",
+      "other": "Other"
+    },
+    "library": {
+      "title": "1. Your library",
+      "intro": "Optional. This goes at the top of the printed page.",
+      "name": "Library name",
+      "preparedBy": "Prepared by",
+      "date": "Date"
+    },
+    "services": {
+      "title": "2. Staff time now",
+      "intro": "Paid staff hours in a typical week, and roughly where they go. Rename or remove any service.",
+      "total": "Total paid staff hours in a typical week",
+      "name": "Service",
+      "hours": "Hours a week now",
+      "add": "Add a service",
+      "full": "The page fits up to {max} services.",
+      "unnamed": "Service {number}",
+      "notAssigned": "Not assigned to a service: {count, plural, one {{hours} hour} other {{hours} hours}} a week. That's fine to leave.",
+      "overTotal": "These services add up to {count, plural, one {{hours} more hour} other {{hours} more hours}} a week than your total."
+    },
+    "requirement": {
+      "title": "3. The requirement",
+      "intro": "A law, a policy, a report or a new process. It can also be something that saves time.",
+      "name": "What it's called",
+      "description": "What it asks for, in one sentence",
+      "source": "Where it comes from",
+      "sourceHelp": "For example, a bill number or a policy name.",
+      "status": "Status"
+    },
+    "tasks": {
+      "title": "The work it takes",
+      "name": "Task",
+      "hoursEach": "Hours each time",
+      "timesPerYear": "Times a year",
+      "savesTime": "This saves time",
+      "add": "Add a task",
+      "full": "The page fits up to {max} tasks.",
+      "unnamed": "Task {number}",
+      "summaryEmpty": "Fill in the hours and times a year for at least one task to see the total.",
+      "summaryAdds": "Total: about {annual} staff hours a year, or {weekly} a week.",
+      "summaryReturns": "Total: about {annual} staff hours a year returned, or {weekly} a week.",
+      "incomplete": "Tasks missing a number aren't counted yet."
+    },
+    "allocate": {
+      "spreadNeedsHours": "To spread the hours for you, this page needs hours a week for at least one service in step 2.",
+      "title": "4. Where the hours come from",
+      "titleReturns": "4. Where the hours go back",
+      "intro": "If no money comes with it, which services lose the time?",
+      "introReturns": "Which services get the time back?",
+      "spread": "Spread in proportion to current hours",
+      "hoursFrom": "Hours a week from {service}",
+      "hoursTo": "Hours a week to {service}",
+      "done": "All the hours are assigned.",
+      "left": "{count, plural, one {{hours} hour} other {{hours} hours}} a week still to assign.",
+      "over": "That's {count, plural, one {{hours} more hour} other {{hours} more hours}} a week than this requirement involves.",
+      "needTasks": "Fill in step 3 first. The hours will show up here.",
+      "nearZero": "This changes staff time by less than half an hour a week, so there's nothing to assign."
+    },
+    "funding": {
+      "title": "5. To fund it instead",
+      "titleReturns": "5. Value of the time returned",
+      "intro": "Optional. Anything you leave blank stays off the page.",
+      "hourlyCost": "Average hourly staff cost in dollars, with benefits",
+      "fullTimeHours": "Hours a full-time person works in a year",
+      "fullTimeHelp": "2,080 paid hours, minus vacation, holidays and sick leave."
+    },
+    "programs": {
+      "title": "6. What these services produce now",
+      "intro": "Optional. Add survey results for programs that could lose time.",
+      "surveyLink": "Free outcome surveys from the Public Library Association",
+      "add": "Add a program",
+      "full": "The page fits up to {max} programs.",
+      "name": "Program name",
+      "survey": "Survey used",
+      "surveyHelp": "For example, Project Outcome, Early Childhood Literacy.",
+      "responses": "Number of responses",
+      "unnamed": "Program",
+      "numbered": "Program {number}"
+    },
+    "results": {
+      "needsStatement": "Add what people said, or this percent won't print.",
+      "add": "Add a result",
+      "full": "The page fits up to {max} results for each program.",
+      "numbered": "Result {number}",
+      "statement": "What people said",
+      "percent": "Percent"
+    },
+    "preview": {
+      "title": "Your page",
+      "intro": "This is what prints. It updates as you type."
+    },
+    "page": {
+      "uncounted": "Not counted yet, because a number is missing: {tasks}.",
+      "surveyMissing": "survey not entered",
+      "underOnePercent": "less than 1%",
+      "tiny": {
+        "up": "Up less than 0.1 hours",
+        "down": "Down less than 0.1 hours"
+      },
+      "label": "Printed page",
+      "unnamedRequirement": "New requirement",
+      "preparedBy": "Prepared by {name}",
+      "empty": "Add the work in step 3 to fill in this page.",
+      "adds": {
+        "now": "Taking this on adds about {annual} staff hours a year (about {weekly} a week).",
+        "future": "Taking this on would add about {annual} staff hours a year (about {weekly} a week)."
+      },
+      "returns": {
+        "now": "This returns about {annual} staff hours a year.",
+        "future": "This would return about {annual} staff hours a year."
+      },
+      "nearZero": {
+        "now": "This changes staff time by less than half an hour a week.",
+        "future": "This would change staff time by less than half an hour a week."
+      },
+      "averaged": "Weekly hours are averaged over 52 weeks. Weeks with leave or closures will feel heavier.",
+      "averagedReturns": "Weekly hours are averaged over 52 weeks.",
+      "hoursFrom": "If no funding comes with it, these hours come from",
+      "hoursFromFuture": "If no funding comes with it, these hours would come from",
+      "hoursTo": "Where those hours go back",
+      "service": "Service",
+      "hoursNow": "Hours a week now",
+      "hoursAfter": "Hours after",
+      "change": "Change",
+      "changeHours": "{count, plural, one {{change} hour} other {{change} hours}}",
+      "noChange": "No change",
+      "notEntered": "Not entered",
+      "shortfall": "Needs {count, plural, one {{hours} more hour} other {{hours} more hours}} a week than this service has",
+      "gapLeft": "Not yet assigned to a service: {count, plural, one {{hours} hour} other {{hours} hours}} a week.",
+      "gapOver": "The hours above add up to {hours} more a week than this requirement involves.",
+      "notAssigned": "Of {total} total staff hours a week, {hours} aren't assigned to a service above.",
+      "overTotal": "The services above add up to more than the {total} total staff hours a week entered. The difference is {hours}.",
+      "programs": "What these services produce now",
+      "responses": "{count, plural, one {# response} other {# responses}}",
+      "responsesMissing": "number of responses not entered",
+      "smallNumber": "small number of responses",
+      "toFund": "To fund it instead",
+      "valueReturned": "Value of staff time returned",
+      "cost": "About {amount} a year in staff time.",
+      "fullTime": "About {share} of a full-time position.",
+      "fullTimeTiny": "Less than 0.01 of a full-time position.",
+      "basedOn": "What these numbers are based on",
+      "notForecast": "This page does arithmetic on the numbers entered. It is not a forecast."
+    },
+    "sources": {
+      "everyService": "every service listed",
+      "calculated": "Calculated",
+      "calculatedFrom": "{figure} (from: {labels})",
+      "staffHours": "Staff hours a year and a week",
+      "hoursAfter": "Hours after and change",
+      "cost": "Yearly cost",
+      "fullTime": "Share of a full-time position",
+      "hoursEach": "{count, plural, one {{hours} hour} other {{hours} hours}} each time",
+      "timesPerYear": "{count, plural, =1 {once} other {{times} times}} a year",
+      "savesTime": "{task} (saves time)",
+      "hoursNow": "Hours a week now for {services}",
+      "hoursTaken": "Hours taken from {services}",
+      "hoursReturned": "Hours returned to {services}",
+      "total": "Total staff hours a week",
+      "hourlyCost": "{amount} average hourly staff cost with benefits",
+      "fullTimeHours": "{hours} hours a year for a full-time person"
+    }
   }
 }
