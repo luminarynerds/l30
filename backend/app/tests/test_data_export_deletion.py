@@ -132,9 +132,7 @@ class TestConsentRecords:
             db.add(record)
         await db.commit()
 
-        result = await db.execute(
-            select(ConsentRecord).where(ConsentRecord.user_id == patron.id)
-        )
+        result = await db.execute(select(ConsentRecord).where(ConsentRecord.user_id == patron.id))
         records = result.scalars().all()
         assert len(records) == 3
 
@@ -174,7 +172,9 @@ class TestConsentRecords:
         # Most recent (highest ID) is the withdrawal
         assert records[0].status == ConsentStatus.WITHDRAWN
 
-    async def test_in_person_consent_with_staff(self, db: AsyncSession, patron: User, staff_user: User):
+    async def test_in_person_consent_with_staff(
+        self, db: AsyncSession, patron: User, staff_user: User
+    ):
         """Consent given in person is recorded with staff member who witnessed it."""
         record = ConsentRecord(
             user_id=patron.id,
@@ -216,7 +216,9 @@ class TestConsentRecords:
 class TestDataSharingLog:
     """Tests for data sharing log recording and retrieval."""
 
-    async def test_record_law_enforcement_sharing(self, db: AsyncSession, patron: User, staff_user: User):
+    async def test_record_law_enforcement_sharing(
+        self, db: AsyncSession, patron: User, staff_user: User
+    ):
         """Record data shared with law enforcement."""
         log = DataSharingLog(
             user_id=patron.id,
@@ -243,7 +245,9 @@ class TestDataSharingLog:
         assert log.legal_basis == "court_order"
         assert log.patron_notified is True
 
-    async def test_record_interlibrary_loan_sharing(self, db: AsyncSession, patron: User, staff_user: User):
+    async def test_record_interlibrary_loan_sharing(
+        self, db: AsyncSession, patron: User, staff_user: User
+    ):
         """Record data shared for interlibrary loan."""
         log = DataSharingLog(
             user_id=patron.id,
@@ -267,20 +271,22 @@ class TestDataSharingLog:
             log = DataSharingLog(
                 user_id=patron.id,
                 recipient_name=recipient,
-                purpose=DataSharingPurpose.PAYMENT_PROCESSING if "Vendor" in recipient else DataSharingPurpose.COLLECTION_AGENCY,
+                purpose=DataSharingPurpose.PAYMENT_PROCESSING
+                if "Vendor" in recipient
+                else DataSharingPurpose.COLLECTION_AGENCY,
                 data_categories=["name", "email"],
                 shared_by_staff_id=staff_user.id,
             )
             db.add(log)
         await db.commit()
 
-        result = await db.execute(
-            select(DataSharingLog).where(DataSharingLog.user_id == patron.id)
-        )
+        result = await db.execute(select(DataSharingLog).where(DataSharingLog.user_id == patron.id))
         records = result.scalars().all()
         assert len(records) == 3
 
-    async def test_sharing_log_preserves_categories(self, db: AsyncSession, patron: User, staff_user: User):
+    async def test_sharing_log_preserves_categories(
+        self, db: AsyncSession, patron: User, staff_user: User
+    ):
         """Data categories list is correctly stored and retrieved."""
         categories = ["name", "email", "phone", "address", "checkout_history", "fine_records"]
         log = DataSharingLog(
@@ -444,22 +450,21 @@ class TestDeletionAnonymization:
 
         # Simulate anonymization (what _perform_user_deletion does)
         from sqlalchemy import update
+
         await db.execute(
-            update(ConsentRecord)
-            .where(ConsentRecord.user_id == patron.id)
-            .values(user_id=None)
+            update(ConsentRecord).where(ConsentRecord.user_id == patron.id).values(user_id=None)
         )
         await db.commit()
 
         # Record still exists but user_id is NULL
-        result = await db.execute(
-            select(ConsentRecord).where(ConsentRecord.id == record_id)
-        )
+        result = await db.execute(select(ConsentRecord).where(ConsentRecord.id == record_id))
         anonymized = result.scalar_one()
         assert anonymized.user_id is None
         assert anonymized.consent_type == ConsentType.ACCOUNT_CREATION
 
-    async def test_data_sharing_log_anonymized_on_deletion(self, db: AsyncSession, patron: User, staff_user: User):
+    async def test_data_sharing_log_anonymized_on_deletion(
+        self, db: AsyncSession, patron: User, staff_user: User
+    ):
         """Data sharing logs have user_id set to NULL on deletion."""
         log = DataSharingLog(
             user_id=patron.id,
@@ -473,16 +478,13 @@ class TestDeletionAnonymization:
         log_id = log.id
 
         from sqlalchemy import update
+
         await db.execute(
-            update(DataSharingLog)
-            .where(DataSharingLog.user_id == patron.id)
-            .values(user_id=None)
+            update(DataSharingLog).where(DataSharingLog.user_id == patron.id).values(user_id=None)
         )
         await db.commit()
 
-        result = await db.execute(
-            select(DataSharingLog).where(DataSharingLog.id == log_id)
-        )
+        result = await db.execute(select(DataSharingLog).where(DataSharingLog.id == log_id))
         anonymized = result.scalar_one()
         assert anonymized.user_id is None
         assert anonymized.recipient_name == "Test Vendor"
@@ -503,6 +505,7 @@ class TestDeletionAnonymization:
         correction_id = correction.id
 
         from sqlalchemy import update
+
         await db.execute(
             update(DataCorrectionLog)
             .where(DataCorrectionLog.user_id == patron.id)
@@ -525,7 +528,9 @@ class TestDeletionAnonymization:
 class TestPrivacyIntegration:
     """Integration tests for the complete privacy workflow."""
 
-    async def test_full_lifecycle_consent_to_deletion(self, db: AsyncSession, patron: User, staff_user: User):
+    async def test_full_lifecycle_consent_to_deletion(
+        self, db: AsyncSession, patron: User, staff_user: User
+    ):
         """Test complete lifecycle: consent -> sharing -> correction -> export -> deletion."""
         # 1. Record initial consent
         consent = ConsentRecord(
@@ -582,12 +587,9 @@ class TestPrivacyIntegration:
 
         # 5. Simulate deletion (anonymize)
         from sqlalchemy import update
+
         for model in [ConsentRecord, DataSharingLog, DataCorrectionLog]:
-            await db.execute(
-                update(model)
-                .where(model.user_id == patron.id)
-                .values(user_id=None)
-            )
+            await db.execute(update(model).where(model.user_id == patron.id).values(user_id=None))
         await db.commit()
 
         # 6. Verify records still exist but are anonymized
@@ -659,7 +661,9 @@ class TestPrivacyIntegration:
         assert log.details["export_type"] == "complete"
         assert log.details["record_counts"]["consent_records"] == 3
 
-    async def test_law_enforcement_export_creates_sharing_log(self, db: AsyncSession, patron: User, staff_user: User):
+    async def test_law_enforcement_export_creates_sharing_log(
+        self, db: AsyncSession, patron: User, staff_user: User
+    ):
         """Law enforcement data export automatically creates a DataSharingLog entry."""
         # Simulate what LawEnforcementService.export_patron_data now does:
         # After exporting patron data, it auto-creates a DataSharingLog record
@@ -718,17 +722,21 @@ class TestRouterRegistration:
     def test_privacy_router_registered_in_registry(self):
         """The privacy package's router is mounted on the live app."""
         from app.main import app
+        from tests.route_helpers import registered_routes
 
         privacy_paths = [
-            route.path for route in app.routes if getattr(route, "path", "").startswith("/api/v1/privacy")
+            route.path
+            for route in registered_routes(app)
+            if getattr(route, "path", "").startswith("/api/v1/privacy")
         ]
         assert privacy_paths, "no /api/v1/privacy routes registered on the app"
 
     def test_privacy_router_has_endpoints(self):
         """Privacy router package exposes the expected endpoint paths."""
         from app.api.v1.privacy import router
+        from tests.route_helpers import registered_routes
 
-        paths = {route.path for route in router.routes}
+        paths = {route.path for route in registered_routes(router)}
 
         # Core GDPR endpoints
         assert "/privacy/export" in paths
