@@ -49,6 +49,7 @@ const AiLegalPage = lazyWithRetry(() => import('../pages/AiLegalPage'), 'ai-lega
 const DonatePage = lazyWithRetry(() => import('../pages/DonatePage'), 'donate-page')
 const ReleaseRadarPage = lazyWithRetry(() => import('../pages/ReleaseRadarPage'), 'release-radar-page')
 const ComingSoonPage = lazyWithRetry(() => import('../pages/ComingSoonPage'), 'coming-soon-page')
+const WhatGivesPage = lazyWithRetry(() => import('../pages/WhatGivesPage'), 'what-gives-page')
 const StrategicPlanPage = lazyWithRetry(() => import('../pages/StrategicPlanPage'), 'strategic-plan-page')
 const AskLibrarianPage = lazyWithRetry(() => import('../pages/AskLibrarianPage'), 'ask-librarian-page')
 const YouthPage = lazyWithRetry(() => import('../pages/YouthPage'), 'youth-page')
@@ -250,6 +251,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="help" element={<KnowledgeBasePage />} />
       <Route path="knowledge" element={<Navigate to="/help" replace />} />
       <Route path="knowledge-base" element={<KnowledgeBasePage />} />
+      <Route path="tools/what-gives" element={<WhatGivesPage />} />
       <Route path="strategic-plan" element={withFeature('strategic_planning_enabled', <StrategicPlanPage />)} />
       <Route path="get-help" element={<GetHelpPage />} />
       <Route path="help/chat" element={<FaqChatbotPage />} />

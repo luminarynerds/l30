@@ -18160,6 +18160,7 @@
     }
   },
   "breadcrumbs": {
+    "whatGives": "¿Qué dejamos de hacer?",
     "indie": "Libros electrónicos independientes",
     "staff": "Portal del personal",
     "admin": "Panel de administración",
@@ -18825,5 +18826,213 @@
     "emptyCall": "Llame al {{number}} para conocer los horarios.",
     "mapLabel": "Mapa de las paradas del bibliobús",
     "loadError": "No se pudo cargar el horario del bibliobús. Inténtelo de nuevo más tarde."
+  },
+  "whatGives": {
+    "title": "Si asumimos esto, ¿qué dejamos de hacer?",
+    "subtitle": "Responda unas preguntas e imprima una página para su junta.",
+    "metaDescription": "Hoja de trabajo gratuita para directores de bibliotecas: cuántas horas de personal requiere una nueva obligación, de qué servicios salen y cuánto costaría financiarla.",
+    "privacy": "Sus respuestas se quedan en este navegador. Las estimaciones sirven.",
+    "englishOnly": "Por ahora, esta página solo está en inglés.",
+    "notSaving": "Este navegador no está guardando su trabajo. Imprima la página antes de salir.",
+    "print": "Imprimir",
+    "startOver": "Empezar de nuevo",
+    "startOverTitle": "¿Empezar de nuevo?",
+    "startOverBody": "Esto borra todo lo que escribió en esta página. No podrá recuperarlo.",
+    "remove": "Quitar",
+    "basisLabel": "Basado en",
+    "basisFor": "Basado en: {figure}",
+    "numberError": "Escriba un número, como 2.5.",
+    "percentError": "Escriba un porcentaje de 0 a 100.",
+    "basis": {
+      "estimate": "Nuestra estimación",
+      "records": "De nuestros registros",
+      "ruleText": "Del texto de la norma",
+      "assumption": "Suposición"
+    },
+    "status": {
+      "notStated": "Sin indicar",
+      "inEffect": "En vigor",
+      "passed": "Aprobada, aún no en vigor",
+      "proposed": "Propuesta"
+    },
+    "startingServices": {
+      "frontDesk": "Mostrador y ayuda al público",
+      "collection": "Trabajo con la colección (pedidos, procesamiento, descarte)",
+      "programs": "Programas",
+      "outreach": "Alcance comunitario",
+      "administration": "Administración e informes"
+    },
+    "short": {
+      "name": "¿Qué le están pidiendo hacer?",
+      "hoursEach": "Horas de personal cada vez",
+      "timesPerYear": "Veces al año",
+      "timesHelp": "Cada semana son 52. Cada mes son 12.",
+      "services": "¿Qué recibiría menos tiempo?",
+      "other": "Otra cosa",
+      "moreTasks": "{count, plural, one {También se cuenta # tarea más de la versión detallada.} other {También se cuentan # tareas más de la versión detallada.}}",
+      "exactHours": "Las horas de cada servicio se indican en la versión detallada.",
+      "goDetailed": "Agregar costos, horas exactas o más tareas",
+      "goShort": "Volver a la versión corta"
+    },
+    "library": {
+      "title": "1. Su biblioteca",
+      "intro": "Opcional. Aparece en la parte superior de la página impresa.",
+      "name": "Nombre de la biblioteca",
+      "preparedBy": "Preparado por",
+      "date": "Fecha"
+    },
+    "services": {
+      "title": "2. Tiempo del personal ahora",
+      "intro": "Horas pagadas de personal en una semana típica y, más o menos, en qué se usan. Puede cambiar el nombre de un servicio o quitarlo.",
+      "total": "Total de horas pagadas de personal en una semana típica",
+      "name": "Servicio",
+      "hours": "Horas por semana ahora",
+      "add": "Agregar un servicio",
+      "full": "En la página caben hasta {max} servicios.",
+      "unnamed": "Servicio {number}",
+      "notAssigned": "Sin asignar a un servicio: {count, plural, one {{hours} hora} other {{hours} horas}} por semana. Puede dejarlo así.",
+      "overTotal": "Estos servicios suman {count, plural, one {{hours} hora} other {{hours} horas}} por semana más que su total."
+    },
+    "requirement": {
+      "title": "3. La obligación",
+      "intro": "Una ley, una política, un informe o un proceso nuevo. También puede ser algo que ahorra tiempo.",
+      "name": "Cómo se llama",
+      "description": "Qué exige, en una oración",
+      "source": "De dónde viene",
+      "sourceHelp": "Por ejemplo, el número de un proyecto de ley o el nombre de una política.",
+      "status": "Estado"
+    },
+    "tasks": {
+      "title": "El trabajo que requiere",
+      "name": "Tarea",
+      "hoursEach": "Horas cada vez",
+      "timesPerYear": "Veces al año",
+      "savesTime": "Esto ahorra tiempo",
+      "add": "Agregar una tarea",
+      "full": "En la página caben hasta {max} tareas.",
+      "unnamed": "Tarea {number}",
+      "summaryEmpty": "Complete las horas y las veces al año de al menos una tarea para ver el total.",
+      "summaryAdds": "Total: unas {annual} horas de personal al año, o {weekly} por semana.",
+      "summaryReturns": "Total: unas {annual} horas de personal recuperadas al año, o {weekly} por semana.",
+      "incomplete": "Las tareas a las que les falta un número todavía no se cuentan."
+    },
+    "allocate": {
+      "spreadNeedsHours": "Para repartir las horas, esta página necesita las horas por semana de al menos un servicio en el paso 2.",
+      "title": "4. De dónde salen las horas",
+      "titleReturns": "4. A dónde vuelven las horas",
+      "intro": "Si no viene con dinero, ¿qué servicios pierden el tiempo?",
+      "introReturns": "¿Qué servicios recuperan el tiempo?",
+      "spread": "Repartir en proporción a las horas actuales",
+      "hoursFrom": "Horas por semana de {service}",
+      "hoursTo": "Horas por semana para {service}",
+      "done": "Todas las horas están asignadas.",
+      "left": "Por asignar: {count, plural, one {{hours} hora} other {{hours} horas}} por semana.",
+      "over": "Sobran {count, plural, one {{hours} hora} other {{hours} horas}} por semana respecto a lo que implica esta obligación.",
+      "needTasks": "Complete primero el paso 3. Las horas aparecerán aquí.",
+      "nearZero": "Esto cambia el tiempo del personal en menos de media hora por semana, así que no hay nada que asignar."
+    },
+    "funding": {
+      "title": "5. Para financiarla",
+      "titleReturns": "5. Valor del tiempo recuperado",
+      "intro": "Opcional. Lo que deje en blanco no aparece en la página.",
+      "hourlyCost": "Costo promedio del personal por hora en dólares, con beneficios",
+      "fullTimeHours": "Horas que trabaja al año una persona de tiempo completo",
+      "fullTimeHelp": "2,080 horas pagadas, menos vacaciones, feriados y días de enfermedad."
+    },
+    "programs": {
+      "title": "6. Qué producen estos servicios ahora",
+      "intro": "Opcional. Agregue resultados de encuestas de programas que podrían perder tiempo.",
+      "surveyLink": "Encuestas de resultados gratuitas de la Public Library Association (en inglés)",
+      "add": "Agregar un programa",
+      "full": "En la página caben hasta {max} programas.",
+      "name": "Nombre del programa",
+      "survey": "Encuesta utilizada",
+      "surveyHelp": "Por ejemplo, Project Outcome, Early Childhood Literacy.",
+      "responses": "Número de respuestas",
+      "unnamed": "Programa",
+      "numbered": "Programa {number}"
+    },
+    "results": {
+      "needsStatement": "Agregue lo que dijo la gente o este porcentaje no se imprimirá.",
+      "add": "Agregar un resultado",
+      "full": "En la página caben hasta {max} resultados por programa.",
+      "numbered": "Resultado {number}",
+      "statement": "Lo que dijo la gente",
+      "percent": "Porcentaje"
+    },
+    "preview": {
+      "title": "Su página"
+    },
+    "page": {
+      "uncounted": "Aún sin contar, porque falta un número: {tasks}.",
+      "surveyMissing": "encuesta no indicada",
+      "underOnePercent": "menos de 1%",
+      "tiny": {
+        "up": "Sube menos de 0.1 horas",
+        "down": "Baja menos de 0.1 horas"
+      },
+      "label": "Página impresa",
+      "unnamedRequirement": "Nueva obligación",
+      "preparedBy": "Preparado por {name}",
+      "adds": {
+        "now": "Asumir esto agrega unas {annual} horas de personal al año (unas {weekly} por semana).",
+        "future": "Asumir esto agregaría unas {annual} horas de personal al año (unas {weekly} por semana)."
+      },
+      "returns": {
+        "now": "Esto devuelve unas {annual} horas de personal al año.",
+        "future": "Esto devolvería unas {annual} horas de personal al año."
+      },
+      "nearZero": {
+        "now": "Esto cambia el tiempo del personal en menos de media hora por semana.",
+        "future": "Esto cambiaría el tiempo del personal en menos de media hora por semana."
+      },
+      "averaged": "Las horas por semana son un promedio de 52 semanas. Las semanas con ausencias o cierres se sentirán más pesadas.",
+      "averagedReturns": "Las horas por semana son un promedio de 52 semanas.",
+      "hoursFrom": "Si no viene con fondos, estas horas salen de",
+      "hoursFromFuture": "Si no viene con fondos, estas horas saldrían de",
+      "hoursTo": "A dónde vuelven esas horas",
+      "service": "Servicio",
+      "hoursNow": "Horas por semana ahora",
+      "hoursAfter": "Horas después",
+      "change": "Cambio",
+      "changeHours": "{count, plural, one {{change} hora} other {{change} horas}}",
+      "noChange": "Sin cambio",
+      "notEntered": "Sin datos",
+      "shortfall": "Necesita {count, plural, one {{hours} hora} other {{hours} horas}} por semana más de las que tiene este servicio",
+      "gapLeft": "Aún sin asignar a un servicio: {count, plural, one {{hours} hora} other {{hours} horas}} por semana.",
+      "gapOver": "Las horas anteriores suman {hours} por semana más de las que implica esta obligación.",
+      "notAssigned": "De {total} horas totales de personal por semana, {hours} no están asignadas a un servicio de la lista.",
+      "overTotal": "Los servicios de la lista suman más que las {total} horas totales de personal por semana indicadas. La diferencia es {hours}.",
+      "programs": "Qué producen estos servicios ahora",
+      "responses": "{count, plural, one {# respuesta} other {# respuestas}}",
+      "responsesMissing": "número de respuestas no indicado",
+      "smallNumber": "pocas respuestas",
+      "toFund": "Para financiarla",
+      "valueReturned": "Valor del tiempo de personal recuperado",
+      "cost": "Unos {amount} al año en tiempo de personal.",
+      "fullTime": "Cerca de {share} de un puesto de tiempo completo.",
+      "fullTimeTiny": "Menos de 0.01 de un puesto de tiempo completo.",
+      "basedOn": "En qué se basan estos números",
+      "notForecast": "Esta página hace cuentas con los números ingresados. No es un pronóstico."
+    },
+    "sources": {
+      "everyService": "todos los servicios de la lista",
+      "thisWork": "Este trabajo",
+      "calculated": "Calculado",
+      "calculatedFrom": "{figure} (a partir de: {labels})",
+      "staffHours": "Horas de personal al año y por semana",
+      "hoursAfter": "Horas después y cambio",
+      "cost": "Costo anual",
+      "fullTime": "Parte de un puesto de tiempo completo",
+      "hoursEach": "{count, plural, one {{hours} hora} other {{hours} horas}} cada vez",
+      "timesPerYear": "{count, plural, =1 {una vez} other {{times} veces}} al año",
+      "savesTime": "{task} (ahorra tiempo)",
+      "hoursNow": "Horas por semana ahora de {services}",
+      "hoursTaken": "Horas tomadas de {services}",
+      "hoursReturned": "Horas devueltas a {services}",
+      "total": "Total de horas de personal por semana",
+      "hourlyCost": "{amount} de costo promedio por hora con beneficios",
+      "fullTimeHours": "{hours} horas al año de una persona de tiempo completo"
+    }
   }
 }

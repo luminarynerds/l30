@@ -39,6 +39,7 @@ const publicPages = [
   { path: "/learning-paths", name: "Learning Paths" },
   { path: "/learn/labs", name: "Labs" },
   { path: "/strategic-plan", name: "Strategic Plan" },
+  { path: "/tools/what-gives", name: "What gives? worksheet" },
 ]
 
 const authPages = [

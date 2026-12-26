@@ -96,6 +96,15 @@ export function useBreadcrumbs(): Breadcrumb[] {
         case 'ban-tracker':
           label = t('breadcrumbs.banTracker', 'Ban Tracker')
           break
+        case 'tools':
+          // '/tools' has no page of its own, only the pages under it.
+          if (!isLast) {
+            continue
+          }
+          break
+        case 'what-gives':
+          label = t('breadcrumbs.whatGives', 'What gives?')
+          break
         case 'advocacy':
           label = t('breadcrumbs.advocacy', 'Advocacy Hub')
           break
