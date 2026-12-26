@@ -14,6 +14,7 @@ const service = (id: string, hours: number | null, moved: number | null = null):
   hours: num(hours),
   moved: num(moved),
   movedBySpread: false,
+  picked: false,
 })
 const task = (hoursEach: number | null, timesPerYear: number | null, savesTime = false): Task => ({
   id: `${hoursEach}-${timesPerYear}-${savesTime}`,

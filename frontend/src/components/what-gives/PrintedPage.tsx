@@ -45,6 +45,7 @@ const PRINT_CSS = `
 }
 `
 
+/** Shown once there is a total, so `result.direction` is never 'none' here. */
 interface PrintedPageProps {
   worksheet: Worksheet
   result: WorksheetResult
@@ -75,6 +76,10 @@ export function PrintedPage({ worksheet, result, text, language }: PrintedPagePr
   /** Typed numbers print as typed, not rounded. */
   const exact = (value: number) => formatNumber(value, language, { maximumFractionDigits: 6 })
   const whole = (value: number) => formatNumber(value, language, { maximumFractionDigits: 0 })
+  const origin = [
+    requirement.source.trim(),
+    requirement.status !== 'notStated' && text(`status.${requirement.status}`),
+  ].filter(Boolean)
   const byline = [
     library.name,
     library.preparedBy && text('page.preparedBy', { name: library.preparedBy }),
@@ -88,6 +93,12 @@ export function PrintedPage({ worksheet, result, text, language }: PrintedPagePr
       outcome: result.services[i],
     }))
     .filter(({ service }) => service.hours.value !== null || service.moved.value !== null)
+  // Used until someone enters hours for a service in the detailed version.
+  const picks = [
+    ...worksheet.services.filter((s) => s.picked).map((s) => s.name.trim()),
+    worksheet.otherPick.trim(),
+  ].filter(Boolean)
+  const servicesHeading = text(returns ? 'page.hoursTo' : isFuture ? 'page.hoursFromFuture' : 'page.hoursFrom')
   // Once every hour is assigned, a service left blank is one that doesn't change.
   const allAssigned = result.allocationGap === 0
   const programs = worksheet.programs.filter((p) => p.name.trim() || p.results.some((r) => r.statement.trim()))
@@ -138,9 +149,7 @@ export function PrintedPage({ worksheet, result, text, language }: PrintedPagePr
                 <h3 className="font-serif text-3xl leading-tight">
                   {requirement.name.trim() || text('page.unnamedRequirement')}
                 </h3>
-                <p className="wg-small mt-1 text-sm">
-                  {[requirement.source.trim(), text(`status.${requirement.status}`)].filter(Boolean).join(' · ')}
-                </p>
+                {origin.length > 0 && <p className="wg-small mt-1 text-sm">{origin.join(' · ')}</p>}
                 {byline.length > 0 && <p className="wg-small text-sm">{byline.join(' · ')}</p>}
                 </div>
               </td>
@@ -150,12 +159,8 @@ export function PrintedPage({ worksheet, result, text, language }: PrintedPagePr
             <tr>
               <td className="break-words">
                 {requirement.description.trim() && <p>{requirement.description}</p>}
-                {result.direction === 'none' ? (
-                  <p className="wg-headline mt-4 text-xl">{text('page.empty')}</p>
-                ) : (
-                  <p className="wg-headline mt-4 font-serif text-2xl leading-snug">{headline()}</p>
-                )}
-                {result.direction !== 'none' && uncounted.length > 0 && (
+                <p className="wg-headline mt-4 font-serif text-2xl leading-snug">{headline()}</p>
+                {uncounted.length > 0 && (
                   <p className="mt-1">{text('page.uncounted', { tasks: uncounted.join(', ') })}</p>
                 )}
                 {hasBreakdown && (
@@ -163,7 +168,7 @@ export function PrintedPage({ worksheet, result, text, language }: PrintedPagePr
                 )}
 
                 {hasBreakdown && services.length > 0 && (
-                  <Section title={text(returns ? 'page.hoursTo' : isFuture ? 'page.hoursFromFuture' : 'page.hoursFrom')}>
+                  <Section title={servicesHeading}>
                     <table className="wg-services w-full border-collapse text-left text-sm sm:text-base">
                       <thead>
                         <tr className="wg-small border-b border-earth-600 text-sm">
@@ -210,6 +215,16 @@ export function PrintedPage({ worksheet, result, text, language }: PrintedPagePr
                   </Section>
                 )}
 
+                {hasBreakdown && services.length === 0 && picks.length > 0 && (
+                  <Section title={servicesHeading}>
+                    <ul className="ml-5 list-disc">
+                      {picks.map((pick, i) => (
+                        <li key={i}>{pick}</li>
+                      ))}
+                    </ul>
+                  </Section>
+                )}
+
                 {programs.length > 0 && (
                   <Section title={text('page.programs')}>
                     {programs.map((program) => (
@@ -239,12 +254,10 @@ export function PrintedPage({ worksheet, result, text, language }: PrintedPagePr
                   </Section>
                 )}
 
-                {result.direction !== 'none' && (
                   <Section title={text('page.basedOn')}>
                     <Sources {...{ worksheet, result, text, services, hasBreakdown, returns, language }} number={exact} />
                     <p className="wg-small text-sm">{text('page.notForecast')}</p>
                   </Section>
-                )}
               </td>
             </tr>
           </tbody>
@@ -301,11 +314,14 @@ function Sources({ worksheet, result, text, services, hasBreakdown, returns, num
   const inputLines = (basis: Basis): string[] => {
     const lines = worksheet.tasks.flatMap((task, i) => {
       if (task.hoursEach.value === null || task.timesPerYear.value === null) return []
-      const name = task.name.trim() || text('tasks.unnamed', { number: i + 1 })
+      const isOnlyTask = worksheet.tasks.length === 1
+      const name = task.name.trim() || (isOnlyTask ? text('sources.thisWork') : text('tasks.unnamed', { number: i + 1 }))
       const label = task.savesTime ? text('sources.savesTime', { task: name }) : name
+      // The page title already names a single unnamed task.
+      const prefix = isOnlyTask && !task.name.trim() && !task.savesTime ? '' : `${label}: `
       return [
-        task.hoursEach.basis === basis && `${label}: ${text('sources.hoursEach', { count: task.hoursEach.value, hours: number(task.hoursEach.value) })}`,
-        task.timesPerYear.basis === basis && `${label}: ${text('sources.timesPerYear', { count: task.timesPerYear.value, times: number(task.timesPerYear.value) })}`,
+        task.hoursEach.basis === basis && `${prefix}${text('sources.hoursEach', { count: task.hoursEach.value, hours: number(task.hoursEach.value) })}`,
+        task.timesPerYear.basis === basis && `${prefix}${text('sources.timesPerYear', { count: task.timesPerYear.value, times: number(task.timesPerYear.value) })}`,
       ]
     })
     if (hasBreakdown) {

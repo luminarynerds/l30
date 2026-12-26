@@ -18829,10 +18829,9 @@
   },
   "whatGives": {
     "title": "Si asumimos esto, ¿qué dejamos de hacer?",
-    "subtitle": "Calcule cuántas horas de personal requiere una nueva obligación, de qué servicios salen esas horas y cuánto costaría financiarla.",
+    "subtitle": "Responda unas preguntas e imprima una página para su junta.",
     "metaDescription": "Hoja de trabajo gratuita para directores de bibliotecas: cuántas horas de personal requiere una nueva obligación, de qué servicios salen y cuánto costaría financiarla.",
-    "intro": "Complete lo que sepa. Las estimaciones sirven, y cada número indica de dónde viene. Al final tendrá una página para imprimir y entregar a su junta, ciudad o condado.",
-    "privacy": "Sus números se quedan en este navegador. No se envían a nosotros ni a nadie más.",
+    "privacy": "Sus respuestas se quedan en este navegador. Las estimaciones sirven.",
     "englishOnly": "Por ahora, esta página solo está en inglés.",
     "notSaving": "Este navegador no está guardando su trabajo. Imprima la página antes de salir.",
     "print": "Imprimir",
@@ -18851,6 +18850,7 @@
       "assumption": "Suposición"
     },
     "status": {
+      "notStated": "Sin indicar",
       "inEffect": "En vigor",
       "passed": "Aprobada, aún no en vigor",
       "proposed": "Propuesta"
@@ -18860,8 +18860,19 @@
       "collection": "Trabajo con la colección (pedidos, procesamiento, descarte)",
       "programs": "Programas",
       "outreach": "Alcance comunitario",
-      "administration": "Administración e informes",
-      "other": "Otros"
+      "administration": "Administración e informes"
+    },
+    "short": {
+      "name": "¿Qué le están pidiendo hacer?",
+      "hoursEach": "Horas de personal cada vez",
+      "timesPerYear": "Veces al año",
+      "timesHelp": "Cada semana son 52. Cada mes son 12.",
+      "services": "¿Qué recibiría menos tiempo?",
+      "other": "Otra cosa",
+      "moreTasks": "{count, plural, one {También se cuenta # tarea más de la versión detallada.} other {También se cuentan # tareas más de la versión detallada.}}",
+      "exactHours": "Las horas de cada servicio se indican en la versión detallada.",
+      "goDetailed": "Agregar costos, horas exactas o más tareas",
+      "goShort": "Volver a la versión corta"
     },
     "library": {
       "title": "1. Su biblioteca",
@@ -18950,8 +18961,7 @@
       "percent": "Porcentaje"
     },
     "preview": {
-      "title": "Su página",
-      "intro": "Esto es lo que se imprime. Se actualiza mientras escribe."
+      "title": "Su página"
     },
     "page": {
       "uncounted": "Aún sin contar, porque falta un número: {tasks}.",
@@ -18964,7 +18974,6 @@
       "label": "Página impresa",
       "unnamedRequirement": "Nueva obligación",
       "preparedBy": "Preparado por {name}",
-      "empty": "Agregue el trabajo en el paso 3 para completar esta página.",
       "adds": {
         "now": "Asumir esto agrega unas {annual} horas de personal al año (unas {weekly} por semana).",
         "future": "Asumir esto agregaría unas {annual} horas de personal al año (unas {weekly} por semana)."
@@ -19008,6 +19017,7 @@
     },
     "sources": {
       "everyService": "todos los servicios de la lista",
+      "thisWork": "Este trabajo",
       "calculated": "Calculado",
       "calculatedFrom": "{figure} (a partir de: {labels})",
       "staffHours": "Horas de personal al año y por semana",

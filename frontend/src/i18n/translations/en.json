@@ -18828,10 +18828,9 @@
   },
   "whatGives": {
     "title": "If we take this on, what gives?",
-    "subtitle": "Work out how many staff hours a new requirement takes, which services those hours come from, and what it would cost to fund.",
+    "subtitle": "Answer a few questions and print a page for your board.",
     "metaDescription": "A free worksheet for library directors: how many staff hours a new requirement takes, which services those hours come from, and what it would cost to fund.",
-    "intro": "Fill in what you know. Estimates are fine, and each number says where it came from. At the end you get a page to print for your board, city or county.",
-    "privacy": "Your numbers stay in this browser. They aren't sent to us or anyone else.",
+    "privacy": "Your answers stay in this browser. Estimates are fine.",
     "englishOnly": "This page is only in English for now.",
     "notSaving": "This browser isn't saving your work. Print the page before you leave.",
     "print": "Print",
@@ -18850,6 +18849,7 @@
       "assumption": "Assumption"
     },
     "status": {
+      "notStated": "Not stated",
       "inEffect": "In effect",
       "passed": "Passed, not yet in effect",
       "proposed": "Proposed"
@@ -18859,8 +18859,19 @@
       "collection": "Collection work (ordering, processing, weeding)",
       "programs": "Programs",
       "outreach": "Outreach",
-      "administration": "Administration and reporting",
-      "other": "Other"
+      "administration": "Administration and reporting"
+    },
+    "short": {
+      "name": "What are you being asked to do?",
+      "hoursEach": "Hours of staff time each time",
+      "timesPerYear": "Times a year",
+      "timesHelp": "Weekly is 52. Monthly is 12.",
+      "services": "What would get less time?",
+      "other": "Something else",
+      "moreTasks": "{count, plural, one {# more task from the detailed version is counted too.} other {# more tasks from the detailed version are counted too.}}",
+      "exactHours": "The hours for each service are set in the detailed version.",
+      "goDetailed": "Add costs, exact hours or more tasks",
+      "goShort": "Back to the short version"
     },
     "library": {
       "title": "1. Your library",
@@ -18949,8 +18960,7 @@
       "percent": "Percent"
     },
     "preview": {
-      "title": "Your page",
-      "intro": "This is what prints. It updates as you type."
+      "title": "Your page"
     },
     "page": {
       "uncounted": "Not counted yet, because a number is missing: {tasks}.",
@@ -18963,7 +18973,6 @@
       "label": "Printed page",
       "unnamedRequirement": "New requirement",
       "preparedBy": "Prepared by {name}",
-      "empty": "Add the work in step 3 to fill in this page.",
       "adds": {
         "now": "Taking this on adds about {annual} staff hours a year (about {weekly} a week).",
         "future": "Taking this on would add about {annual} staff hours a year (about {weekly} a week)."
@@ -19007,6 +19016,7 @@
     },
     "sources": {
       "everyService": "every service listed",
+      "thisWork": "This work",
       "calculated": "Calculated",
       "calculatedFrom": "{figure} (from: {labels})",
       "staffHours": "Staff hours a year and a week",

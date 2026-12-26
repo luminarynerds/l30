@@ -6,7 +6,7 @@ import { BASES, LIMITS, STATUSES } from './types'
 import type { Basis, NumberInput, Program, Service, Task, Worksheet } from './types'
 
 /** Raise this when the saved shape changes; older saves then open as a blank page. */
-const SAVE_VERSION = 1
+const SAVE_VERSION = 2
 
 const empty = (basis: Basis): NumberInput => ({ value: null, basis })
 
@@ -20,6 +20,7 @@ export const newService = (name = ''): Service => ({
   hours: empty('estimate'),
   moved: empty('estimate'),
   movedBySpread: false,
+  picked: false,
 })
 
 export const newTask = (): Task => ({
@@ -41,10 +42,12 @@ export const newProgram = (): Program => ({
 export const newResult = (): Program['results'][number] => ({ id: newId(), statement: '', percent: null })
 
 export const blankWorksheet = (serviceNames: string[] = [], date = ''): Worksheet => ({
+  detailed: false,
+  otherPick: '',
   library: { name: '', preparedBy: '', date },
   totalWeeklyHours: empty('records'),
   services: serviceNames.map((name) => newService(name)),
-  requirement: { name: '', description: '', source: '', status: 'inEffect' },
+  requirement: { name: '', description: '', source: '', status: 'notStated' },
   tasks: [newTask()],
   hourlyCost: empty('estimate'),
   fullTimeHours: empty('estimate'),
@@ -77,10 +80,12 @@ const listOf =
 const isNumberInput = shape({ value: isAmount, basis: oneOf(BASES) })
 
 const isWorksheet = shape({
+  detailed: isFlag,
+  otherPick: isText,
   library: shape({ name: isText, preparedBy: isText, date: isText }),
   totalWeeklyHours: isNumberInput,
   services: listOf(
-    shape({ id: isText, name: isText, hours: isNumberInput, moved: isNumberInput, movedBySpread: isFlag }),
+    shape({ id: isText, name: isText, hours: isNumberInput, moved: isNumberInput, movedBySpread: isFlag, picked: isFlag }),
     LIMITS.services,
   ),
   requirement: shape({ name: isText, description: isText, source: isText, status: oneOf(STATUSES) }),

@@ -6,7 +6,7 @@
 export const BASES = ['estimate', 'records', 'ruleText', 'assumption'] as const
 export type Basis = (typeof BASES)[number]
 
-export const STATUSES = ['inEffect', 'passed', 'proposed'] as const
+export const STATUSES = ['notStated', 'inEffect', 'passed', 'proposed'] as const
 export type RequirementStatus = (typeof STATUSES)[number]
 
 /** Row limits that keep the printed page to about one letter-size sheet. */
@@ -33,6 +33,8 @@ export interface Service {
   moved: NumberInput
   /** True while `moved` still holds what the spread button put there. */
   movedBySpread: boolean
+  /** Checked in the short version as a service that would get less time. */
+  picked: boolean
 }
 
 export interface Task {
@@ -58,6 +60,10 @@ export interface Program {
 }
 
 export interface Worksheet {
+  /** True once someone opens the detailed version. */
+  detailed: boolean
+  /** A service typed into the short version's "Something else". */
+  otherPick: string
   library: { name: string; preparedBy: string; date: string }
   totalWeeklyHours: NumberInput
   services: Service[]

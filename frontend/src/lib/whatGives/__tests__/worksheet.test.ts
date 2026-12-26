@@ -10,12 +10,12 @@ describe('saved worksheets', () => {
   it('reads back exactly what was saved', () => {
     const w = blankWorksheet()
     w.requirement.name = 'Materials review rule'
-    w.services = [{ id: 'a', name: 'Programs', hours: { value: 20, basis: 'records' }, moved: { value: 3, basis: 'estimate' }, movedBySpread: false }]
+    w.services = [{ id: 'a', name: 'Programs', hours: { value: 20, basis: 'records' }, moved: { value: 3, basis: 'estimate' }, movedBySpread: false, picked: true }]
     expect(parseSavedWorksheet(serializeWorksheet(w))).toEqual(w)
   })
 
   it('returns null for nothing, damaged text, or another version', () => {
-    for (const raw of [null, '', '{', 'null', '[]', '7', '{"version":0}', '{"version":1}']) {
+    for (const raw of [null, '', '{', 'null', '[]', '7', '{"version":0}', '{"version":2}']) {
       expect(parseSavedWorksheet(raw)).toBeNull()
     }
   })

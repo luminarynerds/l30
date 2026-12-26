@@ -14,7 +14,7 @@ import WhatGivesPage from '@/pages/WhatGivesPage'
 
 let store: Record<string, string>
 
-const show = () =>
+const showShort = () =>
   render(
     <BrandingProvider>
       <I18nProvider>
@@ -24,6 +24,12 @@ const show = () =>
       </I18nProvider>
     </BrandingProvider>,
   )
+
+const show = () => {
+  const view = showShort()
+  fireEvent.click(screen.getByRole('button', { name: 'Add costs, exact hours or more tasks' }))
+  return view
+}
 
 const sheet = () => screen.getByRole('article', { name: 'Printed page' })
 const row = (name: string) => within(screen.getByRole('group', { name }))
@@ -52,12 +58,45 @@ beforeEach(async () => {
   })
 })
 
-describe('WhatGivesPage', () => {
+describe('WhatGivesPage, short version', () => {
+  it('makes a page from four answers', async () => {
+    const { container } = showShort()
+    expect(within(container).getAllByRole('textbox')).toHaveLength(4)
+    expect(screen.queryByRole('button', { name: 'Print' })).not.toBeInTheDocument()
+    type(screen.getByLabelText('What are you being asked to do?'), 'Materials review rule')
+    type(screen.getByLabelText('Hours of staff time each time'), '9')
+    type(screen.getByLabelText('Times a year'), '24')
+    fireEvent.click(screen.getByLabelText('Programs'))
+    type(screen.getByLabelText('Something else'), 'Homework help')
+    expect(sheet()).toHaveTextContent('Taking this on would add about 216 staff hours a year (about 4.2 a week).')
+    const lost = within(sheet()).getByRole('heading', { name: 'If no funding comes with it, these hours would come from' })
+    const names = within(lost.parentElement!).getAllByRole('listitem').map((item) => item.textContent)
+    expect(names).toEqual(['Programs', 'Homework help'])
+    expect(sheet()).toHaveTextContent('Our estimate: 9 hours each time; 24 times a year.')
+    expect(sheet()).not.toHaveTextContent('In effect')
+    expect(screen.getByRole('button', { name: 'Print' })).toBeInTheDocument()
+    await testAccessibility(container)
+  })
+
+  it('keeps answers when moving between versions, and says what it is not showing', () => {
+    show()
+    fillIn()
+    fireEvent.click(screen.getByRole('button', { name: 'Add a task' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the short version' }))
+    expect(screen.getByLabelText('Hours of staff time each time')).toHaveValue('4')
+    expect(screen.getByText('1 more task from the detailed version is counted too.')).toBeInTheDocument()
+    expect(screen.getByText('The hours for each service are set in the detailed version.')).toBeInTheDocument()
+    expect(within(sheet()).getByRole('row', { name: /^Programs/ })).toBeInTheDocument()
+  })
+})
+
+describe('WhatGivesPage, detailed version', () => {
   it('writes the headline and the services table from what was typed', () => {
     show()
-    expect(sheet()).toHaveTextContent('Add the work in step 3')
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
     fillIn()
     type(screen.getByLabelText('Hours a week from Programs'), '4')
+    type(screen.getByLabelText('Status'), 'inEffect')
     expect(sheet()).toHaveTextContent('Taking this on adds about 208 staff hours a year (about 4 a week).')
     expect(sheet()).toHaveTextContent('If no funding comes with it, these hours come from')
     expect(within(sheet()).getByRole('row', { name: /^Programs/ })).toHaveTextContent('Programs2016−4 hours (−20%)')
@@ -86,6 +125,7 @@ describe('WhatGivesPage', () => {
     fireEvent.click(row('Review forms').getByLabelText('This saves time'))
     type(screen.getByLabelText('Hours a week to Programs'), '4')
     type(screen.getByLabelText('Average hourly staff cost in dollars, with benefits'), '30')
+    type(screen.getByLabelText('Status'), 'inEffect')
     expect(sheet()).toHaveTextContent('This returns about 208 staff hours a year.')
     expect(sheet()).toHaveTextContent('Where those hours go back')
     expect(sheet()).toHaveTextContent('Value of staff time returned')
@@ -144,7 +184,7 @@ describe('WhatGivesPage', () => {
     const hoursEach = row('Review forms').getByLabelText('Hours each time')
     type(hoursEach, '2,5')
     expect(hoursEach).toHaveAccessibleDescription('Enter a number, like 2.5.')
-    expect(sheet()).toHaveTextContent('Add the work in step 3')
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
     type(hoursEach, '1,250')
     expect(sheet()).toHaveTextContent('about 65,000 staff hours a year')
   })
@@ -237,22 +277,22 @@ describe('WhatGivesPage', () => {
     const first = show()
     fillIn()
     first.unmount()
-    show()
+    showShort()
     expect(screen.getByLabelText("What it's called")).toHaveValue('Materials review rule')
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Start over' }))
-    expect(screen.getByLabelText("What it's called")).toHaveValue('')
+    expect(screen.getByLabelText('What are you being asked to do?')).toHaveValue('')
     expect(store[WHAT_GIVES_STORAGE_KEY]).toBeUndefined()
   })
 
   it('opens blank when the save is damaged, and says so when it cannot save', () => {
-    store[WHAT_GIVES_STORAGE_KEY] = '{"version":1,"worksheet":{}}'
+    store[WHAT_GIVES_STORAGE_KEY] = '{"version":2,"worksheet":{}}'
     vi.mocked(localStorage.setItem).mockImplementation(() => {
       throw new Error('full')
     })
-    show()
+    showShort()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    fillIn()
+    type(screen.getByLabelText('Times a year'), '24')
     expect(screen.getByRole('alert')).toHaveTextContent("isn't saving your work")
   })
 

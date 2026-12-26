@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { VISIBLE_IN_DARK } from '@/components/what-gives/fields'
 import { PrintedPage } from '@/components/what-gives/PrintedPage'
 import { useWorksheetText } from '@/components/what-gives/useWorksheetText'
+import { ShortForm } from '@/components/what-gives/ShortForm'
 import { WorksheetForm } from '@/components/what-gives/WorksheetForm'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useWhatGivesWorksheet } from '@/hooks/useWhatGivesWorksheet'
@@ -17,7 +18,7 @@ import { useTranslation } from '@/i18n'
 import { calculate } from '@/lib/whatGives/calculate'
 import { blankWorksheet } from '@/lib/whatGives/worksheet'
 
-const STARTING_SERVICES = ['frontDesk', 'collection', 'programs', 'outreach', 'administration', 'other'] as const
+const STARTING_SERVICES = ['frontDesk', 'collection', 'programs', 'outreach', 'administration'] as const
 
 /** Today in the reader's own time zone, as YYYY-MM-DD. */
 function today(): string {
@@ -58,29 +59,43 @@ export default function WhatGivesPage(): React.ReactElement {
         <StandardPageLayout title={text('title')} subtitle={text('subtitle')} icon={Scale} maxWidth="read">
           <div className="space-y-2 text-base text-earth-700 dark:text-lsc-cream">
             {isEnglishFallback && <p lang={language}>{t('whatGives.englishOnly')}</p>}
-            <p>{text('intro')}</p>
             <p>{text('privacy')}</p>
           </div>
 
-          <WorksheetForm
-            key={formKey}
-            worksheet={worksheet}
-            result={result}
-            update={update}
-            text={text}
-            language={contentLanguage}
-          />
+          <div key={formKey} className="space-y-6">
+            {worksheet.detailed ? (
+              <WorksheetForm
+                worksheet={worksheet}
+                result={result}
+                update={update}
+                text={text}
+                language={contentLanguage}
+              />
+            ) : (
+              <ShortForm worksheet={worksheet} update={update} text={text} />
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="-ml-3 text-left underline"
+              onClick={() => update((w) => ({ ...w, detailed: !w.detailed }))}
+            >
+              {text(worksheet.detailed ? 'short.goShort' : 'short.goDetailed')}
+            </Button>
+          </div>
 
+          {!isSaving && (
+            <p role="alert" className="font-medium text-status-danger-700 dark:text-status-danger-300">
+              {text('notSaving')}
+            </p>
+          )}
+
+          {result.direction !== 'none' && (
           <section aria-labelledby={previewId} className="space-y-4">
             <h2 id={previewId} className="font-serif text-2xl text-earth-700 dark:text-lsc-cream">
               {text('preview.title')}
             </h2>
-            <p className="text-base text-earth-700 dark:text-lsc-cream">{text('preview.intro')}</p>
-            {!isSaving && (
-              <p role="alert" className="font-medium text-status-danger-700 dark:text-status-danger-300">
-                {text('notSaving')}
-              </p>
-            )}
             <div className="flex flex-wrap gap-3">
               <Button type="button" leftIcon={<Printer className="h-5 w-5" />} onClick={printPage}>
                 {text('print')}
@@ -91,6 +106,7 @@ export default function WhatGivesPage(): React.ReactElement {
             </div>
             <PrintedPage worksheet={worksheet} result={result} text={text} language={contentLanguage} />
           </section>
+          )}
         </StandardPageLayout>
       </div>
       <ConfirmDialog
