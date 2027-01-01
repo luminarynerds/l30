@@ -100,6 +100,38 @@ describe('BranchFinder bookmobile card', () => {
     expect(within(card).queryByText(/Open now|Closed|Today/i)).not.toBeInTheDocument()
   })
 
+  const week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    .map(day => ({ id: 2, branch_id: 2, day_of_week: day, is_closed: true, open_time: null, close_time: null, notes: null }))
+
+  it.each(['empty', 'failed', 'incomplete', 'missing today'])('does not infer a closure when hours are %s', async failure => {
+    vi.mocked(branchApi.listBranches).mockResolvedValue([branch({ id: 2, name: 'East', branch_type: 'branch' })])
+    const hours = vi.mocked(branchApi.getBranchHours)
+    if (failure === 'failed') hours.mockRejectedValue(new Error('Offline'))
+    else if (failure === 'empty') hours.mockResolvedValue([])
+    else if (failure === 'missing today') hours.mockResolvedValue(week.filter(day => !branchApi.todaysHours([day])))
+    else hours.mockResolvedValue(week.map(day => ({ ...day, is_closed: false, open_time: '09:00' })))
+    render(<BranchFinder />)
+    expect(await screen.findByText(en.branches.hoursNotAvailable)).toBeInTheDocument()
+    expect(screen.queryByText(en.home.hours.closed)).not.toBeInTheDocument()
+    expect(screen.queryByText(en.home.hours.openNow)).not.toBeInTheDocument()
+  })
+
+  it('preserves a live main status when the regular schedule is missing', async () => {
+    mainStatus.mockResolvedValue({ is_open: true })
+    vi.mocked(branchApi.getBranchHours).mockResolvedValue([])
+    render(<BranchFinder />)
+    expect(await screen.findByText(en.home.hours.openNow)).toBeInTheDocument()
+    expect(screen.getByText(en.branches.hoursNotAvailable)).toBeInTheDocument()
+  })
+
+  it('distinguishes an explicit closure from missing hours', async () => {
+    vi.mocked(branchApi.listBranches).mockResolvedValue([branch({ id: 2, name: 'East', branch_type: 'branch' })])
+    vi.mocked(branchApi.getBranchHours).mockResolvedValue(week)
+    render(<BranchFinder />)
+    expect(await screen.findByText(en.home.hours.closed)).toBeInTheDocument()
+    expect(screen.queryByText(en.branches.hoursNotAvailable)).not.toBeInTheDocument()
+  })
+
   it('uses the library status for the main branch during special opening hours', async () => {
     mainStatus.mockResolvedValue({
       is_open: true, day_of_week: 1, closes_at: '20:00',

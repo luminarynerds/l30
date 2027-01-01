@@ -41,7 +41,29 @@ describe('Service status', () => {
     expect(screen.queryByText('All systems operational')).not.toBeInTheDocument()
   })
 
-  it('shows a staff-reported outage even with automated checks paused', async () => {
+  it('leaves unmeasured uptime and a missing timestamp unknown', async () => {
+    get.mockResolvedValueOnce({ available: true, checked_at: null, services: [
+      { ...operational, status: 'unknown', uptime_24h: null },
+      { ...operational, id: 'api', name: 'API', uptime_24h: 100 },
+      { ...operational, id: 'site', name: 'Site', uptime_24h: 0 },
+    ] }).mockResolvedValueOnce({ active_issues: [] }).mockResolvedValueOnce({ recoveries: [] })
+    showStatus()
+    expect(await screen.findByText(/Last check time unavailable/)).toBeInTheDocument()
+    expect(screen.queryByText(/Last checked/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('meter', { name: 'Catalog' })).not.toBeInTheDocument()
+    expect(screen.getByRole('meter', { name: 'API' })).toHaveAttribute('aria-valuenow', '100')
+    expect(screen.getByRole('meter', { name: 'Site' })).toHaveAttribute('aria-valuenow', '0')
+    expect(screen.getByText('0.00%')).toBeInTheDocument()
+  })
+
+  it('does not describe a failed monitor as intentionally paused', async () => {
+    get.mockResolvedValueOnce({ available: false })
+      .mockResolvedValueOnce({ active_issues: [] }).mockResolvedValueOnce({ recoveries: [] })
+    showStatus()
+    expect(await screen.findByText(/Automated checks are unavailable/)).toBeInTheDocument()
+  })
+
+  it('shows a staff-reported outage even with automated checks unavailable', async () => {
     get.mockResolvedValueOnce({ available: false })
       .mockResolvedValueOnce({ active_issues: [{ id: 1, title: 'Digital outage', status: 'major_outage' }] })
       .mockResolvedValueOnce({ recoveries: [] })

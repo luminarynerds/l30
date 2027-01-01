@@ -92,8 +92,8 @@ export function AiDisclosure({ mode }: { mode: 'rule_based' | 'llm' | null }) {
 export default function AskLibrarianPage() {
   usePageTitle(t('navigation.askALibrarian', 'Ask a Librarian'))
   const branding = useBranding();
-  const { loading, isFeatureEnabled } = useOrganizationFeatures();
-  const chatEnabled = !loading && isFeatureEnabled('ai_tools_enabled');
+  const { features, isFeatureEnabled } = useOrganizationFeatures();
+  const chatEnabled = features !== null && isFeatureEnabled('ai_tools_enabled');
   const [agents, setAgents] = useState<LibraryAgent[]>([]);
   const [chatSession, setChatSession] = useState<ChatSession | null>(null);
   const [inputMessage, setInputMessage] = useState("");

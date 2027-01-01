@@ -132,8 +132,7 @@ function formatDateTime(date: Date): string {
   })
 }
 
-function relativeTime(date: Date | null): string {
-  if (!date) return 'just now'
+function relativeTime(date: Date): string {
   const seconds = Math.max(0, Math.round((Date.now() - date.getTime()) / 1000))
   if (seconds < 60) return `${seconds}s ago`
   const minutes = Math.round(seconds / 60)
@@ -145,7 +144,7 @@ function relativeTime(date: Date | null): string {
 export default function StatusPage(): React.ReactElement {
   const { t } = useTranslation()
   const [services, setServices] = useState<LiveService[]>([])
-  const [monitor, setMonitor] = useState<'loading' | 'paused' | 'failed' | 'active'>('loading')
+  const [monitor, setMonitor] = useState<'loading' | 'failed' | 'active'>('loading')
   const monitored = monitor === 'active'
   const [staffReady, setStaffReady] = useState<boolean | null>(null)
   const [historyReady, setHistoryReady] = useState<boolean | null>(null)
@@ -162,9 +161,11 @@ export default function StatusPage(): React.ReactElement {
       if (live?.available && Array.isArray(live.services) && live.services.length) {
         setMonitor('active')
         setServices(live.services)
-        setLastChecked(live.checked_at ? new Date(live.checked_at.replace(' ', 'T') + 'Z') : new Date())
+        const timestamp = live.checked_at?.replace(' ', 'T')
+        const checked = timestamp ? new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(timestamp) ? timestamp : timestamp + 'Z') : null
+        setLastChecked(checked && Number.isFinite(checked.getTime()) ? checked : null)
       } else {
-        setMonitor(live?.available === false ? 'paused' : 'failed')
+        setMonitor('failed')
         setServices([])
       }
     } catch {
@@ -288,9 +289,8 @@ export default function StatusPage(): React.ReactElement {
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {monitored
-                  ? <>Last checked {relativeTime(lastChecked)} · checks run every minute</>
-                  : monitor === 'paused' ? 'Automated checks are paused.'
-                  : monitor === 'failed' ? 'Automated checks could not be loaded.' : null}
+                  ? lastChecked ? <>Last checked {relativeTime(lastChecked)} · checks run every minute</> : 'Last check time unavailable.'
+                  : monitor === 'failed' ? 'Automated checks are unavailable.' : null}
                 {staffReady === false && ' Staff reports could not be loaded.'}
                 {staffReady === true && !monitored && !incidents.length && ' Staff have reported no active incidents.'}
               </p>
@@ -432,23 +432,29 @@ export default function StatusPage(): React.ReactElement {
           </div>
           <div className="space-y-3">
             {services.map((service) => {
-              const uptime = service.uptime_24h
-              const pct = uptime ?? 100
+              const pct = service.uptime_24h
               return (
                 <div key={service.id} className="flex items-center gap-3">
                   <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 w-40 truncate">{service.name}</span>
                   <div className="flex-1 h-2 bg-earth-200 dark:bg-earth-600 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all ${
-                        pct >= 99.5 ? 'bg-status-success-500' : pct >= 95 ? 'bg-status-warning-500' : 'bg-status-danger-500'
-                      }`}
-                      style={{ width: `${pct}%` }}
-                    />
+                    {pct != null && (
+                      <div
+                        role="meter"
+                        aria-label={service.name}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={pct}
+                        className={`h-full rounded-full transition-all ${
+                          pct >= 99.5 ? 'bg-status-success-500' : pct >= 95 ? 'bg-status-warning-500' : 'bg-status-danger-500'
+                        }`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    )}
                   </div>
                   <span className={`text-xs font-mono font-medium w-16 text-right ${
-                    pct >= 99.5 ? 'text-status-success-600 dark:text-status-success-400' : pct >= 95 ? 'text-status-warning-600 dark:text-status-warning-400' : 'text-status-danger-600 dark:text-status-danger-400'
+                    pct == null ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : pct >= 99.5 ? 'text-status-success-600 dark:text-status-success-400' : pct >= 95 ? 'text-status-warning-600 dark:text-status-warning-400' : 'text-status-danger-600 dark:text-status-danger-400'
                   }`}>
-                    {uptime == null ? '—' : `${uptime.toFixed(2)}%`}
+                    {pct == null ? <><span aria-hidden="true">—</span><span className="sr-only">Uptime unavailable</span></> : `${pct.toFixed(2)}%`}
                   </span>
                 </div>
               )

@@ -133,8 +133,8 @@ function formatAddress(branch: Branch): string {
 export default function AboutLibraryContent(): React.ReactElement {
   const branding = useBranding()
   const { t } = useTranslation()
-  const { loading: featuresLoading, isFeatureEnabled } = useOrganizationFeatures()
-  const showChallengeData = !featuresLoading && isFeatureEnabled('banned_books_tracking_enabled')
+  const { features, isFeatureEnabled } = useOrganizationFeatures()
+  const showChallengeData = features !== null && isFeatureEnabled('banned_books_tracking_enabled')
   usePageTitle(t('about.aboutTheLibrary'))
 
   // Tenant-set story (Admin > Branding) wins; the stock i18n timeline is

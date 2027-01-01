@@ -7,9 +7,10 @@ import '@testing-library/jest-dom/vitest'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, beforeEach, vi } from 'vitest'
 
-const chat = vi.hoisted(() => ({ loading: false, enabled: true }))
+const chat = vi.hoisted(() => ({ loading: false, ready: true, enabled: true }))
 vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
   useOrganizationFeatures: () => ({
+    features: chat.ready ? { ai_tools_enabled: chat.enabled } : null,
     loading: chat.loading,
     isFeatureEnabled: (key: string) => chat.enabled && key === 'ai_tools_enabled',
   }),
@@ -96,6 +97,7 @@ let scrolledInto: { target: Element; options?: ScrollIntoViewOptions | boolean }
 beforeEach(() => {
   vi.clearAllMocks()
   chat.loading = false
+  chat.ready = true
   chat.enabled = true
   scrolledInto = []
   Element.prototype.scrollIntoView = function (
@@ -259,10 +261,28 @@ it('shows the library contacts without requesting assistants when chat is disabl
 })
 
 it('waits for the library settings before requesting assistants', async () => {
+  chat.ready = false
   chat.loading = true
   const view = render(<AskLibrarianPage />)
   expect(getAgentsMock).not.toHaveBeenCalled()
+  chat.ready = true
   chat.loading = false
   view.rerender(<AskLibrarianPage />)
   await waitFor(() => expect(getAgentsMock).toHaveBeenCalledTimes(1))
+})
+
+it('keeps a focused chat and its draft while settings refresh', async () => {
+  const user = userEvent.setup()
+  const view = render(<AskLibrarianPage />)
+  await user.click(await screen.findByRole('button', { name: START_CHAT_NAME }))
+  const input = await screen.findByLabelText('Message the library assistant')
+  await user.type(input, 'My question')
+  chat.loading = true
+  view.rerender(<AskLibrarianPage />)
+  expect(input).toHaveFocus()
+  expect(input).toHaveValue('My question')
+  chat.loading = false
+  view.rerender(<AskLibrarianPage />)
+  expect(input).toHaveFocus()
+  expect(getAgentsMock).toHaveBeenCalledTimes(1)
 })

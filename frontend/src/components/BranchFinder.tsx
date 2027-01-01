@@ -249,14 +249,20 @@ export function BranchFinder({
     return min === 0 ? `${h12} ${period}` : `${h12}:${String(min).padStart(2, '0')} ${period}`
   }
 
-  // Today's hours label for a branch, on the same library clock as isBranchOpen
-  const getTodayHoursLabel = (hours: BranchHours[], main: boolean) => {
+  const getTodayStatus = (hours: BranchHours[], main: boolean) => {
     const status = main ? mainStatus : undefined
-    const today = status?.today_override ?? todaysHours(hours)
-    if (status?.reason && !status.today_override) return status.reason
-    if (!today || today.is_closed) return null
-    if (!today.open_time || !today.close_time) return null
-    return `${formatTime(today.open_time)} - ${formatTime(today.close_time)}`
+    const now = new Date()
+    const today = status?.today_override ?? todaysHours(hours, now)
+    if (status?.reason && !status.today_override) return { open: status.is_open, label: status.reason }
+    if (today?.is_closed) return { open: status?.is_open ?? false, label: status?.reason }
+    if (!today?.open_time || !today.close_time) {
+      // The main status also returns false when the weekly schedule is missing.
+      return { open: status?.is_open ? true : null, label: null, unavailable: true }
+    }
+    return {
+      open: status?.is_open ?? isBranchOpen(hours, now),
+      label: `${formatTime(today.open_time)} - ${formatTime(today.close_time)}`,
+    }
   }
 
   // Get directions URL
@@ -413,27 +419,27 @@ export function BranchFinder({
                   {branch.branch_type !== 'bookmobile' && (() => {
                     const hours = branchHours[branch.id]
                     if (!hours) return null
-                    const main = branch.branch_type === 'main'
-                    const open = main && mainStatus ? mainStatus.is_open : isBranchOpen(hours)
-                    const todayLabel = getTodayHoursLabel(hours, main)
+                    const { open, label, unavailable } = getTodayStatus(hours, branch.branch_type === 'main')
                     return (
                       <div className="flex items-center gap-2 flex-wrap mt-2">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${
-                            open
-                              ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300'
-                              : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300'
-                          }`}
-                        >
+                        {open !== null && (
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${open ? 'bg-status-success-500' : 'bg-status-danger-500'}`}
-                            aria-hidden="true"
-                          />
-                          {open ? t('home.hours.openNow') : t('home.hours.closed')}
-                        </span>
-                        {todayLabel && (
+                            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${
+                              open
+                                ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300'
+                                : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300'
+                            }`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${open ? 'bg-status-success-500' : 'bg-status-danger-500'}`}
+                              aria-hidden="true"
+                            />
+                            {open ? t('home.hours.openNow') : t('home.hours.closed')}
+                          </span>
+                        )}
+                        {(unavailable || label) && (
                           <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                            {t('dates.today')}: {todayLabel}
+                            {unavailable ? t('branches.hoursNotAvailable') : <>{t('dates.today')}: {label}</>}
                           </span>
                         )}
                       </div>
