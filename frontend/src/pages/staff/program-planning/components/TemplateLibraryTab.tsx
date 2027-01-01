@@ -91,7 +91,7 @@ function TemplateLibraryTab() {
   const [selectedTemplate, setSelectedTemplate] = useState<ProgramTemplate | null>(null)
   const [showCopyFromProgramModal, setShowCopyFromProgramModal] = useState(false)
 
-  const { data: templates, isLoading } = useQuery({
+  const { data: templates, isLoading, isError, refetch } = useQuery({
     queryKey: ['program-templates', categoryFilter, true],
     queryFn: () => listTemplates(clean({ category: categoryFilter || undefined, active_only: true })),
   })
@@ -153,7 +153,12 @@ function TemplateLibraryTab() {
 
       {/* Templates Grid */}
       <div aria-live="polite">
-      {isLoading ? (
+      {isError ? (
+        <div role="alert" className="p-4">
+          Program templates could not be loaded.{' '}
+          <button className="underline" onClick={() => void refetch()}>Try again</button>
+        </div>
+      ) : isLoading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600 dark:text-earth-200" />
         </div>

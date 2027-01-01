@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export interface HubStat {
   key: string;
-  value: number;
+  value: number | null;
   label: string;
   urgent?: boolean;
 }
@@ -64,7 +64,7 @@ export default function HubStatusStrip({ hubSlug, className }: HubStatusStripPro
   if (stats.length === 0) return null;
 
   const ariaLabel = `Hub status: ${stats
-    .map((s) => `${s.value} ${s.label.toLowerCase()}`)
+    .map((s) => `${s.value ?? "Unavailable"} ${s.label.toLowerCase()}`)
     .join(", ")}`;
 
   return (
@@ -83,7 +83,7 @@ export default function HubStatusStrip({ hubSlug, className }: HubStatusStripPro
             stat.urgent ? URGENT_CLASSES : NEUTRAL_CLASSES
           }`}
         >
-          <span className="font-semibold tabular-nums">{stat.value}</span>
+          <span className="font-semibold tabular-nums">{stat.value ?? "Unavailable"}</span>
           <span>{stat.label}</span>
         </span>
       ))}

@@ -53,6 +53,18 @@ beforeEach(() => {
 });
 
 describe("HubStatusStrip", () => {
+  it("distinguishes an unavailable alert count from zero", async () => {
+    mockState.user = STAFF_USER;
+    apiGet.mockResolvedValueOnce({ stats: [
+      { key: "panic_alerts_active", value: null, label: "Panic alerts active" },
+      { key: "holds_ready", value: 0, label: "Holds ready for pickup" },
+    ] });
+    render(<HubStatusStrip hubSlug="front-desk" />);
+    expect(await screen.findByText("Unavailable")).toBeInTheDocument();
+    expect(screen.getByText("0")).toBeInTheDocument();
+    expect(screen.queryByLabelText(/null panic/i)).toBeNull();
+  });
+
   it("renders chips when API returns stats", async () => {
     mockState.user = STAFF_USER;
     apiGet.mockResolvedValueOnce({ hub_slug: "library-hub", stats: SAMPLE_STATS });

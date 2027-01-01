@@ -16,7 +16,7 @@ function SuccessMetricsTab() {
   const [programType, setProgramType] = useState('')
   const [view, setView] = useState<'table' | 'matrix'>('table')
 
-  const { data: metricsData, isLoading } = useQuery({
+  const { data: metricsData, isLoading, isError, refetch } = useQuery({
     queryKey: ['success-metrics', programType],
     queryFn: () => getSuccessMetrics(clean({
       program_type: programType || undefined,
@@ -229,7 +229,12 @@ function SuccessMetricsTab() {
       ) : null}
 
       {/* Content */}
-      {isLoading ? (
+      {isError ? (
+        <div role="alert" className="p-4">
+          Program metrics could not be loaded.{' '}
+          <button className="underline" onClick={() => void refetch()}>Try again</button>
+        </div>
+      ) : isLoading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600 dark:text-earth-200" />
         </div>

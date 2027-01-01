@@ -20,7 +20,7 @@ function MarketingRemindersTab() {
   const [expandedNotes, setExpandedNotes] = useState<Set<number>>(new Set())
   const [notesDraft, setNotesDraft] = useState<Record<number, string>>({})
 
-  const { data: reminders, isLoading } = useQuery({
+  const { data: reminders, isLoading, isError, refetch } = useQuery({
     queryKey: ['marketing-reminders', daysAhead],
     queryFn: () => getMarketingReminders(daysAhead),
   })
@@ -77,7 +77,12 @@ function MarketingRemindersTab() {
         </select>
       </div>
 
-      {isLoading ? (
+      {isError ? (
+        <div role="alert" className="p-4">
+          Marketing reminders could not be loaded.{' '}
+          <button className="underline" onClick={() => void refetch()}>Try again</button>
+        </div>
+      ) : isLoading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600 dark:text-earth-200" />
         </div>

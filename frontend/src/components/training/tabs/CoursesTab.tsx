@@ -58,13 +58,13 @@ export function CoursesTab(): React.ReactElement {
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set());
 
-  const { data: courses = [], isLoading: coursesLoading } = useQuery({
+  const { data: courses = [], isLoading: coursesLoading, isError: coursesError, refetch: retryCourses } = useQuery({
     queryKey: ['my-courses'],
     queryFn: learningApi.getMyCourses,
     retry: 1,
   });
 
-  const { data: allCourses = [], isLoading: allCoursesLoading } = useQuery({
+  const { data: allCourses = [], isLoading: allCoursesLoading, isError: allCoursesError, refetch: retryAllCourses } = useQuery({
     queryKey: ['all-courses'],
     queryFn: learningApi.getAllCourses,
     retry: 1,
@@ -447,6 +447,13 @@ export function CoursesTab(): React.ReactElement {
         ))
       )}
     </tbody>
+  );
+
+  if (coursesError) return (
+    <div role="alert" className="p-4">
+      Your training progress could not be loaded.{' '}
+      <button className="underline" onClick={() => void retryCourses()}>Try again</button>
+    </div>
   );
 
   return (
@@ -899,7 +906,12 @@ export function CoursesTab(): React.ReactElement {
           <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           Available Courses
         </h2>
-        {allCoursesLoading ? (
+        {allCoursesError ? (
+          <div role="alert">
+            Available courses could not be loaded.{' '}
+            <button className="underline" onClick={() => void retryAllCourses()}>Try again</button>
+          </div>
+        ) : allCoursesLoading ? (
           <div className="h-32 flex items-center justify-center">
             <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
           </div>

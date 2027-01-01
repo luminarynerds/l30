@@ -11,7 +11,7 @@ import type { components } from '@/api/generated/schema';
  * payment plans, and check clearance workflows.
  */
 
-const API_BASE = `${API_ROOT}/staff/fines`
+const API_BASE = `${API_ROOT}/staff`
 
 // ============ Types ============
 
@@ -166,15 +166,15 @@ export function getReceipt(token: string, fineId: number): Promise<Receipt> {
 }
 
 export function getPatronFineHistory(token: string, patronId: number): Promise<{ fines: Fine[] }> {
-  return apiFetch(token, `/../patrons/${patronId}/fines/history`)
+  return apiFetch(token, `/patrons/${patronId}/fines/history`)
 }
 
 export function getPatronAnalytics(token: string, patronId: number): Promise<FineAnalytics> {
-  return apiFetch<FineAnalytics>(token, `/../patrons/${patronId}/fines/analytics`)
+  return apiFetch<FineAnalytics>(token, `/patrons/${patronId}/fines/analytics`)
 }
 
 export function getPatronPayments(token: string, patronId: number): Promise<{ payments: Payment[] }> {
-  return apiFetch(token, `/../patrons/${patronId}/payments`)
+  return apiFetch(token, `/patrons/${patronId}/payments`)
 }
 
 export function createPaymentPlan(
@@ -182,14 +182,14 @@ export function createPaymentPlan(
   patronId: number,
   data: { installment_amount: number; frequency: PaymentPlanFrequency }
 ): Promise<PaymentPlan> {
-  return apiFetch<PaymentPlan>(token, `/../patrons/${patronId}/payment-plan`, {
+  return apiFetch<PaymentPlan>(token, `/patrons/${patronId}/payment-plan`, {
     method: 'POST',
     body: JSON.stringify(data),
   })
 }
 
 export function getPaymentPlan(token: string, patronId: number): Promise<PaymentPlan> {
-  return apiFetch<PaymentPlan>(token, `/../patrons/${patronId}/payment-plan`)
+  return apiFetch<PaymentPlan>(token, `/patrons/${patronId}/payment-plan`)
 }
 
 export function getPendingChecks(token: string): Promise<{ checks: PendingCheck[] }> {

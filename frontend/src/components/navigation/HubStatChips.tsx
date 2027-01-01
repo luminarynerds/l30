@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export interface HubStat {
   key: string;
-  value: number;
+  value: number | null;
   label: string;
   urgent?: boolean;
 }
@@ -71,8 +71,8 @@ export default function HubStatChips({ hubSlug, className }: HubStatChipsProps) 
       {stats.map((stat) => {
         const Icon = stat.urgent ? AlertTriangle : Info;
         const ariaLabel = stat.urgent
-          ? `${stat.value} ${stat.label} (urgent)`
-          : `${stat.value} ${stat.label}`;
+          ? `${stat.value ?? "Unavailable"} ${stat.label} (urgent)`
+          : `${stat.value ?? "Unavailable"} ${stat.label}`;
         return (
           <span
             key={stat.key}
@@ -84,7 +84,7 @@ export default function HubStatChips({ hubSlug, className }: HubStatChipsProps) 
             }`}
           >
             <Icon className="w-3 h-3" aria-hidden="true" />
-            <span className="font-semibold tabular-nums">{stat.value}</span>
+            <span className="font-semibold tabular-nums">{stat.value ?? "Unavailable"}</span>
             <span>{stat.label}</span>
           </span>
         );
