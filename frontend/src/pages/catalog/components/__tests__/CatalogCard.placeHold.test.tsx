@@ -109,6 +109,26 @@ beforeEach(() => {
   auth.value = { user: { id: 1 }, token: 't' }
 })
 
+describe.each([['list', renderList], ['grid', renderGrid]] as const)('%s hold eligibility', (_, renderCard) => {
+  it('respects a server rule that blocks holds even if a copy is on the shelf', () => {
+    renderCard({ ...baseItem, status: 'available', available_for_hold: false })
+    expect(screen.queryByRole('button', { name: /hold/i })).toBeNull()
+  })
+
+  it('keeps a catalog ebook out of the local hold queue', () => {
+    renderCard({ ...baseItem, item_type: 'ebook', available_for_hold: true })
+    expect(screen.queryByRole('button', { name: /hold/i })).toBeNull()
+    expect(screen.getByRole('link', { name: /checked out/i })).not.toHaveAccessibleName(/place hold/i)
+  })
+
+  it('does not prompt sign-in for a reference copy from an older catalog', () => {
+    auth.value = { user: null, token: null }
+    renderCard({ ...baseItem, status: 'reference' })
+    expect(screen.queryByRole('button', { name: /hold/i })).toBeNull()
+    expect(screen.getByRole('link', { name: /reference only/i })).toBeVisible()
+  })
+})
+
 describe('Fix 3: Place Hold button on list card', () => {
   it('renders for authenticated user on a holdable item', () => {
     renderList()

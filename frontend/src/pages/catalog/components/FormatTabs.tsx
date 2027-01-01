@@ -13,7 +13,7 @@ import type { HoldPositionInfo } from '../hooks/useHoldPosition'
 import { getStatusConfig } from '../utils/catalogItemUtils'
 import { WaitlistTimeline } from './WaitlistTimeline'
 import { t } from '@/i18n'
-import { catalogSignInPath } from '../utils/catalogHelpers'
+import { acceptsCatalogHolds, catalogSignInPath } from '../utils/catalogHelpers'
 
 interface FormatTabsProps {
   currentItem: CatalogItem
@@ -113,7 +113,8 @@ export function FormatTabs({
   const badge = getAvailabilityBadge(activeFormat.status)
   const action = getPrimaryAction(currentItem, activeFormat, isCurrentItem && holdPosition.hasHold)
   const isPhysical = !['ebook', 'audiobook'].includes(activeFormat.item_type)
-  const holdHelperText = isPhysical ? getHoldHelperText(activeFormat.status) : null
+  const isHoldable = acceptsCatalogHolds(currentItem)
+  const holdHelperText = isHoldable && isPhysical ? getHoldHelperText(activeFormat.status) : null
   const showWaitlist = !['available'].includes(activeFormat.status) && holdPosition.hasHold && isCurrentItem
 
   return (
@@ -205,18 +206,20 @@ export function FormatTabs({
             </div>
           ) : (
             <div className="flex flex-wrap gap-3">
-              <Button
-                variant={action.variant}
-                size="lg"
-                disabled={action.disabled}
-                onClick={action.disabled ? undefined : handlePlaceHoldOrWaitlist}
-              >
-                {action.disabled
-                  ? action.label
-                  : isLoggedIn
+              {isHoldable && (
+                <Button
+                  variant={action.variant}
+                  size="lg"
+                  disabled={action.disabled}
+                  onClick={action.disabled ? undefined : handlePlaceHoldOrWaitlist}
+                >
+                  {action.disabled
                     ? action.label
-                    : t('catalog.item.signInToPlaceHold', 'Sign in to place hold')}
-              </Button>
+                    : isLoggedIn
+                      ? action.label
+                      : t('catalog.item.signInToPlaceHold', 'Sign in to place hold')}
+                </Button>
+              )}
 
               {isPhysical && (
                 <Button
@@ -246,7 +249,7 @@ export function FormatTabs({
           </p>
         )}
 
-        {!isLoggedIn && isCurrentItem && isPhysical && (
+        {!isLoggedIn && isCurrentItem && isPhysical && isHoldable && (
           <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
             Sign in to place a hold or join the waitlist.
           </p>

@@ -77,6 +77,13 @@ describe('FormatTabs hold wording', () => {
     expect(screen.getByText(/on the shelf .* set it aside for you/i)).toBeInTheDocument()
   })
 
+  it.each([true, false])('keeps wayfinding without a hold prompt for reference items (signed in %s)', loggedIn => {
+    renderTabs('reference', loggedIn)
+    expect(screen.queryByRole('button', { name: /waitlist|hold|pickup/i })).toBeNull()
+    expect(screen.queryByText(/sign in to place a hold/i)).toBeNull()
+    expect(screen.getByRole('button', { name: /find test title/i })).toBeVisible()
+  })
+
   it('uses a "Join waitlist" button for a checked-out item', () => {
     // Physical hold wording was split from one generic "Place a hold" label
     // into status-specific copy (228814ec3): "Request for pickup" when on the

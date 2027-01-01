@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { toDisplayItem } from '@/pages/catalog/utils/catalogDisplayItem'
 import { fetchCatalogFacets, unifiedSearch } from '../unified-search-api'
 
 const fetchApi = vi.hoisted(() => vi.fn())
@@ -27,6 +28,39 @@ describe('unifiedSearch fallback behavior', () => {
     await unifiedSearch({ query: 'x' })
     expect(fetchApi).toHaveBeenCalledTimes(2)
     expect(fetchApi.mock.calls[1]![0]).toContain('/catalog/search')
+  })
+
+  it('does not offer a local hold for a different collection with a matching numeric ID', async () => {
+    fetchApi.mockResolvedValueOnce({
+      query: 'garden', total_results: 2, sources_searched: ['local', 'indie'],
+      results: [
+        { source: 'local', source_id: '7', title: 'Garden', format: 'book', is_available: false },
+        { source: 'indie', source_id: 'indie:7', title: 'Garden notes', format: 'audiobook', is_available: true },
+      ],
+    })
+    const { results } = await unifiedSearch({ query: 'garden' })
+    expect(results.map(toDisplayItem)).toMatchObject([
+      { id: 7, status: 'checked_out', available_for_hold: true },
+      { id: 7, source: 'indie', available_for_hold: false },
+    ])
+  })
+
+  it('keeps hold eligibility distinct from shelf availability through fallback and display', async () => {
+    fetchApi.mockRejectedValueOnce(new Error('network'))
+    fetchApi.mockResolvedValueOnce({
+      items: [
+        { id: 42, title: 'Reference book', status: 'reference', available_for_hold: false },
+        { id: 43, title: 'Reserved book', status: 'on_hold', available_for_hold: true, is_large_print: true },
+        { id: 44, title: 'Borrowed book', status: 'checked_out', available_for_hold: true },
+      ],
+      total: 3, page: 1, per_page: 20, pages: 1,
+    })
+    const { results } = await unifiedSearch({ query: '*' })
+    expect(results.map(toDisplayItem)).toMatchObject([
+      { status: 'reference', available_for_hold: false },
+      { status: 'on_hold', available_for_hold: true, is_large_print: true },
+      { status: 'checked_out', available_for_hold: true },
+    ])
   })
 
   it('forwards language to /search/unified and does not fall back', async () => {

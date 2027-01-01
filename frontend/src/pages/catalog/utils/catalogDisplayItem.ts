@@ -4,10 +4,12 @@
  */
 import { type CatalogItem } from '@/api/api'
 import { type UnifiedSearchResult } from '@/api/domains/catalog/unified-search-api'
+import { acceptsCatalogHolds } from './catalogHelpers'
 
 export type CatalogDisplayItem = CatalogItem & { source?: string }
 
 export function toDisplayItem(r: UnifiedSearchResult): CatalogDisplayItem {
+  const status = r.status || (r.is_available ? 'available' : 'checked_out')
   return {
     id: r.source === 'indie'
       ? (parseInt(r.source_id.replace(/^indie:/, ''), 10) || Number(r.source_id) || 0)
@@ -15,8 +17,10 @@ export function toDisplayItem(r: UnifiedSearchResult): CatalogDisplayItem {
     title: r.title,
     author: r.author,
     item_type: r.format as CatalogItem['item_type'],
-    status: r.is_available ? 'available' : 'checked_out',
-    available_for_hold: r.is_available !== false,
+    status,
+    available_for_hold: acceptsCatalogHolds({
+      status, item_type: r.format, available_for_hold: r.available_for_hold,
+    }, r.source),
     isbn: r.isbn,
     publisher: r.publisher,
     publication_year: r.publication_year,
@@ -28,7 +32,7 @@ export function toDisplayItem(r: UnifiedSearchResult): CatalogDisplayItem {
     barcode: null,
     created_at: '',
     updated_at: null,
-    is_large_print: false,
+    is_large_print: r.is_large_print ?? false,
     images: [],
     series_name: null,
     series_number: null,

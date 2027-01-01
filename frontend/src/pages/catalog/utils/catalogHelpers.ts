@@ -8,6 +8,21 @@ import { t } from '@/i18n'
 // Status helpers
 // ---------------------------------------------------------------------------
 
+// Older catalog servers omit the explicit hold rule. Never send an ebook
+// or another collection's record ID to the local circulation endpoint.
+const NON_HOLDABLE_STATUSES = new Set([
+  'lost', 'lost_by_patron', 'lost_in_transit', 'withdrawn', 'damaged',
+  'damaged_withdrawn', 'missing', 'reference', 'restricted',
+])
+
+export function acceptsCatalogHolds(
+  item: { status: string; item_type: string; available_for_hold?: boolean | null | undefined },
+  source = 'local',
+): boolean {
+  return source === 'local' && item.item_type !== 'ebook' &&
+    item.available_for_hold !== false && !NON_HOLDABLE_STATUSES.has(item.status)
+}
+
 export type StatusColorName = 'green' | 'amber' | 'blue'
 
 export function statusColor(status: string): StatusColorName {

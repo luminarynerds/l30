@@ -64,6 +64,9 @@ export interface UnifiedSearchResult {
   subjects: string[]
   language: string | null
   is_available: boolean
+  status?: string | null
+  available_for_hold?: boolean | null
+  is_large_print?: boolean
   copies_available: number | null
   copies_total: number | null
   hold_count: number | null
@@ -275,6 +278,9 @@ export async function unifiedSearch(
       : typeof item.subjects === 'string' ? item.subjects.split(',').map(s => s.trim()).filter(Boolean) : [],
     language: null,
     is_available: item.status === 'available',
+    status: item.status,
+    available_for_hold: item.available_for_hold,
+    is_large_print: item.is_large_print ?? false,
     copies_available: null,
     copies_total: null,
     hold_count: null,

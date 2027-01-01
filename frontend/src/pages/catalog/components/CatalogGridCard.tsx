@@ -19,6 +19,7 @@ import {
   catalogItemLink,
   coverProxyUrl,
   FORMAT_LABELS,
+  acceptsCatalogHolds,
   catalogSignInPath,
 } from '../utils/catalogHelpers'
 import { getMoodTags } from '../utils/catalogItemUtils'
@@ -30,8 +31,6 @@ import ShelfBookmark from '@/components/shelf/ShelfBookmark'
 import { PlaceHoldModal } from './PlaceHoldModal'
 import { useAuth } from '@/contexts/AuthContext'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
-
-const NON_HOLDABLE_STATUSES = new Set(['withdrawn', 'lost', 'damaged'])
 
 // ---------------------------------------------------------------------------
 // CatalogGridCard
@@ -76,7 +75,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
   const [showHoldModal, setShowHoldModal] = useState(false)
   const { user } = useAuth()
   const navigate = useNavigate()
-  const isHoldable = !NON_HOLDABLE_STATUSES.has(item.status)
+  const isHoldable = acceptsCatalogHolds(item, source)
   const canPlaceHold = !!user && isHoldable
   const moods = getMoodTags(item.id, item.subjects ?? null)
 
@@ -101,7 +100,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
   // One resolved availability chip (shared with the list card) so the grid and
   // list views speak the same grammar and never pair "checked out" with the
   // word "available".
-  const chip = resolveAvailabilityChip(item.status, copyAvailability, t)
+  const chip = resolveAvailabilityChip(item.status, copyAvailability, t, isHoldable)
   const color = chip.tone
 
   const shelfBorderClass = shelfStatus
@@ -187,7 +186,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
           color === 'blue' && 'bg-status-info-900',
         )}
       >
-        <StatusIndicator status={item.status} className="size-3.5 shrink-0 !text-white" />
+        <StatusIndicator status={chip.status} className="size-3.5 shrink-0 !text-white" />
         {chip.label}
       </span>
 

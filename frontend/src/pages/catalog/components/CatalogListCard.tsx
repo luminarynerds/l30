@@ -42,6 +42,7 @@ import {
   FORMAT_LABELS,
   catalogItemLink,
   coverProxyUrl,
+  acceptsCatalogHolds,
   catalogSignInPath,
 } from '@/pages/catalog/utils/catalogHelpers'
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
@@ -55,10 +56,6 @@ import { LexileBadge } from '@/components/LexileBadge'
 import { PlaceHoldModal } from './PlaceHoldModal'
 import { useAuth } from '@/contexts/AuthContext'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
-
-// Statuses where Place Hold is meaningless. PlaceHoldModal's 422 handler
-// catches the server-side business-rule case if anything slips through.
-const NON_HOLDABLE_STATUSES = new Set(['withdrawn', 'lost', 'damaged'])
 
 // Re-export for backwards compat (other files may import from here)
 export { statusColor, statusLabel, FORMAT_LABELS }
@@ -144,7 +141,7 @@ export default memo(function CatalogListCard({
   const [showHoldModal, setShowHoldModal] = useState(false)
   const { user } = useAuth()
   const navigate = useNavigate()
-  const isHoldable = !NON_HOLDABLE_STATUSES.has(item.status)
+  const isHoldable = acceptsCatalogHolds(item, source)
   const canPlaceHold = !!user && isHoldable
   const moods = getMoodTags(item.id, item.subjects ?? null)
 
@@ -180,9 +177,9 @@ export default memo(function CatalogListCard({
   // "Checked Out · 1 of 2 available" pairing. The full chip label is the
   // accessible name; quiet mode shows just the plain status word visually
   // (copy counts are secondary metadata it suppresses, like moods/description).
-  const chip = resolveAvailabilityChip(item.status, copyAvailability, t)
+  const chip = resolveAvailabilityChip(item.status, copyAvailability, t, isHoldable)
   const statusText = chip.label
-  const visibleStatusText = quietMode ? statusLabelI18n(item.status) : chip.label
+  const visibleStatusText = quietMode && chip.status !== 'unavailable' ? statusLabelI18n(chip.status) : chip.label
 
   const shelfBorderClass = shelfStatus
     ? SHELF_BORDER_COLORS[shelfStatus as ShelfStatus] || 'border-l-transparent'
@@ -306,7 +303,7 @@ export default memo(function CatalogListCard({
                     : 'text-sm text-lsc-dark/80 dark:text-lsc-cream/80',
                 )}
               >
-                <StatusIndicator status={item.status} tone={chip.tone} />
+                <StatusIndicator status={chip.status} tone={chip.tone} />
                 <span>{visibleStatusText}</span>
               </span>
             </div>

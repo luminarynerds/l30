@@ -151357,6 +151357,8 @@ export interface components {
              * @default []
              */
             authors: string[];
+            /** Available For Hold */
+            available_for_hold?: boolean | null;
             /** Copies Available */
             copies_available?: number | null;
             /** Copies Total */
@@ -151388,6 +151390,11 @@ export interface components {
              * @default false
              */
             is_available: boolean;
+            /**
+             * Is Large Print
+             * @default false
+             */
+            is_large_print: boolean;
             /** Isbn */
             isbn?: string | null;
             /** Language */
@@ -151410,6 +151417,7 @@ export interface components {
             source: string;
             /** Source Id */
             source_id: string;
+            status?: components["schemas"]["ItemStatus"] | null;
             /**
              * Subjects
              * @default []

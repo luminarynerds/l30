@@ -49,6 +49,24 @@ describe('copy-count availability on result cards', () => {
     },
   )
 
+  it('uses the current single-copy loan rather than the older available label', () => {
+    const item = mockItem({ status: 'available' })
+    render(<CatalogListCard item={item} {...listCardProps} copyAvailability={avail(1, 0)} />)
+    expect(screen.getByRole('link', { name: /checked out/i })).toBeVisible()
+  })
+
+  it('avoids claiming a checkout for copies unavailable for another reason', () => {
+    const copy = { ...avail(1, 0), on_loan: 0 }
+    render(<CatalogGridCard item={mockItem({ status: 'available' })} copyAvailability={copy} />)
+    expect(screen.getByRole('link', { name: /unavailable/i })).toBeVisible()
+  })
+
+  it('shows that a returned copy is available without a redundant count', () => {
+    render(<CatalogGridCard item={mockItem()} copyAvailability={avail(1, 1)} />)
+    const title = screen.getByRole('link', { name: /available/i })
+    expect(title).not.toHaveAccessibleName(/1 of 1/i)
+  })
+
   describe('CatalogListCard', () => {
     it('shows "X of Y available" for multi-copy titles', () => {
       render(<CatalogListCard item={mockItem()} {...listCardProps} copyAvailability={avail(3, 2)} />)

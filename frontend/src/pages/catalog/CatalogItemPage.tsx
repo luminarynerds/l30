@@ -23,7 +23,7 @@ import { useSeriesReadingOrder } from './hooks/useSeriesReadingOrder'
 import { useItemRecommendations } from './hooks/useItemRecommendations'
 import { useHoldPosition } from './hooks/useHoldPosition'
 import { getStatusConfig, formatItemType, getReadingTimeEstimate, getComplexityRating, getPatronMoodLabels } from './utils/catalogItemUtils'
-import { catalogSignInPath } from './utils/catalogHelpers'
+import { acceptsCatalogHolds, catalogSignInPath } from './utils/catalogHelpers'
 import { MoodIcon } from './utils/catalogLandingConfig'
 import { HoldQueueInfo } from './components/HoldQueueInfo'
 import { ItemHeader } from './components/ItemHeader'
@@ -112,7 +112,7 @@ export default function CatalogItemPage(): React.ReactElement {
     // flow lands logged-out users on this URL before they authenticate.
     if (!user || !token) return
     const params = new URLSearchParams(location.search)
-    if (params.get('action') === 'hold') {
+    if (params.get('action') === 'hold' && acceptsCatalogHolds(item)) {
       itemActions.setShowHoldModal(true)
       // Consume the param so later re-runs (e.g. token refresh giving `token`
       // a new identity) don't re-open the modal unprompted.
@@ -880,7 +880,7 @@ export default function CatalogItemPage(): React.ReactElement {
       )}
 
       {/* Hold modal */}
-      {itemActions.showHoldModal && (
+      {itemActions.showHoldModal && acceptsCatalogHolds(item) && (
         <PlaceHoldModal
           item={item}
           onClose={() => itemActions.setShowHoldModal(false)}
@@ -921,7 +921,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 >
                   {t('catalog.item.browseEbooksToBorrow', 'Browse eBooks to borrow')}
                 </Link>
-              ) : (
+              ) : acceptsCatalogHolds(item) && (
                 <button
                   onClick={() => {
                     if (!user || !token) {

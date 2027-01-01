@@ -5,62 +5,49 @@
 import type { ItemAvailabilityInfo } from '@/hooks/useAvailabilityMap'
 import { statusColor, statusLabel, type StatusColorName } from '@/pages/catalog/utils/catalogHelpers'
 
-// ---------------------------------------------------------------------------
-// availabilityChip
-//
-// ONE chip, ONE grammar, used identically by the grid and list cards. Fixes
-// the self-contradicting "Checked Out · 1 of 2 available" by deciding the
-// label from copy counts FIRST: if any copy is on the shelf the chip is green
-// and says "N of M available"; only when zero copies are available does it go
-// amber and say "All copies out · place hold". A red/amber "checked out" chip
-// is never paired with the word "available".
-//
-// Returns a single resolved label + a three-state tone that maps to the same
-// green/amber/blue tokens the cards already use, so callers don't branch on
-// status themselves.
-// ---------------------------------------------------------------------------
-
 export interface AvailabilityChip {
   label: string
+  status: string
   tone: StatusColorName
 }
 
-/**
- * @param status   item.status enum (available / checked_out / on_hold / ...)
- * @param copy     batched copy-level availability for the item, if known
- * @param t        i18n translate fn (key, fallback) -> string
- */
+/** Keep the visible label, icon, quiet view and accessible name in sync. */
 export function resolveAvailabilityChip(
   status: string,
   copy: ItemAvailabilityInfo | undefined,
   t: (key: string, fallback: string) => string,
+  isHoldable: boolean,
 ): AvailabilityChip {
-  // Special non-circulating / transit statuses keep their own wording and
-  // color; copy counts are not meaningful for them.
+  // Special statuses such as reference and reserved take priority over counts.
   if (status !== 'available' && status !== 'checked_out') {
-    return { label: statusLabel(status), tone: statusColor(status) }
+    return { status, label: statusLabel(status), tone: statusColor(status) }
   }
 
-  // Copy-count path: authoritative when we have it. Decide by available_copies,
-  // not the title-level status, so "some copies out, some in" reads as green.
-  if (copy && copy.total_copies > 1) {
-    if (copy.available_copies > 0) {
-      return {
-        label: t('catalog.chip.nOfMAvailable', '{available} of {total} available')
-          .replace('{available}', String(copy.available_copies))
-          .replace('{total}', String(copy.total_copies)),
-        tone: 'green',
-      }
-    }
-    return {
-      label: t('catalog.chip.allCopiesOut', 'All copies out · place hold'),
-      tone: 'amber',
-    }
+  // Records without barcoded copies still circulate by their title status.
+  const counted = copy && copy.total_copies > 0 ? copy : undefined
+  const available = counted ? counted.available_copies > 0 : status === 'available'
+  const multiple = counted && counted.total_copies > 1
+  if (available) {
+    const label = multiple
+      ? t('catalog.chip.nOfMAvailable', '{available} of {total} available')
+        .replace('{available}', String(counted.available_copies))
+        .replace('{total}', String(counted.total_copies))
+      : t('catalog.chip.available', 'Available')
+    return { status: 'available', label, tone: 'green' }
   }
 
-  // Single-copy (or unknown copy data): fall back to the title-level status.
-  if (status === 'available') {
-    return { label: t('catalog.chip.available', 'Available'), tone: 'green' }
+  // A reservation or an unusable copy is not a loan.
+  if (counted && counted.on_loan < counted.total_copies) {
+    return { status: 'unavailable', label: t('discover.status.unavailable', 'Unavailable'), tone: 'amber' }
   }
-  return { label: t('catalog.chip.checkedOut', 'Checked out · place hold'), tone: 'amber' }
+  if (multiple) {
+    const label = isHoldable
+      ? t('catalog.chip.allCopiesOut', 'All copies out · place hold')
+      : t('catalog.allCopiesOut', 'All copies out')
+    return { status: 'checked_out', label, tone: 'amber' }
+  }
+  const label = isHoldable
+    ? t('catalog.chip.checkedOut', 'Checked out · place hold')
+    : t('catalog.checkedOut', 'Checked Out')
+  return { status: 'checked_out', label, tone: 'amber' }
 }
