@@ -382,10 +382,8 @@ async def search_catalog(
     available_for_hold: bool | None = Query(
         None,
         description=(
-            "Filter by holdability derived from item status. When true, returns "
-            "only items where placing a hold is meaningful (i.e. not lost, "
-            "withdrawn, missing, reference, or restricted). When false, returns "
-            "only items in those non-holdable statuses. Omit to return all."
+            "Filter by local hold eligibility based on format, status and usable copies. "
+            "True returns titles that accept holds, false returns the remaining visible titles."
         ),
     ),
     language: list[str] = Query(

@@ -4,7 +4,8 @@
 
 from dataclasses import dataclass
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, literal, or_, select
+from sqlalchemy.sql import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.catalog import CatalogItem, ItemStatus
@@ -24,7 +25,7 @@ class CopyCounts:
     unassigned: int
 
 
-async def load_copy_counts(db: AsyncSession, ids: list[int]) -> dict[int, CopyCounts]:
+def copy_availability(ids: list[int] | Select) -> Select:
     """Count physical copies, active loans and ready holds independently.
 
     A title-only loan uses one copy without identifying its barcode. A loan
@@ -60,39 +61,53 @@ async def load_copy_counts(db: AsyncSession, ids: list[int]) -> dict[int, CopyCo
         .group_by(Hold.item_id)
         .subquery()
     )
-    query = (
+    reserved = func.coalesce(holds.c.reserved, 0)
+    free = copies.c.usable - func.coalesce(loans.c.borrowed, 0) - reserved
+    circulating = CatalogItem.status.in_((ItemStatus.available, ItemStatus.checked_out))
+
+    # Preserve explicit catalog restrictions. Bind every case arm as the
+    # database enum so PostgreSQL can compare it with the stored status.
+    def state(value: ItemStatus):
+        return literal(value, type_=CatalogItem.status.type)
+
+    held = CatalogItem.status == ItemStatus.on_hold
+    effective = case(
+        (~(circulating | held), CatalogItem.status),
+        # A reservation cannot make a damaged or withdrawn copy usable.
+        ((copies.c.usable == 0) & (copies.c.damaged > 0), state(ItemStatus.damaged)),
+        (copies.c.usable == 0, state(ItemStatus.withdrawn)),
+        (held, state(ItemStatus.on_hold)),
+        (free > 0, state(ItemStatus.available)),
+        (reserved > 0, state(ItemStatus.on_hold)),
+        else_=state(ItemStatus.checked_out),
+    )
+    return (
         select(
-            copies,
-            CatalogItem.status,
-            loans.c.on_loan,
-            loans.c.borrowed,
-            loans.c.unbound,
-            holds.c.reserved,
+            copies.c.item_id,
+            copies.c.total,
+            free.label("free"),
+            reserved.label("reserved"),
+            case((circulating & (free > 0), free), else_=0).label("available"),
+            func.coalesce(loans.c.on_loan, 0).label("on_loan"),
+            effective.label("status"),
+            (reserved + func.coalesce(loans.c.unbound, 0)).label("unassigned"),
         )
         .join_from(copies, CatalogItem, CatalogItem.id == copies.c.item_id)
         .outerjoin(loans, loans.c.item_id == copies.c.item_id)
         .outerjoin(holds, holds.c.item_id == copies.c.item_id)
     )
-    result = {}
-    for row in await db.execute(query):
-        status = row.status
-        available = 0
-        reserved = row.reserved or 0
-        if status in (ItemStatus.available, ItemStatus.checked_out):
-            available = max(0, row.usable - (row.borrowed or 0) - reserved)
-            if available:
-                status = ItemStatus.available
-            elif reserved:
-                status = ItemStatus.on_hold
-            elif not row.usable:
-                status = ItemStatus.damaged if row.damaged else ItemStatus.withdrawn
-            else:
-                status = ItemStatus.checked_out
-        result[row.item_id] = CopyCounts(
+
+
+async def load_copy_counts(db: AsyncSession, ids: list[int]) -> dict[int, CopyCounts]:
+    if not ids:
+        return {}
+    return {
+        row.item_id: CopyCounts(
             total=row.total,
-            available=available,
-            on_loan=row.on_loan or 0,
-            status=status,
-            unassigned=reserved + (row.unbound or 0),
+            available=row.available,
+            on_loan=row.on_loan,
+            status=row.status,
+            unassigned=row.unassigned,
         )
-    return result
+        for row in await db.execute(copy_availability(ids))
+    }

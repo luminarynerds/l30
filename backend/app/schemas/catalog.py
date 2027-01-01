@@ -226,12 +226,20 @@ NON_HOLDABLE_STATUSES: frozenset[ItemStatus] = frozenset(
         ItemStatus.lost_by_patron,
         ItemStatus.lost_in_transit,
         ItemStatus.withdrawn,
+        ItemStatus.damaged,
         ItemStatus.damaged_withdrawn,
         ItemStatus.missing,
         ItemStatus.reference,
         ItemStatus.restricted,
     }
 )
+
+
+NON_HOLDABLE_TYPES = frozenset({ItemType.ebook})
+
+
+def accepts_catalog_holds(item_type: ItemType, status: ItemStatus) -> bool:
+    return item_type not in NON_HOLDABLE_TYPES and status not in NON_HOLDABLE_STATUSES
 
 
 class CatalogItemResponse(CatalogItemBase):
@@ -265,7 +273,7 @@ class CatalogItemResponse(CatalogItemBase):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def available_for_hold(self) -> bool:
-        return self.status not in NON_HOLDABLE_STATUSES
+        return accepts_catalog_holds(self.item_type, self.status)
 
     model_config = {"from_attributes": True}
 

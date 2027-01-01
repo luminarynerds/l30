@@ -33,10 +33,13 @@ from ....models.user import User, UserRole
 from ..dependencies import is_staff_or_admin
 from ....schemas.catalog import (
     CatalogItemResponse,
+    NON_HOLDABLE_STATUSES,
+    NON_HOLDABLE_TYPES,
     DuplicateCandidate,
     SearchFacets,
 )
 from ....services.catalog_query_parser import catalog_shortcut, parse as parse_catalog_query
+from ....services.catalog_availability import copy_availability
 from ....services.catalog_title_groups import group_matching_titles
 from ....services.catalog_search_service import catalog_search_service
 
@@ -267,6 +270,7 @@ async def _execute_catalog_search(
     # Build cache key from all parameters
     cache_key = make_cache_key(
         "catalog:search",
+        copy_availability_version=1,
         group_titles=group_titles,
         min_pages=min_pages,
         max_pages=max_pages,
@@ -306,11 +310,7 @@ async def _execute_catalog_search(
     if cached_result:
         return cached_result
 
-    # Use selectinload to eagerly load relationships and prevent N+1
-    # queries when serialising CatalogItemResponse (checkouts, holds, etc.)
-    # NOTE: checkouts and holds tables don't exist in current schema
     query = select(CatalogItem).options(selectinload(CatalogItem.images))
-    count_query = select(func.count(CatalogItem.id))
 
     # Full-text search across multiple fields.
     # Detect all-stopword queries up front: Postgres english FTS config strips
@@ -331,7 +331,6 @@ async def _execute_catalog_search(
             CatalogItem.item_type == ItemType.book,
         )
         query = query.where(*audience)
-        count_query = count_query.where(*audience)
         q = None
     parsed = parse_catalog_query(q) if (q and q != "*" and not query_was_all_stopwords) else None
 
@@ -394,29 +393,23 @@ async def _execute_catalog_search(
         if fts_or_isbn:
             combined = fts_or_isbn[0] if len(fts_or_isbn) == 1 else or_(*fts_or_isbn)
             query = query.where(combined)
-            count_query = count_query.where(combined)
 
         for predicate in scoped_predicates:
             query = query.where(predicate)
-            count_query = count_query.where(predicate)
 
     if min_pages is not None:
         query = query.where(CatalogItem.page_count >= min_pages)
-        count_query = count_query.where(CatalogItem.page_count >= min_pages)
     if max_pages is not None:
         query = query.where(CatalogItem.page_count <= max_pages)
-        count_query = count_query.where(CatalogItem.page_count <= max_pages)
 
     # Individual field filters
     if title:
         pattern = f"%{_escape_ilike(title)}%"
         query = query.where(CatalogItem.title.ilike(pattern))
-        count_query = count_query.where(CatalogItem.title.ilike(pattern))
 
     if author:
         pattern = f"%{_escape_ilike(author)}%"
         query = query.where(CatalogItem.author.ilike(pattern))
-        count_query = count_query.where(CatalogItem.author.ilike(pattern))
 
     if subject:
         # Subject filter now goes through the normalized catalog_item_subjects
@@ -436,7 +429,6 @@ async def _execute_catalog_search(
             .exists()
         )
         query = query.where(subject_exists)
-        count_query = count_query.where(subject_exists)
 
     if subject_facets:
         # Multi-select exact-match through the same join table. OR within group:
@@ -452,15 +444,12 @@ async def _execute_catalog_search(
             .exists()
         )
         query = query.where(facets_exists)
-        count_query = count_query.where(facets_exists)
 
     if publication_year is not None:
         query = query.where(CatalogItem.publication_year == publication_year)
-        count_query = count_query.where(CatalogItem.publication_year == publication_year)
 
     if item_type:
         query = query.where(CatalogItem.item_type == item_type)
-        count_query = count_query.where(CatalogItem.item_type == item_type)
 
     if item_types:
         # OR-join multiple item_types. Used by /search/unified to push the
@@ -469,30 +458,20 @@ async def _execute_catalog_search(
         # the per_page window (see PR #936 -- equipment items vanished
         # behind books in default-sorted top-20).
         query = query.where(CatalogItem.item_type.in_(item_types))
-        count_query = count_query.where(CatalogItem.item_type.in_(item_types))
-
-    if status:
-        query = query.where(CatalogItem.status == status)
-        count_query = count_query.where(CatalogItem.status == status)
 
     if year_min is not None:
         query = query.where(CatalogItem.publication_year >= year_min)
-        count_query = count_query.where(CatalogItem.publication_year >= year_min)
     if year_max is not None:
         query = query.where(CatalogItem.publication_year <= year_max)
-        count_query = count_query.where(CatalogItem.publication_year <= year_max)
 
     if min_lexile is not None:
         query = query.where(CatalogItem.lexile_number >= min_lexile)
-        count_query = count_query.where(CatalogItem.lexile_number >= min_lexile)
     if max_lexile is not None:
         query = query.where(CatalogItem.lexile_number <= max_lexile)
-        count_query = count_query.where(CatalogItem.lexile_number <= max_lexile)
 
     if location:
         pattern = f"%{_escape_ilike(location)}%"
         query = query.where(CatalogItem.location.ilike(pattern))
-        count_query = count_query.where(CatalogItem.location.ilike(pattern))
 
     if publisher:
         # Mirrors /catalog/search advanced_search publisher field — partial
@@ -501,50 +480,48 @@ async def _execute_catalog_search(
         # on a TypeError when it forwards the publisher kwarg.
         pattern = f"%{_escape_ilike(publisher)}%"
         query = query.where(CatalogItem.publisher.ilike(pattern))
-        count_query = count_query.where(CatalogItem.publisher.ilike(pattern))
 
     # Large print filter
     if is_large_print is not None:
         query = query.where(CatalogItem.is_large_print == is_large_print)
-        count_query = count_query.where(CatalogItem.is_large_print == is_large_print)
-
-    # Holdability filter — derived from ItemStatus (no DB column). Mirrors the
-    # CatalogItemResponse.available_for_hold computed field so SQL stays in sync.
-    if available_for_hold is not None:
-        from ....schemas.catalog import NON_HOLDABLE_STATUSES
-
-        if available_for_hold:
-            query = query.where(CatalogItem.status.notin_(NON_HOLDABLE_STATUSES))
-            count_query = count_query.where(CatalogItem.status.notin_(NON_HOLDABLE_STATUSES))
-        else:
-            query = query.where(CatalogItem.status.in_(NON_HOLDABLE_STATUSES))
-            count_query = count_query.where(CatalogItem.status.in_(NON_HOLDABLE_STATUSES))
 
     # Cataloging status filter - role-based visibility
     if cataloging_status:
         query = query.where(CatalogItem.cataloging_status == cataloging_status)
-        count_query = count_query.where(CatalogItem.cataloging_status == cataloging_status)
     else:
         if not (current_user is not None and is_staff_or_admin(current_user)):
             query = query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
-            count_query = count_query.where(
-                CatalogItem.cataloging_status == CatalogingStatus.CATALOGED
-            )
 
     # Sensitivity level filter - role-based access enforced first, explicit
     # filter narrows within the allowed set. Mirrors browse.py:477-484.
     if not current_user:
         query = query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
-        count_query = count_query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
     elif current_user.role == UserRole.PATRON:
         query = query.where(CatalogItem.sensitivity_level != SensitivityLevel.CONFIDENTIAL)
-        count_query = count_query.where(
-            CatalogItem.sensitivity_level != SensitivityLevel.CONFIDENTIAL
-        )
 
     if sensitivity_level:
         query = query.where(CatalogItem.sensitivity_level == sensitivity_level)
-        count_query = count_query.where(CatalogItem.sensitivity_level == sensitivity_level)
+
+    # New arrivals filter
+    if is_new:
+        from datetime import datetime, timedelta, timezone
+
+        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
+        query = query.where(CatalogItem.created_at >= thirty_days_ago)
+
+    # Compute copy status once per matching title, before hold filters,
+    # grouping or paging. Titles without inventory retain their stored status.
+    matches = query.with_only_columns(CatalogItem.id).cte("catalog_candidates")
+    inventory = copy_availability(select(matches.c.id)).cte("catalog_inventory")
+    effective_status = func.coalesce(inventory.c.status, CatalogItem.status)
+    query = query.outerjoin(inventory, inventory.c.item_id == CatalogItem.id)
+    if status:
+        query = query.where(effective_status == status)
+    if available_for_hold is not None:
+        accepts_holds = CatalogItem.item_type.notin_(NON_HOLDABLE_TYPES) & effective_status.notin_(
+            NON_HOLDABLE_STATUSES
+        )
+        query = query.where(accepts_holds if available_for_hold else ~accepts_holds)
 
     # Status visibility: hide withdrawn items from public search
     if not current_user or current_user.role not in [
@@ -553,16 +530,7 @@ async def _execute_catalog_search(
         UserRole.SUPER_ADMIN,
         UserRole.DIRECTOR,
     ]:
-        query = query.where(CatalogItem.status != ItemStatus.withdrawn)
-        count_query = count_query.where(CatalogItem.status != ItemStatus.withdrawn)
-
-    # New arrivals filter
-    if is_new:
-        from datetime import datetime, timedelta, timezone
-
-        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
-        query = query.where(CatalogItem.created_at >= thirty_days_ago)
-        count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
+        query = query.where(effective_status != ItemStatus.withdrawn)
 
     # Each sidebar count excludes only its own selection. Build these
     # predicates last so every alternative still respects the common filters.
@@ -597,15 +565,11 @@ async def _execute_catalog_search(
             matches,
             model=CatalogItem,
             author=CatalogItem.author,
-            available=CatalogItem.status == ItemStatus.available,
+            available=effective_status == ItemStatus.available,
         )
 
     query = filtered()
-    if group_titles:
-        count_query = query.with_only_columns(func.count(CatalogItem.id))
-    else:
-        count_query = count_query.where(*selections.values())
-
+    count_query = query.with_only_columns(func.count(CatalogItem.id))
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
@@ -615,6 +579,7 @@ async def _execute_catalog_search(
         facets = await catalog_search_service._compute_facets(
             db,
             query,
+            status_expression=effective_status,
             language_base_query=filtered("language") if language else None,
             author_base_query=filtered("author") if author_facets else None,
             series_base_query=filtered("series") if series_facets else None,
@@ -672,14 +637,22 @@ async def _execute_catalog_search(
         and parsed.residue.strip()
     )
 
+    # Read the effective status alongside each candidate. Do not assign it
+    # to an ORM object, which could persist the derived value on a later flush.
+    statuses: dict[int, ItemStatus] = {}
+
+    async def fetch_items(statement):
+        rows = (await db.execute(statement.add_columns(effective_status))).all()
+        statuses.update((record.id, current) for record, current in rows)
+        return [record for record, _ in rows]
+
     if rerank_active:
         top_n = max(
             rerank_settings.catalog_rerank_top_n_candidates,
             offset + per_page,
         )
         candidate_query = query.order_by(rank_expr.desc(), CatalogItem.id).limit(top_n)
-        candidate_result = await db.execute(candidate_query)
-        candidates = list(candidate_result.scalars().all())
+        candidates = await fetch_items(candidate_query)
 
         if len(candidates) > 5:
             # Local import keeps PyTorch out of the cold path for workers
@@ -709,17 +682,20 @@ async def _execute_catalog_search(
         # ts_rank_cd is always desc -- higher rank is better. The id tie-
         # breaker keeps pagination stable across pages.
         query = query.offset(offset).limit(per_page).order_by(rank_expr.desc(), CatalogItem.id)
-        result = await db.execute(query)
-        items = result.scalars().all()
+        items = await fetch_items(query)
     else:
         primary = sort_column.asc() if sort_direction == "asc" else sort_column.desc()
         order_clause = (primary, secondary_order)
         query = query.offset(offset).limit(per_page).order_by(*order_clause)
-        result = await db.execute(query)
-        items = result.scalars().all()
+        items = await fetch_items(query)
+
+    def serialize_item(item: CatalogItem):
+        response = CatalogItemResponse.model_validate(item)
+        response.status = statuses[item.id]
+        return response.model_dump()
 
     response_data = {
-        "items": [CatalogItemResponse.model_validate(item).model_dump() for item in items],
+        "items": [serialize_item(item) for item in items],
         "total": total,
         "page": page,
         "per_page": per_page,

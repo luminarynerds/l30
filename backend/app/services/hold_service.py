@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.circulation_config import HOLD_EXPIRY_DAYS
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from ..models.inventory import ItemCopy
+from .catalog_availability import copy_availability
 from ..models.user import User
 from app.core.datetime_utils import utc_now
 
@@ -27,35 +27,29 @@ _CIRCULATING_STATUSES = (
 )
 
 
-async def free_copy_count(item: CatalogItem, db: AsyncSession) -> int:
-    """Copies neither on loan nor reserved by a ready hold.
+async def _circulation_counts(item: CatalogItem, db: AsyncSession) -> tuple[int, int]:
+    """Free, reserved. Recompute even when the last stored state is on hold."""
+    inventory = (await db.execute(copy_availability([item.id]))).first()
+    if inventory is not None:
+        return max(0, inventory.free), inventory.reserved
 
-    Each ready hold reserves one copy (it is captured on the hold shelf or
-    owed to the next patron). Titles with no copy records (legacy items
-    that were never inventoried) circulate as ONE virtual copy, so they
-    are still loan-gated like the single physical thing they are.
-    """
-    total_copies = (
-        await db.execute(select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id))
-    ).scalar() or 0
-    circulating_copies = total_copies or 1
-    active_loans = (
-        await db.execute(
-            select(func.count(Checkout.id)).where(
-                Checkout.item_id == item.id,
-                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
-            )
+    # Legacy titles without inventory circulate as a single virtual copy.
+    loans = await db.scalar(
+        select(func.count(Checkout.id)).where(
+            Checkout.item_id == item.id,
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
-    ).scalar() or 0
-    ready_holds = (
-        await db.execute(
-            select(func.count(Hold.id)).where(
-                Hold.item_id == item.id,
-                Hold.status == HoldStatus.ready,
-            )
-        )
-    ).scalar() or 0
-    return circulating_copies - active_loans - ready_holds
+    )
+    reserved = await db.scalar(
+        select(func.count(Hold.id)).where(Hold.item_id == item.id, Hold.status == HoldStatus.ready)
+    )
+    return max(0, 1 - (loans or 0) - (reserved or 0)), reserved or 0
+
+
+async def free_copy_count(item: CatalogItem, db: AsyncSession) -> int:
+    """Usable copies neither on loan nor reserved by a ready hold."""
+    free, _ = await _circulation_counts(item, db)
+    return free
 
 
 async def recompute_title_availability(item: CatalogItem | None, db: AsyncSession) -> None:
@@ -68,29 +62,8 @@ async def recompute_title_availability(item: CatalogItem | None, db: AsyncSessio
     if item is None or item.status not in _CIRCULATING_STATUSES:
         return
 
-    total_copies = (
-        await db.execute(select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id))
-    ).scalar() or 0
-    # Titles with no copy records circulate as one virtual copy.
-    circulating_copies = total_copies or 1
-    ready_holds = (
-        await db.execute(
-            select(func.count(Hold.id)).where(
-                Hold.item_id == item.id,
-                Hold.status == HoldStatus.ready,
-            )
-        )
-    ).scalar() or 0
-    active_loans = (
-        await db.execute(
-            select(func.count(Checkout.id)).where(
-                Checkout.item_id == item.id,
-                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
-            )
-        )
-    ).scalar() or 0
-
-    if circulating_copies - active_loans - ready_holds > 0:
+    free, ready_holds = await _circulation_counts(item, db)
+    if free > 0:
         item.status = ItemStatus.available
     elif ready_holds > 0:
         item.status = ItemStatus.on_hold

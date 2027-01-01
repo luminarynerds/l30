@@ -24,7 +24,8 @@ from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.inventory import ItemCopy
 from ....models.multi_branch import Branch
 from ....models.user import PatronStatus, User, UserRole
-from ....schemas.catalog import NON_HOLDABLE_STATUSES
+from ....schemas.catalog import NON_HOLDABLE_TYPES, accepts_catalog_holds
+from ....services.catalog_availability import load_copy_counts
 from ....schemas.circulation import (
     CheckoutCreate,
     CheckoutResponse,
@@ -152,7 +153,7 @@ async def get_active_holds(
         .join(CatalogItem, Hold.item_id == CatalogItem.id)
         .outerjoin(Branch, Hold.pickup_location_id == Branch.id)
         .where(*base_filters)
-        .order_by(Hold.created_at)
+        .order_by(Hold.created_at, Hold.id)
         .offset(pagination.offset)
         .limit(pagination.limit)
     )
@@ -184,7 +185,7 @@ async def get_active_holds(
             .join(CatalogItem, Hold.item_id == CatalogItem.id)
             .outerjoin(Branch, Hold.pickup_location_id == Branch.id)
             .where(*base_filters)
-            .order_by(Hold.created_at)
+            .order_by(Hold.created_at, Hold.id)
             .offset(pagination.offset)
             .limit(pagination.limit)
         )
@@ -254,16 +255,19 @@ async def place_hold(
             detail="We couldn't find that item in the catalog. It may have been removed.",
         )
 
-    # Reject holds on items whose status makes a patron-placed hold meaningless
-    # (lost/withdrawn/missing/reference/restricted variants). The same frozenset
-    # powers the available_for_hold UX hint and the catalog rail filter (PR #573).
-    if item.status in NON_HOLDABLE_STATUSES:
+    # Recheck inventory after locking. A copy may have been withdrawn
+    # since the search, even if the title row still says it is available.
+    counts = (await load_copy_counts(db, [item.id])).get(item.id)
+    effective_status = counts.status if counts else item.status
+    if not accepts_catalog_holds(item.item_type, effective_status):
+        reason = (
+            "This format does not accept holds."
+            if item.item_type in NON_HOLDABLE_TYPES
+            else f"This item is not currently available for hold (status: {effective_status})."
+        )
         raise BusinessLogicError(
             code=ErrorCode.ITEM_NOT_HOLDABLE,
-            message=(
-                f"This item is not currently available for hold (status: {item.status.value}). "
-                "Please ask staff if you need help finding another copy."
-            ),
+            message=f"{reason} Please ask staff if you need help finding another copy.",
         )
 
     # Process any expired holds on this item first. Any newly promoted hold
@@ -393,7 +397,7 @@ async def get_user_holds(
         .join(CatalogItem, Hold.item_id == CatalogItem.id)
         .outerjoin(Branch, Hold.pickup_location_id == Branch.id)
         .where(*base_filters)
-        .order_by(Hold.created_at)
+        .order_by(Hold.created_at, Hold.id)
         .offset(pagination.offset)
         .limit(pagination.limit)
     )
@@ -424,7 +428,7 @@ async def get_user_holds(
             .join(CatalogItem, Hold.item_id == CatalogItem.id)
             .outerjoin(Branch, Hold.pickup_location_id == Branch.id)
             .where(*base_filters)
-            .order_by(Hold.created_at)
+            .order_by(Hold.created_at, Hold.id)
             .offset(pagination.offset)
             .limit(pagination.limit)
         )

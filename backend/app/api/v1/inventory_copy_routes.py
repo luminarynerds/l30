@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ...core.cache import invalidate_catalog_cache
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.catalog import CatalogItem
@@ -169,6 +170,7 @@ async def create_copy(
     )
 
     await db.commit()
+    await invalidate_catalog_cache()
     await db.refresh(copy, attribute_names=["catalog_item"])
     response = ItemCopyResponse.model_validate(copy)
     response.catalog_title = copy.catalog_item.title if copy.catalog_item else None
@@ -234,6 +236,7 @@ async def update_copy(
         )
 
     await db.commit()
+    await invalidate_catalog_cache()
     await db.refresh(copy)
     return copy
 
@@ -287,6 +290,7 @@ async def withdraw_copy(
     )
 
     await db.commit()
+    await invalidate_catalog_cache()
     await db.refresh(copy)
     return copy
 
@@ -351,6 +355,7 @@ async def repair_copy(
     )
 
     await db.commit()
+    await invalidate_catalog_cache()
     await db.refresh(copy)
     return copy
 
@@ -437,5 +442,6 @@ async def log_condition_change(
     )
 
     await db.commit()
+    await invalidate_catalog_cache()
     await db.refresh(change)
     return change

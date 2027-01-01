@@ -258,6 +258,7 @@ class CatalogSearchService:
         language_base_query=None,
         author_base_query=None,
         series_base_query=None,
+        status_expression=None,
     ) -> SearchFacets:
         base_subquery = base_query.with_only_columns(CatalogItem.id).subquery()
         in_clause = CatalogItem.id.in_(select(base_subquery.c.id))
@@ -273,15 +274,13 @@ class CatalogSearchService:
             .group_by(CatalogItem.item_type)
         )
 
-        status_q = (
-            select(
-                literal_column("'status'").label("facet"),
-                func.cast(CatalogItem.status, String).label("val"),
-                func.count(CatalogItem.id).label("cnt"),
-            )
-            .where(in_clause)
-            .group_by(CatalogItem.status)
-        )
+        if status_expression is None:
+            status_expression = CatalogItem.status
+        status_q = base_query.with_only_columns(
+            literal_column("'status'").label("facet"),
+            func.cast(status_expression, String).label("val"),
+            func.count(CatalogItem.id).label("cnt"),
+        ).group_by(status_expression)
 
         location_q = (
             select(

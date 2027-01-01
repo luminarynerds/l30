@@ -122,7 +122,10 @@ def _merge_and_paginate(
         merged = deduped
 
     page = merged[offset : offset + limit]
-    reachable = min(merged_total, MAX_MERGE_WINDOW)
+    # Preserve per-source totals, but known duplicate ISBNs cannot fill
+    # another page. Unread source rows can still extend this result window.
+    unread = sum(max(0, total - len(rows)) for rows, total in sources)
+    reachable = min(len(merged) + unread, MAX_MERGE_WINDOW)
     has_more = (offset + limit) < reachable
     return page, merged_total, has_more
 
