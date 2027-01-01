@@ -84,6 +84,36 @@ async def test_group_before_counting_and_paging_and_prefer_an_available_record(t
     assert [item.title for item in raw.results] == ["Alpine", "Alpine"]
 
 
+async def test_large_print_pages_cover_every_title_once_with_tied_popularity(client, test_db):
+    titles = {f"Volume {n:03d}" for n in range(1, 192)}
+    test_db.add_all([book(title, is_large_print=True) for title in sorted(titles)])
+    test_db.add_all(
+        [
+            book("Volume 100", is_large_print=True, status=ItemStatus.checked_out),
+            book("Volume 101", is_large_print=True),
+            book("Standard print", is_large_print=False),
+        ]
+    )
+    await test_db.commit()
+
+    async def page(offset):
+        response = await client.get(
+            "/api/v1/search/unified",
+            params=dict(q="*", is_large_print=True, sort_by="popularity", limit=100, offset=offset),
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["total_results"] == 191
+        assert data["has_more"] is (offset == 0)
+        return [item["title"] for item in data["results"]]
+
+    first = await page(0)
+    second = await page(100)
+    assert (len(first), len(second)) == (100, 91)
+    assert set(first + second) == titles
+    assert await page(100) == second
+
+
 async def test_owned_ebook_filtering_and_order_precede_limit(test_db):
     test_db.add_all(
         [
