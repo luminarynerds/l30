@@ -417,6 +417,7 @@ export function useCatalogSearch() {
         max_lexile: debouncedFilters.max_lexile ?? undefined,
         language: debouncedFilters.language ? [debouncedFilters.language] : undefined,
         is_large_print: showLargePrintOnly ? true : undefined,
+        is_new: showNewArrivals ? true : undefined,
         publisher: debouncedFilters.publisher || undefined,
         location: debouncedFilters.location || undefined,
         min_pages: semanticFilters.min_pages,

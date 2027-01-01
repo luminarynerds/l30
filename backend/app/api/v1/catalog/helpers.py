@@ -20,6 +20,7 @@ from ....core.database import get_db
 from ....core.pagination_config import PaginationDefaults
 from ....models.bibframe import BibframeWork
 from ....models.catalog import (
+    Audience,
     CatalogImage,
     CatalogItem,
     ItemStatus,
@@ -35,7 +36,8 @@ from ....schemas.catalog import (
     DuplicateCandidate,
     SearchFacets,
 )
-from ....services.catalog_query_parser import parse as parse_catalog_query
+from ....services.catalog_query_parser import catalog_shortcut, parse as parse_catalog_query
+from ....services.catalog_title_groups import group_matching_titles
 from ....services.catalog_search_service import catalog_search_service
 
 logger = get_logger(__name__)
@@ -222,6 +224,9 @@ async def _execute_catalog_search(
     current_user: User | None = None,
     include_facets: bool = False,
     rerank: bool = False,
+    group_titles: bool = False,
+    min_pages: int | None = None,
+    max_pages: int | None = None,
 ) -> dict:
     # Sanitize text inputs: strip null bytes and control characters
     def _sanitize(v: str | None) -> str | None:
@@ -230,6 +235,9 @@ async def _execute_catalog_search(
         return v.replace("\x00", "").strip() or None
 
     q = _sanitize(q)
+    shortcut = catalog_shortcut(q)
+    if shortcut == "large-print mysteries":
+        q, is_large_print = "mysteries", True
     title = _sanitize(title)
     author = _sanitize(author)
     subject = _sanitize(subject)
@@ -259,6 +267,9 @@ async def _execute_catalog_search(
     # Build cache key from all parameters
     cache_key = make_cache_key(
         "catalog:search",
+        group_titles=group_titles,
+        min_pages=min_pages,
+        max_pages=max_pages,
         query=q,
         title=title,
         author=author,
@@ -314,6 +325,14 @@ async def _execute_catalog_search(
     # -negation, so the residue is passed through untouched. See
     # app.services.catalog_query_parser for the grammar.
     rank_expr = None
+    if shortcut == "books for kids":
+        audience = (
+            CatalogItem.audience == Audience.children,
+            CatalogItem.item_type == ItemType.book,
+        )
+        query = query.where(*audience)
+        count_query = count_query.where(*audience)
+        q = None
     parsed = parse_catalog_query(q) if (q and q != "*" and not query_was_all_stopwords) else None
 
     if parsed and not parsed.is_empty:
@@ -381,6 +400,13 @@ async def _execute_catalog_search(
             query = query.where(predicate)
             count_query = count_query.where(predicate)
 
+    if min_pages is not None:
+        query = query.where(CatalogItem.page_count >= min_pages)
+        count_query = count_query.where(CatalogItem.page_count >= min_pages)
+    if max_pages is not None:
+        query = query.where(CatalogItem.page_count <= max_pages)
+        count_query = count_query.where(CatalogItem.page_count <= max_pages)
+
     # Individual field filters
     if title:
         pattern = f"%{_escape_ilike(title)}%"
@@ -427,20 +453,6 @@ async def _execute_catalog_search(
         )
         query = query.where(facets_exists)
         count_query = count_query.where(facets_exists)
-
-    # Snapshot before applying the author filter so the author facet output
-    # still surfaces other authors the patron could pick instead of (or in
-    # addition to) the currently-selected one. Drill-down semantic.
-    query_without_author = query
-    if author_facets:
-        query = query.where(CatalogItem.author.in_(author_facets))
-        count_query = count_query.where(CatalogItem.author.in_(author_facets))
-
-    # Same own-predicate-exclusion for series.
-    query_without_series = query
-    if series_facets:
-        query = query.where(CatalogItem.series_name.in_(series_facets))
-        count_query = count_query.where(CatalogItem.series_name.in_(series_facets))
 
     if publication_year is not None:
         query = query.where(CatalogItem.publication_year == publication_year)
@@ -552,12 +564,13 @@ async def _execute_catalog_search(
         query = query.where(CatalogItem.created_at >= thirty_days_ago)
         count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
 
-    # Snapshot the query BEFORE applying the language filter so the
-    # language facet can be computed against the "what if I removed
-    # language?" set. This mirrors the standard faceting rule: a facet
-    # should still let you discover the other values in its own dimension
-    # once you have picked one.
-    query_without_language = query
+    # Each sidebar count excludes only its own selection. Build these
+    # predicates last so every alternative still respects the common filters.
+    selections = {}
+    if author_facets:
+        selections["author"] = CatalogItem.author.in_(author_facets)
+    if series_facets:
+        selections["series"] = CatalogItem.series_name.in_(series_facets)
 
     # Language filter -- joins through bibframe_works. Use EXISTS so the
     # main result row set is not multiplied if an item somehow had multiple
@@ -572,23 +585,39 @@ async def _execute_catalog_search(
             )
             .exists()
         )
-        query = query.where(language_exists)
-        count_query = count_query.where(language_exists)
+        selections["language"] = language_exists
+
+    base = query
+
+    def filtered(exclude: str | None = None):
+        matches = base.where(*(value for key, value in selections.items() if key != exclude))
+        if not group_titles:
+            return matches
+        return group_matching_titles(
+            matches,
+            model=CatalogItem,
+            author=CatalogItem.author,
+            available=CatalogItem.status == ItemStatus.available,
+        )
+
+    query = filtered()
+    if group_titles:
+        count_query = query.with_only_columns(func.count(CatalogItem.id))
+    else:
+        count_query = count_query.where(*selections.values())
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
     # Compute facets from the base query (before pagination) if requested.
-    # Pass query_without_language so the language facet shows all
-    # languages even when the patron has narrowed to one.
     facets_data = None
     if include_facets:
         facets = await catalog_search_service._compute_facets(
             db,
             query,
-            language_base_query=query_without_language if language else None,
-            author_base_query=query_without_author if author_facets else None,
-            series_base_query=query_without_series if series_facets else None,
+            language_base_query=filtered("language") if language else None,
+            author_base_query=filtered("author") if author_facets else None,
+            series_base_query=filtered("series") if series_facets else None,
         )
         facets_data = facets.model_dump()
 
@@ -603,9 +632,8 @@ async def _execute_catalog_search(
     # branch. Popularity and recently_added both have heavy ties (e.g. ~930
     # items share total_checkouts=0), so a single-column ORDER BY would leave
     # tied rows in nondeterministic order and drift pagination across pages.
-    # id breaks the tie deterministically. Title/author/year keep their old
-    # single-key behavior (None means "no secondary key").
-    secondary_order = None
+    # Keep tied title, author and year values in a stable order across pages.
+    secondary_order = CatalogItem.id.asc()
     if sort_by == "title":
         sort_column = CatalogItem.title.collate("und-x-icu")
     elif sort_by == "author":
@@ -685,7 +713,7 @@ async def _execute_catalog_search(
         items = result.scalars().all()
     else:
         primary = sort_column.asc() if sort_direction == "asc" else sort_column.desc()
-        order_clause = (primary, secondary_order) if secondary_order is not None else (primary,)
+        order_clause = (primary, secondary_order)
         query = query.offset(offset).limit(per_page).order_by(*order_clause)
         result = await db.execute(query)
         items = result.scalars().all()

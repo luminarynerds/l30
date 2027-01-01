@@ -162,7 +162,6 @@ export default function CatalogPage(): React.ReactElement {
 
   const shelfStatusMap = useShelfStatusMap()
   // Copy-level availability for local items on the current results page.
-  // One batched POST per page (mirrors useShelfStatusMap's per-page pattern).
   const availabilityMap = useAvailabilityMap(
     filteredItems.filter((i) => !i.source || i.source === 'local').map((i) => i.id),
   )

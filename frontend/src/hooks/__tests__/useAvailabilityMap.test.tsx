@@ -55,15 +55,33 @@ describe('useAvailabilityMap', () => {
     expect(result.current.get(2)).toMatchObject({ total_copies: 1, available_copies: 0 })
   })
 
-  it('caps the batch at 50 ids (backend limit)', async () => {
-    vi.mocked(fetchApi).mockResolvedValue([])
-    const ids = Array.from({ length: 60 }, (_, i) => i + 1)
+  it('looks up the entire page in batches of at most 50 unique ids', async () => {
+    const ids = Array.from({ length: 91 }, (_, i) => i + 1)
+    vi.mocked(fetchApi)
+      .mockResolvedValueOnce(ids.slice(0, 50).map(id => info(id, 1, 1)))
+      .mockResolvedValueOnce(ids.slice(50).map(id => info(id, 1, 0)))
 
-    renderHook(() => useAvailabilityMap(ids), { wrapper })
+    const { result } = renderHook(() => useAvailabilityMap([91, ...ids, 1]), { wrapper })
 
-    await waitFor(() => expect(fetchApi).toHaveBeenCalledTimes(1))
-    const body = vi.mocked(fetchApi).mock.calls[0]![1] as { body: { item_ids: number[] } }
-    expect(body.body.item_ids).toHaveLength(50)
+    await waitFor(() => expect(result.current.size).toBe(91))
+    expect(fetchApi).toHaveBeenCalledTimes(2)
+    expect(fetchApi).toHaveBeenNthCalledWith(1, '/catalog/batch-availability', {
+      method: 'POST', body: { item_ids: ids.slice(0, 50) },
+    })
+    expect(fetchApi).toHaveBeenNthCalledWith(2, '/catalog/batch-availability', {
+      method: 'POST', body: { item_ids: ids.slice(50) },
+    })
+    expect(result.current.get(91)?.available_copies).toBe(0)
+  })
+
+  it('retains the other batch when one lookup fails', async () => {
+    vi.mocked(fetchApi)
+      .mockRejectedValueOnce(new Error('first batch failed'))
+      .mockResolvedValueOnce([info(51, 2, 1)])
+    const ids = Array.from({ length: 51 }, (_, i) => i + 1)
+    const { result } = renderHook(() => useAvailabilityMap(ids), { wrapper })
+    await waitFor(() => expect(result.current.get(51)?.available_copies).toBe(1))
+    expect(result.current.has(1)).toBe(false)
   })
 
   it('returns an empty map on fetch failure', async () => {

@@ -194,7 +194,7 @@ export default memo(function CatalogListCard({
     item.author ? `, by ${item.author}` : '',
     `. ${formatLabel}`,
     item.is_large_print ? ', Large Print edition' : '',
-    `. ${item.status === 'available' ? 'Available now' : `Currently ${item.status.replace(/_/g, ' ')}`}`,
+    '. ' + statusText,
     item.description ? `. ${item.description}` : '',
   ].join('')
 

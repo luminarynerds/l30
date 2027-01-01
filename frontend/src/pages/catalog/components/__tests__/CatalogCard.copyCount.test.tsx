@@ -39,6 +39,16 @@ const listCardProps = {
 }
 
 describe('copy-count availability on result cards', () => {
+  it.each([['on_hold', 'On Hold'], ['reference', 'Reference Only']])(
+    'keeps %s instead of suggesting a hold for a reserved or reference title',
+    (status, label) => {
+      const item = mockItem({ status: status as CatalogItem['status'] })
+      render(<CatalogListCard item={item} {...listCardProps} copyAvailability={avail(2, 0)} />)
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0)
+      expect(screen.queryByText(/all copies out/i)).not.toBeInTheDocument()
+    },
+  )
+
   describe('CatalogListCard', () => {
     it('shows "X of Y available" for multi-copy titles', () => {
       render(<CatalogListCard item={mockItem()} {...listCardProps} copyAvailability={avail(3, 2)} />)

@@ -19,7 +19,8 @@ from ....core.pagination_config import PaginationDefaults
 from ....core.rate_limit import limiter
 from ....models.catalog import CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
 from ....models.inventory import ItemCopy
-from ....models.circulation import Checkout, CheckoutStatus
+from ....models.circulation import Checkout
+from ....services.catalog_availability import ACTIVE_LOANS, UNUSABLE, load_copy_counts
 from ....models.user import User, UserRole
 from ....schemas.catalog import (
     CatalogItemResponse,
@@ -364,6 +365,12 @@ async def search_catalog(
     min_lexile: int | None = Query(None, ge=-400, le=2000, description="Min Lexile (inclusive)"),
     max_lexile: int | None = Query(None, ge=-400, le=2000, description="Max Lexile (inclusive)"),
     location: str | None = Query(None, description="Filter by location"),
+    publisher: str | None = Query(None, description="Filter by publisher"),
+    group_titles: bool = Query(
+        False, description="Count and page matching titles, preferring available records"
+    ),
+    min_pages: int | None = Query(None, ge=0),
+    max_pages: int | None = Query(None, ge=0),
     cataloging_status: CatalogingStatus | None = Query(
         None, description="Filter by cataloging status"
     ),
@@ -445,6 +452,10 @@ async def search_catalog(
         year_min=year_min,
         year_max=year_max,
         location=location,
+        group_titles=group_titles,
+        publisher=publisher,
+        min_pages=min_pages,
+        max_pages=max_pages,
         min_lexile=min_lexile,
         max_lexile=max_lexile,
         cataloging_status=cataloging_status,
@@ -554,23 +565,9 @@ async def get_catalog_item_by_barcode(
 
     response_data = CatalogItemResponse.model_validate(item)
 
-    # Calculate real availability from copies/checkouts instead of stale status field
-    total_copies_q = select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
-    active_checkouts_q = (
-        select(func.count(Checkout.id))
-        .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
-        .where(ItemCopy.catalog_item_id == item.id)
-        .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
-    )
-    total_copies = (await db.execute(total_copies_q)).scalar() or 0
-    on_loan = (await db.execute(active_checkouts_q)).scalar() or 0
-
-    if total_copies > 0:
-        available = total_copies - on_loan
-        if available > 0:
-            response_data.status = ItemStatus.available
-        else:
-            response_data.status = ItemStatus.checked_out
+    counts = (await load_copy_counts(db, [item.id])).get(item.id)
+    if counts:
+        response_data.status = counts.status
 
     await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
     return response_data
@@ -622,23 +619,9 @@ async def get_catalog_item_by_id(
 
     response_data = CatalogItemResponse.model_validate(item)
 
-    # Calculate real availability from copies/checkouts instead of stale status field
-    total_copies_q = select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item_id)
-    active_checkouts_q = (
-        select(func.count(Checkout.id))
-        .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
-        .where(ItemCopy.catalog_item_id == item_id)
-        .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
-    )
-    total_copies = (await db.execute(total_copies_q)).scalar() or 0
-    on_loan = (await db.execute(active_checkouts_q)).scalar() or 0
-
-    if total_copies > 0:
-        available = total_copies - on_loan
-        if available > 0:
-            response_data.status = ItemStatus.available
-        else:
-            response_data.status = ItemStatus.checked_out
+    counts = (await load_copy_counts(db, [item.id])).get(item.id)
+    if counts:
+        response_data.status = counts.status
 
     await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
     return response_data
@@ -682,8 +665,6 @@ async def get_item_branch_availability(
             raise HTTPException(status_code=404, detail="Item not found")
 
     item_call_number = item_row.call_number
-    active_statuses = [CheckoutStatus.active, CheckoutStatus.overdue]
-
     branch_query = (
         select(
             Branch.id.label("branch_id"),
@@ -691,7 +672,7 @@ async def get_item_branch_availability(
             func.count(ItemCopy.id).label("total_copies"),
             func.count(ItemCopy.id)
             .filter(
-                ItemCopy.condition.notin_(["withdrawn", "damaged"]),
+                ItemCopy.condition.notin_(UNUSABLE),
                 Checkout.id.is_(None),
             )
             .label("available"),
@@ -701,7 +682,7 @@ async def get_item_branch_availability(
         .join(Branch, Branch.id == BranchItemCopy.current_branch_id)
         .outerjoin(
             Checkout,
-            (Checkout.item_copy_id == ItemCopy.id) & (Checkout.status.in_(active_statuses)),
+            (Checkout.item_copy_id == ItemCopy.id) & (Checkout.status.in_(ACTIVE_LOANS)),
         )
         .where(
             ItemCopy.catalog_item_id == item_id,
@@ -713,17 +694,30 @@ async def get_item_branch_availability(
 
     rows = (await db.execute(branch_query)).all()
 
+    counts = (await load_copy_counts(db, [item_id])).get(item_id)
+    if not counts:
+        return []
+
+    def branch_row(row, branch_id: int | None) -> dict:
+        # A reservation or title-only checkout cannot be assigned to a
+        # particular branch. Only advertise a count if it can be located.
+        ambiguous = (
+            counts.unassigned > 0
+            and row.total_copies < counts.total
+            and row.available > 0
+            and counts.available > 0
+        )
+        return {
+            "branch_id": branch_id,
+            "branch_name": row.branch_name,
+            "total_copies": row.total_copies,
+            "available": max(0, row.available - counts.unassigned) if counts.available else 0,
+            "availability_confirmed": not ambiguous,
+            "call_number": item_call_number,
+        }
+
     if rows:
-        return [
-            {
-                "branch_id": r.branch_id,
-                "branch_name": r.branch_name,
-                "total_copies": r.total_copies,
-                "available": r.available,
-                "call_number": item_call_number,
-            }
-            for r in rows
-        ]
+        return [branch_row(row, row.branch_id) for row in rows]
 
     sep = " - "
     loc_query = (
@@ -732,7 +726,7 @@ async def get_item_branch_availability(
             func.count(ItemCopy.id).label("total_copies"),
             func.count(ItemCopy.id)
             .filter(
-                ItemCopy.condition.notin_(["withdrawn", "damaged"]),
+                ItemCopy.condition.notin_(UNUSABLE),
                 Checkout.id.is_(None),
             )
             .label("available"),
@@ -740,7 +734,7 @@ async def get_item_branch_availability(
         .select_from(ItemCopy)
         .outerjoin(
             Checkout,
-            (Checkout.item_copy_id == ItemCopy.id) & (Checkout.status.in_(active_statuses)),
+            (Checkout.item_copy_id == ItemCopy.id) & (Checkout.status.in_(ACTIVE_LOANS)),
         )
         .where(
             ItemCopy.catalog_item_id == item_id,
@@ -763,16 +757,7 @@ async def get_item_branch_availability(
         for b in (await db.execute(branches_q)).all():
             branch_lookup[b.name] = b.id
 
-    return [
-        {
-            "branch_id": branch_lookup.get(r.branch_name),
-            "branch_name": r.branch_name,
-            "total_copies": r.total_copies,
-            "available": r.available,
-            "call_number": item_call_number,
-        }
-        for r in loc_rows
-    ]
+    return [branch_row(row, branch_lookup.get(row.branch_name)) for row in loc_rows]
 
 
 @router.get("/items/{item_id}/state-history")
@@ -1114,23 +1099,9 @@ async def get_catalog_item(
 
     response_data = CatalogItemResponse.model_validate(item)
 
-    # Calculate real availability from copies/checkouts instead of stale status field
-    total_copies_q = select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item_id)
-    active_checkouts_q = (
-        select(func.count(Checkout.id))
-        .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
-        .where(ItemCopy.catalog_item_id == item_id)
-        .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
-    )
-    total_copies = (await db.execute(total_copies_q)).scalar() or 0
-    on_loan = (await db.execute(active_checkouts_q)).scalar() or 0
-
-    if total_copies > 0:
-        available = total_copies - on_loan
-        if available > 0:
-            response_data.status = ItemStatus.available
-        else:
-            response_data.status = ItemStatus.checked_out
+    counts = (await load_copy_counts(db, [item.id])).get(item.id)
+    if counts:
+        response_data.status = counts.status
 
     await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
     return response_data
@@ -1169,39 +1140,11 @@ async def get_batch_availability(  # noqa: role-check -- public batch availabili
     if not item_ids:
         return []
 
-    # Count total copies per catalog item
-    total_copies_q = (
-        select(
-            ItemCopy.catalog_item_id,
-            func.count(ItemCopy.id).label("total_copies"),
-        )
-        .where(ItemCopy.catalog_item_id.in_(item_ids))
-        .group_by(ItemCopy.catalog_item_id)
-    )
-    total_result = await db.execute(total_copies_q)
-    totals = {row.catalog_item_id: row.total_copies for row in total_result.all()}
-
-    # Count active checkouts per catalog item (join through ItemCopy)
-    active_statuses = [CheckoutStatus.active, CheckoutStatus.overdue]
-    active_checkouts_q = (
-        select(
-            ItemCopy.catalog_item_id,
-            func.count(Checkout.id).label("on_loan"),
-        )
-        .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
-        .where(ItemCopy.catalog_item_id.in_(item_ids))
-        .where(Checkout.status.in_(active_statuses))
-        .group_by(ItemCopy.catalog_item_id)
-    )
-    checkout_result = await db.execute(active_checkouts_q)
-    on_loan_map = {row.catalog_item_id: row.on_loan for row in checkout_result.all()}
-
+    counts = await load_copy_counts(db, item_ids)
     results = []
     for item_id in item_ids:
-        total = totals.get(item_id, 0)
-        on_loan = on_loan_map.get(item_id, 0)
-        available = max(0, total - on_loan)
-
+        row = counts.get(item_id)
+        available = row.available if row else 0
         if available > 0:
             avail_status = "available" if available > 1 else "limited"
         else:
@@ -1210,9 +1153,9 @@ async def get_batch_availability(  # noqa: role-check -- public batch availabili
         results.append(
             ItemAvailabilityInfo(
                 item_id=item_id,
-                total_copies=total,
+                total_copies=row.total if row else 0,
                 available_copies=available,
-                on_loan=on_loan,
+                on_loan=row.on_loan if row else 0,
                 status=avail_status,
             )
         )

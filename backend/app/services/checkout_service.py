@@ -544,11 +544,17 @@ async def create_checkout(
         # The patron's own ready hold was fulfilled above and no longer counts.
         # Titles with no copy records (legacy, never inventoried) circulate as
         # ONE virtual copy so they stay loan-gated.
-        total_copies = (
+        total_copies, single_copy_id = (
             await db.execute(
-                select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
+                select(func.count(ItemCopy.id), func.min(ItemCopy.id)).where(
+                    ItemCopy.catalog_item_id == item.id
+                )
             )
-        ).scalar() or 0
+        ).one()
+        # Patron checkout supplies a record ID only. Under the catalog row
+        # lock, link the sole physical copy without guessing among barcodes.
+        if item_copy_id is None and total_copies == 1:
+            item_copy_id = single_copy_id
         circulating_copies = total_copies or 1
         active_loans = (
             await db.execute(

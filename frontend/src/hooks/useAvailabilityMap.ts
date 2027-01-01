@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQueries } from '@tanstack/react-query'
 import { fetchApi } from '@/lib/api-client'
 
 export interface ItemAvailabilityInfo {
@@ -15,26 +15,31 @@ export interface ItemAvailabilityInfo {
   next_available_date?: string | null
 }
 
-/**
- * Batched copy-level availability for the current results page.
- *
- * Mirrors useShelfStatusMap: one request per results page, consumed as a
- * Map keyed by catalog item id. POST /catalog/batch-availability accepts up
- * to 50 ids per request, which comfortably covers a results page.
- */
-export function useAvailabilityMap(itemIds: number[]): Map<number, ItemAvailabilityInfo> {
-  // React Query hashes array keys by value, so a fresh array keeps the same cache entry.
-  const ids = [...new Set(itemIds)].sort((a, b) => a - b).slice(0, 50)
+const BATCH_SIZE = 50
 
-  const { data = [] } = useQuery({
-    queryKey: ['batch-availability', ids],
-    queryFn: () =>
-      fetchApi<ItemAvailabilityInfo[]>('/catalog/batch-availability', {
-        method: 'POST',
-        body: { item_ids: ids },
-      }),
-    enabled: ids.length > 0,
-    staleTime: 60 * 1000,
+function combineBatches(results: { data?: ItemAvailabilityInfo[] | undefined }[]) {
+  return results.flatMap(({ data }) => data ?? [])
+}
+
+/** Look up each batch independently so a failed request only affects its own items. */
+export function useAvailabilityMap(itemIds: number[]): Map<number, ItemAvailabilityInfo> {
+  const ids = [...new Set(itemIds)].sort((a, b) => a - b)
+  const batches = []
+  for (let start = 0; start < ids.length; start += BATCH_SIZE) {
+    batches.push(ids.slice(start, start + BATCH_SIZE))
+  }
+
+  const data = useQueries({
+    queries: batches.map(batch => ({
+      queryKey: ['batch-availability', batch],
+      queryFn: () =>
+        fetchApi<ItemAvailabilityInfo[]>('/catalog/batch-availability', {
+          method: 'POST',
+          body: { item_ids: batch },
+        }),
+      staleTime: 60 * 1000,
+    })),
+    combine: combineBatches,
   })
 
   return useMemo(() => {

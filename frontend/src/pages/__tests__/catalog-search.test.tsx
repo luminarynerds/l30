@@ -513,6 +513,14 @@ describe('Catalog Search', () => {
       )
     })
 
+    it('sends the new arrivals filter with a bookmarked search', async () => {
+      renderCatalogPage('/catalog?is_new=true&sort=recently_added')
+      await screen.findByRole('link', { name: /First title at offset 0\b/ })
+      expect(mockUnifiedSearch).toHaveBeenCalledWith(expect.objectContaining({
+        is_new: true, sort_by: 'recently_added',
+      }))
+    })
+
     it('moves to the next 100-result window and back without losing the sort or large-print filter', async () => {
       renderCatalogPage('/catalog?is_large_print=true&sort=title&sort_dir=asc')
       await screen.findByRole('link', { name: /First title at offset 0\b/ })

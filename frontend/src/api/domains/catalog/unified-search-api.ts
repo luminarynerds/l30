@@ -156,12 +156,11 @@ export interface UnifiedSearchParams {
   language?: string[]
   /** Drops indie source (large-print is a physical-book property). */
   is_large_print?: boolean
+  is_new?: boolean
   /**
    * #889: Filter by holdability. When true, returns only items where placing a
    * hold is meaningful (i.e. not lost/withdrawn/missing/reference/restricted).
-   * Forwarded to /catalog/search; the /search/unified endpoint passes it
-   * through to the local source while indie/digital sources are inherently
-   * holdable.
+   * Both search endpoints restrict this filter to the local collection.
    */
   available_for_hold?: boolean
   /** Free-text publisher contains-match (local source only). */
@@ -183,244 +182,128 @@ export interface QuickSearchParams {
 
 // ==================== Unified Search Functions ====================
 
+// These filters apply to all three requests. Keeping their encoding together
+// prevents the sidebar and the fallback endpoint from counting different books.
+function searchFilters(params: UnifiedSearchParams): URLSearchParams {
+  const filters = new URLSearchParams()
+  for (const key of [
+    'year_min', 'year_max', 'min_lexile', 'max_lexile', 'min_pages', 'max_pages',
+    'is_large_print', 'is_new', 'available_for_hold', 'publisher', 'location',
+  ] as const) {
+    const value = params[key]
+    if (value != null && value !== '') filters.set(key, String(value))
+  }
+  for (const key of ['language', 'subject_facets', 'author_facets', 'series_facets'] as const) {
+    for (const value of params[key] ?? []) filters.append(key, value)
+  }
+  return filters
+}
+
+function localCatalogFilters(params: UnifiedSearchParams): URLSearchParams | null {
+  if (params.sources?.length && !params.sources.includes('local')) return null
+  const filters = searchFilters(params)
+  if (params.query && params.query !== '*') filters.set('q', params.query)
+  if (params.formats?.length) {
+    const local = params.formats.filter(format => format !== 'video_streaming' && format !== 'music')
+    if (!local.length) return null
+    if (local.length === 1) filters.set('item_type', local[0]!)
+    else for (const format of local) filters.append('item_types', format)
+  }
+  if (params.available_only) filters.set('status', 'available')
+  filters.set('group_titles', String(params.deduplicate !== false))
+  return filters
+}
+
 export async function unifiedSearch(
   params: UnifiedSearchParams
 ): Promise<UnifiedSearchResponse> {
-  const urlParams = new URLSearchParams()
-
+  const urlParams = searchFilters(params)
   urlParams.set('q', params.query)
-
-  if (params.sources && params.sources.length > 0) {
-    urlParams.set('sources', params.sources.join(','))
+  if (params.sources?.length) urlParams.set('sources', params.sources.join(','))
+  if (params.formats?.length) urlParams.set('formats', params.formats.join(','))
+  for (const key of ['available_only', 'deduplicate', 'limit', 'offset', 'sort_by', 'sort_direction'] as const) {
+    if (params[key] != null) urlParams.set(key, String(params[key]))
   }
 
-  if (params.formats && params.formats.length > 0) {
-    urlParams.set('formats', params.formats.join(','))
-  }
-
-  if (params.available_only !== undefined) {
-    urlParams.set('available_only', String(params.available_only))
-  }
-
-  if (params.deduplicate !== undefined) {
-    urlParams.set('deduplicate', String(params.deduplicate))
-  }
-
-  if (params.limit !== undefined) {
-    urlParams.set('limit', String(params.limit))
-  }
-
-  if (params.offset !== undefined) {
-    urlParams.set('offset', String(params.offset))
-  }
-
-  if (params.year_min !== undefined) {
-    urlParams.set('year_min', String(params.year_min))
-  }
-
-  if (params.year_max !== undefined) {
-    urlParams.set('year_max', String(params.year_max))
-  }
-
-  if (params.min_lexile != null) {
-    urlParams.set('min_lexile', String(params.min_lexile))
-  }
-
-  if (params.max_lexile != null) {
-    urlParams.set('max_lexile', String(params.max_lexile))
-  }
-  if (params.min_pages !== undefined) urlParams.set('min_pages', String(params.min_pages))
-  if (params.max_pages !== undefined) urlParams.set('max_pages', String(params.max_pages))
-
-  if (params.language && params.language.length > 0) {
-    // FastAPI list[str] query param: repeat the key
-    for (const code of params.language) urlParams.append('language', code)
-  }
-
-  if (params.is_large_print !== undefined) {
-    urlParams.set('is_large_print', String(params.is_large_print))
-  }
-
-  // #889: forward holdability filter when set.
-  if (params.available_for_hold !== undefined) {
-    urlParams.set('available_for_hold', String(params.available_for_hold))
-  }
-
-  if (params.publisher) urlParams.set('publisher', params.publisher)
-  if (params.location) urlParams.set('location', params.location)
-  if (params.subject_facets && params.subject_facets.length > 0) {
-    for (const value of params.subject_facets) urlParams.append('subject_facets', value)
-  }
-  if (params.author_facets && params.author_facets.length > 0) {
-    for (const value of params.author_facets) urlParams.append('author_facets', value)
-  }
-  if (params.series_facets && params.series_facets.length > 0) {
-    for (const value of params.series_facets) urlParams.append('series_facets', value)
-  }
-
-  // Sort params are local-source only (indie returns relevance-ordered).
-  // /search/unified ignores them when sources includes indie + multi-merge.
-  if (params.sort_by) urlParams.set('sort_by', params.sort_by)
-  if (params.sort_direction) urlParams.set('sort_direction', params.sort_direction)
-
+  let fallbackParams
   try {
     // /search/unified now honors year/lexile/language. A successful call is
     // authoritative, including a zero-result response (drop-source can
     // legitimately empty a source). /catalog/search remains only as an
     // outage resilience net in the catch below.
     return await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
-  } catch {
-    // Unified search endpoint unavailable — fall back to catalog
+  } catch (error) {
+    fallbackParams = localCatalogFilters(params)
+    if (!fallbackParams) throw error
   }
 
-  // Fallback to /catalog endpoint
-    const fallbackParams = new URLSearchParams()
-    if (params.query && params.query !== '*') fallbackParams.set('q', params.query)
-    if (params.limit !== undefined) fallbackParams.set('per_page', String(params.limit))
-    if (params.offset !== undefined) {
-      const page = Math.floor((params.offset) / (params.limit || 20)) + 1
-      fallbackParams.set('page', String(page))
-    }
-    if (params.formats && params.formats.length > 0) fallbackParams.set('item_type', params.formats[0]!)
-    if (params.available_only) fallbackParams.set('status', 'available')
-    if (params.available_for_hold !== undefined) {
-      fallbackParams.set('available_for_hold', String(params.available_for_hold))
-    }
-    if (params.year_min !== undefined) fallbackParams.set('year_min', String(params.year_min))
-    if (params.year_max !== undefined) fallbackParams.set('year_max', String(params.year_max))
-    if (params.min_lexile != null) fallbackParams.set('min_lexile', String(params.min_lexile))
-    if (params.max_lexile != null) fallbackParams.set('max_lexile', String(params.max_lexile))
-    if (params.min_pages !== undefined) fallbackParams.set('min_pages', String(params.min_pages))
-    if (params.max_pages !== undefined) fallbackParams.set('max_pages', String(params.max_pages))
-    if (params.language && params.language.length > 0) {
-      // FastAPI list[str] query param: repeat the key
-      for (const code of params.language) fallbackParams.append('language', code)
-    }
-    if (params.sort_by !== undefined) fallbackParams.set('sort_by', params.sort_by)
-    if (params.sort_direction !== undefined) fallbackParams.set('sort_direction', params.sort_direction)
-    if (params.subject_facets && params.subject_facets.length > 0) {
-      for (const v of params.subject_facets) {
-        fallbackParams.append('subject_facets', v)
-      }
-    }
+  if (params.limit !== undefined) fallbackParams.set('per_page', String(params.limit))
+  if (params.offset !== undefined) {
+    const page = Math.floor(params.offset / (params.limit || 20)) + 1
+    fallbackParams.set('page', String(page))
+  }
+  if (params.sort_by) fallbackParams.set('sort_by', params.sort_by)
+  if (params.sort_direction) fallbackParams.set('sort_direction', params.sort_direction)
 
-    if (params.author_facets && params.author_facets.length > 0) {
-      for (const v of params.author_facets) {
-        fallbackParams.append('author_facets', v)
-      }
-    }
+  const qs = fallbackParams.toString()
+  const catalogResponse = await fetchApi<{
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    items: Array<Record<string, any>>
+    total: number
+    page: number
+    per_page: number
+    pages: number
+    query_was_all_stopwords?: boolean
+  }>(`/catalog/search${qs ? `?${qs}` : ''}`)
 
-    if (params.series_facets && params.series_facets.length > 0) {
-      for (const v of params.series_facets) {
-        fallbackParams.append('series_facets', v)
-      }
-    }
+  const results: UnifiedSearchResult[] = catalogResponse.items.map((item) => ({
+    id: String(item.id),
+    source: 'local',
+    source_id: String(item.id),
+    title: item.title || '',
+    author: item.author || null,
+    authors: item.author ? [item.author] : [],
+    format: item.item_type || 'book',
+    format_details: [],
+    description: item.description || null,
+    cover_url: item.cover_url || null,
+    isbn: item.isbn || null,
+    publisher: item.publisher || null,
+    publication_year: item.publication_year || null,
+    subjects: Array.isArray(item.subjects)
+      ? item.subjects
+      : typeof item.subjects === 'string' ? item.subjects.split(',').map(s => s.trim()).filter(Boolean) : [],
+    language: null,
+    is_available: item.status === 'available',
+    copies_available: null,
+    copies_total: null,
+    hold_count: null,
+    estimated_wait_days: null,
+    download_formats: [],
+    relevance_score: 1,
+    related_sources: [],
+  }))
 
-    const qs = fallbackParams.toString()
-    const catalogResponse = await fetchApi<{
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      items: Array<Record<string, any>>
-      total: number
-      page: number
-      per_page: number
-      pages: number
-      query_was_all_stopwords?: boolean
-    }>(`/catalog/search${qs ? `?${qs}` : ''}`)
-
-    const results: UnifiedSearchResult[] = catalogResponse.items.map((item) => ({
-      id: String(item.id),
-      source: 'local',
-      source_id: String(item.id),
-      title: item.title || '',
-      author: item.author || null,
-      authors: item.author ? [item.author] : [],
-      format: item.item_type || 'book',
-      format_details: [],
-      description: item.description || null,
-      cover_url: item.cover_url || null,
-      isbn: item.isbn || null,
-      publisher: item.publisher || null,
-      publication_year: item.publication_year || null,
-      subjects: item.subjects ? item.subjects.split(',').map((s: string) => s.trim()) : [],
-      language: null,
-      is_available: item.status === 'available',
-      copies_available: null,
-      copies_total: null,
-      hold_count: null,
-      estimated_wait_days: null,
-      download_formats: [],
-      relevance_score: 1,
-      related_sources: [],
-    }))
-
-    return {
-      query: params.query,
-      total_results: catalogResponse.total,
-      results,
-      sources_searched: ['local'],
-      source_counts: { local: catalogResponse.total },
-      search_time_ms: 0,
-      has_more: catalogResponse.page < catalogResponse.pages,
-      query_was_all_stopwords: catalogResponse.query_was_all_stopwords ?? false,
-    }
+  return {
+    query: params.query,
+    total_results: catalogResponse.total,
+    results,
+    sources_searched: ['local'],
+    source_counts: { local: catalogResponse.total },
+    search_time_ms: 0,
+    has_more: catalogResponse.page < catalogResponse.pages,
+    query_was_all_stopwords: catalogResponse.query_was_all_stopwords ?? false,
+  }
 }
 
 
 export async function fetchCatalogFacets(
   params: UnifiedSearchParams
 ): Promise<SearchFacets> {
-  const qp = new URLSearchParams()
-
+  const qp = localCatalogFilters(params)
+  if (!qp) return EMPTY_FACETS
   qp.set('include_facets', 'true')
   qp.set('per_page', '1')
-
-  if (params.query && params.query !== '*') {
-    qp.set('q', params.query)
-  }
-
-  // Map UnifiedSearch formats → catalog item_type. /catalog/search accepts
-  // a single item_type; mirror unifiedSearch's first-format mapping.
-  if (params.formats && params.formats.length > 0) {
-    qp.set('item_type', params.formats[0]!)
-  }
-
-  if (params.available_only) {
-    qp.set('status', 'available')
-  }
-
-  if (params.year_min !== undefined) {
-    qp.set('year_min', String(params.year_min))
-  }
-  if (params.year_max !== undefined) {
-    qp.set('year_max', String(params.year_max))
-  }
-
-  if (params.min_lexile != null) {
-    qp.set('min_lexile', String(params.min_lexile))
-  }
-  if (params.max_lexile != null) {
-    qp.set('max_lexile', String(params.max_lexile))
-  }
-  if (params.min_pages !== undefined) qp.set('min_pages', String(params.min_pages))
-  if (params.max_pages !== undefined) qp.set('max_pages', String(params.max_pages))
-
-  if (params.subject_facets && params.subject_facets.length > 0) {
-    for (const v of params.subject_facets) {
-      qp.append('subject_facets', v)
-    }
-  }
-
-  if (params.author_facets && params.author_facets.length > 0) {
-    for (const v of params.author_facets) {
-      qp.append('author_facets', v)
-    }
-  }
-
-  if (params.series_facets && params.series_facets.length > 0) {
-    for (const v of params.series_facets) {
-      qp.append('series_facets', v)
-    }
-  }
 
   const response = await fetchApi<{
     facets?: SearchFacets

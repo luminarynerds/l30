@@ -5,6 +5,7 @@ import contextlib
 import hashlib
 from app.core.logging import get_logger
 from dataclasses import dataclass, field
+from datetime import timedelta
 from enum import StrEnum
 from typing import Any
 
@@ -12,6 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.tracing import get_tracer, add_span_attributes
 from .catalog_subjects import parse_subjects_field
+from .catalog_query_parser import catalog_shortcut
+from .catalog_title_groups import group_matching_titles
 from app.core.datetime_utils import utc_now
 from app.models.catalog import ItemStatus
 
@@ -48,7 +51,7 @@ MAX_MERGE_WINDOW = 5000  # bound cross-source pagination depth (offset+limit); h
 
 
 def _dedup_key(r: "UnifiedSearchResult") -> str:
-    if r.isbn:
+    if r.isbn and r.isbn.strip():
         return r.isbn.strip().lower()
     return f"{(r.title or '').strip().lower()}:{(r.author or '').strip().lower()}"
 
@@ -83,6 +86,7 @@ def _merge_and_paginate(
     sort_by: str | None,
     sort_direction: str | None,
     deduplicate: bool,
+    source_order: bool = False,
 ) -> "tuple[list[UnifiedSearchResult], int, bool]":
     """Merge per-source (results, total) into one sorted, paginated page.
 
@@ -101,7 +105,10 @@ def _merge_and_paginate(
     reverse = reverse_default
     if sort_by in ("title", "author", "year"):
         reverse = sort_direction == "desc"
-    merged.sort(key=key_func, reverse=reverse)
+    # A single source has already sorted its window. Re-sorting that prefix
+    # here with a different collation can repeat titles on later pages.
+    if not source_order:
+        merged.sort(key=key_func, reverse=reverse)
 
     if deduplicate:
         seen: set = set()
@@ -257,6 +264,10 @@ class UnifiedSearchService:
         subject_facets: list[str] | None = None,
         author_facets: list[str] | None = None,
         series_facets: list[str] | None = None,
+        available_for_hold: bool | None = None,
+        is_new: bool = False,
+        min_pages: int | None = None,
+        max_pages: int | None = None,
     ) -> UnifiedSearchResponse:
         with tracer.start_as_current_span("unified_search.search"):
             add_span_attributes(
@@ -274,14 +285,12 @@ class UnifiedSearchService:
             if sources is None:
                 sources = [ContentSource.LOCAL, ContentSource.INDIE]
 
-            # Indie/MetisLib cannot honor two filters and is dropped entirely
-            # when either is active (drop-source rule):
-            #  - lexile: MetisLib carries no lexile data at all
-            #  - language: MetisLib uses ISO 639-1 codes (e.g. "en"); the API
-            #    contract + local BIBFRAME use ISO 639-2/B (e.g. "eng"), so
-            #    indie cannot satisfy the documented language filter.
+            # Only the local catalog understands these collection and facet filters.
             indie_cannot_filter = (
-                bool(is_large_print)
+                catalog_shortcut(query) is not None
+                or available_for_hold is not None
+                or bool(subject_facets or author_facets or series_facets)
+                or is_large_print is not None
                 or bool(publisher)
                 or bool(location)
                 or min_lexile is not None
@@ -293,7 +302,6 @@ class UnifiedSearchService:
 
             add_span_attributes(**{"search.sources": [s.value for s in sources]})
 
-            # Run searches in parallel
             search_tasks = []
 
             if ContentSource.LOCAL in sources:
@@ -308,6 +316,11 @@ class UnifiedSearchService:
                         max_lexile=max_lexile,
                         language=language,
                         available_only=available_only,
+                        available_for_hold=available_for_hold,
+                        group_titles=deduplicate,
+                        is_new=is_new,
+                        min_pages=min_pages,
+                        max_pages=max_pages,
                         sort_by=sort_by,
                         sort_direction=sort_direction,
                         is_large_print=is_large_print,
@@ -328,6 +341,13 @@ class UnifiedSearchService:
                         year_min=year_min,
                         year_max=year_max,
                         language=language,
+                        available_only=available_only,
+                        group_titles=deduplicate,
+                        sort_by=sort_by,
+                        sort_direction=sort_direction,
+                        is_new=is_new,
+                        min_pages=min_pages,
+                        max_pages=max_pages,
                     )
                 )
 
@@ -385,6 +405,7 @@ class UnifiedSearchService:
                 sort_by=sort_by,
                 sort_direction=sort_direction,
                 deduplicate=deduplicate,
+                source_order=sum(count > 0 for count in source_counts.values()) == 1,
             )
 
             elapsed_ms = (utc_now() - start_time).total_seconds() * 1000
@@ -423,6 +444,11 @@ class UnifiedSearchService:
         subject_facets: list[str] | None = None,
         author_facets: list[str] | None = None,
         series_facets: list[str] | None = None,
+        group_titles: bool = False,
+        available_for_hold: bool | None = None,
+        is_new: bool = False,
+        min_pages: int | None = None,
+        max_pages: int | None = None,
     ) -> tuple[list[UnifiedSearchResult], int]:
         try:
             # Imported inside the method to avoid a circular import (catalog.helpers imports back into services).
@@ -436,7 +462,9 @@ class UnifiedSearchService:
                     # Skip unknown formats; the enum has been extended without DB sync at times.
                     with contextlib.suppress(ValueError):
                         item_types_sql.append(_ItemType(f.value))
-                item_types_sql = item_types_sql or None
+                if not item_types_sql:
+                    # Digital-only formats have no local catalog equivalent.
+                    return [], 0
 
             is_browse = query in ("", "*")
             result = await _execute_catalog_search(
@@ -449,6 +477,11 @@ class UnifiedSearchService:
                 max_lexile=max_lexile,
                 language=language,
                 status=ItemStatus.available if available_only else None,
+                available_for_hold=available_for_hold,
+                group_titles=group_titles,
+                min_pages=min_pages,
+                max_pages=max_pages,
+                is_new=is_new,
                 publisher=publisher,
                 location=location,
                 subject_facets=subject_facets,
@@ -539,6 +572,13 @@ class UnifiedSearchService:
         year_min: int | None = None,
         year_max: int | None = None,
         language: list[str] | None = None,
+        available_only: bool = False,
+        group_titles: bool = False,
+        sort_by: str | None = None,
+        sort_direction: str | None = None,
+        is_new: bool = False,
+        min_pages: int | None = None,
+        max_pages: int | None = None,
     ) -> tuple[list[UnifiedSearchResult], int]:
         """Read owned indie_ebooks table. MetisLib client call removed (Tier-3 cutover)."""
         if formats and ContentFormat.EBOOK not in formats:
@@ -562,10 +602,39 @@ class UnifiedSearchService:
                     )
                 )
 
+            if available_only:
+                stmt = stmt.where(IndieEbook.copies_available > 0)
+            if is_new:
+                stmt = stmt.where(IndieEbook.imported_at >= utc_now() - timedelta(days=30))
+            if year_min is not None:
+                stmt = stmt.where(IndieEbook.publication_year >= year_min)
+            if year_max is not None:
+                stmt = stmt.where(IndieEbook.publication_year <= year_max)
+            if min_pages is not None:
+                stmt = stmt.where(IndieEbook.page_count >= min_pages)
+            if max_pages is not None:
+                stmt = stmt.where(IndieEbook.page_count <= max_pages)
+            if group_titles:
+                stmt = group_matching_titles(
+                    stmt,
+                    model=IndieEbook,
+                    author=IndieEbook.author_pen_name,
+                    available=IndieEbook.copies_available > 0,
+                )
+
             count_stmt = select(func.count()).select_from(stmt.subquery())
             total = int((await self.db.execute(count_stmt)).scalar() or 0)
 
-            rows = (await self.db.execute(stmt.limit(min(limit, MAX_MERGE_WINDOW)))).scalars().all()
+            order = {
+                "title": func.lower(IndieEbook.title),
+                "author": func.lower(func.coalesce(IndieEbook.author_pen_name, "")),
+                "year": func.coalesce(IndieEbook.publication_year, -1),
+                "recently_added": IndieEbook.imported_at,
+            }.get(sort_by)
+            if order is not None:
+                stmt = stmt.order_by(order.desc() if sort_direction == "desc" else order)
+            stmt = stmt.order_by(IndieEbook.id).limit(min(limit, MAX_MERGE_WINDOW))
+            rows = (await self.db.execute(stmt)).scalars().all()
 
             results = []
             for row in rows:
@@ -598,18 +667,6 @@ class UnifiedSearchService:
                     )
                 )
 
-            if year_min is not None:
-                results = [
-                    r
-                    for r in results
-                    if r.publication_year is not None and r.publication_year >= year_min
-                ]
-            if year_max is not None:
-                results = [
-                    r
-                    for r in results
-                    if r.publication_year is not None and r.publication_year <= year_max
-                ]
             return results, total
         except Exception:
             logger.exception("Indie ebook search failed for query: %s", query)

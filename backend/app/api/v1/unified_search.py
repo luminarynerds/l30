@@ -114,6 +114,12 @@ async def unified_search(
     ),
     limit: int = Query(50, ge=1, le=200, description="Maximum results to return"),
     offset: int = Query(0, ge=0, description="Pagination offset"),
+    available_for_hold: bool | None = Query(
+        None, description="Filter local titles by hold eligibility"
+    ),
+    is_new: bool = Query(False, description="Titles added in the last 30 days"),
+    min_pages: int | None = Query(None, ge=0),
+    max_pages: int | None = Query(None, ge=0),
     year_min: int | None = Query(None, description="Minimum publication year"),
     year_max: int | None = Query(None, description="Maximum publication year"),
     min_lexile: int | None = Query(None, ge=-400, le=2000, description="Minimum Lexile measure"),
@@ -226,6 +232,10 @@ async def unified_search(
         limit=limit,
         offset=offset,
         deduplicate=deduplicate,
+        available_for_hold=available_for_hold,
+        is_new=is_new,
+        min_pages=min_pages,
+        max_pages=max_pages,
         year_min=year_min,
         year_max=year_max,
         min_lexile=min_lexile,

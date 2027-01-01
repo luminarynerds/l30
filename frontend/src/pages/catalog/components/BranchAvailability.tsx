@@ -9,6 +9,7 @@ export interface BranchAvailabilityData {
   branch_name: string
   total_copies: number
   available: number
+  availability_confirmed?: boolean
   call_number: string | null
 }
 
@@ -34,6 +35,7 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
   const { data: branches = [], isLoading, isError } = useItemBranchAvailability(itemId)
 
   const totalCopies = branches.reduce((sum, b) => sum + b.total_copies, 0)
+  const countsConfirmed = branches.every(b => b.availability_confirmed !== false)
   const availableCopies = branches.reduce((sum, b) => sum + b.available, 0)
 
   return (
@@ -41,7 +43,7 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
       {/* Copy-count summary for multi-copy titles. The single item.status word
           elsewhere on the page can read "Checked Out" while other copies sit on
           the shelf; this is the corrective. Single-copy items stay quiet. */}
-      {totalCopies > 1 && (
+      {countsConfirmed && totalCopies > 1 && (
         <p className="mb-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
           {t('catalog.availableCopies', { available: availableCopies, total: totalCopies })}
         </p>
@@ -61,7 +63,7 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
       </button>
 
       {isOpen && (
-        <div className="mt-3 p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
+        <div className="mt-3 overflow-x-auto p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
           {isLoading && (
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Loading...</p>
           )}
@@ -92,22 +94,24 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
                       {b.branch_name}
                     </td>
                     <td className="px-3 py-2 text-lsc-dark/80 dark:text-lsc-cream/80">
-                      {b.available}/{b.total_copies}
+                      {b.availability_confirmed === false ? '—' : b.available}/{b.total_copies}
                     </td>
                     <td className="px-3 py-2">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className={`w-2 h-2 rounded-full ${
-                            b.available > 0
-                              ? "bg-status-success-500"
-                              : "bg-status-danger-500"
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <span className="text-lsc-dark/80 dark:text-lsc-cream/80">
-                          {b.available > 0 ? "Available" : "Checked out"}
+                      {b.availability_confirmed === false ? "Check with library" : (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className={`w-2 h-2 rounded-full ${
+                              b.available > 0
+                                ? "bg-status-success-500"
+                                : "bg-status-danger-500"
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span className="text-lsc-dark/80 dark:text-lsc-cream/80">
+                            {b.available > 0 ? "Available" : "Unavailable"}
+                          </span>
                         </span>
-                      </span>
+                      )}
                     </td>
                     <td className="px-3 py-2 text-lsc-dark/60 dark:text-lsc-cream/60 font-mono text-xs">
                       {b.call_number ?? "—"}

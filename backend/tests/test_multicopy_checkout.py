@@ -250,3 +250,83 @@ async def test_staff_placed_hold_readies_when_copy_free(staff_client, test_db):
     ).scalar_one()
     assert hold.status == HoldStatus.ready
     assert await _status(test_db, item.id) == ItemStatus.available, "second copy still circulates"
+
+
+async def test_record_only_checkout_links_a_sole_copy_but_does_not_guess_between_barcodes(test_db):
+    from app.services.checkout_service import create_checkout
+
+    patron = await _patron(test_db, "copy-link@example.com")
+    single, copies = await _item_with_copies(test_db, ["LINK-1"], "Single copy")
+    multiple, _ = await _item_with_copies(test_db, ["LINK-2", "LINK-3"], "Multiple copies")
+    loan = await create_checkout(patron, single.id, test_db)
+    assert loan.checkout.item_copy_id == copies[0].id
+    unbound = await create_checkout(patron, multiple.id, test_db)
+    assert unbound.checkout.item_copy_id is None
+
+
+async def test_catalog_does_not_override_a_reserved_or_reference_record(client, test_db):
+    from app.models.catalog import CatalogingStatus, ItemStatus, SensitivityLevel
+
+    for status in (ItemStatus.on_hold, ItemStatus.reference):
+        item, copies = await _item_with_copies(test_db, ["RES-" + status.value], "Reserved")
+        item.status = status
+        item.cataloging_status = CatalogingStatus.CATALOGED
+        item.sensitivity_level = SensitivityLevel.PUBLIC
+        copies[0].location = "Main - Circulation"
+        await test_db.commit()
+        for path in (str(item.id), f"items/{item.id}", f"barcode/{copies[0].barcode}"):
+            response = await client.get("/api/v1/catalog/" + path)
+            assert response.status_code == 200
+            assert response.json()["status"] == status.value
+        response = await client.post(
+            "/api/v1/catalog/batch-availability", json={"item_ids": [item.id]}
+        )
+        assert response.json()[0]["available_copies"] == 0
+        if test_db.get_bind().dialect.name == "postgresql":
+            branch = await client.get(f"/api/v1/catalog/items/{item.id}/availability")
+            assert branch.status_code == 200
+            assert branch.json()[0]["available"] == 0
+
+
+async def test_catalog_counts_unbound_loans_and_ready_holds_once(test_db, client):
+    from app.models.catalog import CatalogingStatus, SensitivityLevel
+    from app.services.checkout_service import create_checkout
+
+    item, copies = await _item_with_copies(test_db, ["BATCH-1", "BATCH-2", "BATCH-3"], "Multi")
+    item.cataloging_status = CatalogingStatus.CATALOGED
+    item.sensitivity_level = SensitivityLevel.PUBLIC
+    for copy in copies:
+        copy.location = "Main - Circulation"
+    holder = await _patron(test_db, "batch-holder@example.com")
+    reader = await _patron(test_db, "batch-reader@example.com")
+    await _place_hold(test_db, holder, item)
+    await create_checkout(reader, item.id, test_db)
+    await test_db.commit()
+    response = await client.post("/api/v1/catalog/batch-availability", json={"item_ids": [item.id]})
+    row = response.json()[0]
+    assert (row["total_copies"], row["available_copies"], row["on_loan"]) == (3, 1, 1)
+    if test_db.get_bind().dialect.name == "postgresql":
+        branch = await client.get(f"/api/v1/catalog/items/{item.id}/availability")
+        assert branch.json()[0]["available"] == 1
+        copies[-1].location = "North - Circulation"
+        await test_db.commit()
+        branch = await client.get(f"/api/v1/catalog/items/{item.id}/availability")
+        assert len(branch.json()) == 2
+        assert all(row["availability_confirmed"] is False for row in branch.json())
+
+
+async def test_catalog_excludes_damaged_and_withdrawn_copies_without_double_counting(
+    test_db, client
+):
+    from app.models.inventory import ItemCondition
+    from app.services.checkout_service import create_checkout
+
+    item, copies = await _item_with_copies(test_db, ["COND-1", "COND-2", "COND-3"], "Condition")
+    patron = await _patron(test_db, "condition@example.com")
+    await create_checkout(patron, item.id, test_db, item_copy_id=copies[0].id)
+    copies[0].condition = ItemCondition.DAMAGED
+    copies[1].condition = ItemCondition.WITHDRAWN
+    await test_db.commit()
+    response = await client.post("/api/v1/catalog/batch-availability", json={"item_ids": [item.id]})
+    row = response.json()[0]
+    assert (row["total_copies"], row["available_copies"], row["on_loan"]) == (3, 1, 1)

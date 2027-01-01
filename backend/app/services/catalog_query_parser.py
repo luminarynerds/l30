@@ -82,3 +82,9 @@ def parse(q: str | None) -> ParsedQuery:
         residue = ""
 
     return ParsedQuery(residue=residue, scoped=scoped, isbn=isbn)
+
+
+def catalog_shortcut(query: str | None) -> str | None:
+    """Only the unquoted legacy homepage links select a curated collection."""
+    label = " ".join((query or "").casefold().split())
+    return label if label in {"books for kids", "large-print mysteries"} else None

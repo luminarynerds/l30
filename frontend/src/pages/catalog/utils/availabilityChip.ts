@@ -37,7 +37,7 @@ export function resolveAvailabilityChip(
 ): AvailabilityChip {
   // Special non-circulating / transit statuses keep their own wording and
   // color; copy counts are not meaningful for them.
-  if (status === 'in_transit' || status === 'on_order' || status === 'in_processing') {
+  if (status !== 'available' && status !== 'checked_out') {
     return { label: statusLabel(status), tone: statusColor(status) }
   }
 
@@ -62,9 +62,5 @@ export function resolveAvailabilityChip(
   if (status === 'available') {
     return { label: t('catalog.chip.available', 'Available'), tone: 'green' }
   }
-  if (status === 'checked_out') {
-    return { label: t('catalog.chip.checkedOut', 'Checked out · place hold'), tone: 'amber' }
-  }
-  // Any other status (on_hold, lost, withdrawn, reference, ...) -> its label.
-  return { label: statusLabel(status), tone: statusColor(status) }
+  return { label: t('catalog.chip.checkedOut', 'Checked out · place hold'), tone: 'amber' }
 }
