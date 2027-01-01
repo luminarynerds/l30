@@ -61,6 +61,17 @@ describe('LibraryPulse — Visit Us card', () => {
     expect(screen.getByText(/come back at 9 AM/i)).toBeInTheDocument()
   })
 
+  it('highlights the weekday at the library when the browser is a day behind', () => {
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(new Date(2026, 11, 31, 23, 30))
+      render(<LibraryPulse {...baseProps} openStatus={{ day_of_week: 5, is_open: false, opens_at: '09:00', closes_at: null }} />)
+      expect(screen.getByRole('rowheader', { name: /today/i }).closest('tr')).toHaveTextContent('9 AM - 5 PM')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('renders the week as a table with row headers', () => {
     render(<LibraryPulse {...baseProps} openStatus={{ is_open: true, opens_at: '09:00', closes_at: '20:00' }} />)
     expect(screen.getAllByRole('rowheader').length).toBe(7)

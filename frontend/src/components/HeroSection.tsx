@@ -142,14 +142,14 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           <label htmlFor="search" className="sr-only">
             {t('home.hero.searchLabel')}
           </label>
-          <div className="flex items-center gap-2 rounded-xl border border-earth-500 dark:border-earth-400 bg-lsc-white dark:bg-earth-800 p-1.5 sm:p-2.5 focus-within:ring-2 focus-within:ring-sage-500 dark:focus-within:ring-lsc-rose">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-earth-500 dark:border-earth-400 bg-lsc-white dark:bg-earth-800 p-1.5 sm:p-2.5 focus-within:ring-2 focus-within:ring-sage-500 dark:focus-within:ring-lsc-rose">
             <div className="hidden sm:flex items-center pl-2 pointer-events-none">
               <Search className="h-5 w-5 text-earth-600 dark:text-earth-400" aria-hidden="true" />
             </div>
             <input
               type="search"
               id="search"
-              className="min-w-0 flex-1 px-2 py-2 bg-transparent text-lsc-dark dark:text-lsc-cream placeholder:text-earth-600 dark:placeholder:text-earth-300 focus:outline-none"
+              className="min-w-0 flex-[1_1_10rem] px-2 py-2 bg-transparent text-lsc-dark dark:text-lsc-cream placeholder:text-earth-600 dark:placeholder:text-earth-300 focus:outline-none"
               placeholder={t('home.hero.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -160,7 +160,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             <button
               onClick={handleSearch}
               type="button"
-              className="shrink-0 min-h-[44px] px-4 sm:px-6 bg-lsc-dark dark:bg-lsc-cream hover:bg-lsc-dark/90 dark:hover:bg-lsc-cream/90 text-white dark:text-lsc-dark rounded-xl font-medium focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[0.97]"
+              className="ml-auto shrink-0 min-h-[44px] px-4 sm:px-6 bg-lsc-dark dark:bg-lsc-cream hover:bg-lsc-dark/90 dark:hover:bg-lsc-cream/90 text-white dark:text-lsc-dark rounded-xl font-medium focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[0.97]"
             >
               {t('home.hero.searchButton')}
             </button>

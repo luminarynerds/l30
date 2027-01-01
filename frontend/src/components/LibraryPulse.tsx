@@ -25,7 +25,7 @@ interface PulseData {
 }
 
 interface LibraryPulseProps {
-  openStatus: { is_open: boolean; opens_at: string | null; closes_at: string | null } | null
+  openStatus: { day_of_week?: number | null; is_open: boolean; opens_at: string | null; closes_at: string | null } | null
   mainBranch: any
   todayHoursLabel: string | null
   announcements: Announcement[] | null
@@ -131,7 +131,7 @@ export default function LibraryPulse({
   const event = upcomingEvent ?? pulseData?.next_event
   const countdown = event ? formatCountdown(event.start_time) : null
   const open = openStatus?.is_open ?? false
-  const todayIndex = new Date().getDay()
+  const todayIndex = openStatus?.day_of_week ?? new Date().getDay()
 
   // Warm status sub-line, in the home hero's voice. When closed, name the next
   // opening (day + time) from the schedule; fall back to openStatus, then generic.

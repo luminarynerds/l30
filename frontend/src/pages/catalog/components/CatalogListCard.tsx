@@ -205,7 +205,7 @@ export default memo(function CatalogListCard({
     // lifted above the overlay with z-index — never nested inside it.
     <div
       className={clsx(
-        'relative block bg-lsc-white dark:bg-earth-800 rounded-xl p-5 hover:bg-earth-50 dark:hover:bg-earth-700/40 motion-safe:transition-colors',
+        'relative block bg-lsc-white dark:bg-earth-800 rounded-xl p-3 sm:p-5 hover:bg-earth-50 dark:hover:bg-earth-700/40 motion-safe:transition-colors',
         'border-l-[3px]',
         shelfBorderClass,
       )}
@@ -216,10 +216,10 @@ export default memo(function CatalogListCard({
         {statusText}
         {shelfLabel ? `, ${shelfLabel}` : ''}
       </span>
-      <div className="flex flex-wrap sm:flex-nowrap gap-[18px] items-start">
+      <div className="flex flex-wrap sm:flex-nowrap gap-3 sm:gap-[18px] items-start">
         {/* Cover image - 80x120, hidden in simplified view or when images disabled */}
         {!simplifiedView && showImages && (
-          <div className="relative w-20 min-w-[80px] h-[120px] rounded-lg flex-shrink-0 overflow-hidden shadow-sm">
+          <div className="relative w-[80px] h-[120px] rounded-lg flex-shrink-0 overflow-hidden shadow-sm">
             {hasCover ? (
               <img
                 src={coverSrc!}
@@ -244,7 +244,7 @@ export default memo(function CatalogListCard({
         )}
 
         {/* Body */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
           <h3 className="font-serif text-[17px] font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
             {/* The card's single navigation link. The ::after overlay stretches
                 its hit area over the whole card (nearest positioned ancestor =
@@ -286,26 +286,28 @@ export default memo(function CatalogListCard({
 
           {/* Traffic-light format + status row */}
           <div className="flex flex-wrap gap-x-4 gap-y-[6px] pt-[10px] border-t border-lsc-border dark:border-earth-700">
-            <div className="flex items-center gap-[6px] text-sm text-lsc-dark/80 dark:text-lsc-cream/80 font-semibold">
-              {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
-              <span>
-                {formatLabel}
-                {item.is_large_print ? ' (LP)' : ''}
+            <div className="flex min-w-0 flex-wrap items-center gap-[6px] text-sm text-lsc-dark/80 dark:text-lsc-cream/80 font-semibold">
+              <span className="inline-flex min-w-0 items-center gap-[6px]">
+                {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
+                <span>
+                  {formatLabel}
+                  {item.is_large_print ? ' (LP)' : ''}
+                </span>
               </span>
-              <StatusIndicator status={item.status} tone={chip.tone} />
               {/* Status text is always rendered so status is not color-only.
                   WCAG 1.4.1 Use of Color. The chip label already folds in the
                   copy count ("1 of 2 available"), so there is no separate
                   count span to contradict it. */}
               <span
                 className={clsx(
-                  'font-medium',
+                  'inline-flex min-w-0 items-center gap-[6px] font-medium',
                   quietMode
                     ? 'text-xs text-lsc-dark/70 dark:text-lsc-cream/70'
                     : 'text-sm text-lsc-dark/80 dark:text-lsc-cream/80',
                 )}
               >
-                {visibleStatusText}
+                <StatusIndicator status={item.status} tone={chip.tone} />
+                <span>{visibleStatusText}</span>
               </span>
             </div>
             {source && source !== 'local' && (
@@ -394,7 +396,7 @@ export default memo(function CatalogListCard({
             {canPlaceHold && (
               <button
                 type="button"
-                className="h-9 px-3 min-w-[36px] flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white transition-colors"
+                className="min-h-9 py-1 px-3 min-w-[36px] flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white transition-colors"
                 onClick={() => setShowHoldModal(true)}
                 aria-label={t('catalog.card.placeHoldFor', 'Place hold on this item')}
                 title={t('catalog.card.placeHold', 'Place hold')}
@@ -405,7 +407,7 @@ export default memo(function CatalogListCard({
             {!user && isHoldable && (
               <button
                 type="button"
-                className="h-9 px-3 min-w-[36px] flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white transition-colors"
+                className="min-h-9 py-1 px-3 min-w-[36px] flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white transition-colors"
                 onClick={() => {
                   // Sign-in-and-return: LoginPage honors location.state.from,
                   // and /catalog/{id}?action=hold re-opens the hold modal.

@@ -112,7 +112,7 @@ export default function HomePage(): React.ReactElement {
 
   const todayHoursLabel = (() => {
     if (!libraryHours?.weekly) return null
-    const dayIndex = new Date().getDay()
+    const dayIndex = openStatus?.day_of_week ?? new Date().getDay()
     const today = libraryHours.weekly.find((d) => d.day_of_week === dayIndex)
     if (!today || today.is_closed) return t('home.visitUs.closedToday')
     return null

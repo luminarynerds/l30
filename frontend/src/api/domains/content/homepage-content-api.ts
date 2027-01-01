@@ -87,6 +87,8 @@ export interface LibraryHoursResponse {
 }
 
 export interface IsOpenResponse {
+  /** The library's local weekday when supplied by the server (Sunday = 0). */
+  day_of_week?: number | null
   is_open: boolean
   closes_at: string | null
   opens_at: string | null

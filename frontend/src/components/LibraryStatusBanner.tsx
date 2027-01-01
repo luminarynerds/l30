@@ -55,7 +55,7 @@ export default function LibraryStatusBanner({
   // Derive today's hours from API data
   const todayHours = (() => {
     if (!hoursData?.weekly) return null
-    const dayIndex = new Date().getDay()
+    const dayIndex = openStatus?.day_of_week ?? new Date().getDay()
     const today = hoursData.weekly.find((d) => d.day_of_week === dayIndex)
     if (!today || today.is_closed) return t('home.hours.closed')
     if (!today.open_time || !today.close_time) return null
