@@ -9,7 +9,7 @@ import * as bookChallengesApi from '@/api/book-challenges-api'
 import * as branchApi from '@/api/branch-api'
 import * as communityApi from '@/api/domains/services/community-api'
 
-const flags = vi.hoisted(() => ({ outreach: false }))
+const flags = vi.hoisted(() => ({ outreach: false, challenges: true, loading: false }))
 
 vi.mock('@/contexts/OrganizationFeaturesContext', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/contexts/OrganizationFeaturesContext')>()
@@ -17,7 +17,12 @@ vi.mock('@/contexts/OrganizationFeaturesContext', async (importOriginal) => {
     ...actual,
     useOrganizationFeatures: () => ({
       ...actual.useOrganizationFeatures(),
-      isFeatureEnabled: (name: string) => (name === 'outreach_enabled' ? flags.outreach : false),
+      loading: flags.loading,
+      isFeatureEnabled: (name: string) => {
+        if (name === 'outreach_enabled') return flags.outreach
+        if (name === 'banned_books_tracking_enabled') return flags.challenges
+        return false
+      },
     }),
   }
 })
@@ -107,6 +112,9 @@ const mockStaff = [
 describe('AboutPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    flags.outreach = false
+    flags.challenges = true
+    flags.loading = false
     vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(mockStats)
     vi.mocked(branchApi.listBranches).mockResolvedValue(mockBranches)
     vi.mocked(communityApi.getStaffBios).mockResolvedValue(
@@ -138,6 +146,26 @@ describe('AboutPage', () => {
 
     // Page shell always renders (StandardPageLayout title)
     expect(screen.getAllByText(/How We Got Here/i).length).toBeGreaterThan(0)
+  })
+
+  it('does not request or show challenge statistics when tracking is disabled', async () => {
+    flags.challenges = false
+    render(<AboutPage />)
+    expect(await screen.findByRole('heading', { name: /Meet the Staff/i })).toBeVisible()
+    expect(screen.queryByText(/Transparency Report/i)).not.toBeInTheDocument()
+    expect(bookChallengesApi.getPublicStats).not.toHaveBeenCalled()
+  })
+
+  it('waits for feature settings before requesting challenge statistics', async () => {
+    flags.loading = true
+    const { rerender } = render(<AboutPage />)
+    expect(await screen.findByRole('heading', { name: /Meet the Staff/i })).toBeVisible()
+    expect(bookChallengesApi.getPublicStats).not.toHaveBeenCalled()
+
+    flags.loading = false
+    rerender(<AboutPage />)
+    expect(await screen.findByText(/Transparency Report/i)).toBeVisible()
+    await waitFor(() => expect(bookChallengesApi.getPublicStats).toHaveBeenCalledTimes(1))
   })
 
   it('should load and display challenge statistics', async () => {
