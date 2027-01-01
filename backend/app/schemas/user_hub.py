@@ -41,7 +41,7 @@ class HubFavoriteResponse(HubFavoriteBase):
 
 class HubStat(BaseModel):
     key: str
-    value: int
+    value: int | None
     label: str
     urgent: bool = False
 

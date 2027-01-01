@@ -145,6 +145,8 @@ class OrganizationFeaturesBase(BaseModel):
 
 
 class OrganizationFeaturesResponse(OrganizationFeaturesBase):
+    # Read-only server capability. Managed separately from organization flags.
+    metislib_enabled: bool = False
     id: int
     created_at: datetime | None = None
     updated_at: Optional[datetime]

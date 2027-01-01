@@ -135,6 +135,7 @@ def _next_open_time(
 async def _compute_is_open(db: AsyncSession) -> IsOpenResponse:
     now = datetime.now(_get_library_tz())
     today = now.date()
+    js_dow = (now.weekday() + 1) % 7  # Python Mon=0..Sun=6 -> JS Sun=0..Sat=6
     current_time = now.time()
 
     # Full weekly schedule, loaded once — needed to compute the genuinely-next opening.
@@ -149,6 +150,8 @@ async def _compute_is_open(db: AsyncSession) -> IsOpenResponse:
     if override:
         if override.is_closed:
             return IsOpenResponse(
+                day_of_week=js_dow,
+                today_override=_override_to_response(override),
                 is_open=False,
                 opens_at=_time_to_str(_next_open_time(now, weekly, skip_today=True)),
                 reason=override.reason or "Closed today",
@@ -157,6 +160,8 @@ async def _compute_is_open(db: AsyncSession) -> IsOpenResponse:
             is_open = override.open_time <= current_time < override.close_time
             if is_open:
                 return IsOpenResponse(
+                    day_of_week=js_dow,
+                    today_override=_override_to_response(override),
                     is_open=True,
                     closes_at=_time_to_str(override.close_time),
                     reason=override.reason,
@@ -168,16 +173,18 @@ async def _compute_is_open(db: AsyncSession) -> IsOpenResponse:
                 else _next_open_time(now, weekly, skip_today=True)
             )
             return IsOpenResponse(
+                day_of_week=js_dow,
+                today_override=_override_to_response(override),
                 is_open=False,
                 opens_at=_time_to_str(opens),
                 reason=override.reason,
             )
 
-    js_dow = (now.weekday() + 1) % 7  # Python Mon=0..Sun=6 -> JS Sun=0..Sat=6
     hours = weekly.get(js_dow)
 
     if not hours or hours.is_closed:
         return IsOpenResponse(
+            day_of_week=js_dow,
             is_open=False,
             opens_at=_time_to_str(_next_open_time(now, weekly)),
         )
@@ -185,12 +192,14 @@ async def _compute_is_open(db: AsyncSession) -> IsOpenResponse:
     if hours.open_time and hours.close_time:
         is_open = hours.open_time <= current_time < hours.close_time
         return IsOpenResponse(
+            day_of_week=js_dow,
             is_open=is_open,
             closes_at=_time_to_str(hours.close_time) if is_open else None,
             opens_at=_time_to_str(_next_open_time(now, weekly)) if not is_open else None,
         )
 
     return IsOpenResponse(
+        day_of_week=js_dow,
         is_open=False,
         opens_at=_time_to_str(_next_open_time(now, weekly)),
     )

@@ -106,6 +106,8 @@ class LibraryHoursPublicResponse(BaseModel):
 
 class IsOpenResponse(BaseModel):
     is_open: bool
+    day_of_week: int | None = None
+    today_override: HoursOverrideResponse | None = None
     closes_at: str | None = None
     opens_at: str | None = None
     reason: str | None = None

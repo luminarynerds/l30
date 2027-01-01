@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timezone
 from typing import Awaitable, Callable, Dict, List
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .organization_features_service import OrganizationFeaturesService
@@ -33,11 +35,19 @@ async def front_desk_stats(db: AsyncSession) -> List[dict]:
         )
     ).scalar_one()
 
-    panic_active = (
-        await db.execute(
-            select(func.count(PanicAlert.id)).where(PanicAlert.status == PanicAlertStatus.ACTIVE)
-        )
-    ).scalar_one()
+    # An alert query failure must not hide circulation counts or imply zero alerts.
+    try:
+        async with db.begin_nested():
+            panic_active = (
+                await db.execute(
+                    select(func.count(PanicAlert.id)).where(
+                        PanicAlert.status == PanicAlertStatus.ACTIVE
+                    )
+                )
+            ).scalar_one()
+    except SQLAlchemyError:
+        logging.getLogger(__name__).warning("Front desk alert count unavailable", exc_info=True)
+        panic_active = None
 
     return [
         {
@@ -54,7 +64,7 @@ async def front_desk_stats(db: AsyncSession) -> List[dict]:
         },
         {
             "key": "panic_alerts_active",
-            "value": int(panic_active or 0),
+            "value": int(panic_active) if panic_active is not None else None,
             "label": "Panic alerts active",
             "urgent": (panic_active or 0) > 0,
         },

@@ -24,6 +24,7 @@ from ...core.database import get_db
 from ...models.catalog import CatalogItem, CatalogingStatus, SensitivityLevel
 from ...models.curated_recommendations import CuratedRecommendation
 from ...models.user import User, UserRole
+from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_optional_user
 from .dependencies import is_staff_or_admin
 
@@ -124,7 +125,10 @@ async def get_recommendations(
     algorithm_used = "fallback"
     algorithmic_items: list[RecommendationItem] = []
 
-    if remaining_slots > 0:
+    # Staff recommendations stay visible when the organization disables AI tools.
+    if remaining_slots > 0 and await OrganizationFeaturesService.is_feature_enabled(
+        db, "ai_tools_enabled"
+    ):
         try:
             from ...services.semantic_search_service import SemanticSearchService
 

@@ -91,6 +91,7 @@ def _serialize_features(features: OrganizationFeatures) -> OrganizationFeaturesR
     redacted_em["sendgrid_api_key_source"] = source
     redacted_config["email_marketing"] = redacted_em
 
+    response.metislib_enabled = bool(get_settings().metislib_enabled)
     response.configuration = redacted_config
     return response
 
