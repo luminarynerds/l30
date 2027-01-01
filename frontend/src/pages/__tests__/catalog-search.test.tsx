@@ -504,6 +504,52 @@ describe('Catalog Search', () => {
     vi.restoreAllMocks()
   })
 
+  describe('catalog page navigation', () => {
+    beforeEach(() => {
+      mockUnifiedSearch.mockImplementation(async ({ offset }: { offset: number }) =>
+        makeUnifiedSearchResult(offset >= 191 ? [] : [
+          makeCatalogItem({ id: offset + 1, title: 'First title at offset ' + offset }),
+        ], 191),
+      )
+    })
+
+    it('moves to the next 100-result window and back without losing the sort or large-print filter', async () => {
+      renderCatalogPage('/catalog?is_large_print=true&sort=title&sort_dir=asc')
+      await screen.findByRole('link', { name: /First title at offset 0\b/ })
+      await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+      await screen.findByRole('link', { name: /First title at offset 100\b/ })
+      expect(mockUnifiedSearch).toHaveBeenLastCalledWith(expect.objectContaining({
+        offset: 100, limit: 100, sort_by: 'title', sort_direction: 'asc', is_large_print: true,
+      }))
+      expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+      await userEvent.click(screen.getByRole('button', { name: 'Previous' }))
+      await screen.findByRole('link', { name: /First title at offset 0\b/ })
+    })
+
+    it('opens a bookmarked page and resets to page one when the sort changes', async () => {
+      renderCatalogPage('/catalog?q=fiction&page=2&sort=relevance')
+      await screen.findByRole('link', { name: /First title at offset 100\b/ })
+      expect(mockUnifiedSearch).toHaveBeenCalledWith(expect.objectContaining({ offset: 100, sort_by: 'relevance' }))
+      await userEvent.selectOptions(screen.getByLabelText('Sort results by'), 'title-asc')
+      await screen.findByRole('link', { name: /First title at offset 0\b/ })
+      expect(mockUnifiedSearch).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 0, sort_by: 'title' }))
+    })
+
+    it('recovers to the last page when a previously valid bookmark is now out of range', async () => {
+      renderCatalogPage('/catalog?q=fiction&page=3')
+      await screen.findByRole('link', { name: /First title at offset 100\b/ })
+      expect(mockUnifiedSearch).toHaveBeenCalledWith(expect.objectContaining({ offset: 200 }))
+    })
+
+    it('starts a filtered search on the first page when large print is selected', async () => {
+      renderCatalogPage('/catalog?q=fiction&page=2')
+      await screen.findByRole('link', { name: /First title at offset 100\b/ })
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Large print' }))
+      await screen.findByRole('link', { name: /First title at offset 0\b/ })
+      expect(mockUnifiedSearch).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 0, is_large_print: true }))
+    })
+  })
+
   it('keeps every title on a full results page reachable in the document list', async () => {
     const books = Array.from({ length: 45 }, (_, index) =>
       makeCatalogItem({ id: index + 1, title: `A long book title for young readers, volume ${index + 1}` }),

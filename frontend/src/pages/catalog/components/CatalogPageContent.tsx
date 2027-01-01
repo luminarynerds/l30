@@ -59,7 +59,6 @@ export default function CatalogPage(): React.ReactElement {
     effectiveSimplifiedView,
     effectiveShowImages,
     reduceMotion,
-    preferPagination,
 
     // Search
     searchQuery,
@@ -381,6 +380,7 @@ export default function CatalogPage(): React.ReactElement {
         {/* Results area */}
         <section
           id="results-top"
+          tabIndex={-1}
           className="flex-1 min-w-0 scroll-mt-24"
           aria-label={t('aria.catalogResultsList.catalogResults')}
           ref={resultsRef}
@@ -530,7 +530,6 @@ export default function CatalogPage(): React.ReactElement {
             speakingItemId={speakingItemId}
             onSpeak={handleSpeak}
             onStopSpeak={handleStopSpeak}
-            preferPagination={preferPagination}
             currentPage={currentPage}
             onPageChange={handlePageChange}
             didYouMean={didYouMean}

@@ -119,6 +119,16 @@ describe('CatalogFilterSidebar -- LanguageFacet', () => {
   })
 })
 
+describe('large print availability', () => {
+  it('shows the current filter and lets readers toggle it', () => {
+    const { props } = renderSidebar({ showLargePrintOnly: true })
+    const toggle = screen.getByRole('checkbox', { name: 'Large print' })
+    expect(toggle).toBeChecked()
+    fireEvent.click(toggle)
+    expect(props.onToggleLargePrint).toHaveBeenCalledOnce()
+  })
+})
+
 describe('mobile catalog filters', () => {
   it('keeps closed filters out of the keyboard path and restores the opener after Escape', async () => {
     const { props, rerender } = renderSidebar()

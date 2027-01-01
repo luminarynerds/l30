@@ -41,7 +41,6 @@ function renderResults(
     speakingItemId: null,
     onSpeak: vi.fn(),
     onStopSpeak: vi.fn(),
-    preferPagination: false,
     currentPage: 1,
     onPageChange: vi.fn(),
     didYouMean: null,

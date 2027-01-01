@@ -77,16 +77,17 @@ export function getSemanticFilterInput(filters: CatalogFilters) {
   }
 }
 
+// Unified search only merges this many records across sources.
+const MAX_MERGE_WINDOW = 5000
+
 export function getCatalogResultWindow(
   clientPostFiltersActive: boolean,
   preferPagination: boolean,
   currentPage: number,
 ) {
   if (clientPostFiltersActive) return { limit: 100, offset: 0 }
-  return {
-    limit: preferPagination ? 20 : 100,
-    offset: preferPagination ? (currentPage - 1) * 20 : 0,
-  }
+  const limit = preferPagination ? 20 : 100
+  return { limit, offset: (currentPage - 1) * limit }
 }
 
 export function useCatalogSearch() {
@@ -107,24 +108,23 @@ export function useCatalogSearch() {
   const [searchParams, setSearchParams] = useSearchParams()
   // Read URL params directly from window.location to avoid stale searchParams
   // when React Router's v7_startTransition wraps navigation in a transition
-  const initialParams = useRef(new URLSearchParams(window.location.search))
+  const [initialParams] = useState(() => new URLSearchParams(window.location.search))
   const isInitialMount = useRef(true)
 
-  const initialSubject = initialParams.current.get('subject') || ''
-  const [searchQuery, setSearchQuery] = useState(() => initialSubject || initialParams.current.get('q') || '')
-  const [submittedQuery, setSubmittedQuery] = useState(() => initialSubject || initialParams.current.get('q') || '')
+  const initialSubject = initialParams.get('subject') || ''
+  const [searchQuery, setSearchQuery] = useState(() => initialSubject || initialParams.get('q') || '')
+  const [submittedQuery, setSubmittedQuery] = useState(() => initialSubject || initialParams.get('q') || '')
   const [subjectFilter, _setSubjectFilter] = useState(initialSubject)
   const [showNewArrivals, setShowNewArrivals] = useState(
-    () => parseSiblingBoolsFromUrl(initialParams.current).showNewArrivals ?? false,
+    () => parseSiblingBoolsFromUrl(initialParams).showNewArrivals ?? false,
   )
   const [showLargePrintOnly, setShowLargePrintOnly] = useState(
-    () => getInitialLargePrintOnly(initialParams.current),
+    () => getInitialLargePrintOnly(initialParams),
   )
   const [simplifiedView, setSimplifiedView] = useState(accessibilitySimplifiedView)
   const [speakingItemId, setSpeakingItemId] = useState<number | null>(null)
-  const [currentPage, setCurrentPage] = useState(1)
   const [sortBy, setSortBy] = useState<CatalogSortBy>(() => {
-    const urlSort = initialParams.current.get('sort')
+    const urlSort = initialParams.get('sort')
     // Default browse sort is popularity (circulation count) so the first
     // tiles of a fresh /catalog are titles patrons actually borrow, not the
     // lowest-id legacy records. A search query overrides to relevance below
@@ -134,7 +134,7 @@ export function useCatalogSearch() {
       : 'popularity'
   })
   const [sortDirection, setSortDirection] = useState<CatalogSortDirection>(() => {
-    const urlDir = initialParams.current.get('sort_dir')
+    const urlDir = initialParams.get('sort_dir')
     return urlDir === 'asc' || urlDir === 'desc' ? urlDir : 'desc'
   })
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
@@ -148,7 +148,7 @@ export function useCatalogSearch() {
   // Filter states — initialized from window.location to avoid stale searchParams race
   const [filters, setFilters] = useState<CatalogFilters>(() => ({
     ...EMPTY_FILTERS,
-    ...parseFiltersFromUrl(initialParams.current),
+    ...parseFiltersFromUrl(initialParams),
   }))
 
   // Determine effective settings
@@ -161,6 +161,22 @@ export function useCatalogSearch() {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { activeQuery, debouncedFilters, debouncedSearchQuery } = useCatalogDebouncedFilters(searchQuery, submittedQuery, filters as any)
+
+  // A page belongs to exactly one search. Reset it before asking for results
+  // when a facet, the debounced text, the sort or the page size changes.
+  const clientPostFiltersActive = hasClientPostFilters(debouncedFilters)
+  const searchKey = JSON.stringify([activeQuery, subjectFilter, debouncedFilters, showNewArrivals, showLargePrintOnly, sortBy, sortDirection, preferPagination])
+  const [pageKey, setPageKey] = useState(searchKey)
+  const [requestedPage, setCurrentPage] = useState(() => {
+    const page = Number(initialParams.get('page'))
+    const { limit } = getCatalogResultWindow(false, preferPagination, 1)
+    return !clientPostFiltersActive && Number.isInteger(page) && page > 0 && page <= MAX_MERGE_WINDOW / limit ? page : 1
+  })
+  const currentPage = pageKey === searchKey ? requestedPage : 1
+  if (pageKey !== searchKey) {
+    setPageKey(searchKey)
+    setCurrentPage(1)
+  }
 
   // -----------------------------------------------------------------------
   // URL <-> state sync
@@ -177,7 +193,7 @@ export function useCatalogSearch() {
 
   // Load saved search preferences (skip if URL has explicit filters)
   useEffect(() => {
-    if (hasAnyFilterUrlParam(initialParams.current)) return
+    if (hasAnyFilterUrlParam(initialParams)) return
 
     try {
       const saved = localStorage.getItem(SEARCH_PREFS_KEY)
@@ -243,11 +259,12 @@ export function useCatalogSearch() {
     // cleared the chip set on every reload or shared deep link.
     serializeFiltersToUrl(debouncedFilters, params)
     serializeSiblingBoolsToUrl({ showNewArrivals, showLargePrintOnly }, params)
-    if (sortBy !== 'relevance') params.set('sort', sortBy)
+    if (currentPage > 1) params.set('page', String(currentPage))
+    params.set('sort', sortBy)
     if (sortDirection !== 'desc') params.set('sort_dir', sortDirection)
 
     setSearchParams(params, { replace: true })
-  }, [searchQuery, subjectFilter, debouncedFilters, showNewArrivals, sortBy, sortDirection])
+  }, [searchQuery, subjectFilter, debouncedFilters, showNewArrivals, showLargePrintOnly, sortBy, sortDirection, currentPage])
 
   // -----------------------------------------------------------------------
   // Saved-search hydration
@@ -296,7 +313,7 @@ export function useCatalogSearch() {
   // bookmarkable filter URL. Failures are silent — a bad/expired id should
   // not break the catalog page; we just fall through to the normal URL state.
   useEffect(() => {
-    const savedId = initialParams.current.get('saved')
+    const savedId = initialParams.get('saved')
     if (!savedId) return
 
     let cancelled = false
@@ -352,9 +369,8 @@ export function useCatalogSearch() {
   // landing panel never rendered.
   const activeFilterChips = buildActiveFilterChips(filters, showNewArrivals, showLargePrintOnly)
   const hasActiveFilters = activeFilterChips.length > 0
-  const clientPostFiltersActive = hasClientPostFilters(debouncedFilters)
 
-  const { data: rawData, isLoading, error, refetch } = useQuery({
+  const { data: rawData, isLoading, isPlaceholderData, error, refetch } = useQuery({
     queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection, [...(debouncedFilters.subject_facets ?? [])].sort(), [...(debouncedFilters.author_facets ?? [])].sort(), [...(debouncedFilters.series_facets ?? [])].sort()],
     queryFn: async () => {
       const isIndieFilter = debouncedFilters.item_type === 'indie_ebook'
@@ -434,9 +450,9 @@ export function useCatalogSearch() {
       return {
         items,
         total: response.total_results,
-        page: preferPagination ? currentPage : 1,
+        page: currentPage,
         per_page: limit,
-        pages: Math.ceil(response.total_results / limit),
+        pages: Math.ceil(Math.min(response.total_results, MAX_MERGE_WINDOW) / limit),
         facets,
         source_counts: response.source_counts,
         query_was_all_stopwords: response.query_was_all_stopwords ?? false,
@@ -451,6 +467,12 @@ export function useCatalogSearch() {
     // skeleton on the very first fetch (when no prior data exists).
     placeholderData: keepPreviousData,
   })
+
+  // A saved page can disappear as titles leave the collection. Wait for
+  // the current search before deciding how many pages it really has.
+  if (!isPlaceholderData && rawData && currentPage > Math.max(1, rawData.pages)) {
+    setCurrentPage(Math.max(1, rawData.pages))
+  }
 
   const { readingLists } = useCatalogLandingData()
 
@@ -493,9 +515,7 @@ export function useCatalogSearch() {
     })
   }, [items, filters.access])
 
-  // reading_time/topic/access are evaluated client-side. When any is active,
-  // describe only the bounded result set we actually evaluated instead of
-  // claiming the backend's unfiltered total or offering misleading pages.
+  // The related-audio filter compares titles within a single result window.
   const data = useMemo(() => {
     if (!rawData || !clientPostFiltersActive) return rawData
     return {
@@ -721,6 +741,8 @@ export function useCatalogSearch() {
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page)
+    resultsRef.current?.focus({ preventScroll: true })
+    resultsRef.current?.scrollIntoView?.({ block: 'start', behavior: reduceMotion ? 'instant' : 'auto' })
   }
 
   // -----------------------------------------------------------------------
@@ -738,7 +760,6 @@ export function useCatalogSearch() {
     effectiveSimplifiedView,
     effectiveShowImages,
     reduceMotion,
-    preferPagination,
 
     // Search state
     searchQuery,

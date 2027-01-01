@@ -90,3 +90,49 @@ test('the desktop header button opens and closes display settings', async ({ pag
   await trigger.click()
   await expect(panel).toBeHidden()
 })
+
+test('large-print results page through 191 titles and keep the current page on reload', async ({ page }) => {
+  const offsets: number[] = []
+  await page.route('**/api/v1/search/unified**', route => {
+    const params = new URL(route.request().url()).searchParams
+    const offset = Number(params.get('offset'))
+    const limit = Number(params.get('limit'))
+    offsets.push(offset)
+    return route.fulfill({
+      json: {
+        query: '*', total_results: 191, has_more: offset + limit < 191,
+        sources_searched: ['local'], source_counts: { local: 191 }, search_time_ms: 1,
+        results: Array.from({ length: Math.min(limit, 191 - offset) }, (_, index) => {
+          const id = offset + index + 1
+          return {
+            id: 'local-' + id, source_id: String(id), source: 'local',
+            title: 'Large print volume ' + id, author: 'Alex Lee', authors: ['Alex Lee'],
+            format: 'book', subjects: [], format_details: [], is_available: true,
+            availability_count: 1, relevance_score: 1,
+          }
+        }),
+      },
+    })
+  })
+  await page.route('**/api/v1/catalog/batch-availability', route => route.fulfill({ json: [] }))
+  await page.goto('/catalog?is_large_print=true&sort=title&sort_dir=asc')
+  const items = page.getByRole('list', { name: 'Catalog results' }).locator(':scope > li')
+  const next = page.getByRole('navigation', { name: 'Pagination' }).getByRole('button', { name: 'Next' })
+  await expect(items).toHaveCount(100)
+  await expect(next).toBeVisible()
+  await next.click()
+  await expect(items).toHaveCount(91)
+  await expect(items.first()).toContainText('Large print volume 101')
+  await expect(items.last()).toContainText('Large print volume 191')
+  await expect(next).toBeDisabled()
+  await expect(page.locator('#results-top')).toBeFocused()
+  await expect(page).toHaveURL(/[?&]page=2(?:&|$)/)
+  await page.reload()
+  await expect(items).toHaveCount(91)
+  expect(offsets.at(-1)).toBe(100)
+  await page.locator('#sort-select').selectOption('year-desc')
+  await expect(items).toHaveCount(100)
+  await expect(items.first()).toContainText('Large print volume 1')
+  await expect(page).not.toHaveURL(/[?&]page=/)
+  expect(offsets.at(-1)).toBe(0)
+})

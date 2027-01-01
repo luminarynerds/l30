@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { BookOpen, Headphones, Smartphone, Film, AlertTriangle } from 'lucide-react'
 import { type CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -59,7 +59,6 @@ interface CatalogResultsListProps {
   speakingItemId: number | null
   onSpeak: (text: string, itemId: number) => void
   onStopSpeak: () => void
-  preferPagination: boolean
   currentPage: number
   onPageChange: (page: number) => void
   didYouMean: string | null
@@ -92,7 +91,6 @@ export default function CatalogResultsList({
   speakingItemId,
   onSpeak,
   onStopSpeak,
-  preferPagination,
   currentPage,
   onPageChange,
   didYouMean,
@@ -107,14 +105,6 @@ export default function CatalogResultsList({
   currentUserRole,
 }: CatalogResultsListProps) {
   const { t } = useTranslation()
-  const [searchParams] = useSearchParams()
-
-  const buildNextPageHref = (nextPage: number): string => {
-    const next = new URLSearchParams(searchParams)
-    next.set('page', String(nextPage))
-    return `/catalog?${next.toString()}`
-  }
-
   // -----------------------------------------------------------------------
   // Render helpers
   // -----------------------------------------------------------------------
@@ -238,18 +228,8 @@ export default function CatalogResultsList({
               {t('catalog.results.showingOf', { showing: filteredItems.length, total: data.total })}
             </p>
 
-            {/* Load More (non-pagination mode) */}
-            {!preferPagination && filteredItems.length < data.total && (
-              <Link
-                to={buildNextPageHref(currentPage + 1)}
-                className="inline-block px-7 py-[11px] min-h-[44px] border-2 border-forest-700 rounded-lg text-forest-800 dark:text-forest-500 text-sm font-bold bg-lsc-white dark:bg-earth-800 hover:bg-forest-700/10"
-              >
-                {t('catalog.results.viewAllResults', { total: data.total })}
-              </Link>
-            )}
-
             {/* Pagination controls */}
-            {preferPagination && data.pages > 1 && (
+            {data.pages > 1 && (
               <nav
                 className="flex items-center justify-center gap-1 flex-wrap"
                 aria-label={t('catalog.pagination.label', 'Pagination')}

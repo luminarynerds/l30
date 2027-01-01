@@ -62,7 +62,7 @@ interface CatalogFilterSidebarProps {
 
 type FilterContentProps = Pick<
   CatalogFilterSidebarProps,
-  'filters' | 'availableNowOnly' | 'availableForHold' | 'onFilterChange' | 'onToggleAvailableNow' | 'onToggleAvailableForHold' | 'minLexile' | 'maxLexile' | 'onLexileChange' | 'facets' | 'subjectFacetSelections' | 'onSubjectFacetsChange' | 'authorFacetSelections' | 'onAuthorFacetsChange' | 'seriesFacetSelections' | 'onSeriesFacetsChange' | 'announceToScreenReader'
+  'filters' | 'showLargePrintOnly' | 'onToggleLargePrint' | 'availableNowOnly' | 'availableForHold' | 'onFilterChange' | 'onToggleAvailableNow' | 'onToggleAvailableForHold' | 'minLexile' | 'maxLexile' | 'onLexileChange' | 'facets' | 'subjectFacetSelections' | 'onSubjectFacetsChange' | 'authorFacetSelections' | 'onAuthorFacetsChange' | 'seriesFacetSelections' | 'onSeriesFacetsChange' | 'announceToScreenReader'
 >
 
 // ---------------------------------------------------------------------------
@@ -437,6 +437,8 @@ function TextFilterInput({
 function FilterContent({
   filters,
   availableNowOnly,
+  showLargePrintOnly,
+  onToggleLargePrint,
   availableForHold,
   onFilterChange,
   onToggleAvailableNow,
@@ -517,7 +519,7 @@ function FilterContent({
       <CollapsibleSection
         title={t('catalog.filterGroups.availability')}
         defaultOpen
-        hasActive={availableNowOnly || availableForHold}
+        hasActive={availableNowOnly || availableForHold || showLargePrintOnly}
       >
         <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
           <input
@@ -536,6 +538,15 @@ function FilterContent({
             className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
           />
           <span>{t('catalog.filterOptions.availableForHold', 'Holdable only')}</span>
+        </label>
+        <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
+          <input
+            type="checkbox"
+            checked={showLargePrintOnly}
+            onChange={onToggleLargePrint}
+            className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
+          />
+          <span>{t('catalog.card.largePrint', 'Large print')}</span>
         </label>
       </CollapsibleSection>
 
@@ -738,6 +749,8 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
   const filterContentProps: FilterContentProps = {
     filters: rest.filters,
     availableNowOnly: rest.availableNowOnly,
+    showLargePrintOnly: rest.showLargePrintOnly,
+    onToggleLargePrint: rest.onToggleLargePrint,
     availableForHold: rest.availableForHold,
     onFilterChange: rest.onFilterChange,
     onToggleAvailableNow: rest.onToggleAvailableNow,

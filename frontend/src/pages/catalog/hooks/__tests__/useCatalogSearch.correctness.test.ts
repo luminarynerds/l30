@@ -56,6 +56,7 @@ describe('useCatalogSearch correctness helpers', () => {
   it('preserves normal backend pagination without client-side filters', () => {
     expect(hasClientPostFilters(EMPTY_FILTERS)).toBe(false)
     expect(getCatalogResultWindow(false, true, 4)).toEqual({ limit: 20, offset: 60 })
-    expect(getCatalogResultWindow(false, false, 4)).toEqual({ limit: 100, offset: 0 })
+    expect(getCatalogResultWindow(false, false, 4)).toEqual({ limit: 100, offset: 300 })
+    expect(getCatalogResultWindow(true, false, 4)).toEqual({ limit: 100, offset: 0 })
   })
 })
