@@ -196,10 +196,10 @@ export default function CatalogSearchBar({
   }
 
   return (
-    <div className="sticky top-0 z-40 bg-lsc-cream dark:bg-lsc-dark px-6 py-4 border-b border-lsc-border dark:border-earth-700 shadow-sm">
+    <div className="relative z-40 bg-lsc-cream dark:bg-lsc-dark sm:px-6 py-3 sm:py-4 border-b border-lsc-border dark:border-earth-700 shadow-sm">
       <div ref={suggestionsRef} className="max-w-[720px] mx-auto relative">
-      <form onSubmit={onSubmit} className="flex flex-wrap gap-2 lg:flex-nowrap">
-        <div className="relative basis-full lg:flex-1 lg:basis-auto">
+      <form onSubmit={onSubmit} className="grid grid-cols-2 gap-2 lg:flex">
+        <div className="relative col-span-2 min-w-0 lg:flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/80 dark:text-lsc-cream/90" aria-hidden="true" />
           <input
             ref={searchInputRef}
@@ -242,7 +242,7 @@ export default function CatalogSearchBar({
                 : undefined
             }
             aria-expanded={suggestionsOpen}
-            className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-600 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+            className="w-full pl-10 pr-14 py-3 rounded-xl border border-earth-500 dark:border-earth-400 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-600 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
           {searchQuery && (
             <button
@@ -259,7 +259,7 @@ export default function CatalogSearchBar({
           type="submit"
           disabled={isLoading}
           className={clsx(
-            'flex-1 px-5 sm:px-8 py-3 min-h-[48px] rounded-xl bg-forest-800 hover:bg-forest-900 dark:bg-forest-800 dark:hover:bg-forest-900 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-[background-color,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50 touch-manipulation lg:flex-none',
+            'px-5 sm:px-8 py-3 min-h-[48px] rounded-xl bg-forest-800 hover:bg-forest-900 dark:bg-forest-800 dark:hover:bg-forest-900 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-[background-color,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50 touch-manipulation',
             reduceMotion && 'transition-none',
           )}
         >
@@ -270,7 +270,7 @@ export default function CatalogSearchBar({
           onClick={handleSurprise}
           disabled={surpriseLoading}
           className={clsx(
-            'flex-1 px-4 py-3 min-h-[48px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium hover:border-lsc-rose/50 hover:text-lsc-rose transition-colors disabled:opacity-50 touch-manipulation flex items-center justify-center gap-2 lg:flex-none',
+            'px-2 sm:px-4 py-3 text-sm sm:text-base min-h-[48px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium hover:border-lsc-rose/50 hover:text-lsc-rose transition-colors disabled:opacity-50 touch-manipulation flex items-center justify-center gap-2',
             reduceMotion && 'transition-none',
           )}
           aria-label={t('catalog.surprise.buttonAriaLabel')}
@@ -278,9 +278,9 @@ export default function CatalogSearchBar({
           {surpriseLoading ? (
             <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
           ) : (
-            <Shuffle className="w-5 h-5" aria-hidden="true" />
+            <Shuffle className="hidden sm:block w-5 h-5" aria-hidden="true" />
           )}
-          <span className="hidden sm:inline">{t('catalog.surprise.button')}</span>
+          <span>{t('catalog.surprise.button')}</span>
         </button>
       </form>
         {surpriseError && (

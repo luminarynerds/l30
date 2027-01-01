@@ -75,7 +75,6 @@ export default function CatalogPage(): React.ReactElement {
     // Refs
     searchInputRef,
     resultsRef,
-    virtualScrollRef,
     suggestionsRef,
 
     // Filters
@@ -104,10 +103,6 @@ export default function CatalogPage(): React.ReactElement {
     refetch,
     filteredItems,
     readingLists,
-
-    // Virtualizer
-    shouldVirtualize,
-    virtualizer,
 
     // Speaking
     speakingItemId,
@@ -334,7 +329,7 @@ export default function CatalogPage(): React.ReactElement {
       )}
 
       {/* Sidebar + Results flex layout */}
-      <div className="flex max-w-[1200px] mx-auto px-6 py-6 gap-8 overflow-x-hidden">
+      <div className="flex max-w-[1200px] mx-auto sm:px-6 py-4 sm:py-6 gap-8 overflow-x-hidden">
 
         {/* Sidebar */}
         <CatalogFilterSidebar
@@ -384,7 +379,12 @@ export default function CatalogPage(): React.ReactElement {
         />
 
         {/* Results area */}
-        <main className="flex-1 min-w-0" id="results-top" ref={resultsRef}>
+        <section
+          id="results-top"
+          className="flex-1 min-w-0 scroll-mt-24"
+          aria-label={t('aria.catalogResultsList.catalogResults')}
+          ref={resultsRef}
+        >
 
           {/* Readers'-advisory shelf banner -- only when ?shelf= present */}
           {shelfSlug && <ShelfBanner slug={shelfSlug} onClear={clearShelf} />}
@@ -530,9 +530,6 @@ export default function CatalogPage(): React.ReactElement {
             speakingItemId={speakingItemId}
             onSpeak={handleSpeak}
             onStopSpeak={handleStopSpeak}
-            shouldVirtualize={shouldVirtualize}
-            virtualizer={virtualizer}
-            virtualScrollRef={virtualScrollRef}
             preferPagination={preferPagination}
             currentPage={currentPage}
             onPageChange={handlePageChange}
@@ -564,7 +561,7 @@ export default function CatalogPage(): React.ReactElement {
               hasData={!!data}
             />
           )}
-        </main>
+        </section>
       </div>
     </div>
   )

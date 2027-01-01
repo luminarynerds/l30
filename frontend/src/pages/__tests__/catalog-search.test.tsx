@@ -504,6 +504,19 @@ describe('Catalog Search', () => {
     vi.restoreAllMocks()
   })
 
+  it('keeps every title on a full results page reachable in the document list', async () => {
+    const books = Array.from({ length: 45 }, (_, index) =>
+      makeCatalogItem({ id: index + 1, title: `A long book title for young readers, volume ${index + 1}` }),
+    )
+    mockUnifiedSearch.mockResolvedValue(makeUnifiedSearchResult(books))
+    renderCatalogPageWithSearchParam('Books for kids')
+
+    const last = await screen.findByRole('link', { name: /young readers, volume 45/i })
+    const list = last.closest('ul')!
+    expect(list.querySelectorAll(':scope > li')).toHaveLength(45)
+    expect(within(list).getByRole('link', { name: /young readers, volume 1\b/i })).toBeInTheDocument()
+  })
+
   // --------------------------------------------------------------------------
   // 1. Search for "python programming" — reasonable results
   // --------------------------------------------------------------------------

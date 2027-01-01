@@ -89,13 +89,13 @@ describe('useCatalogKeyboardShortcuts — opt-out gate', () => {
     expect(params.setSimplifiedView).toHaveBeenCalledTimes(1)
   })
 
-  it('targets the filters sidebar by data attribute, not English aria-label', () => {
+  it.each([1024, 1440])('targets the visible desktop sidebar by data attribute at %ipx', (width) => {
     const sidebar = document.createElement('aside')
     sidebar.setAttribute('data-catalog-filters', '')
     sidebar.setAttribute('aria-label', 'Filtros') // non-English locale
     sidebar.scrollIntoView = vi.fn()
     document.body.appendChild(sidebar)
-    window.innerWidth = 1440
+    window.innerWidth = width
 
     const params = makeParams()
     renderHook(() => useCatalogKeyboardShortcuts(params))

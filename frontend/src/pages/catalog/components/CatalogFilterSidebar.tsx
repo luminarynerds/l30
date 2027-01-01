@@ -704,7 +704,12 @@ export function MobileFilterButton({
   return (
     <button
       className="flex lg:hidden items-center justify-center gap-[6px] w-full px-[18px] py-[10px] min-h-[44px] border-2 border-lsc-border dark:border-earth-700 rounded-xl text-sm font-bold text-lsc-dark dark:text-lsc-cream bg-lsc-white dark:bg-earth-800 mb-4"
-      onClick={onClick}
+      aria-haspopup="dialog"
+      onClick={(event) => {
+        // Safari does not focus a button on pointer activation.
+        event.currentTarget.focus({ preventScroll: true })
+        onClick()
+      }}
       aria-label={t('catalog.showFilters')}
     >
       <Filter className="w-[18px] h-[18px]" />
@@ -761,23 +766,6 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
     </button>
   )
 
-  // Trap focus inside the mobile drawer while open; restore focus + close on Escape.
-  const drawerRef = useFocusTrap<HTMLDivElement>({
-    isActive: isDrawerOpen,
-    initialFocus: true,
-    restoreFocus: true,
-    onEscape: onDrawerClose,
-  })
-
-  // Lock body scroll while the mobile drawer is open so swipe-to-scroll doesn't
-  // bleed through the overlay (sensory-overload mitigation for vestibular users).
-  useEffect(() => {
-    if (!isDrawerOpen) return
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = previousOverflow }
-  }, [isDrawerOpen])
-
   return (
     <>
       {/* Desktop sidebar -- hidden on mobile */}
@@ -790,45 +778,61 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
         {clearHistoryButton}
       </aside>
 
-      {/* Mobile drawer overlay */}
       {isDrawerOpen && (
-        <div
-          className="fixed inset-0 bg-black/40 z-[200] lg:hidden"
-          onClick={onDrawerClose}
-          aria-hidden="true"
-        />
+        <MobileFilterDrawer onClose={onDrawerClose}>
+          <FilterContent {...filterContentProps} />
+          {clearHistoryButton}
+        </MobileFilterDrawer>
       )}
+    </>
+  )
+}
 
-      {/* Mobile drawer */}
+// Mount the focus trap with its dialog. Closing removes all hidden tab stops
+// and lets the trap restore focus to the control that opened it.
+function MobileFilterDrawer({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const { t } = useTranslation()
+  const drawerRef = useFocusTrap<HTMLDivElement>({ onEscape: onClose })
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previousOverflow }
+  }, [])
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const closeOnDesktop = () => { if (desktop.matches) onClose() }
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [onClose])
+
+  return (
+    <>
+      <div className="fixed inset-0 bg-black/40 z-[200] lg:hidden" onClick={onClose} aria-hidden="true" />
       <div
         ref={drawerRef}
-        className={clsx(
-          'fixed top-0 left-0 bottom-0 w-[300px] max-w-[85vw] bg-lsc-cream dark:bg-lsc-dark z-[201] p-5 overflow-y-auto shadow-lg motion-safe:transition-transform motion-safe:duration-200 lg:hidden',
-          isDrawerOpen ? 'translate-x-0' : '-translate-x-full'
-        )}
+        className="fixed top-0 left-0 bottom-0 w-[300px] max-w-[85vw] bg-lsc-cream dark:bg-lsc-dark z-[201] p-5 overflow-y-auto shadow-lg lg:hidden"
         role="dialog"
-        aria-modal={isDrawerOpen}
+        aria-modal="true"
         aria-label={t('catalog.filters')}
-        // @ts-expect-error inert is valid HTML but not in React 18 types
-        inert={isDrawerOpen ? undefined : ''}
       >
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-serif text-base font-bold text-lsc-dark dark:text-lsc-cream">
             {t('catalog.filters')}
           </h2>
           <button
-            className="flex items-center justify-center w-10 h-10 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-rose/10"
-            onClick={onDrawerClose}
+            className="flex items-center justify-center w-11 h-11 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-rose/10"
+            onClick={onClose}
             aria-label={t('catalog.closeFilters')}
           >
             <X className="w-5 h-5" />
           </button>
         </div>
-        <FilterContent {...filterContentProps} />
-        {clearHistoryButton}
+        {children}
         <div className="sticky bottom-0 pt-3 pb-1 bg-lsc-cream dark:bg-lsc-dark border-t border-lsc-border dark:border-earth-700 mt-4 -mx-5 px-5">
           <button
-            onClick={onDrawerClose}
+            onClick={onClose}
             className="w-full py-3 bg-lsc-rose text-white font-semibold rounded-xl hover:bg-lsc-rose/90 transition-colors"
           >
             {t('catalog.showResults', 'Show Results')}

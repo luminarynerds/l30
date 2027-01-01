@@ -64,7 +64,7 @@ export function useCatalogKeyboardShortcuts({
         case 'f':
           if (!e.ctrlKey && !e.metaKey) {
             e.preventDefault()
-            if (window.innerWidth <= 1024) {
+            if (window.innerWidth < 1024) {
               setIsDrawerOpen(prev => !prev)
             } else {
               // Locale-independent target: aria-labels are translated, so we

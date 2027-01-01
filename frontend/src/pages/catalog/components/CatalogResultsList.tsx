@@ -2,11 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import React from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BookOpen, Headphones, Smartphone, Film, AlertTriangle } from 'lucide-react'
-import { type Virtualizer } from '@tanstack/react-virtual'
-import * as Sentry from "@/lib/sentry-lazy"
 import { type CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'
 import { useTranslation } from '@/i18n/I18nContext'
 import { CatalogItemSkeletonList, CatalogItemSkeletonGrid } from '@/components/skeletons/CatalogItemSkeleton'
@@ -62,9 +59,6 @@ interface CatalogResultsListProps {
   speakingItemId: number | null
   onSpeak: (text: string, itemId: number) => void
   onStopSpeak: () => void
-  shouldVirtualize: boolean
-  virtualizer: Virtualizer<HTMLElement, Element>
-  virtualScrollRef: React.RefObject<HTMLElement>
   preferPagination: boolean
   currentPage: number
   onPageChange: (page: number) => void
@@ -98,9 +92,6 @@ export default function CatalogResultsList({
   speakingItemId,
   onSpeak,
   onStopSpeak,
-  shouldVirtualize,
-  virtualizer,
-  virtualScrollRef,
   preferPagination,
   currentPage,
   onPageChange,
@@ -161,73 +152,10 @@ export default function CatalogResultsList({
       )
     }
 
-    if (shouldVirtualize) {
-      return (
-        <div
-          role="region"
-          aria-label={t('aria.catalogResultsList.catalogResults')}
-          tabIndex={0}
-        >
-          <ul
-            ref={virtualScrollRef as React.RefObject<HTMLUListElement>}
-            className="h-[600px] overflow-auto"
-            aria-label={`${t('aria.catalogResultsList.catalogResults')} - ${filteredItems.length} items`}
-          >
-            <div
-              style={{
-                height: `${virtualizer.getTotalSize()}px`,
-                width: '100%',
-                position: 'relative',
-              }}
-            >
-              {virtualizer.getVirtualItems().map((virtualRow) => {
-                const item = filteredItems[virtualRow.index]
-                if (!item) {
-                  Sentry.captureMessage(
-                    `[Catalog Bug Guard] Missing item at virtual index ${virtualRow.index}, filtered items length: ${filteredItems.length}`,
-                    'warning',
-                  )
-                  return null
-                }
-                return (
-                  <li
-                    key={`${item.source}-${item.id}`}
-                    aria-setsize={filteredItems.length}
-                    aria-posinset={virtualRow.index + 1}
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      height: `${virtualRow.size}px`,
-                      transform: `translateY(${virtualRow.start}px)`,
-                    }}
-                    className="pb-3"
-                  >
-                    <CatalogListCard
-                      item={item}
-                      {...(item.source != null ? { source: item.source } : {})}
-                      simplifiedView={effectiveSimplifiedView}
-                      quietMode={effectiveQuietMode}
-                      showImages={effectiveShowImages}
-                      isSpeaking={speakingItemId === item.id}
-                      onSpeak={(text) => onSpeak(text, item.id)}
-                      onStopSpeak={onStopSpeak}
-                      shelfStatus={shelfStatusMap.get(item.id)}
-                      copyAvailability={copyAvailabilityFor(item)}
-                      hasChallengeOrBan={challengedItemIds?.has(item.id)}
-                    />
-                  </li>
-                )
-              })}
-            </div>
-          </ul>
-        </div>
-      )
-    }
-
+    // The API bounds each page. Let titles and actions wrap at their natural
+    // height so the next book cannot cover a control on a narrow screen.
     return (
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3" aria-label={t('aria.catalogResultsList.catalogResults')}>
         {filteredItems.map((item: CatalogDisplayItem) => (
           <li key={`${item.source}-${item.id}`}>
             <CatalogListCard

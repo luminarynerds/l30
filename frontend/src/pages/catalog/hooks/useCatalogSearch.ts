@@ -5,7 +5,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import { useVirtualizer } from '@tanstack/react-virtual'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { type CatalogSortBy, type CatalogSortDirection } from '@/api/api'
@@ -48,7 +47,6 @@ export { formatResultsCount, toTitleCaseLabel } from '@/pages/catalog/utils/cata
 export type { CatalogDisplayItem } from '@/pages/catalog/utils/catalogDisplayItem'
 export type { CatalogFilters } from '@/pages/catalog/utils/catalogFilters'
 
-const ITEM_HEIGHT = 160
 const NON_BOOK_FORMATS: ContentFormat[] = ['ebook', 'audiobook', 'dvd', 'bluray', 'cd', 'vinyl', 'magazine', 'game', 'equipment', 'kit', 'tool', 'video_streaming', 'music']
 
 export function getInitialLargePrintOnly(params: URLSearchParams): boolean {
@@ -146,7 +144,6 @@ export function useCatalogSearch() {
 
   const searchInputRef = useRef<HTMLInputElement>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
-  const virtualScrollRef = useRef<HTMLElement>(null)
 
   // Filter states — initialized from window.location to avoid stale searchParams race
   const [filters, setFilters] = useState<CatalogFilters>(() => ({
@@ -478,7 +475,7 @@ export function useCatalogSearch() {
   })
 
   // -----------------------------------------------------------------------
-  // Virtualizer & post-filter
+  // Client-side filters
   // -----------------------------------------------------------------------
 
   const items: CatalogDisplayItem[] = rawData?.items ?? []
@@ -509,15 +506,6 @@ export function useCatalogSearch() {
       pages: filteredItems.length > 0 ? 1 : 0,
     }
   }, [rawData, clientPostFiltersActive, filteredItems.length])
-
-  const shouldVirtualize = !preferPagination && filteredItems.length > 20 && viewMode === 'list'
-
-  const virtualizer = useVirtualizer({
-    count: filteredItems.length,
-    getScrollElement: () => virtualScrollRef.current,
-    estimateSize: useCallback(() => ITEM_HEIGHT, []),
-    overscan: 5,
-  })
 
   // Announce results to screen reader
   useEffect(() => {
@@ -766,7 +754,6 @@ export function useCatalogSearch() {
     // Refs
     searchInputRef,
     resultsRef,
-    virtualScrollRef,
     suggestionsRef,
 
     // Filter state
@@ -797,10 +784,6 @@ export function useCatalogSearch() {
     refetch,
     filteredItems,
     readingLists,
-
-    // Virtualizer
-    shouldVirtualize,
-    virtualizer,
 
     // Speaking state
     speakingItemId,

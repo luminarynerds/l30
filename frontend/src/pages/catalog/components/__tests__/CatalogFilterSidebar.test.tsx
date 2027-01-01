@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 
 // Stub the I18nContext so we don't have to spin up Branding + i18n
 // providers just to render a static filter section.
@@ -23,7 +23,7 @@ vi.mock('@/components/LexileRangeFilter', () => ({
   LexileRangeFilter: () => null,
 }))
 
-import CatalogFilterSidebar from '../CatalogFilterSidebar'
+import CatalogFilterSidebar, { MobileFilterButton } from '../CatalogFilterSidebar'
 
 function renderSidebar(overrides: Partial<React.ComponentProps<typeof CatalogFilterSidebar>> = {}) {
   const props: React.ComponentProps<typeof CatalogFilterSidebar> = {
@@ -116,5 +116,29 @@ describe('CatalogFilterSidebar -- LanguageFacet', () => {
 
     fireEvent.click(checkbox)
     expect(props.onFilterChange).toHaveBeenCalledWith('language', '')
+  })
+})
+
+describe('mobile catalog filters', () => {
+  it('keeps closed filters out of the keyboard path and restores the opener after Escape', async () => {
+    const { props, rerender } = renderSidebar()
+    const display = (open: boolean) => (
+      <>
+        <MobileFilterButton onClick={() => {}} activeCount={0} />
+        <CatalogFilterSidebar {...props} isDrawerOpen={open} />
+      </>
+    )
+    rerender(display(false))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    const opener = screen.getByRole('button', { name: 'catalog.showFilters' })
+    opener.focus()
+    rerender(display(true))
+    const dialog = screen.getByRole('dialog')
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(props.onDrawerClose).toHaveBeenCalledOnce()
+    rerender(display(false))
+    await waitFor(() => expect(opener).toHaveFocus())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
