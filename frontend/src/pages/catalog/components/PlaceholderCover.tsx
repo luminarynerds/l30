@@ -10,7 +10,7 @@ import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
 //
 // Informative text-based cover for catalog items that have no cover image.
 // Open-Library style: the real title + author rendered as live text (so it is
-// selectable and exposed to assistive tech) over a deterministic colored
+// selectable without repeating the surrounding link name) over a stable colored
 // background derived from a hash of the item id/title. Replaces the previous
 // dark glyph-only tile, which made ~half the grid read as "broken".
 //
@@ -24,11 +24,10 @@ interface PlaceholderCoverProps {
   title: string
   author?: string | null
   itemType?: string | null
-  /** Visual size. `sm` matches the 80x120 list thumbnail; `md` fills the grid card. */
-  size?: 'sm' | 'md'
+  /** List thumbnail, grid tile or responsive detail cover. */
+  size?: 'sm' | 'md' | 'lg'
   className?: string
-  /** When true, reserves left-padding on the title so the absolute-positioned
-   *  ShelfBookmark (top-left, ~36px wide) does not clip the first characters. */
+  /** Leave a full row above the lettering for the shelf button. */
   hasBookmarkOverlay?: boolean
 }
 
@@ -55,15 +54,6 @@ function hashString(s: string): number {
   return Math.abs(h)
 }
 
-const SIZES = {
-  sm: { title: 'text-[13px] leading-tight', author: 'text-[10px]', pad: 'p-2', format: 'text-[9px]' },
-  md: { title: 'text-base leading-snug', author: 'text-xs', pad: 'p-4', format: 'text-[10px]' },
-} as const
-
-// ShelfBookmark renders as w-9 (36px) at top-2/left-2 (8px offset). These
-// nudges push the title text right so it clears the button on both sizes.
-const BOOKMARK_TITLE_NUDGE = { sm: 'pl-8', md: 'pl-9' } as const
-
 export default memo(function PlaceholderCover({
   itemId,
   title,
@@ -78,31 +68,35 @@ export default memo(function PlaceholderCover({
   // id is missing (indie items can arrive with id 0).
   const key = itemId > 0 ? String(itemId) : title
   const palette = PALETTE[hashString(key) % PALETTE.length]!
-  const s = SIZES[size]
   const formatLabel = itemType ? FORMAT_LABELS[itemType] || itemType : null
-  const titlePl = hasBookmarkOverlay ? BOOKMARK_TITLE_NUDGE[size] : 'pl-1'
+  const small = size === 'sm'
+  const top = hasBookmarkOverlay ? (small ? 'pt-[41px]' : 'pt-12') : 'pt-[11%]'
 
   return (
     <div
-      className={`${className} w-full h-full ${palette.bg} ${s.pad} flex flex-col justify-between relative overflow-hidden`}
-      // The surrounding card/link already names the item for assistive tech,
-      // so the cover text is decorative duplication here -- hide it from the
-      // a11y tree to avoid a double-announce, while keeping it real, selectable
-      // on-screen text (not baked into an image) for sighted low-vision users.
+      className={`${className} relative h-full w-full overflow-hidden [container-type:inline-size] ${palette.bg} ${palette.text}`}
       aria-hidden="true"
     >
-      {/* Spine accent bar -- subtle "this is a cover" affordance */}
-      <span className="absolute top-0 left-0 h-full w-1.5 bg-black/15" />
-      <p className={`font-serif font-bold ${palette.text} ${s.title} line-clamp-4 ${titlePl}`}>
-        {title}
-      </p>
-      <div className="pl-1">
-        {author && (
-          <p className={`${palette.accent} ${s.author} line-clamp-2 mb-1`}>{author}</p>
-        )}
-        {formatLabel && (
-          <p className={`${palette.accent} ${s.format} uppercase tracking-wide font-semibold`}>
+      <span className="absolute inset-y-0 left-0 w-[6%] border-r border-black/10 bg-black/10" />
+      <div className={`relative flex h-full min-h-0 flex-col gap-[4%] pl-[13%] pr-[8%] pb-[9%] ${top}`}>
+        {size === 'lg' && formatLabel && (
+          <span className={`${palette.accent} truncate text-[length:clamp(9px,5cqw,12px)] font-semibold uppercase tracking-wider`}>
             {formatLabel}
+          </span>
+        )}
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <div className="mb-[9%] w-1/3 border-t border-current opacity-60" />
+          <p className={`font-serif font-bold leading-[1.1] [overflow-wrap:anywhere] ${small
+            ? 'line-clamp-3 text-[13px]'
+            : 'line-clamp-5 text-[length:clamp(12px,12cqw,26px)]'}`}>
+            {title}
+          </p>
+        </div>
+        {author && (
+          <p className={`${palette.accent} shrink-0 leading-tight [overflow-wrap:anywhere] ${small
+            ? 'line-clamp-1 text-[10px]'
+            : 'line-clamp-2 text-[length:clamp(10px,7cqw,16px)]'}`}>
+            {author}
           </p>
         )}
       </div>

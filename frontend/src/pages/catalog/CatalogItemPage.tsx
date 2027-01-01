@@ -433,7 +433,7 @@ export default function CatalogItemPage(): React.ReactElement {
       {/* Main content card */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden border border-lsc-border/60 dark:border-earth-700/80">
         {/* Header section */}
-        <div className="p-6 md:p-8">
+        <div className="p-4 sm:p-6 md:p-8">
           <ItemHeader
             item={item}
             simplifiedView={simplifiedView}
@@ -442,7 +442,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
           {/* Also available as */}
           {formats.filter(f => !f.isCurrent).length > 0 && (
-            <div className="flex items-center gap-2 mt-3">
+            <div className="flex flex-wrap items-center gap-2 mt-3">
               <span className="text-xs font-medium text-earth-600 dark:text-earth-400">Also available as:</span>
               {formats.filter(f => !f.isCurrent).map(alt => (
                 <Link
@@ -502,7 +502,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
         {/* Status history - collapsed, only if entries exist */}
         {stateHistory.length > 0 && (
-          <div className="px-6 md:px-8 pb-4">
+          <div className="px-4 sm:px-6 md:px-8 pb-4">
             <details className="group">
               <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream select-none">
                 <Shield className="w-4 h-4 text-category-500" aria-hidden="true" />
@@ -538,7 +538,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
         {/* Content notes - collapsed by default, only if present */}
         {item.content_notes && (
-          <div className="px-6 md:px-8 pb-4">
+          <div className="px-4 sm:px-6 md:px-8 pb-4">
             <details className="group">
               <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream select-none">
                 <AlertTriangle className="w-4 h-4 text-status-warning-500" aria-hidden="true" />
@@ -556,7 +556,7 @@ export default function CatalogItemPage(): React.ReactElement {
         <div className="border-t border-lsc-border dark:border-earth-700" />
 
         {/* Format tabs + availability */}
-        <div className="p-6 md:p-8" ref={formatTabsRef}>
+        <div className="p-4 sm:p-6 md:p-8" ref={formatTabsRef}>
           <FormatTabs
             currentItem={item}
             formats={formats}
@@ -571,7 +571,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
         {/* Branch availability */}
         <div className="border-t border-lsc-border dark:border-earth-700" />
-        <div className="p-6 md:p-8">
+        <div className="p-4 sm:p-6 md:p-8">
           <BranchAvailability itemId={item.id} />
           <NotifyWhenAvailable itemId={item.id} itemStatus={item.status} />
           <HoldQueueInfo itemId={item.id} status={item.status} />
@@ -584,7 +584,7 @@ export default function CatalogItemPage(): React.ReactElement {
         {user && token && item && (
           <>
             <div className="border-t border-lsc-border dark:border-earth-700" />
-            <div className="p-6 md:p-8">
+            <div className="p-4 sm:p-6 md:p-8">
               <div className="flex flex-wrap items-center gap-4">
                 {/* Shelf Status Dropdown */}
                 <div className="relative z-30" ref={shelfDropdownRef}>
@@ -722,7 +722,7 @@ export default function CatalogItemPage(): React.ReactElement {
         {item && <ShelfNotes itemId={item.id} />}
 
         {/* Secondary actions (favorite, share, lists) */}
-        <div className="p-6 md:p-8">
+        <div className="p-4 sm:p-6 md:p-8">
           <ItemActions
             item={item}
             isFavorited={itemActions.isFavorited}

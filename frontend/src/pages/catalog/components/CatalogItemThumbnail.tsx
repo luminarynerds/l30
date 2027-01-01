@@ -138,6 +138,7 @@ interface CatalogCoverProps extends CatalogItemThumbnailProps {
   coverUrl: string | null | undefined
   alt: string
   imgClassName?: string
+  fallback?: React.ReactElement
   loading?: 'lazy' | 'eager'
   /**
    * When set, the rendered `<img>` uses the backend cover-proxy
@@ -164,6 +165,7 @@ export function CatalogCover({
   imgClassName = 'w-full h-full object-cover',
   loading = 'lazy',
   itemId,
+  fallback,
 }: CatalogCoverProps) {
   const renderedSrc = itemId !== undefined && coverUrl
     ? `/api/v1/catalog/covers/${itemId}`
@@ -172,7 +174,7 @@ export function CatalogCover({
   const failed = failedUrl !== null && failedUrl === renderedSrc
 
   if (!renderedSrc || failed) {
-    return (
+    return fallback ?? (
       <CatalogItemThumbnail
         title={title}
         {...(author !== undefined && { author })}
@@ -195,6 +197,11 @@ export function CatalogCover({
       aria-hidden={alt === '' ? 'true' : undefined}
       loading={loading}
       onError={() => setFailedUrl(renderedSrc)}
+      onLoad={({ currentTarget }) => {
+        if (currentTarget.naturalWidth === 1 && currentTarget.naturalHeight === 1) {
+          setFailedUrl(renderedSrc)
+        }
+      }}
       className={`${imgClassName} ${className}`.trim()}
     />
   )

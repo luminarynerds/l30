@@ -4,7 +4,7 @@
 */
 /// <reference types="@testing-library/jest-dom/vitest" />
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
 import { I18nProvider } from '@/i18n/I18nContext'
@@ -39,14 +39,14 @@ function makeItem(overrides: Partial<CatalogItem> = {}): CatalogItem {
   } as unknown) as CatalogItem
 }
 
-function renderHeader(item: CatalogItem) {
+function renderHeader(item: CatalogItem, showImages = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
       <BrandingProvider>
         <I18nProvider>
           <MemoryRouter>
-            <ItemHeader item={item} simplifiedView={false} showImages={false} />
+            <ItemHeader item={item} simplifiedView={false} showImages={showImages} />
           </MemoryRouter>
         </I18nProvider>
       </BrandingProvider>
@@ -77,5 +77,46 @@ describe('ItemHeader -- series context block', () => {
   it('renders no series block when series_name is null', () => {
     renderHeader(makeItem({ series_name: null, series_number: '4' }))
     expect(screen.queryByRole('link', { name: /series/i })).toBeNull()
+  })
+})
+
+describe('ItemHeader covers', () => {
+  it('keeps one accessible heading and shows the real title and author on a missing cover', () => {
+    const { container } = renderHeader(makeItem(), true)
+    const cover = screen.getAllByText('Catching Fire').find(element => element.closest('[aria-hidden="true"]'))
+    expect(cover).toBeDefined()
+    expect(cover?.closest('[aria-hidden="true"]')).toHaveTextContent('Suzanne Collins')
+    expect(screen.getAllByRole('heading', { name: 'Catching Fire' })).toHaveLength(1)
+    expect(container.querySelector('img')).toBeNull()
+  })
+
+  it.each(['error', 'empty pixel'])('falls back after a proxy %s without fetching remote art', failure => {
+    const { container } = renderHeader(makeItem({ cover_url: 'https://example.org/cover.jpg' }), true)
+    const img = container.querySelector('img')!
+    expect(img.getAttribute('src')).toBe('/api/v1/catalog/covers/1')
+    if (failure === 'error') fireEvent.error(img)
+    else {
+      Object.defineProperties(img, { naturalWidth: { value: 1 }, naturalHeight: { value: 1 } })
+      fireEvent.load(img)
+    }
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.getAllByText('Suzanne Collins')).toHaveLength(2)
+  })
+
+  it('keeps uploaded gallery images in their primary order and changes the selected image', () => {
+    const item = makeItem({ images: [
+      { image_url: '/uploads/back.png', is_primary: false, display_order: 0, caption: 'Back cover' },
+      { image_url: '/uploads/front.png', is_primary: true, display_order: 1, caption: 'Front cover' },
+    ] as CatalogItem['images'] })
+    const { container } = renderHeader(item, true)
+    expect(container.querySelector('img')).toHaveAttribute('src', '/uploads/front.png')
+    fireEvent.click(screen.getByRole('button', { name: 'View image 2' }))
+    expect(container.querySelector('img')).toHaveAttribute('src', '/uploads/back.png')
+  })
+
+  it('respects the preference to hide cover art', () => {
+    const { container } = renderHeader(makeItem({ cover_url: 'https://example.org/cover.jpg' }))
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.getAllByText('Catching Fire')).toHaveLength(1)
   })
 })

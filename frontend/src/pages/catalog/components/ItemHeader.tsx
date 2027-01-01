@@ -15,7 +15,8 @@ import {
   getStatusConfig,
   getContentTones,
 } from '../utils/catalogItemUtils'
-import CatalogItemThumbnail, { CatalogCover } from './CatalogItemThumbnail'
+import { CatalogCover } from './CatalogItemThumbnail'
+import PlaceholderCover from './PlaceholderCover'
 import { t } from '@/i18n'
 
 interface ItemHeaderProps {
@@ -70,12 +71,19 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
   const hasMultipleImages = allImages.length > 1
   const safeIndex = allImages.length > 0 ? currentImageIndex % allImages.length : 0
 
+  const fallback = (
+    <PlaceholderCover itemId={item.id} title={item.title} author={item.author} itemType={item.item_type} size="lg" />
+  )
   return (
-    <div className="flex flex-col md:flex-row gap-6 md:gap-8">
+    <div className={clsx(
+      'grid min-w-0 items-start gap-x-3 gap-y-4 md:gap-x-8 md:gap-y-0',
+      showImages !== false && 'md:grid-cols-[14rem_minmax(0,1fr)] md:grid-rows-[auto_1fr]',
+      showImages !== false && !hasMultipleImages && 'grid-cols-[clamp(76px,25vw,140px)_minmax(0,1fr)]',
+    )}>
       {/* Cover / Image gallery */}
       {showImages !== false && (
-        <div className="flex-shrink-0 mx-auto md:mx-0">
-          <div className="relative w-[200px] md:w-56 h-[300px] md:h-80 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center shadow-md overflow-hidden">
+        <div className={clsx('w-full md:row-span-2', hasMultipleImages && 'mx-auto max-w-[200px] md:max-w-none')}>
+          <div className="relative w-full aspect-[2/3] bg-lsc-cream dark:bg-lsc-brown rounded-lg md:rounded-xl shadow-md overflow-hidden">
             {allImages.length > 0 ? (
               <>
                 <CatalogCover
@@ -87,6 +95,9 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
                   {...(!item.images?.length && { itemId: item.id })}
                   alt={allImages[safeIndex]!.alt}
                   title={item.title}
+                  author={item.author}
+                  fallback={fallback}
+                  loading="eager"
                   itemType={item.item_type}
                   subjects={item.subjects}
                   size="lg"
@@ -95,14 +106,14 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
                   <>
                     <button
                       onClick={() => setCurrentImageIndex((safeIndex - 1 + allImages.length) % allImages.length)}
-                      className="absolute left-1 top-1/2 -translate-y-1/2 p-1 bg-black/40 hover:bg-black/60 text-white rounded-full transition-colors"
+                      className="absolute left-1 top-1/2 -translate-y-1/2 p-3 bg-black/60 hover:bg-black/80 text-white rounded-full transition-colors"
                       aria-label={t('aria.itemHeader.previousImage')}
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => setCurrentImageIndex((safeIndex + 1) % allImages.length)}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 p-1 bg-black/40 hover:bg-black/60 text-white rounded-full transition-colors"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 p-3 bg-black/60 hover:bg-black/80 text-white rounded-full transition-colors"
                       aria-label={t('aria.itemHeader.nextImage')}
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -124,22 +135,22 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
                 )}
               </>
             ) : (
-              <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} size="lg" className="w-full h-full rounded-xl" />
+              fallback
             )}
           </div>
         </div>
       )}
 
       {/* Content */}
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 [overflow-wrap:anywhere]">
         {/* Title */}
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-bold leading-tight text-lsc-dark dark:text-lsc-cream">
           {item.title}
         </h1>
 
         {/* Author */}
         {item.author && (
-          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+          <p className="text-base sm:text-lg text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
             by{' '}
             <Link
               to={`/catalog?q=${encodeURIComponent(item.author)}`}
@@ -150,6 +161,8 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
           </p>
         )}
 
+      </div>
+      <div className="col-span-full min-w-0 [overflow-wrap:anywhere] md:col-span-1">
         {/* Series context -- renders nothing when the item has no series */}
         {item.series_name && (
           <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2">
@@ -169,10 +182,10 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
         )}
 
         {/* Badges row */}
-        <div className="flex flex-wrap items-center gap-2 mt-3">
-          <span className="text-sm px-3 py-1.5 bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-full font-semibold flex items-center gap-1.5 border border-lsc-rose/30 dark:border-lsc-rose/40">
+        <div className="flex flex-wrap items-center gap-2 md:mt-3">
+          <span className="text-sm px-3 py-1 bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-full font-semibold flex items-center gap-1.5 border border-lsc-rose/30 dark:border-lsc-rose/40">
             {FORMAT_ICONS[item.item_type] ? (
-              <span className="scale-[0.35] -my-2 -mx-0.5">
+              <span aria-hidden="true" className="shrink-0 [&_svg]:size-4">
                 {FORMAT_ICONS[item.item_type]?.icon}
               </span>
             ) : null}

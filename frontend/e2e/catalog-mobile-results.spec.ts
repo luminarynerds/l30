@@ -136,3 +136,47 @@ test('large-print results page through 191 titles and keep the current page on r
   await expect(page).not.toHaveURL(/[?&]page=/)
   expect(offsets.at(-1)).toBe(0)
 })
+
+test('book title and branch call numbers stay readable on a phone with large text', async ({ page }) => {
+  const title = 'The Lost Garden'
+  const callNumber = 'J599.7870904937RYC2026'
+  await page.route('**/api/v1/catalog/770003', route => route.fulfill({
+    json: {
+      id: 770003, title, author: 'Bea Lee', status: 'available', item_type: 'book',
+      available_for_hold: true, cover_url: null, images: [], subjects: null, total_checkouts: 0,
+    },
+  }))
+  await page.route('**/api/v1/catalog/items/770003/availability', route => route.fulfill({
+    json: [{
+      branch_id: 1, branch_name: 'Orange Public Library', total_copies: 2,
+      available: 1, availability_confirmed: true, call_number: callNumber,
+    }],
+  }))
+  await page.goto('/catalog/770003')
+  await page.addStyleTag({ content: 'html:root { font-size: 22px !important; }' })
+  const heading = page.getByRole('heading', { level: 1, name: title })
+  await expect(heading).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await expect(heading).toBeInViewport({ ratio: 1 })
+  const locations = page.getByRole('button', { name: 'Check other locations' })
+  await locations.focus()
+  await page.keyboard.press('Enter')
+  const table = page.getByRole('table', { name: 'Copy availability by branch' })
+  await expect(table.getByRole('cell', { name: 'Orange Public Library' })).toBeVisible()
+  await expect(table.getByRole('cell', { name: '1/2' })).toBeVisible()
+  await expect(table.getByRole('cell', { name: 'Available', exact: true })).toBeVisible()
+  await expect(table.getByText(callNumber, { exact: false })).toBeVisible()
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    const fits = await table.evaluate(el => {
+      const box = el.parentElement!.getBoundingClientRect()
+      return Array.from(el.querySelectorAll('td')).every(cell => {
+        const rect = cell.getBoundingClientRect()
+        return rect.left >= box.left && rect.right <= box.right + 1 && cell.scrollWidth <= cell.clientWidth + 1
+      })
+    })
+    expect(fits, 'all columns fit at ' + width + 'px').toBe(true)
+  }
+  await locations.press('Space')
+  await expect(table).toBeHidden()
+})

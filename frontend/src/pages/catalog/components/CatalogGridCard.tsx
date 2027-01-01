@@ -133,7 +133,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
         {chip.label}
         {shelfLabel ? `, ${shelfLabel}` : ''}
       </span>
-      {/* Cover image with frosted-glass status badge */}
+      {/* Cover and shelf controls */}
       <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
         {hasCover ? (
           <img
@@ -148,23 +148,6 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
         ) : (
           <PlaceholderCover itemId={item.id} title={item.title} author={item.author} itemType={item.item_type} size="md" hasBookmarkOverlay />
         )}
-
-        {/* Frosted glass status badge — opacity bumped to /95 and amber darkened
-            so white text holds WCAG AA contrast over varied cover images. */}
-        <span
-          className={clsx(
-            'absolute bottom-2 left-2 flex items-center gap-1 px-2 py-[3px]',
-            'rounded-lg text-xs font-bold text-white backdrop-blur-sm',
-            // Solid backgrounds (no /95) so contrast vs. arbitrary cover art
-            // is deterministic — WCAG 1.4.3 Contrast (Minimum, AA).
-            color === 'green' && 'bg-status-success-900',
-            color === 'amber' && 'bg-status-warning-900',
-            color === 'blue' && 'bg-status-info-900',
-          )}
-        >
-          <StatusIndicator status={item.status} className="w-3.5 h-3.5 !text-white" />
-          {chip.label}
-        </span>
 
         {/* Source badge for non-local items */}
         {source && source !== 'local' && (
@@ -194,6 +177,19 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
           <ShelfBookmark catalogItemId={item.id} />
         </div>
       </div>
+
+      {/* Keep long status labels away from cover text and shelf controls. */}
+      <span
+        className={clsx(
+          'mb-2 inline-flex max-w-full items-center gap-1 rounded-lg px-2 py-[3px] text-xs font-bold text-white [overflow-wrap:anywhere]',
+          color === 'green' && 'bg-status-success-900',
+          color === 'amber' && 'bg-status-warning-900',
+          color === 'blue' && 'bg-status-info-900',
+        )}
+      >
+        <StatusIndicator status={item.status} className="size-3.5 shrink-0 !text-white" />
+        {chip.label}
+      </span>
 
       {/* Title & author */}
       <h3 className="font-serif text-lg text-lsc-dark dark:text-lsc-cream leading-[1.15] mb-1 line-clamp-2" title={item.title}>

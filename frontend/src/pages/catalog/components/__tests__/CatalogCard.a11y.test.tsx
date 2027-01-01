@@ -226,12 +226,13 @@ describe('overlay-link pattern: no nested interactive elements', () => {
 describe('Fix 2: grid card status badge has solid background (deterministic contrast)', () => {
   it('badge background class does not use /95 opacity', () => {
     const { container } = renderGrid()
-    // Find the status badge: a span containing "Available" near absolute positioning.
+    // Exclude the separate screen reader label used by the title link.
     const badge = Array.from(container.querySelectorAll('span')).find((el) =>
-      el.className.includes('absolute') && el.textContent?.includes('Available'),
+      !el.classList.contains('sr-only') && el.textContent?.includes('Available'),
     ) as HTMLElement | undefined
     expect(badge).toBeDefined()
-    expect(badge!.className).not.toMatch(/\/95\b/)
+    expect(badge).toHaveClass('text-white')
+    expect(badge!.className).not.toMatch(/bg-status-\S+\//)
     // Should still have a status background class (solid).
     expect(badge!.className).toMatch(/bg-status-success-\d{3}/)
   })

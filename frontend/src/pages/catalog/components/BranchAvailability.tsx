@@ -63,7 +63,7 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
       </button>
 
       {isOpen && (
-        <div className="mt-3 overflow-x-auto p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
+        <div className="mt-3 px-3 py-2 sm:p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
           {isLoading && (
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Loading...</p>
           )}
@@ -74,9 +74,9 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">No copy information available.</p>
           )}
           {!isLoading && !isError && branches.length > 0 && (
-            <table className="min-w-full text-sm text-left">
+            <table role="table" className="block w-full text-sm text-left [overflow-wrap:anywhere] sm:table">
               <caption className="sr-only">Copy availability by branch</caption>
-              <thead className="text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70">
+              <thead role="rowgroup" className="sr-only sm:not-sr-only sm:table-header-group text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70">
                 <tr>
                   <th scope="col" className="px-3 py-2">Location</th>
                   <th scope="col" className="px-3 py-2">Copies</th>
@@ -84,23 +84,24 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
                   <th scope="col" className="px-3 py-2">Call number</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup" className="block sm:table-row-group">
                 {branches.map((b) => (
                   <tr
                     key={b.branch_id ?? b.branch_name}
-                    className="border-t border-lsc-border dark:border-earth-700"
+                    role="row"
+                    className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 py-3 border-t first:border-t-0 sm:first:border-t border-lsc-border dark:border-earth-700 sm:table-row"
                   >
-                    <td className="px-3 py-2 font-medium text-lsc-dark dark:text-lsc-cream">
+                    <td role="cell" className="col-span-full font-semibold sm:px-3 sm:py-2 text-lsc-dark dark:text-lsc-cream">
                       {b.branch_name}
                     </td>
-                    <td className="px-3 py-2 text-lsc-dark/80 dark:text-lsc-cream/80">
+                    <td role="cell" className="sm:px-3 sm:py-2 text-lsc-dark/80 dark:text-lsc-cream/80 tabular-nums">
                       {b.availability_confirmed === false ? '—' : b.available}/{b.total_copies}
                     </td>
-                    <td className="px-3 py-2">
+                    <td role="cell" className="sm:px-3 sm:py-2">
                       {b.availability_confirmed === false ? "Check with library" : (
                         <span className="inline-flex items-center gap-1.5">
                           <span
-                            className={`w-2 h-2 rounded-full ${
+                            className={`w-2 h-2 shrink-0 rounded-full ${
                               b.available > 0
                                 ? "bg-status-success-500"
                                 : "bg-status-danger-500"
@@ -113,7 +114,8 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-lsc-dark/60 dark:text-lsc-cream/60 font-mono text-xs">
+                    <td role="cell" className="col-span-full sm:px-3 sm:py-2 text-lsc-dark/80 dark:text-lsc-cream/80 font-mono text-sm">
+                      <span className="font-sans sm:hidden">Call number </span>
                       {b.call_number ?? "—"}
                     </td>
                   </tr>
