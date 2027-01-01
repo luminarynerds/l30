@@ -803,6 +803,8 @@ function MobileFilterDrawer({ onClose, children }: { onClose: () => void; childr
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 1024px)')
     const closeOnDesktop = () => { if (desktop.matches) onClose() }
+    // A previous mobile session can restore the drawer on an already wide screen.
+    closeOnDesktop()
     desktop.addEventListener('change', closeOnDesktop)
     return () => desktop.removeEventListener('change', closeOnDesktop)
   }, [onClose])

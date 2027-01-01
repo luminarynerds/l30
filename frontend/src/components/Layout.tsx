@@ -333,6 +333,10 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       title={displaySettingsLabel}
       aria-haspopup="dialog"
       aria-expanded={widgetOpen}
+      onMouseDown={event => {
+        // The widget dismisses outside presses before this toggle receives its click.
+        if (widgetOpen) event.stopPropagation()
+      }}
       onClick={() => setWidgetOpen(open => !open)}
     >
       <Accessibility aria-hidden="true" className="w-5 h-5" />
@@ -421,7 +425,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           <NavigationProgress />
 
           <div className="max-w-[1600px] mx-auto px-2 min-[360px]:px-4 sm:px-6 lg:px-8 py-2">
-            <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-2 gap-y-1 xl:gap-x-4 lg:min-h-[60px] min-h-0">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 xl:gap-x-4 lg:min-h-[60px] min-h-0">
               {/* Library name — desktop only */}
               <Link
                 to="/"
@@ -443,7 +447,10 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                   xl+ (>=1280px):    Catalog + Events + Services + Explore + Teachers + Visit + Ask inline. */}
               <nav
                 id="main-navigation"
-                className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0 pl-4"
+                className={clsx(
+                  "hidden lg:flex flex-wrap items-center gap-1 xl:gap-1.5 min-w-0 pl-4",
+                  isEssentialsMode ? "flex-[1_1_42rem]" : "flex-[1_1_18rem]",
+                )}
                 aria-label={t('navigation.mainNavigation')}
               >
                 {/* On staff/admin routes the left rail is the real nav. Surface
@@ -550,7 +557,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                   It is still discoverable via AccountDropdown's settings group
                   (desktop) and MobileMoreMenu (mobile). Removing it gives the
                   main nav the breathing room it needed at lg (1024-1279px). */}
-              <div className="hidden lg:flex items-center gap-1.5 shrink-0">
+              <div className="hidden lg:flex flex-wrap items-center gap-1.5 shrink-0 max-w-full ml-auto">
                 {isStaffUser && <HeaderSOSButton variant="desktop" />}
                 <HeaderSearch variant="desktop" />
 

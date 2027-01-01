@@ -59,3 +59,27 @@ test('catalog rows fit narrow screens with larger type and keep both actions rea
     await row.getByRole('button', { name: 'Sign in to place hold' }).click({ trial: true })
   }
 })
+
+test('restoring mobile filters on desktop leaves the catalog scrollable', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 940 })
+  await page.addInitScript(() => {
+    sessionStorage.setItem('catalog-state:/catalog', JSON.stringify({
+      scrollY: 0, isDrawerOpen: true, viewMode: 'list',
+    }))
+  })
+  await page.goto('/catalog')
+  await expect(page.locator('main input[role="combobox"]').first()).toBeVisible()
+  await expect(page.locator('[role="dialog"] button[aria-label="Close filters"]')).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden')
+})
+
+test('the desktop header button opens and closes display settings', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 940 })
+  await page.goto('/catalog')
+  const trigger = page.getByRole('button', { name: 'Display and access settings' })
+  const panel = page.getByRole('dialog', { name: 'Quick accessibility settings' })
+  await trigger.click()
+  await expect(panel).toBeVisible()
+  await trigger.click()
+  await expect(panel).toBeHidden()
+})

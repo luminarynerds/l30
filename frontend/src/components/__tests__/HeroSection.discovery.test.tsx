@@ -25,11 +25,15 @@ describe('homepage discovery', () => {
     setup()
     expect(screen.getByRole('link', { name: 'Visit us' })).toHaveAttribute('href', '#visit-us')
   })
-  it('opens a real large-print filter instead of searching the translated chip label', () => {
+  it.each([
+    ['Large print', '/catalog?is_large_print=true'],
+    ['Audiobooks', '/catalog?item_type=audiobook'],
+    ['New arrivals', '/catalog?is_new=true&sort=recently_added'],
+  ])('opens the catalog for %s', (label, destination) => {
     setup()
     fireEvent.click(screen.getByText('Browse by format'))
-    fireEvent.click(screen.getByRole('button', { name: 'Large print' }))
-    expect(screen.getByLabelText('destination')).toHaveTextContent('/catalog?is_large_print=true')
+    fireEvent.click(screen.getByRole('button', { name: label }))
+    expect(screen.getByLabelText('destination')).toHaveTextContent(destination)
   })
   it('preserves Enter search and safely encodes the query', () => {
     setup()
