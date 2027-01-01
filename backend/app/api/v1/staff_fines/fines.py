@@ -8,7 +8,7 @@ from decimal import Decimal
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -21,9 +21,11 @@ from ....core.pii_audit import log_pii_access
 from ....models.audit_log import AuditAction
 from ....models.circulation import Checkout
 from ....models.fine import (
+    CheckClearanceStatus,
     Fine,
     FinePaymentHistory,
     FineStatus,
+    FineType,
     PaymentMethod,
 )
 from ....models.fine_waiver import FineWaiver, FineWaiverStatus
@@ -47,6 +49,7 @@ from ....schemas.fine import (
     FineWaiverListItem,
     FineWaiverListResponse,
     FineWaiverResponse,
+    StaffFineOverview,
 )
 from ..auth import get_current_user
 from ..dependencies import require_admin, require_staff
@@ -65,6 +68,7 @@ router = APIRouter(prefix="/staff", tags=["staff-fines"])
 async def list_fines(
     patron_id: Optional[int] = Query(None, description="Filter by patron ID"),
     status: Optional[FineStatus] = Query(None, description="Filter by fine status"),
+    fine_type: Optional[FineType] = Query(None, description="Filter by fine type"),
     unpaid_only: bool = Query(False, description="Show only unpaid fines"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
@@ -73,30 +77,33 @@ async def list_fines(
 ):
     """List all fines with filters."""
     query = select(Fine, User).join(User, Fine.user_id == User.id)
-    count_query = select(func.count(Fine.id))
-    total_unpaid_query = select(func.sum(Fine.amount - Fine.amount_paid)).where(
-        Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
-    )
 
     if patron_id:
         query = query.where(Fine.user_id == patron_id)
-        count_query = count_query.where(Fine.user_id == patron_id)
-        total_unpaid_query = total_unpaid_query.where(Fine.user_id == patron_id)
+    if fine_type:
+        query = query.where(Fine.fine_type == fine_type)
 
+    # Scope both counts to the same patron join as the rows. Retained fines
+    # can have a null user_id when the original patron has been removed.
+    unpaid = Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+    total_unpaid_query = query.with_only_columns(func.sum(Fine.amount - Fine.amount_paid)).where(
+        unpaid
+    )
     if status:
         query = query.where(Fine.status == status)
-        count_query = count_query.where(Fine.status == status)
     elif unpaid_only:
-        query = query.where(Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
-        count_query = count_query.where(Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
+        query = query.where(unpaid)
 
+    count_query = query.with_only_columns(func.count(Fine.id))
     total_result = await db.execute(count_query)
     total_count = total_result.scalar() or 0
 
     unpaid_result = await db.execute(total_unpaid_query)
     total_unpaid = unpaid_result.scalar() or Decimal("0.00")
 
-    result = await db.execute(query.order_by(Fine.created_at.desc()).offset(offset).limit(limit))
+    result = await db.execute(
+        query.order_by(Fine.created_at.desc(), Fine.id.desc()).offset(offset).limit(limit)
+    )
     rows = result.all()
 
     fines = [
@@ -123,6 +130,62 @@ async def list_fines(
     ]
 
     return FineListResponse(fines=fines, total_count=total_count, total_unpaid=total_unpaid)
+
+
+@router.get("/fines/overview", response_model=StaffFineOverview)
+async def get_fine_overview(
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Summarize all fines without transferring every patron's record to the browser."""
+    groups = await db.execute(
+        select(
+            Fine.fine_type,
+            Fine.status,
+            func.count(Fine.id),
+            func.sum(Fine.amount),
+            func.sum(Fine.amount - Fine.amount_paid),
+        ).group_by(Fine.fine_type, Fine.status)
+    )
+    by_type: dict[str, int] = {}
+    by_status: dict[str, int] = {}
+    assessed = outstanding = waived = Decimal("0.00")
+    for kind, state, count, amount, balance in groups:
+        by_type[kind.value] = by_type.get(kind.value, 0) + count
+        by_status[state.value] = by_status.get(state.value, 0) + count
+        assessed += amount
+        if state in (FineStatus.unpaid, FineStatus.partial):
+            outstanding += balance
+        elif state == FineStatus.waived:
+            # Legacy and bulk waivers close the fine without crediting amount_paid.
+            waived += balance
+
+    # The approval workflow credits amount_paid, including for partial waivers.
+    waived += await db.scalar(
+        select(func.sum(FineWaiver.amount_waived)).where(
+            FineWaiver.status == FineWaiverStatus.waived
+        )
+    ) or Decimal("0.00")
+    # Only settled payment records are receipts. A check must clear first.
+    collected = await db.scalar(
+        select(func.sum(FinePaymentHistory.amount)).where(
+            FinePaymentHistory.payment_method.notin_(
+                [PaymentMethod.waiver, PaymentMethod.reading_minutes]
+            ),
+            or_(
+                FinePaymentHistory.payment_method != PaymentMethod.check,
+                FinePaymentHistory.check_clearance_status == CheckClearanceStatus.cleared,
+            ),
+        )
+    ) or Decimal("0.00")
+    return StaffFineOverview(
+        total_outstanding=outstanding,
+        total_collected=collected,
+        total_waived=waived,
+        collection_rate=round(collected * 100 / assessed, 2) if assessed else 0,
+        fines_by_type=by_type,
+        fines_by_status=by_status,
+    )
 
 
 @router.post("/fines", response_model=FineResponse, status_code=status.HTTP_201_CREATED)
@@ -790,6 +853,11 @@ async def record_payment(
         notes=payment_data.notes,
         receipt_number=receipt_number,
         processed_by_id=staff_user.id,
+        check_clearance_status=(
+            CheckClearanceStatus.pending
+            if payment_data.payment_method == PaymentMethod.check
+            else None
+        ),
     )
     db.add(payment_record)
 

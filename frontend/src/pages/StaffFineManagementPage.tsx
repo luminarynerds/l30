@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
@@ -14,11 +15,11 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import type {
-  Fine, FineType, PaymentMethod, PendingCheck,
-  PaymentPlan, FineAnalytics,
+  Fine, FineType, PaymentMethod, PaymentPlan,
 } from "../api/fines-api"
 import * as finesApi from "../api/fines-api"
-import { useTranslation, getCurrentLocale } from '@/i18n'
+import { useTranslation } from '@/i18n'
+import { formatCurrency, formatDate } from '@/utils/format-utils'
 import { clean } from '@/lib/utils'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
@@ -64,7 +65,6 @@ const PAYMENT_METHOD_LABELS: Record<string, string> = {
   card: "Card",
   check: "Check",
   online: "Online",
-  waiver: "Waiver",
   reading_minutes: "Reading Minutes",
   other: "Other",
 }
@@ -78,42 +78,50 @@ function fineTypeIcon(type: FineType) {
   }
 }
 
-function formatCurrency(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`
-}
+const PAGE_SIZE = 50
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric", year: "numeric" })
+function LoadError({ message, retry }: { message: string; retry: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <div role="alert" className="flex items-center justify-center gap-3 py-8">
+      {message}
+      <button onClick={retry} className="underline underline-offset-2">{t('common.retry')}</button>
+    </div>
+  )
 }
 
 // ============ Active Fines Tab ============
 
 function ActiveFinesTab({ token }: { token: string }) {
   const { t } = useTranslation();
-  const [fines, setFines] = useState<Fine[]>([])
-  const [loading, setLoading] = useState(true)
+  const { user } = useAuth()
+  const [offset, setOffset] = useState(0)
   const [statusFilter, setStatusFilter] = useState<string>("")
   const [typeFilter, setTypeFilter] = useState<string>("")
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [payModal, setPayModal] = useState<Fine | null>(null)
   const [waiveModal, setWaiveModal] = useState<Fine | null>(null)
 
-  const loadFines = useCallback(async () => {
-    setLoading(true)
-    try {
-      const result = await finesApi.getFines(token, clean({
-        status: statusFilter || undefined,
-        fine_type: typeFilter || undefined,
-      }))
-      setFines(result.fines || [])
-    } catch (e: unknown) {
-      toast.error((e instanceof Error ? e.message : null) || "Failed to load fines")
-    } finally {
-      setLoading(false)
-    }
-  }, [token, statusFilter, typeFilter])
+  const { data, isFetching, isError, refetch } = useQuery({
+    queryKey: ['staff-fines', user?.id, statusFilter, typeFilter, offset],
+    queryFn: () => finesApi.getFines(token, clean({
+      status: statusFilter || undefined, fine_type: typeFilter || undefined, offset, limit: PAGE_SIZE,
+    })),
+    gcTime: 0,
+    retry: false,
+  })
+  const fines: Fine[] = data?.fines ?? []
+  const total = data?.total_count ?? 0
 
-  useEffect(() => { loadFines() }, [loadFines])
+  const changePage = (next: number) => {
+    setSelected(new Set())
+    setOffset(next)
+  }
+
+  const loadFines = () => {
+    setSelected(new Set())
+    void refetch()
+  }
 
   const toggleSelect = (id: number) => {
     setSelected(prev => {
@@ -138,8 +146,9 @@ function ActiveFinesTab({ token }: { token: string }) {
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 text-earth-600" />
           <select
+            aria-label={t('staffFineManagement.fineStatus')}
             value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
+            onChange={e => { setStatusFilter(e.target.value); changePage(0) }}
             className="text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70"
           >
             <option value="">All Statuses</option>
@@ -150,8 +159,9 @@ function ActiveFinesTab({ token }: { token: string }) {
           </select>
         </div>
         <select
+          aria-label={t('staffFineManagement.fineType')}
           value={typeFilter}
-          onChange={e => setTypeFilter(e.target.value)}
+          onChange={e => { setTypeFilter(e.target.value); changePage(0) }}
           className="text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70"
         >
           <option value="">All Types</option>
@@ -168,10 +178,12 @@ function ActiveFinesTab({ token }: { token: string }) {
       </div>
 
       {/* Table */}
-      {loading ? (
+      {isFetching ? (
         <div className="flex justify-center py-12">
           <Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" />
         </div>
+      ) : isError ? (
+        <LoadError message={t('staffFineManagement.finesUnavailable')} retry={loadFines} />
       ) : fines.length === 0 ? (
         <div className="text-center py-12 text-earth-600">
           <DollarSign className="h-12 w-12 mx-auto mb-3 opacity-30" />
@@ -274,6 +286,18 @@ function ActiveFinesTab({ token }: { token: string }) {
         </div>
       )}
 
+      {!isFetching && !isError && (offset > 0 || total > PAGE_SIZE) && (
+        <nav aria-label={t('staffFineManagement.finePages')} className="flex items-center justify-end gap-4 text-sm mt-4">
+          <button className="py-2 underline disabled:opacity-50" disabled={offset === 0} onClick={() => changePage(Math.max(0, offset - PAGE_SIZE))}>
+            {t('common.previous')}
+          </button>
+          <span aria-live="polite">{fines.length ? `${offset + 1}–${offset + fines.length} / ${total}` : total}</span>
+          <button className="py-2 underline disabled:opacity-50" disabled={offset + PAGE_SIZE >= total} onClick={() => changePage(offset + PAGE_SIZE)}>
+            {t('common.next')}
+          </button>
+        </nav>
+      )}
+
       {/* Pay Modal */}
       {payModal && (
         <PaymentModal
@@ -303,29 +327,32 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
   fine: Fine; token: string; onClose: () => void; onSuccess: () => void
 }) {
   const { t } = useTranslation()
-  const [amount, setAmount] = useState(String((fine.balance / 100).toFixed(2)))
+  const [amount, setAmount] = useState(fine.balance.toFixed(2))
   const [method, setMethod] = useState<PaymentMethod>("cash")
   const [submitting, setSubmitting] = useState(false)
-  const isPartial = parseFloat(amount) * 100 < fine.balance
+  // The API and the input both use dollars. Reject fractional cents before submitting.
+  const dollars = /^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(amount) ? Number(amount) : 0
+  const isPartial = dollars > 0 && dollars < fine.balance
 
   const handleSubmit = async () => {
-    const cents = Math.round(parseFloat(amount) * 100)
-    if (isNaN(cents) || cents <= 0) {
+    if (!Number.isFinite(dollars) || dollars <= 0) {
       toast.error(t('staffFineManagement.enterAValidAmount'))
       return
     }
-    if (cents > fine.balance) {
+    if (dollars > fine.balance) {
       toast.error(t('toast.staffFineManagement.amountExceedsBalance'))
       return
     }
     setSubmitting(true)
     try {
       if (isPartial) {
-        await finesApi.partialPayment(token, fine.id, { amount: cents, payment_method: method })
+        await finesApi.partialPayment(token, fine.id, { amount: dollars, payment_method: method })
       } else {
-        await finesApi.payFine(token, fine.id, { amount: cents, payment_method: method })
+        await finesApi.payFine(token, fine.id, { amount: dollars, payment_method: method })
       }
-      toast.success(isPartial ? "Partial payment recorded" : "Payment recorded")
+      toast.success(method === 'check'
+        ? t('staffFineManagement.checkPending')
+        : isPartial ? "Partial payment recorded" : "Payment recorded")
       onSuccess()
     } catch (e: unknown) {
       toast.error((e instanceof Error ? e.message : null) || "Payment failed")
@@ -335,7 +362,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
   }
 
   return (
-    <ModalBackdrop onClose={onClose} title="Record Payment">
+    <ModalBackdrop dismissible={!submitting} onClose={onClose} title="Record Payment">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
         <h3 className="font-serif text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Record Payment</h3>
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
@@ -344,12 +371,12 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Amount ($)</label>
-            <input
+            <label htmlFor="fine-amount" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Amount ($)</label>
+            <input id="fine-amount"
               type="number"
               step="0.01"
               min="0.01"
-              max={(fine.balance / 100).toFixed(2)}
+              max={fine.balance.toFixed(2)}
               value={amount}
               onChange={e => setAmount(e.target.value)}
               className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-900 text-earth-800 dark:text-earth-100"
@@ -360,8 +387,8 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Payment Method</label>
-            <select
+            <label htmlFor="fine-method" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Payment Method</label>
+            <select id="fine-method"
               value={method}
               onChange={e => setMethod(e.target.value as PaymentMethod)}
               className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-900 text-earth-800 dark:text-earth-100"
@@ -374,7 +401,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
         </div>
 
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
+          <button disabled={submitting} onClick={onClose} className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
             Cancel
           </button>
           <button
@@ -407,8 +434,10 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
     }
     setSubmitting(true)
     try {
-      await finesApi.waiveFine(token, fine.id, reason.trim())
-      toast.success(t('toast.staffFineManagement.fineWaived'))
+      const waiver = await finesApi.waiveFine(token, fine.id, reason.trim())
+      if (waiver.status === 'waived') toast.success(t('toast.staffFineManagement.fineWaived'))
+      else if (waiver.status === 'pending_approval') toast.success(t('staffFineManagement.waiverPending'))
+      else toast.error(t('staffFineManagement.waiverNotApplied'))
       onSuccess()
     } catch (e: unknown) {
       toast.error((e instanceof Error ? e.message : null) || "Waive failed")
@@ -418,7 +447,7 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
   }
 
   return (
-    <ModalBackdrop onClose={onClose} title="Waive Fine" role="alertdialog">
+    <ModalBackdrop dismissible={!submitting} onClose={onClose} title="Waive Fine" role="alertdialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
         <h3 className="font-serif text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Waive Fine</h3>
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
@@ -426,8 +455,8 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
         </p>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Reason (required)</label>
-          <textarea
+          <label htmlFor="fine-reason" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Reason (required)</label>
+          <textarea id="fine-reason"
             value={reason}
             onChange={e => setReason(e.target.value)}
             rows={3}
@@ -437,7 +466,7 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
         </div>
 
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
+          <button disabled={submitting} onClick={onClose} className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
             Cancel
           </button>
           <button
@@ -476,7 +505,7 @@ function PaymentPlansTab({ token }: { token: string }) {
           <h3 className="font-serif font-semibold text-earth-800 dark:text-earth-100">Payment Plans</h3>
         </div>
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
-          Search for a patron to view or create payment plans. Payment plans allow patrons to pay off large fines in installments.
+          {t('staffFineManagement.findPlan')}
         </p>
 
         <PatronPlanSearch token={token} />
@@ -491,18 +520,22 @@ function PatronPlanSearch({ token }: { token: string }) {
   const [plan, setPlan] = useState<PaymentPlan | null>(null)
   const [loading, setLoading] = useState(false)
   const [notFound, setNotFound] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const search = async () => {
-    const id = parseInt(patronId)
-    if (isNaN(id)) { toast.error(t('staffFineManagement.enterAValidPatronId')); return }
+    if (loading) return
+    const id = Number(patronId)
+    if (!Number.isSafeInteger(id) || id < 1) { toast.error(t('staffFineManagement.enterAValidPatronId')); return }
     setLoading(true)
     setNotFound(false)
+    setFailed(false)
     setPlan(null)
     try {
       const result = await finesApi.getPaymentPlan(token, id)
       setPlan(result)
+      setNotFound(result === null)
     } catch {
-      setNotFound(true)
+      setFailed(true)
     } finally {
       setLoading(false)
     }
@@ -514,7 +547,9 @@ function PatronPlanSearch({ token }: { token: string }) {
         <input
           type="number"
           value={patronId}
-          onChange={e => setPatronId(e.target.value)}
+          disabled={loading}
+          aria-label={t('placeholder.staffFineManagement.patronId')}
+          onChange={e => { setPatronId(e.target.value); setPlan(null); setFailed(false); setNotFound(false) }}
           placeholder={t('placeholder.staffFineManagement.patronId')}
           className="border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-900 text-earth-800 dark:text-earth-100 w-40"
           onKeyDown={e => e.key === "Enter" && search()}
@@ -529,6 +564,7 @@ function PatronPlanSearch({ token }: { token: string }) {
         </button>
       </div>
 
+      {failed && <LoadError message={t('staffFineManagement.planUnavailable')} retry={search} />}
       {notFound && (
         <p className="text-sm text-earth-600">{t('staffFineManagement.noActivePaymentPlanFound')}</p>
       )}
@@ -537,7 +573,7 @@ function PatronPlanSearch({ token }: { token: string }) {
         <div className="bg-earth-50 dark:bg-earth-900/50 rounded-xl p-4 space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium text-earth-800 dark:text-earth-100">{plan.patron_name || `Patron #${plan.user_id}`}</p>
+              <p className="font-medium text-earth-800 dark:text-earth-100">{`Patron #${plan.user_id}`}</p>
               <span className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${PLAN_STATUS_COLORS[plan.status] || ""}`}>
                 {plan.status}
               </span>
@@ -586,44 +622,34 @@ function PatronPlanSearch({ token }: { token: string }) {
 
 function PendingChecksTab({ token }: { token: string }) {
   const { t } = useTranslation();
-  const [checks, setChecks] = useState<PendingCheck[]>([])
-  const [loading, setLoading] = useState(true)
+  const { user } = useAuth()
+  const [saving, setSaving] = useState(false)
+  const { data, isFetching, isError, refetch } = useQuery({
+    queryKey: ['staff-pending-checks', user?.id],
+    queryFn: () => finesApi.getPendingChecks(token),
+    retry: false,
+    gcTime: 0,
+  })
 
-  const loadChecks = useCallback(async () => {
-    setLoading(true)
+  const resolveCheck = async (paymentId: number, action: 'cleared' | 'bounced') => {
+    setSaving(true)
     try {
-      const result = await finesApi.getPendingChecks(token)
-      setChecks(result.checks || [])
+      if (action === 'cleared') {
+        await finesApi.markCheckCleared(token, paymentId)
+        toast.success(t('staffFineManagement.checkMarkedAsCleared'))
+      } else {
+        await finesApi.markCheckBounced(token, paymentId)
+        toast.success(t('staffFineManagement.checkMarkedAsBounced'))
+      }
+      await refetch()
     } catch (e: unknown) {
-      toast.error((e instanceof Error ? e.message : null) || "Failed to load pending checks")
+      toast.error(e instanceof Error ? e.message : t('staffFineManagement.checkUpdateFailed'))
     } finally {
-      setLoading(false)
-    }
-  }, [token])
-
-  useEffect(() => { loadChecks() }, [loadChecks])
-
-  const handleClear = async (paymentId: number) => {
-    try {
-      await finesApi.markCheckCleared(token, paymentId)
-      toast.success(t('staffFineManagement.checkMarkedAsCleared'))
-      loadChecks()
-    } catch (e: unknown) {
-      toast.error((e instanceof Error ? e.message : null) || "Failed to clear check")
+      setSaving(false)
     }
   }
 
-  const handleBounce = async (paymentId: number) => {
-    try {
-      await finesApi.markCheckBounced(token, paymentId)
-      toast.success(t('staffFineManagement.checkMarkedAsBounced'))
-      loadChecks()
-    } catch (e: unknown) {
-      toast.error((e instanceof Error ? e.message : null) || "Failed to mark bounced")
-    }
-  }
-
-  if (loading) {
+  if (isFetching) {
     return (
       <div className="flex justify-center py-12">
         <Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" />
@@ -631,6 +657,11 @@ function PendingChecksTab({ token }: { token: string }) {
     )
   }
 
+  if (isError || !Array.isArray(data?.pending_checks)) {
+    return <LoadError message={t('staffFineManagement.checksUnavailable')} retry={refetch} />
+  }
+
+  const checks = data.pending_checks
   if (checks.length === 0) {
     return (
       <div className="text-center py-12 text-earth-600">
@@ -656,35 +687,35 @@ function PendingChecksTab({ token }: { token: string }) {
           </thead>
           <tbody className="divide-y divide-earth-100 dark:divide-earth-700">
             {checks.map(check => (
-              <tr key={check.id} className="hover:bg-earth-50/50 dark:hover:bg-earth-700/30">
-                <td className="p-3 font-mono text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{check.receipt_number}</td>
+              <tr key={check.payment_id} className="hover:bg-earth-50/50 dark:hover:bg-earth-700/30">
+                <td className="p-3 font-mono text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{check.receipt_number ?? "—"}</td>
                 <td className="p-3 font-medium text-earth-800 dark:text-earth-100">{check.patron_name || `Fine #${check.fine_id}`}</td>
-                <td className="p-3 text-right font-mono text-lsc-dark/70 dark:text-lsc-cream/70">{formatCurrency(check.amount)}</td>
+                <td className="p-3 text-right font-mono text-lsc-dark/70 dark:text-lsc-cream/70">{formatCurrency(Number(check.amount))}</td>
                 <td className="p-3">
-                  <span className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${CHECK_STATUS_COLORS[check.check_clearance_status] || ""}`}>
-                    {check.check_clearance_status}
+                  <span className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${CHECK_STATUS_COLORS.pending}`}>
+                    {t('staffFineManagement.pending')}
                   </span>
                 </td>
                 <td className="p-3 text-earth-600 dark:text-earth-400 text-xs">{formatDate(check.created_at)}</td>
                 <td className="p-3">
-                  {check.check_clearance_status === "pending" && (
-                    <div className="flex gap-1">
-                      <button
-                        onClick={() => handleClear(check.id)}
-                        className="p-1.5 rounded-lg hover:bg-status-success-50 dark:hover:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400"
-                        title="Mark Cleared"
-                      >
-                        <CheckCircle className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleBounce(check.id)}
-                        className="p-1.5 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 text-status-danger-600 dark:text-status-danger-400"
-                        title="Mark Bounced"
-                      >
-                        <XCircle className="h-4 w-4" />
-                      </button>
-                    </div>
-                  )}
+                  <div className="flex gap-1">
+                    <button
+                      disabled={saving}
+                      onClick={() => resolveCheck(check.payment_id, 'cleared')}
+                      className="p-1.5 rounded-lg hover:bg-status-success-50 dark:hover:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400"
+                      title="Mark Cleared"
+                    >
+                      <CheckCircle className="h-4 w-4" />
+                    </button>
+                    <button
+                      disabled={saving}
+                      onClick={() => resolveCheck(check.payment_id, 'bounced')}
+                      className="p-1.5 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 text-status-danger-600 dark:text-status-danger-400"
+                      title="Mark Bounced"
+                    >
+                      <XCircle className="h-4 w-4" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -699,41 +730,15 @@ function PendingChecksTab({ token }: { token: string }) {
 
 function AnalyticsTab({ token }: { token: string }) {
   const { t } = useTranslation();
-  const [analytics, setAnalytics] = useState<FineAnalytics | null>(null)
-  const [loading, setLoading] = useState(true)
+  const { user } = useAuth()
+  const { data: analytics, isPending, isError, refetch } = useQuery({
+    queryKey: ['staff-fine-overview', user?.id],
+    queryFn: () => finesApi.getFineOverview(token),
+    retry: false,
+    gcTime: 0,
+  })
 
-  useEffect(() => {
-    // Load aggregate analytics from the fines list
-    (async () => {
-      try {
-        const result = await finesApi.getFines(token)
-        const fines = result.fines || []
-        const analytics: FineAnalytics = {
-          total_outstanding: fines.filter((f: Fine) => f.status === "unpaid" || f.status === "partial").reduce((s: number, f: Fine) => s + f.balance, 0),
-          total_collected: fines.filter((f: Fine) => f.status === "paid" || f.status === "partial").reduce((s: number, f: Fine) => s + f.amount_paid, 0),
-          total_waived: fines.filter((f: Fine) => f.status === "waived").reduce((s: number, f: Fine) => s + f.amount, 0),
-          collection_rate: 0,
-          fines_by_type: {},
-          fines_by_status: {},
-        }
-        const totalOwed = fines.reduce((s: number, f: Fine) => s + f.amount, 0)
-        analytics.collection_rate = totalOwed > 0 ? Math.round((analytics.total_collected / totalOwed) * 100) : 0
-
-        for (const f of fines) {
-          analytics.fines_by_type[f.fine_type] = (analytics.fines_by_type[f.fine_type] || 0) + 1
-          analytics.fines_by_status[f.status] = (analytics.fines_by_status[f.status] || 0) + 1
-        }
-        setAnalytics(analytics)
-      } catch {
-        toast.error(t('staffFineManagement.failedToLoadAnalytics'))
-      } finally {
-        setLoading(false)
-      }
-    })()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
-
-  if (loading) {
+  if (isPending) {
     return (
       <div className="flex justify-center py-12">
         <Loader2 className="motion-safe:animate-spin h-8 w-8 text-lsc-green" />
@@ -741,7 +746,9 @@ function AnalyticsTab({ token }: { token: string }) {
     )
   }
 
-  if (!analytics) return null
+  if (isError || !analytics) {
+    return <LoadError message={t('staffFineManagement.failedToLoadAnalytics')} retry={refetch} />
+  }
 
   const statCards = [
     { label: "Outstanding", value: formatCurrency(analytics.total_outstanding), icon: DollarSign, color: "text-status-danger-500" },
@@ -768,6 +775,8 @@ function AnalyticsTab({ token }: { token: string }) {
           </div>
         ))}
       </div>
+
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffFineManagement.overviewScope')}</p>
 
       {/* Breakdowns */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

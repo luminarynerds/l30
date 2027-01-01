@@ -21,29 +21,13 @@ export type PaymentMethod = components['schemas']['PaymentMethod'];
 export type CheckClearanceStatus = 'pending' | 'cleared' | 'bounced'
 export type PaymentPlanStatus = components['schemas']['PaymentPlanStatus'];
 export type PaymentPlanFrequency = components['schemas']['PaymentPlanFrequency'];
-export interface Fine {
-  id: number
-  user_id: number
-  patron_name?: string
-  checkout_id: number | null
+// The server serializes MoneyDecimal fields as dollar amounts.
+export type Fine = components['schemas']['FineResponse'] & {
   item_title?: string
-  fine_type: FineType
-  status: FineStatus
-  amount: number
-  amount_paid: number
-  balance: number
-  description?: string
-  created_at: string
-  paid_at: string | null
-  waived_at: string | null
-  waived_by_name?: string
   waive_reason?: string
 }
-
-export interface FineListResponse {
-  fines: Fine[]
-  total: number
-}
+export type FineListResponse = components['schemas']['FineListResponse']
+export type FineWaiverResponse = components['schemas']['FineWaiverResponse']
 
 export interface Payment {
   id: number
@@ -57,41 +41,17 @@ export interface Payment {
 }
 
 export interface PendingCheck {
-  id: number
+  payment_id: number
   fine_id: number
-  patron_name?: string
-  item_title?: string
-  amount: number
-  payment_method: string
-  receipt_number: string
-  check_clearance_status: CheckClearanceStatus
-  created_at: string
+  patron_id: number | null
+  patron_name: string | null
+  amount: string
+  receipt_number: string | null
+  created_at: string | null
 }
 
-export interface PaymentPlan {
-  id: number
-  user_id: number
-  patron_name?: string
-  total_amount: number
-  installment_amount: number
-  frequency: PaymentPlanFrequency
-  status: PaymentPlanStatus
-  amount_paid: number
-  payments_made: number
-  start_date: string
-  next_payment_date: string | null
-  remaining_balance: number
-  progress_percentage: number
-}
-
-export interface FineAnalytics {
-  total_outstanding: number
-  total_collected: number
-  total_waived: number
-  collection_rate: number
-  fines_by_type: Record<string, number>
-  fines_by_status: Record<string, number>
-}
+export type PaymentPlan = components['schemas']['PaymentPlanResponse']
+export type FineAnalytics = components['schemas']['StaffFineOverview']
 
 export interface Receipt {
   receipt_number: string
@@ -123,15 +83,21 @@ async function apiFetch<T>(token: string, endpoint: string, options: RequestInit
 
 export function getFines(
   token: string,
-  params: { status?: string; fine_type?: string; unpaid_only?: boolean; patron_id?: number } = {}
+  params: { status?: string; fine_type?: string; unpaid_only?: boolean; patron_id?: number; offset?: number; limit?: number } = {}
 ): Promise<FineListResponse> {
   const sp = new URLSearchParams()
   if (params.status) sp.set('status', params.status)
   if (params.fine_type) sp.set('fine_type', params.fine_type)
   if (params.unpaid_only) sp.set('unpaid_only', 'true')
   if (params.patron_id) sp.set('patron_id', String(params.patron_id))
+  if (params.offset) sp.set('offset', String(params.offset))
+  if (params.limit) sp.set('limit', String(params.limit))
   const q = sp.toString()
   return apiFetch<FineListResponse>(token, `/fines${q ? `?${q}` : ''}`)
+}
+
+export function getFineOverview(token: string): Promise<FineAnalytics> {
+  return apiFetch(token, '/fines/overview')
 }
 
 export function createFine(
@@ -141,15 +107,15 @@ export function createFine(
   return apiFetch<Fine>(token, '/fines', { method: 'POST', body: JSON.stringify(data) })
 }
 
-export function waiveFine(token: string, fineId: number, reason: string): Promise<Fine> {
-  return apiFetch<Fine>(token, `/fines/${fineId}/waive`, { method: 'POST', body: JSON.stringify({ reason }) })
+export function waiveFine(token: string, fineId: number, reason: string): Promise<FineWaiverResponse> {
+  return apiFetch<FineWaiverResponse>(token, `/fines/${fineId}/waive`, { method: 'POST', body: JSON.stringify({ reason }) })
 }
 
 export function payFine(
   token: string,
   fineId: number,
   data: { amount: number; payment_method: PaymentMethod }
-): Promise<{ fine: Fine; receipt_number: string }> {
+): Promise<Fine> {
   return apiFetch(token, `/fines/${fineId}/pay`, { method: 'POST', body: JSON.stringify(data) })
 }
 
@@ -157,7 +123,7 @@ export function partialPayment(
   token: string,
   fineId: number,
   data: { amount: number; payment_method: PaymentMethod }
-): Promise<{ fine: Fine; receipt_number: string }> {
+): Promise<components['schemas']['PartialPaymentResponse']> {
   return apiFetch(token, `/fines/${fineId}/partial-payment`, { method: 'POST', body: JSON.stringify(data) })
 }
 
@@ -169,8 +135,8 @@ export function getPatronFineHistory(token: string, patronId: number): Promise<{
   return apiFetch(token, `/patrons/${patronId}/fines/history`)
 }
 
-export function getPatronAnalytics(token: string, patronId: number): Promise<FineAnalytics> {
-  return apiFetch<FineAnalytics>(token, `/patrons/${patronId}/fines/analytics`)
+export function getPatronAnalytics(token: string, patronId: number): Promise<components['schemas']['FineAnalyticsResponse']> {
+  return apiFetch(token, `/patrons/${patronId}/fines/analytics`)
 }
 
 export function getPatronPayments(token: string, patronId: number): Promise<{ payments: Payment[] }> {
@@ -188,18 +154,18 @@ export function createPaymentPlan(
   })
 }
 
-export function getPaymentPlan(token: string, patronId: number): Promise<PaymentPlan> {
+export function getPaymentPlan(token: string, patronId: number): Promise<PaymentPlan | null> {
   return apiFetch<PaymentPlan>(token, `/patrons/${patronId}/payment-plan`)
 }
 
-export function getPendingChecks(token: string): Promise<{ checks: PendingCheck[] }> {
+export function getPendingChecks(token: string): Promise<{ pending_checks: PendingCheck[]; total: number }> {
   return apiFetch(token, '/payments/pending-checks')
 }
 
-export function markCheckCleared(token: string, paymentId: number): Promise<Payment> {
-  return apiFetch<Payment>(token, `/payments/${paymentId}/check-cleared`, { method: 'POST', body: '{}' })
+export function markCheckCleared(token: string, paymentId: number): Promise<{ payment_id: number; message: string }> {
+  return apiFetch(token, `/payments/${paymentId}/check-cleared`, { method: 'POST', body: '{}' })
 }
 
-export function markCheckBounced(token: string, paymentId: number): Promise<Payment> {
-  return apiFetch<Payment>(token, `/payments/${paymentId}/check-bounced`, { method: 'POST', body: '{}' })
+export function markCheckBounced(token: string, paymentId: number): Promise<{ payment_id: number; message: string }> {
+  return apiFetch(token, `/payments/${paymentId}/check-bounced`, { method: 'POST', body: '{}' })
 }

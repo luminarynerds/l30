@@ -61428,6 +61428,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/fines/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Fine Overview
+         * @description Summarize all fines without transferring every patron's record to the browser.
+         */
+        get: operations["get_fine_overview_api_v1_staff_fines_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/fines/patron/{patron_id}/detail": {
         parameters: {
             query?: never;
@@ -143493,6 +143513,25 @@ export interface components {
         StaffExtendRequest: {
             /** Extra Minutes */
             extra_minutes: number;
+        };
+        /** StaffFineOverview */
+        StaffFineOverview: {
+            /** Collection Rate */
+            collection_rate: number;
+            /** Fines By Status */
+            fines_by_status: {
+                [key: string]: number;
+            };
+            /** Fines By Type */
+            fines_by_type: {
+                [key: string]: number;
+            };
+            /** Total Collected */
+            total_collected: number;
+            /** Total Outstanding */
+            total_outstanding: number;
+            /** Total Waived */
+            total_waived: number;
         };
         /** StaffIncidentListItem */
         StaffIncidentListItem: {
@@ -268871,6 +268910,8 @@ export interface operations {
                 patron_id?: number | null;
                 /** @description Filter by fine status */
                 status?: components["schemas"]["FineStatus"] | null;
+                /** @description Filter by fine type */
+                fine_type?: components["schemas"]["FineType"] | null;
                 /** @description Show only unpaid fines */
                 unpaid_only?: boolean;
                 limit?: number;
@@ -268931,6 +268972,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_fine_overview_api_v1_staff_fines_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffFineOverview"];
                 };
             };
         };

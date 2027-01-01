@@ -126,6 +126,15 @@ class FineListResponse(BaseModel):
     total_unpaid: MoneyDecimal
 
 
+class StaffFineOverview(BaseModel):
+    total_outstanding: MoneyDecimal
+    total_collected: MoneyDecimal
+    total_waived: MoneyDecimal
+    collection_rate: float
+    fines_by_type: dict[str, int]
+    fines_by_status: dict[str, int]
+
+
 class PatronFineResponse(BaseModel):
     id: int
     fine_type: FineType
