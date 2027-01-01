@@ -38,6 +38,8 @@ test('catalog rows fit narrow screens with larger type and keep both actions rea
   await expect(rows).toHaveCount(results.length)
   await page.evaluate(() => document.fonts.ready)
 
+  const header = page.locator('header').first()
+  const headerColor = await header.evaluate(el => getComputedStyle(el).backgroundColor)
   const filters = page.getByRole('button', { name: 'Show filters' })
   await page.getByRole('button', { name: 'Keyboard shortcuts', exact: true }).focus()
   await page.keyboard.press('Tab')
@@ -58,6 +60,11 @@ test('catalog rows fit narrow screens with larger type and keep both actions rea
     await row.getByRole('button', { name: 'Read item description aloud' }).click({ trial: true })
     await row.getByRole('button', { name: 'Sign in to place hold' }).click({ trial: true })
   }
+
+  // Scrolling back should reveal the same solid surface behind the wordmark.
+  await page.evaluate(() => window.scrollBy({ top: -200, behavior: 'instant' }))
+  await expect(header).toBeInViewport()
+  await expect(header).toHaveCSS('background-color', headerColor)
 })
 
 test('restoring mobile filters on desktop leaves the catalog scrollable', async ({ page }) => {

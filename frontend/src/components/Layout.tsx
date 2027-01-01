@@ -415,10 +415,8 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       >
         <header
           className={clsx(
-            'relative text-lsc-dark dark:text-lsc-cream',
-            isSticky
-              ? 'bg-lsc-white/95 dark:bg-earth-950/95 backdrop-blur-[12px] shadow-soft-lg border-b border-lsc-border dark:border-earth-700'
-              : 'bg-lsc-white dark:bg-earth-950 border-b border-lsc-border dark:border-earth-700'
+            'relative bg-lsc-white dark:bg-earth-950 text-lsc-dark dark:text-lsc-cream border-b border-lsc-border dark:border-earth-700',
+            isSticky && 'shadow-soft-lg',
           )}
         >
           {/* Navigation progress indicator */}
