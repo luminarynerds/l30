@@ -203,7 +203,6 @@ class PrintJob(Base):
     __table_args__ = (
         Index("ix_print_jobs_user_status", "user_id", "status"),
         Index("ix_print_jobs_printer_status", "printer_id", "status"),
-        Index("ix_print_jobs_submitted_at", "submitted_at"),
         Index("ix_print_jobs_release_code", "release_code"),
     )
 

@@ -181,10 +181,7 @@ class ProgramTemplate(Base, TimestampMixin):
         "TemplateMarketingMilestone", back_populates="template", cascade="all, delete-orphan"
     )
 
-    __table_args__ = (
-        Index("ix_program_templates_category", "category"),
-        Index("ix_program_templates_active", "is_active"),
-    )
+    __table_args__ = (Index("ix_program_templates_active", "is_active"),)
 
 
 class TemplateBudgetItem(Base):

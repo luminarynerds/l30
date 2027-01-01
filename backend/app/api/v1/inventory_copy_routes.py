@@ -73,7 +73,12 @@ async def list_copies(
     total = total_result.scalar() or 0
 
     offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(ItemCopy.created_at.desc())
+    # Bulk imports can give every copy the same timestamp.
+    query = (
+        query.order_by(ItemCopy.created_at.desc(), ItemCopy.id.desc())
+        .offset(offset)
+        .limit(per_page)
+    )
 
     result = await db.execute(query)
     copies = result.scalars().all()

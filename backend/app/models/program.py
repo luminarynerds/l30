@@ -158,7 +158,6 @@ class Program(Base, TimestampMixin):
     __table_args__ = (
         Index("ix_programs_date_audience", "program_date", "audience"),
         Index("ix_programs_date_branch", "program_date", "branch_id"),
-        Index("ix_programs_status", "status"),
     )
 
 

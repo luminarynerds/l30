@@ -9,7 +9,7 @@ from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.circulation import Checkout
 from ..models.reading import ReadingLogEntry, ReadingRegistration
-from ..models.user import RefreshToken, User, UserRole
+from ..models.user import RefreshToken, User, UserRole, email_match_clause
 from ..models.database_subscription import DatabaseAccessLog
 from app.services.data_retention_rules_service import (
     ACCESS_LOG_RETENTION_DAYS,
@@ -29,7 +29,7 @@ ANONYMIZED_PATRON_EMAIL = "anonymized-patron@system.local"
 
 
 async def get_or_create_anonymized_patron(db: AsyncSession) -> int:
-    result = await db.execute(select(User.id).where(User.email == ANONYMIZED_PATRON_EMAIL))
+    result = await db.execute(select(User.id).where(email_match_clause(ANONYMIZED_PATRON_EMAIL)))
     anon_id = result.scalar_one_or_none()
     if anon_id is not None:
         return anon_id

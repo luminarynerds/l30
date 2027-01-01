@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import and_, func, select
 
+from ...core.config import get_settings
 from ...core.database import AsyncSessionLocal
 from ...core.logging import get_logger
 from ...models.job_failure import JobExecutionLog
@@ -36,6 +37,11 @@ async def check_and_catchup_daily_jobs() -> dict:
 
     async with AsyncSessionLocal() as db:
         for job_id in DAILY_JOBS_TO_CATCHUP.keys():
+            # Match the condition used when registering overdue notifications.
+            if job_id == "daily_overdue_notifications" and not get_settings().resend_api_key:
+                skipped_jobs.append(job_id)
+                job_details[job_id] = {"action": "skipped (email disabled)"}
+                continue
             # Find the most recent successful execution
             stmt = select(func.max(JobExecutionLog.started_at)).where(
                 and_(

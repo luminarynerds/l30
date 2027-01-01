@@ -337,10 +337,7 @@ class AnnualReport(Base):
     last_modified_by = relationship("User", foreign_keys=[last_modified_by_id])
     validated_by = relationship("User", foreign_keys=[validated_by_id])
 
-    __table_args__ = (
-        Index("ix_annual_reports_fiscal_year_state", "fiscal_year", "state_code"),
-        Index("ix_annual_reports_status", "status"),
-    )
+    __table_args__ = (Index("ix_annual_reports_fiscal_year_state", "fiscal_year", "state_code"),)
 
 
 class AnnualReportValidationRule(Base):
