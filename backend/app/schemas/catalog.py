@@ -220,16 +220,18 @@ class MultiPartSetResponse(MultiPartSetBase):
 # Statuses where a patron-placed hold would be meaningless or misleading.
 # Holds on these are blocked both at the UX layer (available_for_hold signal)
 # and server-side at the /holds POST endpoint (422 ITEM_NOT_HOLDABLE).
-NON_HOLDABLE_STATUSES: frozenset[ItemStatus] = frozenset({
-    ItemStatus.lost,
-    ItemStatus.lost_by_patron,
-    ItemStatus.lost_in_transit,
-    ItemStatus.withdrawn,
-    ItemStatus.damaged_withdrawn,
-    ItemStatus.missing,
-    ItemStatus.reference,
-    ItemStatus.restricted,
-})
+NON_HOLDABLE_STATUSES: frozenset[ItemStatus] = frozenset(
+    {
+        ItemStatus.lost,
+        ItemStatus.lost_by_patron,
+        ItemStatus.lost_in_transit,
+        ItemStatus.withdrawn,
+        ItemStatus.damaged_withdrawn,
+        ItemStatus.missing,
+        ItemStatus.reference,
+        ItemStatus.restricted,
+    }
+)
 
 
 class CatalogItemResponse(CatalogItemBase):
@@ -295,7 +297,9 @@ class SeriesReadingOrderResponse(BaseModel):
     """
 
     series_name: str
-    total_held: int = Field(..., ge=0, description="How many titles in this series we hold (NOT the series length)")
+    total_held: int = Field(
+        ..., ge=0, description="How many titles in this series we hold (NOT the series length)"
+    )
     current_position: int | None = None
     prev_id: int | None = None
     next_id: int | None = None
@@ -330,12 +334,25 @@ class FacetGroup(BaseModel):
 class SearchFacets(BaseModel):
     item_type: list[FacetValue] = Field(default_factory=list, description="Counts by item type")
     status: list[FacetValue] = Field(default_factory=list, description="Counts by status")
-    publication_year: list[FacetValue] = Field(default_factory=list, description="Counts by publication year")
+    publication_year: list[FacetValue] = Field(
+        default_factory=list, description="Counts by publication year"
+    )
     location: list[FacetValue] = Field(default_factory=list, description="Counts by location")
-    subject: list[FacetValue] = Field(default_factory=list, description="Counts by subject label (via catalog_item_subjects join)")
-    language: list[FacetValue] = Field(default_factory=list, description="Counts by BIBFRAME work language (ISO 639-2/B code; items without a BIBFRAME work omitted)")
-    author: list[FacetValue] = Field(default_factory=list, description="Counts by author (exact-match against CatalogItem.author; NULL/empty excluded)")
-    series: list[FacetValue] = Field(default_factory=list, description="Counts by series_name (exact-match against CatalogItem.series_name; NULL/empty excluded)")
+    subject: list[FacetValue] = Field(
+        default_factory=list, description="Counts by subject label (via catalog_item_subjects join)"
+    )
+    language: list[FacetValue] = Field(
+        default_factory=list,
+        description="Counts by BIBFRAME work language (ISO 639-2/B code; items without a BIBFRAME work omitted)",
+    )
+    author: list[FacetValue] = Field(
+        default_factory=list,
+        description="Counts by author (exact-match against CatalogItem.author; NULL/empty excluded)",
+    )
+    series: list[FacetValue] = Field(
+        default_factory=list,
+        description="Counts by series_name (exact-match against CatalogItem.series_name; NULL/empty excluded)",
+    )
 
 
 # ============================================================================
@@ -349,7 +366,9 @@ class CatalogPaginatedResponse(BaseModel):
     page: int = Field(..., ge=1, description="Current page number")
     per_page: int = Field(..., ge=1, description="Items per page")
     pages: int = Field(..., ge=0, description="Total number of pages")
-    facets: Optional[SearchFacets] = Field(None, description="Facet counts for search result filtering")
+    facets: Optional[SearchFacets] = Field(
+        None, description="Facet counts for search result filtering"
+    )
     query_was_all_stopwords: bool = Field(
         False,
         description=(
@@ -434,7 +453,9 @@ class CatalogNewArrivalsResponse(CatalogPaginatedResponse):
 
 
 class CatalogRandomResponse(BaseModel):
-    item: CatalogItemResponse | None = Field(None, description="Random catalog item, or null if nothing matches")
+    item: CatalogItemResponse | None = Field(
+        None, description="Random catalog item, or null if nothing matches"
+    )
 
     model_config = {
         "json_schema_extra": {
@@ -482,7 +503,9 @@ class CatalogImageUploadResponse(BaseModel):
 
 
 class CatalogImageReorderRequest(StrictInputSchema):
-    image_ids: list[int] = Field(..., min_length=1, description="Image IDs in desired display order")
+    image_ids: list[int] = Field(
+        ..., min_length=1, description="Image IDs in desired display order"
+    )
 
 
 class CatalogItemStaffResponse(CatalogItemResponse):
@@ -537,7 +560,9 @@ class CoverStatsResponse(BaseModel):
     with_covers: int = Field(..., ge=0, description="Items with cover images")
     without_covers: int = Field(..., ge=0, description="Items without cover images")
     with_isbn_no_cover: int = Field(..., ge=0, description="Items with ISBN but no cover")
-    coverage_percent: float = Field(..., ge=0, le=100, description="Percentage of items with covers")
+    coverage_percent: float = Field(
+        ..., ge=0, le=100, description="Percentage of items with covers"
+    )
 
     model_config = {
         "json_schema_extra": {
@@ -577,7 +602,9 @@ class DuplicateCheckRequest(StrictInputSchema):
 
 class DuplicateCheckResponse(BaseModel):
     has_duplicates: bool = Field(..., description="Whether potential duplicates were found")
-    duplicates: list[DuplicateCandidate] = Field(default_factory=list, description="List of potential duplicates")
+    duplicates: list[DuplicateCandidate] = Field(
+        default_factory=list, description="List of potential duplicates"
+    )
     message: str | None = Field(None, description="Human-readable message")
 
     model_config = {
@@ -625,7 +652,9 @@ class SuggestionItem(BaseModel):
 
 
 class SuggestResponse(BaseModel):
-    suggestions: list[SuggestionItem] = Field(default_factory=list, description="List of suggestions")
+    suggestions: list[SuggestionItem] = Field(
+        default_factory=list, description="List of suggestions"
+    )
 
     model_config = {
         "json_schema_extra": {

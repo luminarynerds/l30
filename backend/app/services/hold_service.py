@@ -35,22 +35,26 @@ async def free_copy_count(item: CatalogItem, db: AsyncSession) -> int:
     that were never inventoried) circulate as ONE virtual copy, so they
     are still loan-gated like the single physical thing they are.
     """
-    total_copies = (await db.execute(
-        select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
-    )).scalar() or 0
+    total_copies = (
+        await db.execute(select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id))
+    ).scalar() or 0
     circulating_copies = total_copies or 1
-    active_loans = (await db.execute(
-        select(func.count(Checkout.id)).where(
-            Checkout.item_id == item.id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+    active_loans = (
+        await db.execute(
+            select(func.count(Checkout.id)).where(
+                Checkout.item_id == item.id,
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            )
         )
-    )).scalar() or 0
-    ready_holds = (await db.execute(
-        select(func.count(Hold.id)).where(
-            Hold.item_id == item.id,
-            Hold.status == HoldStatus.ready,
+    ).scalar() or 0
+    ready_holds = (
+        await db.execute(
+            select(func.count(Hold.id)).where(
+                Hold.item_id == item.id,
+                Hold.status == HoldStatus.ready,
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
     return circulating_copies - active_loans - ready_holds
 
 
@@ -64,23 +68,27 @@ async def recompute_title_availability(item: CatalogItem | None, db: AsyncSessio
     if item is None or item.status not in _CIRCULATING_STATUSES:
         return
 
-    total_copies = (await db.execute(
-        select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
-    )).scalar() or 0
+    total_copies = (
+        await db.execute(select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id))
+    ).scalar() or 0
     # Titles with no copy records circulate as one virtual copy.
     circulating_copies = total_copies or 1
-    ready_holds = (await db.execute(
-        select(func.count(Hold.id)).where(
-            Hold.item_id == item.id,
-            Hold.status == HoldStatus.ready,
+    ready_holds = (
+        await db.execute(
+            select(func.count(Hold.id)).where(
+                Hold.item_id == item.id,
+                Hold.status == HoldStatus.ready,
+            )
         )
-    )).scalar() or 0
-    active_loans = (await db.execute(
-        select(func.count(Checkout.id)).where(
-            Checkout.item_id == item.id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+    ).scalar() or 0
+    active_loans = (
+        await db.execute(
+            select(func.count(Checkout.id)).where(
+                Checkout.item_id == item.id,
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
     if circulating_copies - active_loans - ready_holds > 0:
         item.status = ItemStatus.available
@@ -129,9 +137,7 @@ async def _build_pending_notification(next_hold: Hold, db: AsyncSession):
     if not user.email:
         return None
     expires_at_formatted = (
-        next_hold.expires_at.strftime("%B %d, %Y")
-        if next_hold.expires_at
-        else "7 days"
+        next_hold.expires_at.strftime("%B %d, %Y") if next_hold.expires_at else "7 days"
     )
     return PendingHoldNotification(
         to_email=user.email,
@@ -171,6 +177,7 @@ async def record_hold_ready_in_app(
             extra={"hold_id": hold.id, "user_id": hold.user_id, "error": str(e)},
         )
 
+
 # Configuration constants (From circulation_config -> time_config.circulation)
 # HOLD_EXPIRY_DAYS imported from circulation_config
 
@@ -205,9 +212,7 @@ def is_hold_expired(hold: Hold, now: datetime | None = None) -> bool:
     return _ensure_utc(effective_expiration) < _ensure_utc(current_time)
 
 
-async def check_and_expire_hold_collecting_notifications(
-    hold: Hold, db: AsyncSession
-):
+async def check_and_expire_hold_collecting_notifications(hold: Hold, db: AsyncSession):
     now = datetime.now(timezone.utc)
 
     # Use is_hold_expired to handle NULL expires_at with notified_at fallback
@@ -219,9 +224,7 @@ async def check_and_expire_hold_collecting_notifications(
 
     # Get the item with lock to prevent concurrent status changes
     item_result = await db.execute(
-        select(CatalogItem)
-        .where(CatalogItem.id == hold.item_id)
-        .with_for_update()
+        select(CatalogItem).where(CatalogItem.id == hold.item_id).with_for_update()
     )
     item = item_result.scalar_one_or_none()
 
@@ -345,9 +348,7 @@ async def process_expired_holds_collecting_notifications(
             # No promotion happened: the expired reservation is released, so
             # rederive the title status (with lock).
             item_result = await db.execute(
-                select(CatalogItem)
-                .where(CatalogItem.id == expired_hold.item_id)
-                .with_for_update()
+                select(CatalogItem).where(CatalogItem.id == expired_hold.item_id).with_for_update()
             )
             item = item_result.scalar_one_or_none()
             await recompute_title_availability(item, db)
@@ -375,9 +376,7 @@ async def promote_next_hold_collecting_notification(
     next_hold = next_hold_result.scalar_one_or_none()
 
     item_result = await db.execute(
-        select(CatalogItem)
-        .where(CatalogItem.id == item_id)
-        .with_for_update()
+        select(CatalogItem).where(CatalogItem.id == item_id).with_for_update()
     )
     item = item_result.scalar_one_or_none()
 
@@ -410,8 +409,7 @@ async def get_next_hold_position(item_id: int, db: AsyncSession) -> int:
     await db.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": item_id})
 
     existing_holds_result = await db.execute(
-        select(func.coalesce(func.max(Hold.position), 0))
-        .where(
+        select(func.coalesce(func.max(Hold.position), 0)).where(
             Hold.item_id == item_id,
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
@@ -445,8 +443,7 @@ async def fix_null_expires_at_holds(db: AsyncSession) -> int:
             hold.notified_at = now
             hold.expires_at = now + timedelta(days=HOLD_EXPIRY_DAYS)
             logger.warning(
-                f"Hold {hold.id} had NULL notified_at and expires_at, "
-                f"setting both to current time"
+                f"Hold {hold.id} had NULL notified_at and expires_at, setting both to current time"
             )
         fixed_count += 1
 

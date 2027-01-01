@@ -136,7 +136,7 @@ async def _fetch_wait_context(
 async def get_active_holds(
     pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get current user's active holds with pagination.
 
@@ -177,9 +177,7 @@ async def get_active_holds(
             try:
                 await send_pending_hold_notification(notification)
             except Exception:
-                logger.exception(
-                    "Failed to send hold-ready notification from active-holds listing"
-                )
+                logger.exception("Failed to send hold-ready notification from active-holds listing")
         # Re-fetch after processing expired holds
         result = await db.execute(
             select(Hold, CatalogItem, Branch)
@@ -193,15 +191,15 @@ async def get_active_holds(
         rows = result.all()
 
     # Count query (after expiration processing for accurate count)
-    count_result = await db.execute(
-        select(func.count(Hold.id)).where(*base_filters)
-    )
+    count_result = await db.execute(select(func.count(Hold.id)).where(*base_filters))
     total = count_result.scalar() or 0
 
     wait_ctx = await _fetch_wait_context(rows, current_user, db)
     items = [
         _build_hold_response(
-            hold, item, branch,
+            hold,
+            item,
+            branch,
             copy_count=wait_ctx.get(item.id, {}).get("copy_count", 0),
             loan_period_days=wait_ctx.get(item.id, {}).get("loan_period_days", 21),
         )
@@ -246,14 +244,15 @@ async def place_hold(
 
     # Lock the item row to prevent race conditions on hold position
     result = await db.execute(
-        select(CatalogItem)
-        .where(CatalogItem.id == hold_in.item_id)
-        .with_for_update()
+        select(CatalogItem).where(CatalogItem.id == hold_in.item_id).with_for_update()
     )
     item = result.scalar_one_or_none()
 
     if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="We couldn't find that item in the catalog. It may have been removed.")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="We couldn't find that item in the catalog. It may have been removed.",
+        )
 
     # Reject holds on items whose status makes a patron-placed hold meaningless
     # (lost/withdrawn/missing/reference/restricted variants). The same frozenset
@@ -269,9 +268,10 @@ async def place_hold(
 
     # Process any expired holds on this item first. Any newly promoted hold
     # gets a deferred PendingHoldNotification we must send after commit.
-    _expired_count, expired_promotion_notifications = await process_expired_holds_collecting_notifications(
-        db, item_id=item.id
-    )
+    (
+        _expired_count,
+        expired_promotion_notifications,
+    ) = await process_expired_holds_collecting_notifications(db, item_id=item.id)
 
     existing = await db.execute(
         select(Hold).where(
@@ -282,7 +282,8 @@ async def place_hold(
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have a hold on this item. Check My Account > Holds to see your place in line."
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You already have a hold on this item. Check My Account > Holds to see your place in line.",
         )
 
     checkout_existing = await db.execute(
@@ -294,7 +295,8 @@ async def place_hold(
     )
     if checkout_existing.scalar_one_or_none():
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="You already have this item checked out. No need to place a hold."
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You already have this item checked out. No need to place a hold.",
         )
 
     # Lock all existing holds for this item to prevent race condition on position assignment
@@ -340,9 +342,7 @@ async def place_hold(
         try:
             await send_pending_hold_notification(notification)
         except Exception:
-            logger.exception(
-                "Failed to send hold-ready notification triggered by place_hold sweep"
-            )
+            logger.exception("Failed to send hold-ready notification triggered by place_hold sweep")
 
     # Check for collection alerts after hold is created
     await check_hold_alerts(db, hold.item_id)
@@ -351,9 +351,7 @@ async def place_hold(
     await invalidate_catalog_cache()
 
     # Fetch branch name for the response
-    branch_result = await db.execute(
-        select(Branch).where(Branch.id == hold.pickup_location_id)
-    )
+    branch_result = await db.execute(select(Branch).where(Branch.id == hold.pickup_location_id))
     branch = branch_result.scalar_one_or_none()
 
     return HoldResponse(
@@ -382,7 +380,7 @@ async def place_hold(
 async def get_user_holds(
     pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Get current user's active holds with pagination."""
     base_filters = [
@@ -419,9 +417,7 @@ async def get_user_holds(
             try:
                 await send_pending_hold_notification(notification)
             except Exception:
-                logger.exception(
-                    "Failed to send hold-ready notification from get_user_holds"
-                )
+                logger.exception("Failed to send hold-ready notification from get_user_holds")
         # Re-fetch after processing expired holds
         result = await db.execute(
             select(Hold, CatalogItem, Branch)
@@ -435,15 +431,15 @@ async def get_user_holds(
         rows = result.all()
 
     # Count query (after expiration processing for accurate count)
-    count_result = await db.execute(
-        select(func.count(Hold.id)).where(*base_filters)
-    )
+    count_result = await db.execute(select(func.count(Hold.id)).where(*base_filters))
     total = count_result.scalar() or 0
 
     wait_ctx = await _fetch_wait_context(rows, current_user, db)
     items = [
         _build_hold_response(
-            hold, item, branch,
+            hold,
+            item,
+            branch,
             copy_count=wait_ctx.get(item.id, {}).get("copy_count", 0),
             loan_period_days=wait_ctx.get(item.id, {}).get("loan_period_days", 21),
         )
@@ -477,11 +473,7 @@ async def cancel_hold(
     Only pending or ready holds can be cancelled.
     """
     # Lock the hold row to prevent concurrent modifications
-    result = await db.execute(
-        select(Hold)
-        .where(Hold.id == hold_id)
-        .with_for_update()
-    )
+    result = await db.execute(select(Hold).where(Hold.id == hold_id).with_for_update())
     hold = result.scalar_one_or_none()
 
     if not hold:
@@ -527,7 +519,9 @@ async def cancel_hold(
     # learns their hold is ready (previously this promotion was silent).
     cancellation_notification = None
     if was_ready:
-        _promoted, cancellation_notification = await promote_next_hold_collecting_notification(item_id, db)
+        _promoted, cancellation_notification = await promote_next_hold_collecting_notification(
+            item_id, db
+        )
 
     # Reposition remaining holds in the queue
     remaining_holds_result = await db.execute(
@@ -550,9 +544,7 @@ async def cancel_hold(
         try:
             await send_pending_hold_notification(cancellation_notification)
         except Exception:
-            logger.exception(
-                "Failed to send hold-ready notification from cancel_hold promotion"
-            )
+            logger.exception("Failed to send hold-ready notification from cancel_hold promotion")
 
     # Invalidate catalog cache since item status may have changed
     await invalidate_catalog_cache()
@@ -562,8 +554,12 @@ async def cancel_hold(
 async def get_hold_aging_report(
     item_id: int | None = Query(None, description="Filter by item ID"),
     location: str | None = Query(None, description="Filter by item location"),
-    date_from: datetime | None = Query(None, description="Filter holds created on or after this date"),
-    date_to: datetime | None = Query(None, description="Filter holds created on or before this date"),
+    date_from: datetime | None = Query(
+        None, description="Filter holds created on or after this date"
+    ),
+    date_to: datetime | None = Query(
+        None, description="Filter holds created on or before this date"
+    ),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -685,7 +681,10 @@ async def renew_item(
     checkout = result.scalar_one_or_none()
 
     if not checkout:
-        raise HTTPException(status_code=404, detail="We couldn't find that checkout. It may have already been returned.")
+        raise HTTPException(
+            status_code=404,
+            detail="We couldn't find that checkout. It may have already been returned.",
+        )
 
     # 2. Renewal limit check
     max_renewals = await get_max_renewals(current_user, db)
@@ -734,9 +733,7 @@ async def renew_item(
     await renew_checkout(checkout, current_user, db, create_lifecycle_event)
 
     # Get item for response
-    item_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id == checkout.item_id)
-    )
+    item_result = await db.execute(select(CatalogItem).where(CatalogItem.id == checkout.item_id))
     item = item_result.scalar_one_or_none()
 
     await db.commit()

@@ -17,7 +17,6 @@ logger = get_logger(__name__)
 
 
 class CatalogSearchService:
-
     def _escape_like_value(self, value: str) -> str:
         if not value:
             return value
@@ -55,23 +54,17 @@ class CatalogSearchService:
         # Title search
         if title:
             escaped_title = self._escape_like_value(title)
-            search_conditions.append(
-                CatalogItem.title.ilike(f"%{escaped_title}%")
-            )
+            search_conditions.append(CatalogItem.title.ilike(f"%{escaped_title}%"))
 
         # Author search
         if author:
             escaped_author = self._escape_like_value(author)
-            search_conditions.append(
-                CatalogItem.author.ilike(f"%{escaped_author}%")
-            )
+            search_conditions.append(CatalogItem.author.ilike(f"%{escaped_author}%"))
 
         # Subject search
         if subject:
             escaped_subject = self._escape_like_value(subject)
-            search_conditions.append(
-                CatalogItem.subjects.ilike(f"%{escaped_subject}%")
-            )
+            search_conditions.append(CatalogItem.subjects.ilike(f"%{escaped_subject}%"))
 
         # ISBN search (normalize both search term and database values)
         if isbn:
@@ -91,9 +84,7 @@ class CatalogSearchService:
         # Publisher search
         if publisher:
             escaped_publisher = self._escape_like_value(publisher)
-            search_conditions.append(
-                CatalogItem.publisher.ilike(f"%{escaped_publisher}%")
-            )
+            search_conditions.append(CatalogItem.publisher.ilike(f"%{escaped_publisher}%"))
 
         # Combine search conditions with operator
         if search_conditions:
@@ -106,9 +97,7 @@ class CatalogSearchService:
         # Apply exclusion filter
         if exclude_subject:
             escaped_exclude = self._escape_like_value(exclude_subject)
-            query = query.where(
-                not_(CatalogItem.subjects.ilike(f"%{escaped_exclude}%"))
-            )
+            query = query.where(not_(CatalogItem.subjects.ilike(f"%{escaped_exclude}%")))
 
         # Apply type filter
         if item_type:
@@ -133,14 +122,14 @@ class CatalogSearchService:
         # Apply location filter
         if location:
             escaped_location = self._escape_like_value(location)
-            query = query.where(
-                CatalogItem.location.ilike(f"%{escaped_location}%")
-            )
+            query = query.where(CatalogItem.location.ilike(f"%{escaped_location}%"))
 
         # Apply pagination. ICU collation keeps non-ASCII titles in locale order
         # instead of byte-order (which sinks Arabic/CJK/accented to the bottom).
         offset = (page - 1) * per_page
-        query = query.offset(offset).limit(per_page).order_by(CatalogItem.title.collate("und-x-icu"))
+        query = (
+            query.offset(offset).limit(per_page).order_by(CatalogItem.title.collate("und-x-icu"))
+        )
 
         # Execute query
         result = await db.execute(query)
@@ -174,21 +163,15 @@ class CatalogSearchService:
 
         if title:
             escaped_title = self._escape_like_value(title)
-            search_conditions.append(
-                CatalogItem.title.ilike(f"%{escaped_title}%")
-            )
+            search_conditions.append(CatalogItem.title.ilike(f"%{escaped_title}%"))
 
         if author:
             escaped_author = self._escape_like_value(author)
-            search_conditions.append(
-                CatalogItem.author.ilike(f"%{escaped_author}%")
-            )
+            search_conditions.append(CatalogItem.author.ilike(f"%{escaped_author}%"))
 
         if subject:
             escaped_subject = self._escape_like_value(subject)
-            search_conditions.append(
-                CatalogItem.subjects.ilike(f"%{escaped_subject}%")
-            )
+            search_conditions.append(CatalogItem.subjects.ilike(f"%{escaped_subject}%"))
 
         if isbn:
             # Normalize ISBN by removing hyphens and spaces
@@ -205,9 +188,7 @@ class CatalogSearchService:
 
         if publisher:
             escaped_publisher = self._escape_like_value(publisher)
-            search_conditions.append(
-                CatalogItem.publisher.ilike(f"%{escaped_publisher}%")
-            )
+            search_conditions.append(CatalogItem.publisher.ilike(f"%{escaped_publisher}%"))
 
         # Combine search conditions
         if search_conditions:
@@ -219,9 +200,7 @@ class CatalogSearchService:
         # Exclusion filter
         if exclude_subject:
             escaped_exclude = self._escape_like_value(exclude_subject)
-            conditions.append(
-                not_(CatalogItem.subjects.ilike(f"%{escaped_exclude}%"))
-            )
+            conditions.append(not_(CatalogItem.subjects.ilike(f"%{escaped_exclude}%")))
 
         # Type filter
         if item_type:
@@ -246,9 +225,7 @@ class CatalogSearchService:
         # Location filter
         if location:
             escaped_location = self._escape_like_value(location)
-            conditions.append(
-                CatalogItem.location.ilike(f"%{escaped_location}%")
-            )
+            conditions.append(CatalogItem.location.ilike(f"%{escaped_location}%"))
 
         # Build base query with conditions
         where_clause = and_(*conditions) if conditions else True
@@ -261,7 +238,8 @@ class CatalogSearchService:
         # Items query with pagination — eager load to prevent N+1.
         # ICU collation for locale-aware title sort across scripts.
         items_query = (
-            select(CatalogItem).options(selectinload(CatalogItem.images))
+            select(CatalogItem)
+            .options(selectinload(CatalogItem.images))
             .where(where_clause)
             .offset((page - 1) * per_page)
             .limit(per_page)
@@ -418,12 +396,21 @@ class CatalogSearchService:
         series_q = select(series_sub.c.facet, series_sub.c.val, series_sub.c.cnt)
 
         # Single roundtrip for all facets
-        combined = union_all(item_type_q, status_q, location_q, year_q, subject_q, language_q, author_q, series_q)
+        combined = union_all(
+            item_type_q, status_q, location_q, year_q, subject_q, language_q, author_q, series_q
+        )
         result = await db.execute(combined)
 
         # Parse results into facet buckets
         buckets: dict[str, list[FacetValue]] = {
-            "item_type": [], "status": [], "location": [], "year": [], "subject": [], "language": [], "author": [], "series": [],
+            "item_type": [],
+            "status": [],
+            "location": [],
+            "year": [],
+            "subject": [],
+            "language": [],
+            "author": [],
+            "series": [],
         }
         for row in result.all():
             facet_name = row[0]
@@ -471,11 +458,13 @@ class CatalogSearchService:
         title_rows = title_result.all()
 
         for row in title_rows:
-            suggestions.append({
-                "text": row.title,
-                "type": "title",
-                "item_id": row.id,
-            })
+            suggestions.append(
+                {
+                    "text": row.title,
+                    "type": "title",
+                    "item_id": row.id,
+                }
+            )
 
         # Query distinct authors matching the prefix (only from cataloged items)
         remaining = limit - len(suggestions)
@@ -494,11 +483,13 @@ class CatalogSearchService:
             author_rows = author_result.scalars().all()
 
             for author_name in author_rows:
-                suggestions.append({
-                    "text": author_name,
-                    "type": "author",
-                    "item_id": None,
-                })
+                suggestions.append(
+                    {
+                        "text": author_name,
+                        "type": "author",
+                        "item_id": None,
+                    }
+                )
 
         return suggestions
 
