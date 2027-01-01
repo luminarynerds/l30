@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...models.catalog import ItemStatus
 from ...models.user import User
 from ...services.demand_signal_service import record_signal_detached
 from ...services.unified_search_service import (
@@ -63,6 +64,9 @@ class UnifiedSearchResultResponse(BaseModel):
     subjects: list[str] = []
     language: str | None = None
     is_available: bool = False
+    status: ItemStatus | None = None
+    available_for_hold: bool | None = None
+    is_large_print: bool = False
     copies_available: int | None = None
     copies_total: int | None = None
     hold_count: int | None = None

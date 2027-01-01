@@ -163,6 +163,28 @@ async def test_api_applies_holdability_and_title_grouping_to_search_and_fallback
     assert response.json()["items"][0]["title"] == "Field Notes"
 
 
+async def test_unified_search_keeps_local_status_hold_rules_and_large_print(client, test_db):
+    test_db.add_all(
+        [
+            book("Desk reference", status=ItemStatus.reference),
+            book("Book on hold", status=ItemStatus.on_hold),
+            book("Loaned", status=ItemStatus.checked_out, is_large_print=True),
+        ]
+    )
+    await test_db.commit()
+
+    response = await client.get("/api/v1/search/unified?q=*&sources=local")
+    assert response.status_code == 200
+    items = {item["title"]: item for item in response.json()["results"]}
+    assert items["Desk reference"]["status"] == "reference"
+    assert items["Desk reference"]["available_for_hold"] is False
+    assert items["Book on hold"]["status"] == "on_hold"
+    assert items["Book on hold"]["is_available"] is False
+    assert items["Loaned"]["status"] == "checked_out"
+    assert items["Loaned"]["available_for_hold"] is True
+    assert items["Loaned"]["is_large_print"] is True
+
+
 async def test_new_arrival_and_reading_length_filters_apply_before_counting(client, test_db):
     test_db.add_all(
         [

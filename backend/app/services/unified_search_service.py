@@ -169,6 +169,11 @@ class UnifiedSearchResult:
     # Related items (for grouped results)
     related_sources: list[dict[str, Any]] = field(default_factory=list)
 
+    # Local circulation rules cannot be inferred from a single availability flag.
+    status: ItemStatus | None = None
+    available_for_hold: bool | None = None
+    is_large_print: bool = False
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
@@ -187,6 +192,9 @@ class UnifiedSearchResult:
             "subjects": self.subjects,
             "language": self.language,
             "is_available": self.is_available,
+            "status": self.status,
+            "available_for_hold": self.available_for_hold,
+            "is_large_print": self.is_large_print,
             "copies_available": self.copies_available,
             "copies_total": self.copies_total,
             "hold_count": self.hold_count,
@@ -550,6 +558,9 @@ class UnifiedSearchService:
                         publication_year=item.get("publication_year"),
                         subjects=subjects,
                         is_available=(item.get("status") == "available"),
+                        status=item.get("status"),
+                        available_for_hold=item.get("available_for_hold"),
+                        is_large_print=bool(item.get("is_large_print")),
                         relevance_score=1.0,
                         dedup_key=dedup_key,
                     )
