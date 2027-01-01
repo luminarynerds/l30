@@ -74,12 +74,11 @@ def _override_to_response(row: LibraryHoursOverride) -> HoursOverrideResponse:
 # Public endpoints
 # ============================================================================
 
+
 @router.get("/", response_model=LibraryHoursPublicResponse)
 async def get_library_hours(db: AsyncSession = Depends(get_db)):
     """Public — weekly schedule + upcoming overrides (next 30 days)."""
-    weekly_result = await db.execute(
-        select(LibraryHours).order_by(LibraryHours.day_of_week.asc())
-    )
+    weekly_result = await db.execute(select(LibraryHours).order_by(LibraryHours.day_of_week.asc()))
     weekly = weekly_result.scalars().all()
 
     # Use library-local date so override lookups are correct near midnight
@@ -218,9 +217,7 @@ async def check_is_open(db: AsyncSession = Depends(get_db)):
 
     if redis is not None:
         try:
-            await redis.setex(
-                _IS_OPEN_CACHE_KEY, _IS_OPEN_TTL_S, response.model_dump_json()
-            )
+            await redis.setex(_IS_OPEN_CACHE_KEY, _IS_OPEN_TTL_S, response.model_dump_json())
         except Exception:  # noqa: BLE001 -- cache write must not break the endpoint
             logger.debug("is-open cache write failed; ignoring", exc_info=True)
 
@@ -230,6 +227,7 @@ async def check_is_open(db: AsyncSession = Depends(get_db)):
 # ============================================================================
 # Staff endpoints — weekly schedule
 # ============================================================================
+
 
 @router.put("/weekly")
 async def update_weekly_hours(
@@ -257,6 +255,7 @@ async def update_weekly_hours(
 # Staff endpoints — overrides
 # ============================================================================
 
+
 @router.get("/overrides", response_model=list[HoursOverrideResponse])
 async def list_overrides(
     current_user: User = Depends(require_staff),
@@ -269,7 +268,9 @@ async def list_overrides(
     return [_override_to_response(o) for o in result.scalars().all()]
 
 
-@router.post("/overrides", response_model=HoursOverrideResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/overrides", response_model=HoursOverrideResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_override(
     body: HoursOverrideCreate,
     current_user: User = Depends(require_staff),

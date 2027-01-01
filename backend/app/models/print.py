@@ -5,7 +5,16 @@ from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
-    Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String, Text, JSON, Float
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    JSON,
+    Float,
 )
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import Index
@@ -20,14 +29,15 @@ from ..core.database import Base
 # ENUMS
 # ============================================================================
 
+
 class PrintJobStatus(StrEnum):
-    submitted = "submitted"       # Job received from device
-    queued = "queued"             # Queued for printer
-    printing = "printing"         # Currently printing
-    completed = "completed"       # Successfully printed
-    failed = "failed"             # Print failed (hardware/error)
-    cancelled = "cancelled"       # User cancelled
-    held = "held"                 # Held at release station (awaiting payment/scan)
+    submitted = "submitted"  # Job received from device
+    queued = "queued"  # Queued for printer
+    printing = "printing"  # Currently printing
+    completed = "completed"  # Successfully printed
+    failed = "failed"  # Print failed (hardware/error)
+    cancelled = "cancelled"  # User cancelled
+    held = "held"  # Held at release station (awaiting payment/scan)
 
 
 class ColorMode(StrEnum):
@@ -67,16 +77,18 @@ class PrintRefundStatus(StrEnum):
 # CORE PRINT MODELS
 # ============================================================================
 
-class PrintJob(Base):
 
+class PrintJob(Base):
     __tablename__ = "print_jobs"
 
     id = Column(Integer, primary_key=True, index=True)
 
     # User who submitted the job
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=True, index=True  # Anonymous printing support
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,  # Anonymous printing support
     )
 
     # Device/source that submitted the job
@@ -90,28 +102,43 @@ class PrintJob(Base):
 
     # Print specifications
     status = Column(
-        SQLEnum(PrintJobStatus, name="printjobstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            PrintJobStatus,
+            name="printjobstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=PrintJobStatus.submitted,
-        nullable=False, index=True
+        nullable=False,
+        index=True,
     )
     color_mode = Column(
-        SQLEnum(ColorMode, name="colormode", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            ColorMode,
+            name="colormode",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=ColorMode.blackwhite,
-        nullable=False
+        nullable=False,
     )
     pages = Column(Integer, nullable=False)
     copies = Column(Integer, default=1, nullable=False)
     paper_size = Column(
-        SQLEnum(PaperSize, name="papersize", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            PaperSize,
+            name="papersize",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=PaperSize.letter,
-        nullable=False
+        nullable=False,
     )
     double_sided = Column(Boolean, default=True, nullable=False)
 
     # Printer assignment
     printer_id = Column(
-        Integer, ForeignKey("printers.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        Integer, ForeignKey("printers.id", ondelete="SET NULL"), nullable=True, index=True
     )
     printer_name = Column(String(255), nullable=True)
 
@@ -138,10 +165,14 @@ class PrintJob(Base):
 
     # Release station information
     release_station_id = Column(
-        Integer, ForeignKey("print_release_stations.id", ondelete="SET NULL"),
-        nullable=True, index=True
+        Integer,
+        ForeignKey("print_release_stations.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
-    release_code = Column(String(50), nullable=True, unique=True)  # 4-6 digit code for PIN-less auth
+    release_code = Column(
+        String(50), nullable=True, unique=True
+    )  # 4-6 digit code for PIN-less auth
     card_number_scanned = Column(String(20), nullable=True)  # Last 4 digits only for PCI compliance
     release_timestamp = Column(DateTime(timezone=True), nullable=True)
 
@@ -190,7 +221,6 @@ class PrintJob(Base):
 
 
 class Printer(Base):
-
     __tablename__ = "printers"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -198,14 +228,22 @@ class Printer(Base):
     # Printer identification
     name = Column(String(255), nullable=False, unique=True, index=True)  # "Main Floor Printer"
     device_id = Column(String(100), nullable=True, unique=True, index=True)  # SNMP OID or IP
-    printer_type = Column(String(50), nullable=False)  # 'inkjet', 'laser', 'copier', 'multifunction'
+    printer_type = Column(
+        String(50), nullable=False
+    )  # 'inkjet', 'laser', 'copier', 'multifunction'
     model = Column(String(255), nullable=True)  # Brand/model for support
 
     # Status and location
     status = Column(
-        SQLEnum(PrinterStatus, name="printerstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            PrinterStatus,
+            name="printerstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=PrinterStatus.online,
-        nullable=False, index=True
+        nullable=False,
+        index=True,
     )
     location = Column(String(255), nullable=False)  # "2nd Floor East Wing", "Circulation Desk"
     notes = Column(Text, nullable=True)
@@ -219,7 +257,9 @@ class Printer(Base):
     # Capabilities
     supports_color = Column(Boolean, default=True, nullable=False)
     supports_double_sided = Column(Boolean, default=True, nullable=False)
-    supports_paper_sizes = Column(JSON, default=lambda: ["letter", "legal", "a4"])  # Available sizes
+    supports_paper_sizes = Column(
+        JSON, default=lambda: ["letter", "legal", "a4"]
+    )  # Available sizes
 
     # Supply tracking (toner/ink levels)
     black_toner_level = Column(Float, nullable=True)  # 0-100 percentage
@@ -252,23 +292,29 @@ class Printer(Base):
 
     @property
     def needs_maintenance_alert(self) -> bool:
-        return (self.has_low_toner_alert or self.has_low_paper_alert or
-                (self.next_maintenance_due and self.next_maintenance_due <= func.now()))
+        return (
+            self.has_low_toner_alert
+            or self.has_low_paper_alert
+            or (self.next_maintenance_due and self.next_maintenance_due <= func.now())
+        )
 
 
 class PrintReleaseStation(Base):
-
     __tablename__ = "print_release_stations"
 
     id = Column(Integer, primary_key=True, index=True)
 
     # Station identification
-    name = Column(String(255), nullable=False, unique=True, index=True)  # "Circulation Desk", "2nd Floor Kiosk"
+    name = Column(
+        String(255), nullable=False, unique=True, index=True
+    )  # "Circulation Desk", "2nd Floor Kiosk"
     location = Column(String(255), nullable=False)
     notes = Column(Text, nullable=True)
 
     # Hardware configuration
-    card_reader_type = Column(String(50), nullable=False)  # 'magnetic_stripe', 'rfid', 'barcode', 'nfc'
+    card_reader_type = Column(
+        String(50), nullable=False
+    )  # 'magnetic_stripe', 'rfid', 'barcode', 'nfc'
     has_display = Column(Boolean, default=True, nullable=False)  # User-facing display
     has_touchscreen = Column(Boolean, default=False, nullable=False)
     has_cash_payment = Column(Boolean, default=False, nullable=False)  # Cash payment capability
@@ -296,7 +342,6 @@ class PrintReleaseStation(Base):
 
 
 class PrintPricing(Base):
-
     __tablename__ = "print_pricing"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -327,29 +372,26 @@ class PrintPricing(Base):
 
     notes = Column(Text, nullable=True)
 
-    created_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     created_by = relationship("User")
 
 
 class PrintQuota(Base):
-
     __tablename__ = "print_quotas"
 
     id = Column(Integer, primary_key=True, index=True)
 
     # User quota
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, unique=True, index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True
     )
 
     # Monthly quota
     monthly_pages_limit = Column(Integer, default=100, nullable=False)  # Pages per month
-    monthly_dollar_limit = Column(Numeric(10, 2), default=Decimal("10.00"), nullable=False)  # Dollars per month
+    monthly_dollar_limit = Column(
+        Numeric(10, 2), default=Decimal("10.00"), nullable=False
+    )  # Dollars per month
 
     # Current month tracking
     pages_used_this_month = Column(Integer, default=0, nullable=False)
@@ -362,7 +404,9 @@ class PrintQuota(Base):
 
     # Enforcement
     enforce_quota = Column(Boolean, default=True, nullable=False)
-    allow_overage = Column(Boolean, default=False, nullable=False)  # Charge overage fees?, server_default=func.now())
+    allow_overage = Column(
+        Boolean, default=False, nullable=False
+    )  # Charge overage fees?, server_default=func.now())
 
     # Relationships
     user = relationship("User", back_populates="print_quota")
@@ -377,28 +421,35 @@ class PrintQuota(Base):
 
 
 class PrintRefund(Base):
-
     __tablename__ = "print_refunds"
 
     id = Column(Integer, primary_key=True, index=True)
 
     # Related job
     print_job_id = Column(
-        Integer, ForeignKey("print_jobs.id", ondelete="CASCADE"),
-        nullable=False, unique=True, index=True
+        Integer,
+        ForeignKey("print_jobs.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+        index=True,
     )
 
     # User requesting refund
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=False, index=True
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True
     )
 
     # Refund details
     status = Column(
-        SQLEnum(PrintRefundStatus, name="printrefundstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            PrintRefundStatus,
+            name="printrefundstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=PrintRefundStatus.pending,
-        nullable=False, index=True
+        nullable=False,
+        index=True,
     )
     reason = Column(String(500), nullable=False)  # "Print quality issue", "Hardware failure", etc.
     refund_amount = Column(Numeric(10, 2), nullable=False)
@@ -410,15 +461,9 @@ class PrintRefund(Base):
 
     # Processing, server_default=func.now(), index=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
-    approved_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
-    completed_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    completed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     print_job = relationship("PrintJob")
@@ -428,15 +473,13 @@ class PrintRefund(Base):
 
 
 class ScanToEmail(Base):
-
     __tablename__ = "scan_to_emails"
 
     id = Column(Integer, primary_key=True, index=True)
 
     # User and destination
     user_id = Column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     recipient_email = Column(String(255), nullable=False)
 
@@ -447,9 +490,15 @@ class ScanToEmail(Base):
     # Job details
     job_name = Column(String(255), nullable=False)
     status = Column(
-        SQLEnum(ScanToEmailStatus, name="scantoemailstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(
+            ScanToEmailStatus,
+            name="scantoemailstatus",
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=ScanToEmailStatus.pending,
-        nullable=False, index=True
+        nullable=False,
+        index=True,
     )
 
     # File information
@@ -469,29 +518,26 @@ class ScanToEmail(Base):
 
 
 class PrinterAlert(Base, TimestampMixin):
-
     __tablename__ = "printer_alerts"
 
     id = Column(Integer, primary_key=True, index=True)
 
     # Printer with issue
     printer_id = Column(
-        Integer, ForeignKey("printers.id", ondelete="CASCADE"),
-        nullable=False, index=True
+        Integer, ForeignKey("printers.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     # Alert details
-    alert_type = Column(String(50), nullable=False, index=True)  # 'low_toner', 'low_paper', 'offline', etc.
+    alert_type = Column(
+        String(50), nullable=False, index=True
+    )  # 'low_toner', 'low_paper', 'offline', etc.
     severity = Column(String(20), nullable=False)  # 'info', 'warning', 'critical'
     message = Column(String(500), nullable=False)
     resolved = Column(Boolean, default=False, nullable=False, index=True)
 
     # Tracking
     resolved_at = Column(DateTime(timezone=True), nullable=True)
-    resolved_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     printer = relationship("Printer")

@@ -17,21 +17,28 @@ class AgeGroupLimitConfig(BaseModel):
 
 class AgeGroupLimits(BaseModel):
     juvenile: AgeGroupLimitConfig = Field(
-        default_factory=lambda: AgeGroupLimitConfig(max_checkouts=5, max_holds=3, checkout_duration_days=14)
+        default_factory=lambda: AgeGroupLimitConfig(
+            max_checkouts=5, max_holds=3, checkout_duration_days=14
+        )
     )
     teen: AgeGroupLimitConfig = Field(
-        default_factory=lambda: AgeGroupLimitConfig(max_checkouts=7, max_holds=5, checkout_duration_days=21)
+        default_factory=lambda: AgeGroupLimitConfig(
+            max_checkouts=7, max_holds=5, checkout_duration_days=21
+        )
     )
     adult: AgeGroupLimitConfig = Field(
-        default_factory=lambda: AgeGroupLimitConfig(max_checkouts=10, max_holds=10, checkout_duration_days=28)
+        default_factory=lambda: AgeGroupLimitConfig(
+            max_checkouts=10, max_holds=10, checkout_duration_days=28
+        )
     )
     senior: AgeGroupLimitConfig = Field(
-        default_factory=lambda: AgeGroupLimitConfig(max_checkouts=10, max_holds=10, checkout_duration_days=28)
+        default_factory=lambda: AgeGroupLimitConfig(
+            max_checkouts=10, max_holds=10, checkout_duration_days=28
+        )
     )
 
 
 class OrganizationFeaturesBase(BaseModel):
-
     # Boolean toggles
     gamification_enabled: bool = True
     reading_programs_enabled: bool = True
@@ -138,7 +145,6 @@ class OrganizationFeaturesBase(BaseModel):
 
 
 class OrganizationFeaturesResponse(OrganizationFeaturesBase):
-
     id: int
     created_at: datetime | None = None
     updated_at: Optional[datetime]
@@ -149,7 +155,6 @@ class OrganizationFeaturesResponse(OrganizationFeaturesBase):
 
 
 class OrganizationFeaturesUpdate(StrictInputSchema):
-
     # Boolean toggles
     gamification_enabled: Optional[bool] = None
     reading_programs_enabled: Optional[bool] = None

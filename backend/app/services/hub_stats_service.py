@@ -20,9 +20,7 @@ async def front_desk_stats(db: AsyncSession) -> List[dict]:
     from ..models.panic_alert import PanicAlert, PanicAlertStatus
 
     holds_ready = (
-        await db.execute(
-            select(func.count(Hold.id)).where(Hold.status == HoldStatus.ready)
-        )
+        await db.execute(select(func.count(Hold.id)).where(Hold.status == HoldStatus.ready))
     ).scalar_one()
 
     now = datetime.now(timezone.utc)
@@ -37,9 +35,7 @@ async def front_desk_stats(db: AsyncSession) -> List[dict]:
 
     panic_active = (
         await db.execute(
-            select(func.count(PanicAlert.id)).where(
-                PanicAlert.status == PanicAlertStatus.ACTIVE
-            )
+            select(func.count(PanicAlert.id)).where(PanicAlert.status == PanicAlertStatus.ACTIVE)
         )
     ).scalar_one()
 
@@ -90,9 +86,7 @@ async def report_hub_stats(db: AsyncSession) -> List[dict]:
 
 
 async def collection_hub_stats(db: AsyncSession) -> List[dict]:
-    if not await OrganizationFeaturesService.is_feature_enabled(
-        db, "processing_queue_enabled"
-    ):
+    if not await OrganizationFeaturesService.is_feature_enabled(db, "processing_queue_enabled"):
         return []
 
     from ..models.inventory import ItemCopy, ProcessingStep
@@ -105,9 +99,7 @@ async def collection_hub_stats(db: AsyncSession) -> List[dict]:
     ]
     in_processing = (
         await db.execute(
-            select(func.count(ItemCopy.id)).where(
-                ItemCopy.processing_step.in_(active_steps)
-            )
+            select(func.count(ItemCopy.id)).where(ItemCopy.processing_step.in_(active_steps))
         )
     ).scalar_one()
 

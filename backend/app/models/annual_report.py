@@ -257,7 +257,9 @@ class AnnualReport(Base):
     # data_sources["financial"]="manual" JSONB tag as the PLS completeness gate).
     finance_source = Column(String(20), nullable=True)  # "manual" when director-entered
     finance_entered_at = Column(DateTime(timezone=True), nullable=True)
-    finance_entered_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    finance_entered_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
 
     # =======================
     # STAFF STATISTICS
@@ -329,7 +331,9 @@ class AnnualReport(Base):
     # =======================
     # RELATIONSHIPS
     # =======================
-    generated_by = relationship("User", foreign_keys=[generated_by_id], backref="generated_annual_reports")
+    generated_by = relationship(
+        "User", foreign_keys=[generated_by_id], backref="generated_annual_reports"
+    )
     last_modified_by = relationship("User", foreign_keys=[last_modified_by_id])
     validated_by = relationship("User", foreign_keys=[validated_by_id])
 

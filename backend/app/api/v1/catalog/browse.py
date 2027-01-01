@@ -43,7 +43,9 @@ router = APIRouter()
 @limiter.limit("60/minute")
 async def list_catalog_root(
     request: Request,
-    q: str | None = Query(None, description="Search query - searches title, author, description, subjects"),
+    q: str | None = Query(
+        None, description="Search query - searches title, author, description, subjects"
+    ),
     title: str | None = Query(None, description="Filter by title (partial match)"),
     author: str | None = Query(None, description="Filter by author (partial match)"),
     subject: str | None = Query(None, description="Filter by subject (partial match)"),
@@ -53,15 +55,24 @@ async def list_catalog_root(
     year_min: int | None = Query(None, description="Minimum publication year"),
     year_max: int | None = Query(None, description="Maximum publication year"),
     location: str | None = Query(None, description="Filter by location"),
-    cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status"),
-    sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level"),
+    cataloging_status: CatalogingStatus | None = Query(
+        None, description="Filter by cataloging status"
+    ),
+    sensitivity_level: SensitivityLevel | None = Query(
+        None, description="Filter by sensitivity level"
+    ),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     is_large_print: bool | None = Query(None, description="Filter by large print editions"),
-    language: list[str] = Query(default=[], description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select, OR within group. Max 20."),
+    language: list[str] = Query(
+        default=[],
+        description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select, OR within group. Max 20.",
+    ),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
@@ -70,14 +81,27 @@ async def list_catalog_root(
     if len(language) > 20:
         raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
     return await _execute_catalog_search(
-        db=db, q=q, title=title, author=author, subject=subject,
-        publication_year=publication_year, item_type=item_type, status=status,
-        year_min=year_min, year_max=year_max, location=location,
-        cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
-        is_new=is_new, is_large_print=is_large_print,
+        db=db,
+        q=q,
+        title=title,
+        author=author,
+        subject=subject,
+        publication_year=publication_year,
+        item_type=item_type,
+        status=status,
+        year_min=year_min,
+        year_max=year_max,
+        location=location,
+        cataloging_status=cataloging_status,
+        sensitivity_level=sensitivity_level,
+        is_new=is_new,
+        is_large_print=is_large_print,
         language=language or None,
-        sort_by=sort_by, sort_direction=sort_direction,
-        page=page, per_page=per_page, current_user=current_user,
+        sort_by=sort_by,
+        sort_direction=sort_direction,
+        page=page,
+        per_page=per_page,
+        current_user=current_user,
         include_facets=include_facets,
     )
 
@@ -91,19 +115,34 @@ async def browse_catalog(
     author: str | None = Query(None, description="Filter by author"),
     item_type: ItemType | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ):
     """Browse catalog with simple filters. Alias for the main catalog search."""
     return await _execute_catalog_search(
-        db=db, q=q, title=None, author=author, subject=subject,
-        publication_year=None, item_type=item_type, status=None,
-        year_min=None, year_max=None, location=None,
-        cataloging_status=None, sensitivity_level=None,
-        is_new=False, is_large_print=None,
-        sort_by=None, sort_direction=None,
-        page=page, per_page=per_page, current_user=current_user,
+        db=db,
+        q=q,
+        title=None,
+        author=author,
+        subject=subject,
+        publication_year=None,
+        item_type=item_type,
+        status=None,
+        year_min=None,
+        year_max=None,
+        location=None,
+        cataloging_status=None,
+        sensitivity_level=None,
+        is_new=False,
+        is_large_print=None,
+        sort_by=None,
+        sort_direction=None,
+        page=page,
+        per_page=per_page,
+        current_user=current_user,
         include_facets=False,
     )
 
@@ -112,7 +151,9 @@ async def browse_catalog(
 @limiter.limit("60/minute")
 async def list_catalog_items(
     request: Request,
-    q: str | None = Query(None, description="Search query - searches title, author, description, subjects"),
+    q: str | None = Query(
+        None, description="Search query - searches title, author, description, subjects"
+    ),
     title: str | None = Query(None, description="Filter by title (partial match)"),
     author: str | None = Query(None, description="Filter by author (partial match)"),
     subject: str | None = Query(None, description="Filter by subject (partial match)"),
@@ -122,15 +163,24 @@ async def list_catalog_items(
     year_min: int | None = Query(None, description="Minimum publication year"),
     year_max: int | None = Query(None, description="Maximum publication year"),
     location: str | None = Query(None, description="Filter by location"),
-    cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status (cataloged, uncataloged, in_progress)"),
-    sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level (public, sensitive, confidential)"),
+    cataloging_status: CatalogingStatus | None = Query(
+        None, description="Filter by cataloging status (cataloged, uncataloged, in_progress)"
+    ),
+    sensitivity_level: SensitivityLevel | None = Query(
+        None, description="Filter by sensitivity level (public, sensitive, confidential)"
+    ),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     is_large_print: bool | None = Query(None, description="Filter by large print editions"),
-    language: list[str] = Query(default=[], description="Filter by BIBFRAME work language (ISO 639-2/B code). Multi-select. Max 20."),
+    language: list[str] = Query(
+        default=[],
+        description="Filter by BIBFRAME work language (ISO 639-2/B code). Multi-select. Max 20.",
+    ),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
@@ -139,14 +189,27 @@ async def list_catalog_items(
     if len(language) > 20:
         raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
     return await _execute_catalog_search(
-        db=db, q=q, title=title, author=author, subject=subject,
-        publication_year=publication_year, item_type=item_type, status=status,
-        year_min=year_min, year_max=year_max, location=location,
-        cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
-        is_new=is_new, is_large_print=is_large_print,
+        db=db,
+        q=q,
+        title=title,
+        author=author,
+        subject=subject,
+        publication_year=publication_year,
+        item_type=item_type,
+        status=status,
+        year_min=year_min,
+        year_max=year_max,
+        location=location,
+        cataloging_status=cataloging_status,
+        sensitivity_level=sensitivity_level,
+        is_new=is_new,
+        is_large_print=is_large_print,
         language=language or None,
-        sort_by=sort_by, sort_direction=sort_direction,
-        page=page, per_page=per_page, current_user=current_user,
+        sort_by=sort_by,
+        sort_direction=sort_direction,
+        page=page,
+        per_page=per_page,
+        current_user=current_user,
         include_facets=include_facets,
     )
 
@@ -163,7 +226,9 @@ async def list_books(
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     is_large_print: bool | None = Query(None, description="Filter by large print editions"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ):
@@ -201,7 +266,9 @@ async def list_materials(
     year_max: int | None = Query(None, description="Maximum publication year"),
     location: str | None = Query(None, description="Filter by location"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ):
@@ -215,9 +282,16 @@ async def list_materials(
     """
     # Validate type if provided
     material_types = [
-        ItemType.dvd, ItemType.bluray, ItemType.cd,
-        ItemType.vinyl, ItemType.audiobook, ItemType.ebook,
-        ItemType.magazine, ItemType.game, ItemType.equipment, ItemType.kit
+        ItemType.dvd,
+        ItemType.bluray,
+        ItemType.cd,
+        ItemType.vinyl,
+        ItemType.audiobook,
+        ItemType.ebook,
+        ItemType.magazine,
+        ItemType.game,
+        ItemType.equipment,
+        ItemType.kit,
     ]
 
     selected_type = None
@@ -227,12 +301,12 @@ async def list_materials(
             if selected_type not in material_types:
                 raise HTTPException(
                     status_code=400,
-                    detail=f"Invalid material type: {type}. Use one of: {', '.join([t.value for t in material_types])}"
+                    detail=f"Invalid material type: {type}. Use one of: {', '.join([t.value for t in material_types])}",
                 )
         except ValueError:
             raise HTTPException(
                 status_code=400,
-                detail=f"Invalid material type: {type}. Use one of: {', '.join([t.value for t in material_types])}"
+                detail=f"Invalid material type: {type}. Use one of: {', '.join([t.value for t in material_types])}",
             ) from None
 
     return await _execute_catalog_search(
@@ -256,7 +330,9 @@ async def list_materials(
 @limiter.limit("60/minute")
 async def search_catalog(
     request: Request,
-    q: str | None = Query(None, description="Search query - searches title, author, description, subjects"),
+    q: str | None = Query(
+        None, description="Search query - searches title, author, description, subjects"
+    ),
     title: str | None = Query(None, description="Filter by title (partial match)"),
     author: str | None = Query(None, description="Filter by author (partial match)"),
     subject: str | None = Query(None, description="Filter by subject (partial match, legacy)"),
@@ -288,8 +364,12 @@ async def search_catalog(
     min_lexile: int | None = Query(None, ge=-400, le=2000, description="Min Lexile (inclusive)"),
     max_lexile: int | None = Query(None, ge=-400, le=2000, description="Max Lexile (inclusive)"),
     location: str | None = Query(None, description="Filter by location"),
-    cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status"),
-    sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level"),
+    cataloging_status: CatalogingStatus | None = Query(
+        None, description="Filter by cataloging status"
+    ),
+    sensitivity_level: SensitivityLevel | None = Query(
+        None, description="Filter by sensitivity level"
+    ),
     is_new: bool = Query(False, description="Show only new arrivals (last 30 days)"),
     is_large_print: bool | None = Query(None, description="Filter by large print editions"),
     available_for_hold: bool | None = Query(
@@ -301,11 +381,16 @@ async def search_catalog(
             "only items in those non-holdable statuses. Omit to return all."
         ),
     ),
-    language: list[str] = Query(default=[], description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select. Max 20."),
+    language: list[str] = Query(
+        default=[],
+        description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select. Max 20.",
+    ),
     sort_by: str | None = Query(None, description="Sort by field: relevance, title, author, year"),
     sort_direction: str | None = Query(None, description="Sort direction: asc or desc"),
     page: int = Query(1, ge=1),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    per_page: int = Query(
+        PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE
+    ),
     include_facets: bool = Query(False, description="Include facet counts in response"),
     rerank: bool = Query(
         False,
@@ -345,20 +430,34 @@ async def search_catalog(
             detail="series_facets is capped at 20 entries per request",
         )
     return await _execute_catalog_search(
-        db=db, q=q, title=title, author=author, subject=subject,
+        db=db,
+        q=q,
+        title=title,
+        author=author,
+        subject=subject,
         subject_facets=subject_facets,
         author_facets=author_facets,
         series_facets=series_facets,
-        publication_year=publication_year, item_type=item_type,
-        item_types=item_types or None, status=status,
-        year_min=year_min, year_max=year_max, location=location,
-        min_lexile=min_lexile, max_lexile=max_lexile,
-        cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
-        is_new=is_new, is_large_print=is_large_print,
+        publication_year=publication_year,
+        item_type=item_type,
+        item_types=item_types or None,
+        status=status,
+        year_min=year_min,
+        year_max=year_max,
+        location=location,
+        min_lexile=min_lexile,
+        max_lexile=max_lexile,
+        cataloging_status=cataloging_status,
+        sensitivity_level=sensitivity_level,
+        is_new=is_new,
+        is_large_print=is_large_print,
         available_for_hold=available_for_hold,
         language=language or None,
-        sort_by=sort_by, sort_direction=sort_direction,
-        page=page, per_page=per_page, current_user=current_user,
+        sort_by=sort_by,
+        sort_direction=sort_direction,
+        page=page,
+        per_page=per_page,
+        current_user=current_user,
         include_facets=include_facets,
         rerank=rerank,
     )
@@ -393,7 +492,11 @@ async def get_catalog_item_by_barcode(
     current_user: User | None = Depends(get_optional_user),
 ):
     """Look up a catalog item by its barcode. Used for self-checkout."""
-    cache_key = make_cache_key("catalog:item:barcode", barcode=barcode, user_role=str(current_user.role) if current_user else "public")
+    cache_key = make_cache_key(
+        "catalog:item:barcode",
+        barcode=barcode,
+        user_role=str(current_user.role) if current_user else "public",
+    )
     cached_result = await get_cached(cache_key)
     if cached_result:
         return cached_result
@@ -419,31 +522,40 @@ async def get_catalog_item_by_barcode(
         )
         item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
+        raise HTTPException(
+            status_code=404,
+            detail="No item matches that barcode. Please check the number and try again.",
+        )
 
     # Check visibility based on user role and item properties
     if item.cataloging_status != CatalogingStatus.CATALOGED and not (
         current_user is not None and is_staff_or_admin(current_user)
     ):
-        raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
+        raise HTTPException(
+            status_code=404,
+            detail="No item matches that barcode. Please check the number and try again.",
+        )
 
     # Check sensitivity level
     if not current_user:
         # Public user: only see PUBLIC items
         if item.sensitivity_level != SensitivityLevel.PUBLIC:
-            raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
+            raise HTTPException(
+                status_code=404,
+                detail="No item matches that barcode. Please check the number and try again.",
+            )
     elif current_user.role == UserRole.PATRON:
         # Patron: cannot see CONFIDENTIAL items
         if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
-            raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
+            raise HTTPException(
+                status_code=404,
+                detail="No item matches that barcode. Please check the number and try again.",
+            )
 
     response_data = CatalogItemResponse.model_validate(item)
 
     # Calculate real availability from copies/checkouts instead of stale status field
-    total_copies_q = (
-        select(func.count(ItemCopy.id))
-        .where(ItemCopy.catalog_item_id == item.id)
-    )
+    total_copies_q = select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
     active_checkouts_q = (
         select(func.count(Checkout.id))
         .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
@@ -473,7 +585,9 @@ async def get_catalog_item_by_id(
     current_user: User | None = Depends(get_optional_user),
 ):
     """Get a specific catalog item by ID."""
-    cache_key = f"catalog:item:id:{item_id}:user:{str(current_user.role) if current_user else 'public'}"
+    cache_key = (
+        f"catalog:item:id:{item_id}:user:{str(current_user.role) if current_user else 'public'}"
+    )
     cached_result = await get_cached(cache_key)
     if cached_result:
         return cached_result
@@ -484,26 +598,32 @@ async def get_catalog_item_by_id(
     if item.cataloging_status != CatalogingStatus.CATALOGED and not (
         current_user is not None and is_staff_or_admin(current_user)
     ):
-        raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+        raise HTTPException(
+            status_code=404,
+            detail="We couldn't find that item. It may have been removed from the catalog.",
+        )
 
     # Check sensitivity level
     if not current_user:
         # Public user: only see PUBLIC items
         if item.sensitivity_level != SensitivityLevel.PUBLIC:
-            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+            raise HTTPException(
+                status_code=404,
+                detail="We couldn't find that item. It may have been removed from the catalog.",
+            )
     elif current_user.role == UserRole.PATRON:
         # Patron: cannot see CONFIDENTIAL items
         if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
-            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+            raise HTTPException(
+                status_code=404,
+                detail="We couldn't find that item. It may have been removed from the catalog.",
+            )
     # STAFF and ADMIN can see all
 
     response_data = CatalogItemResponse.model_validate(item)
 
     # Calculate real availability from copies/checkouts instead of stale status field
-    total_copies_q = (
-        select(func.count(ItemCopy.id))
-        .where(ItemCopy.catalog_item_id == item_id)
-    )
+    total_copies_q = select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item_id)
     active_checkouts_q = (
         select(func.count(Checkout.id))
         .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
@@ -569,18 +689,19 @@ async def get_item_branch_availability(
             Branch.id.label("branch_id"),
             Branch.name.label("branch_name"),
             func.count(ItemCopy.id).label("total_copies"),
-            func.count(ItemCopy.id).filter(
+            func.count(ItemCopy.id)
+            .filter(
                 ItemCopy.condition.notin_(["withdrawn", "damaged"]),
                 Checkout.id.is_(None),
-            ).label("available"),
+            )
+            .label("available"),
         )
         .select_from(ItemCopy)
         .join(BranchItemCopy, BranchItemCopy.item_copy_id == ItemCopy.id)
         .join(Branch, Branch.id == BranchItemCopy.current_branch_id)
         .outerjoin(
             Checkout,
-            (Checkout.item_copy_id == ItemCopy.id)
-            & (Checkout.status.in_(active_statuses)),
+            (Checkout.item_copy_id == ItemCopy.id) & (Checkout.status.in_(active_statuses)),
         )
         .where(
             ItemCopy.catalog_item_id == item_id,
@@ -609,16 +730,17 @@ async def get_item_branch_availability(
         select(
             func.split_part(ItemCopy.location, sep, 1).label("branch_name"),
             func.count(ItemCopy.id).label("total_copies"),
-            func.count(ItemCopy.id).filter(
+            func.count(ItemCopy.id)
+            .filter(
                 ItemCopy.condition.notin_(["withdrawn", "damaged"]),
                 Checkout.id.is_(None),
-            ).label("available"),
+            )
+            .label("available"),
         )
         .select_from(ItemCopy)
         .outerjoin(
             Checkout,
-            (Checkout.item_copy_id == ItemCopy.id)
-            & (Checkout.status.in_(active_statuses)),
+            (Checkout.item_copy_id == ItemCopy.id) & (Checkout.status.in_(active_statuses)),
         )
         .where(
             ItemCopy.catalog_item_id == item_id,
@@ -672,16 +794,28 @@ async def get_item_state_history(
     if item.cataloging_status != CatalogingStatus.CATALOGED and not (
         current_user is not None and is_staff_or_admin(current_user)
     ):
-        raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+        raise HTTPException(
+            status_code=404,
+            detail="We couldn't find that item. It may have been removed from the catalog.",
+        )
     if not current_user:
         if item.sensitivity_level != SensitivityLevel.PUBLIC:
-            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+            raise HTTPException(
+                status_code=404,
+                detail="We couldn't find that item. It may have been removed from the catalog.",
+            )
     elif current_user.role == UserRole.PATRON:
         if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
-            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+            raise HTTPException(
+                status_code=404,
+                detail="We couldn't find that item. It may have been removed from the catalog.",
+            )
 
     is_staff = current_user and current_user.role in [
-        UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR,
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
     ]
 
     stmt = (
@@ -735,13 +869,23 @@ async def get_random_item(
     """
     from sqlalchemy.sql.expression import func as sql_func
 
-    query = select(CatalogItem).options(selectinload(CatalogItem.images)).where(
-        CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
-        CatalogItem.status.notin_([
-            ItemStatus.withdrawn, ItemStatus.lost, ItemStatus.missing,
-            ItemStatus.damaged, ItemStatus.lost_by_patron, ItemStatus.lost_in_transit,
-            ItemStatus.damaged_withdrawn,
-        ]),
+    query = (
+        select(CatalogItem)
+        .options(selectinload(CatalogItem.images))
+        .where(
+            CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
+            CatalogItem.status.notin_(
+                [
+                    ItemStatus.withdrawn,
+                    ItemStatus.lost,
+                    ItemStatus.missing,
+                    ItemStatus.damaged,
+                    ItemStatus.lost_by_patron,
+                    ItemStatus.lost_in_transit,
+                    ItemStatus.damaged_withdrawn,
+                ]
+            ),
+        )
     )
 
     if item_type:
@@ -784,9 +928,13 @@ async def get_new_arrivals(
     base_where = [
         CatalogItem.cataloged_at >= cutoff_date,
         CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
-        CatalogItem.status.notin_([
-            ItemStatus.withdrawn, ItemStatus.lost, ItemStatus.missing,
-        ]),
+        CatalogItem.status.notin_(
+            [
+                ItemStatus.withdrawn,
+                ItemStatus.lost,
+                ItemStatus.missing,
+            ]
+        ),
     ]
 
     count_query = select(func.count(CatalogItem.id)).where(*base_where)
@@ -846,13 +994,22 @@ async def get_item_series_reading_order(
     # Same visibility rules as the item-detail endpoint.
     is_staff = current_user is not None and is_staff_or_admin(current_user)
     if item.cataloging_status != CatalogingStatus.CATALOGED and not is_staff:
-        raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+        raise HTTPException(
+            status_code=404,
+            detail="We couldn't find that item. It may have been removed from the catalog.",
+        )
     if not current_user:
         if item.sensitivity_level != SensitivityLevel.PUBLIC:
-            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+            raise HTTPException(
+                status_code=404,
+                detail="We couldn't find that item. It may have been removed from the catalog.",
+            )
     elif current_user.role == UserRole.PATRON:
         if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
-            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+            raise HTTPException(
+                status_code=404,
+                detail="We couldn't find that item. It may have been removed from the catalog.",
+            )
 
     if not item.series_name or not item.series_name.strip():
         return SeriesReadingOrderResponse(
@@ -920,7 +1077,9 @@ async def get_catalog_item(
     current_user: User | None = Depends(get_optional_user),
 ):
     """Get a specific catalog item by ID (backward compatibility endpoint)."""
-    cache_key = f"catalog:item:id:{item_id}:user:{str(current_user.role) if current_user else 'public'}"
+    cache_key = (
+        f"catalog:item:id:{item_id}:user:{str(current_user.role) if current_user else 'public'}"
+    )
     cached_result = await get_cached(cache_key)
     if cached_result:
         return cached_result
@@ -931,26 +1090,32 @@ async def get_catalog_item(
     if item.cataloging_status != CatalogingStatus.CATALOGED and not (
         current_user is not None and is_staff_or_admin(current_user)
     ):
-        raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+        raise HTTPException(
+            status_code=404,
+            detail="We couldn't find that item. It may have been removed from the catalog.",
+        )
 
     # Check sensitivity level
     if not current_user:
         # Public user: only see PUBLIC items
         if item.sensitivity_level != SensitivityLevel.PUBLIC:
-            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+            raise HTTPException(
+                status_code=404,
+                detail="We couldn't find that item. It may have been removed from the catalog.",
+            )
     elif current_user.role == UserRole.PATRON:
         # Patron: cannot see CONFIDENTIAL items
         if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
-            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+            raise HTTPException(
+                status_code=404,
+                detail="We couldn't find that item. It may have been removed from the catalog.",
+            )
     # STAFF and ADMIN can see all
 
     response_data = CatalogItemResponse.model_validate(item)
 
     # Calculate real availability from copies/checkouts instead of stale status field
-    total_copies_q = (
-        select(func.count(ItemCopy.id))
-        .where(ItemCopy.catalog_item_id == item_id)
-    )
+    total_copies_q = select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item_id)
     active_checkouts_q = (
         select(func.count(Checkout.id))
         .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
@@ -1042,13 +1207,15 @@ async def get_batch_availability(  # noqa: role-check -- public batch availabili
         else:
             avail_status = "unavailable"
 
-        results.append(ItemAvailabilityInfo(
-            item_id=item_id,
-            total_copies=total,
-            available_copies=available,
-            on_loan=on_loan,
-            status=avail_status,
-        ))
+        results.append(
+            ItemAvailabilityInfo(
+                item_id=item_id,
+                total_copies=total,
+                available_copies=available,
+                on_loan=on_loan,
+                status=avail_status,
+            )
+        )
 
     return results
 
@@ -1141,4 +1308,3 @@ async def get_hold_queue_info(
         "estimated_wait_days": estimated_wait_days,
         "total_copies": total_copies,
     }
-

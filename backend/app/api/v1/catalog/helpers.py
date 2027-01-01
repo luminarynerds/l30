@@ -19,7 +19,14 @@ from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.pagination_config import PaginationDefaults
 from ....models.bibframe import BibframeWork
-from ....models.catalog import CatalogImage, CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
+from ....models.catalog import (
+    CatalogImage,
+    CatalogItem,
+    ItemStatus,
+    ItemType,
+    CatalogingStatus,
+    SensitivityLevel,
+)
 from ....models.subject import CatalogItemSubject, Subject
 from ....models.user import User, UserRole
 from ..dependencies import is_staff_or_admin
@@ -34,22 +41,135 @@ from ....services.catalog_search_service import catalog_search_service
 logger = get_logger(__name__)
 
 
-_FTS_STOPWORDS: frozenset[str] = frozenset({
-    "a", "about", "above", "after", "again", "against", "all", "am", "an",
-    "and", "any", "are", "as", "at", "be", "because", "been", "before",
-    "being", "below", "between", "both", "but", "by", "could", "did", "do",
-    "does", "doing", "down", "during", "each", "few", "for", "from",
-    "further", "had", "has", "have", "having", "he", "her", "here", "hers",
-    "herself", "him", "himself", "his", "how", "i", "if", "in", "into", "is",
-    "it", "its", "itself", "just", "me", "more", "most", "my", "myself", "no",
-    "nor", "not", "now", "of", "off", "on", "once", "only", "or", "other",
-    "our", "ours", "ourselves", "out", "over", "own", "same", "she", "should",
-    "so", "some", "such", "than", "that", "the", "their", "theirs", "them",
-    "themselves", "then", "there", "these", "they", "this", "those",
-    "through", "to", "too", "under", "until", "up", "very", "was", "we",
-    "were", "what", "when", "where", "which", "while", "who", "whom", "why",
-    "will", "with", "would", "you", "your", "yours", "yourself", "yourselves",
-})
+_FTS_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "a",
+        "about",
+        "above",
+        "after",
+        "again",
+        "against",
+        "all",
+        "am",
+        "an",
+        "and",
+        "any",
+        "are",
+        "as",
+        "at",
+        "be",
+        "because",
+        "been",
+        "before",
+        "being",
+        "below",
+        "between",
+        "both",
+        "but",
+        "by",
+        "could",
+        "did",
+        "do",
+        "does",
+        "doing",
+        "down",
+        "during",
+        "each",
+        "few",
+        "for",
+        "from",
+        "further",
+        "had",
+        "has",
+        "have",
+        "having",
+        "he",
+        "her",
+        "here",
+        "hers",
+        "herself",
+        "him",
+        "himself",
+        "his",
+        "how",
+        "i",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "its",
+        "itself",
+        "just",
+        "me",
+        "more",
+        "most",
+        "my",
+        "myself",
+        "no",
+        "nor",
+        "not",
+        "now",
+        "of",
+        "off",
+        "on",
+        "once",
+        "only",
+        "or",
+        "other",
+        "our",
+        "ours",
+        "ourselves",
+        "out",
+        "over",
+        "own",
+        "same",
+        "she",
+        "should",
+        "so",
+        "some",
+        "such",
+        "than",
+        "that",
+        "the",
+        "their",
+        "theirs",
+        "them",
+        "themselves",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "those",
+        "through",
+        "to",
+        "too",
+        "under",
+        "until",
+        "up",
+        "very",
+        "was",
+        "we",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "while",
+        "who",
+        "whom",
+        "why",
+        "will",
+        "with",
+        "would",
+        "you",
+        "your",
+        "yours",
+        "yourself",
+        "yourselves",
+    }
+)
 """English FTS stopwords -- common subset of Postgres english snowball list."""
 
 
@@ -65,6 +185,7 @@ def _is_all_stopwords(q: str) -> bool:
 
 def _escape_ilike(value: str) -> str:
     import re
+
     value = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", value)
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
@@ -118,11 +239,7 @@ async def _execute_catalog_search(
     # Normalize language: drop empties + sanitize, cap list size to avoid
     # unbounded IN clauses.
     if language:
-        language = [
-            v.replace("\x00", "").strip().lower()
-            for v in language
-            if v and v.strip()
-        ][:50]
+        language = [v.replace("\x00", "").strip().lower() for v in language if v and v.strip()][:50]
         if not language:
             language = None
     # Dedupe + strip; case preserved (matches stored Subject.label exactly)
@@ -197,11 +314,7 @@ async def _execute_catalog_search(
     # -negation, so the residue is passed through untouched. See
     # app.services.catalog_query_parser for the grammar.
     rank_expr = None
-    parsed = (
-        parse_catalog_query(q)
-        if (q and q != "*" and not query_was_all_stopwords)
-        else None
-    )
+    parsed = parse_catalog_query(q) if (q and q != "*" and not query_was_all_stopwords) else None
 
     if parsed and not parsed.is_empty:
         fts_predicate = None
@@ -216,26 +329,20 @@ async def _execute_catalog_search(
         if parsed.isbn:
             # Preserves the historical ILIKE-with-hyphens-stripped behavior
             # so "978-0-446-31078-9" still finds "9780446310789".
-            isbn_predicate = func.replace(
-                func.replace(CatalogItem.isbn, "-", ""), " ", ""
-            ).ilike(f"%{_escape_ilike(parsed.isbn)}%")
+            isbn_predicate = func.replace(func.replace(CatalogItem.isbn, "-", ""), " ", "").ilike(
+                f"%{_escape_ilike(parsed.isbn)}%"
+            )
 
         for field_name, values in parsed.scoped.items():
             for v in values:
                 if not v:
                     continue
                 if field_name == "title":
-                    scoped_predicates.append(
-                        CatalogItem.title.ilike(f"%{_escape_ilike(v)}%")
-                    )
+                    scoped_predicates.append(CatalogItem.title.ilike(f"%{_escape_ilike(v)}%"))
                 elif field_name == "author":
-                    scoped_predicates.append(
-                        CatalogItem.author.ilike(f"%{_escape_ilike(v)}%")
-                    )
+                    scoped_predicates.append(CatalogItem.author.ilike(f"%{_escape_ilike(v)}%"))
                 elif field_name == "series":
-                    scoped_predicates.append(
-                        CatalogItem.series_name.ilike(f"%{_escape_ilike(v)}%")
-                    )
+                    scoped_predicates.append(CatalogItem.series_name.ilike(f"%{_escape_ilike(v)}%"))
                 elif field_name == "subject":
                     # Use the same EXISTS predicate the dedicated subject
                     # filter uses (see below). The legacy substring column
@@ -250,8 +357,7 @@ async def _execute_catalog_search(
                             Subject.id == CatalogItemSubject.subject_id,
                         )
                         .where(
-                            CatalogItemSubject.catalog_item_id
-                            == CatalogItem.id,
+                            CatalogItemSubject.catalog_item_id == CatalogItem.id,
                             Subject.label.ilike(pattern),
                         )
                         .exists()
@@ -394,6 +500,7 @@ async def _execute_catalog_search(
     # CatalogItemResponse.available_for_hold computed field so SQL stays in sync.
     if available_for_hold is not None:
         from ....schemas.catalog import NON_HOLDABLE_STATUSES
+
         if available_for_hold:
             query = query.where(CatalogItem.status.notin_(NON_HOLDABLE_STATUSES))
             count_query = count_query.where(CatalogItem.status.notin_(NON_HOLDABLE_STATUSES))
@@ -408,7 +515,9 @@ async def _execute_catalog_search(
     else:
         if not (current_user is not None and is_staff_or_admin(current_user)):
             query = query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
-            count_query = count_query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
+            count_query = count_query.where(
+                CatalogItem.cataloging_status == CatalogingStatus.CATALOGED
+            )
 
     # Sensitivity level filter - role-based access enforced first, explicit
     # filter narrows within the allowed set. Mirrors browse.py:477-484.
@@ -417,20 +526,28 @@ async def _execute_catalog_search(
         count_query = count_query.where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
     elif current_user.role == UserRole.PATRON:
         query = query.where(CatalogItem.sensitivity_level != SensitivityLevel.CONFIDENTIAL)
-        count_query = count_query.where(CatalogItem.sensitivity_level != SensitivityLevel.CONFIDENTIAL)
+        count_query = count_query.where(
+            CatalogItem.sensitivity_level != SensitivityLevel.CONFIDENTIAL
+        )
 
     if sensitivity_level:
         query = query.where(CatalogItem.sensitivity_level == sensitivity_level)
         count_query = count_query.where(CatalogItem.sensitivity_level == sensitivity_level)
 
     # Status visibility: hide withdrawn items from public search
-    if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if not current_user or current_user.role not in [
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ]:
         query = query.where(CatalogItem.status != ItemStatus.withdrawn)
         count_query = count_query.where(CatalogItem.status != ItemStatus.withdrawn)
 
     # New arrivals filter
     if is_new:
         from datetime import datetime, timedelta, timezone
+
         thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
         query = query.where(CatalogItem.created_at >= thirty_days_ago)
         count_query = count_query.where(CatalogItem.created_at >= thirty_days_ago)
@@ -467,7 +584,8 @@ async def _execute_catalog_search(
     facets_data = None
     if include_facets:
         facets = await catalog_search_service._compute_facets(
-            db, query,
+            db,
+            query,
             language_base_query=query_without_language if language else None,
             author_base_query=query_without_author if author_facets else None,
             series_base_query=query_without_series if series_facets else None,
@@ -531,9 +649,7 @@ async def _execute_catalog_search(
             rerank_settings.catalog_rerank_top_n_candidates,
             offset + per_page,
         )
-        candidate_query = query.order_by(
-            rank_expr.desc(), CatalogItem.id
-        ).limit(top_n)
+        candidate_query = query.order_by(rank_expr.desc(), CatalogItem.id).limit(top_n)
         candidate_result = await db.execute(candidate_query)
         candidates = list(candidate_result.scalars().all())
 
@@ -552,23 +668,19 @@ async def _execute_catalog_search(
                     "catalog.rerank.unavailable -- falling back to FTS order",
                     exc_info=True,
                 )
-                items = candidates[offset:offset + per_page]
+                items = candidates[offset : offset + per_page]
             else:
                 ranked_ids = [iid for iid, _ in ranked]
                 by_id = {c.id: c for c in candidates}
                 ordered = [by_id[iid] for iid in ranked_ids if iid in by_id]
-                items = ordered[offset:offset + per_page]
+                items = ordered[offset : offset + per_page]
         else:
             # Tiny candidate pool -- skip the model load, use FTS order.
-            items = candidates[offset:offset + per_page]
+            items = candidates[offset : offset + per_page]
     elif sort_by == "relevance" and rank_expr is not None:
         # ts_rank_cd is always desc -- higher rank is better. The id tie-
         # breaker keeps pagination stable across pages.
-        query = (
-            query.offset(offset)
-            .limit(per_page)
-            .order_by(rank_expr.desc(), CatalogItem.id)
-        )
+        query = query.offset(offset).limit(per_page).order_by(rank_expr.desc(), CatalogItem.id)
         result = await db.execute(query)
         items = result.scalars().all()
     else:
@@ -600,7 +712,10 @@ async def _get_catalog_item_with_images(db: AsyncSession, item_id: int) -> Catal
     )
     item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+        raise HTTPException(
+            status_code=404,
+            detail="We couldn't find that item. It may have been removed from the catalog.",
+        )
     return item
 
 
@@ -627,16 +742,18 @@ async def check_for_duplicates(
             items = result.scalars().all()
 
             for item in items:
-                duplicates.append(DuplicateCandidate(
-                    id=item.id,
-                    title=item.title,
-                    author=item.author,
-                    isbn=item.isbn,
-                    item_type=item.item_type,
-                    publication_year=item.publication_year,
-                    match_type="isbn",
-                    match_confidence=1.0,
-                ))
+                duplicates.append(
+                    DuplicateCandidate(
+                        id=item.id,
+                        title=item.title,
+                        author=item.author,
+                        isbn=item.isbn,
+                        item_type=item.item_type,
+                        publication_year=item.publication_year,
+                        match_type="isbn",
+                        match_confidence=1.0,
+                    )
+                )
 
     # 2. Title + Author match (high confidence)
     if title and author and not duplicates:
@@ -660,8 +777,14 @@ async def check_for_duplicates(
 
         for item in items:
             # Calculate similarity (simple approach)
-            title_match = title_clean in (item.title or "").lower() or (item.title or "").lower() in title_clean
-            author_match = author_clean in (item.author or "").lower() or (item.author or "").lower() in author_clean
+            title_match = (
+                title_clean in (item.title or "").lower()
+                or (item.title or "").lower() in title_clean
+            )
+            author_match = (
+                author_clean in (item.author or "").lower()
+                or (item.author or "").lower() in author_clean
+            )
 
             if title_match and author_match:
                 # Calculate confidence based on exact vs partial match
@@ -671,25 +794,25 @@ async def check_for_duplicates(
                 if author_clean == (item.author or "").lower():
                     confidence += 0.05
 
-                duplicates.append(DuplicateCandidate(
-                    id=item.id,
-                    title=item.title,
-                    author=item.author,
-                    isbn=item.isbn,
-                    item_type=item.item_type,
-                    publication_year=item.publication_year,
-                    match_type="title_author",
-                    match_confidence=min(confidence, 1.0),
-                ))
+                duplicates.append(
+                    DuplicateCandidate(
+                        id=item.id,
+                        title=item.title,
+                        author=item.author,
+                        isbn=item.isbn,
+                        item_type=item.item_type,
+                        publication_year=item.publication_year,
+                        match_type="title_author",
+                        match_confidence=min(confidence, 1.0),
+                    )
+                )
 
     # 3. Title-only match (lower confidence, only if no other matches)
     elif title and not duplicates:
         title_clean = title.lower().strip()
         title_escaped = title_clean.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
-        query = select(CatalogItem).where(
-            func.lower(CatalogItem.title) == title_clean
-        )
+        query = select(CatalogItem).where(func.lower(CatalogItem.title) == title_clean)
         if exclude_id:
             query = query.where(CatalogItem.id != exclude_id)
 
@@ -697,16 +820,18 @@ async def check_for_duplicates(
         items = result.scalars().all()
 
         for item in items:
-            duplicates.append(DuplicateCandidate(
-                id=item.id,
-                title=item.title,
-                author=item.author,
-                isbn=item.isbn,
-                item_type=item.item_type,
-                publication_year=item.publication_year,
-                match_type="title",
-                match_confidence=0.6,
-            ))
+            duplicates.append(
+                DuplicateCandidate(
+                    id=item.id,
+                    title=item.title,
+                    author=item.author,
+                    isbn=item.isbn,
+                    item_type=item.item_type,
+                    publication_year=item.publication_year,
+                    match_type="title",
+                    match_confidence=0.6,
+                )
+            )
 
     # Sort by confidence descending
     duplicates.sort(key=lambda x: x.match_confidence, reverse=True)
@@ -742,7 +867,10 @@ def apply_cataloging_workflow_stamps(
     if resulting_status is None and existing_item is not None:
         resulting_status = existing_item.cataloging_status
 
-    if resulting_status != CatalogingStatus.CATALOGED and resulting_status != CatalogingStatus.CATALOGED.value:
+    if (
+        resulting_status != CatalogingStatus.CATALOGED
+        and resulting_status != CatalogingStatus.CATALOGED.value
+    ):
         return
 
     already_stamped = existing_item is not None and existing_item.cataloged_at is not None

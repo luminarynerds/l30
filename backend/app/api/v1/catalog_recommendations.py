@@ -12,6 +12,7 @@ items; patrons cannot see CONFIDENTIAL; staff (any tier) see all states.
 Without this gate the surface leaked title/author/cover for items the caller
 could not fetch directly.
 """
+
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
@@ -83,12 +84,9 @@ async def get_recommendations(
     pins = pins_result.scalars().all()
 
     # 2. Suppressed item IDs (to exclude from algorithmic results)
-    hides_stmt = (
-        select(CuratedRecommendation.target_item_id)
-        .where(
-            CuratedRecommendation.source_item_id == item_id,
-            CuratedRecommendation.is_hidden == True,
-        )
+    hides_stmt = select(CuratedRecommendation.target_item_id).where(
+        CuratedRecommendation.source_item_id == item_id,
+        CuratedRecommendation.is_hidden == True,
     )
     hides_result = await db.execute(hides_stmt)
     suppressed_ids = set(hides_result.scalars().all())
@@ -101,14 +99,18 @@ async def get_recommendations(
         item_result = await db.execute(item_stmt)
         catalog_item = item_result.scalar_one_or_none()
         if catalog_item and _is_visible_to(catalog_item, current_user):
-            pinned_items.append(RecommendationItem(
-                id=catalog_item.id,
-                title=catalog_item.title,
-                author=catalog_item.author,
-                is_pinned=True,
-                cover_image=catalog_item.cover_url,
-                available=str(catalog_item.status) == "available" if catalog_item.status else False,
-            ))
+            pinned_items.append(
+                RecommendationItem(
+                    id=catalog_item.id,
+                    title=catalog_item.title,
+                    author=catalog_item.author,
+                    is_pinned=True,
+                    cover_image=catalog_item.cover_url,
+                    available=str(catalog_item.status) == "available"
+                    if catalog_item.status
+                    else False,
+                )
+            )
             pinned_ids.add(catalog_item.id)
 
     # 3. Fill remaining slots with semantic similar items.
@@ -125,6 +127,7 @@ async def get_recommendations(
     if remaining_slots > 0:
         try:
             from ...services.semantic_search_service import SemanticSearchService
+
             svc = SemanticSearchService(db)
             # Over-fetch to absorb visibility-filtered drops.
             result = await svc.find_similar_items(
@@ -148,14 +151,16 @@ async def get_recommendations(
                     it = items_by_id.get(sim_id)
                     if it is None or not _is_visible_to(it, current_user):
                         continue
-                    algorithmic_items.append(RecommendationItem(
-                        id=it.id,
-                        title=it.title,
-                        author=it.author,
-                        is_pinned=False,
-                        cover_image=it.cover_url,
-                        available=str(it.status) == "available" if it.status else False,
-                    ))
+                    algorithmic_items.append(
+                        RecommendationItem(
+                            id=it.id,
+                            title=it.title,
+                            author=it.author,
+                            is_pinned=False,
+                            cover_image=it.cover_url,
+                            available=str(it.status) == "available" if it.status else False,
+                        )
+                    )
                     if len(algorithmic_items) >= remaining_slots:
                         break
         except Exception:  # noqa: BLE001  # recommendation algorithm fallback — use fallback list

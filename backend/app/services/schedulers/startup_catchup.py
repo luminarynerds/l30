@@ -37,13 +37,10 @@ async def check_and_catchup_daily_jobs() -> dict:
     async with AsyncSessionLocal() as db:
         for job_id in DAILY_JOBS_TO_CATCHUP.keys():
             # Find the most recent successful execution
-            stmt = (
-                select(func.max(JobExecutionLog.started_at))
-                .where(
-                    and_(
-                        JobExecutionLog.job_id == job_id,
-                        JobExecutionLog.success == True,  # noqa: E712
-                    )
+            stmt = select(func.max(JobExecutionLog.started_at)).where(
+                and_(
+                    JobExecutionLog.job_id == job_id,
+                    JobExecutionLog.success == True,  # noqa: E712
                 )
             )
 
@@ -113,17 +110,13 @@ async def check_and_catchup_daily_jobs() -> dict:
 
 async def trigger_daily_job(scheduler, job_id: str) -> bool:
     if scheduler is None:
-        logger.error(
-            f"Cannot trigger daily job '{job_id}': scheduler not available"
-        )
+        logger.error(f"Cannot trigger daily job '{job_id}': scheduler not available")
         return False
 
     try:
         job = scheduler.get_job(job_id)
         if job is None:
-            logger.error(
-                f"Cannot trigger daily job '{job_id}': job not found in scheduler"
-            )
+            logger.error(f"Cannot trigger daily job '{job_id}': job not found in scheduler")
             return False
 
         # Execute the job function immediately (don't wait for scheduled time)

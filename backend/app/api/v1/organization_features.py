@@ -14,11 +14,12 @@ from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.email_config import resolve_marketing_email_key
 from ...models.user import User, UserRole
-from ...schemas.organization_features import (OrganizationFeaturesResponse,
-                                              OrganizationFeaturesUpdate)
+from ...schemas.organization_features import (
+    OrganizationFeaturesResponse,
+    OrganizationFeaturesUpdate,
+)
 from ...models.organization_features import OrganizationFeatures
-from ...services.organization_features_service import \
-    OrganizationFeaturesService
+from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user
 from .feature_guards import FEATURE_REGISTRY
 
@@ -32,7 +33,8 @@ _BOOLEAN_FIELDS = [
 
 PRESETS: dict[str, dict[str, bool]] = {
     "barebones": {
-        field: field in {
+        field: field
+        in {
             "email_notifications_enabled",
             "front_desk_enabled",
             "notifications_enabled",
@@ -41,12 +43,10 @@ PRESETS: dict[str, dict[str, bool]] = {
         }
         for field in _BOOLEAN_FIELDS
     },
-    "full": {
-        field: True
-        for field in _BOOLEAN_FIELDS
-    },
+    "full": {field: True for field in _BOOLEAN_FIELDS},
     "small_library": {
-        field: field in {
+        field: field
+        in {
             "front_desk_enabled",
             "collection_management_enabled",
             "community_features_enabled",

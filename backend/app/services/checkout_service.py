@@ -53,7 +53,6 @@ _CHECKOUT_LOCK_TIMEOUT = 10
 
 @dataclass
 class PendingHoldNotification:
-
     to_email: str
     first_name: str
     book_title: str
@@ -64,7 +63,6 @@ class PendingHoldNotification:
 
 @dataclass
 class BumpedHoldNotification:
-
     to_email: str
     first_name: str
     book_title: str
@@ -74,7 +72,6 @@ class BumpedHoldNotification:
 
 @dataclass
 class ReturnResult:
-
     item: Optional[CatalogItem]
     pending_notification: Optional[PendingHoldNotification] = None
     promoted_hold: Optional[Hold] = None
@@ -82,7 +79,6 @@ class ReturnResult:
 
 @dataclass
 class CheckoutResult:
-
     checkout: "Checkout"
     item: Optional[CatalogItem] = None
     _redis_client: Optional[object] = None
@@ -94,9 +90,7 @@ class CheckoutResult:
             try:
                 await _release_lock(self._redis_client, self._lock_key, self._lock_token)
             except Exception:  # noqa: BLE001 - cleanup boundary — lock release failure must not mask checkout result
-                logger.warning(
-                    "Failed to release checkout lock for key=%s", self._lock_key
-                )
+                logger.warning("Failed to release checkout lock for key=%s", self._lock_key)
 
 
 async def send_pending_hold_notification(
@@ -124,19 +118,25 @@ async def send_bumped_hold_notification(notification: BumpedHoldNotification) ->
         send_hold_bumped_to_front_notification,
         send_hold_released_notification,
     )
+
     try:
         if notification.disposition == "bump_to_front":
             await send_hold_bumped_to_front_notification(
-                notification.to_email, notification.first_name,
-                notification.book_title, notification.book_author,
+                notification.to_email,
+                notification.first_name,
+                notification.book_title,
+                notification.book_author,
             )
         else:
             await send_hold_released_notification(
-                notification.to_email, notification.first_name,
-                notification.book_title, notification.book_author,
+                notification.to_email,
+                notification.first_name,
+                notification.book_title,
+                notification.book_author,
             )
     except Exception:  # noqa: BLE001 - notification boundary — email failure must not crash checkout flow
         logger.exception("Failed to send bumped-hold notification")
+
 
 # Configuration constants (From circulation_config -> time_config.circulation)
 # LOAN_PERIOD_DAYS imported from circulation_config
@@ -165,9 +165,7 @@ async def check_patron_eligibility(
     can_circulate, reason, error_code = await check_patron_suspension_status(patron, db)
     if not can_circulate:
         if is_staff_operation and error_code == ErrorCode.PATRON_ACCOUNT_SUSPENDED:
-            logger.info(
-                "Staff override for suspended patron %s %s", patron.id, operation
-            )
+            logger.info("Staff override for suspended patron %s %s", patron.id, operation)
         else:
             raise ForbiddenError(
                 code=error_code or ErrorCode.PATRON_BLOCKED,
@@ -304,8 +302,7 @@ async def _handle_held_copy_block(
             raise BusinessLogicError(
                 code=ErrorCode.ITEM_ON_HOLD,
                 message=(
-                    "A hold disposition (bump_to_front or cancel) "
-                    "is required to override a hold."
+                    "A hold disposition (bump_to_front or cancel) is required to override a hold."
                 ),
             )
         if other_hold is None:
@@ -335,23 +332,17 @@ async def _handle_held_copy_block(
             other_hold.status = HoldStatus.cancelled
             other_hold.cancelled_at = utc_now()
             other_hold.cancelled_by = "staff"
-            other_hold.cancellation_reason = (
-                "Released by staff -- copy checked out in person."
-            )
+            other_hold.cancellation_reason = "Released by staff -- copy checked out in person."
             remaining_result = await db.execute(
                 select(Hold)
                 .where(
                     Hold.item_id == item.id,
-                    Hold.status.in_(
-                        [HoldStatus.pending, HoldStatus.ready]
-                    ),
+                    Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
                 )
                 .order_by(Hold.position)
                 .with_for_update()
             )
-            for idx, h in enumerate(
-                remaining_result.scalars().all(), start=1
-            ):
+            for idx, h in enumerate(remaining_result.scalars().all(), start=1):
                 h.position = idx
 
         await ops_audit.log_hold_overridden(
@@ -363,11 +354,7 @@ async def _handle_held_copy_block(
             disposition=hold_disposition,
         )
 
-        if (
-            deferred_notifications is not None
-            and bumped_user is not None
-            and bumped_user.email
-        ):
+        if deferred_notifications is not None and bumped_user is not None and bumped_user.email:
             deferred_notifications.append(
                 BumpedHoldNotification(
                     to_email=bumped_user.email,
@@ -383,22 +370,21 @@ async def _handle_held_copy_block(
     if is_staff_operation:
         resolver = CheckoutProblemResolver(db)
         problem = await resolver.resolve_problem(
-            ErrorCode.ITEM_ON_HOLD, patron, item,
+            ErrorCode.ITEM_ON_HOLD,
+            patron,
+            item,
         )
-        bumped_user = (
-            await db.get(User, other_hold.user_id)
-            if other_hold else None
-        )
-        queue_count = (await db.execute(
-            select(func.count())
-            .select_from(Hold)
-            .where(
-                Hold.item_id == item.id,
-                Hold.status.in_(
-                    [HoldStatus.pending, HoldStatus.ready]
-                ),
+        bumped_user = await db.get(User, other_hold.user_id) if other_hold else None
+        queue_count = (
+            await db.execute(
+                select(func.count())
+                .select_from(Hold)
+                .where(
+                    Hold.item_id == item.id,
+                    Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+                )
             )
-        )).scalar() or 0
+        ).scalar() or 0
         if bumped_user:
             _last = (bumped_user.last_name or "").strip()
             _suffix = f" {_last[0]}." if _last else ""
@@ -408,9 +394,7 @@ async def _handle_held_copy_block(
         hold_override_block = {
             "hold_id": other_hold.id if other_hold else None,
             "held_patron_name": held_patron_name,
-            "patron_on_way": bool(
-                other_hold.patron_on_way if other_hold else False
-            ),
+            "patron_on_way": bool(other_hold.patron_on_way if other_hold else False),
             "queue_length": queue_count,
         }
         detail = {"hold_override": hold_override_block}
@@ -424,7 +408,9 @@ async def _handle_held_copy_block(
 
     resolver = CheckoutProblemResolver(db)
     problem = await resolver.resolve_problem(
-        ErrorCode.ITEM_ON_HOLD, patron, item,
+        ErrorCode.ITEM_ON_HOLD,
+        patron,
+        item,
     )
     raise ConflictError(
         code=ErrorCode.ITEM_ON_HOLD,
@@ -465,18 +451,14 @@ async def create_checkout(
         # Patron must be allowed to circulate (deceased/blocked/suspended,
         # card expiry, fines). Staff operations waive card/fine blocks and
         # may override a suspension.
-        await check_patron_eligibility(
-            user, db, is_staff_operation=is_staff_operation
-        )
+        await check_patron_eligibility(user, db, is_staff_operation=is_staff_operation)
 
         # Check user checkout limit based on role settings
         await check_checkout_limit(user, db)
 
         # Use FOR UPDATE to lock the row and prevent race conditions
         result = await db.execute(
-            select(CatalogItem)
-            .where(CatalogItem.id == item_id)
-            .with_for_update()
+            select(CatalogItem).where(CatalogItem.id == item_id).with_for_update()
         )
         item = result.scalar_one_or_none()
 
@@ -562,22 +544,28 @@ async def create_checkout(
         # The patron's own ready hold was fulfilled above and no longer counts.
         # Titles with no copy records (legacy, never inventoried) circulate as
         # ONE virtual copy so they stay loan-gated.
-        total_copies = (await db.execute(
-            select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
-        )).scalar() or 0
+        total_copies = (
+            await db.execute(
+                select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
+            )
+        ).scalar() or 0
         circulating_copies = total_copies or 1
-        active_loans = (await db.execute(
-            select(func.count(Checkout.id)).where(
-                Checkout.item_id == item.id,
-                Checkout.status.in_(active_statuses),
+        active_loans = (
+            await db.execute(
+                select(func.count(Checkout.id)).where(
+                    Checkout.item_id == item.id,
+                    Checkout.status.in_(active_statuses),
+                )
             )
-        )).scalar() or 0
-        ready_holds = (await db.execute(
-            select(func.count(Hold.id)).where(
-                Hold.item_id == item.id,
-                Hold.status == HoldStatus.ready,
+        ).scalar() or 0
+        ready_holds = (
+            await db.execute(
+                select(func.count(Hold.id)).where(
+                    Hold.item_id == item.id,
+                    Hold.status == HoldStatus.ready,
+                )
             )
-        )).scalar() or 0
+        ).scalar() or 0
 
         if active_loans >= circulating_copies:
             raise ConflictError(
@@ -626,7 +614,10 @@ async def create_checkout(
 
         # Audit: record the checkout for long-term forensic analysis
         await ops_audit.log_checkout_created(
-            db, patron=user, item=item, checkout=checkout,
+            db,
+            patron=user,
+            item=item,
+            checkout=checkout,
         )
 
         # Check for collection alerts after checkout is created
@@ -666,9 +657,7 @@ async def return_checkout(
 ) -> ReturnResult:
     # Lock the item to prevent concurrent status changes
     item_result = await db.execute(
-        select(CatalogItem)
-        .where(CatalogItem.id == checkout.item_id)
-        .with_for_update()
+        select(CatalogItem).where(CatalogItem.id == checkout.item_id).with_for_update()
     )
     item = item_result.scalar_one_or_none()
 
@@ -700,7 +689,9 @@ async def return_checkout(
         # Get waiting patron's role settings for hold expiry (not the returning user's)
         waiting_patron_result = await db.execute(select(User).where(User.id == next_hold.user_id))
         waiting_patron = waiting_patron_result.scalar_one_or_none()
-        waiting_settings = await get_user_role_settings(waiting_patron, db) if waiting_patron else None
+        waiting_settings = (
+            await get_user_role_settings(waiting_patron, db) if waiting_patron else None
+        )
         hold_expiry = waiting_settings.hold_duration_days if waiting_settings else 7
         next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
 
@@ -714,9 +705,7 @@ async def return_checkout(
         # Collect notification info to send AFTER commit
         if waiting_patron and waiting_patron.email:
             expires_at_formatted = (
-                next_hold.expires_at.strftime("%B %d, %Y")
-                if next_hold.expires_at
-                else "7 days"
+                next_hold.expires_at.strftime("%B %d, %Y") if next_hold.expires_at else "7 days"
             )
             pending_notification = PendingHoldNotification(
                 to_email=waiting_patron.email,
@@ -746,12 +735,17 @@ async def return_checkout(
 
     # Log activity for the patron's reading shelf feed
     from .reading_activity_service import ReadingActivityService
+
     await ReadingActivityService.log_book_returned(
-        db, user_id=user.id, catalog_item_id=item.id, title=item.title,
+        db,
+        user_id=user.id,
+        catalog_item_id=item.id,
+        title=item.title,
     )
 
     # Check if returning items should lift a suspension
     from .suspension_service import check_and_lift_on_return
+
     await check_and_lift_on_return(user.id, db)
 
     # Create lifecycle event if checkout has item_copy_id
@@ -817,7 +811,10 @@ async def renew_checkout(
         overrode_cap = True
         logger.warning(
             "Staff force-renew past cap: checkout %s patron %s (%s/%s)",
-            checkout.id, user.id, checkout.renewal_count, max_renewals,
+            checkout.id,
+            user.id,
+            checkout.renewal_count,
+            max_renewals,
         )
 
     # Lock holds to prevent race condition where a hold is placed between check and renewal
@@ -839,9 +836,9 @@ async def renew_checkout(
         )
 
     # Use policy-matrix loan period for renewals (per role x item_type x binding)
-    item_for_policy = (await db.execute(
-        select(CatalogItem).where(CatalogItem.id == checkout.item_id)
-    )).scalar_one_or_none()
+    item_for_policy = (
+        await db.execute(select(CatalogItem).where(CatalogItem.id == checkout.item_id))
+    ).scalar_one_or_none()
     if item_for_policy is None:
         loan_period = await get_user_loan_period(user, db)
     else:
@@ -858,8 +855,11 @@ async def renew_checkout(
 
     # Audit: record the renewal for long-term forensic analysis
     await ops_audit.log_checkout_renewed(
-        db, patron=user, checkout=checkout,
-        previous_due_date=old_due_date, new_due_date=checkout.due_date,
+        db,
+        patron=user,
+        checkout=checkout,
+        previous_due_date=old_due_date,
+        new_due_date=checkout.due_date,
     )
 
     # Create lifecycle event if checkout has item_copy_id
@@ -868,7 +868,8 @@ async def renew_checkout(
             db=db,
             item_copy_id=checkout.item_copy_id,
             event_type=LifecycleEventType.RENEWED,
-            description=f"Checkout renewed ({checkout.renewal_count}/{max_renewals})" + (" [staff override]" if overrode_cap else ""),
+            description=f"Checkout renewed ({checkout.renewal_count}/{max_renewals})"
+            + (" [staff override]" if overrode_cap else ""),
             metadata={
                 "patron_id": user.id,
                 "old_due_date": old_due_date.isoformat(),

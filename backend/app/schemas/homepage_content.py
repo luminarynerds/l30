@@ -9,6 +9,7 @@ from app.schemas._base import StrictInputSchema
 
 # ==================== Quick Links ====================
 
+
 class QuickLinkCreate(StrictInputSchema):
     label: str = Field(max_length=100)
     icon: str = Field(max_length=50, default="link")
@@ -46,6 +47,7 @@ class ReorderRequest(StrictInputSchema):
 
 
 # ==================== Library Hours ====================
+
 
 class DayHoursUpdate(StrictInputSchema):
     day_of_week: int = Field(ge=0, le=6)

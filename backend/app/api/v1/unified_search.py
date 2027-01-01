@@ -10,6 +10,7 @@ Provides a single search endpoint that queries across all library content source
 
 Returns deduplicated, merged results with availability from all sources.
 """
+
 from typing import Any
 
 import asyncio
@@ -176,9 +177,15 @@ async def unified_search(
     """
     if len(language) > 20:
         raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
-    for name, vals in (("subject_facets", subject_facets), ("author_facets", author_facets), ("series_facets", series_facets)):
+    for name, vals in (
+        ("subject_facets", subject_facets),
+        ("author_facets", author_facets),
+        ("series_facets", series_facets),
+    ):
         if len(vals) > 20:
-            raise HTTPException(status_code=400, detail=f"{name} is capped at 20 entries per request")
+            raise HTTPException(
+                status_code=400, detail=f"{name} is capped at 20 entries per request"
+            )
 
     service = get_unified_search_service(db)
 
@@ -323,15 +330,17 @@ async def quick_search(
 
     suggestions = []
     for item in result.results:
-        suggestions.append({
-            "id": item.id,
-            "title": item.title,
-            "author": item.author,
-            "format": str(item.format),
-            "source": str(item.source),
-            "is_available": item.is_available,
-            "cover_url": item.cover_url,
-        })
+        suggestions.append(
+            {
+                "id": item.id,
+                "title": item.title,
+                "author": item.author,
+                "format": str(item.format),
+                "source": str(item.source),
+                "is_available": item.is_available,
+                "cover_url": item.cover_url,
+            }
+        )
 
     return {
         "query": q,
@@ -386,11 +395,9 @@ async def get_unified_item_details(
     return {
         "item": item.to_dict(),
         "availability_summary": {
-            "any_available": item.is_available or any(
-                rs.get("is_available") for rs in item.related_sources
-            ),
-            "sources_with_item": [str(item.source)] + [
-                rs.get("source") for rs in item.related_sources
-            ],
+            "any_available": item.is_available
+            or any(rs.get("is_available") for rs in item.related_sources),
+            "sources_with_item": [str(item.source)]
+            + [rs.get("source") for rs in item.related_sources],
         },
     }

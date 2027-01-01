@@ -63,13 +63,11 @@ class HubVisitCreate(StrictInputSchema):
 
 
 class ShortcutEntry(BaseModel):
-
     item_path: str
     visit_count: int
     last_visited_at: datetime
 
 
 class HubShortcutsResponse(BaseModel):
-
     hub_slug: str
     shortcuts: List[ShortcutEntry]

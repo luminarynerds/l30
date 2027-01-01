@@ -100,7 +100,7 @@ def _merge_and_paginate(
     key_func, reverse_default = _result_sort_key(sort_by)
     reverse = reverse_default
     if sort_by in ("title", "author", "year"):
-        reverse = (sort_direction == "desc")
+        reverse = sort_direction == "desc"
     merged.sort(key=key_func, reverse=reverse)
 
     if deduplicate:
@@ -114,7 +114,7 @@ def _merge_and_paginate(
             deduped.append(r)
         merged = deduped
 
-    page = merged[offset:offset + limit]
+    page = merged[offset : offset + limit]
     reachable = min(merged_total, MAX_MERGE_WINDOW)
     has_more = (offset + limit) < reachable
     return page, merged_total, has_more
@@ -213,7 +213,6 @@ class UnifiedSearchResponse:
 
 
 class UnifiedSearchService:
-
     _FORMAT_MAP = {
         "book": ContentFormat.BOOK,
         "ebook": ContentFormat.EBOOK,
@@ -261,8 +260,13 @@ class UnifiedSearchService:
     ) -> UnifiedSearchResponse:
         with tracer.start_as_current_span("unified_search.search"):
             add_span_attributes(
-                **{"search.query": query, "search.limit": limit, "search.offset": offset,
-                   "search.available_only": available_only, "search.deduplicate": deduplicate}
+                **{
+                    "search.query": query,
+                    "search.limit": limit,
+                    "search.offset": offset,
+                    "search.available_only": available_only,
+                    "search.deduplicate": deduplicate,
+                }
             )
             start_time = utc_now()
 
@@ -295,9 +299,13 @@ class UnifiedSearchService:
             if ContentSource.LOCAL in sources:
                 search_tasks.append(
                     self._search_local_catalog(
-                        query, formats, limit + offset,
-                        year_min=year_min, year_max=year_max,
-                        min_lexile=min_lexile, max_lexile=max_lexile,
+                        query,
+                        formats,
+                        limit + offset,
+                        year_min=year_min,
+                        year_max=year_max,
+                        min_lexile=min_lexile,
+                        max_lexile=max_lexile,
                         language=language,
                         available_only=available_only,
                         sort_by=sort_by,
@@ -314,8 +322,11 @@ class UnifiedSearchService:
             if ContentSource.INDIE in sources:
                 search_tasks.append(
                     self._search_indie_ebooks(
-                        query, formats, limit + offset,
-                        year_min=year_min, year_max=year_max,
+                        query,
+                        formats,
+                        limit + offset,
+                        year_min=year_min,
+                        year_max=year_max,
                         language=language,
                     )
                 )
@@ -347,7 +358,7 @@ class UnifiedSearchService:
                     )
                     # Close source coroutines that never started, then pad so
                     # downstream zip/merge stays aligned with searched_sources.
-                    for coro in search_tasks[len(raw_results):]:
+                    for coro in search_tasks[len(raw_results) :]:
                         coro.close()
                     while len(raw_results) < len(search_tasks):
                         raw_results.append(([], 0))
@@ -447,7 +458,9 @@ class UnifiedSearchService:
                 sort_direction=sort_direction,
                 is_large_print=is_large_print,
                 page=1,
-                per_page=min(limit, MAX_MERGE_WINDOW),  # cap; cross-source pagination drift is a documented known limitation
+                per_page=min(
+                    limit, MAX_MERGE_WINDOW
+                ),  # cap; cross-source pagination drift is a documented known limitation
                 current_user=None,  # anonymous: PUBLIC + CATALOGED only
             )
             items = result.get("items", [])
@@ -481,33 +494,37 @@ class UnifiedSearchService:
                     subjects = []
 
                 isbn = item.get("isbn")
-                dedup_key = isbn or hashlib.md5(
-                    f"{item.get('title','')}:{item.get('author','') or ''}".lower().encode()
-                ).hexdigest()
+                dedup_key = (
+                    isbn
+                    or hashlib.md5(
+                        f"{item.get('title', '')}:{item.get('author', '') or ''}".lower().encode()
+                    ).hexdigest()
+                )
 
-                results.append(UnifiedSearchResult(
-                    id=f"local:{item.get('id')}",
-                    source=ContentSource.LOCAL,
-                    source_id=str(item.get("id")),
-                    title=item.get("title", ""),
-                    author=item.get("author"),
-                    authors=[item["author"]] if item.get("author") else [],
-                    format=content_format,
-                    description=item.get("description"),
-                    cover_url=item.get("cover_url"),
-                    isbn=isbn,
-                    publisher=item.get("publisher"),
-                    publication_year=item.get("publication_year"),
-                    subjects=subjects,
-                    is_available=(item.get("status") == "available"),
-                    relevance_score=1.0,
-                    dedup_key=dedup_key,
-                ))
+                results.append(
+                    UnifiedSearchResult(
+                        id=f"local:{item.get('id')}",
+                        source=ContentSource.LOCAL,
+                        source_id=str(item.get("id")),
+                        title=item.get("title", ""),
+                        author=item.get("author"),
+                        authors=[item["author"]] if item.get("author") else [],
+                        format=content_format,
+                        description=item.get("description"),
+                        cover_url=item.get("cover_url"),
+                        isbn=isbn,
+                        publisher=item.get("publisher"),
+                        publication_year=item.get("publication_year"),
+                        subjects=subjects,
+                        is_available=(item.get("status") == "available"),
+                        relevance_score=1.0,
+                        dedup_key=dedup_key,
+                    )
+                )
             return results, total
         except Exception:
             logger.exception("Local catalog search failed for query: %s", query)
             return [], 0
-
 
     # =========================================================================
     # Indie Ebook Search (MetisLib)
@@ -555,42 +572,49 @@ class UnifiedSearchService:
                 isbn = row.isbn
                 title = row.title or ""
                 author = row.author_pen_name or None
-                dedup_key = isbn or hashlib.md5(
-                    f"{title}:{author or ''}".lower().encode()
-                ).hexdigest()
-                results.append(UnifiedSearchResult(
-                    id=f"indie:{row.id}",
-                    source=ContentSource.INDIE,
-                    source_id=str(row.id),
-                    title=title,
-                    author=author,
-                    authors=[author] if author else [],
-                    format=ContentFormat.EBOOK,
-                    format_details=["epub"],
-                    description=row.description,
-                    cover_url=row.cover_url,
-                    isbn=isbn,
-                    publication_year=row.publication_year,
-                    subjects=[],
-                    language=row.language or "en",
-                    is_available=(row.copies_available or 0) > 0,
-                    download_formats=["epub"],
-                    relevance_score=0.9,
-                    dedup_key=dedup_key,
-                ))
+                dedup_key = (
+                    isbn or hashlib.md5(f"{title}:{author or ''}".lower().encode()).hexdigest()
+                )
+                results.append(
+                    UnifiedSearchResult(
+                        id=f"indie:{row.id}",
+                        source=ContentSource.INDIE,
+                        source_id=str(row.id),
+                        title=title,
+                        author=author,
+                        authors=[author] if author else [],
+                        format=ContentFormat.EBOOK,
+                        format_details=["epub"],
+                        description=row.description,
+                        cover_url=row.cover_url,
+                        isbn=isbn,
+                        publication_year=row.publication_year,
+                        subjects=[],
+                        language=row.language or "en",
+                        is_available=(row.copies_available or 0) > 0,
+                        download_formats=["epub"],
+                        relevance_score=0.9,
+                        dedup_key=dedup_key,
+                    )
+                )
 
             if year_min is not None:
-                results = [r for r in results
-                           if r.publication_year is not None
-                           and r.publication_year >= year_min]
+                results = [
+                    r
+                    for r in results
+                    if r.publication_year is not None and r.publication_year >= year_min
+                ]
             if year_max is not None:
-                results = [r for r in results
-                           if r.publication_year is not None
-                           and r.publication_year <= year_max]
+                results = [
+                    r
+                    for r in results
+                    if r.publication_year is not None and r.publication_year <= year_max
+                ]
             return results, total
         except Exception:
             logger.exception("Indie ebook search failed for query: %s", query)
             return [], 0
+
 
 def get_unified_search_service(db):
     return UnifiedSearchService(db)

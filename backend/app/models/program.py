@@ -8,8 +8,20 @@ from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy import (
-    Boolean, Column, Date, DateTime, Enum as SQLEnum, ForeignKey,
-    Integer, Numeric, String, Text, Time, Index, JSON, and_
+    Boolean,
+    Column,
+    Date,
+    DateTime,
+    Enum as SQLEnum,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    Time,
+    Index,
+    JSON,
+    and_,
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -19,11 +31,11 @@ from app.models.mixins import TimestampMixin
 
 
 class ProgramAudience(StrEnum):
-    CHILDREN = "children"      # Ages 0-12
-    TEEN = "teen"              # Ages 13-18
-    ADULT = "adult"            # Ages 19-64
-    SENIOR = "senior"          # Ages 65+
-    FAMILY = "family"          # Mixed ages
+    CHILDREN = "children"  # Ages 0-12
+    TEEN = "teen"  # Ages 13-18
+    ADULT = "adult"  # Ages 19-64
+    SENIOR = "senior"  # Ages 65+
+    FAMILY = "family"  # Mixed ages
     ALL_AGES = "all_ages"
 
 
@@ -73,16 +85,8 @@ class Program(Base, TimestampMixin):
     description = Column(Text, nullable=True)
 
     # Program categorization
-    program_type = Column(
-        String(50),
-        nullable=False,
-        index=True
-    )
-    audience = Column(
-        String(50),
-        nullable=False,
-        index=True
-    )
+    program_type = Column(String(50), nullable=False, index=True)
+    audience = Column(String(50), nullable=False, index=True)
 
     # ==================== SCHEDULING ====================
     program_date = Column(Date, nullable=False, index=True)
@@ -91,10 +95,7 @@ class Program(Base, TimestampMixin):
 
     # Branch/location information
     branch_id = Column(
-        Integer,
-        ForeignKey("branches.id", ondelete="CASCADE"),
-        nullable=True,
-        index=True
+        Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=True, index=True
     )
     location_name = Column(String(255), nullable=True)  # For non-branch locations
 
@@ -123,11 +124,7 @@ class Program(Base, TimestampMixin):
     )
 
     # ==================== FACILITATOR ====================
-    facilitator_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    facilitator_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     facilitator_name = Column(String(255), nullable=True)  # For external facilitators
 
     # ==================== DEMOGRAPHICS DATA ====================
@@ -148,21 +145,14 @@ class Program(Base, TimestampMixin):
     notes = Column(Text, nullable=True)
 
     # ==================== AUDIT ====================
-    created_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # ==================== RELATIONSHIPS ====================
     branch = relationship("Branch", foreign_keys=[branch_id], backref="programs")
     facilitator = relationship("User", foreign_keys=[facilitator_id])
     created_by = relationship("User", foreign_keys=[created_by_id])
     registrations = relationship(
-        "ProgramRegistration",
-        back_populates="program",
-        cascade="all, delete-orphan",
-        lazy="select"
+        "ProgramRegistration", back_populates="program", cascade="all, delete-orphan", lazy="select"
     )
 
     __table_args__ = (
@@ -179,19 +169,13 @@ class ProgramRegistration(Base, TimestampMixin):
 
     # ==================== PROGRAM REFERENCE ====================
     program_id = Column(
-        Integer,
-        ForeignKey("programs.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True
+        Integer, ForeignKey("programs.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     # ==================== PARTICIPANT IDENTIFICATION ====================
     # Can be linked to a patron or unlinked (for external registrations)
     patron_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True,
-        index=True
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
     )
 
     # For unlinked registrations (walk-ins, external participants)
@@ -201,28 +185,17 @@ class ProgramRegistration(Base, TimestampMixin):
 
     # ==================== REGISTRATION STATUS ====================
     status = Column(
-        String(50),
-        default=ProgramRegistrationStatus.REGISTERED,
-        nullable=False,
-        index=True
+        String(50), default=ProgramRegistrationStatus.REGISTERED, nullable=False, index=True
     )
 
-    registered_at = Column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        nullable=False
-    )
+    registered_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # ==================== ATTENDANCE ====================
     attended = Column(Boolean, default=False, nullable=False)
     attended_at = Column(DateTime(timezone=True), nullable=True)
 
     # Attendance verification
-    checked_in_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    checked_in_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # ==================== DEMOGRAPHICS (for state reporting) ====================
     # Capture at registration time for compliance reporting
@@ -236,11 +209,7 @@ class ProgramRegistration(Base, TimestampMixin):
     # ==================== CANCELLATION ====================
     cancelled_at = Column(DateTime(timezone=True), nullable=True)
     cancellation_reason = Column(String(255), nullable=True)
-    cancelled_by_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
-    )
+    cancelled_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # ==================== NOTES ====================
     notes = Column(Text, nullable=True)

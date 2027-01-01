@@ -7,19 +7,16 @@ from dataclasses import dataclass, field
 
 # Fields we know how to scope. Anything else stays in the residue as a
 # bare term (see test_unknown_field_falls_through_to_residue).
-SUPPORTED_FIELDS: frozenset[str] = frozenset(
-    {"title", "author", "subject", "series", "isbn"}
-)
+SUPPORTED_FIELDS: frozenset[str] = frozenset({"title", "author", "subject", "series", "isbn"})
 
 # Order matters: the quoted variant must run first so we don't greedily
 # eat ``author:"bell hooks"`` as ``author:"bell`` + stray ``hooks"``.
 _QUOTED_FIELD_RE = re.compile(r'(\w+):"([^"]+)"')
-_BARE_FIELD_RE = re.compile(r'(\w+):(\S+)')
+_BARE_FIELD_RE = re.compile(r"(\w+):(\S+)")
 
 
 @dataclass
 class ParsedQuery:
-
     residue: str = ""
     scoped: dict[str, list[str]] = field(default_factory=dict)
     isbn: str | None = None

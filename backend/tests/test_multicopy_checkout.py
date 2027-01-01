@@ -8,6 +8,7 @@ availability: every physical copy can be out concurrently; status flips to
 checked_out only when the LAST copy goes out; a single-copy title still blocks a
 second checkout; a patron can't take two copies of the same title.
 """
+
 import pytest
 
 pytestmark = pytest.mark.asyncio
@@ -37,9 +38,13 @@ async def _patron(db, email):
     from app.models.user import User, UserRole
 
     u = User(
-        email=email, password_hash=hash_password("TestPassword123!"),
-        first_name="P", last_name="Q", role=UserRole.PATRON,
-        is_active=True, email_verified=True,
+        email=email,
+        password_hash=hash_password("TestPassword123!"),
+        first_name="P",
+        last_name="Q",
+        role=UserRole.PATRON,
+        is_active=True,
+        email_verified=True,
     )
     db.add(u)
     await db.commit()
@@ -56,6 +61,7 @@ async def _co(client, patron_id, barcode):
 async def _status(db, item_id):
     from sqlalchemy import select
     from app.models.catalog import CatalogItem
+
     return (await db.execute(select(CatalogItem.status).where(CatalogItem.id == item_id))).scalar()
 
 
@@ -71,7 +77,9 @@ async def test_two_copies_one_title_both_checkout(staff_client, test_db):
 
     r1 = await _co(staff_client, pa.id, "MCK-1")
     assert r1.status_code == 201, r1.text
-    assert await _status(test_db, item.id) == ItemStatus.available, "copies remain -> still available"
+    assert await _status(test_db, item.id) == ItemStatus.available, (
+        "copies remain -> still available"
+    )
 
     r2 = await _co(staff_client, pb.id, "MCK-2")
     assert r2.status_code == 201, r2.text
@@ -118,9 +126,7 @@ async def _place_hold(db, patron, item):
 
     hold_response, _ = await place_hold(patron, item.id, db)
     await db.commit()
-    return (
-        await db.execute(select(Hold).where(Hold.id == hold_response.id))
-    ).scalar_one()
+    return (await db.execute(select(Hold).where(Hold.id == hold_response.id))).scalar_one()
 
 
 async def test_hold_on_multicopy_title_keeps_other_copies_available(test_db):
@@ -211,11 +217,15 @@ async def test_return_releases_copy_to_circulation_while_hold_captures_one(test_
     await test_db.commit()
     await test_db.refresh(hold)
     assert hold.status == HoldStatus.ready, "first return captures the copy for the hold"
-    assert await _status(test_db, item.id) == ItemStatus.on_hold, "captured copy + 2 out -> nothing free"
+    assert await _status(test_db, item.id) == ItemStatus.on_hold, (
+        "captured copy + 2 out -> nothing free"
+    )
 
     await return_checkout(co_b.checkout, test_db, pb)
     await test_db.commit()
-    assert await _status(test_db, item.id) == ItemStatus.available, "second return frees a circulating copy"
+    assert await _status(test_db, item.id) == ItemStatus.available, (
+        "second return frees a circulating copy"
+    )
 
 
 async def test_staff_placed_hold_readies_when_copy_free(staff_client, test_db):
