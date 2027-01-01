@@ -16,9 +16,9 @@
  *
  * ND-friendliness: continuous remeasurement on every pixel of resize is
  * disorienting for users with vestibular / attention sensitivities (the
- * row appears to "breathe" as items pop in and out). We snap to Tailwind
- * breakpoint buckets [640, 768, 1024, 1152, 1280, 1536] so reflow only happens
- * when the container crosses a meaningful threshold. We also honor
+ * row appears to "breathe" as items pop in and out). On wide rows we snap
+ * measurements to breakpoints. On narrower rows the logo and account tools
+ * leave only a fraction of the viewport for links. We also honor
  * prefers-reduced-motion at the CSS layer (no transitions on the visible
  * row; NavDropdown children already use motion-safe:).
  */
@@ -37,11 +37,13 @@ interface MoreOverflowProps {
 
 const SAFE_RIGHT_PADDING = 8
 
-// Tailwind sm/md/lg/xl/2xl. Below 640 the mobile nav takes over and
-// MoreOverflow is not rendered, so 0 is a valid "pre-sm" bucket marker.
+// These apply to the space left for menu groups, not the whole viewport.
 const SNAP_POINTS = [640, 768, 1024, 1152, 1280, 1536] as const
 
 function bucketFor(width: number): number {
+  // A desktop header can have less than 640px left. Recalculate for actual
+  // width changes there, including when the hidden mobile row becomes visible.
+  if (width < SNAP_POINTS[0]) return width
   let bucket = 0
   for (const point of SNAP_POINTS) {
     if (width >= point) bucket = point
@@ -85,8 +87,7 @@ export default function MoreOverflow({
   // visibleCount = number of items rendered inline; the rest go into More.
   const [visibleCount, setVisibleCount] = useState<number>(items.length)
 
-  // Last bucket the fit calculation was run against. Initialized to -1 so the
-  // first measure always runs (bucket 0 is a real value: "below sm").
+  // Zero is the hidden row, so use -1 until the first measurement.
   const lastBucketRef = useRef<number>(-1)
 
   const measure = () => {
@@ -94,50 +95,40 @@ export default function MoreOverflow({
     const measureRow = measureRef.current
     if (!container || !measureRow) return
     const available = container.clientWidth - SAFE_RIGHT_PADDING
-    // jsdom and unsized containers report clientWidth=0; treat as "render all
-    // inline" so tests that assert DOM presence (rather than visibility) still
-    // find every group. Real browsers always produce a positive width here.
-    if (available <= 0) {
-      if (visibleCount !== items.length) setVisibleCount(items.length)
-      return
-    }
-    const moreWidth = moreSlotRef.current?.offsetWidth ?? 0
-    const children = Array.from(measureRow.children) as HTMLElement[]
+    if (!container.clientWidth) return
 
-    // First pass: do all items fit without a "More" trigger?
-    const total = children.reduce((sum, el) => sum + el.offsetWidth, 0)
+    // The hidden row includes a spare More trigger. Only reserve its space
+    // when the groups themselves would overflow.
+    const more = moreSlotRef.current
+    const groups = Array.from(measureRow.children).filter(el => el !== more) as HTMLElement[]
+    const gap = Number.parseFloat(getComputedStyle(measureRow).columnGap) || 0
+    const total = groups.reduce((sum, el) => sum + el.offsetWidth, 0) + gap * Math.max(0, groups.length - 1)
     if (total <= available) {
-      if (visibleCount !== items.length) setVisibleCount(items.length)
+      setVisibleCount(groups.length)
       return
     }
 
-    // Second pass: budget assumes "More" is shown.
-    const budget = available - moreWidth
-    let used = 0
+    let remaining = available - (more?.offsetWidth ?? 0)
     let count = 0
-    for (const el of children) {
-      const w = el.offsetWidth
-      if (used + w <= budget) {
-        used += w
-        count += 1
-      } else {
-        break
-      }
+    for (const group of groups) {
+      const width = group.offsetWidth + gap
+      if (width > remaining) break
+      remaining -= width
+      count++
     }
-    if (count !== visibleCount) setVisibleCount(count)
+    setVisibleCount(count)
   }
 
   // rAF-debounced measure: coalesces back-to-back ResizeObserver callbacks.
-  // Bucket-gated: within the same Tailwind breakpoint bucket, RO callbacks
-  // return early before scheduling a measure. This stabilizes the layout
-  // against intra-bucket resize jitter (the ND-friendliness mitigation).
+  // Recheck when the labels change width too (e.g. a font or language change).
   const rafRef = useRef<number | null>(null)
-  const scheduleMeasure = () => {
+  const scheduleMeasure = (entries: ResizeObserverEntry[]) => {
     const container = containerRef.current
     if (container) {
       const width = container.clientWidth
       const bucket = bucketFor(width)
-      if (bucket === lastBucketRef.current) return
+      const labelsChanged = entries.some(entry => entry.target === measureRef.current)
+      if (!labelsChanged && bucket === lastBucketRef.current) return
       lastBucketRef.current = bucket
     }
     if (rafRef.current !== null) return
@@ -156,9 +147,11 @@ export default function MoreOverflow({
     measure()
     const ro = new ResizeObserver(scheduleMeasure)
     if (container) ro.observe(container)
+    if (measureRef.current) ro.observe(measureRef.current)
     return () => {
       ro.disconnect()
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+      rafRef.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasResizeObserver, items.length])
@@ -205,7 +198,7 @@ export default function MoreOverflow({
         aria-hidden="true"
         // @ts-expect-error inert is a valid HTML attribute; not in React 18 types
         inert=""
-        className="absolute -top-[9999px] left-0 flex items-center gap-1 xl:gap-1.5 pointer-events-none"
+        className="absolute -top-[9999px] left-0 flex w-max items-center gap-1 xl:gap-1.5 pointer-events-none"
       >
         {items.map(group => (
           <div key={`measure-${group.key}`}>{renderItem(group)}</div>

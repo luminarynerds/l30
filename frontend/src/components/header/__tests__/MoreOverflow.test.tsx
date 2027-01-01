@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { BookOpen, Compass } from 'lucide-react'
 
@@ -219,6 +219,38 @@ describe('MoreOverflow', () => {
       setWidth(next: number) { currentWidth = next },
     }
   }
+
+  it('fits a header revealed after mobile and restores groups as room returns', async () => {
+    const originalCW = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+    const originalOW = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      queueMicrotask(() => cb(0))
+      return 1
+    })
+    try {
+      // The available space is the remainder after logo, links and account actions.
+      const header = renderHarness(0)
+      const resize = async (width: number) => {
+        header.setWidth(width)
+        await act(async () => {
+          lastROCallback!([], {} as ResizeObserver)
+          await Promise.resolve()
+        })
+      }
+      await resize(250)
+      expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Explore' })).not.toBeInTheDocument()
+      await resize(340)
+      expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Explore' })).toBeInTheDocument()
+      await resize(175)
+      expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Services' })).not.toBeInTheDocument()
+    } finally {
+      if (originalCW) Object.defineProperty(HTMLElement.prototype, 'clientWidth', originalCW)
+      if (originalOW) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', originalOW)
+    }
+  })
 
   it('skips fit calculation when resize stays within the same bucket', async () => {
     const originalCW = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
