@@ -10,10 +10,11 @@
  * library-hours query (shared cache with LibraryStatusBanner).
  */
 
+import { todaysLibraryHours, useMainLibraryStatus } from '@/hooks/useLibraryHours'
 import { Clock, MapPin, Phone, BookOpen, CreditCard, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { getLibraryHours, getIsOpen, type DayHours } from '@/api/domains/content/homepage-content-api'
+import { getLibraryHours, type DayHours } from '@/api/domains/content/homepage-content-api'
 import { useBranding } from '@/contexts/BrandingContext'
 
 interface LibraryHoursHeroProps {
@@ -37,7 +38,7 @@ function formatTime(time: string | null): string {
   return min === 0 ? `${h12}${period}` : `${h12}:${String(min).padStart(2, '0')}${period}`
 }
 
-function formatRange(day: DayHours): string | null {
+function formatRange(day: Pick<DayHours, 'open_time' | 'close_time' | 'is_closed'>): string | null {
   if (day.is_closed || !day.open_time || !day.close_time) return null
   return `${formatTime(day.open_time)}-${formatTime(day.close_time)}`
 }
@@ -73,8 +74,7 @@ function summarizeWeek(weekly: DayHours[]): string | null {
   return segments.length > 0 ? segments.join(', ') : null
 }
 
-function todayHoursFromWeekly(weekly: DayHours[]): string | null {
-  const today = weekly.find((d) => d.day_of_week === new Date().getDay())
+function todayHoursLabel(today: ReturnType<typeof todaysLibraryHours>): string | null {
   if (!today) return null
   if (today.is_closed) return 'Closed today'
   const range = formatRange(today)
@@ -88,25 +88,18 @@ export default function LibraryHoursHero({
 }: LibraryHoursHeroProps): React.ReactElement {
   const branding = useBranding()
 
-  const { data: hoursData } = useQuery({
+  const { data: hoursData, isLoading: hoursLoading } = useQuery({
     queryKey: ['library-hours-weekly'],
     queryFn: getLibraryHours,
     staleTime: 300_000,
   })
 
-  const { data: openStatus } = useQuery({
-    queryKey: ['library-is-open'],
-    queryFn: getIsOpen,
-    staleTime: 60_000,
-    refetchInterval: 60_000,
-  })
+  const { data: openStatus } = useMainLibraryStatus()
 
   const liveSummary = hoursData?.weekly ? summarizeWeek(hoursData.weekly) : null
-  const liveToday = hoursData?.weekly ? todayHoursFromWeekly(hoursData.weekly) : null
+  const liveToday = todayHoursLabel(todaysLibraryHours(hoursData?.weekly, openStatus))
 
-  // TODO(sam): replace with real hours data source if /library-hours is empty in production
-  const summary =
-    hoursSummary ?? liveSummary ?? 'Mon-Thu 9am-9pm, Fri-Sat 9am-6pm, Sun 12pm-5pm'
+  const summary = hoursSummary ?? liveSummary ?? (hoursLoading ? null : 'Hours unavailable')
 
   const isOpen = openStatus?.is_open
   const todayLine = liveToday
@@ -142,7 +135,7 @@ export default function LibraryHoursHero({
                 When we're open
               </h2>
             </div>
-            {todayLine && (
+            {todayLine && isOpen != null && (
               <p className="ml-[52px] mb-1 text-sm">
                 <span
                   className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${

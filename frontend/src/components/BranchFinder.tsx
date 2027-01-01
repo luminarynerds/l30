@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useMainLibraryStatus } from '@/hooks/useLibraryHours'
 import { useEffect, useState, useCallback } from 'react'
 import {
   listBranches,
@@ -44,6 +45,7 @@ export function BranchFinder({
   const outreachEnabled = isFeatureEnabled('outreach_enabled')
   const [bookmobiles, setBookmobiles] = useState<PublicBookmobile[]>([])
   const [branches, setBranches] = useState<BranchWithDistance[]>([])
+  const { data: mainStatus } = useMainLibraryStatus(branches.some(branch => branch.branch_type === 'main'))
   const [filteredBranches, setFilteredBranches] = useState<BranchWithDistance[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -248,10 +250,11 @@ export function BranchFinder({
   }
 
   // Today's hours label for a branch, on the same library clock as isBranchOpen
-  const getTodayHoursLabel = (hours: BranchHours[] | undefined) => {
-    if (!hours || hours.length === 0) return null
-    const today = todaysHours(hours)
-    if (!today || today.is_closed) return t('home.hours.closed')
+  const getTodayHoursLabel = (hours: BranchHours[], main: boolean) => {
+    const status = main ? mainStatus : undefined
+    const today = status?.today_override ?? todaysHours(hours)
+    if (status?.reason && !status.today_override) return status.reason
+    if (!today || today.is_closed) return null
     if (!today.open_time || !today.close_time) return null
     return `${formatTime(today.open_time)} - ${formatTime(today.close_time)}`
   }
@@ -410,8 +413,9 @@ export function BranchFinder({
                   {branch.branch_type !== 'bookmobile' && (() => {
                     const hours = branchHours[branch.id]
                     if (!hours) return null
-                    const open = isBranchOpen(hours)
-                    const todayLabel = getTodayHoursLabel(hours)
+                    const main = branch.branch_type === 'main'
+                    const open = main && mainStatus ? mainStatus.is_open : isBranchOpen(hours)
+                    const todayLabel = getTodayHoursLabel(hours, main)
                     return (
                       <div className="flex items-center gap-2 flex-wrap mt-2">
                         <span

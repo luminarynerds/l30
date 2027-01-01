@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { todaysLibraryHours, useMainLibraryStatus } from '@/hooks/useLibraryHours'
 import { useState } from 'react'
 import { useTranslation} from '@/i18n'
 import { Link, useNavigate } from 'react-router-dom'
@@ -9,7 +10,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useEssentialsMode } from '../contexts/EssentialsModeContext'
-import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
+import { getLibraryHours } from '@/api/domains/content/homepage-content-api'
 import { getEvents } from '@/api/api'
 import { useBranding } from '@/contexts/BrandingContext'
 import api from '@/lib/api-client'
@@ -39,14 +40,9 @@ export default function EssentialsHomePage() {
   const [searchQuery, setSearchQuery] = useState('')
 
   const [now] = useState(() => new Date())
-  const today = now.getDay()
 
-  const { data: openStatus } = useQuery({
-    queryKey: ['library-is-open'],
-    queryFn: getIsOpen,
-    staleTime: 60_000,
-    refetchInterval: 60_000,
-  })
+  const { data: openStatus } = useMainLibraryStatus()
+  const today = openStatus?.day_of_week ?? now.getDay()
 
   const { data: pulseData } = useQuery({
     queryKey: ['community-pulse'],
@@ -67,8 +63,8 @@ export default function EssentialsHomePage() {
   })
 
   const todayHoursLabel = (() => {
-    const todaysHours = hoursData?.weekly?.find((dayHours) => dayHours.day_of_week === today)
-    return !todaysHours || todaysHours.is_closed ? t('home.visitUs.closedToday') : null
+    const todaysHours = todaysLibraryHours(hoursData?.weekly, openStatus)
+    return todaysHours?.is_closed ? t('home.visitUs.closedToday') : null
   })()
 
   const { isOpen, statusText } = (() => {

@@ -46,7 +46,6 @@ import { useTranslation, getCurrentLocale } from '@/i18n'
 const MyBooksPage = lazy(() => import('./MyBooksPage'))
 const VolunteerDashboard = lazy(() => import('../components/VolunteerManagement').then(m => ({ default: m.VolunteerDashboard })))
 import { patronOnboardingApi } from '@/api/domains/patron/patron-onboarding-api'
-import { fetchApi } from '@/lib/api-client'
 import { NotificationsSection } from '../components/account/NotificationsSection'
 import { ListsSection } from '../components/account/ListsSection'
 import { SecuritySection } from '../components/account/SecuritySection'
@@ -96,7 +95,9 @@ export default function AccountPage(): React.ReactElement {
   const { t } = useTranslation()
   usePageTitle(t('account.myAccount', 'My Account'))
   const { user, token, isLoading, isAuthenticated, logout } = useAuth()
-  const { isFeatureEnabled } = useOrganizationFeatures()
+  const { features, loading: featuresLoading, isFeatureEnabled } = useOrganizationFeatures()
+  const indieEnabled = !featuresLoading && isFeatureEnabled('indie_platform_enabled')
+  const metislibEnabled = !featuresLoading && features?.metislib_enabled === true
   const [searchParams, setSearchParams] = useSearchParams()
   const initialTab = searchParams.get('tab') as AccountTab | null
   const [activeTab, setActiveTab] = useState<AccountTab>(() => {
@@ -173,6 +174,11 @@ export default function AccountPage(): React.ReactElement {
   }, [token])
 
   const fetchIndieBorrows = useCallback(async () => {
+    if (!indieEnabled) {
+      setIndieBorrows([])
+      setIndieBorrowError(false)
+      return
+    }
     setIndieBorrowsLoading(true)
     try {
       const data = await getActiveBorrows()
@@ -184,16 +190,20 @@ export default function AccountPage(): React.ReactElement {
     } finally {
       setIndieBorrowsLoading(false)
     }
-  }, [])
+  }, [indieEnabled])
 
   const fetchMetislibCheckouts = useCallback(async () => {
+    if (!metislibEnabled) {
+      setMetislibCheckouts([])
+      return
+    }
     try {
       const data = await getMyMetisLibCheckouts()
       setMetislibCheckouts(data)
     } catch {
       // Non-critical — MetisLib may be unavailable
     }
-  }, [])
+  }, [metislibEnabled])
 
   const fetchHolds = useCallback(async () => {
     if (!token) return
@@ -295,15 +305,17 @@ export default function AccountPage(): React.ReactElement {
   useEffect(() => {
     if (isAuthenticated && token) {
       fetchCheckouts()
-      fetchIndieBorrows()
-      fetchMetislibCheckouts()
       fetchHolds()
       fetchFines()
       fetchEvents()
-      fetchApi('/ebook-access-cards/my-card')
-        .catch(() => {})
     }
-  }, [isAuthenticated, token, fetchCheckouts, fetchIndieBorrows, fetchMetislibCheckouts, fetchHolds, fetchFines, fetchEvents])
+  }, [isAuthenticated, token, fetchCheckouts, fetchHolds, fetchFines, fetchEvents])
+
+  useEffect(() => {
+    if (!isAuthenticated || !token || featuresLoading) return
+    fetchIndieBorrows()
+    fetchMetislibCheckouts()
+  }, [isAuthenticated, token, featuresLoading, fetchIndieBorrows, fetchMetislibCheckouts])
 
 
   useEffect(() => {

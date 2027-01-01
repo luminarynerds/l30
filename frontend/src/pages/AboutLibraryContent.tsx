@@ -133,7 +133,8 @@ function formatAddress(branch: Branch): string {
 export default function AboutLibraryContent(): React.ReactElement {
   const branding = useBranding()
   const { t } = useTranslation()
-  const { isFeatureEnabled } = useOrganizationFeatures()
+  const { loading: featuresLoading, isFeatureEnabled } = useOrganizationFeatures()
+  const showChallengeData = !featuresLoading && isFeatureEnabled('banned_books_tracking_enabled')
   usePageTitle(t('about.aboutTheLibrary'))
 
   // Tenant-set story (Admin > Branding) wins; the stock i18n timeline is
@@ -199,6 +200,7 @@ export default function AboutLibraryContent(): React.ReactElement {
   const { data: challengeStats } = useQuery({
     queryKey: ['publicChallengeStats'],
     queryFn: getPublicStats,
+    enabled: showChallengeData,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -719,6 +721,7 @@ export default function AboutLibraryContent(): React.ReactElement {
             </div>
           </div>
 
+          {showChallengeData && (
           <div className="bg-sage-50 dark:bg-sage-900/30 rounded-xl p-6 border border-sage-200 dark:border-sage-800 mb-6">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.transparencyReport')}</h3>
             <div className="grid grid-cols-3 gap-4 text-center mb-4">
@@ -742,6 +745,7 @@ export default function AboutLibraryContent(): React.ReactElement {
               </div>
             </div>
           </div>
+          )}
 
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed max-w-3xl">
             {t('about.alaStatement')}{' '}

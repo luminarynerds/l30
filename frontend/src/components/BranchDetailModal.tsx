@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useMainLibraryStatus } from '@/hooks/useLibraryHours'
 import * as Sentry from "@/lib/sentry-lazy"
 import { useId, useState, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
@@ -25,7 +26,9 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [hours, setHours] = useState<any[] | null>(null)
   const [hoursLoading, setHoursLoading] = useState(false)
-  const [isCurrentlyOpen, setIsCurrentlyOpen] = useState(false)
+  const isMain = branch.branch_type === 'main'
+  const { data: mainStatus } = useMainLibraryStatus(isOpen && isMain)
+  const isCurrentlyOpen = isMain && mainStatus ? mainStatus.is_open : hours && isBranchOpen(hours)
 
   useEffect(() => {
     if (!isOpen || isBookmobile) {
@@ -38,7 +41,6 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
         setHoursLoading(true)
         const branchHours = await getBranchHours(branch.id)
         setHours(branchHours)
-        setIsCurrentlyOpen(isBranchOpen(branchHours))
       } catch (_err) {
         Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
         setHours([])

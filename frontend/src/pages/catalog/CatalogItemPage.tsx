@@ -75,7 +75,7 @@ export default function CatalogItemPage(): React.ReactElement {
   const location = useLocation()
   const canGoBack = location.state?.fromCatalog === true
   const { user, token } = useAuth()
-  const { isFeatureEnabled } = useOrganizationFeatures()
+  const { features, isFeatureEnabled } = useOrganizationFeatures()
   const {
     simplifiedView,
     quietMode,
@@ -136,7 +136,7 @@ export default function CatalogItemPage(): React.ReactElement {
   // Reviews & ratings
   const reviews = useReviews(item?.id)
   // Challenge/ban notice
-  const { hasChallengeOrBan } = useChallengeNotice(item?.id, isFeatureEnabled('banned_books_tracking_enabled'))
+  const { hasChallengeOrBan } = useChallengeNotice(item?.id, features !== null && isFeatureEnabled('banned_books_tracking_enabled'))
 
   // Status history
   const [stateHistory, setStateHistory] = useState<Array<{
@@ -575,7 +575,9 @@ export default function CatalogItemPage(): React.ReactElement {
           <BranchAvailability itemId={item.id} />
           <NotifyWhenAvailable itemId={item.id} itemStatus={item.status} />
           <HoldQueueInfo itemId={item.id} status={item.status} />
-          <IndieEbookAvailability item={item} noFOMO={noFOMO} />
+          {features !== null && isFeatureEnabled('indie_platform_enabled') && (
+            <IndieEbookAvailability item={item} noFOMO={noFOMO} />
+          )}
           <StreamingAvailability catalogItemId={item.id} catalogItemTitle={item.title} />
         </div>
         {/* Reading Status + Rating */}

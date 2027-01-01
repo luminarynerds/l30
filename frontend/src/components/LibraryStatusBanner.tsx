@@ -10,11 +10,12 @@
  * Fetches hours from the API so staff-managed changes take effect immediately.
  */
 
+import { todaysLibraryHours, useMainLibraryStatus } from '@/hooks/useLibraryHours'
 import { Clock, AlertCircle } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from '../i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
-import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
+import { getLibraryHours } from '@/api/domains/content/homepage-content-api'
 
 interface LibraryStatusBannerProps {
   className?: string
@@ -36,12 +37,7 @@ export default function LibraryStatusBanner({
 }: LibraryStatusBannerProps): React.ReactElement {
   const { t } = useTranslation()
 
-  const { data: openStatus } = useQuery({
-    queryKey: ['library-is-open'],
-    queryFn: getIsOpen,
-    staleTime: 60_000,
-    refetchInterval: 60_000,
-  })
+  const { data: openStatus } = useMainLibraryStatus()
 
   const { data: hoursData } = useQuery({
     queryKey: ['library-hours-weekly'],
@@ -54,10 +50,9 @@ export default function LibraryStatusBanner({
 
   // Derive today's hours from API data
   const todayHours = (() => {
-    if (!hoursData?.weekly) return null
-    const dayIndex = openStatus?.day_of_week ?? new Date().getDay()
-    const today = hoursData.weekly.find((d) => d.day_of_week === dayIndex)
-    if (!today || today.is_closed) return t('home.hours.closed')
+    const today = todaysLibraryHours(hoursData?.weekly, openStatus)
+    if (!today) return null
+    if (today.is_closed) return t('home.hours.closed')
     if (!today.open_time || !today.close_time) return null
     return `${formatTimestamp(today.open_time)} - ${formatTimestamp(today.close_time)}`
   })()

@@ -27,7 +27,7 @@ export default function LoginPage(): React.ReactElement {
   const navigate = useNavigate()
   const location = useLocation()
   const { login, isAuthenticated, sessionExpired, clearSessionExpired } = useAuth()
-  const { isFeatureEnabled } = useOrganizationFeatures()
+  const { features, isFeatureEnabled } = useOrganizationFeatures()
   const { t } = useTranslation()
 
   // Get the intended destination from location state, default to /account
@@ -465,7 +465,7 @@ export default function LoginPage(): React.ReactElement {
         </p>
 
         {/* Indie Ebook Showcase */}
-        {isFeatureEnabled('indie_platform_enabled') && <IndieShowcase />}
+        {features !== null && isFeatureEnabled('indie_platform_enabled') && <IndieShowcase />}
       </div>
     </main>
   )

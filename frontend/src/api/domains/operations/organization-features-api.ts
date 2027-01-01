@@ -30,6 +30,7 @@ export interface AgeGroupLimits {
 
 export interface OrganizationFeatures {
   id: number
+  readonly metislib_enabled?: boolean
 
   // Boolean toggles -- core
   gamification_enabled: boolean

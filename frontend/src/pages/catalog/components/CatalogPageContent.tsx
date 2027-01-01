@@ -166,8 +166,8 @@ export default function CatalogPage(): React.ReactElement {
     filteredItems.filter((i) => !i.source || i.source === 'local').map((i) => i.id),
   )
 
-  const { isFeatureEnabled } = useOrganizationFeatures()
-  const challengedItemIds = useChallengedItemIds(isFeatureEnabled('banned_books_tracking_enabled'))
+  const { features, isFeatureEnabled } = useOrganizationFeatures()
+  const challengedItemIds = useChallengedItemIds(features !== null && isFeatureEnabled('banned_books_tracking_enabled'))
   const { isAuthenticated, user } = useAuth()
   const savedSearchesEnabled = isFeatureEnabled('saved_searches_enabled')
   const showSavedSearchesUi = savedSearchesEnabled && isAuthenticated

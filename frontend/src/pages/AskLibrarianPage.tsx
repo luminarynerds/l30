@@ -10,6 +10,7 @@ import { getAgentIcon } from "../utils/icons";
 import { getUserMessage } from "../lib/api-client";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useBranding } from "@/contexts/BrandingContext";
+import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext";
 import { t } from '@/i18n'
 
 // Using LibraryAgent from API - see library-agents-api.ts
@@ -91,6 +92,8 @@ export function AiDisclosure({ mode }: { mode: 'rule_based' | 'llm' | null }) {
 export default function AskLibrarianPage() {
   usePageTitle(t('navigation.askALibrarian', 'Ask a Librarian'))
   const branding = useBranding();
+  const { loading, isFeatureEnabled } = useOrganizationFeatures();
+  const chatEnabled = !loading && isFeatureEnabled('ai_tools_enabled');
   const [agents, setAgents] = useState<LibraryAgent[]>([]);
   const [chatSession, setChatSession] = useState<ChatSession | null>(null);
   const [inputMessage, setInputMessage] = useState("");
@@ -124,8 +127,8 @@ export default function AskLibrarianPage() {
   }, []);
 
   useEffect(() => {
-    fetchAgentsData();
-  }, [fetchAgentsData]);
+    if (chatEnabled) fetchAgentsData();
+  }, [chatEnabled, fetchAgentsData]);
 
   const startChat = (agent: LibraryAgent) => {
     // Each new session starts with mode unknown again — a leftover 'llm' from
@@ -257,13 +260,15 @@ export default function AskLibrarianPage() {
         <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {t('navigation.askALibrarian', 'Ask a Librarian')}
         </h1>
-        <p className="mt-3 text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
-          {t('askLibrarian.headerIntro', "Reach a real person at the desk, or chat with our library assistant for recommendations, research help, and everyday library questions.")}
-        </p>
+        {chatEnabled && (
+          <p className="mt-3 text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
+            {t('askLibrarian.headerIntro', "Reach a real person at the desk, or chat with our library assistant for recommendations, research help, and everyday library questions.")}
+          </p>
+        )}
       </header>
 
       <div>
-        {chatSession ? (
+        {chatEnabled && chatSession ? (
           // Chat View
           <div
             ref={chatPanelRef}
@@ -452,6 +457,7 @@ export default function AskLibrarianPage() {
               </div>
             </section>
 
+            {chatEnabled && <>
             <div className="flex items-center gap-2 mb-3">
               <Users className="h-6 w-6 text-lsc-rose dark:text-lsc-rose-light" />
               <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -557,6 +563,7 @@ export default function AskLibrarianPage() {
                 })}
               </ul>
             )}
+            </>}
           </div>
         )}
       </div>

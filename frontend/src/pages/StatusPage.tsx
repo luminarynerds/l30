@@ -53,13 +53,13 @@ const SERVICE_ICONS: Record<string, React.ElementType> = {
   infrastructure: Server,
 }
 
-const STATUS_ORDER: ServiceStatus[] = ['outage', 'maintenance', 'degraded', 'operational', 'unknown']
+const STATUS_ORDER: ServiceStatus[] = ['outage', 'maintenance', 'degraded', 'unknown', 'operational']
 
 function worstStatus(statuses: ServiceStatus[]): ServiceStatus {
   for (const level of STATUS_ORDER) {
     if (statuses.includes(level)) return level
   }
-  return 'operational'
+  return 'unknown'
 }
 
 function getStatusColor(status: ServiceStatus): string {
@@ -145,7 +145,10 @@ function relativeTime(date: Date | null): string {
 export default function StatusPage(): React.ReactElement {
   const { t } = useTranslation()
   const [services, setServices] = useState<LiveService[]>([])
-  const [monitored, setMonitored] = useState(true)
+  const [monitor, setMonitor] = useState<'loading' | 'paused' | 'failed' | 'active'>('loading')
+  const monitored = monitor === 'active'
+  const [staffReady, setStaffReady] = useState<boolean | null>(null)
+  const [historyReady, setHistoryReady] = useState<boolean | null>(null)
   const [incidents, setIncidents] = useState<Incident[]>([])
   const [scheduledMaintenance, setScheduledMaintenance] = useState<any[]>([])
   const [recoveries, setRecoveries] = useState<any[]>([])
@@ -156,16 +159,16 @@ export default function StatusPage(): React.ReactElement {
     // Live automated checks (drives the service indicators + uptime).
     try {
       const live = await api.get(`${API_BASE}/system-status/live`)
-      if (live?.available && Array.isArray(live.services)) {
-        setMonitored(true)
+      if (live?.available && Array.isArray(live.services) && live.services.length) {
+        setMonitor('active')
         setServices(live.services)
         setLastChecked(live.checked_at ? new Date(live.checked_at.replace(' ', 'T') + 'Z') : new Date())
       } else {
-        setMonitored(false)
+        setMonitor(live?.available === false ? 'paused' : 'failed')
         setServices([])
       }
     } catch {
-      setMonitored(false)
+      setMonitor('failed')
       setServices([])
     }
 
@@ -173,7 +176,8 @@ export default function StatusPage(): React.ReactElement {
     try {
       const statusData = await api.get(`${API_BASE}/system-status`)
       const now = new Date()
-      const activeIncidents: Incident[] = (statusData.active_issues || []).map((issue: any) => ({
+      if (!Array.isArray(statusData?.active_issues)) throw new Error('Missing active issues')
+      const activeIncidents: Incident[] = statusData.active_issues.map((issue: any) => ({
         id: String(issue.id),
         title: issue.title,
         status: 'identified',
@@ -183,30 +187,35 @@ export default function StatusPage(): React.ReactElement {
         estimatedFixTime: issue.estimated_fix_time || null,
         patronMessage: issue.patron_message || null,
       }))
+      setStaffReady(true)
       setIncidents(activeIncidents)
       setScheduledMaintenance(
         (statusData.active_issues || []).filter((i: any) => i.is_scheduled || statusData.status === 'maintenance')
       )
     } catch {
+      setStaffReady(false)
       setIncidents([])
       setScheduledMaintenance([])
     }
 
     try {
       const recoveryData = await api.get(`${API_BASE}/system-status/recent-recoveries?hours=168`)
-      setRecoveries(recoveryData.recoveries || [])
+      if (!Array.isArray(recoveryData?.recoveries)) throw new Error('Missing recovery history')
+      setHistoryReady(true)
+      setRecoveries(recoveryData.recoveries)
     } catch {
+      setHistoryReady(false)
       setRecoveries([])
     }
   }, [])
 
   const overallStatus = useMemo<ServiceStatus>(() => {
-    const fromServices = services.length ? worstStatus(services.map(s => s.status)) : 'operational'
+    const fromServices = monitored ? worstStatus(services.map(s => s.status)) : 'unknown'
     const fromIncidents = incidents.length
       ? worstStatus(incidents.map(i => i.severity === 'minor' ? 'degraded' : 'outage'))
-      : 'operational'
+      : staffReady ? 'operational' : 'unknown'
     return worstStatus([fromServices, fromIncidents])
-  }, [services, incidents])
+  }, [services, incidents, monitored, staffReady])
 
   const overallStatusIcon = useMemo(() => {
     const Icon = getStatusIcon(overallStatus)
@@ -245,8 +254,7 @@ export default function StatusPage(): React.ReactElement {
           </h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
-          We check our services automatically every minute and post the results here,
-          along with any issues our staff are tracking.
+          See the latest service checks and updates from library staff.
         </p>
       </section>
 
@@ -274,12 +282,17 @@ export default function StatusPage(): React.ReactElement {
             </div>
             <div>
               <h2 className={`text-xl font-bold ${getStatusColor(overallStatus)}`}>
-                {overallStatus === 'operational' ? 'All systems operational' : getStatusLabel(overallStatus)}
+                {overallStatus === 'operational' ? 'All systems operational'
+                  : overallStatus === 'unknown' ? monitor === 'loading' || staffReady === null ? 'Checking status…' : 'Status unavailable'
+                  : getStatusLabel(overallStatus)}
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {monitored
                   ? <>Last checked {relativeTime(lastChecked)} · checks run every minute</>
-                  : <>Automated checks are paused — showing staff-reported issues only</>}
+                  : monitor === 'paused' ? 'Automated checks are paused.'
+                  : monitor === 'failed' ? 'Automated checks could not be loaded.' : null}
+                {staffReady === false && ' Staff reports could not be loaded.'}
+                {staffReady === true && !monitored && !incidents.length && ' Staff have reported no active incidents.'}
               </p>
             </div>
           </div>
@@ -332,7 +345,9 @@ export default function StatusPage(): React.ReactElement {
             Upcoming maintenance
           </h2>
         </div>
-        {scheduledMaintenance.length === 0 ? (
+        {!staffReady ? (
+          <p>{staffReady === null ? 'Loading maintenance updates…' : 'Maintenance updates are unavailable.'}</p>
+        ) : scheduledMaintenance.length === 0 ? (
           <div className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-xl">
             <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0" />
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Nothing scheduled</p>
@@ -449,10 +464,12 @@ export default function StatusPage(): React.ReactElement {
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">Recent incidents</h2>
           <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-auto">Past 7 days</span>
         </div>
-        {recoveries.length === 0 ? (
+        {!historyReady ? (
+          <p>{historyReady === null ? 'Loading incident history…' : 'Incident history is unavailable.'}</p>
+        ) : recoveries.length === 0 ? (
           <div className="flex items-center gap-3 p-4 bg-status-success-50 dark:bg-status-success-900/20 rounded-xl border border-status-success-200 dark:border-status-success-800">
             <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0" />
-            <p className="text-sm text-status-success-700 dark:text-status-success-300">No incidents in the past 7 days</p>
+            <p className="text-sm text-status-success-700 dark:text-status-success-300">No resolved incidents reported in the past 7 days</p>
           </div>
         ) : (
           <div className="space-y-3">

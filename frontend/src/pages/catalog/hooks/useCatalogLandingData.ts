@@ -4,6 +4,7 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { fetchApi } from '@/api/fetchApi'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
 export interface ReadingListSummary {
   id: number
@@ -14,7 +15,10 @@ export interface ReadingListSummary {
 }
 
 export function useCatalogLandingData() {
+  const { features, isFeatureEnabled } = useOrganizationFeatures()
+  const enabled = features !== null && isFeatureEnabled('reading_programs_enabled')
   const { data: readingLists } = useQuery({
+    enabled,
     queryKey: ['public-reading-lists'],
     queryFn: async () => {
       const json = await fetchApi('/reading-lists/public?sort=alphabetical&per_page=10')
@@ -23,5 +27,5 @@ export function useCatalogLandingData() {
     staleTime: 300_000,
   })
 
-  return { readingLists }
+  return { readingLists: enabled ? readingLists : undefined }
 }

@@ -340,6 +340,18 @@ const featuresVolunteerOff = {
   isFeatureEnabled: (k: string) => k !== 'volunteers_enabled',
 }
 
+const platformRequests = vi.hoisted(() => ({
+  indie: vi.fn().mockResolvedValue([]),
+  metislib: vi.fn().mockResolvedValue([]),
+}))
+
+vi.mock('@/api/indie-catalog-api', () => ({
+  getActiveBorrows: platformRequests.indie, returnEbook: vi.fn(),
+}))
+vi.mock('@/api/domains/catalog/metislib-api', () => ({
+  getMyMetisLibCheckouts: platformRequests.metislib,
+}))
+
 describe('AccountPage flag cascade', () => {
   beforeEach(() => {
     // Provide an authenticated user for these tests (the existing setup
@@ -362,6 +374,24 @@ describe('AccountPage flag cascade', () => {
       extendSession: vi.fn(),
       getSessionDuration: vi.fn(() => null),
     } as any)
+  })
+
+  it('waits for feature settings before loading only the enabled lending services', async () => {
+    vi.clearAllMocks()
+    vi.mocked(useOrganizationFeatures).mockReturnValue({ ...featuresAllOn, features: null, loading: true })
+    const page = () => <BrowserRouter><AccountPage /></BrowserRouter>
+    const { rerender } = render(page())
+    expect(platformRequests.indie).not.toHaveBeenCalled()
+    expect(platformRequests.metislib).not.toHaveBeenCalled()
+    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresAllOn as any)
+    rerender(page())
+    await waitFor(() => expect(platformRequests.indie).toHaveBeenCalledTimes(1))
+    expect(platformRequests.metislib).not.toHaveBeenCalled()
+    vi.mocked(useOrganizationFeatures).mockReturnValue({
+      ...featuresAllOn, features: { ...featuresAllOn.features, metislib_enabled: true },
+    } as any)
+    rerender(page())
+    await waitFor(() => expect(platformRequests.metislib).toHaveBeenCalledTimes(1))
   })
 
   it('hides the Volunteer tab when volunteers_enabled is false', async () => {

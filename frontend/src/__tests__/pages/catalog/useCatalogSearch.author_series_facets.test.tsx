@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { I18nProvider } from '@/i18n/I18nContext'
 import { UnifiedAccessibilityProvider } from '@/features/accessibility/context/UnifiedAccessibilityContext'
 import { BrandingProvider } from '@/contexts/BrandingContext'
+import { OrganizationFeaturesProvider } from '@/contexts/OrganizationFeaturesContext'
 import { useCatalogSearch } from '@/pages/catalog/hooks/useCatalogSearch'
 
 beforeEach(() => {
@@ -36,7 +37,9 @@ function makeWrapper(initialUrl: string) {
         <BrandingProvider>
           <I18nProvider>
             <UnifiedAccessibilityProvider>
-              <MemoryRouter initialEntries={[initialUrl]}>{children}</MemoryRouter>
+              <OrganizationFeaturesProvider>
+                <MemoryRouter initialEntries={[initialUrl]}>{children}</MemoryRouter>
+              </OrganizationFeaturesProvider>
             </UnifiedAccessibilityProvider>
           </I18nProvider>
         </BrandingProvider>

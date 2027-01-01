@@ -2,12 +2,13 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { todaysLibraryHours, useMainLibraryStatus } from '@/hooks/useLibraryHours'
 import { lazy, Suspense, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
 import { getAnnouncements } from '@/api/announcements-api'
-import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
+import { getLibraryHours } from '@/api/domains/content/homepage-content-api'
 import { useLibraryContact } from '@/hooks/useLibraryContact'
 import { getHomePage } from '@/api/home'
 import { useAuth } from '@/contexts/AuthContext'
@@ -72,13 +73,7 @@ export default function HomePage(): React.ReactElement {
     enabled: !isEssentialsMode,
   })
 
-  const { data: openStatus } = useQuery({
-    queryKey: ['library-is-open'],
-    queryFn: getIsOpen,
-    staleTime: 300_000,
-    refetchInterval: 300_000,
-    enabled: !isEssentialsMode,
-  })
+  const { data: openStatus } = useMainLibraryStatus(!isEssentialsMode)
 
   const mainBranch = useLibraryContact()
 
@@ -111,10 +106,8 @@ export default function HomePage(): React.ReactElement {
   // --- Derived State ---
 
   const todayHoursLabel = (() => {
-    if (!libraryHours?.weekly) return null
-    const dayIndex = openStatus?.day_of_week ?? new Date().getDay()
-    const today = libraryHours.weekly.find((d) => d.day_of_week === dayIndex)
-    if (!today || today.is_closed) return t('home.visitUs.closedToday')
+    const today = todaysLibraryHours(libraryHours?.weekly, openStatus)
+    if (today?.is_closed) return t('home.visitUs.closedToday')
     return null
   })()
 

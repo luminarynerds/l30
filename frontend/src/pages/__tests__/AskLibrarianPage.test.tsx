@@ -7,6 +7,14 @@ import '@testing-library/jest-dom/vitest'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, beforeEach, vi } from 'vitest'
 
+const chat = vi.hoisted(() => ({ loading: false, enabled: true }))
+vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
+  useOrganizationFeatures: () => ({
+    loading: chat.loading,
+    isFeatureEnabled: (key: string) => chat.enabled && key === 'ai_tools_enabled',
+  }),
+}))
+
 const getAgentsMock = vi.fn()
 const chatWithAgentMock = vi.fn()
 const submitAgentFeedbackMock = vi.fn()
@@ -87,6 +95,8 @@ let scrolledInto: { target: Element; options?: ScrollIntoViewOptions | boolean }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  chat.loading = false
+  chat.enabled = true
   scrolledInto = []
   Element.prototype.scrollIntoView = function (
     this: Element,
@@ -237,4 +247,22 @@ describe('AskLibrarianPage', () => {
     )
     expect(screen.queryByText(/AI-generated/i)).not.toBeInTheDocument()
   })
+})
+
+it('shows the library contacts without requesting assistants when chat is disabled', async () => {
+  chat.enabled = false
+  render(<AskLibrarianPage />)
+  expect(screen.getByText('555-123-4567').closest('a')).toHaveAttribute('href', 'tel:5551234567')
+  expect(screen.getByText('hello@testlibrary.example').closest('a')).toHaveAttribute('href', 'mailto:hello@testlibrary.example')
+  expect(getAgentsMock).not.toHaveBeenCalled()
+  expect(screen.queryByText(/chat with our library assistant/i)).not.toBeInTheDocument()
+})
+
+it('waits for the library settings before requesting assistants', async () => {
+  chat.loading = true
+  const view = render(<AskLibrarianPage />)
+  expect(getAgentsMock).not.toHaveBeenCalled()
+  chat.loading = false
+  view.rerender(<AskLibrarianPage />)
+  await waitFor(() => expect(getAgentsMock).toHaveBeenCalledTimes(1))
 })

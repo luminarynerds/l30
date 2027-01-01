@@ -10,6 +10,12 @@ import * as bookmobileApi from '@/api/bookmobile-api'
 import en from '@/i18n/translations/en.json'
 import es from '@/i18n/translations/es.json'
 
+const mainStatus = vi.hoisted(() => vi.fn())
+vi.mock('@/api/domains/content/homepage-content-api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/domains/content/homepage-content-api')>()),
+  getIsOpen: mainStatus,
+}))
+
 const flags = vi.hoisted(() => ({ outreach: true }))
 
 vi.mock('@/contexts/OrganizationFeaturesContext', async (importOriginal) => ({
@@ -74,6 +80,7 @@ const hoursFor = [
 describe('BranchFinder bookmobile card', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mainStatus.mockResolvedValue({ is_open: false })
     flags.outreach = true
     vi.mocked(branchApi.listBranches).mockResolvedValue([mainBranch, mobile])
     vi.mocked(branchApi.getBranchHours).mockResolvedValue(hoursFor as never)
@@ -91,6 +98,19 @@ describe('BranchFinder bookmobile card', () => {
     expect(screen.queryByRole('link', { name: 'Directions to Bookmobile' })).not.toBeInTheDocument()
     const card = screen.getByRole('heading', { name: 'Bookmobile' }).closest('.p-4') as HTMLElement
     expect(within(card).queryByText(/Open now|Closed|Today/i)).not.toBeInTheDocument()
+  })
+
+  it('uses the library status for the main branch during special opening hours', async () => {
+    mainStatus.mockResolvedValue({
+      is_open: true, day_of_week: 1, closes_at: '20:00',
+      today_override: { is_closed: false, open_time: '15:00', close_time: '20:00' },
+    })
+    vi.mocked(branchApi.getBranchHours).mockResolvedValue([{ ...hoursFor[0], is_closed: true }] as never)
+    render(<BranchFinder />)
+    await screen.findAllByText('Main Library')
+    expect(await screen.findByText(en.home.hours.openNow)).toBeInTheDocument()
+    expect(await screen.findByText(/3 PM - 8 PM/)).toBeInTheDocument()
+    expect(screen.queryByText(en.home.hours.closed)).not.toBeInTheDocument()
   })
 
   it('labels the bookmobile button See details and keeps the hours label on regular branches', async () => {
