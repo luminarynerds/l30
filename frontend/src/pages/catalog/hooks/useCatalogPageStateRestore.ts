@@ -2,12 +2,15 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
 type ViewMode = 'list' | 'grid'
 
 interface SavedState {
+  entryKey: string
   scrollY: number
+  focusedIndex: number
   isDrawerOpen: boolean
   viewMode: ViewMode
 }
@@ -21,13 +24,9 @@ interface Options {
   setViewMode: (m: ViewMode) => void
 }
 
-function storageKey(): string {
-  return `catalog-state:${typeof window === 'undefined' ? '' : window.location.pathname}`
-}
-
-function readState(): SavedState | null {
+function readState(storageKey: string): SavedState | null {
   try {
-    const raw = sessionStorage.getItem(storageKey())
+    const raw = sessionStorage.getItem(storageKey)
     if (!raw) return null
     const parsed = JSON.parse(raw) as Partial<SavedState>
     if (
@@ -37,15 +36,21 @@ function readState(): SavedState | null {
     ) {
       return null
     }
-    return parsed as SavedState
+    return {
+      scrollY: parsed.scrollY,
+      isDrawerOpen: parsed.isDrawerOpen,
+      viewMode: parsed.viewMode,
+      entryKey: typeof parsed.entryKey === 'string' ? parsed.entryKey : '',
+      focusedIndex: typeof parsed.focusedIndex === 'number' ? parsed.focusedIndex : -1,
+    }
   } catch {
     return null
   }
 }
 
-function writeState(state: SavedState): void {
+function writeState(storageKey: string, state: SavedState): void {
   try {
-    sessionStorage.setItem(storageKey(), JSON.stringify(state))
+    sessionStorage.setItem(storageKey, JSON.stringify(state))
   } catch {
     // private mode / quota — silently drop
   }
@@ -58,19 +63,29 @@ export function useCatalogPageStateRestore({
   viewMode,
   setViewMode,
 }: Options): void {
-  // Track latest values so unmount/unload reads the current snapshot,
-  // not the closure captured when the effect first ran.
-  const latestRef = useRef({ isDrawerOpen, viewMode })
-  latestRef.current = { isDrawerOpen, viewMode }
+  // The browser URL already points at the book when React unmounts the list.
+  // Capture its route here and use the history entry to distinguish searches.
+  const { pathname, key } = useLocation()
+  // React Router calls every direct visit "default". Distinguish fresh URLs
+  // without putting queries in storage. Older browsers can still restore on
+  // Back within the same document using its start time.
+  const [directKey] = useState(() => {
+    const { navigation } = window as Window & { navigation?: { currentEntry?: NavigationHistoryEntry | null } }
+    return navigation?.currentEntry?.key || 'initial-' + performance.timeOrigin
+  })
+  const entryKey = key === 'default' ? directKey : key
+  const storageKey = 'catalog-state:' + pathname
+  const [saved] = useState(() => readState(storageKey))
+  const latestRef = useRef({ isDrawerOpen, viewMode, entryKey })
+  latestRef.current = { isDrawerOpen, viewMode, entryKey }
 
   const hasRestoredDrawerRef = useRef(false)
   const hasRestoredScrollRef = useRef(false)
 
-  // Restore drawer + viewMode synchronously on mount (cheap state).
+  // Restore drawer and display preferences once per visit.
   useEffect(() => {
     if (hasRestoredDrawerRef.current) return
     hasRestoredDrawerRef.current = true
-    const saved = readState()
     if (!saved) return
     if (saved.isDrawerOpen !== isDrawerOpen) setIsDrawerOpen(saved.isDrawerOpen)
     if (saved.viewMode !== viewMode) setViewMode(saved.viewMode)
@@ -78,37 +93,38 @@ export function useCatalogPageStateRestore({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Restore scroll only once results are in the DOM, otherwise the browser
-  // caps scrollTo at current document height and silently no-ops.
+  // Wait for the results to give the document its full height. A new search
+  // can reuse the display preferences without inheriting the old position.
   useEffect(() => {
-    if (hasRestoredScrollRef.current) return
-    if (!resultsReady) return
-    const saved = readState()
-    if (!saved) {
-      hasRestoredScrollRef.current = true
-      return
-    }
-    hasRestoredScrollRef.current = true
-    // Two RAFs: first lets React commit, second lets layout settle.
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: saved.scrollY, behavior: 'auto' })
+    if (hasRestoredScrollRef.current || !resultsReady || saved?.entryKey !== entryKey) return
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        hasRestoredScrollRef.current = true
+        window.scrollTo({ top: saved.scrollY, behavior: 'instant' })
+        if (saved.focusedIndex >= 0) {
+          const link = document.querySelectorAll<HTMLAnchorElement>('#results-top h3 a')[saved.focusedIndex]
+          link?.focus({ preventScroll: true })
+        }
       })
     })
-  }, [resultsReady])
+    return () => cancelAnimationFrame(frame)
+  }, [entryKey, resultsReady, saved])
 
-  // Save on unmount (SPA navigation) AND on beforeunload (tab close / hard refresh).
-  useEffect(() => {
-    const snapshot = (): SavedState => ({
-      scrollY: window.scrollY,
-      isDrawerOpen: latestRef.current.isDrawerOpen,
-      viewMode: latestRef.current.viewMode,
-    })
-    const onBeforeUnload = () => writeState(snapshot())
-    window.addEventListener('beforeunload', onBeforeUnload)
-    return () => {
-      window.removeEventListener('beforeunload', onBeforeUnload)
-      writeState(snapshot())
+  // Layout cleanup runs while the list and its focused link are still mounted.
+  // Save only a row index, never the search terms or the title the patron read.
+  useLayoutEffect(() => {
+    const save = () => {
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#results-top h3 a'))
+      writeState(storageKey, {
+        ...latestRef.current,
+        scrollY: window.scrollY,
+        focusedIndex: links.findIndex(link => link === document.activeElement),
+      })
     }
-  }, [])
+    window.addEventListener('beforeunload', save)
+    return () => {
+      window.removeEventListener('beforeunload', save)
+      save()
+    }
+  }, [storageKey])
 }

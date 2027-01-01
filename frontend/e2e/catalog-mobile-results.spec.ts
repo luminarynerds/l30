@@ -130,11 +130,37 @@ test('large-print results page through 191 titles and keep the current page on r
   await page.reload()
   await expect(items).toHaveCount(91)
   expect(offsets.at(-1)).toBe(100)
+
+  await page.route('**/api/v1/catalog/125', route => route.fulfill({
+    json: {
+      id: 125, title: 'Large print volume 125', author: 'Alex Lee', status: 'available',
+      item_type: 'book', is_large_print: true, images: [], subjects: null, total_checkouts: 0,
+    },
+  }))
+  const book = items.nth(24).getByRole('link', { name: /Large print volume 125/ })
+  await book.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await book.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Large print volume 125' })).toBeVisible()
+  await page.getByRole('button', { name: 'Back to results' }).click()
+  await expect(items).toHaveCount(91)
+  await expect(book).toBeInViewport({ ratio: 1 })
+  await expect(book).toBeFocused()
+
   await page.locator('#sort-select').selectOption('year-desc')
   await expect(items).toHaveCount(100)
   await expect(items.first()).toContainText('Large print volume 1')
   await expect(page).not.toHaveURL(/[?&]page=/)
   expect(offsets.at(-1)).toBe(0)
+
+  // A separate URL entered in the same tab must start at the top, even
+  // when the router gives both direct visits its default location key.
+  await page.goto('/catalog?q=volumes')
+  await expect(items).toHaveCount(100)
+  await items.nth(24).evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1000)
+  await page.goto('/catalog?q=gardens')
+  await expect(items).toHaveCount(100)
+  await expect(page.locator('main input[role="combobox"]').first()).toBeInViewport()
 })
 
 test('book title and branch call numbers stay readable on a phone with large text', async ({ page }) => {
