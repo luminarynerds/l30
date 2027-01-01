@@ -180,7 +180,15 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       setLoading(true)
       // /branding sends max-age=3600; bust the browser cache so admin edits show up.
       const response = await fetchApi<Branding>(`/branding?_=${Date.now()}`)
-      setBranding({ ...DEFAULT_BRANDING, ...response })
+      const next = { ...DEFAULT_BRANDING, ...response }
+      // Existing Orange demos store the original PNG path in the database.
+      // Use a new URL for the immutable asset and preserve customized branding.
+      const orangeLogo = '/orange-public-library-b1a1b296468e.svg'
+      if (next.logo_url === '/orange-logo.png') next.logo_url = orangeLogo
+      if (next.logo_url === orangeLogo && next.hero_title?.replace('<br/>', ' ') === `Welcome to the ${next.library_name}`) {
+        next.hero_title = next.library_name
+      }
+      setBranding(next)
     } catch (_err) {
       // Fall back to defaults -- branding endpoint may not be available yet
       setBranding(DEFAULT_BRANDING)

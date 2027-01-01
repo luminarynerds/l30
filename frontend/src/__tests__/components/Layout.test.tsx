@@ -192,6 +192,17 @@ const renderLayout = (initialRoute = "/") => {
 }
 
 describe("Layout Component", () => {
+  it("keeps display settings in the header instead of floating above patron content", () => {
+    renderLayout()
+    const header = screen.getByRole("banner")
+    const controls = screen.getAllByRole("button", { name: "a11y.fab.label" })
+    for (const control of controls) {
+      expect(header).toContainElement(control)
+      expect(control).toHaveAttribute("aria-haspopup", "dialog")
+      expect(control).toHaveAttribute("aria-expanded", "false")
+    }
+  })
+
   describe("Navigation Links", () => {
     it("should render Catalog link and dropdown buttons in desktop nav", () => {
       renderLayout()

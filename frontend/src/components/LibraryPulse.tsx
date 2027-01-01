@@ -163,7 +163,12 @@ export default function LibraryPulse({
   const hasSidebar = urgentAnnouncements.length > 0 || normalAnnouncements.length > 0 || Boolean(event && countdown)
 
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-3 gap-6" aria-label={t('home.communityPulse.label')}>
+    <section
+      id="visit-us"
+      tabIndex={-1}
+      className="grid scroll-mt-28 grid-cols-1 lg:grid-cols-3 gap-6"
+      aria-label={t('home.communityPulse.label')}
+    >
       {/* Visit Us — the front-door sign. Status leads; hours + directions live here. */}
       <div className={hasSidebar ? 'lg:col-span-2' : 'lg:col-span-3'}>
         <div className="h-full grid grid-cols-1 sm:grid-cols-[1.15fr_0.85fr] rounded-xl border border-lsc-border dark:border-earth-700/50 overflow-hidden shadow-soft-sm bg-lsc-white dark:bg-earth-800/40">
@@ -233,7 +238,7 @@ export default function LibraryPulse({
           <div className="p-6 sm:p-8 flex flex-col gap-6">
             {mainBranch?.address_line1 && (
               <div>
-                <p className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.14em] text-earth-700 dark:text-earth-400 mb-1.5">
+                <p className="flex items-center gap-2 text-sm font-semibold text-earth-700 dark:text-earth-400 mb-1.5">
                   <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
                   {t('home.visitUs.findUs')}
                 </p>
@@ -257,7 +262,7 @@ export default function LibraryPulse({
 
             {mainBranch?.phone && (
               <div>
-                <p className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.14em] text-earth-700 dark:text-earth-400 mb-1.5">
+                <p className="flex items-center gap-2 text-sm font-semibold text-earth-700 dark:text-earth-400 mb-1.5">
                   <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                   {t('home.visitUs.callDesk')}
                 </p>

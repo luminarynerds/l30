@@ -21,6 +21,10 @@ describe('homepage discovery', () => {
     expect(screen.getByText('Your local library.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Search catalog' })).toBeInTheDocument()
   })
+  it('links from search to the hours and directions section', () => {
+    setup()
+    expect(screen.getByRole('link', { name: 'Visit us' })).toHaveAttribute('href', '#visit-us')
+  })
   it('opens a real large-print filter instead of searching the translated chip label', () => {
     setup()
     fireEvent.click(screen.getByText('Browse by format'))

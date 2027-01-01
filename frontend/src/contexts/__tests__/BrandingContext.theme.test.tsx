@@ -9,7 +9,7 @@
  * theme removes those properties so the hardcoded tailwind fallbacks apply.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, waitFor } from '@testing-library/react'
+import { render, renderHook, waitFor } from '@testing-library/react'
 import { BrandingProvider, useBranding } from '../BrandingContext'
 
 vi.mock('@/lib/api-client', () => ({
@@ -35,6 +35,33 @@ describe('BrandingContext theming', () => {
 
   afterEach(() => {
     vi.clearAllMocks()
+  })
+
+  it.each(['Welcome to the<br/>Orange Public Library', 'Welcome to the Orange Public Library'])(
+    'uses the updated logo and short name with the seeded Orange heading %s',
+    async (heading) => {
+      mockFetchApi.mockResolvedValue({
+        library_name: 'Orange Public Library',
+        logo_url: '/orange-logo.png',
+        hero_title: heading,
+      })
+      const { result } = renderHook(useBranding, { wrapper: BrandingProvider })
+      await waitFor(() => expect(result.current.library_name).toBe('Orange Public Library'))
+      expect(result.current.logo_url).toMatch(/^\/orange-public-library-[a-z0-9]+\.svg$/)
+      expect(result.current.hero_title).toBe('Orange Public Library')
+    },
+  )
+
+  it('preserves the configured logo and custom heading for a library', async () => {
+    mockFetchApi.mockResolvedValue({
+      library_name: 'Orange Public Library',
+      logo_url: '/custom/logo.png',
+      hero_title: 'Welcome to the neighborhood',
+    })
+    const { result } = renderHook(useBranding, { wrapper: BrandingProvider })
+    await waitFor(() => expect(result.current.library_name).toBe('Orange Public Library'))
+    expect(result.current.logo_url).toBe('/custom/logo.png')
+    expect(result.current.hero_title).toBe('Welcome to the neighborhood')
   })
 
   it('sets --brand-surface-rgb, --brand-secondary-rgb, and --display from branding fields', async () => {

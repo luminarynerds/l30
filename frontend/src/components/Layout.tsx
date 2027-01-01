@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useMemo, useCallback, useEffect, useRef, useId, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Sparkles, Search, MapPin, HelpCircle, Settings } from 'lucide-react'
+import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Sparkles, Search, MapPin, HelpCircle, Accessibility } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -161,11 +161,6 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   const { settings: accessibilitySettings, updateSetting: updateAccessibilitySetting } = useAccessibility()
   const quietMode = useUnifiedAccessibility().settings.quietMode || false
   const [widgetOpen, setWidgetOpen] = useState(false)
-  const [fabSeen, setFabSeen] = useState(() => {
-    try { return !!localStorage.getItem('l30.a11yFabSeen') } catch { return true }
-  })
-  const [footerInView, setFooterInView] = useState(false)
-  const footerObserverRef = useRef<HTMLElement | null>(null)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const [shortcutHelpOpen, setShortcutHelpOpen] = useState(false)
@@ -271,20 +266,6 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     return () => mq.removeListener(handler)
   }, [])
 
-  // Observe the footer element so we can lift the FAB clear of the newsletter form.
-  // We watch the footer landmark (id="footer") and lift when >=1px is in viewport.
-  useEffect(() => {
-    const el = document.getElementById('footer')
-    if (!el) return
-    footerObserverRef.current = el
-    const obs = new IntersectionObserver(
-      ([entry]) => setFooterInView(entry?.isIntersecting ?? false),
-      { threshold: 0.01 },
-    )
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [])
-
   // Mobile bottom nav — Search prominent, Account always visible.
   // Lowest-priority tile (Hours) drops into MobileMoreMenu on <400px screens.
   const bottomNavItems = useMemo(
@@ -343,6 +324,20 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   // staff shell when they use <StaffLayout>.
   const isAdminRoute = staffShell
   const isEssentialsHomeRoute = isEssentialsMode && location.pathname === '/'
+  const displaySettingsLabel = t('a11y.fab.label', 'Display and access settings')
+  const displaySettingsButton = !isAdminRoute && (
+    <button
+      type="button"
+      className="inline-flex w-11 h-11 items-center justify-center rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+      aria-label={displaySettingsLabel}
+      title={displaySettingsLabel}
+      aria-haspopup="dialog"
+      aria-expanded={widgetOpen}
+      onClick={() => setWidgetOpen(open => !open)}
+    >
+      <Accessibility aria-hidden="true" className="w-5 h-5" />
+    </button>
+  )
 
   return (
     <div className={clsx(
@@ -425,12 +420,12 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           {/* Navigation progress indicator */}
           <NavigationProgress />
 
-          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2">
-            <div className="flex items-center justify-between gap-2 xl:gap-4 lg:min-h-[60px] min-h-0">
+          <div className="max-w-[1600px] mx-auto px-2 min-[360px]:px-4 sm:px-6 lg:px-8 py-2">
+            <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-2 gap-y-1 xl:gap-x-4 lg:min-h-[60px] min-h-0">
               {/* Library name — desktop only */}
               <Link
                 to="/"
-                aria-label={t("errors.goHome")}
+                aria-label={branding.logo_url ? `${branding.library_name}, ${t('errors.goHome')}` : t('errors.goHome')}
                 className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors whitespace-normal"
               >
                 {branding.logo_url ? (
@@ -571,6 +566,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                   </Link>
                 )}
 
+                {displaySettingsButton}
                 <QuietModeToggle showLabel={false} className="!px-2 !py-2 !rounded-lg !border-0" />
 
                 <LanguageSwitcher />
@@ -599,11 +595,11 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               {/* Mobile: Library name + Search/Notifications */}
               <Link
                 to="/"
-                aria-label={t("errors.goHome")}
+                aria-label={branding.logo_url ? `${branding.library_name}, ${t('errors.goHome')}` : t('errors.goHome')}
                 className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-lsc-dark dark:text-lsc-cream whitespace-normal"
               >
                 {branding.logo_url ? (
-                  <img src={branding.logo_url} alt={branding.library_name} className="h-8 w-auto max-w-[180px] object-contain" />
+                  <img src={branding.logo_url} alt={branding.library_name} className="h-7 min-[360px]:h-8 w-auto max-w-[180px] object-contain" />
                 ) : (
                   <>
                     <BookOpen className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
@@ -612,7 +608,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                   </>
                 )}
               </Link>
-              <div className="flex lg:hidden items-center gap-1">
+              <div className="flex lg:hidden items-center min-[375px]:gap-1">
                 {isStaffUser && <HeaderSOSButton variant="mobile" />}
                 <HeaderSearch variant="mobile" />
                 {isFeatureEnabled('front_desk_enabled') && (
@@ -625,6 +621,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                     <HelpCircle aria-hidden="true" className="w-5 h-5" />
                   </Link>
                 )}
+                {displaySettingsButton}
                 <LanguageSwitcher />
                 {isAuthenticated && <NotificationsDropdown variant="mobile" />}
               </div>
@@ -713,56 +710,13 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
         onClose={handleCloseAuth}
       />
 
-      {/* Floating Accessibility Widget - controlled: we render our own trigger button
-           so we can (a) show a first-visit visible label and (b) lift clear of the
-           footer newsletter form via footerInView. The widget hides its own trigger
-           when open/onOpenChange are supplied. */}
       {!isAdminRoute && (
-        <>
-          {/* Custom trigger button with first-visit label */}
-          {!widgetOpen && (
-            <button
-              type="button"
-              onClick={() => {
-                setWidgetOpen(true)
-                if (!fabSeen) {
-                  try { localStorage.setItem('l30.a11yFabSeen', '1') } catch { /* noop */ }
-                  setFabSeen(true)
-                }
-              }}
-              className={[
-                'fixed right-4 z-[9980] flex items-center gap-2',
-                'px-3 py-3 rounded-full shadow-lg',
-                'bg-lsc-rose hover:bg-lsc-rose/90 text-white',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
-                'motion-safe:transition-all',
-                // Lift the FAB above the footer when it scrolls into view.
-                // At lg+ (no mobile-bottom-nav), bottom-4 normally; when footer
-                // is visible, lift to ~180px to clear the newsletter form at all
-                // widths from 768px to 1600px.
-                // Below lg, add extra for the mobile bottom nav (bottom-20 = 5rem).
-                footerInView
-                  ? 'bottom-[180px]'
-                  : 'bottom-20 lg:bottom-4',
-              ].join(' ')}
-              aria-label={t('a11y.fab.label', 'Display and access settings')}
-              aria-expanded={widgetOpen}
-            >
-              <Settings className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-              {!fabSeen && (
-                <span className="text-sm font-medium whitespace-nowrap pr-1">
-                  {t('a11y.fab.label', 'Display and access settings')}
-                </span>
-              )}
-            </button>
-          )}
-          <QuickAccessibilityWidget
-            position="bottom-right"
-            onOpenSettings={() => { setWidgetOpen(false); window.location.href = '/accessibility' }}
-            open={widgetOpen}
-            onOpenChange={setWidgetOpen}
-          />
-        </>
+        <QuickAccessibilityWidget
+          position="top-right"
+          onOpenSettings={() => { setWidgetOpen(false); window.location.href = '/accessibility' }}
+          open={widgetOpen}
+          onOpenChange={setWidgetOpen}
+        />
       )}
 
       {/* Enhancement 3: Staff Command Palette (Cmd+K) */}

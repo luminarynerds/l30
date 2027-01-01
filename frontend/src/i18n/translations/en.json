@@ -2764,7 +2764,7 @@
       },
       "searchButton": "Search",
       "searchLabel": "Search catalog",
-      "searchPlaceholder": "Search for a book, author, or movie...",
+      "searchPlaceholder": "Title or author",
       "recentSearch": "recent search",
       "recentSearches": "Recent searches",
       "subtitle": {

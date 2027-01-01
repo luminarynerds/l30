@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Search, IdCard, Printer, DoorOpen, ArrowRight, BookOpen } from 'lucide-react'
+import { Search, MapPin, IdCard, Printer, DoorOpen, ArrowRight, BookOpen } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useBranding } from '@/contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
@@ -63,7 +63,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     <section
       className={
         hasHero
-          ? '-mt-8 relative pt-12 pb-4'
+          ? '-mt-8 relative pt-8 md:pt-12 pb-4'
           : 'relative overflow-hidden max-w-5xl mx-auto pt-2 pb-4 px-4 sm:px-6 rounded-xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60'
       }
     >
@@ -89,10 +89,10 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="l30-grain" aria-hidden="true" />
       )}
 
-      <div className={hasHero ? 'relative z-10 max-w-6xl mx-auto px-4 sm:px-6' : 'relative z-10'}>
+      <div className={hasHero ? 'relative z-10 max-w-6xl mx-auto px-1 sm:px-6' : 'relative z-10'}>
       {/* Editorial hero */}
       <div className="mb-6 md:mb-8">
-        <p className="font-mono text-xs normal-case text-lsc-rose dark:text-lsc-rose mb-3">
+        <p className="text-sm font-medium text-lsc-rose mb-2">
           {branding.tagline || t('home.hero.tagline')}
         </p>
 
@@ -126,21 +126,30 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Search */}
       <div className="max-w-2xl mb-4">
-        <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
-          {t('libraryExperience.searchHeading', 'Search catalog')}
-        </h2>
+        <div className="mb-2 sm:mb-4 flex flex-wrap items-center justify-between gap-x-3">
+          <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream">
+            {t('libraryExperience.searchHeading', 'Search catalog')}
+          </h2>
+          <a
+            href="#visit-us"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded text-sm font-semibold text-lsc-dark dark:text-lsc-cream underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-sage-500 sm:hidden"
+          >
+            <MapPin aria-hidden="true" className="h-4 w-4" />
+            {t('home.visitUs.title', 'Visit us')}
+          </a>
+        </div>
         <div className="relative">
           <label htmlFor="search" className="sr-only">
             {t('home.hero.searchLabel')}
           </label>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-4 sm:left-5 flex items-center pointer-events-none">
+          <div className="flex items-center gap-2 rounded-xl border border-earth-500 dark:border-earth-400 bg-lsc-white dark:bg-earth-800 p-1.5 sm:p-2.5 focus-within:ring-2 focus-within:ring-sage-500 dark:focus-within:ring-lsc-rose">
+            <div className="hidden sm:flex items-center pl-2 pointer-events-none">
               <Search className="h-5 w-5 text-earth-600 dark:text-earth-400" aria-hidden="true" />
             </div>
             <input
               type="search"
               id="search"
-              className="block w-full pl-12 sm:pl-14 pr-24 sm:pr-32 py-4 sm:py-5 rounded-xl border border-lsc-border dark:border-earth-700/50 bg-lsc-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-600 dark:placeholder:text-earth-400 focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-rose focus:border-sage-400 dark:focus:border-lsc-rose/50 focus:outline-none motion-safe:transition-colors duration-300"
+              className="min-w-0 flex-1 px-2 py-2 bg-transparent text-lsc-dark dark:text-lsc-cream placeholder:text-earth-600 dark:placeholder:text-earth-300 focus:outline-none"
               placeholder={t('home.hero.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -151,7 +160,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             <button
               onClick={handleSearch}
               type="button"
-              className="absolute right-2 sm:right-3 top-2 sm:top-3 bottom-2 sm:bottom-3 px-4 sm:px-6 bg-lsc-dark dark:bg-lsc-cream hover:bg-lsc-dark/90 dark:hover:bg-lsc-cream/90 text-white dark:text-lsc-dark rounded-xl font-medium focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[0.97]"
+              className="shrink-0 min-h-[44px] px-4 sm:px-6 bg-lsc-dark dark:bg-lsc-cream hover:bg-lsc-dark/90 dark:hover:bg-lsc-cream/90 text-white dark:text-lsc-dark rounded-xl font-medium focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:outline-none motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[0.97]"
             >
               {t('home.hero.searchButton')}
             </button>
@@ -206,7 +215,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       {/* Quick actions (secondary) */}
-      <div className="flex flex-wrap gap-x-5 gap-y-1 mb-2">
+      <div className="grid grid-cols-2 gap-x-2 gap-y-1 mb-2 sm:flex sm:flex-wrap sm:gap-x-5">
         {highlights.map((item) => (
           <Link
             key={item.label}
@@ -215,7 +224,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           >
             <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-rose" aria-hidden="true" />
             <span>{item.label}</span>
-            <ArrowRight className="w-3 h-3 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out group-hover:translate-x-0.5" aria-hidden="true" />
+            <ArrowRight className="hidden sm:block w-3 h-3 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
         ))}
       </div>
