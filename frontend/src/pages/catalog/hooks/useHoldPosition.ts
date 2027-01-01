@@ -2,11 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useQuery } from '@tanstack/react-query'
-import { getMyHolds } from '@/api/api'
+import { useActiveHolds } from '@/hooks/useActiveHolds'
 
 export interface HoldPositionInfo {
   hasHold: boolean
+  isLoading?: boolean
   position: number
   totalAhead: number
   estimatedReadyDate: Date | null
@@ -15,21 +15,14 @@ export interface HoldPositionInfo {
 
 const STANDARD_CHECKOUT_DAYS = 21
 
-export function useHoldPosition(itemId: number | undefined, token: string | null) {
-  const { data: holds } = useQuery({
-    queryKey: ['my-holds', token],
-    queryFn: () => getMyHolds(token!),
-    enabled: !!token && !!itemId,
-    staleTime: 30_000,
-  })
-
-  const activeHold = holds?.find(
-    (h) => h.item_id === itemId && (h.status === 'pending' || h.status === 'ready')
-  )
+export function useHoldPosition(itemId: number | undefined) {
+  const { data: holds, isLoading } = useActiveHolds(!!itemId)
+  const activeHold = itemId === undefined ? undefined : holds?.get(itemId)
 
   if (!activeHold) {
     return {
       hasHold: false,
+      isLoading,
       position: 0,
       totalAhead: 0,
       estimatedReadyDate: null,

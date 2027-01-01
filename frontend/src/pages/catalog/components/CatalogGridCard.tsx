@@ -66,17 +66,18 @@ interface CatalogGridCardProps {
   shelfStatus?: string | undefined
   /** Batched copy-level availability for this item (local items only). */
   copyAvailability?: ItemAvailabilityInfo | undefined
+  hasHold?: boolean
   hasChallengeOrBan?: boolean | undefined
 }
 
-export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAvailability, hasChallengeOrBan }: CatalogGridCardProps) {
+export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAvailability, hasHold, hasChallengeOrBan }: CatalogGridCardProps) {
   const { t } = useTranslation()
   const [imageError, setImageError] = useState(false)
   const [showHoldModal, setShowHoldModal] = useState(false)
   const { user } = useAuth()
   const navigate = useNavigate()
   const isHoldable = acceptsCatalogHolds(item, source)
-  const canPlaceHold = !!user && isHoldable
+  const canPlaceHold = !!user && isHoldable && !hasHold
   const moods = getMoodTags(item.id, item.subjects ?? null)
 
   // Prefetch item detail on hover/focus. See CatalogListCard for rationale.
@@ -100,7 +101,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
   // One resolved availability chip (shared with the list card) so the grid and
   // list views speak the same grammar and never pair "checked out" with the
   // word "available".
-  const chip = resolveAvailabilityChip(item.status, copyAvailability, t, isHoldable)
+  const chip = resolveAvailabilityChip(item.status, copyAvailability, t, isHoldable && !hasHold)
   const color = chip.tone
 
   const shelfBorderClass = shelfStatus
@@ -232,6 +233,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
           {item.location}
         </p>
       )}
+      {user && hasHold && (
+        <Link to="/account?tab=holds" className="relative z-[1] mt-2 inline-flex min-h-9 items-center px-3 text-xs font-semibold text-lsc-rose underline">
+          {t('account.myHolds', 'My Holds')}
+        </Link>
+      )}
       {canPlaceHold && (
         <button
           type="button"
@@ -268,7 +274,6 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
         <PlaceHoldModal
           item={item}
           onClose={() => setShowHoldModal(false)}
-          onSuccess={() => setShowHoldModal(false)}
         />,
         document.body,
       )}

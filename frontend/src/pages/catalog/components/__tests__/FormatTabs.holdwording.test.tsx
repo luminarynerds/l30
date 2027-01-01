@@ -52,14 +52,14 @@ function LocationProbe() {
   )
 }
 
-function renderTabs(status: string, isLoggedIn = true, onPlaceHold: () => void = () => {}) {
+function renderTabs(status: string, isLoggedIn = true, onPlaceHold: () => void = () => {}, position: HoldPositionInfo = noHold) {
   const item = { id: 1, title: 'Test Title', status } as unknown as CatalogItem
   render(
     <MemoryRouter>
       <FormatTabs
         currentItem={item}
         formats={[makeFormat(status)]}
-        holdPosition={noHold}
+        holdPosition={position}
         onPlaceHold={onPlaceHold}
         onOpenWayfinding={() => {}}
         reduceMotion
@@ -71,6 +71,12 @@ function renderTabs(status: string, isLoggedIn = true, onPlaceHold: () => void =
 }
 
 describe('FormatTabs hold wording', () => {
+  it('does not invite a reader to queue behind their own reservation', () => {
+    renderTabs('on_hold', true, undefined, { ...noHold, hasHold: true, holdStatus: 'ready', position: 1 })
+    expect(screen.getByRole('button', { name: 'Hold placed' })).toBeDisabled()
+    expect(screen.queryByText(/another reader|next in line/i)).toBeNull()
+  })
+
   it('shows an on-shelf badge and helper line for an available item', () => {
     renderTabs('available')
     expect(screen.getByText('On the shelf now')).toBeInTheDocument()

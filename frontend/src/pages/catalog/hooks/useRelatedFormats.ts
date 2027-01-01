@@ -4,12 +4,14 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { searchCatalog, type CatalogItem, type ItemType } from '@/api/api'
+import { acceptsCatalogHolds } from '../utils/catalogHelpers'
 import { normalizeWorkKey as normalize } from '../utils/workMatch'
 
 export interface FormatVariant {
   id: number
   item_type: ItemType
   status: string
+  available_for_hold?: boolean
   is_large_print: boolean
   location: string | null
   label: string
@@ -33,7 +35,7 @@ const FORMAT_LABELS: Record<string, string> = {
   other: 'Other',
 }
 
-export function useRelatedFormats(item: CatalogItem | undefined) {
+export function useRelatedFormats(item: CatalogItem | undefined, { holdableOnly = false } = {}) {
   const hasAuthor = !!item?.author?.trim()
 
   const { data, isLoading } = useQuery({
@@ -58,6 +60,7 @@ export function useRelatedFormats(item: CatalogItem | undefined) {
       id: item.id,
       item_type: item.item_type,
       status: item.status,
+      available_for_hold: item.available_for_hold,
       is_large_print: item.is_large_print,
       location: item.location,
       label: FORMAT_LABELS[item.item_type] || item.item_type,
@@ -77,6 +80,9 @@ export function useRelatedFormats(item: CatalogItem | undefined) {
       const byType = new Map<string, CatalogItem[]>()
       for (const candidate of data) {
         if (candidate.id === item.id) continue
+        // Filter before choosing the best copy. An ineligible copy of a
+        // format must not hide another one a patron can request.
+        if (holdableOnly && !acceptsCatalogHolds(candidate)) continue
         if (normalize(candidate.title) !== titleKey) continue
         if (normalize(candidate.author) !== authorKey) continue
 
@@ -102,6 +108,7 @@ export function useRelatedFormats(item: CatalogItem | undefined) {
             id: best.id,
             item_type: best.item_type as ItemType,
             status: best.status,
+            available_for_hold: best.available_for_hold,
             is_large_print: best.is_large_print,
             location: best.location,
             label: FORMAT_LABELS[best.item_type] || best.item_type,

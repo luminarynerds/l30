@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useEffect, useRef, useState, useId } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { placeHold, type CatalogItem } from '@/api/api'
 import { listBranches } from '@/api/branch-api'
 import { useAuth } from '@/contexts/AuthContext'
+import { refreshHoldQueries, useActiveHolds } from '@/hooks/useActiveHolds'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { formatItemType } from './ItemOverview'
 import { HoldQueueInfo } from './HoldQueueInfo'
@@ -19,12 +20,12 @@ import { ApiError } from '@/lib/api-client'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
-import { statusLabelI18n } from '../utils/catalogHelpers'
+import { acceptsCatalogHolds, statusLabelI18n } from '../utils/catalogHelpers'
 
 interface PlaceHoldModalProps {
   item: CatalogItem
   onClose: () => void
-  onSuccess: () => void
+  onSuccess?: () => void
 }
 
 export function PlaceHoldModal({
@@ -34,8 +35,14 @@ export function PlaceHoldModal({
 }: PlaceHoldModalProps): React.ReactElement {
   const { explicitConfirmations, announceToScreenReader } = useUnifiedAccessibility()
   const { trackStage } = useJourneyTracker({ journeyType: 'search_to_hold' })
-  const { formats } = useRelatedFormats(item)
+  const queryClient = useQueryClient()
+  const { formats: related } = useRelatedFormats(item, { holdableOnly: true })
+  const { data: holds, isLoading: checkingHolds } = useActiveHolds()
+  const formats = related.filter(format => acceptsCatalogHolds(format) && !holds?.has(format.id))
   const [selectedItemId, setSelectedItemId] = useState(item.id)
+  const currentEligible = acceptsCatalogHolds(item) && !holds?.has(item.id)
+  const selected = formats.find(format => format.id === selectedItemId)
+    ?? (selectedItemId === item.id && currentEligible ? item : undefined)
   const [selectedBranchId, setSelectedBranchId] = useState<number | undefined>(undefined)
   const [mutationError, setMutationError] = useState('')
   const mutationErrorRef = useRef<HTMLParagraphElement>(null)
@@ -65,12 +72,13 @@ export function PlaceHoldModal({
   const { token } = useAuth()
 
   const mutation = useMutation({
-    mutationFn: () => placeHold(token!, selectedItemId, selectedBranchId),
-    onSuccess: () => {
+    mutationFn: (id: number) => placeHold(token!, id, selectedBranchId),
+    onSuccess: (_, id) => {
+      refreshHoldQueries(queryClient, id)
       trackStage('hold_placed')
       toast.success(t('toast.indie.holdPlacedSuccessfully'))
       announceToScreenReader(t('catalog.placeHoldModal.holdPlacedAnnouncement'))
-      onSuccess()
+      onSuccess?.()
       onClose()
     },
     onError: (error: Error) => {
@@ -92,7 +100,7 @@ export function PlaceHoldModal({
   })
 
   return (
-    <ModalBackdrop onClose={onClose} title={t('catalog.placeHold')}>
+    <ModalBackdrop onClose={onClose} dismissible={!mutation.isPending} title={t('catalog.placeHold')}>
       <div
         className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
       >
@@ -102,12 +110,12 @@ export function PlaceHoldModal({
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           {t('catalog.placeHoldModal.prompt', { title: item.title })}
         </p>
-        {item.status !== 'available' && (
+        {selected && selected.status !== 'available' && (
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
-            {t('catalog.placeHoldModal.statusNotice', { status: statusLabelI18n(item.status) })}
+            {t('catalog.placeHoldModal.statusNotice', { status: statusLabelI18n(selected.status) })}
           </p>
         )}
-        <HoldQueueInfo itemId={item.id} status={item.status} />
+        {selected && <HoldQueueInfo itemId={selected.id} status={selected.status} />}
         {explicitConfirmations && (
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
             {t('catalog.placeHoldModal.cancelAnytime')}
@@ -131,18 +139,20 @@ export function PlaceHoldModal({
             </label>
             <select
               id="hold-format"
-              value={selectedItemId}
+              disabled={mutation.isPending}
+              value={selected?.id ?? ''}
               onChange={(e) => { setSelectedItemId(Number(e.target.value)); if (mutationError) setMutationError('') }}
               aria-describedby={mutationError ? holdErrorId : undefined}
               className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
+              {!selected && <option value="" disabled>{t('catalog.placeHoldModal.formatLabel')}</option>}
               {formats.length > 0 ? (
                 formats.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.label}{f.status === 'available' ? ` — ${statusLabelI18n('available')}` : ''}
                   </option>
                 ))
-              ) : (
+              ) : currentEligible && (
                 <option value={item.id}>{formatItemType(item.item_type)}</option>
               )}
             </select>
@@ -153,6 +163,7 @@ export function PlaceHoldModal({
             </label>
             <select
               id="pickup-location"
+              disabled={mutation.isPending}
               value={selectedBranchId ?? ''}
               onChange={(e) => setSelectedBranchId(e.target.value ? Number(e.target.value) : undefined)}
               aria-describedby={mutationError ? holdErrorId : undefined}
@@ -169,13 +180,14 @@ export function PlaceHoldModal({
         </div>
         <div className="flex gap-3 justify-end">
           <Button variant="secondary"
+            disabled={mutation.isPending}
             onClick={onClose}
           >
             {t('common.cancel')}
           </Button>
           <Button variant="primary"
-            onClick={() => mutation.mutate()}
-            disabled={mutation.isPending}
+            onClick={() => selected && mutation.mutate(selected.id)}
+            disabled={!selected || checkingHolds || mutation.isPending}
           >
             {mutation.isPending ? (
               <>

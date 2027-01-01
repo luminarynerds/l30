@@ -4,7 +4,8 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { refreshHoldQueries } from '@/hooks/useActiveHolds'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import type { OrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
@@ -95,6 +96,7 @@ export default function AccountPage(): React.ReactElement {
   const { t } = useTranslation()
   usePageTitle(t('account.myAccount', 'My Account'))
   const { user, token, isLoading, isAuthenticated, logout } = useAuth()
+  const queryClient = useQueryClient()
   const { features, loading: featuresLoading, isFeatureEnabled } = useOrganizationFeatures()
   const indieEnabled = !featuresLoading && isFeatureEnabled('indie_platform_enabled')
   const metislibEnabled = !featuresLoading && features?.metislib_enabled === true
@@ -418,6 +420,7 @@ export default function AccountPage(): React.ReactElement {
     setCancellingId(holdId)
     try {
       await cancelHold(token, holdId)
+      refreshHoldQueries(queryClient, holds.find(hold => hold.id === holdId)?.item_id)
       toast.success(t('account.holdCancelledSuccessfully'))
       await fetchHolds()
     } catch (_err) {

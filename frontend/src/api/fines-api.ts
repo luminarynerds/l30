@@ -15,11 +15,9 @@ const API_BASE = `${API_ROOT}/staff`
 
 // ============ Types ============
 
-export type FineStatus = components['schemas']['FineStatus'];
 export type FineType = components['schemas']['FineType'];
 export type PaymentMethod = components['schemas']['PaymentMethod'];
 export type CheckClearanceStatus = 'pending' | 'cleared' | 'bounced'
-export type PaymentPlanStatus = components['schemas']['PaymentPlanStatus'];
 export type PaymentPlanFrequency = components['schemas']['PaymentPlanFrequency'];
 // The server serializes MoneyDecimal fields as dollar amounts.
 export type Fine = components['schemas']['FineResponse'] & {

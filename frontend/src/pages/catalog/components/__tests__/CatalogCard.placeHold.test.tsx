@@ -85,11 +85,12 @@ function withProviders(ui: React.ReactNode) {
   )
 }
 
-function renderList(item: CatalogItem = baseItem) {
+function renderList(item: CatalogItem = baseItem, hasHold = false) {
   return render(
     withProviders(
       <CatalogListCard
         item={item}
+        hasHold={hasHold}
         simplifiedView={false}
         quietMode={false}
         showImages={true}
@@ -101,8 +102,8 @@ function renderList(item: CatalogItem = baseItem) {
   )
 }
 
-function renderGrid(item: CatalogItem = baseItem) {
-  return render(withProviders(<CatalogGridCard item={item} />))
+function renderGrid(item: CatalogItem = baseItem, hasHold = false) {
+  return render(withProviders(<CatalogGridCard item={item} hasHold={hasHold} />))
 }
 
 beforeEach(() => {
@@ -110,6 +111,17 @@ beforeEach(() => {
 })
 
 describe.each([['list', renderList], ['grid', renderGrid]] as const)('%s hold eligibility', (_, renderCard) => {
+  it('links a patron to their active hold instead of offering the same request twice', () => {
+    renderCard({ ...baseItem, status: 'on_hold' }, true)
+    expect(screen.getByRole('link', { name: 'My Holds' })).toHaveAttribute('href', '/account?tab=holds')
+    expect(screen.queryByRole('button', { name: /place hold/i })).toBeNull()
+  })
+
+  it('lets a different patron queue for the same title', () => {
+    renderCard({ ...baseItem, status: 'on_hold' })
+    expect(screen.getByRole('button', { name: /place hold/i })).toBeVisible()
+  })
+
   it('respects a server rule that blocks holds even if a copy is on the shelf', () => {
     renderCard({ ...baseItem, status: 'available', available_for_hold: false })
     expect(screen.queryByRole('button', { name: /hold/i })).toBeNull()

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { fetchApi } from '@/api/fetchApi'
 
 interface HoldQueueData {
@@ -17,16 +17,16 @@ interface HoldQueueData {
  * catalog detail page and inside PlaceHoldModal.
  */
 export function HoldQueueInfo({ itemId, status }: { itemId: number; status: string }): React.ReactElement | null {
-  const [info, setInfo] = useState<HoldQueueData | null>(null)
+  const showQueue = status === 'checked_out' || status === 'on_hold'
+  const { data: info } = useQuery<HoldQueueData>({
+    queryKey: ['hold-queue', itemId],
+    queryFn: () => fetchApi(`/catalog/items/${itemId}/hold-queue`),
+    enabled: showQueue,
+    retry: false,
+    gcTime: 0,
+  })
 
-  useEffect(() => {
-    if (status !== 'checked_out' && status !== 'on_hold') return
-    fetchApi(`/catalog/items/${itemId}/hold-queue`)
-      .then(setInfo)
-      .catch(() => setInfo(null))
-  }, [itemId, status])
-
-  if (!info) return null
+  if (!showQueue || !info) return null
 
   if (info.total_copies === 0) {
     return (

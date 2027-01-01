@@ -79,6 +79,23 @@ describe("API Service", () => {
   })
 
   describe("getMyHolds", () => {
+    it("includes holds beyond the first results page", async () => {
+      const page = (id: number) => ({
+        ok: true,
+        json: async () => ({
+          data: [{ id, item_id: 100 + id, status: "pending" }],
+          pagination: { page: id, total_pages: 2, has_next: id === 1 },
+        }),
+      })
+      global.fetch = vi.fn().mockResolvedValueOnce(page(1)).mockResolvedValueOnce(page(2))
+      const holds = await getMyHolds(mockToken)
+      expect(holds.map(hold => hold.item_id)).toEqual([101, 102])
+      expect(global.fetch).toHaveBeenLastCalledWith(
+        expect.stringContaining("/circulation/holds?page=2"),
+        expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer test-token-123" }) }),
+      )
+    })
+
     it("should return an array of holds", async () => {
       const mockHolds = [
         {

@@ -114,7 +114,7 @@ export function FormatTabs({
   const action = getPrimaryAction(currentItem, activeFormat, isCurrentItem && holdPosition.hasHold)
   const isPhysical = !['ebook', 'audiobook'].includes(activeFormat.item_type)
   const isHoldable = acceptsCatalogHolds(currentItem)
-  const holdHelperText = isHoldable && isPhysical ? getHoldHelperText(activeFormat.status) : null
+  const holdHelperText = isHoldable && isPhysical && !holdPosition.hasHold ? getHoldHelperText(activeFormat.status) : null
   const showWaitlist = !['available'].includes(activeFormat.status) && holdPosition.hasHold && isCurrentItem
 
   return (

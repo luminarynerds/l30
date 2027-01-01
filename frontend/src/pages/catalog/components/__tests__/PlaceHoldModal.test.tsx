@@ -19,6 +19,8 @@ import { PlaceHoldModal } from '../PlaceHoldModal'
 
 const mocks = vi.hoisted(() => ({
   placeHold: vi.fn(),
+  getMyHolds: vi.fn().mockResolvedValue([]),
+  formats: vi.fn((): unknown[] => []),
   listBranches: vi.fn(),
   fetchApi: vi.fn(),
 }))
@@ -29,6 +31,7 @@ vi.mock('@/api/fetchApi', () => ({
 
 vi.mock('@/api/api', async () => ({
   placeHold: mocks.placeHold,
+  getMyHolds: mocks.getMyHolds,
 }))
 
 vi.mock('@/api/branch-api', () => ({
@@ -51,7 +54,7 @@ vi.mock('@/hooks/useJourneyTracker', () => ({
 }))
 
 vi.mock('../../hooks/useRelatedFormats', () => ({
-  useRelatedFormats: () => ({ formats: [] }),
+  useRelatedFormats: () => ({ formats: mocks.formats() }),
 }))
 
 // Use the real translator so the modal's English copy (and interpolated
@@ -95,8 +98,7 @@ const ITEM = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 } as any
 
-function renderModal(item = ITEM) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+function renderModal(item = ITEM, qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   mocks.listBranches.mockResolvedValue([])
   return render(
     <QueryClientProvider client={qc}>
@@ -215,5 +217,67 @@ describe('PlaceHoldModal — translated copy and status labels', () => {
     expect(screen.getByLabelText('Pickup location')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /confirm hold/i })).toBeInTheDocument()
+  })
+})
+
+describe('Hold choices and availability', () => {
+  it('excludes already reserved formats but keeps a cancelled request eligible', async () => {
+    mocks.formats.mockReturnValue([
+      { ...ITEM, label: 'Book' },
+      { ...ITEM, id: 100, item_type: 'cd', label: 'CD' },
+      { ...ITEM, id: 101, item_type: 'dvd', label: 'DVD' },
+      { ...ITEM, id: 102, item_type: 'audiobook', label: 'Audiobook' },
+    ])
+    mocks.getMyHolds.mockResolvedValueOnce([
+      { item_id: 100, status: 'ready' },
+      { item_id: 101, status: 'pending' },
+      { item_id: 102, status: 'cancelled' },
+    ])
+    try {
+      renderModal()
+      const select = screen.getByLabelText('Format') as HTMLSelectElement
+      await waitFor(() => expect(Array.from(select.options, option => option.value)).toEqual(['99', '102']))
+    } finally {
+      mocks.formats.mockReset()
+      mocks.formats.mockReturnValue([])
+    }
+  })
+
+  it('offers only eligible formats and refreshes the affected queries on success', async () => {
+    const user = userEvent.setup()
+    const qc = new QueryClient()
+    const keys = ['catalog-unified', 'batch-availability', 'item-branch-availability', 'catalog-item', 'my-holds', 'related-formats']
+    for (const key of [...keys, 'unrelated']) qc.setQueryData([key, 200], { demo: true })
+    mocks.formats.mockReturnValue([
+      { ...ITEM, label: 'Book' },
+      { ...ITEM, id: 100, item_type: 'ebook', label: 'Ebook' },
+      { ...ITEM, id: 110, item_type: 'dvd', label: 'DVD', available_for_hold: false },
+      { ...ITEM, id: 120, item_type: 'cd', label: 'CD', status: 'damaged' },
+      { ...ITEM, id: 200, item_type: 'audiobook', label: 'Audiobook', status: 'checked_out' },
+    ])
+    mocks.fetchApi.mockResolvedValue({ queue_size: 2, total_copies: 1, estimated_wait_days: 10 })
+    mocks.placeHold.mockResolvedValue({ id: 42 })
+    try {
+      renderModal(ITEM, qc)
+      const select = screen.getAllByRole('combobox')[0] as HTMLSelectElement
+      expect(Array.from(select.options, option => option.value)).toEqual(['99', '200'])
+      await user.selectOptions(select, '200')
+      expect(await screen.findByText(/2 people waiting/i)).toBeInTheDocument()
+      expect(mocks.fetchApi).toHaveBeenCalledWith('/catalog/items/200/hold-queue')
+      await user.click(screen.getByRole('button', { name: /confirm hold/i }))
+      await waitFor(() => expect(mocks.placeHold).toHaveBeenCalledWith('test-token', 200, undefined))
+      await waitFor(() => {
+        for (const key of keys) expect(qc.getQueryState([key, 200])?.isInvalidated, key).toBe(true)
+      })
+      expect(qc.getQueryState(['unrelated', 200])?.isInvalidated).toBe(false)
+    } finally {
+      mocks.formats.mockReset()
+      mocks.fetchApi.mockReset()
+    }
+  })
+
+  it('does not submit an item when its last eligible format becomes unavailable', () => {
+    renderModal({ ...ITEM, available_for_hold: false })
+    expect(screen.getByRole('button', { name: /confirm hold/i })).toBeDisabled()
   })
 })

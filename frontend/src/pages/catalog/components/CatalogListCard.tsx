@@ -120,6 +120,7 @@ interface CatalogListCardProps {
   shelfStatus?: string | undefined
   /** Batched copy-level availability for this item (local items only). */
   copyAvailability?: ItemAvailabilityInfo | undefined
+  hasHold?: boolean
   hasChallengeOrBan?: boolean | undefined
 }
 
@@ -134,6 +135,7 @@ export default memo(function CatalogListCard({
   onStopSpeak,
   shelfStatus,
   copyAvailability,
+  hasHold,
   hasChallengeOrBan,
 }: CatalogListCardProps): React.ReactElement {
   const { t } = useTranslation()
@@ -142,7 +144,7 @@ export default memo(function CatalogListCard({
   const { user } = useAuth()
   const navigate = useNavigate()
   const isHoldable = acceptsCatalogHolds(item, source)
-  const canPlaceHold = !!user && isHoldable
+  const canPlaceHold = !!user && isHoldable && !hasHold
   const moods = getMoodTags(item.id, item.subjects ?? null)
 
   // Prefetch item detail on hover/focus so the navigation feels instant.
@@ -177,7 +179,7 @@ export default memo(function CatalogListCard({
   // "Checked Out · 1 of 2 available" pairing. The full chip label is the
   // accessible name; quiet mode shows just the plain status word visually
   // (copy counts are secondary metadata it suppresses, like moods/description).
-  const chip = resolveAvailabilityChip(item.status, copyAvailability, t, isHoldable)
+  const chip = resolveAvailabilityChip(item.status, copyAvailability, t, isHoldable && !hasHold)
   const statusText = chip.label
   const visibleStatusText = quietMode && chip.status !== 'unavailable' ? statusLabelI18n(chip.status) : chip.label
 
@@ -390,6 +392,11 @@ export default memo(function CatalogListCard({
                 <Volume2 className="w-4 h-4" aria-hidden="true" />
               )}
             </button>
+            {user && hasHold && (
+              <Link to="/account?tab=holds" className="inline-flex min-h-9 items-center px-3 text-xs font-semibold text-lsc-rose underline">
+                {t('account.myHolds', 'My Holds')}
+              </Link>
+            )}
             {canPlaceHold && (
               <button
                 type="button"
@@ -427,7 +434,6 @@ export default memo(function CatalogListCard({
         <PlaceHoldModal
           item={item}
           onClose={() => setShowHoldModal(false)}
-          onSuccess={() => setShowHoldModal(false)}
         />,
         document.body,
       )}

@@ -16,6 +16,7 @@ import FilterChip from '@/pages/catalog/components/FilterChip'
 import MoodLegend from '@/pages/catalog/components/MoodLegend'
 import { useShelfStatusMap } from '@/hooks/useShelfStatusMap'
 import { useAvailabilityMap } from '@/hooks/useAvailabilityMap'
+import { useActiveHolds } from '@/hooks/useActiveHolds'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useChallengedItemIds } from '@/pages/catalog/hooks/useChallengedItemIds'
@@ -162,9 +163,9 @@ export default function CatalogPage(): React.ReactElement {
 
   const shelfStatusMap = useShelfStatusMap()
   // Copy-level availability for local items on the current results page.
-  const availabilityMap = useAvailabilityMap(
-    filteredItems.filter((i) => !i.source || i.source === 'local').map((i) => i.id),
-  )
+  const localIds = filteredItems.filter(i => !i.source || i.source === 'local').map(i => i.id)
+  const availabilityMap = useAvailabilityMap(localIds)
+  const { data: activeHolds } = useActiveHolds(localIds.length > 0)
 
   const { features, isFeatureEnabled } = useOrganizationFeatures()
   const challengedItemIds = useChallengedItemIds(features !== null && isFeatureEnabled('banned_books_tracking_enabled'))
@@ -537,6 +538,7 @@ export default function CatalogPage(): React.ReactElement {
             onBrowseFormat={handleBrowseFormat}
             shelfStatusMap={shelfStatusMap}
             availabilityMap={availabilityMap}
+            activeHolds={activeHolds}
             challengedItemIds={challengedItemIds}
             languageFilter={filters.language}
             currentUserRole={user?.role}

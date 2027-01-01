@@ -87,6 +87,20 @@ describe('useRelatedFormats same-work matching', () => {
     vi.mocked(searchCatalog).mockReset()
   })
 
+  it('keeps server hold restrictions and can choose a holdable variant before grouping', async () => {
+    const current = makeItem({ id: 1, title: 'Emma', author: 'Jane Austen' })
+    mockResults([
+      { ...current, id: 2, item_type: 'dvd', available_for_hold: false },
+      { ...current, id: 3, item_type: 'dvd', status: 'checked_out', available_for_hold: true },
+    ])
+    const { result, rerender } = renderHook((only: boolean) => useRelatedFormats(current, { holdableOnly: only }), {
+      wrapper: makeWrapper(), initialProps: false,
+    })
+    await waitFor(() => expect(result.current.formats[1]).toMatchObject({ id: 2, available_for_hold: false }))
+    rerender(true)
+    expect(result.current.formats[1]).toMatchObject({ id: 3, available_for_hold: true })
+  })
+
   it('excludes substring title matches and different authors; keeps exact same work', async () => {
     const current = makeItem({ id: 1, title: 'Emma', author: 'Jane Austen' })
     mockResults([

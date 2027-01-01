@@ -184932,7 +184932,7 @@ export interface operations {
                 is_new?: boolean;
                 /** @description Filter by large print editions */
                 is_large_print?: boolean | null;
-                /** @description Filter by holdability derived from item status. When true, returns only items where placing a hold is meaningful (i.e. not lost, withdrawn, missing, reference, or restricted). When false, returns only items in those non-holdable statuses. Omit to return all. */
+                /** @description Filter by local hold eligibility based on format, status and usable copies. True returns titles that accept holds, false returns the remaining visible titles. */
                 available_for_hold?: boolean | null;
                 /** @description Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select. Max 20. */
                 language?: string[];

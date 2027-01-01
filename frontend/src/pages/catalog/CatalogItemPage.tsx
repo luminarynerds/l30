@@ -86,7 +86,7 @@ export default function CatalogItemPage(): React.ReactElement {
   } = useUnifiedAccessibility()
 
   // Item loading
-  const { item, isLoading, error, refetch } = useItemDetail(id ? Number(id) : undefined)
+  const { item, isLoading, error } = useItemDetail(id ? Number(id) : undefined)
   usePageTitle(item?.title ?? t('catalogItem.loading', 'Item details'))
   const { trackStage } = useJourneyTracker({ journeyType: "search_to_hold" })
   const { add: addRecentlyViewed } = useRecentlyViewed()
@@ -102,6 +102,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
   // Item actions (favorites, lists, holds)
   const itemActions = useItemActions(token, item)
+  const holdPosition = useHoldPosition(item?.id)
 
   // Deeplink: /catalog/{id}?action=hold opens the place-hold modal once the
   // item has loaded. Used by Discover's primary-action button so the card
@@ -110,25 +111,22 @@ export default function CatalogItemPage(): React.ReactElement {
     if (!item) return
     // Auth guard: PlaceHoldModal needs a token, and the sign-in-and-return
     // flow lands logged-out users on this URL before they authenticate.
-    if (!user || !token) return
+    if (!user || !token || holdPosition.isLoading) return
     const params = new URLSearchParams(location.search)
     if (params.get('action') === 'hold' && acceptsCatalogHolds(item)) {
-      itemActions.setShowHoldModal(true)
+      if (!holdPosition.hasHold) itemActions.setShowHoldModal(true)
       // Consume the param so later re-runs (e.g. token refresh giving `token`
       // a new identity) don't re-open the modal unprompted.
       params.delete('action')
       navigate({ search: params.toString() }, { replace: true })
     }
-  }, [item?.id, location.search, user, token]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [item?.id, location.search, user, token, holdPosition.isLoading, holdPosition.hasHold]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Related formats
   const { formats } = useRelatedFormats(item)
   const { items: readAlikes } = useItemRecommendations(item?.id)
   // Series reading-order context (only fetches when item has a parsed position)
   const { series: seriesReadingOrder } = useSeriesReadingOrder(item)
-
-  // Hold position
-  const holdPosition = useHoldPosition(item?.id, token)
 
   // Reading status
   const readingStatus = useReadingStatus(item?.id)
@@ -880,11 +878,10 @@ export default function CatalogItemPage(): React.ReactElement {
       )}
 
       {/* Hold modal */}
-      {itemActions.showHoldModal && acceptsCatalogHolds(item) && (
+      {itemActions.showHoldModal && !holdPosition.hasHold && acceptsCatalogHolds(item) && (
         <PlaceHoldModal
           item={item}
           onClose={() => itemActions.setShowHoldModal(false)}
-          onSuccess={() => refetch()}
         />
       )}
 
@@ -920,6 +917,10 @@ export default function CatalogItemPage(): React.ReactElement {
                   className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors"
                 >
                   {t('catalog.item.browseEbooksToBorrow', 'Browse eBooks to borrow')}
+                </Link>
+              ) : holdPosition.hasHold ? (
+                <Link to="/account?tab=holds" className="text-sm font-semibold text-lsc-rose underline">
+                  {t('account.myHolds', 'My Holds')}
                 </Link>
               ) : acceptsCatalogHolds(item) && (
                 <button

@@ -167,6 +167,7 @@ export function useCatalogSearch() {
   const clientPostFiltersActive = hasClientPostFilters(debouncedFilters)
   const searchKey = JSON.stringify([activeQuery, subjectFilter, debouncedFilters, showNewArrivals, showLargePrintOnly, sortBy, sortDirection, preferPagination])
   const [pageKey, setPageKey] = useState(searchKey)
+  const [emptyPage, setEmptyPage] = useState<{ page: number; total: number } | null>(null)
   const [requestedPage, setCurrentPage] = useState(() => {
     const page = Number(initialParams.get('page'))
     const { limit } = getCatalogResultWindow(false, preferPagination, 1)
@@ -175,6 +176,7 @@ export function useCatalogSearch() {
   const currentPage = pageKey === searchKey ? requestedPage : 1
   if (pageKey !== searchKey) {
     setPageKey(searchKey)
+    setEmptyPage(null)
     setCurrentPage(1)
   }
 
@@ -448,12 +450,17 @@ export function useCatalogSearch() {
         })
       }
 
+      // Source counts include shared ISBNs. Only the final merged page
+      // tells us the distinct count, unless we hit the search window cap.
+      const mixed = Object.values(response.source_counts ?? {}).filter(count => count > 0).length > 1
+      const atEnd = mixed && !response.has_more && items.length > 0 && offset + items.length < MAX_MERGE_WINDOW
+      const total = atEnd ? offset + items.length : response.total_results
       return {
         items,
-        total: response.total_results,
+        total,
         page: currentPage,
         per_page: limit,
-        pages: Math.ceil(Math.min(response.total_results, MAX_MERGE_WINDOW) / limit),
+        pages: Math.ceil(Math.min(total, MAX_MERGE_WINDOW) / limit),
         facets,
         source_counts: response.source_counts,
         query_was_all_stopwords: response.query_was_all_stopwords ?? false,
@@ -471,8 +478,15 @@ export function useCatalogSearch() {
 
   // A saved page can disappear as titles leave the collection. Wait for
   // the current search before deciding how many pages it really has.
-  if (!isPlaceholderData && rawData && currentPage > Math.max(1, rawData.pages)) {
-    setCurrentPage(Math.max(1, rawData.pages))
+  if (!isPlaceholderData && rawData && currentPage > 1) {
+    if (currentPage > rawData.pages) {
+      setCurrentPage(Math.max(1, rawData.pages))
+    } else if (rawData.items.length === 0) {
+      // Bookmarks and older servers can still lead past the last distinct
+      // result. Remember that boundary only for this search.
+      setEmptyPage({ page: currentPage, total: rawData.total })
+      setCurrentPage(currentPage - 1)
+    }
   }
 
   const { readingLists } = useCatalogLandingData()
@@ -518,7 +532,15 @@ export function useCatalogSearch() {
 
   // The related-audio filter compares titles within a single result window.
   const data = useMemo(() => {
-    if (!rawData || !clientPostFiltersActive) return rawData
+    if (!rawData) return rawData
+    if (!clientPostFiltersActive) {
+      if (!emptyPage || rawData.total !== emptyPage.total || rawData.pages < emptyPage.page) return rawData
+      const pages = emptyPage.page - 1
+      const total = rawData.page === pages
+        ? (pages - 1) * rawData.per_page + rawData.items.length
+        : pages * rawData.per_page
+      return { ...rawData, pages, total }
+    }
     return {
       ...rawData,
       total: filteredItems.length,
@@ -526,7 +548,7 @@ export function useCatalogSearch() {
       per_page: 100,
       pages: filteredItems.length > 0 ? 1 : 0,
     }
-  }, [rawData, clientPostFiltersActive, filteredItems.length])
+  }, [rawData, clientPostFiltersActive, filteredItems.length, emptyPage])
 
   // Announce results to screen reader
   useEffect(() => {

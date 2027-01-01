@@ -170,6 +170,7 @@ vi.mock('@/i18n/I18nContext', () => ({
         'aria.gutenberg.searchProjectGutenberg': 'Search Project Gutenberg',
       }
       if (typeof fallbackOrVars === 'string') return fallbackOrVars
+      if (key === 'catalog.results.showingOf') return `Showing ${fallbackOrVars?.showing} of ${fallbackOrVars?.total}`
       return translations[key] || key
     },
   }),
@@ -511,6 +512,25 @@ describe('Catalog Search', () => {
           makeCatalogItem({ id: offset + 1, title: 'First title at offset ' + offset }),
         ], 191),
       )
+    })
+
+    it.each([1, 2])('suppresses an empty page when an indie title duplicates the last local ISBN, starting on page %s', async page => {
+      // The API preserves the original source totals. Older servers also
+      // derive has_more from that total, before the ISBNs are combined.
+      const titles = Array.from({ length: 100 }, (_, index) => makeCatalogItem({
+        id: index + 1, title: 'Shared catalog title ' + (index + 1),
+      }))
+      mockUnifiedSearch.mockImplementation(async ({ offset }: { offset: number }) => ({
+        ...makeUnifiedSearchResult(titles.slice(offset, offset + 100), 101),
+        sources_searched: ['local', 'indie'],
+        source_counts: { local: 100, indie: 1 },
+        has_more: page === 2 && offset === 0,
+      }))
+      renderCatalogPage('/catalog?q=test&page=' + page)
+      await screen.findByRole('link', { name: /Shared catalog title 100/ })
+      expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
+      expect(screen.getByText(/Showing 100 of 100/i)).toBeVisible()
+      expect(mockUnifiedSearch).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 0 }))
     })
 
     it('sends the new arrivals filter with a bookmarked search', async () => {

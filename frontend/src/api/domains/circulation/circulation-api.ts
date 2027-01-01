@@ -95,8 +95,15 @@ export async function getMyCheckouts(token: string): Promise<Checkout[]> {
 
 export async function getMyHolds(token: string): Promise<Hold[]> {
   try {
-    const response = await fetchApi<PaginatedResponse<Hold>>('/circulation/holds', { token })
-    return response.data
+    const first = await fetchApi<PaginatedResponse<Hold>>('/circulation/holds', { token })
+    const holds = [...first.data]
+    // The account and catalog both need the complete set of active holds.
+    for (let page = 2; page <= (first.pagination?.total_pages ?? 1); page++) {
+      const next = await fetchApi<PaginatedResponse<Hold>>(`/circulation/holds?page=${page}`, { token })
+      holds.push(...next.data)
+      if (!next.pagination?.has_next) break
+    }
+    return holds
   } catch (error: unknown) {
     if (isApiError(error)) {
       if (error.status === 401) {
