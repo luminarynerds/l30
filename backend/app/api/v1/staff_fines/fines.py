@@ -31,6 +31,8 @@ from ....models.fine_waiver import FineWaiver, FineWaiverStatus
 
 def _enum_value(v):
     return v.value if hasattr(v, "value") else str(v)
+
+
 from ....models.user import User
 from ....schemas.fine import (
     FineCreate,
@@ -86,9 +88,7 @@ async def list_fines(
         count_query = count_query.where(Fine.status == status)
     elif unpaid_only:
         query = query.where(Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
-        count_query = count_query.where(
-            Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
-        )
+        count_query = count_query.where(Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
 
     total_result = await db.execute(count_query)
     total_count = total_result.scalar() or 0
@@ -96,9 +96,7 @@ async def list_fines(
     unpaid_result = await db.execute(total_unpaid_query)
     total_unpaid = unpaid_result.scalar() or Decimal("0.00")
 
-    result = await db.execute(
-        query.order_by(Fine.created_at.desc()).offset(offset).limit(limit)
-    )
+    result = await db.execute(query.order_by(Fine.created_at.desc()).offset(offset).limit(limit))
     rows = result.all()
 
     fines = [
@@ -124,9 +122,7 @@ async def list_fines(
         for fine, user in rows
     ]
 
-    return FineListResponse(
-        fines=fines, total_count=total_count, total_unpaid=total_unpaid
-    )
+    return FineListResponse(fines=fines, total_count=total_count, total_unpaid=total_unpaid)
 
 
 @router.post("/fines", response_model=FineResponse, status_code=status.HTTP_201_CREATED)
@@ -172,13 +168,16 @@ async def create_fine(
     try:
         from app.services.notifications.email_sender import EmailSenderService
         from app.services.notifications.types import NotificationType as NType
+
         email_service = EmailSenderService()
         await email_service.send_templated(
             notification_type=NType.FINE_ASSESSMENT_NOTICE,
             recipient_email=patron.email,
             context_data={
                 "patron_name": patron.first_name,
-                "fine_type": fine.fine_type.value if hasattr(fine.fine_type, 'value') else str(fine.fine_type),
+                "fine_type": fine.fine_type.value
+                if hasattr(fine.fine_type, "value")
+                else str(fine.fine_type),
                 "fine_amount": float(fine.amount),
                 "item_title": fine.description or "Library item",
                 "fine_reason": fine.notes or fine.description or "See your account for details",
@@ -222,6 +221,7 @@ def _client_ip(request: Request) -> str | None:
 
 def _is_admin_or_above(user: User) -> bool:
     from ....models.user import UserRole
+
     return user.role in (UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN)
 
 
@@ -237,8 +237,7 @@ async def _apply_waiver_to_fine(
         # Partial waiver still leaves a balance; record stays unpaid/partial
         fine.status = FineStatus.partial
     fine.notes = (fine.notes or "") + (
-        f"\n[{fine.waived_at.strftime('%Y-%m-%d %H:%M:%S')}] "
-        f"Waived ${amount}: {reason}"
+        f"\n[{fine.waived_at.strftime('%Y-%m-%d %H:%M:%S')}] Waived ${amount}: {reason}"
     )
 
 
@@ -271,9 +270,7 @@ async def waive_fine(
     - 400 if the requested amount exceeds the outstanding balance.
     """
     # Lock fine row to prevent concurrent waive/payment races.
-    result = await db.execute(
-        select(Fine).where(Fine.id == fine_id).with_for_update()
-    )
+    result = await db.execute(select(Fine).where(Fine.id == fine_id).with_for_update())
     fine = result.scalar_one_or_none()
 
     if not fine:
@@ -282,9 +279,7 @@ async def waive_fine(
             detail=f"Fine {fine_id} not found",
         )
 
-    outstanding = (fine.amount or Decimal("0.00")) - (
-        fine.amount_paid or Decimal("0.00")
-    )
+    outstanding = (fine.amount or Decimal("0.00")) - (fine.amount_paid or Decimal("0.00"))
 
     if fine.status == FineStatus.paid or outstanding <= Decimal("0.00"):
         raise HTTPException(
@@ -307,21 +302,15 @@ async def waive_fine(
     if requested > outstanding:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=(
-                f"Requested waive ${requested} exceeds outstanding balance "
-                f"${outstanding}"
-            ),
+            detail=(f"Requested waive ${requested} exceeds outstanding balance ${outstanding}"),
         )
 
-    patron_result = await db.execute(
-        select(User).where(User.id == fine.user_id)
-    )
+    patron_result = await db.execute(select(User).where(User.id == fine.user_id))
     patron = patron_result.scalar_one_or_none()
 
     over_threshold = requested > _AUTO_WAIVE_LIMIT
-    needs_approval = (
-        waive_data.requires_approval
-        or (over_threshold and not _is_admin_or_above(staff_user))
+    needs_approval = waive_data.requires_approval or (
+        over_threshold and not _is_admin_or_above(staff_user)
     )
 
     now = datetime.now(timezone.utc)
@@ -410,14 +399,10 @@ async def waive_fine(
                     check_waiver_frequency,
                 )
 
-                await check_waiver_frequency(
-                    patron.id, db, staff_id=staff_user.id
-                )
+                await check_waiver_frequency(patron.id, db, staff_id=staff_user.id)
                 await db.commit()
             except Exception as wf_err:  # noqa: BLE001  # best-effort fraud check — non-critical
-                logger.debug(
-                    "Waiver frequency check failed (non-critical): %s", wf_err
-                )
+                logger.debug("Waiver frequency check failed (non-critical): %s", wf_err)
 
     except HTTPException:
         raise
@@ -476,9 +461,7 @@ async def list_pending_waivers(
     patron_ids = {f.user_id for _, f, _ in rows if f.user_id}
     patrons: dict[int, User] = {}
     if patron_ids:
-        patron_rows = await db.execute(
-            select(User).where(User.id.in_(patron_ids))
-        )
+        patron_rows = await db.execute(select(User).where(User.id.in_(patron_ids)))
         patrons = {p.id: p for p in patron_rows.scalars()}
 
     items = []
@@ -489,20 +472,14 @@ async def list_pending_waivers(
                 waiver_id=waiver.id,
                 fine_id=fine.id,
                 patron_id=fine.user_id,
-                patron_name=(
-                    f"{patron.first_name} {patron.last_name}"
-                    if patron
-                    else None
-                ),
+                patron_name=(f"{patron.first_name} {patron.last_name}" if patron else None),
                 fine_amount=fine.amount,
                 amount_waived=waiver.amount_waived,
                 reason=waiver.reason,
                 status=waiver.status,
                 waived_by_user_id=waiver.waived_by_user_id,
                 waived_by_name=(
-                    f"{requester.first_name} {requester.last_name}"
-                    if requester
-                    else None
+                    f"{requester.first_name} {requester.last_name}" if requester else None
                 ),
                 waived_at=waiver.waived_at,
                 requested_at=waiver.created_at,
@@ -535,14 +512,11 @@ async def _decide_waiver(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
-                f"Waiver {waiver_id} is already {_enum_value(waiver.status)}; "
-                "cannot decide again"
+                f"Waiver {waiver_id} is already {_enum_value(waiver.status)}; cannot decide again"
             ),
         )
 
-    fine_result = await db.execute(
-        select(Fine).where(Fine.id == waiver.fine_id).with_for_update()
-    )
+    fine_result = await db.execute(select(Fine).where(Fine.id == waiver.fine_id).with_for_update())
     fine = fine_result.scalar_one_or_none()
     if not fine:
         raise HTTPException(
@@ -550,9 +524,7 @@ async def _decide_waiver(
             detail="Underlying fine not found",
         )
 
-    outstanding = (fine.amount or Decimal("0.00")) - (
-        fine.amount_paid or Decimal("0.00")
-    )
+    outstanding = (fine.amount or Decimal("0.00")) - (fine.amount_paid or Decimal("0.00"))
     now = datetime.now(timezone.utc)
     waiver.approved_by_user_id = approver.id
     waiver.approved_at = now
@@ -587,9 +559,7 @@ async def _decide_waiver(
         event_type = "fine.waive_reject"
         audit_action = AuditAction.FEE_WAIVED  # closest existing action
 
-    patron_result = await db.execute(
-        select(User).where(User.id == fine.user_id)
-    )
+    patron_result = await db.execute(select(User).where(User.id == fine.user_id))
     patron = patron_result.scalar_one_or_none()
 
     try:
@@ -759,35 +729,28 @@ async def record_payment(
     """
     # Lock fine to prevent concurrent payment race conditions
     # This ensures only one payment operation can modify this fine at a time
-    result = await db.execute(
-        select(Fine).where(Fine.id == fine_id).with_for_update()
-    )
+    result = await db.execute(select(Fine).where(Fine.id == fine_id).with_for_update())
     fine = result.scalar_one_or_none()
 
     if not fine:
         logger.warning(f"Payment attempt on non-existent fine {fine_id} by staff {staff_user.id}")
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Fine {fine_id} not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Fine {fine_id} not found"
         )
 
     # Validate fine status - cannot pay already-resolved fines
     if fine.status == FineStatus.paid:
-        logger.warning(
-            f"Payment attempt on already-paid fine {fine_id} by staff {staff_user.id}"
-        )
+        logger.warning(f"Payment attempt on already-paid fine {fine_id} by staff {staff_user.id}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot pay fine {fine_id}: fine is already paid in full"
+            detail=f"Cannot pay fine {fine_id}: fine is already paid in full",
         )
 
     if fine.status == FineStatus.waived:
-        logger.warning(
-            f"Payment attempt on already-waived fine {fine_id} by staff {staff_user.id}"
-        )
+        logger.warning(f"Payment attempt on already-waived fine {fine_id} by staff {staff_user.id}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot pay fine {fine_id}: fine is waived"
+            detail=f"Cannot pay fine {fine_id}: fine is waived",
         )
 
     # Get patron info for audit and response
@@ -841,7 +804,7 @@ async def record_payment(
         fine.status = FineStatus.partial
 
     # Add payment note with timestamp and receipt reference
-    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
+    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     payment_note = f"\n[{timestamp}] Payment: ${payment_data.amount}. Receipt: {receipt_number}"
     if payment_data.notes:
         payment_note += f" - {payment_data.notes}"
@@ -896,13 +859,10 @@ async def record_payment(
         raise
     except Exception as e:
         await db.rollback()
-        logger.error(
-            f"Error recording payment on fine {fine_id}: {str(e)}",
-            exc_info=True
-        )
+        logger.error(f"Error recording payment on fine {fine_id}: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to record payment due to database error"
+            detail="Failed to record payment due to database error",
         ) from e
 
     return FineResponse(
@@ -933,22 +893,22 @@ def _build_fine_explanation(fine, item: dict, balance) -> str:
     title = item.get("title", "Unknown item")
     item_type = item.get("item_type", "item")
 
-    fine_type_val = fine.fine_type.value if hasattr(fine.fine_type, 'value') else fine.fine_type
+    fine_type_val = fine.fine_type.value if hasattr(fine.fine_type, "value") else fine.fine_type
     if fine_type_val == "lost_item":
-        base = f"Lost item: \"{title}\" ({item_type}). Replacement fee ${fine.amount}."
+        base = f'Lost item: "{title}" ({item_type}). Replacement fee ${fine.amount}.'
     elif fine_type_val == "damaged_item":
-        base = f"Damaged: \"{title}\" ({item_type}). Repair/replacement fee ${fine.amount}."
+        base = f'Damaged: "{title}" ({item_type}). Repair/replacement fee ${fine.amount}.'
     elif fine_type_val == "overdue":
-        base = f"Overdue: \"{title}\" ({item_type})."
+        base = f'Overdue: "{title}" ({item_type}).'
         if fine.checkout and fine.checkout.due_date and fine.checkout.returned_at:
             days_late = (fine.checkout.returned_at.date() - fine.checkout.due_date.date()).days
             if days_late > 0:
                 base += f" {days_late} day{'s' if days_late != 1 else ''} late."
     else:
-        base = f"Fee: \"{title}\" ({item_type}). ${fine.amount}."
+        base = f'Fee: "{title}" ({item_type}). ${fine.amount}.'
 
     # Add payment status
-    status_val = fine.status.value if hasattr(fine.status, 'value') else str(fine.status)
+    status_val = fine.status.value if hasattr(fine.status, "value") else str(fine.status)
     if status_val == "paid":
         base += " Paid in full."
     elif status_val == "waived":
@@ -1001,25 +961,29 @@ async def get_patron_fines_detail(
                 JOIN catalog_items ci ON c.item_id = ci.id
                 WHERE c.id = ANY(:ids)
             """),
-            {"ids": checkout_ids}
+            {"ids": checkout_ids},
         )
         for row in items_result.fetchall():
             items_by_checkout[row[0]] = {
-                "title": row[1], "author": row[2],
-                "item_type": row[3], "barcode": row[4],
+                "title": row[1],
+                "author": row[2],
+                "item_type": row[3],
+                "barcode": row[4],
             }
 
     # Also batch fetch payment processor names
     processor_ids = set()
     for fine in fines:
-        for payment in (fine.payment_history or []):
+        for payment in fine.payment_history or []:
             if payment.processed_by_id:
                 processor_ids.add(payment.processed_by_id)
 
     processors_by_id = {}
     if processor_ids:
         proc_result = await db.execute(select(User).where(User.id.in_(processor_ids)))
-        processors_by_id = {u.id: f"{u.first_name} {u.last_name}" for u in proc_result.scalars().all()}
+        processors_by_id = {
+            u.id: f"{u.first_name} {u.last_name}" for u in proc_result.scalars().all()
+        }
 
     total_outstanding = Decimal("0.00")
 
@@ -1037,39 +1001,49 @@ async def get_patron_fines_detail(
         # Build payment details
         payments = []
         for p in sorted(fine.payment_history or [], key=lambda x: x.created_at):
-            payments.append(FinePaymentDetail(
-                id=p.id,
-                amount=p.amount,
-                payment_method=p.payment_method.value if hasattr(p.payment_method, 'value') else str(p.payment_method),
-                notes=p.notes,
-                receipt_number=p.receipt_number,
-                processed_by_name=processors_by_id.get(p.processed_by_id),
-                created_at=p.created_at,
-            ))
+            payments.append(
+                FinePaymentDetail(
+                    id=p.id,
+                    amount=p.amount,
+                    payment_method=p.payment_method.value
+                    if hasattr(p.payment_method, "value")
+                    else str(p.payment_method),
+                    notes=p.notes,
+                    receipt_number=p.receipt_number,
+                    processed_by_name=processors_by_id.get(p.processed_by_id),
+                    created_at=p.created_at,
+                )
+            )
 
-        fine_details.append(FineDetailItem(
-            id=fine.id,
-            fine_type=fine.fine_type.value if hasattr(fine.fine_type, 'value') else str(fine.fine_type),
-            status=fine.status.value if hasattr(fine.status, 'value') else str(fine.status),
-            amount=fine.amount,
-            amount_paid=fine.amount_paid,
-            balance=balance,
-            description=fine.description,
-            notes=fine.notes,
-            created_at=fine.created_at,
-            paid_at=fine.paid_at,
-            waived_at=fine.waived_at,
-            waived_by_name=f"{fine.waived_by.first_name} {fine.waived_by.last_name}" if fine.waived_by else None,
-            item_title=item.get("title"),
-            item_author=item.get("author"),
-            item_type=item.get("item_type"),
-            item_barcode=item.get("barcode"),
-            checked_out_at=fine.checkout.checked_out_at if fine.checkout else None,
-            due_date=fine.checkout.due_date if fine.checkout else None,
-            returned_at=fine.checkout.returned_at if fine.checkout else None,
-            explanation=explanation,
-            payments=payments,
-        ))
+        fine_details.append(
+            FineDetailItem(
+                id=fine.id,
+                fine_type=fine.fine_type.value
+                if hasattr(fine.fine_type, "value")
+                else str(fine.fine_type),
+                status=fine.status.value if hasattr(fine.status, "value") else str(fine.status),
+                amount=fine.amount,
+                amount_paid=fine.amount_paid,
+                balance=balance,
+                description=fine.description,
+                notes=fine.notes,
+                created_at=fine.created_at,
+                paid_at=fine.paid_at,
+                waived_at=fine.waived_at,
+                waived_by_name=f"{fine.waived_by.first_name} {fine.waived_by.last_name}"
+                if fine.waived_by
+                else None,
+                item_title=item.get("title"),
+                item_author=item.get("author"),
+                item_type=item.get("item_type"),
+                item_barcode=item.get("barcode"),
+                checked_out_at=fine.checkout.checked_out_at if fine.checkout else None,
+                due_date=fine.checkout.due_date if fine.checkout else None,
+                returned_at=fine.checkout.returned_at if fine.checkout else None,
+                explanation=explanation,
+                payments=payments,
+            )
+        )
 
     patron_name = f"{patron_user.first_name} {patron_user.last_name}"
 

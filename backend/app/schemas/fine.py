@@ -41,7 +41,6 @@ class FinePayment(StrictInputSchema):
 
 
 class FineWaive(StrictInputSchema):
-
     reason: str = Field(
         ..., min_length=1, max_length=2000, description="Reason for waiving the fine"
     )
@@ -57,7 +56,6 @@ class FineWaive(StrictInputSchema):
 
 
 class FineWaiverResponse(BaseModel):
-
     model_config = ConfigDict(from_attributes=True)
 
     waiver_id: int
@@ -73,7 +71,6 @@ class FineWaiverResponse(BaseModel):
 
 
 class FineWaiverListItem(BaseModel):
-
     model_config = ConfigDict(from_attributes=True)
 
     waiver_id: int
@@ -96,7 +93,6 @@ class FineWaiverListResponse(BaseModel):
 
 
 class FineWaiverDecision(StrictInputSchema):
-
     notes: str | None = Field(None, max_length=2000)
 
 
@@ -129,6 +125,7 @@ class FineListResponse(BaseModel):
     total_count: int
     total_unpaid: MoneyDecimal
 
+
 class PatronFineResponse(BaseModel):
     id: int
     fine_type: FineType
@@ -145,7 +142,6 @@ class PatronFineResponse(BaseModel):
     item_author: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
-
 
 
 class FineSummary(BaseModel):
@@ -175,6 +171,7 @@ class PaymentHistoryResponse(BaseModel):
     processed_by_id: int | None
     processed_by_name: str | None = None
     created_at: datetime | None = None
+
     class Config:
         from_attributes = True
 
