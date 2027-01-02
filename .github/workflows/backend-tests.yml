@@ -9,12 +9,14 @@ on:
   # nightly keeps a signal without blocking merges or training everyone to
   # ignore a permanently-failing required check. Promote to push:main once
   # the backend test-rot triage lands and the suite is green.
-  schedule:
-    - cron: '0 9 * * *'  # 09:00 UTC daily; adjust once someone's reading the results
+  # Manual only: the nightly run never passed and hung to the 6-hour limit,
+  # using up the account's Actions minutes (2026-11). Restore a schedule
+  # with the promotion above.
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     services:
       # Ephemeral CI-only database, created fresh each run and destroyed after workflow completes
       postgres:
