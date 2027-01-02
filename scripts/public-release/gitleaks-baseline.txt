@@ -1,14 +1,15 @@
-# Reviewed gitleaks findings that are not secrets (file:rule).
+# Reviewed gitleaks findings that are not secrets (file:rule:hash of the line).
 # Reviewed 2026-10-24: test fixtures, UI storage-key names, a smoke-test
-# password, and a test Fernet key that matches no live key.
-backend/tests/integration/test_dependency_failures.py:generic-api-key
-backend/tests/unit/test_encryption_key_rotation.py:generic-api-key
-backend/tests/unit/test_totp_key_migration.py:generic-api-key
-backend/tests/unit/test_validation.py:generic-api-key
-frontend/src/__tests__/pages/AttendanceTrackingPage.test.tsx:generic-api-key
-frontend/src/components/account/FinancialSecurityBanner.tsx:generic-api-key
-frontend/src/components/admin/library-config/featureGroups.ts:generic-api-key
-frontend/src/components/setup/SetupStepFeatures.tsx:generic-api-key
-frontend/src/components/staff/StaffFeatureFlagsPage.tsx:generic-api-key
-frontend/src/pages/staff/circulation/hooks/usePatronSearch.ts:generic-api-key
-scripts/dist-smoke.sh:generic-api-key
+# password, and a test Fernet key that matches no live key. Re-keyed
+# 2026-10-24 to line hashes; same 11 files, lines re-checked.
+backend/tests/integration/test_dependency_failures.py:generic-api-key:e211dbc8b8ae
+backend/tests/unit/test_encryption_key_rotation.py:generic-api-key:7566210da71e
+backend/tests/unit/test_totp_key_migration.py:generic-api-key:d7a9291db328
+backend/tests/unit/test_validation.py:generic-api-key:515b4439c349
+frontend/src/__tests__/pages/AttendanceTrackingPage.test.tsx:generic-api-key:e0a8e589e9e0
+frontend/src/components/account/FinancialSecurityBanner.tsx:generic-api-key:92058c89be30
+frontend/src/components/admin/library-config/featureGroups.ts:generic-api-key:6e9164307a87
+frontend/src/components/setup/SetupStepFeatures.tsx:generic-api-key:94e72c903b5a
+frontend/src/components/staff/StaffFeatureFlagsPage.tsx:generic-api-key:043a7517a1ac
+frontend/src/pages/staff/circulation/hooks/usePatronSearch.ts:generic-api-key:62447e1a0cfa
+scripts/dist-smoke.sh:generic-api-key:88799a400627
